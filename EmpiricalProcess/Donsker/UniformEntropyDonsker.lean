@@ -51,9 +51,11 @@ measurable functions with a measurable envelope `F`, `P F² < ∞`, whose unifor
   book's `J(δ, 𝓕 | F, L₂)` of §2.14.1 (p. 330).
 * The book's (2.5.1) (p. 192) puts the supremum **inside** the integral. Its integrand vanishes
   for `ε ≥ 1` (`‖f‖_Q ≤ ‖F‖_Q`), and since `D(ε) ≤ N(ε/2)` and `√log(1 + m) ≤ √log 2 + √log m`
-  (`m ≥ 1`), (2.5.1) gives `∫₀^{δ₀} uniformEntropyIntegrand 𝓕 F u du < ∞` for every `δ₀ > 0`; this
-  comparison of covering and packing forms is not formalized.
+  (`m ≥ 1`), (2.5.1) gives `∫₀^{δ₀} uniformEntropyIntegrand 𝓕 F u du < ∞` for every `δ₀ > 0`.
   `tendsto_uniformEntropyIntegral_of_integrand` then gives `J(τ) → 0`, the hypothesis used here.
+  The implication from the literal (2.5.1), with covering numbers, to `J(τ) → 0` is proved as
+  `EmpiricalProcess.tendsto_uniformEntropyIntegral_of_sourceInsideCovering`
+  (`EmpiricalProcess.Statistics.UniformEntropyInsideCovering`).
   This hypothesis is weaker than (2.5.1); whether `J(1) < ∞` alone (supremum outside) suffices
   for the Donsker property is not settled here: the asymptotic equicontinuity uses `J(τ) → 0`,
   whereas total boundedness and the uniform law of large numbers use only `J(1) < ∞`.
@@ -63,7 +65,8 @@ measurable functions with a measurable envelope `F`, `P F² < ∞`, whose unifor
   irrelevant (`uniformEntropyIntegral_abs`).
 * Measurability: the book assumes that `𝓕_δ` and `𝓕²_∞` are `P`-measurable; here `𝓕` is
   pointwise separable (`IsPointwiseSeparable`, §2.3.3, p. 180), which reduces every supremum to a
-  countable class. The `P`-measurable version is not formalized.
+  countable class. The `P`-measurable version of this theorem is not formalized; Theorem 2.8.3
+  is proved under `P`-measurability in `EmpiricalProcess.Statistics.UniformPMeasurableDonsker`.
 
 ## Proof (deviations from the book)
 
@@ -85,8 +88,8 @@ uniform law of large numbers for `𝓕²_∞`, and total boundedness from a good
 
 ## Not formalized
 
-The `P`-measurable version; the comparison of the book's covering-number integral (2.5.1) with
-the library's packing form; whether finiteness of `J(1)` with the supremum outside suffices; the
+The `P`-measurable version of this theorem; whether finiteness of `J(1)` with the supremum
+outside suffices; the
 weak second moment refinement (Theorem 2.6.8 with `P*(F > x) = o(x⁻²)`); that the convex hull of
 a VC-subgraph class (in particular of the half-line indicators) is in general not VC, so the
 concrete instance is not proved to lie outside the VC case; `sconv 𝓕` and its sequential closure
@@ -993,7 +996,7 @@ theorem uniformEntropyIntegral_le_lintegral_integrand (𝓕 : Set (𝒳 → ℝ)
 
 /-- **The uniform entropy condition (2.5.1) in the library's packing form implies the hypothesis
 of `isDonskerL2_of_uniformEntropy`** (p. 192; the passage from the book's covering-number form
-to this packing form is sketched in the module docstring and not formalized): if
+is `EmpiricalProcess.tendsto_uniformEntropyIntegral_of_sourceInsideCovering`): if
 `∫₀^{δ₀} sup_Q ψ₂⁻¹(D(u ‖F‖_Q, 𝓕, L₂(Q))) du < ∞`
 for some `δ₀ > 0` (the supremum over empirical measures `Q` with `‖F‖_Q > 0`), then
 `J(τ, 𝓕 | F) → 0` as `τ ↓ 0`. -/

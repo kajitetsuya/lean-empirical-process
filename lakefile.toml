@@ -2,6 +2,7 @@ name = "EmpiricalProcess"
 version = "0.1.0"
 description = "Empirical process theory in Lean 4, following van der Vaart and Wellner (2023)."
 license = "Apache-2.0"
+homepage = "https://github.com/kajitetsuya/lean-empirical-process"
 keywords = ["math", "probability", "statistics"]
 defaultTargets = ["EmpiricalProcess"]
 

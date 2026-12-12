@@ -3,8 +3,9 @@ message: "If you use this library, please cite it as below."
 type: software
 title: "EmpiricalProcess: empirical process theory in Lean 4"
 version: 0.1.0
-date-released: 2026-12-11
+date-released: 2026-12-12
 license: Apache-2.0
+repository-code: "https://github.com/kajitetsuya/lean-empirical-process"
 authors:
   - family-names: Kaji
     given-names: Tetsuya

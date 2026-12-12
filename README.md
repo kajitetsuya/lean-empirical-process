@@ -21,9 +21,11 @@ The [result map](docs/Results.md) lists the principal results with their Lean na
 
 ## Build and verify
 
-Install [Lean through elan](https://github.com/leanprover/elan), then run these commands from the package directory:
+Install [Lean through elan](https://github.com/leanprover/elan), then clone the repository and run these commands:
 
 ```sh
+git clone https://github.com/kajitetsuya/lean-empirical-process.git
+cd lean-empirical-process
 lake exe cache get
 lake build
 lake build Examples
@@ -36,6 +38,14 @@ The last command visits every declaration of the library and of the examples, pr
 
 The toolchain is Lean `4.35.0`, and Mathlib is pinned to commit `56a005855ea17e0b0958f73ec801ae140b0a1679` in `lake-manifest.json`.
 A project that depends on this package must use the same Mathlib commit.
+To depend on it, add this to the project's `lakefile.toml`:
+
+```toml
+[[require]]
+name = "EmpiricalProcess"
+git = "https://github.com/kajitetsuya/lean-empirical-process.git"
+rev = "v0.1.0"
+```
 
 To use the library, import the root module:
 
