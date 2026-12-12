@@ -1,0 +1,23 @@
+name = "EmpiricalProcess"
+version = "0.1.0"
+description = "Empirical process theory in Lean 4, following van der Vaart and Wellner (2023)."
+license = "Apache-2.0"
+keywords = ["math", "probability", "statistics"]
+defaultTargets = ["EmpiricalProcess"]
+
+[leanOptions]
+pp.unicode.fun = true
+relaxedAutoImplicit = false
+autoImplicit = false
+maxSynthPendingDepth = 3
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.35.0"
+
+[[lean_lib]]
+name = "EmpiricalProcess"
+
+[[lean_lib]]
+name = "Examples"

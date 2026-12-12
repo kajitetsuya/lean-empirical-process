@@ -1,0 +1,1257 @@
+/-
+Copyright 2026 Tetsuya Kaji
+SPDX-License-Identifier: Apache-2.0
+-/
+import EmpiricalProcess.Literature.DistortionDependentBlockFidi
+import EmpiricalProcess.Literature.WeightedBrownianBridge
+import EmpiricalProcess.Donsker.Characterization
+import EmpiricalProcess.Bootstrap.SeparableBanach
+
+/-!
+# The finite-dimensional CLT for stationary `m`-dependent sequences
+
+The data are the coordinates `X₀, X₁, …` of `ℝ^ℕ` under the law `μ` of a strictly stationary
+`m`-dependent sequence (`IsStationarySeq`, `IsMDependentSeq`), with marginal `P` and distribution
+function `F`. Notation as in `Literature/DistortionDependentBlockFidi.lean` (`mDepCentred`,
+`mDepLongRunCov`, `mDepLongRunCovMatrix`, `circBlockBootProc`) and
+`Literature/DistortionDependentBlock.lean` (BZ16 = E. Beutner and H. Zähle, Electron. J. Stat. 10
+(2016), 1181–1222).
+
+## Main results
+
+* `tendstoInDistribution_mDepSumVec`: **the finite-dimensional central limit theorem for bounded
+  functions of a stationary `m`-dependent sequence**: for bounded measurable `f₁, …, f_d`,
+  `n^{-1/2} Σ_{i<n} (f(Xᵢ) − E f(X₀)) ⇝ N(0, Σ)`, `Σ` the long-run covariance matrix
+  (`Σ_{ab} = Cov(fₐ(X₀), f_b(X₀)) + Σ_{s=1}^{m} (Cov(fₐ(X₀), f_b(X_s)) + Cov(f_b(X₀), fₐ(X_s)))`).
+  The scalar form is `tendsto_integral_cexp_mDepSum`; `mDepLongRunCov_sum_mul` is the
+  bilinearity of the long-run covariance.
+* `map_coordVec_eq_of_weakConv_weightedEmpProc_of_mDep`,
+  `isCenteredGaussianProcess_of_weakConv_weightedEmpProc_of_mDep`: **identification of every weak
+  limit `L`** of `φ √n (𝔽ₙ − F)` in `B_m(ℝ)`: its finite-dimensional laws are `N(0, Σ)` and its
+  coordinate process is centred Gaussian with kernel `(s, t) ↦ σ(f_s, f_t)`,
+  `f_t = weightedIndicator φ t`.
+* `tendsto_measure_dBL_circBlockBootProc_of_osc`: **the assembly**: for a tight limit `L`, the
+  conditional finite-dimensional CLT of the circular block bootstrap
+  (`tendsto_measure_dBL_circBlockBootProc_fidi`), the identification above, and conditional
+  asymptotic equicontinuity for the semimetric `ρ_L(s, t) = ∫ min(|z(s) − z(t)|, 1) dL`
+  (`truncDist`) give consistency of BZ16's class-indexed block bootstrap process in outer
+  probability.
+* `mDependentCircBlockBootstrap_of_fclt_of_osc`: the statement `MDependentCircBlockBootstrap`
+  follows from the weighted FCLT `MDependentWeightedFCLT` and the conditional equicontinuity
+  `MDependentCircBlockBootOsc` (all three are stated as Props; all are proved, the last two in
+  `Literature/DistortionDependentFCLT.lean` and `Literature/DistortionDependentBlockOsc.lean`).
+  Conversely
+  `mDependentCircBlockBootOsc_of_circBlockBootstrap`: `MDependentCircBlockBootstrap` implies
+  `MDependentCircBlockBootOsc`.
+  `exists_gaussian_weakConv_and_blockBootstrap_of_mDependent`: the corrected BZ16,
+  Theorem 5.4, for `m`-dependent data with the Gaussian limit identified.
+* Non-vacuity: the CLT for two indicators of the moving maxima `max(ξᵢ, ξᵢ₊₁)` of i.i.d. uniform
+  `ξᵢ` (a stationary `1`-dependent, not independent, sequence), and the reduction for that
+  sequence with `φ(t) = (1 + |t|)²`, `p = 3`, `ℓₙ = ⌊n^{1/8}⌋`.
+
+## Method
+
+Bernstein's big-block/small-block argument. With big blocks of length `pₙ = ⌊n^{1/8}⌋` separated
+by gaps of length `m`, the big-block sums are functions of coordinate windows separated by more
+than `m`, so the characteristic function of their sum factorizes (`m`-dependence is used only in
+the form "past and future at distance `> m` are independent"); stationarity makes the factors
+equal. Lindeberg's product limit (`tendsto_prod_integral_cexp_of_lindeberg`, which needs no
+independence) applies: the block sums are bounded by `2B pₙ = o(√n)`, and the variance sum is
+`(kₙpₙ/n) E(S_{pₙ})²/pₙ → σ`. The remainder (gaps and the tail) has `n⁻¹ E R² ≤
+(1 − kₙpₙ/n)(2m + 1)(2B)² → 0` by the band structure of the covariances, and
+`|E e^{ix} − E e^{iy}| ≤ E|x − y|`. Lévy's continuity theorem and the bilinearity of the long-run
+covariance give the vector form. The identification uses uniqueness of weak limits in `ℝ^d`.
+
+## Not formalized
+
+β-mixing sequences beyond `m`-dependence, BZ16's almost sure condition (f) and the moving-block
+scheme of Beutner and Zähle (2018). `MDependentCircBlockBootOsc` (conditional asymptotic
+equicontinuity of the block bootstrap process over the weighted class) is proved as
+`mDependentCircBlockBootOsc` in `Literature/DistortionDependentBlockOsc.lean`, with the
+hypothesis-free
+`exists_gaussian_weakConv_and_blockBootstrap_of_mDep`. `MDependentWeightedFCLT` (the unconditional
+weighted FCLT: existence and tightness of
+`L`) is proved in `Literature/DistortionDependentFCLT.lean` (`mDependentWeightedFCLT`), where the
+theorems above that take it are restated without it.
+-/
+
+namespace EmpiricalProcess
+
+open MeasureTheory ProbabilityTheory Filter Topology Set Complex
+open scoped ENNReal RealInnerProductSpace Matrix
+
+section Coord
+
+variable {μ : Measure (ℕ → ℝ)} {m : ℕ} {g : ℝ → ℝ} {B : ℝ}
+
+/-- The σ-algebra generated by the coordinates with index in `S`. -/
+private abbrev coordSigma (S : Set ℕ) : MeasurableSpace (ℕ → ℝ) :=
+  ⨆ i ∈ S, MeasurableSpace.comap (fun ω : ℕ → ℝ => ω i) inferInstance
+
+private theorem measurable_coordSigma_apply {S : Set ℕ} {i : ℕ} (hi : i ∈ S) :
+    Measurable[coordSigma S] fun ω : ℕ → ℝ => ω i :=
+  Measurable.of_comap_le (le_iSup₂ (f := fun k (_ : k ∈ S) =>
+    MeasurableSpace.comap (fun ω : ℕ → ℝ => ω k) inferInstance) i hi)
+
+private theorem coordSigma_le (S : Set ℕ) :
+    coordSigma S ≤ (inferInstance : MeasurableSpace (ℕ → ℝ)) :=
+  iSup₂_le fun i _ => (measurable_pi_apply i).comap_le
+
+private theorem measurable_mDepCentred_coordSigma (hg : Measurable g) {S : Set ℕ} {i : ℕ}
+    (hi : i ∈ S) : Measurable[coordSigma S] fun ω => mDepCentred μ g ω i := by
+  unfold mDepCentred
+  exact (hg.comp (measurable_coordSigma_apply hi)).sub_const _
+
+/-- Functions of the past `ω₀, …, ω_N` and of the future `ω_{N+m+1}, …` of an `m`-dependent
+sequence are uncorrelated. -/
+private theorem integral_mul_of_mDep {𝕜 : Type*} [RCLike 𝕜] (hm : IsMDependentSeq μ m) (N : ℕ)
+    {X Y : (ℕ → ℝ) → 𝕜} (hX : Measurable[coordSigma (Iic N)] X)
+    (hY : Measurable[coordSigma (Ici (N + m + 1))] Y) :
+    ∫ ω, X ω * Y ω ∂μ = (∫ ω, X ω ∂μ) * ∫ ω, Y ω ∂μ := by
+  have hind : IndepFun X Y μ := by
+    rw [IndepFun_iff_Indep]
+    exact indep_of_indep_of_le_right (indep_of_indep_of_le_left (hm N) hX.comap_le) hY.comap_le
+  exact hind.integral_fun_mul_eq_mul_integral
+    (hX.mono (coordSigma_le _) le_rfl).aestronglyMeasurable
+    (hY.mono (coordSigma_le _) le_rfl).aestronglyMeasurable
+
+private theorem measurable_shiftBy' (a : ℕ) :
+    Measurable fun ω : ℕ → ℝ => fun j => ω (j + a) :=
+  measurable_pi_iff.2 fun j => measurable_pi_apply (j + a)
+
+private theorem map_shiftBy_eq (hs : IsStationarySeq μ) (a : ℕ) :
+    μ.map (fun ω : ℕ → ℝ => fun j => ω (j + a)) = μ := by
+  induction a with
+  | zero => exact Measure.map_id
+  | succ a ih =>
+    have hc : (fun ω : ℕ → ℝ => fun j => ω (j + (a + 1))) =
+        (fun ω : ℕ → ℝ => fun j => ω (j + a)) ∘ fun ω : ℕ → ℝ => fun j => ω (j + 1) := by
+      funext ω j
+      simp only [Function.comp_apply]
+      rfl
+    rw [hc, ← Measure.map_map (measurable_shiftBy' a) (measurable_shiftBy' 1)]
+    rw [show μ.map (fun ω : ℕ → ℝ => fun j => ω (j + 1)) = μ from hs, ih]
+
+private theorem integral_comp_shiftBy_eq {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (hs : IsStationarySeq μ) (a : ℕ) {F : (ℕ → ℝ) → E} (hF : AEStronglyMeasurable F μ) :
+    ∫ ω, F (fun j => ω (j + a)) ∂μ = ∫ ω, F ω ∂μ := by
+  have h := integral_map (μ := μ) (measurable_shiftBy' a).aemeasurable (f := F)
+    (by rw [map_shiftBy_eq hs a]; exact hF)
+  rw [map_shiftBy_eq hs a] at h
+  exact h.symm
+
+private theorem integrable_of_abs_le' [IsFiniteMeasure μ] {F : (ℕ → ℝ) → ℝ} (hF : Measurable F)
+    {C : ℝ} (hC : ∀ ω, |F ω| ≤ C) : Integrable F μ :=
+  (integrable_const C).mono' hF.aestronglyMeasurable
+    (Eventually.of_forall fun ω => by rw [Real.norm_eq_abs]; exact hC ω)
+
+private theorem measurable_mDepCentred' (hg : Measurable g) (i : ℕ) :
+    Measurable fun ω : ℕ → ℝ => mDepCentred μ g ω i :=
+  (hg.comp (measurable_pi_apply i)).sub_const _
+
+private theorem abs_mDepCentred_le' [IsProbabilityMeasure μ] (hB : ∀ x, |g x| ≤ B)
+    (ω : ℕ → ℝ) (i : ℕ) : |mDepCentred μ g ω i| ≤ 2 * B := by
+  have h1 : |∫ ω', g (ω' 0) ∂μ| ≤ B := by
+    have := norm_integral_le_of_norm_le_const (μ := μ) (f := fun ω' => g (ω' 0)) (C := B)
+      (Eventually.of_forall fun ω' => by rw [Real.norm_eq_abs]; exact hB _)
+    simpa using this
+  unfold mDepCentred
+  have h2 := hB (ω i)
+  calc |g (ω i) - ∫ ω', g (ω' 0) ∂μ| ≤ |g (ω i)| + |∫ ω', g (ω' 0) ∂μ| := abs_sub _ _
+    _ ≤ 2 * B := by linarith
+
+private theorem integral_mDepCentred_eq_zero [IsProbabilityMeasure μ] (hs : IsStationarySeq μ)
+    (hg : Measurable g) (hB : ∀ x, |g x| ≤ B) (i : ℕ) : ∫ ω, mDepCentred μ g ω i ∂μ = 0 := by
+  have he : ∫ ω, g (ω i) ∂μ = ∫ ω, g (ω 0) ∂μ := by
+    have := integral_comp_shiftBy_eq hs i (F := fun ω => g (ω 0))
+      (hg.comp (measurable_pi_apply 0)).aestronglyMeasurable
+    simpa using this
+  unfold mDepCentred
+  rw [integral_sub (integrable_of_abs_le' (F := fun ω => g (ω i))
+    (hg.comp (measurable_pi_apply i)) fun ω => hB _) (integrable_const _), integral_const, he]
+  simp
+
+/-- **Variance bound for sums of centred `m`-dependent terms over a finite index set**:
+`E (Σ_{i ∈ A} (g(ωᵢ) − E g(ω₀)))² ≤ #A (2m + 1) (2B)²` for `|g| ≤ B`. -/
+private theorem integral_sq_sum_mDepCentred_le [IsProbabilityMeasure μ]
+    (hm : IsMDependentSeq μ m) (hs : IsStationarySeq μ) (hg : Measurable g)
+    (hB : ∀ x, |g x| ≤ B) (A : Finset ℕ) :
+    ∫ ω, (∑ i ∈ A, mDepCentred μ g ω i) ^ 2 ∂μ ≤ A.card * ((2 * m + 1) * (2 * B) ^ 2) := by
+  have hc := abs_mDepCentred_le' (μ := μ) hB
+  have hB0 : 0 ≤ B := (abs_nonneg _).trans (hB 0)
+  have hint : ∀ i j, Integrable (fun ω => mDepCentred μ g ω i * mDepCentred μ g ω j) μ :=
+    fun i j => integrable_of_abs_le' ((measurable_mDepCentred' hg i).mul
+      (measurable_mDepCentred' hg j)) (C := 2 * B * (2 * B)) fun ω => by
+        rw [abs_mul]
+        exact mul_le_mul (hc ω i) (hc ω j) (abs_nonneg _) (by linarith)
+  have hpt : ∀ ω, (∑ i ∈ A, mDepCentred μ g ω i) ^ 2 =
+      ∑ i ∈ A, ∑ j ∈ A, mDepCentred μ g ω i * mDepCentred μ g ω j := fun ω => by
+    rw [sq, Finset.sum_mul_sum]
+  simp_rw [hpt]
+  rw [integral_finsetSum _ fun i _ => integrable_finsetSum _ fun j _ => hint i j]
+  simp_rw [integral_finsetSum _ fun j _ => hint _ j]
+  have hzero : ∀ i j, i + m < j →
+      ∫ ω, mDepCentred μ g ω i * mDepCentred μ g ω j ∂μ = 0 := fun i j hij => by
+    rw [integral_mul_of_mDep hm i (measurable_mDepCentred_coordSigma hg (mem_Iic.2 le_rfl))
+      (measurable_mDepCentred_coordSigma hg (mem_Ici.2 (by omega))),
+      integral_mDepCentred_eq_zero hs hg hB, zero_mul]
+  have hrow : ∀ i, ∑ j ∈ A, ∫ ω, mDepCentred μ g ω i * mDepCentred μ g ω j ∂μ ≤
+      (2 * m + 1) * (2 * B) ^ 2 := fun i => by
+    rw [← Finset.sum_filter_of_ne (p := fun j => j ≤ i + m ∧ i ≤ j + m)]
+    · calc ∑ j ∈ A with j ≤ i + m ∧ i ≤ j + m,
+            ∫ ω, mDepCentred μ g ω i * mDepCentred μ g ω j ∂μ
+          ≤ ∑ j ∈ A with j ≤ i + m ∧ i ≤ j + m, (2 * B) ^ 2 := by
+            refine Finset.sum_le_sum fun j _ => (le_abs_self _).trans ?_
+            have := norm_integral_le_of_norm_le_const (μ := μ)
+              (f := fun ω => mDepCentred μ g ω i * mDepCentred μ g ω j) (C := (2 * B) ^ 2)
+              (Eventually.of_forall fun ω => by
+                rw [Real.norm_eq_abs, abs_mul, sq]
+                exact mul_le_mul (hc ω i) (hc ω j) (abs_nonneg _) (by linarith))
+            simpa using this
+        _ = ((A.filter fun j => j ≤ i + m ∧ i ≤ j + m).card : ℝ) * (2 * B) ^ 2 := by
+            rw [Finset.sum_const, nsmul_eq_mul]
+        _ ≤ (2 * m + 1) * (2 * B) ^ 2 := by
+            refine mul_le_mul_of_nonneg_right ?_ (sq_nonneg _)
+            have hsub : (A.filter fun j => j ≤ i + m ∧ i ≤ j + m) ⊆ Finset.Icc (i - m) (i + m) :=
+              fun j hj => by
+                rw [Finset.mem_filter] at hj
+                rw [Finset.mem_Icc]
+                omega
+            have hcard := Finset.card_le_card hsub
+            rw [Nat.card_Icc] at hcard
+            have : (A.filter fun j => j ≤ i + m ∧ i ≤ j + m).card ≤ 2 * m + 1 := by omega
+            exact_mod_cast this
+    · intro j _ hne
+      by_contra hnear
+      apply hne
+      rcases Nat.lt_or_ge (i + m) j with h | h
+      · exact hzero i j h
+      · have h' : j + m < i := by omega
+        rw [show (fun ω => mDepCentred μ g ω i * mDepCentred μ g ω j) =
+          fun ω => mDepCentred μ g ω j * mDepCentred μ g ω i from funext fun ω => mul_comm _ _]
+        exact hzero j i h'
+  calc ∑ i ∈ A, ∑ j ∈ A, ∫ ω, mDepCentred μ g ω i * mDepCentred μ g ω j ∂μ
+      ≤ ∑ _i ∈ A, (2 * m + 1) * (2 * B) ^ 2 := Finset.sum_le_sum fun i _ => hrow i
+    _ = A.card * ((2 * m + 1) * (2 * B) ^ 2) := by rw [Finset.sum_const, nsmul_eq_mul]
+
+end Coord
+
+section Blocks
+
+variable {μ : Measure (ℕ → ℝ)} {m : ℕ} {g : ℝ → ℝ} {B : ℝ}
+
+/-- The union of the big blocks `[j q, j q + p)`, `j < k`. -/
+private def bigBlocks (p q k : ℕ) : Finset ℕ :=
+  (Finset.range k).biUnion fun j => Finset.Ico (j * q) (j * q + p)
+
+private theorem pairwiseDisjoint_bigBlocks {p q k : ℕ} (hpq : p ≤ q) :
+    ((Finset.range k : Finset ℕ) : Set ℕ).PairwiseDisjoint
+      fun j => Finset.Ico (j * q) (j * q + p) := by
+  intro a _ b _ hab
+  refine Finset.disjoint_left.2 fun x hxa hxb => ?_
+  rw [Finset.mem_Ico] at hxa hxb
+  rcases Nat.lt_or_gt_of_ne hab with h | h
+  · have := Nat.mul_le_mul_right q (show a + 1 ≤ b by omega)
+    rw [add_mul, one_mul] at this
+    omega
+  · have := Nat.mul_le_mul_right q (show b + 1 ≤ a by omega)
+    rw [add_mul, one_mul] at this
+    omega
+
+private theorem bigBlocks_subset {p q k n : ℕ} (hpq : p ≤ q) (hk : k * q ≤ n) :
+    bigBlocks p q k ⊆ Finset.range n := by
+  intro x hx
+  simp only [bigBlocks, Finset.mem_biUnion, Finset.mem_range, Finset.mem_Ico] at hx
+  obtain ⟨j, hj, -, hx⟩ := hx
+  have := Nat.mul_le_mul_right q (show j + 1 ≤ k by omega)
+  rw [add_mul, one_mul] at this
+  exact Finset.mem_range.2 (by omega)
+
+private theorem card_bigBlocks {p q k : ℕ} (hpq : p ≤ q) : (bigBlocks p q k).card = k * p := by
+  rw [bigBlocks, Finset.card_biUnion (pairwiseDisjoint_bigBlocks hpq)]
+  simp
+
+/-- **Big-block decomposition**: `Σ_{i<n} cᵢ = Σ_{j<k} Σ_{r<p} c_{r + j q} + Σ_{i ∈ R} cᵢ`, with
+`R` the complement in `[0, n)` of the big blocks, for `p ≤ q` and `k q ≤ n`. -/
+private theorem sum_range_eq_bigBlocks_add (c : ℕ → ℝ) {p q k n : ℕ} (hpq : p ≤ q)
+    (hk : k * q ≤ n) :
+    ∑ i ∈ Finset.range n, c i = ∑ j ∈ Finset.range k, ∑ r ∈ Finset.range p, c (r + j * q) +
+      ∑ i ∈ Finset.range n \ bigBlocks p q k, c i := by
+  rw [← Finset.sum_sdiff (bigBlocks_subset hpq hk), add_comm, bigBlocks,
+    Finset.sum_biUnion (pairwiseDisjoint_bigBlocks hpq)]
+  congr 1
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [Finset.sum_Ico_eq_sum_range, Nat.add_sub_cancel_left]
+  exact Finset.sum_congr rfl fun r _ => by rw [add_comm]
+
+private theorem card_range_sdiff_bigBlocks {p q k n : ℕ} (hpq : p ≤ q) (hk : k * q ≤ n) :
+    (Finset.range n \ bigBlocks p q k).card = n - k * p := by
+  rw [Finset.card_sdiff_of_subset (bigBlocks_subset hpq hk), Finset.card_range,
+    card_bigBlocks hpq]
+
+/-- **Independence of separated blocks, characteristic-function form**: for an `m`-dependent
+sequence and blocks `[j(p + m), j(p + m) + p)` separated by gaps of length `m`, the
+characteristic function of the sum of `J` block sums factorizes. -/
+private theorem integral_cexp_sum_blocks [IsProbabilityMeasure μ] (hm : IsMDependentSeq μ m)
+    (hg : Measurable g) {p : ℕ} (hp : 0 < p) (s : ℝ) (J : ℕ) :
+    ∫ ω, cexp (↑(s * ∑ j ∈ Finset.range J, ∑ r ∈ Finset.range p,
+        mDepCentred μ g ω (r + j * (p + m))) * I) ∂μ =
+      ∏ j ∈ Finset.range J, ∫ ω, cexp (↑(s * ∑ r ∈ Finset.range p,
+        mDepCentred μ g ω (r + j * (p + m))) * I) ∂μ := by
+  induction J with
+  | zero => simp
+  | succ J ih =>
+    rw [Finset.prod_range_succ, ← ih]
+    have hsplit : ∀ ω : ℕ → ℝ, cexp (↑(s * ∑ j ∈ Finset.range (J + 1), ∑ r ∈ Finset.range p,
+        mDepCentred μ g ω (r + j * (p + m))) * I) =
+        cexp (↑(s * ∑ j ∈ Finset.range J, ∑ r ∈ Finset.range p,
+          mDepCentred μ g ω (r + j * (p + m))) * I) *
+        cexp (↑(s * ∑ r ∈ Finset.range p, mDepCentred μ g ω (r + J * (p + m)))
+          * I) := fun ω => by
+      rw [← Complex.exp_add, Finset.sum_range_succ, mul_add, Complex.ofReal_add, add_mul]
+    simp_rw [hsplit]
+    rcases Nat.eq_zero_or_pos J with rfl | hJ
+    · simp
+    refine integral_mul_of_mDep hm (J * (p + m) - m - 1) ?_ ?_
+    · refine (((Complex.measurable_ofReal.comp (measurable_const.mul
+        (Finset.measurable_sum _ fun j hj => Finset.measurable_sum _ fun r hr => ?_))).mul_const
+          _)).cexp
+      refine measurable_mDepCentred_coordSigma hg (mem_Iic.2 ?_)
+      have hj' := Finset.mem_range.1 hj
+      have hr' := Finset.mem_range.1 hr
+      have h1 : (j + 1) * (p + m) ≤ J * (p + m) := Nat.mul_le_mul_right _ hj'
+      rw [add_mul, one_mul] at h1
+      omega
+    · refine (((Complex.measurable_ofReal.comp (measurable_const.mul
+        (Finset.measurable_sum _ fun r hr => ?_))).mul_const _)).cexp
+      refine measurable_mDepCentred_coordSigma hg (mem_Ici.2 ?_)
+      have h1 : 1 * (p + m) ≤ J * (p + m) := Nat.mul_le_mul_right _ hJ
+      omega
+
+/-- A block sum is a shifted copy of the first block sum. -/
+private theorem integral_comp_block_eq {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (hs : IsStationarySeq μ) (p a : ℕ) {Φ : ℝ → E} (hΦ : AEStronglyMeasurable
+      (fun ω : ℕ → ℝ => Φ (∑ r ∈ Finset.range p, mDepCentred μ g ω r)) μ) :
+    ∫ ω, Φ (∑ r ∈ Finset.range p, mDepCentred μ g ω (r + a)) ∂μ =
+      ∫ ω, Φ (∑ r ∈ Finset.range p, mDepCentred μ g ω r) ∂μ :=
+  integral_comp_shiftBy_eq hs a (F := fun ω => Φ (∑ r ∈ Finset.range p, mDepCentred μ g ω r)) hΦ
+
+end Blocks
+
+section ScalarCLT
+
+variable {μ : Measure (ℕ → ℝ)} [IsProbabilityMeasure μ] {m : ℕ} {g : ℝ → ℝ} {B : ℝ}
+
+private theorem norm_cexp_mul_I_sub_le (x y : ℝ) :
+    ‖cexp (↑x * I) - cexp (↑y * I)‖ ≤ |x - y| := by
+  have e : cexp (↑x * I) - cexp (↑y * I) = cexp (↑y * I) * (cexp (I * ↑(x - y)) - 1) := by
+    rw [mul_sub, mul_one, ← Complex.exp_add]
+    congr 1
+    push_cast
+    ring_nf
+  rw [e, norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul, ← Real.norm_eq_abs]
+  exact Real.norm_exp_I_mul_ofReal_sub_one_le
+
+private theorem abs_le_add_sq_div {x ε : ℝ} (hε : 0 < ε) : |x| ≤ ε + x ^ 2 / ε := by
+  rcases le_or_gt |x| ε with h | h
+  · have := div_nonneg (sq_nonneg x) hε.le
+    linarith
+  · have h1 : ε * |x| ≤ x ^ 2 := by
+      rw [← sq_abs]
+      nlinarith [abs_nonneg x]
+    have h2 : |x| ≤ x ^ 2 / ε := by rw [le_div_iff₀ hε, mul_comm]; exact h1
+    linarith
+
+private theorem integrable_cexp_ofReal_mul_I_of_measurable {X : (ℕ → ℝ) → ℝ} (hX : Measurable X) :
+    Integrable (fun ω => cexp (↑(X ω) * I)) μ :=
+  (integrable_const (1 : ℝ)).mono'
+    ((Complex.measurable_ofReal.comp hX).mul_const _).cexp.aestronglyMeasurable
+    (Eventually.of_forall fun ω => by rw [Complex.norm_exp_ofReal_mul_I])
+
+/-- **The scalar CLT for a stationary `m`-dependent sequence, with given big-block lengths**:
+for bounded measurable `g`, big blocks of length `pₙ → ∞` with `pₙ²/n → 0`, the characteristic
+function at `1` of `n^{-1/2} Σ_{i<n} (g(ωᵢ) − E g(ω₀))` converges to `e^{−σ(g, g)/2}`. -/
+private theorem tendsto_integral_cexp_mDepSum_of_blocks (hs : IsStationarySeq μ)
+    (hm : IsMDependentSeq μ m) (hg : Measurable g) (hB : ∀ x, |g x| ≤ B) {p : ℕ → ℕ}
+    (hp : Tendsto p atTop atTop) (hp2 : Tendsto (fun n : ℕ => (p n : ℝ) ^ 2 / n) atTop (𝓝 0)) :
+    Tendsto (fun n : ℕ => ∫ ω, cexp (↑((Real.sqrt n)⁻¹ *
+        ∑ i ∈ Finset.range n, mDepCentred μ g ω i) * I) ∂μ) atTop
+      (𝓝 (cexp (-(mDepLongRunCov μ m g g : ℂ) / 2))) := by
+  have hB0 : 0 ≤ B := (abs_nonneg _).trans (hB 0)
+  set σ := mDepLongRunCov μ m g g
+  set q : ℕ → ℕ := fun n => p n + m with hq
+  set k : ℕ → ℕ := fun n => n / q n with hk
+  set U : ℕ → ℕ → (ℕ → ℝ) → ℝ := fun n j ω =>
+    ∑ r ∈ Finset.range (p n), mDepCentred μ g ω (r + j * (p n + m)) with hU
+  have hc := abs_mDepCentred_le' (μ := μ) hB
+  have hUm : ∀ n j, Measurable (U n j) := fun n j =>
+    Finset.measurable_sum _ fun r _ => measurable_mDepCentred' hg _
+  have hUb : ∀ n j ω, |U n j ω| ≤ p n * (2 * B) := fun n j ω => by
+    refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+    refine (Finset.sum_le_sum fun r _ => hc ω _).trans ?_
+    rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+  -- real analysis of the block lengths
+  have hF1 : Tendsto (fun n : ℕ => (p n : ℝ) / Real.sqrt n) atTop (𝓝 0) := by
+    have := (Real.continuous_sqrt.tendsto 0).comp hp2
+    rw [Real.sqrt_zero] at this
+    refine this.congr fun n => ?_
+    simp only [Function.comp_apply]
+    rw [Real.sqrt_div (sq_nonneg _), Real.sqrt_sq (Nat.cast_nonneg _)]
+  have hqn : Tendsto (fun n : ℕ => (q n : ℝ) / n) atTop (𝓝 0) := by
+    have h1 : Tendsto (fun n : ℕ => (p n : ℝ) / n) atTop (𝓝 0) := by
+      refine squeeze_zero' (Eventually.of_forall fun n => by positivity) ?_ hp2
+      filter_upwards [hp.eventually_ge_atTop 1] with n hn
+      have h1 : (1 : ℝ) ≤ p n := by exact_mod_cast hn
+      exact div_le_div_of_nonneg_right (by nlinarith) (Nat.cast_nonneg _)
+    have h2 : Tendsto (fun n : ℕ => (m : ℝ) / n) atTop (𝓝 0) :=
+      tendsto_const_div_atTop_nhds_zero_nat _
+    have h3 := h1.add h2
+    rw [add_zero] at h3
+    refine h3.congr fun n => ?_
+    simp only [hq]
+    push_cast
+    ring
+  have hmq : Tendsto (fun n : ℕ => (m : ℝ) / q n) atTop (𝓝 0) := by
+    have : Tendsto q atTop atTop := tendsto_atTop_mono (fun n => Nat.le_add_right _ _) hp
+    exact (tendsto_const_div_atTop_nhds_zero_nat (m : ℝ)).comp this
+  have hkp : Tendsto (fun n : ℕ => ((k n * p n : ℕ) : ℝ) / n) atTop (𝓝 1) := by
+    have hlow : Tendsto (fun n : ℕ => 1 - (q n : ℝ) / n - (m : ℝ) / q n) atTop (𝓝 1) := by
+      simpa using (tendsto_const_nhds.sub hqn).sub hmq
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hlow tendsto_const_nhds ?_ ?_
+    · filter_upwards [eventually_gt_atTop 0, hp.eventually_gt_atTop 0] with n hn hpn
+      have hn' : (0 : ℝ) < n := by exact_mod_cast hn
+      have hq' : (0 : ℝ) < q n := by simp only [hq]; positivity
+      have hlt : n < n / q n * q n + q n := Nat.lt_div_mul_add (by simp only [hq]; omega)
+      have hlt' : (n : ℝ) < k n * q n + q n := by simp only [hk]; exact_mod_cast hlt
+      have hkq : (k n : ℝ) * q n ≤ n := by
+        simp only [hk]; exact_mod_cast Nat.div_mul_le_self n (q n)
+      have hqe : (q n : ℝ) = p n + m := by simp [hq]
+      have hkm : (k n : ℝ) * m / n ≤ m / q n := by
+        rw [div_le_div_iff₀ hn' hq']
+        nlinarith [Nat.cast_nonneg (α := ℝ) m]
+      have e : ((k n * p n : ℕ) : ℝ) / n = (k n * q n : ℝ) / n - (k n : ℝ) * m / n := by
+        rw [hqe]; push_cast; ring
+      rw [e]
+      have h3 : 1 - (q n : ℝ) / n ≤ (k n * q n : ℝ) / n := by
+        rw [one_sub_div hn'.ne']
+        exact div_le_div_of_nonneg_right (by linarith) hn'.le
+      linarith
+    · filter_upwards [eventually_gt_atTop 0] with n hn
+      have hn' : (0 : ℝ) < n := by exact_mod_cast hn
+      rw [div_le_one hn']
+      have : k n * p n ≤ n := (Nat.mul_le_mul_left _ (show p n ≤ q n by simp [hq])).trans
+        (Nat.div_mul_le_self n (q n))
+      exact_mod_cast this
+  -- moments of the block sums
+  have hU0 : ∀ n j, ∫ ω, U n j ω ∂μ = 0 := fun n j => by
+    simp only [hU]
+    rw [integral_finsetSum _ fun r _ =>
+      integrable_of_abs_le' (measurable_mDepCentred' hg _) fun ω => hc ω _]
+    exact Finset.sum_eq_zero fun r _ => integral_mDepCentred_eq_zero hs hg hB _
+  have hU2 : ∀ n j, ∫ ω, U n j ω ^ 2 ∂μ = mDepBlockCov μ g g (p n) := fun n j => by
+    simp only [hU]
+    refine (integral_comp_block_eq hs (p n) (j * (p n + m)) (Φ := fun x : ℝ => x ^ 2)
+      ((Finset.measurable_sum _ fun r _ =>
+        measurable_mDepCentred' hg r).pow_const 2).aestronglyMeasurable).trans ?_
+    show ∫ ω, (∑ r ∈ Finset.range (p n), mDepCentred μ g ω r) ^ 2 ∂μ = _
+    simp only [mDepBlockCov, sq]
+  have hZm : ∀ (n : ℕ) j, Measurable (fun ω => (Real.sqrt n)⁻¹ * U n j ω) := fun n j =>
+    (hUm n j).const_mul _
+  -- the big blocks: Lindeberg's product limit
+  have hmain : Tendsto (fun n : ℕ => ∫ ω, cexp (↑((Real.sqrt n)⁻¹ *
+      ∑ j ∈ Finset.range (k n), U n j ω) * I) ∂μ) atTop (𝓝 (cexp (-(σ : ℂ) / 2))) := by
+    have hprod : (fun n : ℕ => ∏ j : Fin (k n),
+        ∫ ω, cexp (↑((Real.sqrt n)⁻¹ * U n j ω) * I) ∂μ) =ᶠ[atTop]
+        fun n : ℕ => ∫ ω, cexp (↑((Real.sqrt n)⁻¹ *
+          ∑ j ∈ Finset.range (k n), U n j ω) * I) ∂μ := by
+      filter_upwards [hp.eventually_gt_atTop 0] with n hpn
+      rw [integral_cexp_sum_blocks hm hg hpn, Finset.prod_range
+        (fun j => ∫ ω, cexp (↑((Real.sqrt n)⁻¹ * U n j ω) * I) ∂μ)]
+    refine Tendsto.congr' hprod ?_
+    refine tendsto_prod_integral_cexp_of_lindeberg (P := fun _ : ℕ => μ)
+      (Z := fun n (j : Fin (k n)) ω => (Real.sqrt n)⁻¹ * U n j ω) (fun n j => ?_)
+      (fun n j => ?_) ?_ ?_
+    · exact MemLp.of_bound (hZm n j).aestronglyMeasurable ((Real.sqrt n)⁻¹ * (p n * (2 * B)))
+        (Eventually.of_forall fun ω => by
+          rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (inv_nonneg.2 (Real.sqrt_nonneg _))]
+          exact mul_le_mul_of_nonneg_left (hUb n j ω) (inv_nonneg.2 (Real.sqrt_nonneg _)))
+    · show ∫ ω, (Real.sqrt n)⁻¹ * U n j ω ∂μ = 0
+      rw [integral_const_mul, hU0, mul_zero]
+    · have he : ∀ n : ℕ, ∑ j : Fin (k n), ∫ ω, ((Real.sqrt n)⁻¹ * U n j ω) ^ 2 ∂μ =
+          (k n : ℝ) * ((n : ℝ)⁻¹ * mDepBlockCov μ g g (p n)) := fun n => by
+        simp_rw [mul_pow, integral_const_mul, hU2, inv_pow, Real.sq_sqrt (Nat.cast_nonneg _)]
+        rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+      simp_rw [he]
+      have hlim := hkp.mul ((tendsto_mDepBlockCov_div hs hm hg hg hB hB).comp hp)
+      rw [one_mul] at hlim
+      refine hlim.congr' ?_
+      filter_upwards [eventually_gt_atTop 0, hp.eventually_gt_atTop 0] with n hn hpn
+      have hn' : (n : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
+      have hp' : (p n : ℝ) ≠ 0 := by exact_mod_cast hpn.ne'
+      simp only [Function.comp_apply]
+      push_cast
+      field_simp
+    · intro ε hε
+      have hev : ∀ᶠ n : ℕ in atTop, (p n : ℝ) / Real.sqrt n * (2 * B) < ε := by
+        have := hF1.mul_const (2 * B)
+        rw [zero_mul] at this
+        exact this.eventually (gt_mem_nhds hε)
+      refine tendsto_const_nhds.congr' ?_
+      filter_upwards [hev] with n hn
+      symm
+      refine Finset.sum_eq_zero fun j _ => ?_
+      refine integral_eq_zero_of_ae (Eventually.of_forall fun ω => ?_)
+      simp only [Pi.zero_apply]
+      refine indicator_of_notMem (fun h => ?_) _
+      have h' : ε < |(Real.sqrt n)⁻¹ * U n j ω| := h
+      have hle : |(Real.sqrt n)⁻¹ * U n j ω| ≤ (p n : ℝ) / Real.sqrt n * (2 * B) := by
+        rw [abs_mul, abs_of_nonneg (inv_nonneg.2 (Real.sqrt_nonneg _)), div_eq_inv_mul,
+          mul_assoc]
+        exact mul_le_mul_of_nonneg_left (hUb n j ω) (inv_nonneg.2 (Real.sqrt_nonneg _))
+      linarith
+  -- the remainder
+  set R : ℕ → Finset ℕ := fun n => Finset.range n \ bigBlocks (p n) (q n) (k n) with hR
+  have hpq : ∀ n, p n ≤ q n := fun n => by simp [hq]
+  have hdec : ∀ n ω, ∑ i ∈ Finset.range n, mDepCentred μ g ω i =
+      ∑ j ∈ Finset.range (k n), U n j ω + ∑ i ∈ R n, mDepCentred μ g ω i := fun n ω =>
+    sum_range_eq_bigBlocks_add (fun i => mDepCentred μ g ω i) (hpq n)
+      (Nat.div_mul_le_self n (q n))
+  have hkpn : ∀ n, k n * p n ≤ n := fun n =>
+    (Nat.mul_le_mul_left _ (hpq n)).trans (Nat.div_mul_le_self n (q n))
+  have hcardR : ∀ n, ((R n).card : ℝ) = n - ((k n * p n : ℕ) : ℝ) := fun n => by
+    rw [card_range_sdiff_bigBlocks (hpq n) (Nat.div_mul_le_self n (q n)),
+      Nat.cast_sub (hkpn n)]
+  set e : ℕ → ℝ := fun n => (1 - ((k n * p n : ℕ) : ℝ) / n) * ((2 * m + 1) * (2 * B) ^ 2)
+    with he_def
+  have he0 : Tendsto e atTop (𝓝 0) := by
+    have := ((tendsto_const_nhds (x := (1 : ℝ))).sub hkp).mul_const
+      ((2 * (m : ℝ) + 1) * (2 * B) ^ 2)
+    rw [sub_self, zero_mul] at this
+    exact this
+  have hbound : ∀ ε : ℝ, 0 < ε → ∀ n : ℕ, 0 < n →
+      ‖(∫ ω, cexp (↑((Real.sqrt n)⁻¹ * ∑ i ∈ Finset.range n, mDepCentred μ g ω i) * I) ∂μ) -
+        ∫ ω, cexp (↑((Real.sqrt n)⁻¹ * ∑ j ∈ Finset.range (k n), U n j ω) * I) ∂μ‖ ≤
+        ε + e n / ε := by
+    intro ε hε n hn
+    have hn' : (0 : ℝ) < n := by exact_mod_cast hn
+    set D : (ℕ → ℝ) → ℝ := fun ω => (Real.sqrt n)⁻¹ * ∑ i ∈ R n, mDepCentred μ g ω i with hD
+    have hDm : Measurable D :=
+      (Finset.measurable_sum _ fun i _ => measurable_mDepCentred' hg i).const_mul _
+    have hRb : ∀ ω, |∑ i ∈ R n, mDepCentred μ g ω i| ≤ (R n).card * (2 * B) := fun ω => by
+      refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+      refine (Finset.sum_le_sum fun i _ => hc ω i).trans ?_
+      rw [Finset.sum_const, nsmul_eq_mul]
+    have hD2i : Integrable (fun ω => D ω ^ 2) μ := integrable_of_abs_le' (hDm.pow_const 2)
+      (C := ((Real.sqrt n)⁻¹ * ((R n).card * (2 * B))) ^ 2) fun ω => by
+        rw [abs_pow]
+        refine pow_le_pow_left₀ (abs_nonneg _) ?_ 2
+        simp only [hD]
+        rw [abs_mul, abs_of_nonneg (inv_nonneg.2 (Real.sqrt_nonneg _))]
+        exact mul_le_mul_of_nonneg_left (hRb ω) (inv_nonneg.2 (Real.sqrt_nonneg _))
+    have hpt : ∀ ω, ‖cexp (↑((Real.sqrt n)⁻¹ * ∑ i ∈ Finset.range n, mDepCentred μ g ω i) * I) -
+        cexp (↑((Real.sqrt n)⁻¹ * ∑ j ∈ Finset.range (k n), U n j ω) * I)‖ ≤
+        ε + D ω ^ 2 / ε := fun ω => by
+      refine (norm_cexp_mul_I_sub_le _ _).trans ?_
+      rw [hdec n ω, mul_add, add_sub_cancel_left]
+      exact abs_le_add_sq_div hε
+    have hS : Measurable fun ω => (Real.sqrt n)⁻¹ * ∑ i ∈ Finset.range n, mDepCentred μ g ω i :=
+      (Finset.measurable_sum _ fun i _ => measurable_mDepCentred' hg i).const_mul _
+    have hA : Measurable fun ω => (Real.sqrt n)⁻¹ * ∑ j ∈ Finset.range (k n), U n j ω :=
+      (Finset.measurable_sum _ fun j _ => hUm n j).const_mul _
+    rw [← integral_sub (integrable_cexp_ofReal_mul_I_of_measurable hS)
+      (integrable_cexp_ofReal_mul_I_of_measurable hA)]
+    refine (norm_integral_le_of_norm_le ((integrable_const ε).add (hD2i.div_const ε))
+      (Eventually.of_forall hpt)).trans ?_
+    have hconst : ∫ _ω, ε ∂μ = ε := by simp
+    show ∫ ω, (ε + D ω ^ 2 / ε) ∂μ ≤ _
+    rw [integral_add (integrable_const ε) (hD2i.div_const ε), hconst, integral_div]
+    gcongr
+    have hD2 : ∫ ω, D ω ^ 2 ∂μ =
+        (n : ℝ)⁻¹ * ∫ ω, (∑ i ∈ R n, mDepCentred μ g ω i) ^ 2 ∂μ := by
+      simp only [hD, mul_pow, integral_const_mul, inv_pow, Real.sq_sqrt hn'.le]
+    rw [hD2]
+    calc (n : ℝ)⁻¹ * ∫ ω, (∑ i ∈ R n, mDepCentred μ g ω i) ^ 2 ∂μ
+        ≤ (n : ℝ)⁻¹ * ((R n).card * ((2 * m + 1) * (2 * B) ^ 2)) :=
+          mul_le_mul_of_nonneg_left (integral_sq_sum_mDepCentred_le hm hs hg hB (R n))
+            (by positivity)
+      _ = e n := by
+          rw [hcardR]
+          simp only [he_def]
+          field_simp
+  have hrem : Tendsto (fun n : ℕ =>
+      (∫ ω, cexp (↑((Real.sqrt n)⁻¹ * ∑ i ∈ Finset.range n, mDepCentred μ g ω i) * I) ∂μ) -
+        ∫ ω, cexp (↑((Real.sqrt n)⁻¹ * ∑ j ∈ Finset.range (k n), U n j ω) * I) ∂μ)
+      atTop (𝓝 0) := by
+    rw [Metric.tendsto_nhds]
+    intro δ hδ
+    have hev := he0.eventually (gt_mem_nhds (show (0 : ℝ) < δ / 2 * (δ / 2) by positivity))
+    filter_upwards [hev, eventually_gt_atTop 0] with n hn hn0
+    rw [dist_zero_right]
+    have h1 := hbound (δ / 2) (by positivity) n hn0
+    have h2 : e n / (δ / 2) < δ / 2 := by rw [div_lt_iff₀ (by positivity)]; linarith
+    linarith
+  have := hrem.add hmain
+  rw [zero_add] at this
+  exact this.congr fun n => sub_add_cancel _ _
+
+private theorem tendsto_eighthRootBlockLength_sq_div' :
+    Tendsto (fun n : ℕ => (eighthRootBlockLength n : ℝ) ^ 2 / n) atTop (𝓝 0) := by
+  have hlim : Tendsto (fun n : ℕ => (n : ℝ) ^ (-(3 / 4 : ℝ))) atTop (𝓝 0) :=
+    (tendsto_rpow_neg_atTop (by norm_num)).comp tendsto_natCast_atTop_atTop
+  refine squeeze_zero' (Eventually.of_forall fun n => by positivity) ?_ hlim
+  filter_upwards [eventually_gt_atTop 0] with n hn
+  have hn' : (0 : ℝ) < n := by exact_mod_cast hn
+  have h1 : (eighthRootBlockLength n : ℝ) ≤ (n : ℝ) ^ (1 / 8 : ℝ) :=
+    Nat.floor_le (by positivity)
+  have h2 : (eighthRootBlockLength n : ℝ) ^ 2 ≤ (n : ℝ) ^ (1 / 4 : ℝ) := by
+    calc (eighthRootBlockLength n : ℝ) ^ 2 ≤ ((n : ℝ) ^ (1 / 8 : ℝ)) ^ 2 :=
+          pow_le_pow_left₀ (Nat.cast_nonneg _) h1 2
+      _ = (n : ℝ) ^ (1 / 4 : ℝ) := by
+          rw [← Real.rpow_natCast, ← Real.rpow_mul hn'.le]
+          norm_num
+  calc (eighthRootBlockLength n : ℝ) ^ 2 / n ≤ (n : ℝ) ^ (1 / 4 : ℝ) / n :=
+        div_le_div_of_nonneg_right h2 hn'.le
+    _ = (n : ℝ) ^ (-(3 / 4 : ℝ)) := by
+        rw [div_eq_iff hn'.ne', ← Real.rpow_add_one hn'.ne']
+        norm_num
+
+/-- **The CLT for bounded functions of a stationary `m`-dependent sequence, characteristic
+function form**: for bounded measurable `g`, `E exp(i n^{-1/2} Σ_{i<n} (g(ωᵢ) − E g(ω₀))) →
+exp(−σ(g, g)/2)`, with `σ(g, g) = mDepLongRunCov μ m g g` the long-run variance. -/
+theorem tendsto_integral_cexp_mDepSum (hs : IsStationarySeq μ) (hm : IsMDependentSeq μ m)
+    (hg : Measurable g) (hB : ∀ x, |g x| ≤ B) :
+    Tendsto (fun n : ℕ => ∫ ω, cexp (↑((Real.sqrt n)⁻¹ *
+        ∑ i ∈ Finset.range n, mDepCentred μ g ω i) * I) ∂μ) atTop
+      (𝓝 (cexp (-(mDepLongRunCov μ m g g : ℂ) / 2))) :=
+  tendsto_integral_cexp_mDepSum_of_blocks hs hm hg hB eighthRootBlockLength_props.2.1
+    tendsto_eighthRootBlockLength_sq_div'
+
+end ScalarCLT
+
+section VectorCLT
+
+variable {μ : Measure (ℕ → ℝ)} [IsProbabilityMeasure μ] {m d : ℕ} {B : ℝ}
+  {f : Fin d → ℝ → ℝ}
+
+private theorem mDepCentred_sum_mul (hf : ∀ a, Measurable (f a)) (hB : ∀ a x, |f a x| ≤ B)
+    (t : Fin d → ℝ) (ω : ℕ → ℝ) (i : ℕ) :
+    mDepCentred μ (fun x => ∑ a, t a * f a x) ω i = ∑ a, t a * mDepCentred μ (f a) ω i := by
+  unfold mDepCentred
+  rw [integral_finsetSum _ fun a _ => (integrable_of_abs_le' (F := fun ω' => f a (ω' 0))
+    ((hf a).comp (measurable_pi_apply 0)) fun ω' => hB a _).const_mul (t a)]
+  simp only [integral_const_mul, mul_sub, Finset.sum_sub_distrib]
+
+private theorem abs_sum_mul_le (hB : ∀ a x, |f a x| ≤ B) (t : Fin d → ℝ) (x : ℝ) :
+    |∑ a, t a * f a x| ≤ (∑ a, |t a|) * B := by
+  refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+  rw [Finset.sum_mul]
+  refine Finset.sum_le_sum fun a _ => ?_
+  rw [abs_mul]
+  exact mul_le_mul_of_nonneg_left (hB a x) (abs_nonneg _)
+
+private theorem mDepBlockCov_sum_mul (hf : ∀ a, Measurable (f a)) (hB : ∀ a x, |f a x| ≤ B)
+    (t : Fin d → ℝ) (ℓ : ℕ) :
+    mDepBlockCov μ (fun x => ∑ a, t a * f a x) (fun x => ∑ a, t a * f a x) ℓ =
+      ∑ a, ∑ b, t a * t b * mDepBlockCov μ (f a) (f b) ℓ := by
+  set X : Fin d → (ℕ → ℝ) → ℝ := fun a ω => ∑ r ∈ Finset.range ℓ, mDepCentred μ (f a) ω r
+  have hX : ∀ a, Measurable (X a) := fun a =>
+    Finset.measurable_sum _ fun r _ => measurable_mDepCentred' (hf a) r
+  have hXb : ∀ a ω, |X a ω| ≤ ℓ * (2 * B) := fun a ω => by
+    refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+    refine (Finset.sum_le_sum fun r _ => abs_mDepCentred_le' (hB a) ω r).trans ?_
+    rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+  have hint : ∀ a b, Integrable (fun ω => X a ω * X b ω) μ := fun a b =>
+    integrable_of_abs_le' ((hX a).mul (hX b)) (C := ℓ * (2 * B) * (ℓ * (2 * B))) fun ω => by
+      rw [abs_mul]
+      exact mul_le_mul (hXb a ω) (hXb b ω) (abs_nonneg _)
+        ((abs_nonneg _).trans (hXb a ω))
+  have hsum : ∀ ω, ∑ r ∈ Finset.range ℓ, mDepCentred μ (fun x => ∑ a, t a * f a x) ω r =
+      ∑ a, t a * X a ω := fun ω => by
+    simp only [mDepCentred_sum_mul hf hB, X, Finset.mul_sum]
+    exact Finset.sum_comm
+  have hpt : ∀ ω, (∑ r ∈ Finset.range ℓ, mDepCentred μ (fun x => ∑ a, t a * f a x) ω r) *
+      (∑ r ∈ Finset.range ℓ, mDepCentred μ (fun x => ∑ a, t a * f a x) ω r) =
+      ∑ a, ∑ b, t a * t b * (X a ω * X b ω) := fun ω => by
+    rw [hsum, Finset.sum_mul_sum]
+    refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
+    ring
+  unfold mDepBlockCov
+  simp_rw [hpt]
+  rw [integral_finsetSum _ fun a _ => integrable_finsetSum _ fun b _ => (hint a b).const_mul _]
+  refine Finset.sum_congr rfl fun a _ => ?_
+  rw [integral_finsetSum _ fun b _ => (hint a b).const_mul _]
+  exact Finset.sum_congr rfl fun b _ => integral_const_mul _ _
+
+/-- The long-run variance of a linear combination:
+`σ(Σ tₐ fₐ, Σ tₐ fₐ) = Σ_{a,b} tₐ t_b σ(fₐ, f_b)`. -/
+theorem mDepLongRunCov_sum_mul (hs : IsStationarySeq μ) (hm : IsMDependentSeq μ m)
+    (hf : ∀ a, Measurable (f a)) (hB : ∀ a x, |f a x| ≤ B) (t : Fin d → ℝ) :
+    mDepLongRunCov μ m (fun x => ∑ a, t a * f a x) (fun x => ∑ a, t a * f a x) =
+      ∑ a, ∑ b, t a * t b * mDepLongRunCov μ m (f a) (f b) := by
+  have hgm : Measurable fun x => ∑ a, t a * f a x :=
+    Finset.measurable_sum _ fun a _ => (hf a).const_mul _
+  have h1 := tendsto_mDepBlockCov_div hs hm hgm hgm (abs_sum_mul_le hB t) (abs_sum_mul_le hB t)
+  have h2 : Tendsto (fun ℓ : ℕ => ∑ a, ∑ b, t a * t b * (mDepBlockCov μ (f a) (f b) ℓ / ℓ))
+      atTop (𝓝 (∑ a, ∑ b, t a * t b * mDepLongRunCov μ m (f a) (f b))) :=
+    tendsto_finsetSum _ fun a _ => tendsto_finsetSum _ fun b _ =>
+      (tendsto_mDepBlockCov_div hs hm (hf a) (hf b) (hB a) (hB b)).const_mul _
+  refine tendsto_nhds_unique h1 (h2.congr fun ℓ => ?_)
+  rw [mDepBlockCov_sum_mul hf hB t ℓ, Finset.sum_div]
+  refine Finset.sum_congr rfl fun a _ => ?_
+  rw [Finset.sum_div]
+  exact Finset.sum_congr rfl fun b _ => by ring
+
+/-- The normalized sum vector `n^{-1/2} Σ_{i<n} (fₐ(ωᵢ) − E fₐ(ω₀))`, `a < d`. -/
+noncomputable def mDepSumVec (μ : Measure (ℕ → ℝ)) (f : Fin d → ℝ → ℝ) (n : ℕ)
+    (ω : ℕ → ℝ) : EuclideanSpace ℝ (Fin d) :=
+  WithLp.toLp 2 fun a => (Real.sqrt n)⁻¹ * ∑ i ∈ Finset.range n, mDepCentred μ (f a) ω i
+
+omit [IsProbabilityMeasure μ] in
+theorem measurable_mDepSumVec (hf : ∀ a, Measurable (f a)) (n : ℕ) :
+    Measurable (mDepSumVec μ f n) :=
+  (WithLp.measurable_toLp 2 _).comp (measurable_pi_iff.2 fun a =>
+    (Finset.measurable_sum _ fun i _ => measurable_mDepCentred' (hf a) i).const_mul _)
+
+/-- **The finite-dimensional central limit theorem for bounded functions of a strictly
+stationary `m`-dependent sequence.** Let `μ` be the law on `ℝ^ℕ` of a strictly stationary
+`m`-dependent sequence and `f₁, …, f_d` bounded measurable functions. Then
+`n^{-1/2} Σ_{i<n} (f(ωᵢ) − E f(ω₀)) ⇝ N(0, Σ)` in `ℝ^d`, with `Σ` the long-run covariance
+matrix, `Σ_{ab} = Cov(fₐ(ω₀), f_b(ω₀)) + Σ_{s=1}^{m} (Cov(fₐ(ω₀), f_b(ω_s)) +
+Cov(f_b(ω₀), fₐ(ω_s)))`. -/
+theorem tendstoInDistribution_mDepSumVec (hs : IsStationarySeq μ) (hm : IsMDependentSeq μ m)
+    (hf : ∀ a, Measurable (f a)) (hB : ∀ a x, |f a x| ≤ B) :
+    TendstoInDistribution (mDepSumVec μ f) atTop id (fun _ => μ)
+      (multivariateGaussian 0 (mDepLongRunCovMatrix μ m f)) := by
+  have hPSD := posSemidef_mDepLongRunCovMatrix hs hm hf hB
+  refine TendstoInDistribution.of_tendsto_charFun
+    (fun n => (measurable_mDepSumVec hf n).aemeasurable) aemeasurable_id fun t => ?_
+  rw [Measure.map_id, charFun_multivariateGaussian hPSD, inner_zero_right, ofReal_zero, zero_mul,
+    zero_sub]
+  set g : ℝ → ℝ := fun x => ∑ a, t a * f a x
+  have hgm : Measurable g := Finset.measurable_sum _ fun a _ => (hf a).const_mul _
+  have hq : t ⬝ᵥ mDepLongRunCovMatrix μ m f *ᵥ t = mDepLongRunCov μ m g g := by
+    rw [mDepLongRunCov_sum_mul hs hm hf hB t]
+    simp only [dotProduct, Matrix.mulVec, Finset.mul_sum, mDepLongRunCovMatrix, Matrix.of_apply]
+    refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
+    ring
+  have hinner : ∀ (n : ℕ) (ω : ℕ → ℝ), ⟪mDepSumVec μ f n ω, t⟫ =
+      (Real.sqrt n)⁻¹ * ∑ i ∈ Finset.range n, mDepCentred μ g ω i := fun n ω => by
+    simp only [mDepSumVec, PiLp.inner_apply, RCLike.inner_apply, conj_trivial,
+      mDepCentred_sum_mul hf hB, g]
+    simp only [Finset.mul_sum]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun a _ => ?_
+    ring
+  have hch : ∀ n : ℕ, charFun (μ.map (mDepSumVec μ f n)) t =
+      ∫ ω, cexp (↑((Real.sqrt n)⁻¹ * ∑ i ∈ Finset.range n, mDepCentred μ g ω i) * I) ∂μ :=
+    fun n => by
+      rw [charFun_apply, integral_map (measurable_mDepSumVec hf n).aemeasurable
+        (by fun_prop)]
+      simp_rw [hinner]
+  simp_rw [hch]
+  rw [hq, ← neg_div]
+  exact tendsto_integral_cexp_mDepSum hs hm hgm (abs_sum_mul_le hB t)
+
+end VectorCLT
+
+
+section Identification
+
+variable {μ : Measure (ℕ → ℝ)} [IsProbabilityMeasure μ] {m : ℕ}
+
+private theorem abs_weightedIndicator_le_abs' (φ : ℝ → ℝ) (t x : ℝ) :
+    |weightedIndicator φ t x| ≤ |φ t| := by
+  rw [weightedIndicator, abs_mul]
+  refine mul_le_of_le_one_right (abs_nonneg _) ?_
+  simp only [Set.indicator_apply]
+  split_ifs <;> norm_num
+
+private theorem abs_weightedIndicator_le_sum {d : ℕ} (φ : ℝ → ℝ) (c : Fin d → ℝ) (a : Fin d)
+    (x : ℝ) : |weightedIndicator φ (c a) x| ≤ ∑ b, |φ (c b)| :=
+  (abs_weightedIndicator_le_abs' φ (c a) x).trans
+    (Finset.single_le_sum (f := fun b => |φ (c b)|) (fun _ _ => abs_nonneg _)
+      (Finset.mem_univ a))
+
+/-- The weighted empirical process at `t` is the normalized centred sum of `f_t(ωᵢ)`:
+`φ(t) √n (𝔽ₙ(t) − F(t)) = n^{-1/2} Σ_{i<n} (f_t(ωᵢ) − E f_t(ω₀))`, `F` the distribution function
+of `ω₀`. -/
+theorem weightedEmpProcFun_eq_mDepCentred (φ : ℝ → ℝ) (n : ℕ)
+    (ω : ℕ → ℝ) (t : ℝ) :
+    weightedEmpProcFun (μ.map fun ω => ω 0) φ n ω t =
+      (Real.sqrt n)⁻¹ * ∑ i ∈ Finset.range n, mDepCentred μ (weightedIndicator φ t) ω i := by
+  have : IsProbabilityMeasure (μ.map fun ω : ℕ → ℝ => ω 0) :=
+    (Measure.isProbabilityMeasure_map_iff (measurable_pi_apply 0).aemeasurable).2 inferInstance
+  have h := empProc_weightedIndicator (μ.map fun ω : ℕ → ℝ => ω 0) φ (fun i : Fin n => ω i) t
+  rw [weightedEmpProcFun, empiricalCDF, ← h, empProc,
+    integral_map (measurable_pi_apply 0).aemeasurable
+      (measurable_weightedIndicator φ t).aestronglyMeasurable,
+    Finset.sum_range (fun i => mDepCentred μ (weightedIndicator φ t) ω i)]
+  rfl
+
+/-- **The finite-dimensional laws of every weak limit of the weighted empirical process of a
+stationary `m`-dependent sequence.** Let `μ` be the law of a strictly stationary `m`-dependent
+sequence with marginal `P`, `φ` measurable with `sup_t |f_t(x) − P f_t| < ∞` for every `x`
+(`f_t = weightedIndicator φ t`). If `Zₙ = φ √n (𝔽ₙ − F) ⇝ L` in `B_m(ℝ)`, then for all
+`t₁, …, t_d` the law of `(z(t₁), …, z(t_d))` under `L` is `N(0, Σ)`,
+`Σ_{ab} = σ(f_{tₐ}, f_{t_b})` the long-run covariance (`mDepLongRunCov`). -/
+theorem map_coordVec_eq_of_weakConv_weightedEmpProc_of_mDep (hs : IsStationarySeq μ)
+    (hm : IsMDependentSeq μ m) {φ : ℝ → ℝ} (hφ : Measurable φ)
+    (hB : IsPointwiseCentredBounded (μ.map fun ω => ω 0) (weightedIndicatorClass φ))
+    {L : Measure (BoundedMeasurable ℝ)} [IsProbabilityMeasure L]
+    (hL : WeakConv (fun _ : ℕ => μ) (weightedEmpProc (μ.map fun ω => ω 0) φ) atTop L)
+    {d : ℕ} (c : Fin d → ℝ) :
+    (L.map Subtype.val).map (coordVec c) =
+      multivariateGaussian 0 (mDepLongRunCovMatrix μ m fun j => weightedIndicator φ (c j)) := by
+  have : IsProbabilityMeasure (μ.map fun ω : ℕ → ℝ => ω 0) :=
+    (Measure.isProbabilityMeasure_map_iff (measurable_pi_apply 0).aemeasurable).2 inferInstance
+  have h1 := (hL.map continuous_subtype_val).map (continuous_coordVec c)
+  have hf : ∀ a, Measurable (weightedIndicator φ (c a)) := fun a =>
+    measurable_weightedIndicator φ (c a)
+  have h2 := tendstoInDistribution_mDepSumVec hs hm hf (abs_weightedIndicator_le_sum φ c)
+  have heq : (fun n ω => coordVec c ((weightedEmpProc (μ.map fun ω => ω 0) φ n ω :
+      BoundedMeasurable ℝ) : LInf ℝ)) =
+      mDepSumVec μ (fun j => weightedIndicator φ (c j)) := by
+    funext n ω
+    simp only [coordVec, mDepSumVec]
+    congr 1
+    funext j
+    rw [← boundedMeasurableEval_apply, weightedEmpProc_apply _ hφ hB,
+      weightedEmpProcFun_eq_mDepCentred]
+  have h2' := (weakConv_iff_tendstoInDistribution (measurable_mDepSumVec (μ := μ) hf)
+    measurable_id).2 h2
+  rw [Measure.map_id, ← heq] at h2'
+  exact h1.unique h2'
+
+/-- **Identification of the weak limit for `m`-dependent data (process form).** Under the
+hypotheses of `map_coordVec_eq_of_weakConv_weightedEmpProc_of_mDep`, the coordinate process
+`t ↦ z(t)` under `L` is a centred Gaussian process with covariance kernel
+`(s, t) ↦ σ(f_s, f_t)`, the long-run covariance of `f_s(X)` and `f_t(X)`:
+`Cov(f_s(X₀), f_t(X₀)) + Σ_{j=1}^{m} (Cov(f_s(X₀), f_t(X_j)) + Cov(f_t(X₀), f_s(X_j)))`. -/
+theorem isCenteredGaussianProcess_of_weakConv_weightedEmpProc_of_mDep (hs : IsStationarySeq μ)
+    (hm : IsMDependentSeq μ m) {φ : ℝ → ℝ} (hφ : Measurable φ)
+    (hB : IsPointwiseCentredBounded (μ.map fun ω => ω 0) (weightedIndicatorClass φ))
+    {L : Measure (BoundedMeasurable ℝ)} [IsProbabilityMeasure L]
+    (hL : WeakConv (fun _ : ℕ => μ) (weightedEmpProc (μ.map fun ω => ω 0) φ) atTop L) :
+    IsCenteredGaussianProcess (fun t (h : BoundedMeasurable ℝ) => boundedMeasurableEval ℝ h t)
+      (fun s t => mDepLongRunCov μ m (weightedIndicator φ s) (weightedIndicator φ t)) L := by
+  have h := isCenteredGaussianProcess_coord_of_map_coordVec_eq (L := L.map Subtype.val)
+    (K := fun s t => mDepLongRunCov μ m (weightedIndicator φ s) (weightedIndicator φ t))
+    (fun _ c => posSemidef_mDepLongRunCovMatrix hs hm
+      (fun a => measurable_weightedIndicator φ (c a)) (abs_weightedIndicator_le_sum φ c))
+    (fun _ c => map_coordVec_eq_of_weakConv_weightedEmpProc_of_mDep hs hm hφ hB hL c)
+  exact h.comp_of_map measurable_subtype_coe fun t => (continuous_apply_linf t).measurable
+
+end Identification
+
+section Assembly
+
+variable {μ : Measure (ℕ → ℝ)} [IsProbabilityMeasure μ] {m : ℕ}
+
+/-- Block lengths `ℓₙ = O(n^γ)` with `γ < 1/2` satisfy `ℓₙ²/n → 0`. -/
+private theorem tendsto_sq_div_of_isBigO_rpow {ℓ : ℕ → ℕ} {γ : ℝ} (hγ : γ < 1 / 2)
+    (hℓγ : (fun n => (ℓ n : ℝ)) =O[atTop] fun n => (n : ℝ) ^ γ) :
+    Tendsto (fun n : ℕ => (ℓ n : ℝ) ^ 2 / n) atTop (𝓝 0) := by
+  obtain ⟨C, hC⟩ := hℓγ.bound
+  have hlim : Tendsto (fun n : ℕ => C ^ 2 * (n : ℝ) ^ (-(1 - 2 * γ))) atTop (𝓝 0) := by
+    have := ((tendsto_rpow_neg_atTop (by linarith : 0 < 1 - 2 * γ)).comp
+      tendsto_natCast_atTop_atTop).const_mul (C ^ 2)
+    rw [mul_zero] at this
+    exact this
+  refine squeeze_zero' (Eventually.of_forall fun n => by positivity) ?_ hlim
+  filter_upwards [hC, eventually_gt_atTop 0] with n hn hn0
+  have hn' : (0 : ℝ) < n := by exact_mod_cast hn0
+  rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (Nat.cast_nonneg _),
+    abs_of_nonneg (by positivity)] at hn
+  have e : ((n : ℝ) ^ γ) ^ 2 = (n : ℝ) ^ (2 * γ) := by
+    rw [← Real.rpow_mul_natCast hn'.le]
+    ring_nf
+  have h2 : (ℓ n : ℝ) ^ 2 ≤ C ^ 2 * (n : ℝ) ^ (2 * γ) := by
+    calc (ℓ n : ℝ) ^ 2 ≤ (C * (n : ℝ) ^ γ) ^ 2 := pow_le_pow_left₀ (Nat.cast_nonneg _) hn 2
+      _ = C ^ 2 * (n : ℝ) ^ (2 * γ) := by rw [mul_pow, e]
+  calc (ℓ n : ℝ) ^ 2 / n ≤ C ^ 2 * (n : ℝ) ^ (2 * γ) / n :=
+        div_le_div_of_nonneg_right h2 hn'.le
+    _ = C ^ 2 * (n : ℝ) ^ (-(1 - 2 * γ)) := by
+        rw [show -(1 - 2 * γ) = 2 * γ - 1 by ring, Real.rpow_sub_one hn'.ne', mul_div_assoc]
+
+/-- **Bootstrap consistency from conditional asymptotic equicontinuity** (the assembly for the
+class-indexed circular block bootstrap process of `m`-dependent data). Let `μ` be the law of a
+strictly stationary `m`-dependent sequence with marginal `P`, `φ` measurable with an envelope
+`G ∈ L₁(P)` of the weighted class, block lengths `ℓₙ → ∞` with `ℓₙ²/n → 0`, `kₙ = ⌊n/ℓₙ⌋`, and
+`L` a tight Borel probability law on `B_m(ℝ)` with `φ √n (𝔽ₙ − F) ⇝ L`. Let `ρ_L` be the
+semimetric `ρ_L(s, t) = ∫ min(|z(s) − z(t)|, 1) dL(z)` (`truncDist`). If the oscillation
+`∫ min(2, sup_{ρ_L(s, t) < δ} |z(s) − z(t)|)` of the conditional law of BZ16's class-indexed
+process `V*ₙ = circBlockBootProc` is small in outer probability for small `δ` (`hosc`), then
+`V*ₙ` is consistent for `L`: `μ*(d_BL(law_I V*ₙ, L) > ε) → 0`. The finite-dimensional part is
+`tendsto_measure_dBL_circBlockBootProc_fidi` with the limit marginals identified by
+`map_coordVec_eq_of_weakConv_weightedEmpProc_of_mDep`; total boundedness of `(ℝ, ρ_L)` and the
+uniform `ρ_L`-continuity of `L`-almost all paths come from tightness
+(`totallyBounded_and_ae_uniformContinuous_truncDist`). -/
+theorem tendsto_measure_dBL_circBlockBootProc_of_osc (hs : IsStationarySeq μ)
+    (hm : IsMDependentSeq μ m) {φ G : ℝ → ℝ} (hφ : Measurable φ)
+    (hG : ∀ t x, |weightedIndicator φ t x| ≤ G x) (hGi : Integrable G (μ.map fun ω => ω 0))
+    {ℓ : ℕ → ℕ} (hℓ : Tendsto ℓ atTop atTop)
+    (hℓ2 : Tendsto (fun n : ℕ => (ℓ n : ℝ) ^ 2 / n) atTop (𝓝 0))
+    {L : Measure (BoundedMeasurable ℝ)} [IsProbabilityMeasure L]
+    (hLt : ∀ η : ℝ, 0 < η → ∃ C, IsCompact C ∧ L Cᶜ ≤ ENNReal.ofReal η)
+    (hL : WeakConv (fun _ : ℕ => μ) (weightedEmpProc (μ.map fun ω => ω 0) φ) atTop L)
+    (hosc : ∀ ε : ℝ, 0 < ε → ∀ η : ℝ, 0 < η → ∃ δ > 0, ∀ᶠ n in atTop,
+      μ {ω | ENNReal.ofReal ε < ∫⁻ z, ENNReal.ofReal
+        (min 2 (oscSup (truncDist (L.map Subtype.val)) δ z))
+        ∂((unifLaw fun I : Fin (n / ℓ n) → Fin n =>
+          circBlockBootProc φ n (ℓ n) (n / ℓ n) ω I).map Subtype.val)} ≤ ENNReal.ofReal η)
+    (ε : ℝ) (hε : 0 < ε) :
+    Tendsto (fun n : ℕ => μ {ω | ε < dBL (unifLaw fun I : Fin (n / ℓ n) → Fin n =>
+      circBlockBootProc φ n (ℓ n) (n / ℓ n) ω I) L}) atTop (𝓝 0) := by
+  have : IsProbabilityMeasure (μ.map fun ω : ℕ → ℝ => ω 0) :=
+    (Measure.isProbabilityMeasure_map_iff (measurable_pi_apply 0).aemeasurable).2 inferInstance
+  have hB := isPointwiseCentredBounded_weightedIndicatorClass _ hG hGi
+  set ν : Measure (LInf ℝ) := L.map Subtype.val with hν
+  have : IsProbabilityMeasure ν :=
+    (Measure.isProbabilityMeasure_map_iff measurable_subtype_coe.aemeasurable).2 inferInstance
+  obtain ⟨htb, hUC⟩ := totallyBounded_and_ae_uniformContinuous_truncDist
+    (isTight_map_val_of_compl hLt)
+  set κ : ℕ → (ℕ → ℝ) → Measure (LInf ℝ) := fun n ω =>
+    (unifLaw fun I : Fin (n / ℓ n) → Fin n =>
+      circBlockBootProc φ n (ℓ n) (n / ℓ n) ω I).map Subtype.val with hκ
+  have hcond : CondWeakConvOuterProb μ κ atTop ν := by
+    refine condWeakConvOuterProb_of_marginals_of_osc (ρ := truncDist ν) (D := univ)
+      ?_ ?_ ?_ ?_ hosc
+    · filter_upwards [eventually_gt_atTop 0] with n hn ω
+      have : Nonempty (Fin (n / ℓ n) → Fin n) := ⟨fun _ => ⟨0, hn⟩⟩
+      have := isProbabilityMeasure_unifLaw
+        (fun I : Fin (n / ℓ n) → Fin n => circBlockBootProc φ n (ℓ n) (n / ℓ n) ω I)
+      exact (Measure.isProbabilityMeasure_map_iff measurable_subtype_coe.aemeasurable).2
+        inferInstance
+    · intro δ hδ
+      let _ := truncPseudoMetric ν
+      obtain ⟨S, hSf, hS⟩ := Metric.totallyBounded_iff.1 htb δ hδ
+      refine ⟨hSf.toFinset.card, fun j => (hSf.toFinset.equivFin.symm j : ℝ),
+        fun _ => mem_univ _, fun t => ?_⟩
+      obtain ⟨s, hs', hts⟩ := mem_iUnion₂.1 (hS (mem_univ t))
+      refine ⟨hSf.toFinset.equivFin ⟨s, hSf.mem_toFinset.2 hs'⟩, ?_⟩
+      simp only [Equiv.symm_apply_apply]
+      exact hts
+    · filter_upwards [hUC] with z hz ε hε
+      obtain ⟨δ, hδ, h⟩ :=
+        (@Metric.uniformContinuous_iff ℝ ℝ (truncPseudoMetric ν) _ _).1 hz ε hε
+      refine ⟨δ, hδ, fun s t hst => ?_⟩
+      have h' := @h s t hst
+      rw [Real.dist_eq] at h'
+      exact h'.le
+    · intro d c _ ε hε
+      have hmap : ∀ n ω, (κ n ω).map (coordVec c) =
+          unifLaw fun I : Fin (n / ℓ n) → Fin n => (WithLp.toLp 2 fun a =>
+            boundedMeasurableEval ℝ (circBlockBootProc φ n (ℓ n) (n / ℓ n) ω I) (c a) :
+              EuclideanSpace ℝ (Fin d)) := fun n ω => by
+        simp only [hκ]
+        rw [Measure.map_map (continuous_coordVec c).measurable measurable_subtype_coe,
+          map_unifLaw _ ((continuous_coordVec c).measurable.comp measurable_subtype_coe)]
+        rfl
+      simp_rw [hmap]
+      rw [hν, map_coordVec_eq_of_weakConv_weightedEmpProc_of_mDep hs hm hφ hB hL c]
+      exact tendsto_measure_dBL_circBlockBootProc_fidi hs hm hφ hG c hℓ hℓ2 hε
+  rw [condWeakConvOuterProb_iff] at hcond
+  refine (hcond ε hε).congr' ?_
+  filter_upwards [eventually_gt_atTop 0] with n hn
+  congr 1
+  ext ω
+  simp only [mem_ofPred_eq, hκ, hν]
+  have : Nonempty (Fin (n / ℓ n) → Fin n) := ⟨fun _ => ⟨0, hn⟩⟩
+  have := isProbabilityMeasure_unifLaw
+    (fun I : Fin (n / ℓ n) → Fin n => circBlockBootProc φ n (ℓ n) (n / ℓ n) ω I)
+  rw [dBL_map_eq_of_isometry _ _ isometry_subtype_coe measurable_subtype_coe]
+
+end Assembly
+
+section Reduction
+
+/-- **Conditional asymptotic equicontinuity of the circular block bootstrap for `m`-dependent
+data** (stated as a Prop; proved as `mDependentCircBlockBootOsc` in
+`Literature/DistortionDependentBlockOsc.lean`, which does not use the sources cited below). For
+every probability `μ` on `ℝ^ℕ`
+under which the coordinates are strictly stationary and `m`-dependent with marginal `P`, every
+weight and block-length sequence as in `MDependentCircBlockBootstrap`, and every tight Borel
+probability `L` on `B_m(ℝ)` with `φ √n (𝔽ₙ − F) ⇝ L`: the oscillation modulus
+`∫ min(2, sup_{ρ_L(s, t) < δ} |z(s) − z(t)|)` of the conditional law of BZ16's class-indexed
+circular block bootstrap process `V*ₙ = circBlockBootProc` (with `kₙ = ⌊n/ℓₙ⌋` blocks) is small
+in outer probability for small `δ`, where `ρ_L(s, t) = ∫ min(|z(s) − z(t)|, 1) dL(z)`.
+
+Why this is true, and its source. It is a consequence of the consistency statement
+`MDependentCircBlockBootstrap` (Beutner and Zähle (2016), Theorem 5.4, p. 1198, checked, in the
+class-indexed reading of its proof, which rests on Radulovic (1996), Theorem 1): weak limits are
+unique, so `L` is the limit there; `z ↦ min(2, osc_δ(z))` is bounded by `2` and `2`-Lipschitz for
+the sup norm, so its integrals under the conditional law and under `L` differ by at most
+`2 d_BL`; and `∫ min(2, osc_δ) dL → 0` as `δ → 0` because `L`-almost all paths are uniformly
+`ρ_L`-continuous (`totallyBounded_and_ae_uniformContinuous_truncDist`) and by dominated
+convergence. This is the conditional analogue of the necessity direction of van der Vaart and
+Wellner (2023), Theorem 1.5.7 with Addendum 1.5.8 (p. 36), for the semimetric `ρ_L`. The
+implication is formalized as `mDependentCircBlockBootOsc_of_circBlockBootstrap`. Radulovic (1996)
+and Arcones and Yu (1994) are not available locally; their locators are NOT checked. -/
+def MDependentCircBlockBootOsc : Prop :=
+  ∀ (μ : Measure (ℕ → ℝ)) [IsProbabilityMeasure μ] (m : ℕ) (φ : ℝ → ℝ) (p γ : ℝ) (ℓ : ℕ → ℕ),
+    IsStationarySeq μ → IsMDependentSeq μ m → 2 < p → Continuous φ → (∀ t, 1 ≤ φ t) →
+    AntitoneOn φ (Iic 0) → MonotoneOn φ (Ici 0) →
+    Integrable (fun x => φ x ^ p) (μ.map fun ω => ω 0) →
+    Monotone ℓ → Tendsto ℓ atTop atTop → (∀ᶠ n in atTop, ℓ n < n) →
+    0 < γ → γ < (p - 2) / (2 * (p - 1)) →
+    ((fun n => (ℓ n : ℝ)) =O[atTop] fun n => (n : ℝ) ^ γ) →
+    ∀ (L : Measure (BoundedMeasurable ℝ)) [IsProbabilityMeasure L],
+      (∀ η : ℝ, 0 < η → ∃ C, IsCompact C ∧ L Cᶜ ≤ ENNReal.ofReal η) →
+      WeakConv (fun _ : ℕ => μ) (weightedEmpProc (μ.map fun ω => ω 0) φ) atTop L →
+      ∀ ε : ℝ, 0 < ε → ∀ η : ℝ, 0 < η → ∃ δ > 0, ∀ᶠ n in atTop,
+        μ {ω | ENNReal.ofReal ε < ∫⁻ z, ENNReal.ofReal
+          (min 2 (oscSup (truncDist (L.map Subtype.val)) δ z))
+          ∂((unifLaw fun I : Fin (n / ℓ n) → Fin n =>
+            circBlockBootProc φ n (ℓ n) (n / ℓ n) ω I).map Subtype.val)} ≤ ENNReal.ofReal η
+
+private theorem oscSup_le_oscSup_add {T : Type*} (ρ : T → T → ℝ) (δ : ℝ) (z z' : LInf T) :
+    oscSup ρ δ z ≤ oscSup ρ δ z' + 2 * ‖z - z'‖ := by
+  refine Real.iSup_le (fun q => ?_) (add_nonneg (oscSup_nonneg _ _ _) (by positivity))
+  have h1 := abs_sub_le_oscSup z' q.2
+  have h2 := abs_apply_le_norm (z - z') q.1.1
+  have h3 := abs_apply_le_norm (z - z') q.1.2
+  simp only [lp.coeFn_sub, Pi.sub_apply] at h2 h3
+  rw [abs_le] at h1 h2 h3 ⊢
+  constructor <;> linarith [h1.1, h1.2, h2.1, h2.2, h3.1, h3.2]
+
+private theorem min_two_oscSup_le {T : Type*} (ρ : T → T → ℝ) (δ : ℝ) (z z' : LInf T) :
+    min 2 (oscSup ρ δ z) ≤ min 2 (oscSup ρ δ z') + 2 * ‖z - z'‖ := by
+  have h := oscSup_le_oscSup_add ρ δ z z'
+  have hn : 0 ≤ ‖z - z'‖ := norm_nonneg _
+  rcases min_cases 2 (oscSup ρ δ z') with ⟨h1, -⟩ | ⟨h1, -⟩ <;> rw [h1]
+  · linarith [min_le_left 2 (oscSup ρ δ z)]
+  · linarith [min_le_right 2 (oscSup ρ δ z)]
+
+private theorem continuous_min_two_oscSup {T : Type*} (ρ : T → T → ℝ) (δ : ℝ) :
+    Continuous fun z : LInf T => min 2 (oscSup ρ δ z) :=
+  (LipschitzWith.of_le_add_mul 2 fun z z' => by
+    rw [dist_eq_norm, NNReal.coe_ofNat]
+    exact min_two_oscSup_le ρ δ z z').continuous
+
+private theorem half_min_two_oscSup_mem_BL1 {T : Type*} (ρ : T → T → ℝ) (δ : ℝ) :
+    (fun z : LInf T => min 2 (oscSup ρ δ z) / 2) ∈ BL1 (LInf T) := by
+  refine ⟨fun z => ?_, LipschitzWith.of_le_add_mul 1 fun z z' => ?_⟩
+  · have h0 := le_min zero_le_two (oscSup_nonneg ρ δ z)
+    rw [abs_le]
+    constructor <;> linarith [min_le_left 2 (oscSup ρ δ z)]
+  · have := min_two_oscSup_le ρ δ z z'
+    rw [dist_eq_norm, NNReal.coe_one, one_mul]
+    linarith
+
+private theorem norm_min_two_oscSup_le {T : Type*} (ρ : T → T → ℝ) (δ : ℝ) (z : LInf T) :
+    ‖min 2 (oscSup ρ δ z)‖ ≤ 2 := by
+  rw [Real.norm_eq_abs, abs_of_nonneg (le_min zero_le_two (oscSup_nonneg ρ δ z))]
+  exact min_le_left _ _
+
+/-- **`MDependentCircBlockBootstrap` implies `MDependentCircBlockBootOsc`.** Let `L'` be the
+tight limit with block-bootstrap consistency provided by `MDependentCircBlockBootstrap`; weak
+limits are unique, so `L' = L`. The map `h_δ(z) = min(2, sup_{ρ_L(s, t) < δ} |z(s) − z(t)|)` is
+bounded by `2` and `2`-Lipschitz for the sup norm, so `h_δ / 2 ∈ BL₁` and
+`∫ h_δ d(law_I V*ₙ) ≤ ∫ h_δ dL + 2 d_BL(law_I V*ₙ, L)`; and `∫ h_δ dL → 0` as `δ → 0` by dominated
+convergence, since `L`-almost all paths are uniformly `ρ_L`-continuous
+(`totallyBounded_and_ae_uniformContinuous_truncDist`). -/
+theorem mDependentCircBlockBootOsc_of_circBlockBootstrap (h : MDependentCircBlockBootstrap) :
+    MDependentCircBlockBootOsc := by
+  intro μ _ m φ p γ ℓ hs hm hp hφc hφ1 hanti hmono hint hℓm hℓ hℓn hγ0 hγ hℓγ L _ hLt hL
+    ε hε η hη
+  obtain ⟨L', hL'p, -, hL', hboot⟩ :=
+    h μ m φ p γ ℓ hs hm hp hφc hφ1 hanti hmono hint hℓm hℓ hℓn hγ0 hγ hℓγ
+  have : IsProbabilityMeasure L' := hL'p
+  have hLL : L' = L := hL'.unique hL
+  rw [hLL] at hboot
+  have hνp : IsProbabilityMeasure (L.map Subtype.val) :=
+    (Measure.isProbabilityMeasure_map_iff measurable_subtype_coe.aemeasurable).2 inferInstance
+  obtain ⟨-, hUC⟩ := totallyBounded_and_ae_uniformContinuous_truncDist
+    (isTight_map_val_of_compl hLt)
+  have hlim : Tendsto (fun k : ℕ => ∫ z, min 2 (oscSup (truncDist (L.map Subtype.val))
+      (1 / ((k : ℝ) + 1)) z) ∂(L.map Subtype.val)) atTop (𝓝 0) := by
+    have := tendsto_integral_of_dominated_convergence (μ := L.map Subtype.val)
+      (F := fun k : ℕ => fun z : LInf ℝ =>
+        min 2 (oscSup (truncDist (L.map Subtype.val)) (1 / ((k : ℝ) + 1)) z))
+      (f := fun _ => (0 : ℝ)) (fun _ => (2 : ℝ))
+      (fun k => (continuous_min_two_oscSup _ _).aestronglyMeasurable) (integrable_const 2)
+      (fun k => Eventually.of_forall fun z => norm_min_two_oscSup_le _ _ z) ?_
+    · simpa using this
+    filter_upwards [hUC] with z hz
+    rw [Metric.tendsto_atTop]
+    intro e he
+    obtain ⟨δ, hδ, hzδ⟩ := (@Metric.uniformContinuous_iff ℝ ℝ
+      (truncPseudoMetric (L.map Subtype.val)) _ _).1 hz (e / 2) (half_pos he)
+    obtain ⟨K, hK⟩ := exists_nat_one_div_lt hδ
+    refine ⟨K, fun k hk => ?_⟩
+    have hk' : 1 / ((k : ℝ) + 1) ≤ 1 / ((K : ℝ) + 1) := by gcongr
+    have hosc : oscSup (truncDist (L.map Subtype.val)) (1 / ((k : ℝ) + 1)) z ≤ e / 2 := by
+      refine Real.iSup_le (fun q => ?_) (half_pos he).le
+      have h' := @hzδ q.1.1 q.1.2 (q.2.trans_le (hk'.trans hK.le))
+      rw [Real.dist_eq] at h'
+      exact h'.le
+    rw [Real.dist_eq, sub_zero,
+      abs_of_nonneg (le_min zero_le_two (oscSup_nonneg _ _ _))]
+    exact (min_le_right _ _).trans_lt (hosc.trans_lt (half_lt_self he))
+  obtain ⟨K, hK⟩ := (hlim.eventually (gt_mem_nhds (half_pos hε))).exists
+  refine ⟨1 / ((K : ℝ) + 1), by positivity, ?_⟩
+  have hev := ENNReal.tendsto_nhds_zero.1 (hboot (ε / 4) (by positivity)) (ENNReal.ofReal η)
+    (ENNReal.ofReal_pos.2 hη)
+  filter_upwards [hev, eventually_gt_atTop 0] with n hn hn0
+  refine (measure_mono fun ω hω => ?_).trans hn
+  simp only [mem_ofPred_eq] at hω ⊢
+  by_contra hle
+  rw [not_lt] at hle
+  have : Nonempty (Fin (n / ℓ n) → Fin n) := ⟨fun _ => ⟨0, hn0⟩⟩
+  have := isProbabilityMeasure_unifLaw
+    (fun I : Fin (n / ℓ n) → Fin n => circBlockBootProc φ n (ℓ n) (n / ℓ n) ω I)
+  have hUp : IsProbabilityMeasure ((unifLaw fun I : Fin (n / ℓ n) → Fin n =>
+      circBlockBootProc φ n (ℓ n) (n / ℓ n) ω I).map Subtype.val) :=
+    (Measure.isProbabilityMeasure_map_iff measurable_subtype_coe.aemeasurable).2 inferInstance
+  have hd := abs_integral_sub_le_dBL (μ := (unifLaw fun I : Fin (n / ℓ n) → Fin n =>
+      circBlockBootProc φ n (ℓ n) (n / ℓ n) ω I).map Subtype.val) (ν := L.map Subtype.val)
+    (half_min_two_oscSup_mem_BL1 (truncDist (L.map Subtype.val)) (1 / ((K : ℝ) + 1)))
+  rw [dBL_map_eq_of_isometry _ _ isometry_subtype_coe measurable_subtype_coe, integral_div,
+    integral_div] at hd
+  have hint' : Integrable (fun z => min 2 (oscSup (truncDist (L.map Subtype.val))
+      (1 / ((K : ℝ) + 1)) z)) ((unifLaw fun I : Fin (n / ℓ n) → Fin n =>
+        circBlockBootProc φ n (ℓ n) (n / ℓ n) ω I).map Subtype.val) :=
+    (integrable_const (2 : ℝ)).mono' (continuous_min_two_oscSup _ _).aestronglyMeasurable
+      (Eventually.of_forall fun z => norm_min_two_oscSup_le _ _ z)
+  rw [← ofReal_integral_eq_lintegral_ofReal hint'
+    (Eventually.of_forall fun z => le_min zero_le_two (oscSup_nonneg _ _ _))] at hω
+  have hω' := ((ENNReal.ofReal_lt_ofReal_iff').1 hω).1
+  rw [abs_le] at hd
+  linarith [hd.1, hd.2]
+
+/-- **`MDependentCircBlockBootstrap` from the unconditional FCLT and conditional asymptotic
+equicontinuity.** The block-bootstrap statement follows from the weighted FCLT
+`MDependentWeightedFCLT` (existence of the tight limit `L`) and the conditional equicontinuity
+`MDependentCircBlockBootOsc` (both proved: `mDependentWeightedFCLT`, `mDependentCircBlockBootOsc`;
+the statement itself is also proved directly as `mDependentCircBlockBootstrap`); the conditional
+finite-dimensional CLT, the
+identification of the marginals of `L` and the assembly are proved
+(`tendsto_measure_dBL_circBlockBootProc_of_osc`). -/
+theorem mDependentCircBlockBootstrap_of_fclt_of_osc (hF : MDependentWeightedFCLT)
+    (hO : MDependentCircBlockBootOsc) : MDependentCircBlockBootstrap := by
+  intro μ _ m φ p γ ℓ hs hm hp hφc hφ1 hanti hmono hint hℓm hℓ hℓn hγ0 hγ hℓγ
+  obtain ⟨L, hL, hLt, hconv⟩ := hF μ m φ p hs hm hp hφc hφ1 hanti hmono hint
+  refine ⟨L, hL, hLt, hconv, fun ε hε => ?_⟩
+  have hγ2 : γ < 1 / 2 := by
+    refine hγ.trans ?_
+    rw [div_lt_iff₀ (by linarith)]
+    linarith
+  have hG := abs_weightedIndicator_le (fun t => zero_le_one.trans (hφ1 t)) hanti hmono
+  have hGi : Integrable φ (μ.map fun ω => ω 0) := by
+    refine hint.mono' hφc.measurable.aestronglyMeasurable (Eventually.of_forall fun x => ?_)
+    rw [Real.norm_eq_abs, abs_of_nonneg (zero_le_one.trans (hφ1 x))]
+    exact Real.self_le_rpow_of_one_le (hφ1 x) (by linarith)
+  exact tendsto_measure_dBL_circBlockBootProc_of_osc hs hm hφc.measurable hG hGi hℓ
+    (tendsto_sq_div_of_isBigO_rpow hγ2 hℓγ) hLt hconv
+    (hO μ m φ p γ ℓ hs hm hp hφc hφ1 hanti hmono hint hℓm hℓ hℓn hγ0 hγ hℓγ L hLt hconv) ε hε
+
+/-- **Corrected BZ16, Theorem 5.4, for `m`-dependent data, with the limit identified**: given
+`MDependentWeightedFCLT` and `MDependentCircBlockBootOsc` as hypotheses (the hypothesis-free
+version is `exists_gaussian_weakConv_and_blockBootstrap_of_mDep` in
+`Literature/DistortionDependentBlockOsc.lean`) and the hypotheses of
+`MDependentCircBlockBootstrap`, there is a tight law `L` on `B_m(ℝ)` whose coordinate process is
+centred Gaussian with the long-run covariance kernel `σ(f_s, f_t)`, `φ √n (𝔽ₙ − F) ⇝ L`, and
+the normalized circular block bootstrap `Ẑ*ₙ = weightedBlockBootProc` is consistent for `L` in
+outer probability. Here `σ(f_s, f_t) = φ(s) φ(t) Γ(s, t)`, with `Γ` the covariance function of
+`B_F` printed in BZ16, Theorem 5.4 (p. 1198): the library's `f_t` differs from BZ16's `f_x` only
+by a constant for `t ≥ 0`, which does not change covariances, and for `m`-dependent data the
+lag sum in `Γ` terminates at lag `m`. -/
+theorem exists_gaussian_weakConv_and_blockBootstrap_of_mDependent
+    (hF : MDependentWeightedFCLT) (hO : MDependentCircBlockBootOsc)
+    (μ : Measure (ℕ → ℝ)) [IsProbabilityMeasure μ]
+    {m : ℕ} {φ : ℝ → ℝ} {p γ : ℝ} {ℓ : ℕ → ℕ} (hs : IsStationarySeq μ)
+    (hm : IsMDependentSeq μ m) (hp : 2 < p) (hφc : Continuous φ) (hφ1 : ∀ t, 1 ≤ φ t)
+    (hanti : AntitoneOn φ (Iic 0)) (hmono : MonotoneOn φ (Ici 0))
+    (hint : Integrable (fun x => φ x ^ p) (μ.map fun ω => ω 0)) (hℓm : Monotone ℓ)
+    (hℓ : Tendsto ℓ atTop atTop) (hℓn : ∀ᶠ n in atTop, ℓ n < n) (hγ0 : 0 < γ)
+    (hγ : γ < (p - 2) / (2 * (p - 1)))
+    (hℓγ : (fun n => (ℓ n : ℝ)) =O[atTop] fun n => (n : ℝ) ^ γ) :
+    ∃ L : Measure (BoundedMeasurable ℝ), IsProbabilityMeasure L ∧
+      (∀ η : ℝ, 0 < η → ∃ C, IsCompact C ∧ L Cᶜ ≤ ENNReal.ofReal η) ∧
+      IsCenteredGaussianProcess (fun t (h : BoundedMeasurable ℝ) => boundedMeasurableEval ℝ h t)
+        (fun s t => mDepLongRunCov μ m (weightedIndicator φ s) (weightedIndicator φ t)) L ∧
+      WeakConv (fun _ : ℕ => μ) (weightedEmpProc (μ.map fun ω => ω 0) φ) atTop L ∧
+      ∀ ε : ℝ, 0 < ε → Tendsto (fun n : ℕ => μ {ω | ε <
+        dBL (unifLaw fun I : Fin (n / ℓ n) → Fin n =>
+          weightedBlockBootProc φ n (ℓ n) (n / ℓ n) ω I) L}) atTop (𝓝 0) := by
+  have : IsProbabilityMeasure (μ.map fun ω : ℕ → ℝ => ω 0) :=
+    (Measure.isProbabilityMeasure_map_iff (measurable_pi_apply 0).aemeasurable).2 inferInstance
+  obtain ⟨L, hL, hLt, hconv, hboot⟩ := exists_weakConv_and_blockBootstrap_of_mDependent
+    (mDependentCircBlockBootstrap_of_fclt_of_osc hF hO) μ hs hm hp hφc hφ1 hanti hmono hint
+    hℓm hℓ hℓn hγ0 hγ hℓγ
+  have hG := abs_weightedIndicator_le (fun t => zero_le_one.trans (hφ1 t)) hanti hmono
+  have hGi : Integrable φ (μ.map fun ω => ω 0) := by
+    refine hint.mono' hφc.measurable.aestronglyMeasurable (Eventually.of_forall fun x => ?_)
+    rw [Real.norm_eq_abs, abs_of_nonneg (zero_le_one.trans (hφ1 x))]
+    exact Real.self_le_rpow_of_one_le (hφ1 x) (by linarith)
+  exact ⟨L, hL, hLt, isCenteredGaussianProcess_of_weakConv_weightedEmpProc_of_mDep hs hm
+    hφc.measurable (isPointwiseCentredBounded_weightedIndicatorClass _ hG hGi) hconv,
+    hconv, hboot⟩
+
+end Reduction
+
+section NonVacuity
+
+/-- Non-vacuity of the `m`-dependent CLT: for the stationary `1`-dependent moving maxima
+`Xᵢ = max(ξᵢ, ξᵢ₊₁)` of i.i.d. uniform `ξᵢ`, the normalized sums of the two indicators
+`1{X ≤ 1/2}` and `1{X ≤ 3/4}` converge in law to `N(0, Σ)`, `Σ` the long-run covariance matrix. -/
+example : TendstoInDistribution (mDepSumVec (maxPairLaw unitUniform)
+      ![(Iic (1 / 2 : ℝ)).indicator 1, (Iic (3 / 4 : ℝ)).indicator 1]) atTop id
+      (fun _ => maxPairLaw unitUniform)
+      (multivariateGaussian 0 (mDepLongRunCovMatrix (maxPairLaw unitUniform) 1
+        ![(Iic (1 / 2 : ℝ)).indicator 1, (Iic (3 / 4 : ℝ)).indicator 1])) := by
+  refine tendstoInDistribution_mDepSumVec (B := 1) (isStationarySeq_maxPairLaw _)
+    (isMDependentSeq_maxPairLaw _) (fun a => ?_) (fun a x => ?_)
+  · fin_cases a <;> exact measurable_one.indicator measurableSet_Iic
+  · have key : ∀ (S : Set ℝ) (y : ℝ), |S.indicator (1 : ℝ → ℝ) y| ≤ 1 := fun S y => by
+      by_cases h : y ∈ S <;> simp [h]
+    fin_cases a <;> exact key _ x
+
+/-- Non-vacuity of the identification and of the reduction, for genuinely dependent data: given
+the two Props (both proved; see `Literature/DistortionDependentBlockOsc.lean` for the
+hypothesis-free form), for the moving maxima of i.i.d. uniform variables, `φ(t) = (1 + |t|)²`
+(`p = 3`) and `ℓₙ = ⌊n^{1/8}⌋` (`γ = 1/8`), the weighted empirical process converges to a tight
+centred Gaussian law with the long-run covariance kernel and the normalized circular block
+bootstrap is consistent for it. -/
+example (hF : MDependentWeightedFCLT) (hO : MDependentCircBlockBootOsc) :
+    ∃ L : Measure (BoundedMeasurable ℝ), IsProbabilityMeasure L ∧
+      (∀ η : ℝ, 0 < η → ∃ C, IsCompact C ∧ L Cᶜ ≤ ENNReal.ofReal η) ∧
+      IsCenteredGaussianProcess (fun t (h : BoundedMeasurable ℝ) => boundedMeasurableEval ℝ h t)
+        (fun s t => mDepLongRunCov (maxPairLaw unitUniform) 1
+          (weightedIndicator (fun x => (1 + |x|) ^ 2) s)
+          (weightedIndicator (fun x => (1 + |x|) ^ 2) t)) L ∧
+      WeakConv (fun _ : ℕ => maxPairLaw unitUniform)
+        (weightedEmpProc ((maxPairLaw unitUniform).map fun ω => ω 0)
+          (fun x => (1 + |x|) ^ 2)) atTop L ∧
+      ∀ ε : ℝ, 0 < ε → Tendsto (fun n : ℕ => maxPairLaw unitUniform {ω | ε <
+        dBL (unifLaw fun I : Fin (n / eighthRootBlockLength n) → Fin n =>
+          weightedBlockBootProc (fun x => (1 + |x|) ^ 2) n (eighthRootBlockLength n)
+            (n / eighthRootBlockLength n) ω I) L}) atTop (𝓝 0) := by
+  have hP := maxPairLaw_map_zero_compl_Icc
+  obtain ⟨hφc, -, hanti, hmono, -⟩ := polySqWeight_props
+  obtain ⟨hℓm, hℓ, hℓn, hℓγ⟩ := eighthRootBlockLength_props
+  have hbd : ∀ x ∈ Icc (0 : ℝ) 1, |((1 + |x|) ^ 2) ^ (3 : ℝ)| ≤ 4 ^ (3 : ℝ) := fun x hx => by
+    have h4 : (1 + |x|) ^ 2 ≤ 4 := by rw [abs_of_nonneg hx.1]; nlinarith [hx.1, hx.2]
+    rw [abs_of_nonneg (Real.rpow_nonneg (by positivity) _)]
+    exact Real.rpow_le_rpow (by positivity) h4 (by norm_num)
+  have hae : ∀ᵐ x ∂((maxPairLaw unitUniform).map fun ω : ℕ → ℝ => ω 0), x ∈ Icc (0 : ℝ) 1 :=
+    ae_iff.2 hP
+  have hint : Integrable (fun x : ℝ => ((1 + |x|) ^ 2) ^ (3 : ℝ))
+      ((maxPairLaw unitUniform).map fun ω => ω 0) := by
+    have : IsProbabilityMeasure ((maxPairLaw unitUniform).map fun ω : ℕ → ℝ => ω 0) :=
+      (Measure.isProbabilityMeasure_map_iff (measurable_pi_apply 0).aemeasurable).2
+        inferInstance
+    refine Integrable.mono' (integrable_const ((4 : ℝ) ^ (3 : ℝ)))
+      (hφc.measurable.pow_const _).aestronglyMeasurable ?_
+    filter_upwards [hae] with x hx
+    rw [Real.norm_eq_abs]
+    exact hbd x hx
+  exact exists_gaussian_weakConv_and_blockBootstrap_of_mDependent hF hO
+    (maxPairLaw unitUniform) (m := 1) (p := 3) (γ := 1 / 8) (isStationarySeq_maxPairLaw _)
+    (isMDependentSeq_maxPairLaw _) (by norm_num) hφc
+    (fun t => one_le_pow₀ (by linarith [abs_nonneg t])) hanti hmono hint hℓm hℓ hℓn
+    (by norm_num) (by norm_num) hℓγ
+
+end NonVacuity
+
+end EmpiricalProcess

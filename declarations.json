@@ -1,0 +1,455 @@
+{
+  "schema_version": 1,
+  "results": [
+    {
+      "key": "outer-integral-measurable-cover",
+      "source": "VW (2023) Lemma 1.2.1, p. 6",
+      "title": "Outer integral as the integral of the measurable cover",
+      "declaration": "EmpiricalProcess.outerLIntegral_eq_lintegral_measurableCover",
+      "file": "EmpiricalProcess/Outer/Basic.lean",
+      "status": "verified",
+      "deviation": "Stated for maps into [0, ∞] and a finite measure."
+    },
+    {
+      "key": "portmanteau",
+      "source": "VW (2023) Theorem 1.3.4, p. 17",
+      "title": "Portmanteau theorem",
+      "declaration": "EmpiricalProcess.weakConv_tfae",
+      "file": "EmpiricalProcess/Weak/WeakConvergence.lean",
+      "status": "proved",
+      "deviation": "Items (iv) and (v) are stated for bounded semicontinuous functions (the book: bounded below, resp. above)."
+    },
+    {
+      "key": "continuous-mapping",
+      "source": "VW (2023) Theorem 1.3.6, p. 19",
+      "title": "Continuous mapping theorem",
+      "declaration": "EmpiricalProcess.WeakConv.map_of_ae_continuousAt''",
+      "file": "EmpiricalProcess/Weak/WeakConvergence.lean",
+      "status": "proved",
+      "deviation": "Continuity of g is required L-almost everywhere; no measurability of g and no separability is assumed."
+    },
+    {
+      "key": "weak-convergence-linfty",
+      "source": "VW (2023) Theorem 1.5.4, p. 34",
+      "title": "Weak convergence in ℓ∞(T): asymptotic tightness and marginals",
+      "declaration": "EmpiricalProcess.weakConv_tight_iff",
+      "file": "EmpiricalProcess/Weak/Marginals.lean",
+      "status": "verified",
+      "deviation": "First sentence of the theorem only; the clause on versions of the limit process is not formalized."
+    },
+    {
+      "key": "asymptotic-tightness-equicontinuity",
+      "source": "VW (2023) Theorem 1.5.7, p. 36",
+      "title": "Asymptotic tightness in ℓ∞(T) through asymptotic equicontinuity",
+      "declaration": "EmpiricalProcess.asymptoticallyTight_iff_equicontinuous",
+      "file": "EmpiricalProcess/Weak/BoundedFunctions.lean",
+      "status": "proved",
+      "deviation": "The semimetric in the necessity part is constructed differently from the book's sum."
+    },
+    {
+      "key": "almost-sure-representation",
+      "source": "VW (2023) Theorem 1.10.3, p. 58",
+      "title": "Almost sure representation",
+      "declaration": "EmpiricalProcess.exists_almostSureRepresentation",
+      "file": "EmpiricalProcess/Weak/AlmostSureRepresentation.lean",
+      "status": "verified",
+      "deviation": "Proved for nontrivial index filters only (a positive function tending to 0 along the filter is supplied); the limit variable is represented by its law."
+    },
+    {
+      "key": "extended-continuous-mapping",
+      "source": "VW (2023) Theorem 1.11.1 (i), p. 66",
+      "title": "Extended continuous mapping theorem",
+      "declaration": "EmpiricalProcess.weakConv_extended",
+      "file": "EmpiricalProcess/Weak/Refinements.lean",
+      "status": "proved",
+      "deviation": ""
+    },
+    {
+      "key": "bounded-lipschitz-metrization",
+      "source": "VW (2023) Theorem 1.12.4, p. 72",
+      "title": "Bounded Lipschitz metrization of weak convergence",
+      "declaration": "EmpiricalProcess.tendsto_iff_tendsto_dBL",
+      "file": "EmpiricalProcess/Bootstrap/BL.lean",
+      "status": "verified",
+      "deviation": "Metrization part only, on separable pseudometric spaces and along countably generated filters; the completeness and separability assertions are not formalized."
+    },
+    {
+      "key": "chaining-maximal-inequality",
+      "source": "VW (2023) Theorem 2.2.4, p. 147",
+      "title": "Maximal inequality by chaining",
+      "declaration": "EmpiricalProcess.IsYoung.exists_maximalInequality",
+      "file": "EmpiricalProcess/Maximal/Chaining.lean",
+      "status": "verified",
+      "deviation": "The constant depends on ψ only and C enters as a factor; separability is an almost sure inequality between suprema over T and over a countable set."
+    },
+    {
+      "key": "generic-chaining",
+      "source": "VW (2023) Theorem 2.2.14, p. 155",
+      "title": "Generic chaining bound",
+      "declaration": "EmpiricalProcess.IsYoung.exists_genericChaining",
+      "file": "EmpiricalProcess/Maximal/GenericChaining.lean",
+      "status": "verified",
+      "deviation": "The constants are the library's; chains end in a finite set."
+    },
+    {
+      "key": "symmetrization",
+      "source": "VW (2023) Lemma 2.3.1, p. 172",
+      "title": "Symmetrization",
+      "declaration": "EmpiricalProcess.outerLIntegral_empiricalSup_le",
+      "file": "EmpiricalProcess/Symmetrization/Basic.lean",
+      "status": "verified",
+      "deviation": "This entry is the case Φ(x) = x; nondecreasing convex Φ is `EmpiricalProcess.outerLIntegral_map_empiricalSup_le_symmetrizedSup`."
+    },
+    {
+      "key": "glivenko-cantelli-bracketing",
+      "source": "VW (2023) Theorem 2.4.1, p. 185",
+      "title": "Glivenko–Cantelli theorem under finite L1 bracketing numbers",
+      "declaration": "EmpiricalProcess.isGlivenkoCantelli_of_l1Bracketing",
+      "file": "EmpiricalProcess/Donsker/Predicates.lean",
+      "status": "proved",
+      "deviation": ""
+    },
+    {
+      "key": "glivenko-cantelli-random-entropy",
+      "source": "VW (2023) Theorem 2.4.3, p. 186",
+      "title": "Glivenko–Cantelli classes characterized by random L1 entropy",
+      "declaration": "EmpiricalProcess.isGlivenkoCantelli_iff_hasRandomL1Entropy",
+      "file": "EmpiricalProcess/Donsker/GlivenkoCantelliNecessity.lean",
+      "status": "proved",
+      "deviation": "Pointwise measurability replaces P-measurability; the entropy condition is in packing form for every truncation level."
+    },
+    {
+      "key": "donsker-vc",
+      "source": "VW (2023) Theorems 2.5.2 and 2.6.8, pp. 192, 207",
+      "title": "VC-subgraph classes with square-integrable envelope are Donsker",
+      "declaration": "EmpiricalProcess.isDonsker_of_vc",
+      "file": "EmpiricalProcess/Donsker/Predicates.lean",
+      "status": "proved",
+      "deviation": "Pointwise separability replaces the book's measurability condition."
+    },
+    {
+      "key": "donsker-uniform-entropy",
+      "source": "VW (2023) Theorem 2.5.2, p. 192",
+      "title": "Donsker theorem under uniform entropy",
+      "declaration": "EmpiricalProcess.isDonsker_of_uniformEntropy",
+      "file": "EmpiricalProcess/Donsker/UniformEntropyDonsker.lean",
+      "status": "proved",
+      "deviation": "The entropy hypothesis is J(τ) → 0 for the library's uniform entropy integral (supremum over measures outside the integral), which the book's condition (2.5.1) implies; that implication is not formalized. Pointwise separability replaces P-measurability."
+    },
+    {
+      "key": "donsker-bracketing",
+      "source": "VW (2023) Theorem 2.5.6, p. 194",
+      "title": "Donsker theorem under finite L2 bracketing integral",
+      "declaration": "EmpiricalProcess.isDonsker_of_l2Bracketing",
+      "file": "EmpiricalProcess/Donsker/Predicates.lean",
+      "status": "proved",
+      "deviation": ""
+    },
+    {
+      "key": "sauer-lemma",
+      "source": "VW (2023) Corollary 2.6.3, p. 201",
+      "title": "Sauer's lemma",
+      "declaration": "EmpiricalProcess.card_trace_le_sum_choose",
+      "file": "EmpiricalProcess/VC/Basic.lean",
+      "status": "verified",
+      "deviation": ""
+    },
+    {
+      "key": "haussler-sets",
+      "source": "VW (2023) Theorem 2.6.4, p. 201",
+      "title": "Packing numbers of VC classes of sets",
+      "declaration": "EmpiricalProcess.setPackingNumber_le_haussler",
+      "file": "EmpiricalProcess/Entropy/Haussler.lean",
+      "status": "verified",
+      "deviation": "Packing form 2(4e)^V (1/ε)^{rV} for every probability measure Q."
+    },
+    {
+      "key": "haussler-functions",
+      "source": "VW (2023) Theorem 2.6.7, p. 206",
+      "title": "Packing numbers of VC-subgraph classes",
+      "declaration": "EmpiricalProcess.lpPackingNumber_le_of_vcSubgraph_haussler",
+      "file": "EmpiricalProcess/Entropy/Haussler.lean",
+      "status": "verified",
+      "deviation": "The bound is 2(8e)^V (2/ε)^{rV}; the book's constant that does not depend on r is not established."
+    },
+    {
+      "key": "bracketing-lipschitz-parameter",
+      "source": "VW (2023) Theorem 2.7.17, p. 246",
+      "title": "Bracketing numbers of classes Lipschitz in a parameter",
+      "declaration": "EmpiricalProcess.l2BracketingNumber_le_of_lipschitz",
+      "file": "EmpiricalProcess/Bracketing/Parametric.lean",
+      "status": "verified",
+      "deviation": "Stated for every bracket size `η > 2ε‖F‖_{P,2}`. The printed size `2ε‖F‖_{P,2}` is the boundary case, which the strict bracket-size convention of Definition 2.1.6 does not cover."
+    },
+    {
+      "key": "multiplier-clt",
+      "source": "VW (2023) Theorem 2.9.2, p. 269",
+      "title": "Multiplier central limit theorem",
+      "declaration": "EmpiricalProcess.isDonsker_iff_exists_weakConv_multProcCentredLInf_of_integrable",
+      "file": "EmpiricalProcess/Bootstrap/DonskerBookFinite.lean",
+      "status": "proved",
+      "deviation": "Stated for pointwise measurable classes with an integrable envelope; the statement does not identify the limit."
+    },
+    {
+      "key": "lipschitz-transformations-countable",
+      "source": "VW (2023) Theorem 2.10.8, p. 284",
+      "title": "Lipschitz transformations of Donsker classes: countable classes",
+      "declaration": "EmpiricalProcess.isDonsker_compClass_of_isDonsker",
+      "file": "EmpiricalProcess/Donsker/LipschitzHypotheses.lean",
+      "status": "proved",
+      "deviation": "Proved for countable classes of measurable functions with square-integrable envelopes."
+    },
+    {
+      "key": "lipschitz-transformations-pointwise-measurable",
+      "source": "VW (2023) Theorem 2.10.8, p. 284",
+      "title": "Lipschitz transformations of Donsker classes: pointwise measurable classes",
+      "declaration": "EmpiricalProcess.isDonsker_compClass_of_isDonsker_of_pointwiseMeasurable",
+      "file": "EmpiricalProcess/Donsker/LipschitzPointwise.lean",
+      "status": "proved",
+      "deviation": "Proved for pointwise measurable classes with square-integrable envelopes; for arbitrary classes the library needs consistent liftings as a hypothesis."
+    },
+    {
+      "key": "uniform-entropy-maximal-inequality",
+      "source": "VW (2023) Theorem 2.14.1, p. 330",
+      "title": "Uniform entropy maximal inequality",
+      "declaration": "EmpiricalProcess.lintegral_empiricalSup_le_uniformEntropy",
+      "file": "EmpiricalProcess/Maximal/UniformEntropy.lean",
+      "status": "proved",
+      "deviation": "The case θ = 1, p = 1 for countable classes, with the library's uniform entropy integral (supremum over measures outside the integral) and a universal constant."
+    },
+    {
+      "key": "hoffmann-jorgensen",
+      "source": "VW (2023) Proposition A.1.4, p. 597",
+      "title": "Hoffmann-Jørgensen inequality",
+      "declaration": "EmpiricalProcess.hoffmannJorgensen",
+      "file": "EmpiricalProcess/Probability/HoffmannJorgensen.lean",
+      "status": "verified",
+      "deviation": "Measurable form with a sup-norm-like functional; λ, η > 0 is not needed."
+    },
+    {
+      "key": "borell-inequality",
+      "source": "VW (2023) Proposition A.2.1, second inequality, p. 603",
+      "title": "Borell's inequality with the sharp constant",
+      "declaration": "EmpiricalProcess.BorellTISSharp.measure_le_abs_iSup_abs_sub_le_sharp",
+      "file": "EmpiricalProcess/Probability/BorellTISSharp.lean",
+      "status": "proved",
+      "deviation": "Countable index set; almost sure boundedness of the paths and a variance bound replace the book's finite median; the tail event is ≥ u."
+    },
+    {
+      "key": "argmax-continuous-mapping",
+      "source": "VW (2023) Theorem 3.2.2, p. 394",
+      "title": "Argmax continuous mapping theorem",
+      "declaration": "EmpiricalProcess.weakConv_argmax",
+      "file": "EmpiricalProcess/Weak/Argmax.lean",
+      "status": "verified",
+      "deviation": "The index space is a topological space; the restrictions to ℓ∞(K) are supplied as data; tightness of the estimators is in limsup form."
+    },
+    {
+      "key": "m-estimator-rate",
+      "source": "VW (2023) Theorem 3.2.5, p. 397",
+      "title": "Rate of convergence of M-estimators",
+      "declaration": "EmpiricalProcess.MEstimators.boundedOuterProb_rate_mul_dist",
+      "file": "EmpiricalProcess/Statistics/MEstimators.lean",
+      "status": "proved",
+      "deviation": ""
+    },
+    {
+      "key": "cube-root-argmax",
+      "source": "VW (2023) Theorem 3.2.10 and Example 3.2.13, pp. 400–403",
+      "title": "Cube-root asymptotics with a constructed limit maximizer",
+      "declaration": "EmpiricalProcess.ArgmaxMaximizer.exists_weakConv_cubeRoot_argmax_of_gaussian",
+      "file": "EmpiricalProcess/Statistics/ArgmaxMaximizer.lean",
+      "status": "verified",
+      "deviation": "The measurable limit maximizer is constructed rather than assumed; finite-dimensional parameter space with its Borel σ-field."
+    },
+    {
+      "key": "m-estimator-normality-lipschitz",
+      "source": "VW (2023) Theorem 3.2.22 with Examples 3.2.12 and 3.2.25, pp. 402, 413",
+      "title": "Asymptotic normality of M-estimators with criteria Lipschitz in the parameter",
+      "declaration": "EmpiricalProcess.MEstimators.tendstoZero_sqrt_mul_sub_add_localScore_of_lipschitz",
+      "file": "EmpiricalProcess/Statistics/MEstimatorsNormalityLipschitz.lean",
+      "status": "proved",
+      "deviation": "Criterion functions Lipschitz in the parameter; the rate, envelope and entropy conditions are derived from the Lipschitz condition."
+    },
+    {
+      "key": "z-estimator",
+      "source": "VW (2023) Theorem 3.3.1, p. 418",
+      "title": "Asymptotic distribution of Z-estimators",
+      "declaration": "EmpiricalProcess.ZEstimator.weakConv_of_hasFDerivWithinAt",
+      "file": "EmpiricalProcess/Statistics/ZEstimators.lean",
+      "status": "proved",
+      "deviation": "The inverse of the derivative is any continuous left inverse, not necessarily linear."
+    },
+    {
+      "key": "sieve-rate",
+      "source": "VW (2023) Theorem 3.4.1, p. 430",
+      "title": "Rate of convergence of sieved M-estimators",
+      "declaration": "EmpiricalProcess.SievedMEstimators.boundedOuterProb_sieve_rate",
+      "file": "EmpiricalProcess/Statistics/SievedMEstimators.lean",
+      "status": "proved",
+      "deviation": "Criteria and discrepancies may be random and estimators arbitrary; the hypotheses are required for large n only."
+    },
+    {
+      "key": "bootstrap-donsker-in-probability",
+      "source": "VW (2023) Theorem 3.7.1, p. 494",
+      "title": "Bootstrap and Poisson multiplier processes of Donsker classes, in probability",
+      "declaration": "EmpiricalProcess.tfae_isDonsker_poissonMultProc_bootProcLInf_of_envelope",
+      "file": "EmpiricalProcess/Bootstrap/DonskerBookFinite.lean",
+      "status": "proved",
+      "deviation": "Pointwise measurable classes; the conditional limits are tight laws rather than the named P-Brownian bridge; item (ii) carries an integrable envelope."
+    },
+    {
+      "key": "bootstrap-donsker-almost-surely",
+      "source": "VW (2023) Theorem 3.7.2, p. 494",
+      "title": "Bootstrap and Poisson multiplier processes of Donsker classes, outer almost surely",
+      "declaration": "EmpiricalProcess.tfae_isDonsker_poissonMultProc_bootProcLInf_outerAS_of_envelope",
+      "file": "EmpiricalProcess/Bootstrap/AlmostSureConverse.lean",
+      "status": "proved",
+      "deviation": "Pointwise measurable classes; the conditional limits are tight laws rather than the named P-Brownian bridge; item (ii) carries an integrable envelope."
+    },
+    {
+      "key": "empirical-quantile-process",
+      "source": "VW (2023) Example 3.10.25, p. 533",
+      "title": "Empirical quantile process",
+      "declaration": "EmpiricalProcess.weakConv_empiricalQuantileProcess_marginals",
+      "file": "EmpiricalProcess/Statistics/QuantileProcessCovariance.lean",
+      "status": "proved",
+      "deviation": "Stated under a first-order expansion of F at the quantiles, uniform over the levels, with slopes bounded below; the limit law is identified through its finite-dimensional marginals."
+    },
+    {
+      "key": "delta-method",
+      "source": "VW (2023) Theorem 3.10.4, p. 520",
+      "title": "Delta method",
+      "declaration": "EmpiricalProcess.HadamardDiff.deltaMethod'",
+      "file": "EmpiricalProcess/Statistics/DeltaMethod.lean",
+      "status": "proved",
+      "deviation": "The derivative is a map on all of D, continuous and linear on D₀; the remainder statement assumes, in addition, its continuity on D at each point of D₀."
+    },
+    {
+      "key": "conditional-delta-method",
+      "source": "VW (2023) Theorem 3.10.11, p. 524",
+      "title": "Delta method for the bootstrap in probability",
+      "declaration": "EmpiricalProcess.HadamardDiff.conditionalDeltaMethod",
+      "file": "EmpiricalProcess/Statistics/DeltaMethod.lean",
+      "status": "proved",
+      "deviation": "Bootstrap weights are uniform on a finite set for each n (this covers Efron's bootstrap); conditional convergence is `d_BL` → 0 in outer probability."
+    },
+    {
+      "key": "le-cam-third-lemma",
+      "source": "VW (2023) Theorem 3.11.7, p. 552",
+      "title": "Le Cam's third lemma",
+      "declaration": "EmpiricalProcess.Contiguous.leCam_third",
+      "file": "EmpiricalProcess/Statistics/Contiguity.lean",
+      "status": "proved",
+      "deviation": "Nets are indexed by a nontrivial filter."
+    },
+    {
+      "key": "convolution-theorem",
+      "source": "VW (2023) Theorem 3.12.2, p. 561",
+      "title": "Convolution theorem",
+      "declaration": "EmpiricalProcess.convolutionTheoremStatement",
+      "file": "EmpiricalProcess/Statistics/ConvolutionGeneral.lean",
+      "status": "proved",
+      "deviation": "Stated as the proposition `EmpiricalProcess.ConvolutionTheoremStatement`, proved for every real inner product space H and every real normed space B with its Borel σ-field."
+    },
+    {
+      "key": "local-asymptotic-minimax",
+      "source": "VW (2023) Theorem 3.12.5, p. 563",
+      "title": "Local asymptotic minimax theorem",
+      "declaration": "EmpiricalProcess.minimax_of_isTight",
+      "file": "EmpiricalProcess/Statistics/LocalMinimaxNonsep.lean",
+      "status": "verified",
+      "deviation": "H may be incomplete and B nonseparable; measurability of each b(rₙ(Tₙ − κₙ(0))), b ∈ B′, replaces asymptotic B′-measurability."
+    },
+    {
+      "key": "kfold-union-vc-dimension",
+      "source": "Csikós, Mustafa and Kupavskii (2019) Theorem A, p. 2 (after Blumer et al. 1989)",
+      "title": "VC dimension of k-fold unions",
+      "declaration": "EmpiricalProcess.vcDim_kUnion_le",
+      "file": "EmpiricalProcess/VC/KFold.lean",
+      "status": "verified",
+      "deviation": "Explicit bound ⌊2dk log₂(3k)⌋, derived directly."
+    },
+    {
+      "key": "selector-process-conjecture",
+      "source": "Park and Pham (2024) Theorem 1.2, p. 1294",
+      "title": "Talagrand's selector process conjecture",
+      "declaration": "EmpiricalProcess.ParkPham.selectorConjectureBound_2048",
+      "file": "EmpiricalProcess/Literature/ParkPhamSelector.lean",
+      "status": "proved",
+      "deviation": "Constant L = 2048; finite Λ; the expected supremum is assumed positive, without which the literal statement fails."
+    },
+    {
+      "key": "sub-weibull-sums",
+      "source": "Kuchibhotla and Chakrabortty (2022) Theorem 3.1, p. 1397",
+      "title": "Generalized Bernstein–Orlicz bound for sums of sub-Weibull variables",
+      "declaration": "EmpiricalProcess.orliczNorm_psiGBO_sum_le_subWeibullMomentConst",
+      "file": "EmpiricalProcess/Literature/SubWeibullMoments.lean",
+      "status": "proved",
+      "deviation": "Case 0 < α ≤ 1 with the library's constant C(α); at α = 1 the paper's smaller parameter `L_n(1)` is not covered."
+    },
+    {
+      "key": "high-dimensional-clt",
+      "source": "Chernozhukov, Chetverikov and Kato (2017) Proposition 2.1, case (E.1), p. 2314",
+      "title": "High-dimensional central limit theorem on rectangles",
+      "declaration": "EmpiricalProcess.HighDimCLTProp21.abs_rect_sub_le_prop21_E1",
+      "file": "EmpiricalProcess/Literature/HighDimCLTProp21.lean",
+      "status": "proved",
+      "deviation": "Only the k = 1 part of (M.2) is used and B > 0 replaces B ≥ 1; rectangles with finite endpoints; log p ≥ 1."
+    },
+    {
+      "key": "bernoulli-conjecture",
+      "source": "Bednorz and Latała (2014) Theorem 1.1, p. 1169",
+      "title": "Bernoulli conjecture",
+      "declaration": "EmpiricalProcess.BednorzLatala.bernoulliConjecture",
+      "file": "EmpiricalProcess/Literature/BednorzLatalaProposition62.lean",
+      "status": "proved",
+      "deviation": "Stated for the index sets Fin n with an explicit constant independent of n."
+    },
+    {
+      "key": "fang-santos-delta-method",
+      "source": "Fang and Santos (2019) Theorem 2.1, p. 384",
+      "title": "Delta method for Hadamard directionally differentiable maps",
+      "declaration": "EmpiricalProcess.HadamardDirDiff.deltaMethod_dugundji_of_isClosed",
+      "file": "EmpiricalProcess/Literature/FangSantosDugundji.lean",
+      "status": "proved",
+      "deviation": "This form takes a closed D₀ of full measure; the paper's support form is `EmpiricalProcess.HadamardDirDiff.deltaMethod_dugundji_of_support`. The continuous extension of φ′ is constructed by Dugundji's theorem."
+    },
+    {
+      "key": "double-machine-learning",
+      "source": "Chernozhukov et al. (2018) Theorem 3.1 (DML2), p. C26",
+      "title": "Asymptotic normality of the DML2 estimator",
+      "declaration": "EmpiricalProcess.DoubleML.tendstoInDistribution_dml2",
+      "file": "EmpiricalProcess/Literature/DoubleMLLinear.lean",
+      "status": "proved",
+      "deviation": "Scalar parameter with a linear score, along arbitrary sequences of laws; a bias bound replaces the near-orthogonality conditions; `o_P(1)` remainder."
+    },
+    {
+      "key": "cube-root-bootstrap",
+      "source": "Cattaneo, Jansson and Nagasawa (2020) Theorem 1, display (10), p. 2210",
+      "title": "Bootstrap for cube-root M-estimators under Condition CRA",
+      "declaration": "EmpiricalProcess.CubeRoot.condWeakConvOuterProb_reshapedBootstrap_argmax_of_CRA_iid_of_uniformEntropy",
+      "file": "EmpiricalProcess/Literature/CubeRootPollardGeneral.lean",
+      "status": "proved",
+      "deviation": "Pollard's maximal inequality is discharged; uniform manageability is replaced by uniform entropy bounds and permissibility by pointwise separability."
+    },
+    {
+      "key": "convex-regression-lower-bound",
+      "source": "Kur, Gao, Guntuboyina and Sen (2024) Theorem 3.6, displays (24)–(25), p. 2802",
+      "title": "Lower bound for the convex least squares estimator in dimension d ≥ 5",
+      "declaration": "EmpiricalProcess.ConvexRegression.ofReal_le_fixedDesignRisk_gridTangentMax_rate",
+      "file": "EmpiricalProcess/Literature/ConvexRegressionAdaptiveLowerRate.lean",
+      "status": "proved",
+      "deviation": "Conditional on the local entropy bound (48), which is a hypothesis."
+    },
+    {
+      "key": "transport-cost-clt",
+      "source": "del Barrio and Loubes (2019) Theorem 4.1, p. 944",
+      "title": "Central limit theorem for the empirical quadratic transport cost",
+      "declaration": "EmpiricalProcess.DelBarrioLoubes.exists_tendstoInDistribution_sqrt_mul_empiricalTransportCost_sub",
+      "file": "EmpiricalProcess/Literature/DelBarrioLoubesBrenierCLT.lean",
+      "status": "proved",
+      "deviation": "Finite-dimensional space; Brenier's theorem is proved and the potential φ₀ is given existentially."
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this library, please cite it as below."
+type: software
+title: "EmpiricalProcess: empirical process theory in Lean 4"
+version: 0.1.0
+date-released: 2026-12-11
+license: Apache-2.0
+authors:
+  - family-names: Kaji
+    given-names: Tetsuya
+    website: "https://kajitetsuya.github.io/"
+abstract: "A Lean 4 library, built on Mathlib, that formalizes selected results of van der Vaart and Wellner (2023), Weak Convergence and Empirical Processes: outer integrals and weak convergence of nonmeasurable maps, maximal inequalities, Vapnik-Chervonenkis and bracketing entropy, Glivenko-Cantelli and Donsker theorems, the bootstrap, the delta method, and M- and Z-estimators, together with results from the later literature."
+references:
+  - type: book
+    authors:
+      - family-names: "van der Vaart"
+        given-names: "Aad W."
+      - family-names: Wellner
+        given-names: "Jon A."
+    title: "Weak Convergence and Empirical Processes: With Applications to Statistics"
+    edition: "2"
+    publisher:
+      name: Springer
+    year: 2023
+    doi: "10.1007/978-3-031-29040-4"
