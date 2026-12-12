@@ -17,7 +17,7 @@ Each entry point has a worked example under [`Examples/`](Examples) that shows w
 | The delta method for Hadamard directionally differentiable maps (Fang and Santos 2019, Theorem 2.1) | `EmpiricalProcess.HadamardDirDiff.deltaMethod_dugundji_of_isClosed` | [`DeltaMethod.lean`](Examples/DeltaMethod.lean): the limit law of `√n · max(X̄ₙ, 0)` |
 | The empirical quantile process (Example 3.10.25) | `EmpiricalProcess.weakConv_empiricalQuantileProcess_marginals` | [`Quartiles.lean`](Examples/Quartiles.lean): joint limit law of the sample quartiles of a uniform sample |
 
-The [result map](docs/Results.md) lists the principal results with their Lean names and hypotheses.
+The [result map](docs/Results.md) lists the principal results with their Lean names, their relationship to the source statements and their hypotheses.
 
 ## Build and verify
 
@@ -52,20 +52,23 @@ open EmpiricalProcess
 ## Scope and status
 
 The library follows the book section by section but does not formalize every statement in it.
-Of 214 results or groups of results tracked during development, 71 are proved with no hypotheses beyond the source statement (*verified*), 139 are proved in a form that differs from the source by a recorded narrowing, generalization or extra hypothesis (*proved*), and 4 are deferred.
-[Deviations, corrections and open hypotheses](docs/Deviations.md) lists the corrections to printed statements, the results proved in a narrower or different form, and the inputs that remain explicit hypotheses.
+The development ledger tracked 214 targets.
+Of these, 210 were closed under the project's coverage criteria and four were deferred.
+[Deviations, corrections and open hypotheses](docs/Deviations.md) records counterexamples, qualifications and corrections to printed statements, notes on each principal result, the inputs that remain explicit hypotheses, the deferred items and the conventions used throughout.
 
 A result that the library uses but does not prove is never an axiom.
 It appears as a named hypothesis of each theorem that needs it, so the type of a theorem shows everything it assumes.
 
 ## How the library was produced
 
-The Lean code was written by AI coding agents (Anthropic Claude and OpenAI models) under the direction of the author, who chose the targets, set the standard of proof and decided every change of scope.
-Each result went through a drafting pass, a review pass by a separate agent that compared the Lean statement with the source, and a full build with an axiom check.
+I directed the formalization, selected the results and set the proof standard.
+AI coding agents from Anthropic and OpenAI wrote the Lean code.
+The development process included separate agent reviews comparing formal statements with their sources.
+The release audit checks the axioms used by the library and its examples, including private and generated declarations.
 
-The Lean kernel guarantees that each theorem follows from its stated hypotheses.
-It does not guarantee that a statement says what the book says.
-The [result map](docs/Results.md) marks which principal results are proved with no hypotheses beyond the source statement; everywhere, read the Lean statement before relying on a docstring.
+Lean checks proofs against their formal statements.
+The accuracy of the translation from each mathematical source is a separate judgment.
+The result map and accompanying notes document the scope of the formalizations and their departures from the published statements.
 
 ## Citation and license
 
