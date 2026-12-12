@@ -65,7 +65,7 @@ Each result went through a drafting pass, a review pass by a separate agent that
 
 The Lean kernel guarantees that each theorem follows from its stated hypotheses.
 It does not guarantee that a statement says what the book says.
-The [result map](docs/Results.md) marks which principal results received that comparison; everywhere, read the Lean statement before relying on a docstring.
+The [result map](docs/Results.md) marks which principal results are proved with no hypotheses beyond the source statement; everywhere, read the Lean statement before relying on a docstring.
 
 ## Citation and license
 
