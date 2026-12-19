@@ -52,7 +52,7 @@ radius `δₙ` does not control the localized integrals at the larger radii `2^{
 the class changes with the radius (concavity of `t ↦ J̃_[](t, F, h)` holds only for a fixed
 `F`). The book avoids this by asking `δ ↦ φₙ(δ)/δ^α` to be decreasing (Theorem 3.4.1); here the
 needed control over all radii is exactly condition (D), and (H) is a power-envelope analogue of
-the book's condition that `φₙ(δ)/δ^α` be decreasing. Constants (`7680`, `16`, `7`, the
+the book's condition that `φₙ(δ)/δ^α` be decreasing. Constants (`5120`, `16`, `7`, the
 cutoff `4`) are the library's
 own.
 
@@ -103,7 +103,7 @@ theorem outerBigO_hdist_of_comparator (hM : IIDDensityModel μ Pr X p₀)
   intro ε hε
   obtain ⟨KZ, hKZ, N₁, hN₁⟩ := hZ (ε / 3) (by linarith)
   obtain ⟨N₃, hN₃⟩ := hG (ε / 3) (by linarith)
-  set c : ℝ := 7680 with hc
+  set c : ℝ := 5120 with hc
   have hc0 : 0 ≤ c := by norm_num [hc]
   set η : ℝ := min 1 (ε / (6 * (c + 1))) with hη
   have hη0 : 0 < η := lt_min one_pos (by positivity)
@@ -127,10 +127,21 @@ theorem outerBigO_hdist_of_comparator (hM : IIDDensityModel μ Pr X p₀)
       linarith
     exact mul_le_mul_of_nonneg_right this (sq_nonneg _)
   have hTn := hT k (le_max_left _ _) n h4
-  have hshell : (7680 : ℝ≥0∞) * (shellTail μ p₀ S a n k + shellTail μ p₀ S a n k ^ 2) ≤
+  have hshell : 2560 * ENNReal.ofReal (Real.sqrt 2) * shellTail μ p₀ S a n k +
+      1280 * shellTail μ p₀ S a n k ^ 2 ≤
       ENNReal.ofReal (ε / 3) := by
-    calc (7680 : ℝ≥0∞) * (shellTail μ p₀ S a n k + shellTail μ p₀ S a n k ^ 2)
-        ≤ ENNReal.ofReal c * (ENNReal.ofReal η + ENNReal.ofReal η ^ 2) := by
+    have hsqrt : ENNReal.ofReal (Real.sqrt 2) ≤ 2 := by
+      rw [show (2 : ℝ≥0∞) = ENNReal.ofReal 2 by norm_num]
+      exact ENNReal.ofReal_le_ofReal (by nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)])
+    have hcoef : 2560 * ENNReal.ofReal (Real.sqrt 2) ≤ 5120 :=
+      (mul_le_mul_right hsqrt 2560).trans_eq (by norm_num)
+    calc 2560 * ENNReal.ofReal (Real.sqrt 2) * shellTail μ p₀ S a n k +
+      1280 * shellTail μ p₀ S a n k ^ 2
+        ≤ (5120 : ℝ≥0∞) * (shellTail μ p₀ S a n k + shellTail μ p₀ S a n k ^ 2) := by
+          rw [mul_add]
+          gcongr
+          norm_num
+      _ ≤ ENNReal.ofReal c * (ENNReal.ofReal η + ENNReal.ofReal η ^ 2) := by
           rw [hc, ENNReal.ofReal_ofNat]
           gcongr
       _ = ENNReal.ofReal (c * (η + η ^ 2)) := by
@@ -147,7 +158,8 @@ theorem outerBigO_hdist_of_comparator (hM : IIDDensityModel μ Pr X p₀)
           nlinarith
   calc Pr {ω | ENNReal.ofReal (Real.sqrt 2 ^ k * a n) < hdist μ p₀ (phat n ω)}
       ≤ Pr {ω | ENNReal.ofReal (32⁻¹ * 2 ^ k * a n ^ 2) < Z n ω} + Pr (G n) +
-          7680 * (shellTail μ p₀ S a n k + shellTail μ p₀ S a n k ^ 2) := hbound
+          (2560 * ENNReal.ofReal (Real.sqrt 2) * shellTail μ p₀ S a n k +
+            1280 * shellTail μ p₀ S a n k ^ 2) := hbound
     _ ≤ ENNReal.ofReal (ε / 3) + ENNReal.ofReal (ε / 3) + ENNReal.ofReal (ε / 3) :=
         add_le_add (add_le_add ((measure_mono hB).trans (hN₁ n h3)) (hN₃ n h5)) hshell
     _ = ENNReal.ofReal ε := by
@@ -328,12 +340,12 @@ theorem mul_log_div_le {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
       (if 4 * b < a then a * Real.log (a / b) ^ 2 else 0) / 2 := by
   rcases ha.eq_or_lt with rfl | hapos
   · have : ¬ (4 * b < 0) := by linarith
-    rw [if_neg this]
+    rw [ite_eq_right this]
     simp only [zero_mul, Real.sqrt_zero]
     nlinarith [sq_nonneg (Real.sqrt b), Real.sq_sqrt hb]
   rcases hb.eq_or_lt with rfl | hbpos
   · have h4 : 4 * (0 : ℝ) < a := by linarith
-    rw [if_pos h4, div_zero, Real.log_zero, Real.sqrt_zero]
+    rw [ite_eq_left h4, div_zero, Real.log_zero, Real.sqrt_zero]
     nlinarith [Real.sq_sqrt ha, Real.sqrt_nonneg a]
   set x := Real.sqrt a with hxdef
   set y := Real.sqrt b with hydef
@@ -344,7 +356,7 @@ theorem mul_log_div_le {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
   have hiden : 2 * (a - x * y) = (x - y) ^ 2 + (a - b) := by nlinarith
   set ℓ := Real.log (a / b) with hℓ
   by_cases h4 : 4 * b < a
-  · rw [if_pos h4]
+  · rw [ite_eq_left h4]
     have h1 : a * ℓ ≤ a * ℓ ^ 2 / 2 + a / 2 := by
       nlinarith [mul_nonneg hapos.le (sq_nonneg (ℓ - 1))]
     have h2y : 2 * y < x := by nlinarith
@@ -352,7 +364,7 @@ theorem mul_log_div_le {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
       mul_self_le_mul_self (by positivity) (by linarith)
     have h5 : 0 ≤ a - x * y := by nlinarith
     nlinarith [sq_nonneg (x - y)]
-  · rw [if_neg h4]
+  · rw [ite_eq_right h4]
     have hxy : x ≤ 2 * y := by nlinarith
     have hab : a / b = (x / y) ^ 2 := by rw [div_pow, hxa, hyb]
     have hl : ℓ = 2 * Real.log (x / y) := by
@@ -377,8 +389,8 @@ theorem mul_log_div_sq_le {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
     a * Real.log (a / b) ^ 2 ≤ 16 * (Real.sqrt a - Real.sqrt b) ^ 2 +
       (if 4 * b < a then a * Real.log (a / b) ^ 2 else 0) := by
   by_cases h4 : 4 * b < a
-  · rw [if_pos h4]; nlinarith [sq_nonneg (Real.sqrt a - Real.sqrt b)]
-  rw [if_neg h4, add_zero]
+  · rw [ite_eq_left h4]; nlinarith [sq_nonneg (Real.sqrt a - Real.sqrt b)]
+  rw [ite_eq_right h4, add_zero]
   rcases ha.eq_or_lt with rfl | hapos
   · simp only [zero_mul]; positivity
   rcases hb.eq_or_lt with rfl | hbpos
@@ -567,7 +579,7 @@ theorem outerBigO_sampleMean_logRatio (hM : IIDDensityModel μ Pr X p₀)
       · exact (hmom n h).1
       · exact MemLp.zero)
     hb hC ⟨Nb, fun n hn ↦ by
-      rw [if_pos hn]
+      rw [ite_eq_left hn]
       have hn' := hn
       simp only [hNb, ge_iff_le, max_le_iff] at hn'
       obtain ⟨⟨h1, h2⟩, -, h5⟩ := hn'
@@ -588,10 +600,10 @@ theorem outerBigO_sampleMean_logRatio (hM : IIDDensityModel μ Pr X p₀)
   have h₃ : OuterBigO Pr (fun n _ ↦ ENNReal.ofReal (∫ x, (if Nb ≤ n then
       logRatio p₀ (pn n) else 0) x ∂(law μ p₀))) fun n ↦ a n ^ 2 := by
     refine OuterBigO.of_le hb (c := 7 * D ^ 2 + m / 2) (by positivity) ⟨Nb, fun n hn _ ↦ ?_⟩
-    rw [if_pos hn]
+    rw [ite_eq_left hn]
     exact ENNReal.ofReal_le_ofReal (hmom n hn).2.2
   refine (h₂.add h₃ hb).mono ⟨Nb, fun n hn ω ↦ ?_⟩
-  simp only [Pi.add_apply, if_pos hn]
+  simp only [Pi.add_apply, ite_eq_left hn]
   refine (ENNReal.ofReal_le_ofReal ?_).trans ENNReal.ofReal_add_le
   set L := sampleMean X n (logRatio p₀ (pn n)) ω
   linarith [le_abs_self (L - ∫ x, logRatio p₀ (pn n) x ∂(law μ p₀))]

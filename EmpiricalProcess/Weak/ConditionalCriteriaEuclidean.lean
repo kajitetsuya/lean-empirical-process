@@ -2,6 +2,7 @@
 Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
+import EmpiricalProcess.Weak.ConditionalCriteria
 import EmpiricalProcess.Weak.DeterminingClassesTransforms
 import Mathlib.Topology.ContinuousMap.SecondCountableSpace
 
@@ -18,14 +19,11 @@ Laplace transforms (vi).
 
 ## The library's setting
 
-As in `EmpiricalProcess.Weak.ConditionalWeakConvergence`, the conditional laws are random laws
-`κₙ : Ω → Measure D` (one sample space). Here they are moreover Markov kernels
-(`Measurable (κ n)`), as conditional distributions on a Polish space are (p. 78). This gives the
-measurability of `ω ↦ d_BL(κₙ(ω), L)` (`measurable_dBL_of_measurable`) that the book's passage
-from almost sure to outer almost sure convergence uses implicitly, and the joint measurability
-needed for (iv). The book's statements in terms of conditional expectations `E(f(Xₙ) | 𝓑ₙ)` are
-the case where `κₙ` is a version of the conditional law of `Xₙ` given `𝓑ₙ` (as in
-`condWeakConvOuterProb_iff_condExp`); the hypotheses below are written with `κₙ` directly.
+The random laws `κᵢ : Ω → Measure D` are defined on one sample space. The countable test
+argument works directly
+in outer probability. Only the characteristic-function proof needs kernel
+measurability for its joint integration step. The conditional-expectation versions
+follow by almost everywhere equality with the corresponding evaluations.
 Statements (iii) and (vi) are for `ℝᵏ = EuclideanSpace ℝ ι`, statements (iv) and (v) for any
 finite-dimensional real inner product space.
 
@@ -34,28 +32,28 @@ finite-dimensional real inner product space.
 * `measurable_dBL_of_measurable`: `ω ↦ d_BL(κ(ω), L)` is measurable for a Markov kernel on a
   locally compact second countable metric space (through `exists_countable_BL1_seq_dense`, a
   countable subset of `BL₁` that is sequentially dense for pointwise convergence).
-* `condWeakConvOuterProb_of_tendstoOuterProb_functionals_of_ae`: the reduction of the proof
-  (Lemma 1.9.2, a diagonal subsequence, a deterministic criterion), for a countable family of
-  functionals and an almost sure side condition.
-* `condWeakConvOuterProb_of_tendstoOuterProb_distribFun`: **Theorem 1.13.1, (iii) ⇒ (i)**;
-  `condWeakConvOuterProb_of_tendstoOuterProb_condExp_distribFun` in conditional-expectation
+* `condWeakConvOuterProb_of_tests` in Weak.ConditionalCriteria supplies the common
+  reduction for countable determining families.
+* `condWeakConvOuterProb_of_distribFun`: **Theorem 1.13.1, (iii) ⇒ (i)**;
+  `condWeakConvOuterProb_of_condExp_distribFun` in conditional-expectation
   notation.
-* `condWeakConvOuterProb_of_tendstoOuterProb_charFun`: **Theorem 1.13.1, (iv) ⇒ (i)**.
-* `condWeakConvOuterProb_of_tendstoOuterProb_mgf`: **Theorem 1.13.1, (v) ⇒ (i)**.
-* `condWeakConvOuterProb_of_tendstoOuterProb_laplace`: **Theorem 1.13.1, (vi) ⇒ (i)** under
+* `condWeakConvOuterProb_of_charFun`: **Theorem 1.13.1, (iv) ⇒ (i)**.
+* `condWeakConvOuterProb_of_mgf`: **Theorem 1.13.1, (v) ⇒ (i)**.
+* `condWeakConvOuterProb_of_laplace`: **Theorem 1.13.1, (vi) ⇒ (i)** under
   `L([0, ∞)ᵏ) = 1`; the book's form (integrability only) is
-  `condWeakConvOuterProb_of_tendstoOuterProb_laplace_of_integrable` in
+  `condWeakConvOuterProb_of_laplace_of_integrable` in
   `Weak.ConditionalLaplaceOrthant`.
 
-## Deviations
 
-* Markov kernels instead of arbitrary random laws (see above); one sample space for all `n`.
+* The CDF and MGF results allow arbitrary index filters and nonmeasurable random laws.
+* The clipped integer Laplace criterion allows exceptional outcomes whose outer
+  measure tends to zero. Its limit has support in the nonnegative orthant.
 * (iv) is proved through countably many functionals (characteristic functions on a countable
   dense set and the Lévy tail functionals, whose convergence in probability follows by Fubini's
   theorem) instead of the book's uniform convergence on compacta.
 * (vi) is proved here under `L([0, ∞)ᵏ) = 1`. The book assumes only `∫ e^{⟨t, x⟩} dL < ∞` for
   `t ≤ 0`, which together with the other hypotheses implies `L([0, ∞)ᵏ) = 1`; the book's form
-  is `condWeakConvOuterProb_of_tendstoOuterProb_laplace_of_integrable` in
+  is `condWeakConvOuterProb_of_laplace_of_integrable` in
   `Weak.ConditionalLaplaceOrthant`. In (v) and (vi) the conditional moment generating function
   and Laplace transform are Bochner integrals.
 
@@ -125,8 +123,9 @@ theorem dBL_eq_iSup_countable {S : Set (D → ℝ)} (hSB : S ⊆ BL1 D)
   · exact abs_integral_sub_le_dBL (hSB g.2)
 
 /-- For a measurable random law `κ : Ω → Measure D` (a Markov kernel) on a locally compact
-second countable metric space, `ω ↦ d_BL(κ(ω), L)` is measurable. This discharges the
-measurability hypothesis of the reduction in the proof of Theorem 1.13.1 (pp. 77–78). -/
+second countable metric space, `ω ↦ d_BL(κ(ω), L)` is measurable. This is useful for the
+subsequence proof of Theorem 1.13.1 (pp. 77–78). The countable test criterion
+below works directly with outer probabilities. -/
 theorem measurable_dBL_of_measurable {Ω : Type*} [MeasurableSpace Ω] {κ : Ω → Measure D}
     (hκ : Measurable κ) [∀ ω, IsProbabilityMeasure (κ ω)] (L : Measure D)
     [IsProbabilityMeasure L] : Measurable fun ω => dBL (κ ω) L := by
@@ -140,48 +139,6 @@ theorem measurable_dBL_of_measurable {Ω : Type*} [MeasurableSpace Ω] {κ : Ω 
   exact continuous_abs.measurable.comp (this.measurable.sub_const _)
 
 end Measurability
-
-/-! ### The reduction with an almost sure side condition -/
-
-section Reduction
-
-variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {F : Type*} [PseudoMetricSpace F]
-  {D : Type*} [PseudoMetricSpace D] [MeasurableSpace D]
-
-/-- **The reduction in the proof of Theorem 1.13.1, (iii)–(vi) ⇒ (i)** (pp. 77–78), with a
-countable index set `J` and a side condition `P` that the random laws satisfy almost surely
-(for (vi): concentration on `[0, ∞)ᵏ`). If `Tⱼ(κₙ) → Tⱼ(L)` in outer probability for every
-`j ∈ J`, `P(κₙ(ω))` holds almost surely for every `n`, and for deterministic sequences of
-probability measures satisfying `P`, convergence of all `Tⱼ` gives `d_BL(νₙ, L) → 0`, then
-`κₙ → L` conditionally in outer probability (given measurability of `ω ↦ d_BL(κₙ(ω), L)`, which
-`measurable_dBL_of_measurable` provides for Markov kernels). This generalizes
-`condWeakConvOuterProb_of_tendstoOuterProb_functionals` (index set `ℕ`, no side condition). -/
-theorem condWeakConvOuterProb_of_tendstoOuterProb_functionals_of_ae [IsFiniteMeasure μ]
-    {J : Type*} [Countable J] [Nonempty J] {κ : ℕ → Ω → Measure D} {L : Measure D}
-    (P : Measure D → Prop) (T : J → Measure D → F)
-    (hT : ∀ j, TendstoOuterProb μ (fun n ω => T j (κ n ω)) atTop fun _ => T j L)
-    (hP : ∀ n, ∀ᵐ ω ∂μ, P (κ n ω))
-    (hdet : ∀ ν : ℕ → Measure D, (∀ n, IsProbabilityMeasure (ν n)) → (∀ n, P (ν n)) →
-      (∀ j, Tendsto (fun n => T j (ν n)) atTop (𝓝 (T j L))) →
-      Tendsto (fun n => dBL (ν n) L) atTop (𝓝 0))
-    [∀ n ω, IsProbabilityMeasure (κ n ω)] (hm : ∀ n, Measurable fun ω => dBL (κ n ω) L) :
-    CondWeakConvOuterProb μ κ atTop L := by
-  obtain ⟨e, he⟩ := exists_surjective_nat J
-  have hG := tendstoOuterProb_geomDist (μ := μ) (X := fun n ω m => T (e m) (κ n ω))
-    (X₀ := fun _ m => T (e m) L) fun m => hT (e m)
-  rw [condWeakConvOuterProb_iff_subseq]
-  intro φ hφ
-  have hGφ : TendstoOuterProb μ
-      (fun n ω => geomDist (fun m => T (e m) (κ (φ n) ω)) fun m => T (e m) L)
-      atTop fun _ => 0 := fun ε hε => (hG ε hε).comp hφ.tendsto_atTop
-  obtain ⟨ψ, hψ, hψas⟩ := (tendstoOuterProb_iff_subseq.1 hGφ) id strictMono_id
-  refine ⟨ψ, hψ, condWeakConvOuterAS_of_ae_tendsto ?_ fun n => hm _⟩
-  filter_upwards [hψas.tendstoAS, ae_all_iff.2 hP] with ω hω hPω
-  refine hdet (fun n => κ (φ (ψ n)) ω) (fun n => inferInstance) (fun n => hPω _) fun j => ?_
-  obtain ⟨m, rfl⟩ := he j
-  exact tendsto_of_tendsto_geomDist (x := fun n m => T (e m) (κ (φ (ψ n)) ω)) hω m
-
-end Reduction
 
 /-! ### Theorem 1.13.1 (iii) and (vi) -/
 
@@ -208,48 +165,77 @@ theorem tendsto_dBL_of_tendsto_distribFun {Q : Set (EuclideanSpace ℝ ι)}
       exact h1
   exact tendsto_dBL_of_tendsto (μs := fun n => ⟨ν n, hν n⟩) (μ := ⟨L, inferInstance⟩) hw
 
-/-- **Theorem 1.13.1, (iii) ⇒ (i)** (p. 76; proof pp. 77–78), for `D = ℝᵏ`: if
-`P(Xₙ ≤ x | 𝓑ₙ) → L(x)` in outer probability at every continuity point `x` of the distribution
-function of `L`, then `d_BL(L(Xₙ | 𝓑ₙ), L) → 0` in outer probability. Stated for random laws
-`κₙ(ω)` (versions of the conditional laws) that are Markov kernels (`hκ`), which makes
-`ω ↦ d_BL(κₙ(ω), L)` measurable; the book leaves this implicit. The proof is the book's:
-countably many continuity points (`exists_countable_euclidLowerOrthant_continuity`), a diagonal
-subsequence along which the conditional distribution functions converge almost surely, and the
-deterministic criterion `tendsto_of_tendsto_measure_euclidLowerOrthant`. -/
-theorem condWeakConvOuterProb_of_tendstoOuterProb_distribFun [IsFiniteMeasure μ]
-    {κ : ℕ → Ω → Measure (EuclideanSpace ℝ ι)} (hκ : ∀ n, Measurable (κ n))
-    [∀ n ω, IsProbabilityMeasure (κ n ω)] {L : Measure (EuclideanSpace ℝ ι)}
-    [IsProbabilityMeasure L]
+end Euclidean
+
+section Euclidean
+
+variable {Ω I ι : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {l : Filter I} [Fintype ι]
+  {κ : I → Ω → Measure (EuclideanSpace ℝ ι)} [∀ i ω, IsProbabilityMeasure (κ i ω)]
+  {L : Measure (EuclideanSpace ℝ ι)} [IsProbabilityMeasure L]
+
+/-- The CDF criterion of van der Vaart and Wellner (2023), Theorem 1.13.1 (iii), p. 76,
+for arbitrary random probability laws along a filter. -/
+theorem condWeakConvOuterProb_of_distribFun
     (h : ∀ x, ContinuousAt (distribFun L) x →
-      TendstoOuterProb μ (fun n ω => distribFun (κ n ω) x) atTop fun _ => distribFun L x) :
-    CondWeakConvOuterProb μ κ atTop L := by
+      TendstoOuterProb μ (fun i ω => distribFun (κ i ω) x) l fun _ => distribFun L x) :
+    CondWeakConvOuterProb μ κ l L := by
   obtain ⟨Q, hQc, hQ, hQL⟩ := exists_countable_euclidLowerOrthant_continuity L
   have : Countable Q := hQc.to_subtype
   have : Nonempty Q := by
     obtain ⟨q, hq, -⟩ := hQ 0 1 one_pos
     exact ⟨⟨q, hq⟩⟩
-  refine condWeakConvOuterProb_of_tendstoOuterProb_functionals_of_ae (F := ℝ) (fun _ => True)
+  refine condWeakConvOuterProb_of_tests IsProbabilityMeasure
     (fun (q : Q) ν => distribFun ν q) (fun q => h q (continuousAt_distribFun L (hQL q q.2)))
-    (fun n => Eventually.of_forall fun _ => trivial) (fun ν hν _ hconv => ?_)
-    fun n => measurable_dBL_of_measurable (hκ n) L
-  exact tendsto_dBL_of_tendsto_distribFun hQ (ν := ν) (hν := hν) fun q hq => hconv ⟨q, hq⟩
+    ?_ (fun ν hν ht => tendsto_dBL_of_tendsto_distribFun hQ (ν := ν) (hν := hν)
+      fun q hq => ht ⟨q, hq⟩)
+  apply tendsto_const_nhds.congr'
+  filter_upwards with i
+  rw [Set.eq_empty_of_forall_notMem (s := {ω | ¬ IsProbabilityMeasure (κ i ω)})
+    (fun ω hω => hω inferInstance), measure_empty]
 
-/-- **Theorem 1.13.1, (iii) ⇒ (i)** in the book's notation: if `κₙ` is a version of the
+/-- A countable Laplace criterion extending van der Vaart and Wellner (2023),
+Theorem 1.13.1 (vi), p. 77. Test the bounded orthant transforms at integer frequencies.
+Support on the nonnegative orthant is required outside events of vanishing outer measure. -/
+theorem condWeakConvOuterProb_of_expNegPos
+    (hX : Tendsto (fun i => μ {ω | κ i ω nonnegOrthantᶜ ≠ 0}) l (𝓝 0))
+    (hL : L nonnegOrthantᶜ = 0)
+    (h : ∀ m : ι → ℕ, TendstoOuterProb μ (fun i ω => ∫ x, expNegPos m x ∂κ i ω) l
+      fun _ => ∫ x, expNegPos m x ∂L) :
+    CondWeakConvOuterProb μ κ l L := by
+  refine condWeakConvOuterProb_of_tests
+    (fun ν => IsProbabilityMeasure ν ∧ ν nonnegOrthantᶜ = 0)
+    (fun m ν => ∫ x, expNegPos m x ∂ν) h ?_ (fun ν hν ht => ?_)
+  · refine hX.congr' ?_
+    filter_upwards with i
+    congr 1
+    ext ω
+    simp [show IsProbabilityMeasure (κ i ω) from inferInstance]
+  · exact tendsto_dBL_of_tendsto (μs := fun n => ⟨ν n, (hν n).1⟩) (μ := ⟨L, inferInstance⟩)
+      (tendsto_of_tendsto_integral_expNegPos (ν := fun n => ⟨ν n, (hν n).1⟩)
+        (L := ⟨L, inferInstance⟩) (fun n => (hν n).2) hL ht)
+
+end Euclidean
+
+section Euclidean
+
+variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {ι : Type*} [Fintype ι]
+
+/-- **Theorem 1.13.1, (iii) ⇒ (i)** (p. 76) in conditional-expectation form. If `κₙ` is a version of the
 conditional law of `Xₙ` given `𝓑ₙ` (tested on the indicators of the orthants `(−∞, x]`, so that
 `P(Xₙ ≤ x | 𝓑ₙ) = κₙ(−∞, x]` almost surely) and `P(Xₙ ≤ x | 𝓑ₙ) → L(x)` in outer probability at
 every continuity point `x` of `L`, then `d_BL(L(Xₙ | 𝓑ₙ), L) → 0` in outer probability. The
 other statements (iv)–(vi) translate in the same way through `tendstoOuterProb_congr_ae`. -/
-theorem condWeakConvOuterProb_of_tendstoOuterProb_condExp_distribFun [IsFiniteMeasure μ]
-    {κ : ℕ → Ω → Measure (EuclideanSpace ℝ ι)} (hκ : ∀ n, Measurable (κ n))
+theorem condWeakConvOuterProb_of_condExp_distribFun {I : Type*} {l : Filter I}
+    {κ : I → Ω → Measure (EuclideanSpace ℝ ι)}
     [∀ n ω, IsProbabilityMeasure (κ n ω)] {L : Measure (EuclideanSpace ℝ ι)}
-    [IsProbabilityMeasure L] {m : ℕ → MeasurableSpace Ω} {X : ℕ → Ω → EuclideanSpace ℝ ι}
+    [IsProbabilityMeasure L] {m : I → MeasurableSpace Ω} {X : I → Ω → EuclideanSpace ℝ ι}
     (hκX : ∀ n x, (fun ω => distribFun (κ n ω) x) =ᵐ[μ]
       μ[(euclidLowerOrthant x).indicator (fun _ => (1 : ℝ)) ∘ X n | m n])
     (h : ∀ x, ContinuousAt (distribFun L) x →
       TendstoOuterProb μ (fun n => μ[(euclidLowerOrthant x).indicator (fun _ => (1 : ℝ)) ∘ X n |
-        m n]) atTop fun _ => distribFun L x) :
-    CondWeakConvOuterProb μ κ atTop L :=
-  condWeakConvOuterProb_of_tendstoOuterProb_distribFun hκ fun x hx =>
+        m n]) l fun _ => distribFun L x) :
+    CondWeakConvOuterProb μ κ l L :=
+  condWeakConvOuterProb_of_distribFun fun x hx =>
     (tendstoOuterProb_congr_ae fun n => hκX n x).2 (h x hx)
 
 omit [Fintype ι] in
@@ -261,34 +247,27 @@ private theorem inner_neg_natCast (m : ι → ℕ) [Fintype ι] (x : EuclideanSp
 random laws `κₙ(ω)` are concentrated on `[0, ∞)ᵏ` almost surely), `L` lives on `[0, ∞)ᵏ`, and
 `E(e^{⟨t, Xₙ⟩} | 𝓑ₙ) → ∫ e^{⟨t, x⟩} dL(x)` in outer probability for every `t ≤ 0`, then
 `d_BL(L(Xₙ | 𝓑ₙ), L) → 0` in outer probability. Only `t` with nonpositive integer coordinates
-are used (p. 78). As in `condWeakConvOuterProb_of_tendstoOuterProb_distribFun`, the random laws
-are Markov kernels. The book assumes only `∫ e^{⟨t, x⟩} dL(x) < ∞` for `t ≤ 0`, which with the
-other hypotheses implies `L([0, ∞)ᵏ) = 1`; here `L([0, ∞)ᵏ) = 1` (`hL`) is assumed instead (for
-`t ≤ 0` it implies the book's finiteness condition). The book's form is
-`condWeakConvOuterProb_of_tendstoOuterProb_laplace_of_integrable`
-(`Weak.ConditionalLaplaceOrthant`). -/
-theorem condWeakConvOuterProb_of_tendstoOuterProb_laplace [IsFiniteMeasure μ]
-    {κ : ℕ → Ω → Measure (EuclideanSpace ℝ ι)} (hκ : ∀ n, Measurable (κ n))
+are used (p. 78). See also `condWeakConvOuterProb_of_laplace_of_integrable`
+for the version that derives the support of the limit. -/
+theorem condWeakConvOuterProb_of_laplace {I : Type*} {l : Filter I}
+    {κ : I → Ω → Measure (EuclideanSpace ℝ ι)}
     [∀ n ω, IsProbabilityMeasure (κ n ω)] {L : Measure (EuclideanSpace ℝ ι)}
     [IsProbabilityMeasure L] (hX : ∀ n, ∀ᵐ ω ∂μ, κ n ω nonnegOrthantᶜ = 0)
     (hL : L nonnegOrthantᶜ = 0)
     (h : ∀ t : EuclideanSpace ℝ ι, (∀ i, t i ≤ 0) →
-      TendstoOuterProb μ (fun n ω => ∫ x, Real.exp (inner ℝ t x) ∂κ n ω) atTop
+      TendstoOuterProb μ (fun n ω => ∫ x, Real.exp (inner ℝ t x) ∂κ n ω) l
         fun _ => ∫ x, Real.exp (inner ℝ t x) ∂L) :
-    CondWeakConvOuterProb μ κ atTop L := by
-  refine condWeakConvOuterProb_of_tendstoOuterProb_functionals_of_ae (F := ℝ)
-    (J := ι → ℕ) (fun ν => ν nonnegOrthantᶜ = 0) (fun m ν => ∫ x, expNegPos m x ∂ν)
-    (fun m => ?_) hX (fun ν hν hνO hconv => ?_) fun n => measurable_dBL_of_measurable (hκ n) L
+    CondWeakConvOuterProb μ κ l L := by
+  refine condWeakConvOuterProb_of_expNegPos ?_ hL fun m => ?_
+  · apply tendsto_const_nhds.congr'
+    exact Eventually.of_forall fun n => (ae_iff.mp (hX n)).symm
   · have ht := h (WithLp.toLp 2 fun i => -(m i : ℝ)) fun i => by simp
     simp_rw [inner_neg_natCast] at ht
-    show TendstoOuterProb μ (fun n ω => ∫ x, expNegPos m x ∂κ n ω) atTop
+    show TendstoOuterProb μ (fun n ω => ∫ x, expNegPos m x ∂κ n ω) l
       fun _ => ∫ x, expNegPos m x ∂L
     rw [integral_expNegPos_eq hL]
     refine (tendstoOuterProb_congr_ae fun n => ?_).2 ht
     filter_upwards [hX n] with ω hω using integral_expNegPos_eq hω m
-  · exact tendsto_dBL_of_tendsto (μs := fun n => ⟨ν n, hν n⟩) (μ := ⟨L, inferInstance⟩)
-      (tendsto_of_tendsto_integral_expNegPos (ν := fun n => ⟨ν n, hν n⟩)
-        (L := ⟨L, inferInstance⟩) hνO hL hconv)
 
 end Euclidean
 
@@ -427,7 +406,7 @@ the characteristic functions at a countable dense set the countably many Lévy t
 `charFunTail`, whose convergence in probability follows by Fubini's theorem
 (`tendstoOuterProb_charFunTail`), and applies the countable criterion
 `tendsto_of_tendsto_charFun_dense`. -/
-theorem condWeakConvOuterProb_of_tendstoOuterProb_charFun [IsFiniteMeasure μ]
+theorem condWeakConvOuterProb_of_charFun [IsFiniteMeasure μ]
     {κ : ℕ → Ω → Measure E} (hκ : ∀ n, Measurable (κ n)) [∀ n ω, IsProbabilityMeasure (κ n ω)]
     {L : Measure E} [IsProbabilityMeasure L]
     (h : ∀ t, TendstoOuterProb μ (fun n ω => charFun (κ n ω) t) atTop fun _ => charFun L t) :
@@ -438,14 +417,17 @@ theorem condWeakConvOuterProb_of_tendstoOuterProb_charFun [IsFiniteMeasure μ]
   have : Nonempty (Q ⊕ (Fin (Module.finrank ℝ E) × ℕ)) := by
     obtain ⟨q, hq⟩ := hQd.nonempty
     exact ⟨Sum.inl ⟨q, hq⟩⟩
-  refine condWeakConvOuterProb_of_tendstoOuterProb_functionals_of_ae (F := ℂ)
-    (J := Q ⊕ (Fin (Module.finrank ℝ E) × ℕ)) (fun _ => True)
+  refine condWeakConvOuterProb_of_tests (F := ℂ)
+    (J := Q ⊕ (Fin (Module.finrank ℝ E) × ℕ)) IsProbabilityMeasure
     (fun j ν => Sum.elim (fun t : Q => charFun ν t) (fun p => charFunTail ν (b p.1) p.2) j)
-    ?_ (fun n => Eventually.of_forall fun _ => trivial) (fun ν hν _ hconv => ?_)
-    fun n => measurable_dBL_of_measurable (hκ n) L
+    ?_ ?_ (fun ν hν hconv => ?_)
   · rintro (t | ⟨j, m⟩)
     · exact h t
     · exact tendstoOuterProb_charFunTail hκ h (b j) m
+  · apply tendsto_const_nhds.congr'
+    filter_upwards with i
+    rw [Set.eq_empty_of_forall_notMem (s := {ω | ¬ IsProbabilityMeasure (κ i ω)})
+      (fun ω hω => hω inferInstance), measure_empty]
   · exact tendsto_dBL_of_tendsto (μs := fun n => ⟨ν n, hν n⟩) (μ := ⟨L, inferInstance⟩)
       (tendsto_of_tendsto_charFun_dense b hQd (ν := fun n => ⟨ν n, hν n⟩)
         (L := ⟨L, inferInstance⟩) (fun t ht => hconv (Sum.inl ⟨t, ht⟩))
@@ -455,17 +437,17 @@ theorem condWeakConvOuterProb_of_tendstoOuterProb_charFun [IsFiniteMeasure μ]
 finite-dimensional real inner product space): if `∫ e^{⟨t, x⟩} dL(x) < ∞` and
 `E(e^{⟨t, Xₙ⟩} | 𝓑ₙ) → ∫ e^{⟨t, x⟩} dL(x)` in outer probability for every `t` in a
 neighbourhood `G` of `0`, then `d_BL(L(Xₙ | 𝓑ₙ), L) → 0` in outer probability. Stated for random
-laws `κₙ(ω)` that are Markov kernels (`hκ`); the conditional moment generating function is the
+laws without a kernel measurability assumption. The conditional moment generating function is the
 Bochner integral, which is `0` where `e^{⟨t, ·⟩}` is not `κₙ(ω)`-integrable (on that event the
 book's value is `+∞`, and both are far from the positive finite limit). The proof is the book's,
 through a countable dense subset of `G` and `tendsto_of_tendsto_integral_exp_inner`. -/
-theorem condWeakConvOuterProb_of_tendstoOuterProb_mgf [IsFiniteMeasure μ]
-    {κ : ℕ → Ω → Measure E} (hκ : ∀ n, Measurable (κ n)) [∀ n ω, IsProbabilityMeasure (κ n ω)]
+theorem condWeakConvOuterProb_of_mgf {I : Type*} {l : Filter I}
+    {κ : I → Ω → Measure E} [∀ n ω, IsProbabilityMeasure (κ n ω)]
     {L : Measure E} [IsProbabilityMeasure L] {G : Set E} (hG : G ∈ 𝓝 0)
     (hL : ∀ t ∈ G, Integrable (fun x => Real.exp ⟪t, x⟫) L)
-    (h : ∀ t ∈ G, TendstoOuterProb μ (fun n ω => ∫ x, Real.exp ⟪t, x⟫ ∂κ n ω) atTop
+    (h : ∀ t ∈ G, TendstoOuterProb μ (fun n ω => ∫ x, Real.exp ⟪t, x⟫ ∂κ n ω) l
       fun _ => ∫ x, Real.exp ⟪t, x⟫ ∂L) :
-    CondWeakConvOuterProb μ κ atTop L := by
+    CondWeakConvOuterProb μ κ l L := by
   obtain ⟨T, hTG, hTc, hGT⟩ :=
     (TopologicalSpace.IsSeparable.of_separableSpace G).exists_countable_dense_subset
   have : Countable T := hTc.to_subtype
@@ -473,10 +455,13 @@ theorem condWeakConvOuterProb_of_tendstoOuterProb_mgf [IsFiniteMeasure μ]
     have h0 : (0 : E) ∈ closure T := hGT (mem_of_mem_nhds hG)
     obtain ⟨t, ht⟩ := (mem_closure_iff.1 h0) univ isOpen_univ (mem_univ _)
     exact ⟨⟨t, ht.2⟩⟩
-  refine condWeakConvOuterProb_of_tendstoOuterProb_functionals_of_ae (F := ℝ) (J := T)
-    (fun _ => True) (fun t ν => ∫ x, Real.exp ⟪(t : E), x⟫ ∂ν) (fun t => h t (hTG t.2))
-    (fun n => Eventually.of_forall fun _ => trivial) (fun ν hν _ hconv => ?_)
-    fun n => measurable_dBL_of_measurable (hκ n) L
+  refine condWeakConvOuterProb_of_tests (F := ℝ) (J := T)
+    IsProbabilityMeasure (fun t ν => ∫ x, Real.exp ⟪(t : E), x⟫ ∂ν) (fun t => h t (hTG t.2))
+    ?_ (fun ν hν hconv => ?_)
+  · apply tendsto_const_nhds.congr'
+    filter_upwards with i
+    rw [Set.eq_empty_of_forall_notMem (s := {ω | ¬ IsProbabilityMeasure (κ i ω)})
+      (fun ω hω => hω inferInstance), measure_empty]
   exact tendsto_dBL_of_tendsto (μs := fun n => ⟨ν n, hν n⟩) (μ := ⟨L, inferInstance⟩)
     (tendsto_of_tendsto_integral_exp_inner hG hTG hGT (ν := fun n => ⟨ν n, hν n⟩)
       (L := ⟨L, inferInstance⟩) hL fun t ht => hconv ⟨t, ht⟩)
@@ -487,7 +472,7 @@ end InnerProduct
 
 Random laws `κₙ(ω) = δ_{aₙ}` with deterministic `aₙ → 0`, `aₙ ≠ 0`, satisfy the hypotheses of
 each of the four theorems with the limit `L = δ₀`, and the conclusion is not trivial
-(`κₙ ≠ L`). They also exercise `condWeakConvOuterProb_of_tendstoOuterProb_functionals_of_ae`. -/
+(`κₙ ≠ L`). They also exercise `condWeakConvOuterProb_of_tests`. -/
 
 section Examples
 
@@ -555,7 +540,7 @@ example {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasur
     CondWeakConvOuterProb μ
       (fun (n : ℕ) (_ : Ω) => Measure.dirac (-((1 / ((n : ℝ) + 1)) • diagTwo))) atTop
       (Measure.dirac 0) :=
-  condWeakConvOuterProb_of_tendstoOuterProb_distribFun (fun _ => measurable_const)
+  condWeakConvOuterProb_of_distribFun
     fun x _ => tendstoOuterProb_of_tendsto_const (tendsto_distribFun_dirac_neg_diagTwo x)
 
 /-- Non-vacuity of the conditional-expectation form of Theorem 1.13.1 (iii): the ambient
@@ -573,8 +558,8 @@ example {Ω : Type*} [mΩ : MeasurableSpace Ω] (μ : Measure Ω) [IsProbability
     rw [hconst, condExp_const le_rfl]
     ext ω
     simp [distribFun_dirac, X]
-  refine condWeakConvOuterProb_of_tendstoOuterProb_condExp_distribFun (m := fun _ => mΩ) (X := X)
-    (fun _ => measurable_const) (fun n x => by rw [hce]) fun x _ => ?_
+  refine condWeakConvOuterProb_of_condExp_distribFun (m := fun _ => mΩ) (X := X)
+    (fun n x => by rw [hce]) fun x _ => ?_
   simp only [hce, X]
   exact tendstoOuterProb_of_tendsto_const (tendsto_distribFun_dirac_neg_diagTwo x)
 
@@ -583,7 +568,7 @@ example {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasur
     (v : EuclideanSpace ℝ (Fin 2)) :
     CondWeakConvOuterProb μ (fun (n : ℕ) (_ : Ω) => Measure.dirac ((1 / ((n : ℝ) + 1)) • v))
       atTop (Measure.dirac 0) := by
-  refine condWeakConvOuterProb_of_tendstoOuterProb_charFun (fun _ => measurable_const)
+  refine condWeakConvOuterProb_of_charFun (fun _ => measurable_const)
     fun t => tendstoOuterProb_of_tendsto_const ?_
   simp only [charFun_dirac]
   have hc : Continuous fun a : EuclideanSpace ℝ (Fin 2) => Complex.exp (↑⟪a, t⟫ * Complex.I) := by
@@ -595,7 +580,7 @@ example {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasur
     (v : EuclideanSpace ℝ (Fin 2)) :
     CondWeakConvOuterProb μ (fun (n : ℕ) (_ : Ω) => Measure.dirac ((1 / ((n : ℝ) + 1)) • v))
       atTop (Measure.dirac 0) := by
-  refine condWeakConvOuterProb_of_tendstoOuterProb_mgf (fun _ => measurable_const)
+  refine condWeakConvOuterProb_of_mgf
     (G := univ) univ_mem (fun t _ => integrable_dirac (by simp)) fun t _ =>
       tendstoOuterProb_of_tendsto_const ?_
   simp only [integral_dirac]
@@ -611,7 +596,7 @@ example {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasur
       Measure.dirac a nonnegOrthantᶜ = 0 := fun a ha => by
     rw [Measure.dirac_apply' a isClosed_nonnegOrthant.isOpen_compl.measurableSet]
     simp [ha]
-  refine condWeakConvOuterProb_of_tendstoOuterProb_laplace (fun _ => measurable_const)
+  refine condWeakConvOuterProb_of_laplace
     (fun n => Eventually.of_forall fun _ => hO _ fun i => ?_) (hO 0 fun i => le_rfl)
     fun t _ => tendstoOuterProb_of_tendsto_const ?_
   · simp only [diagTwo, PiLp.smul_apply, smul_eq_mul, mul_one]

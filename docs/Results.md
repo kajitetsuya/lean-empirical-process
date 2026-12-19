@@ -1,6 +1,8 @@
 # Result map
 
-This map lists 50 principal results of the library, selected from about 24,000 public theorems. It covers selected results of Aad W. van der Vaart and Jon A. Wellner, *Weak Convergence and Empirical Processes*, second edition (Springer, 2023), cited as VW (2023), together with selected results from the later literature (ten are listed here); it does not claim that every result of the book is formalized. Every declaration listed here is available through `import EmpiricalProcess`, and every listed declaration is a theorem proved in Lean. The last column summarizes the hypotheses of the Lean statement in words; the full statements are in the linked Lean files. A machine-readable version of this map is [`declarations.json`](../declarations.json).
+The 70 entries below give starting points for using the library. Each row links a theorem to its Lean file and summarizes the assumptions a caller must supply. Import `EmpiricalProcess` to use any listed theorem. The [machine-readable index](../declarations.json) includes its fully qualified name, file, source and scope.
+
+VW (2023) refers to Aad W. van der Vaart and Jon A. Wellner, *Weak Convergence and Empirical Processes*, second edition (Springer, 2023). [Changes in 0.2.0](Changes.md) explains the new statements and migration steps.
 
 The column *Source relationship* says how the Lean statement relates to the cited statement. It records a judgment about the translation from the source, which Lean does not check. It takes one of five values.
 
@@ -83,3 +85,48 @@ The notes for each row are in section (b) of [Deviations, corrections and open h
 | Cattaneo, Jansson and Nagasawa (2020) Theorem 1, display (10), p. 2210 | [`EmpiricalProcess.CubeRoot.condWeakConvOuterProb_reshapedBootstrap_argmax_of_CRA_iid_of_uniformEntropy`](../EmpiricalProcess/Literature/CubeRootPollardGeneral.lean) | Variant | i.i.d. data; Condition CRA in the library's form; uniform entropy bounds in place of manageability; separability and measurability; consistency and rate of θ̂ₙ; a Gaussian limit with an a.s. unique, tight maximizer; a consistent estimator of the positive definite Hessian; a bootstrap near-maximizer. |
 | Kur, Gao, Guntuboyina and Sen (2024) Theorem 3.6, displays (24)–(25), p. 2802 | [`EmpiricalProcess.ConvexRegression.ofReal_le_fixedDesignRisk_gridTangentMax_rate`](../EmpiricalProcess/Literature/ConvexRegressionAdaptiveLowerRate.lean) | Conditional | d ≥ 5; a convex Ω with rB ⊆ Ω ⊆ B; a grid design; σ > 0; n above an explicit threshold; m with (2m + 1)^d ≤ min(√n σ^{−d/4}, n); any least squares selection; the local entropy bound (48) at f̃ₘ. |
 | del Barrio and Loubes (2019) Theorem 4.1, one-sample weak convergence, p. 944 | [`EmpiricalProcess.DelBarrioLoubes.exists_tendstoInDistribution_sqrt_mul_empiricalTransportCost_sub`](../EmpiricalProcess/Literature/DelBarrioLoubesBrenierCLT.lean) | Source form | i.i.d. data in a finite-dimensional inner product space; moments of order 2p with p > 2 for P and Q; P with a positive density on a convex set (condition (3)) with respect to an additive Haar measure. |
+
+## Conditional convergence
+
+| Source | Lean declaration | Source relationship | What the caller supplies |
+| --- | --- | --- | --- |
+| VW (2023) Theorem 1.13.1(iii) ⇒ (i), pp. 76–78 | [`EmpiricalProcess.condWeakConvOuterProb_of_distribFun`](../EmpiricalProcess/Weak/ConditionalCriteriaEuclidean.lean) | Variant | Random probability laws on a finite-dimensional Euclidean space. Joint CDF convergence in outer probability at each continuity point of the limit. |
+| VW (2023) Theorem 1.3.6, p. 19 and §1.13, p. 76 | [`EmpiricalProcess.CondWeakConvOuterProb.map_of_ae_continuousAt`](../EmpiricalProcess/Weak/ConditionalMapping.lean) | Variant | Conditional convergence in outer probability, a measurable map continuous almost everywhere under the limiting law and a separably supported image limit. |
+
+## Brackets, entropy and maximal bounds
+
+| Source | Lean declaration | Source relationship | What the caller supplies |
+| --- | --- | --- | --- |
+| VW (2023) Theorem 2.4.1, p. 185 | [`EmpiricalProcess.uniformLaw_of_endpointLaws`](../EmpiricalProcess/Bracketing/EndpointLaws.lean) | Variant | For each tolerance, eventually valid brackets with a fixed finite count. Order and width control, and endpoint errors vanishing in outer probability at that tolerance. |
+| VW (2023) Example 2.10.25, p. 291 and §2.14.1, p. 330 | [`EmpiricalProcess.uniformEntropyIntegral_image2_mul_le`](../EmpiricalProcess/Donsker/UniformEntropyProducts.lean) | Variant | Two classes of measurable real functions with measurable pointwise envelopes F and G. |
+| VW (2023) Theorem 2.7.17, p. 246 | [`EmpiricalProcess.bracketingIntegral_le_powerMajorant`](../EmpiricalProcess/Bracketing/PowerMajorant.lean) | Variant | A positive exponent p, a ≥ 0 and bracket counts bounded by (⌈a/uᵖ⌉ + 1)ˢ for 0 < u ≤ δ. |
+| VW (2023) §2.11.2, p. 301 and Theorem 2.14.18′, p. 339 | [`EmpiricalProcess.outerLIntegral_arrayProcSup_le_bernstein`](../EmpiricalProcess/Bracketing/BernsteinArrays.lean) | Variant | Independent coordinates with specified laws, measurable class members, positive Bernstein radius δ and finite Bernstein bracketing integral J. |
+| VW (2023) Lemma 1.2.2(i), p. 7 and Theorem 2.14.18′, p. 339 | [`EmpiricalProcess.outerLIntegral_weighted_empProc_le`](../EmpiricalProcess/Bracketing/WeightedGroups.lean) | Variant | Finitely many groups of positive size, product law within each group, a common parameter set, measurable scores and a positive Bernstein radius per group. |
+
+## Estimation and sampling
+
+| Source | Lean declaration | Source relationship | What the caller supplies |
+| --- | --- | --- | --- |
+| VW (2023) Theorem 3.2.22 and Example 3.2.25, pp. 411–413 | [`EmpiricalProcess.tendsto_outerLIntegral_empProcSup_localLinearError`](../EmpiricalProcess/Statistics/LocalLinearError.lean) | Variant | A bounded set of directions in a finite-dimensional normed space, a.e. Fréchet differentiability, measurable sections and derivative evaluations, and a common local Lipschitz envelope in L². |
+| VW (2023) Theorem 3.2.5, pp. 397–398 | [`EmpiricalProcess.MEstimators.boundedOuterProb_power_margin`](../EmpiricalProcess/Statistics/PowerMargin.lean) | Variant | Global drift of order p > 0, modulus exponent α < p, balance rₙ^(p−α) ≤ sₙ and a near-maximization error of order rₙ^(−p). |
+| VW (2023) Corollary 3.2.3(i), p. 395 | [`EmpiricalProcess.MEstimators.tendsto_infDist_argmax`](../EmpiricalProcess/Statistics/PowerMargin.lean) | Variant | A nonempty target inside the feasible set, uniform separation away from it, uniform objective convergence, near maximization and vanishing outer probability of infeasibility. |
+| VW (2023) §3.8, pp. 506–507 | [`EmpiricalProcess.tendstoInDistribution_heterogeneous_empiricalVec`](../EmpiricalProcess/Statistics/HeterogeneousCLT.lean) | Variant | A fixed finite number of independent groups of i.i.d. observations, measurable coordinates of finite second moment, sample sizes diverging separately and deterministic weights with finite limits. |
+| VW (2023) Theorem 3.4.12, p. 443 | [`EmpiricalProcess.MaximumLikelihood.measure_hdist_gt_le`](../EmpiricalProcess/Statistics/MaximumLikelihood/Peeling.lean) | Variant | An i.i.d. density model, a positive scale, estimator membership and a sample criterion lower bound off an exceptional event. |
+| VW (2023) Theorem 3.4.12, p. 443 | [`EmpiricalProcess.MaximumLikelihood.outerBigO_hdist_of_klDiv`](../EmpiricalProcess/Statistics/MaximumLikelihood/KLComparator.lean) | Variant | Forward KL of order aₙ², a positive rate satisfying n⁻¹ᐟ² ≤ c aₙ eventually, a likelihood deficit of order aₙ², estimator membership and annular entropy control. |
+
+## Cross-fitting and bootstrap
+
+| Source | Lean declaration | Source relationship | What the caller supplies |
+| --- | --- | --- | --- |
+| Chernozhukov et al. (2018) Theorem 3.1, proof on pp. C55–C56 | [`EmpiricalProcess.DoubleML.tendsto_measure_pooled_folds`](../EmpiricalProcess/Literature/UnequalFolds.lean) | Variant | Foldwise L² bounds on good events. The sum of the failure probabilities and the weighted sum of the L² bounds tend to zero. |
+| Cattaneo, Jansson and Nagasawa (2020) Supplement, Lemma A.9, pp. 8–9 | [`EmpiricalProcess.CubeRoot.eventually_outerLIntegral_prodIncr_le_of_incrementEntropy`](../EmpiricalProcess/Literature/CubeRootProductEntropy.lean) | Variant | Product sampling laws, measurable criterion and envelope sections, eventual fourth moments, increment entropy at radius 1/2 and countable pointwise approximation. |
+
+## Hellinger distance and likelihood ratios
+
+| Source | Lean declaration | Source relationship | What the caller supplies |
+| --- | --- | --- | --- |
+| Ghosal and van der Vaart (2017) Lemma B.8(ii), p. 523 | [`EmpiricalProcess.MaximumLikelihood.hellingerSq_pi`](../EmpiricalProcess/Statistics/MaximumLikelihood/HellingerGeometry.lean) | Variant | A finite family of pairs of probability laws, with coordinate-specific measurable spaces. |
+| Ghosal and van der Vaart (2017) Lemma B.11, p. 524 | [`EmpiricalProcess.MaximumLikelihood.hellingerSq_map_le`](../EmpiricalProcess/Statistics/MaximumLikelihood/HellingerGeometry.lean) | Variant | Two probability laws and a measurable statistic. |
+| Kaji (2026) Theorem 1, PDF pp. 5 and 7 | [`EmpiricalProcess.MaximumLikelihood.uniformHellingerBound_bernsteinSq_iff_tailPower`](../EmpiricalProcess/Statistics/MaximumLikelihood/HellingerComparisons.lean) | Variant | A fixed probability P, a family of probability laws Q, a fixed cutoff c > 1 and a scale 0 < δ ≤ 1. |
+| Kaji (2026) Theorem 2(i), PDF pp. 7–8 | [`EmpiricalProcess.MaximumLikelihood.uniformHellingerBound_klDiv_iff_tailLogMoment`](../EmpiricalProcess/Statistics/MaximumLikelihood/HellingerComparisons.lean) | Variant | A fixed probability P, a family of probability laws Q and a fixed cutoff c > 1. |
+| Kaji (2026) Theorem 1, PDF p. 5 and VW (2023) Theorem 2.14.18′, p. 339 | [`EmpiricalProcess.MaximumLikelihood.outerLIntegral_logLikelihoodRatio_le`](../EmpiricalProcess/Statistics/MaximumLikelihood/HellingerComparisons.lean) | Variant | An i.i.d. sample from P, a family of probability laws Q and a finite joint bound using H² and the power tail at c > 1 and 0 < δ ≤ 1. |

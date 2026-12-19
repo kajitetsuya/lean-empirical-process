@@ -49,7 +49,7 @@ form of `EmpiricalProcess.Literature.CubeRootPollard`
   i.i.d. data on `(Ω, μ)`.
 * `eventually_exists_countable_approx_incrClass`: pointwise separability of `𝒟ₙ^δ` from the
   separability hypothesis `hsep` of Lemma A.5 on the localized classes (proper `E`).
-* `eventually_outerLIntegral_prodIncr_le_of_uniformEntropy`: the hypothesis `hmaxP` of Lemma A.9
+* `eventually_outerLIntegral_prodIncr_le_of_productEntropy`: the hypothesis `hmaxP` of Lemma A.9
   for the product classes `𝒟ₙ^δ · 𝒟ₙ^δ`, for i.i.d. data.
 * Corollaries without Pollard hypotheses: `weakConv_estimator_argmax_of_CRA_iid_of_uniformEntropy`
   (display (9)), `condWeakConvOuterProb_reshapedBootstrap_argmax_of_CRA_iid_of_uniformEntropy`
@@ -76,9 +76,9 @@ None. The book result used (Theorem 2.14.1) is proved in the library.
   moment condition is `qₙ P m̄ₙ² ≤ A₀` eventually (`hmom0`).
 * The constants are not computed; the bounds hold for every `n ≥ 1` at which the entropy and
   separability conditions hold.
-* Lemma A.9: the uniform entropy bound for the product class is a hypothesis (stability of
-  uniform entropy under products is not in the library), and the data are i.i.d. (the library's
-  Lemma A.9 assumes only identically distributed data). Lemma A.9 itself is not restated.
+* For the fixed-center step in Lemma A.9 this file uses a product entropy bound.
+  CubeRootProductEntropy derives that input from increment entropy alone.
+  The moment bound uses i.i.d. data. Lemma A.9 itself is not restated.
 * The display (10) theorem `condWeakConvOuterProb_reshapedBootstrap_argmax_of_CRA_iid` of
   `EmpiricalProcess.Literature.CubeRootBootstrapA10` and the closed-ball versions of
   `EmpiricalProcess.Literature.CubeRootBootstrapBalls` take `hmax0`, `hmax` in the same shapes;
@@ -518,14 +518,10 @@ i.i.d. data `X i ∼ P` on `(Ω, μ)`, if `d̄ₙ^δ` are measurable envelopes o
 `𝒟ₙ^δ · 𝒟ₙ^δ = {f₁ f₂ : f₁, f₂ ∈ 𝒟ₙ^δ}` has `J(2, 𝒟ₙ^δ · 𝒟ₙ^δ | (d̄ₙ^δ)²) ≤ J` and `𝒟ₙ^δ` is
 pointwise separable, then for every `R > 0` eventually
 `E* sup_{θ₁, θ₂} |(ℙₙ − P)[(mₙ(θ₁) − mₙ(θ₀))(mₙ(θ₂) − mₙ(θ₀))]| ≤ C √(P (d̄ₙ^{R/rₙ})⁴ / n)`
-with `C = 2 (1 + K J)`, the supremum over `θ₁, θ₂ ∈ Θ` with `‖θᵢ − θ₀‖ ≤ R/rₙ`. The uniform
-entropy bound for the product class is a hypothesis (Pollard (1990), §5, derives it from the
-manageability of `𝒟ₙ^δ`; that stability result is not in the library).
-
-**Non-vacuity.** Not instantiated for a nondegenerate model: the library has no product-class
-entropy bound for a nondegenerate example (degenerate instances, e.g. `d̄ₙ^δ = 0`, are
-immediate). -/
-theorem eventually_outerLIntegral_prodIncr_le_of_uniformEntropy (P : Measure 𝒳)
+with `C = 2 (1 + K J)`, the supremum over `θ₁, θ₂ ∈ Θ` with `‖θᵢ − θ₀‖ ≤ R/rₙ`. For the corresponding result under an
+entropy bound on the increments alone, see
+`eventually_outerLIntegral_prodIncr_le_of_incrementEntropy` in CubeRootProductEntropy. -/
+theorem eventually_outerLIntegral_prodIncr_le_of_productEntropy (P : Measure 𝒳)
     [IsProbabilityMeasure P] {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     {X : ℕ → Ω → 𝒳} (hX : ∀ i, Measurable (X i))
     (hlawn : ∀ n, μ.map (fun ω (i : Fin n) => X i ω) = Measure.pi fun _ => P)
