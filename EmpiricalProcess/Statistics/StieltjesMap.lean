@@ -330,7 +330,7 @@ theorem exists_stieltjesInt_sub_le_of_mem_stepSpan {σ : LInf ℝ} (hσ : σ ∈
   | zero =>
     refine ⟨0, fun τ D D' _ _ => ?_⟩
     have h0 : ∀ D : ℝ → ℝ, stieltjesInt (cutSet τ) (⇑(0 : LInf ℝ)) D = 0 := fun D => by
-      rw [lp.coeFn_zero, show (0 : ℝ → ℝ) = (0 : ℝ) • (0 : ℝ → ℝ) by simp, stieltjesInt_smul,
+      rw [FunLike.coe_zero, show (0 : ℝ → ℝ) = (0 : ℝ) • (0 : ℝ → ℝ) by simp, stieltjesInt_smul,
         zero_mul]
     rw [h0, h0]; simp
   | add f g hf hg ihf ihg =>
@@ -341,7 +341,7 @@ theorem exists_stieltjesInt_sub_le_of_mem_stepSpan {σ : LInf ℝ} (hσ : σ ∈
     have mg := stepSpan_le_measurable hg
     have hadd : ∀ D : ℝ → ℝ, stieltjesInt (cutSet τ) (⇑(f + g)) D =
         stieltjesInt (cutSet τ) f D + stieltjesInt (cutSet τ) g D := fun D => by
-      rw [lp.coeFn_add]
+      rw [FunLike.coe_add]
       exact stieltjesInt_add (measurableSet_cutSet τ) mf mg (abs_apply_le_norm f)
         (abs_apply_le_norm g)
     rw [hadd, hadd]
@@ -357,7 +357,7 @@ theorem exists_stieltjesInt_sub_le_of_mem_stepSpan {σ : LInf ℝ} (hσ : σ ∈
   | smul c f hf ih =>
     obtain ⟨C, h⟩ := ih
     refine ⟨|c| * C, fun τ D D' hD hD' => ?_⟩
-    rw [lp.coeFn_smul, stieltjesInt_smul, stieltjesInt_smul, ← mul_sub, abs_mul, mul_assoc]
+    rw [FunLike.coe_smul, stieltjesInt_smul, stieltjesInt_smul, ← mul_sub, abs_mul, mul_assoc]
     exact mul_le_mul_of_nonneg_left (h τ D D' hD hD') (abs_nonneg c)
 
 /-- **The analytic core of Lemma 3.10.18** (the book's partition argument): for `α` in the
@@ -383,7 +383,7 @@ theorem exists_stieltjesInt_sub_le_of_mem_stepClosure {α : LInf ℝ} (hα : α 
     linarith
   have hsplit : ∀ D : ℝ → ℝ, stieltjesInt (cutSet τ) α D =
       stieltjesInt (cutSet τ) (⇑(α - σ)) D + stieltjesInt (cutSet τ) σ D := fun D => by
-    rw [lp.coeFn_sub, stieltjesInt_sub (measurableSet_cutSet τ) mα mσ (abs_apply_le_norm α)
+    rw [FunLike.coe_sub, stieltjesInt_sub (measurableSet_cutSet τ) mα mσ (abs_apply_le_norm α)
       (abs_apply_le_norm σ)]
     ring
   rw [hsplit, hsplit]
@@ -433,7 +433,7 @@ theorem IsStepSet.inter {E F : Set ℝ} (hE : IsStepSet E) (hF : IsStepSet F) :
 
 theorem indLInf_mul (E F : Set ℝ) : indLInf E * indLInf F = indLInf (E ∩ F) := by
   refine lp.ext (funext fun x => ?_)
-  rw [lp.infty_coeFn_mul, Pi.mul_apply, coe_indLInf, coe_indLInf, coe_indLInf]
+  rw [FunLike.coe_mul, Pi.mul_apply, coe_indLInf, coe_indLInf, coe_indLInf]
   by_cases hE : x ∈ E <;> by_cases hF : x ∈ F <;> simp [hE, hF]
 
 /-- The step functions form an algebra. -/
@@ -471,7 +471,7 @@ theorem indLInf_mem_stepSpan_of_isUpperSet {U : Set ℝ} (hU : IsUpperSet U) :
   by_cases hne : U.Nonempty
   swap
   · rw [not_nonempty_iff_eq_empty.1 hne]
-    have : indLInf ∅ = 0 := lp.ext (funext fun x => by rw [coe_indLInf, lp.coeFn_zero]; simp)
+    have : indLInf ∅ = 0 := lp.ext (funext fun x => by rw [coe_indLInf, FunLike.coe_zero]; simp)
     rw [this]
     exact stepSpan.zero_mem
   by_cases hbdd : BddBelow U
@@ -491,7 +491,7 @@ theorem indLInf_mem_stepSpan_of_isUpperSet {U : Set ℝ} (hU : IsUpperSet U) :
       exact ⟨fun hx => hle x hx, fun hx => hU hx ha⟩
     have : indLInf (Ici (sInf U)) = indLInf univ - indLInf (Iio (sInf U)) := by
       refine lp.ext (funext fun x => ?_)
-      rw [lp.coeFn_sub, Pi.sub_apply, coe_indLInf, coe_indLInf, coe_indLInf]
+      rw [FunLike.coe_sub, Pi.sub_apply, coe_indLInf, coe_indLInf, coe_indLInf]
       by_cases hx : sInf U ≤ x
       · simp [hx, not_lt.2 hx]
       · simp [hx, not_le.1 hx]
@@ -502,7 +502,7 @@ theorem indLInf_mem_stepSpan_of_isUpperSet {U : Set ℝ} (hU : IsUpperSet U) :
       refine ⟨fun hx => lt_of_le_of_ne (hle x hx) fun h => ha (h ▸ hx), fun hx => hgt x hx⟩
     have : indLInf (Ioi (sInf U)) = indLInf univ - indLInf (Iic (sInf U)) := by
       refine lp.ext (funext fun x => ?_)
-      rw [lp.coeFn_sub, Pi.sub_apply, coe_indLInf, coe_indLInf, coe_indLInf]
+      rw [FunLike.coe_sub, Pi.sub_apply, coe_indLInf, coe_indLInf, coe_indLInf]
       by_cases hx : sInf U < x
       · simp [hx, not_le.2 hx]
       · simp [hx, not_lt.1 hx]
@@ -545,8 +545,8 @@ theorem linfOfFun_mem_stepClosure_of_monotone {f : ℝ → ℝ} (hf : Monotone f
     have hyN : (f x + K) / δ ≤ N := by
       refine le_trans ?_ (Nat.le_ceil _)
       exact div_le_div_of_nonneg_right (by linarith [le_abs_self (f x), hK x]) hδ0.le
-    rw [hσdef, lp.coeFn_add, Pi.add_apply, lp.coeFn_smul, Pi.smul_apply, lp.coeFn_smul,
-      Pi.smul_apply, lp.coeFn_sum, Finset.sum_apply, coe_indLInf, smul_eq_mul, smul_eq_mul,
+    rw [hσdef, FunLike.coe_add, Pi.add_apply, FunLike.coe_smul, Pi.smul_apply, FunLike.coe_smul,
+      Pi.smul_apply, FunLike.coe_sum, Finset.sum_apply, coe_indLInf, smul_eq_mul, smul_eq_mul,
       ← sum_Icc_ite_le_floor hy hyN]
     simp only [indicator_univ, Pi.one_apply, mul_one, coe_indLInf]
     congr 2
@@ -562,7 +562,7 @@ theorem linfOfFun_mem_stepClosure_of_monotone {f : ℝ → ℝ} (hf : Monotone f
   rw [dist_eq_norm]
   refine (lp.norm_le_of_forall_le hδ0.le fun x => ?_).trans_lt (half_lt_self hε)
   have hy : 0 ≤ (f x + K) / δ := div_nonneg (by linarith [neg_abs_le (f x), hK x]) hδ0.le
-  rw [lp.coeFn_sub, Pi.sub_apply, linfOfFun_apply hK, hσ, Real.norm_eq_abs]
+  rw [FunLike.coe_sub, Pi.sub_apply, linfOfFun_apply hK, hσ, Real.norm_eq_abs]
   have h1 := Nat.floor_le hy
   have h2 := Nat.lt_floor_add_one ((f x + K) / δ)
   have e : f x + K = δ * ((f x + K) / δ) := by field_simp
@@ -585,7 +585,7 @@ theorem linfOfFun_mem_stepClosure_of_bv {f : ℝ → ℝ} (hf : BoundedVariation
     exact (abs_sub _ _).trans (add_le_add (hpb x) (hK x))
   have : linfOfFun f = linfOfFun p - linfOfFun (p - f) := by
     refine lp.ext (funext fun x => ?_)
-    rw [lp.coeFn_sub, Pi.sub_apply, linfOfFun_apply hK, linfOfFun_apply hpb,
+    rw [FunLike.coe_sub, Pi.sub_apply, linfOfFun_apply hK, linfOfFun_apply hpb,
       linfOfFun_apply hqb, Pi.sub_apply]
     ring
   rw [this]
@@ -633,7 +633,7 @@ theorem mem_stepClosure_of_isRegulated {f : LInf ℝ} (hf : IsRegulated (⇑f : 
     mul_mem_stepSpan hσ (hIic x)
   have htrunc_apply : ∀ (σ : LInf ℝ) x y, (σ * indLInf (Iic x)) y =
       if y ≤ x then σ y else 0 := fun σ x y => by
-    rw [lp.infty_coeFn_mul, Pi.mul_apply, indLInf_apply]
+    rw [FunLike.coe_mul, Pi.mul_apply, indLInf_apply]
     by_cases h : y ≤ x <;> simp [h]
   have hdown : ∀ x y, y ≤ x → P x → P y := fun x y hyx ⟨σ, hσ, h⟩ =>
     ⟨σ, hσ, fun z hz => h z (hz.trans hyx)⟩
@@ -643,7 +643,7 @@ theorem mem_stepClosure_of_isRegulated {f : LInf ℝ} (hf : IsRegulated (⇑f : 
     obtain ⟨N, hN⟩ := eventually_atBot.1
       ((Metric.tendsto_nhds.1 ha) e he0)
     refine ⟨N, a • indLInf univ, stepSpan.smul_mem a huniv, fun y hy => ?_⟩
-    rw [lp.coeFn_smul, Pi.smul_apply, indLInf_apply, indicator_univ, Pi.one_apply, smul_eq_mul,
+    rw [FunLike.coe_smul, Pi.smul_apply, indLInf_apply, indicator_univ, Pi.one_apply, smul_eq_mul,
       mul_one]
     have := hN y hy
     rw [Real.dist_eq] at this
@@ -659,7 +659,7 @@ theorem mem_stepClosure_of_isRegulated {f : LInf ℝ} (hf : IsRegulated (⇑f : 
     refine ⟨σ * indLInf (Iic x) + b • (indLInf (Iic z) - indLInf (Iic x)),
       stepSpan.add_mem (htrunc σ x hσ)
         (stepSpan.smul_mem b (stepSpan.sub_mem (hIic z) (hIic x))), fun y hy => ?_⟩
-    rw [lp.coeFn_add, Pi.add_apply, htrunc_apply, lp.coeFn_smul, Pi.smul_apply, lp.coeFn_sub,
+    rw [FunLike.coe_add, Pi.add_apply, htrunc_apply, FunLike.coe_smul, Pi.smul_apply, FunLike.coe_sub,
       Pi.sub_apply, smul_eq_mul]
     simp only [indLInf_apply]
     by_cases hyx : y ≤ x
@@ -682,8 +682,8 @@ theorem mem_stepClosure_of_isRegulated {f : LInf ℝ} (hf : IsRegulated (⇑f : 
       stepSpan.add_mem (stepSpan.add_mem (htrunc σ _ hσ)
         (stepSpan.smul_mem c (stepSpan.sub_mem (hIio x) (hIic _))))
         (stepSpan.smul_mem _ (stepSpan.sub_mem (hIic x) (hIio x))), fun y hy => ?_⟩
-    rw [lp.coeFn_add, Pi.add_apply, lp.coeFn_add, Pi.add_apply, htrunc_apply, lp.coeFn_smul,
-      Pi.smul_apply, lp.coeFn_sub, Pi.sub_apply, lp.coeFn_smul, Pi.smul_apply, lp.coeFn_sub,
+    rw [FunLike.coe_add, Pi.add_apply, FunLike.coe_add, Pi.add_apply, htrunc_apply, FunLike.coe_smul,
+      Pi.smul_apply, FunLike.coe_sub, Pi.sub_apply, FunLike.coe_smul, Pi.smul_apply, FunLike.coe_sub,
       Pi.sub_apply, smul_eq_mul, smul_eq_mul]
     simp only [indLInf_apply]
     by_cases h1 : y ≤ x - δ / 2
@@ -724,8 +724,8 @@ theorem mem_stepClosure_of_isRegulated {f : LInf ℝ} (hf : IsRegulated (⇑f : 
     ?_⟩
   rw [dist_eq_norm]
   refine (lp.norm_le_of_forall_le he0.le fun y => ?_).trans_lt (half_lt_self hε)
-  rw [Real.norm_eq_abs, lp.coeFn_sub, Pi.sub_apply, lp.coeFn_add, Pi.add_apply, htrunc_apply,
-    lp.coeFn_smul, Pi.smul_apply, lp.coeFn_sub, Pi.sub_apply, smul_eq_mul]
+  rw [Real.norm_eq_abs, FunLike.coe_sub, Pi.sub_apply, FunLike.coe_add, Pi.add_apply, htrunc_apply,
+    FunLike.coe_smul, Pi.smul_apply, FunLike.coe_sub, Pi.sub_apply, smul_eq_mul]
   simp only [indLInf_apply]
   by_cases hy : y ≤ N'
   · simp [hy, h y hy]
@@ -892,14 +892,14 @@ def regLInf : Submodule ℝ (LInf ℝ) where
   carrier := {f | IsRegulated (⇑f : ℝ → ℝ)}
   add_mem' := by
     intro f g hf hg
-    simp only [mem_ofPred_eq, lp.coeFn_add] at hf hg ⊢
+    simp only [mem_ofPred_eq, FunLike.coe_add] at hf hg ⊢
     exact hf.add hg
   zero_mem' := by
-    simp only [mem_ofPred_eq, lp.coeFn_zero]
+    simp only [mem_ofPred_eq, FunLike.coe_zero]
     exact BoundedVariationOn.isRegulated (boundedVariationOn_const 0)
   smul_mem' := by
     intro c f hf
-    simp only [mem_ofPred_eq, lp.coeFn_smul] at hf ⊢
+    simp only [mem_ofPred_eq, FunLike.coe_smul] at hf ⊢
     exact hf.smul c
 
 theorem mem_regLInf {f : LInf ℝ} : f ∈ regLInf ↔ IsRegulated (⇑f : ℝ → ℝ) := Iff.rfl
@@ -1094,7 +1094,7 @@ theorem ibpDeriv_add {β γ : LInf ℝ} (hβ : β ∈ regLInf) (hγ : γ ∈ reg
     ibpDeriv lc A τ (⇑(β + γ)) = ibpDeriv lc A τ β + ibpDeriv lc A τ γ := by
   have hβr : IsRegulated (⇑β : ℝ → ℝ) := hβ
   have hγr : IsRegulated (⇑γ : ℝ → ℝ) := hγ
-  simp only [ibpDeriv, endVal, lp.coeFn_add]
+  simp only [ibpDeriv, endVal, FunLike.coe_add]
   rw [limUnder_add_of_exists (hβr.endLim τ) (hγr.endLim τ),
     limUnder_add_of_exists hβr.atBot hγr.atBot, hβr.sideLim_add hγr,
     stieltjesInt_add (measurableSet_cutSet τ) (measurable_sideLim_of_mem_regLInf hβ lc)
@@ -1106,7 +1106,7 @@ theorem ibpDeriv_add {β γ : LInf ℝ} (hβ : β ∈ regLInf) (hγ : γ ∈ reg
 theorem ibpDeriv_smul {β : LInf ℝ} (hβ : β ∈ regLInf) (c : ℝ) (τ : WithTop ℝ) :
     ibpDeriv lc A τ (⇑(c • β)) = c * ibpDeriv lc A τ β := by
   have hβr : IsRegulated (⇑β : ℝ → ℝ) := hβ
-  simp only [ibpDeriv, endVal, lp.coeFn_smul]
+  simp only [ibpDeriv, endVal, FunLike.coe_smul]
   rw [limUnder_smul_of_exists c (hβr.endLim τ), limUnder_smul_of_exists c hβr.atBot,
     hβr.sideLim_smul, stieltjesInt_smul]
   ring
@@ -1153,7 +1153,7 @@ theorem stieltjesDerivAt_add {p q : LInf ℝ × LInf ℝ} (hp : p ∈ stieltjesT
     stieltjesDerivAt lc A B τ (p + q) =
       stieltjesDerivAt lc A B τ p + stieltjesDerivAt lc A B τ q := by
   simp only [stieltjesDerivAt, Prod.fst_add, Prod.snd_add]
-  rw [ibpDeriv_add hp.2 hq.2, lp.coeFn_add,
+  rw [ibpDeriv_add hp.2 hq.2, FunLike.coe_add,
     stieltjesInt_add (measurableSet_cutSet τ) (measurable_of_mem_stepClosure hp.1)
       (measurable_of_mem_stepClosure hq.1) (abs_apply_le_norm p.1) (abs_apply_le_norm q.1)]
   ring
@@ -1161,7 +1161,7 @@ theorem stieltjesDerivAt_add {p q : LInf ℝ × LInf ℝ} (hp : p ∈ stieltjesT
 theorem stieltjesDerivAt_smul {p : LInf ℝ × LInf ℝ} (hp : p ∈ stieltjesTangent) (c : ℝ)
     (τ : WithTop ℝ) : stieltjesDerivAt lc A B τ (c • p) = c * stieltjesDerivAt lc A B τ p := by
   simp only [stieltjesDerivAt, Prod.smul_fst, Prod.smul_snd]
-  rw [ibpDeriv_smul hp.2, lp.coeFn_smul, stieltjesInt_smul]
+  rw [ibpDeriv_smul hp.2, FunLike.coe_smul, stieltjesInt_smul]
   ring
 
 theorem stieltjesDerivAt_sub {p q : LInf ℝ × LInf ℝ} (hp : p ∈ stieltjesTangent)
@@ -1169,7 +1169,7 @@ theorem stieltjesDerivAt_sub {p q : LInf ℝ × LInf ℝ} (hp : p ∈ stieltjesT
     stieltjesDerivAt lc A B τ (p - q) =
       stieltjesDerivAt lc A B τ p - stieltjesDerivAt lc A B τ q := by
   simp only [stieltjesDerivAt, Prod.fst_sub, Prod.snd_sub]
-  rw [ibpDeriv_sub hp.2 hq.2, lp.coeFn_sub,
+  rw [ibpDeriv_sub hp.2 hq.2, FunLike.coe_sub,
     stieltjesInt_sub (measurableSet_cutSet τ) (measurable_of_mem_stepClosure hp.1)
       (measurable_of_mem_stepClosure hq.1) (abs_apply_le_norm p.1) (abs_apply_le_norm q.1)]
   ring
@@ -1232,15 +1232,15 @@ theorem stieltjes_expansion (hA : BoundedVariationOn (⇑A) univ)
   have e1 : stieltjesInt (cutSet τ) (⇑(A + s • α')) (⇑(B + s • β')) =
       stieltjesInt (cutSet τ) A (⇑(B + s • β')) +
         s * stieltjesInt (cutSet τ) α' (⇑(B + s • β')) := by
-    rw [lp.coeFn_add, stieltjesInt_add hms (BoundedVariationOn.measurable hA)
-      (show Measurable (⇑(s • α') : ℝ → ℝ) by rw [lp.coeFn_smul]; exact hmα'.const_smul s)
-      (abs_apply_le_norm A) (abs_apply_le_norm (s • α')), lp.coeFn_smul, stieltjesInt_smul]
+    rw [FunLike.coe_add, stieltjesInt_add hms (BoundedVariationOn.measurable hA)
+      (show Measurable (⇑(s • α') : ℝ → ℝ) by rw [FunLike.coe_smul]; exact hmα'.const_smul s)
+      (abs_apply_le_norm A) (abs_apply_le_norm (s • α')), FunLike.coe_smul, stieltjesInt_smul]
   -- integration by parts in the integrator
   have e2 : stieltjesInt (cutSet τ) A (⇑(B + s • β')) =
       stieltjesInt (cutSet τ) A B + s * ibpDeriv lc A τ β' := by
     rw [stieltjesInt_eq_ibpDeriv hA hAc hBV, stieltjesInt_eq_ibpDeriv hA hAc hB,
       ← ibpDeriv_smul hrβ', ← ibpDeriv_add hrB (regLInf.smul_mem _ hrβ')]
-  rw [e1, e2, ibpDeriv_sub hrβ' hβ, lp.coeFn_sub,
+  rw [e1, e2, ibpDeriv_sub hrβ' hβ, FunLike.coe_sub,
     stieltjesInt_sub hms hmα' hmα (abs_apply_le_norm α') (abs_apply_le_norm α), stieltjesDerivAt]
   field_simp
   ring
@@ -1389,7 +1389,7 @@ theorem hadamardDiff_stieltjesProcMap (hA : BoundedVariationOn (⇑A) univ)
     refine ⟨ε / (K + 1), by positivity, fun q hq hqp => ?_⟩
     rw [dist_eq_norm]
     refine (lp.norm_le_of_forall_le (C := K * dist q p) (by positivity) fun t => ?_).trans_lt ?_
-    · rw [lp.coeFn_sub, Pi.sub_apply, happ q hq, happ p hp, Real.norm_eq_abs,
+    · rw [FunLike.coe_sub, Pi.sub_apply, happ q hq, happ p hp, Real.norm_eq_abs,
         ← stieltjesDerivAt_sub hq hp, dist_eq_norm]
       exact abs_stieltjesDerivAt_le hA (sub_mem_stieltjesTangent hq hp) t
     · calc K * dist q p ≤ K * (ε / (K + 1)) := by gcongr
@@ -1397,11 +1397,11 @@ theorem hadamardDiff_stieltjesProcMap (hA : BoundedVariationOn (⇑A) univ)
           rw [mul_div_assoc', div_lt_iff₀ (by positivity)]
           nlinarith
   · refine lp.ext (funext fun t => ?_)
-    rw [lp.coeFn_add, Pi.add_apply, happ _ (⟨stepClosure.add_mem hp.1 hq.1,
+    rw [FunLike.coe_add, Pi.add_apply, happ _ (⟨stepClosure.add_mem hp.1 hq.1,
       regLInf.add_mem hp.2 hq.2⟩ : p + q ∈ stieltjesTangent), happ p hp, happ q hq]
     exact stieltjesDerivAt_add hp hq t
   · refine lp.ext (funext fun t => ?_)
-    rw [lp.coeFn_smul, Pi.smul_apply, happ _ (⟨stepClosure.smul_mem c hp.1,
+    rw [FunLike.coe_smul, Pi.smul_apply, happ _ (⟨stepClosure.smul_mem c hp.1,
       regLInf.smul_mem c hp.2⟩ : c • p ∈ stieltjesTangent), happ p hp, smul_eq_mul]
     exact stieltjesDerivAt_smul hp c t
   · intro t h h₀ h₀D ht ht0 hh hdom
@@ -1420,7 +1420,7 @@ theorem hadamardDiff_stieltjesProcMap (hA : BoundedVariationOn (⇑A) univ)
       linfOfFun_apply (M := ‖((A, B) + t n • h n).1‖ *
         (eVariationOn (⇑((A, B) + t n • h n).2) univ).toReal)
         (fun y => abs_stieltjesInt_le _ (abs_apply_le_norm _)) y
-    rw [lp.coeFn_sub, Pi.sub_apply, lp.coeFn_smul, Pi.smul_apply, lp.coeFn_sub, Pi.sub_apply,
+    rw [FunLike.coe_sub, Pi.sub_apply, FunLike.coe_smul, Pi.smul_apply, FunLike.coe_sub, Pi.sub_apply,
       hθ, hθn, happ h₀ h₀D, smul_eq_mul, Real.norm_eq_abs]
     have := hN n hn x
     rwa [cutSet_coe] at this

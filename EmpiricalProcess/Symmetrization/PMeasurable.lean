@@ -102,7 +102,7 @@ theorem isPMeasurableClass_of_ae_tendsto {P : Measure 𝒳} {𝓕 𝓖 : Set (�
   obtain ⟨N, hN0, hN⟩ := happrox n
   have hmeas : Measurable fun x : Fin n → 𝒳 => ⨆ g ∈ 𝓖, ‖∑ i, e i * g (x i)‖ₑ := by
     refine Measurable.biSup _ h𝓖c fun g hg => ?_
-    refine (Finset.measurable_sum _ fun i _ => ?_).enorm
+    refine (Finset.measurable_sum _ fun i _ => ?_).eNorm
     exact measurable_const.mul ((h𝓕m g (h𝓖 hg)).comp (measurable_pi_apply i))
   refine hmeas.aemeasurable.congr ?_
   filter_upwards [measure_eq_zero_iff_ae_notMem.1 hN0] with x hx

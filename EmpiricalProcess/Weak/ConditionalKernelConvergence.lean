@@ -83,7 +83,7 @@ theorem CondWeakConvOuterProb.tendsto_integral_mul_of_kernel
         have := neg_abs_le (W ω); linarith [hWb ω]
       rw [integral_smul_measure, ENNReal.toReal_ofReal h0, smul_eq_mul]
     have : IsFiniteMeasure Λ := ⟨by
-      simp only [Λ, Measure.smul_apply, smul_eq_mul]
+      simp only [Λ, _root_.smul_apply, smul_eq_mul]
       exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top (measure_lt_top _ _)⟩
     have hV1 : ∀ q : Ω × D, 1 ≤ W q.1 + c := fun q => by
       have := neg_abs_le (W q.1); linarith [hWb q.1]

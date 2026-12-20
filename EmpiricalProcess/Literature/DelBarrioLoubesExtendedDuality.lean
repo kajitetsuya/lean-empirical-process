@@ -101,6 +101,7 @@ private theorem memLp_projectedLaw (P : ProbabilityMeasure E) (n : ℕ) :
   exact MemLp.of_bound (ballProjection_lipschitz n).continuous.aestronglyMeasurable
     ((n : ℝ) + 1) (ae_of_all _ fun x => norm_ballProjection_le n x)
 
+omit [SecondCountableTopology E] in
 private theorem tendsto_projectedLaw (P : ProbabilityMeasure E) :
     Tendsto (projectedLaw P) atTop (𝓝 P) := by
   apply ProbabilityMeasure.tendsto_iff_forall_integral_tendsto.mpr
@@ -258,6 +259,7 @@ theorem quadTransportCost_eq_iSup_isBoundedQuadCostPair_extended (P Q : Measure 
   exact (quadTransportCost_le hcoup).trans ((extended_cost_le_liminf hlim).trans
     (liminf_le_of_frequently_le' (Eventually.of_forall fun k => hπcost (φ k)).frequently))
 
+omit [InnerProductSpace ℝ E] in
 private theorem cost_eq_top_of_not_memLp_left (P Q : Measure E) [IsProbabilityMeasure P]
     [IsProbabilityMeasure Q] (hP : ¬ MemLp id 2 P) (hQ : MemLp id 2 Q) :
     quadTransportCost P Q = ∞ := by

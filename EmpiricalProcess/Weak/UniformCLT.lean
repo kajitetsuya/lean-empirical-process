@@ -209,7 +209,7 @@ theorem eventually_dBL_sum_multivariateGaussian_le_of_lindeberg [l.IsCountablyGe
   set S₀ : Matrix ι' ι' ℝ := Matrix.of S₁
   have hSφ : Tendsto (fun n => S (is (φ n))) atTop (𝓝 S₀) := hSφ'
   have hS₀ : S₀.PosSemidef :=
-    Matrix.posSemidef_is_closed.mem_of_tendsto hSφ (Eventually.of_forall fun m => hSpd _)
+    isClosed_setOfPred_posSemidef.mem_of_tendsto hSφ (Eventually.of_forall fun m => hSpd _)
   have hasφ : Tendsto (fun m => as (φ m)) atTop l := has.comp hφ.tendsto_atTop
   obtain ⟨i, hi⟩ := subseq_dBL_close hind h2 h0 hSpd hS hL as is φ hasφ S₀ hS₀ hSφ hε
   exact (his i).not_ge hi

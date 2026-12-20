@@ -119,7 +119,7 @@ theorem discreteUniformEntropyIntegral_lt_top_of_vcSubgraph (V : ℕ) {𝓕 : Se
   have hci0 : (Q₀ univ)⁻¹ ≠ 0 := ENNReal.inv_ne_zero.2 hQt
   have hcit : (Q₀ univ)⁻¹ ≠ ⊤ := ENNReal.inv_ne_top.2 hQ0
   have hQprob : IsProbabilityMeasure Q := ⟨by
-    rw [hQdef, Measure.smul_apply, smul_eq_mul, ENNReal.inv_mul_cancel hQ0 hQt]⟩
+    rw [hQdef, _root_.smul_apply, smul_eq_mul, ENNReal.inv_mul_cancel hQ0 hQt]⟩
   rw [← measureEntropyIntegral_smul_measure hci0 hcit F]
   have hyQ : eLpNorm F 2 Q ≠ 0 := by
     rw [hQdef, eLpNorm_smul_measure_of_ne_zero hci0, smul_eq_mul]

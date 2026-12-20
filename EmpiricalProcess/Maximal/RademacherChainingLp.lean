@@ -169,14 +169,14 @@ theorem exists_orliczNormENN_iSup_enorm_le_of_isSubGaussianProcess :
     with hM
   have hpt : ∀ ω, (⨆ t, ‖X t ω‖ₑ) ≤ ‖X t₀ ω‖ₑ + M ω := fun ω => iSup_le fun t => by
     calc ‖X t ω‖ₑ = ‖X t₀ ω + (X t ω - X t₀ ω)‖ₑ := by rw [add_sub_cancel]
-      _ ≤ ‖X t₀ ω‖ₑ + ‖X t ω - X t₀ ω‖ₑ := enorm_add_le _ _
+      _ ≤ ‖X t₀ ω‖ₑ + ‖X t ω - X t₀ ω‖ₑ := eNorm_add_le _ _
       _ ≤ ‖X t₀ ω‖ₑ + M ω := by
           gcongr
           exact le_iSup_of_le t (le_iSup_of_le t₀ (le_iSup_of_le (hdist t) le_rfl))
   calc orliczNormENN (psiExp 2) (fun ω => ⨆ t, ‖X t ω‖ₑ) μ
       ≤ orliczNormENN (psiExp 2) (fun ω => ‖X t₀ ω‖ₑ + M ω) μ := hψ.orliczNormENN_mono hpt
     _ ≤ orliczNormENN (psiExp 2) (fun ω => ‖X t₀ ω‖ₑ) μ + orliczNormENN (psiExp 2) M μ :=
-        hψ.orliczNormENN_add_le (hX t₀).enorm
+        hψ.orliczNormENN_add_le (hX t₀).eNorm
     _ ≤ _ := add_le_add le_rfl (hK μ X hX hsg D hD hsep θ hθ)
 
 /-- **`L_p` chaining for sub-Gaussian processes with a base point** (van der Vaart and Wellner
@@ -334,7 +334,7 @@ theorem lintegral_symmetrizedSup_rpow_le_sampleEntropy :
   by_cases hσ0 : σ = 0
   · have h0 : ∀ e : Fin n → Bool, (⨆ a ∈ A, ‖∑ i, boolSign (e i) * a i‖ₑ) = 0 := fun e => by
       refine le_antisymm (iSup₂_le fun a ha => ?_) bot_le
-      have : a = 0 := enorm_eq_zero.1 (le_antisymm ((hnorm a ha).trans hσ0.le) bot_le)
+      have : a = 0 := eNorm_eq_zero.1 (le_antisymm ((hnorm a ha).trans hσ0.le) bot_le)
       simp [this]
     simp [h0, ENNReal.zero_rpow_of_pos hp]
   have hσpos : 0 < σ.toReal := ENNReal.toReal_pos hσ0 hσt

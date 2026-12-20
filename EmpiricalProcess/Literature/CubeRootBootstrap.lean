@@ -129,7 +129,7 @@ theorem norm_toLInf_sub_le {T : Type*} {f g : T → ℝ} (hf : BddAbove (range f
     (hg : BddAbove (range fun t => ‖g t‖)) {C : ℝ} (hC : 0 ≤ C) (h : ∀ t, |f t - g t| ≤ C) :
     ‖toLInf f - toLInf g‖ ≤ C := by
   refine lp.norm_le_of_forall_le hC fun t => ?_
-  rw [lp.coeFn_sub, Pi.sub_apply, toLInf_apply hf, toLInf_apply hg, Real.norm_eq_abs]
+  rw [FunLike.coe_sub, Pi.sub_apply, toLInf_apply hf, toLInf_apply hg, Real.norm_eq_abs]
   exact h t
 
 /-! ### The reshaped criterion -/
@@ -455,9 +455,9 @@ theorem weakConv_argmax_add_drift {T : Type*} [TopologicalSpace T] [MeasurableSp
     (MK' := fun K ω => GK' K ω + toLInf (fun t : K => q' t)) ?_ ?_ ?_ ?_ hslm hpath hltight
     hntight hnear
   · intro K hK i ω t
-    rw [lp.coeFn_add, Pi.add_apply, hGK K hK, toLInf_apply (hqb K hK i)]
+    rw [FunLike.coe_add, Pi.add_apply, hGK K hK, toLInf_apply (hqb K hK i)]
   · intro K hK ω t
-    rw [lp.coeFn_add, Pi.add_apply, hGK' K hK, toLInf_apply (hq'b K hK)]
+    rw [FunLike.coe_add, Pi.add_apply, hGK' K hK, toLInf_apply (hq'b K hK)]
   · intro K hK
     exact (continuous_id.add continuous_const).measurable.comp_aemeasurable (hGK'm K hK)
   · intro K hK

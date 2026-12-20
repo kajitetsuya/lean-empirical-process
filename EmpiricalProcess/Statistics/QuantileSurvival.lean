@@ -388,7 +388,7 @@ theorem naJump_eq_zero_of_continuousAt_nelsonAalenMap (hτ : 0 < P.real (censRis
   have hA := boundedVariationOn_neg_nelsonAalenMap_censPair hτ
   have h1 := vectorMeasure_neg_nelsonAalenMap_singleton hτ hA ξ
   have hc : ContinuousAt (⇑(-nelsonAalenMap (censPair P τ))) ξ := by
-    rw [lp.coeFn_neg]; exact hΛ.neg
+    rw [FunLike.coe_neg]; exact hΛ.neg
   rw [vectorMeasure_singleton_eq_jumpSize hA ξ, jumpSize, hc.continuousWithinAt.leftLim_eq,
     hc.continuousWithinAt.rightLim_eq, sub_self] at h1
   linarith
@@ -603,7 +603,7 @@ theorem weakConv_kaplanMeierQuantile [MeasurableSpace (LInf ℝ × LInf ℝ)]
   set S := kaplanMeierMap (censPair P τ) with hSdef
   obtain ⟨L', hprob, hKM, htight, hGP, hae⟩ := exists_kaplanMeier_limit_ae_mem hτ
   have hFS : (fun t => 1 - S t) = ⇑(oneLInf - S) :=
-    funext fun t => by rw [lp.coeFn_sub, Pi.sub_apply, coe_oneLInf]
+    funext fun t => by rw [FunLike.coe_sub, Pi.sub_apply, coe_oneLInf]
   have hSξ : S ξ = 1 - p := by linarith
   have hScont : ContinuousAt (⇑S) ξ := by
     have h : ContinuousAt (fun t => 1 - (1 - S t)) ξ := continuousAt_const.sub hF.continuousAt
@@ -636,12 +636,12 @@ theorem weakConv_kaplanMeierQuantile [MeasurableSpace (LInf ℝ × LInf ℝ)]
     rw [Measure.map_map hm hneg]
     congr 1
     funext z
-    simp only [Function.comp_apply, lp.coeFn_neg, Pi.neg_apply, neg_neg]
+    simp only [Function.comp_apply, FunLike.coe_neg, Pi.neg_apply, neg_neg]
   have e : ∀ (n : ℕ) (ω : ℕ → ℝ × Bool),
       Real.sqrt n • ((oneLInf - kaplanMeierMap (censEmpPair τ n ω)) - (oneLInf - S)) =
         -(Real.sqrt n • (kaplanMeierMap (censEmpPair τ n ω) - S)) :=
     fun n ω => by rw [sub_sub_sub_cancel_left, smul_sub, smul_sub, neg_sub]
-  simp only [e, lp.coeFn_neg, Pi.neg_apply, neg_neg] at h1
+  simp only [e, FunLike.coe_neg, Pi.neg_apply, neg_neg] at h1
   refine ⟨hAp, L', hprob, hKM, hGP, hpath, h1, hlaw ▸ h2, ?_⟩
   have e2 : (fun z : LInf ℝ => z ξ / f) = fun z => f⁻¹ * z ξ := funext fun z => by ring
   rw [e2, map_const_mul_apply_eq_gaussianReal hGP ξ f⁻¹]
@@ -687,7 +687,7 @@ theorem weakConv_kaplanMeierQuantileProcess [MeasurableSpace (LInf ℝ × LInf �
   set S := kaplanMeierMap (censPair P τ) with hSdef
   obtain ⟨L', hprob, hKM, htight, hGP, hae⟩ := exists_kaplanMeier_limit_ae_mem hτ
   have hFS : (fun t => 1 - S t) = ⇑(oneLInf - S) :=
-    funext fun t => by rw [lp.coeFn_sub, Pi.sub_apply, coe_oneLInf]
+    funext fun t => by rw [FunLike.coe_sub, Pi.sub_apply, coe_oneLInf]
   have hcont : ∀ x ∈ Icc (l - ε) (u + ε), ContinuousAt (⇑S) x := fun x hx => by
     have h : ContinuousAt (fun t => 1 - (1 - S t)) x :=
       continuousAt_const.sub (hF x hx).continuousAt
@@ -748,7 +748,7 @@ theorem weakConv_kaplanMeierQuantile_censLaw [MeasurableSpace (LInf ℝ × LInf 
   have hS := kaplanMeierMap_censPair_censLaw_apply hτ
   have hcoe : ⇑(oneLInf - kaplanMeierMap (censPair (censLaw F G) τ)) =
       fun t => cdf F (min t τ) :=
-    funext fun t => by rw [lp.coeFn_sub, Pi.sub_apply, coe_oneLInf, hS]; ring
+    funext fun t => by rw [FunLike.coe_sub, Pi.sub_apply, coe_oneLInf, hS]; ring
   have hanti : Antitone ⇑(kaplanMeierMap (censPair (censLaw F G) τ)) := fun s t hst => by
     rw [hS, hS]; linarith [monotone_cdf F (min_le_min_right τ hst)]
   have hfun : (fun t => 1 - kaplanMeierMap (censPair (censLaw F G) τ) t) =
@@ -833,7 +833,7 @@ example [MeasurableSpace (LInf ℝ × LInf ℝ)] [BorelSpace (LInf ℝ × LInf �
         rw [Real.norm_eq_abs]; exact abs_inv_censPair_snd_le hτ u)
   have hcont : Continuous
       ⇑(-nelsonAalenMap (censPair (censLaw unifUnitIcc (Measure.dirac 1)) (3 / 4))) := by
-    rw [lp.coeFn_neg]
+    rw [FunLike.coe_neg]
     refine (continuous_iff_continuousAt.2 fun x => ?_).neg
     rw [funext (nelsonAalenMap_censPair_apply hτ)]
     exact continuousAt_setIntegral_Iic hint (fun u => abs_inv_censPair_snd_le hτ u) (hν x)
@@ -848,10 +848,10 @@ example [MeasurableSpace (LInf ℝ × LInf ℝ)] [BorelSpace (LInf ℝ × LInf �
     have h2 := kaplanMeierMap_censPair_censLaw_apply hτ t
     rw [min_eq_left ht.2.le, cdf_unifUnitIcc ⟨ht.1.le, by linarith [ht.2]⟩] at h2
     unfold kaplanMeierMap at h2
-    rw [h2, lp.coeFn_neg, Pi.neg_apply] at h1
+    rw [h2, FunLike.coe_neg, Pi.neg_apply] at h1
     have h3 := congrArg Real.log h1
     rw [Real.log_exp] at h3
-    rw [lp.coeFn_neg]
+    rw [FunLike.coe_neg]
     linarith
   have hd := (((hasDerivAt_id (1 / 2 : ℝ)).const_sub 1).log (by norm_num)).const_sub
     (-limUnder atBot

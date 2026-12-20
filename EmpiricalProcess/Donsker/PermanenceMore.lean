@@ -1162,7 +1162,7 @@ theorem ofReal_abs_le_tsum_of_hasSum {a : ℕ → ℝ} {s : ℝ} (h : HasSum a s
         ENNReal.ofReal_le_ofReal (Finset.abs_sum_le_sum_abs _ _)
     _ = ∑ j ∈ Finset.range m, ENNReal.ofReal |a j| :=
         ENNReal.ofReal_sum_of_nonneg fun j _ => abs_nonneg _
-    _ ≤ ∑' j, ENNReal.ofReal |a j| := ENNReal.sum_le_tsum _
+    _ ≤ ∑' j, ENNReal.ofReal |a j| := sum_le_tsum _
 
 omit [IsProbabilityMeasure P] in
 /-- Additivity of `𝔾ₙ` over finite sums of integrable functions. -/
@@ -1247,7 +1247,7 @@ theorem isDonskerL2_of_partition {𝓕 : Set (𝒳 → ℝ)} {X : ℕ → Set �
     rw [hc']
     refine (ofReal_abs_le_tsum_of_hasSum (hasSum_empProc_indicator (fun j => hXm (j + k))
       (fun i j hij => hdisj (show i + k ≠ j + k by omega)) (hint f hf) _)).trans ?_
-    exact ENNReal.tsum_le_tsum fun j => hDle (j + k) n ω f hf
+    exact tsum_le_tsum fun j => hDle (j + k) n ω f hf
   refine ⟨h2, fun ε hε => ?_, fun x hx η hη => ?_⟩
   · ---------------- total boundedness
     obtain ⟨k, hk⟩ := (htail.eventually (gt_mem_nhds
@@ -1414,7 +1414,7 @@ theorem isDonskerL2_of_partition {𝓕 : Set (𝒳 → ℝ)} {X : ℕ → Set �
       refine (meas_ge_le_lintegral_div hTm.aemeasurable hv0 ENNReal.ofReal_ne_top).trans ?_
       refine ENNReal.div_le_of_le_mul ?_
       rw [lintegral_tsum fun j => (hDm (j + k) n).aemeasurable]
-      exact (ENNReal.tsum_le_tsum fun j => hDc (j + k) n).trans hk.le
+      exact (tsum_le_tsum fun j => hDc (j + k) n).trans hk.le
     calc canonLaw P (⋃ j ∈ Finset.range k, E j) + canonLaw P {ω | v ≤ Tk ω} ≤ u + u :=
           add_le_add hhead htailm
       _ = η := ENNReal.add_halves η

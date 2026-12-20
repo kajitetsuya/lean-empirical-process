@@ -32,7 +32,7 @@ noncomputable def shiftedPairLaw (a : ℝ) : Measure (ℝ × ℝ) :=
 instance isProbabilityMeasure_shiftedPairLaw (a : ℝ) :
     IsProbabilityMeasure (shiftedPairLaw a) :=
   ⟨by
-    rw [shiftedPairLaw, Measure.smul_apply, Measure.add_apply, measure_univ, measure_univ,
+    rw [shiftedPairLaw, _root_.smul_apply, _root_.add_apply, measure_univ, measure_univ,
       smul_eq_mul, one_add_one_eq_two, ENNReal.inv_mul_cancel two_ne_zero ENNReal.ofNat_ne_top]⟩
 
 private theorem integral_shiftedPairLaw (a : ℝ) (g : ℝ × ℝ → ℝ) :

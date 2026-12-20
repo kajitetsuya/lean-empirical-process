@@ -300,7 +300,7 @@ theorem ae_tendsto_partialSignSum {t : ℕ → ℝ} (ht : Summable fun i ↦ t i
     simp_rw [Real.norm_eq_abs]
     exact (integral_abs_partialSignSum_le t _).trans
       (Real.sqrt_le_sqrt (ht.sum_le_tsum _ (fun i _ ↦ sq_nonneg _)))
-    all_goals exact (integrable_partialSignSum t _).aestronglyMeasurable
+    exact (integrable_partialSignSum t _).aestronglyMeasurable
   filter_upwards [(martingale_partialSignSum t).submartingale.exists_ae_tendsto_of_bdd
     ((iSup_le hbdd).trans_lt ENNReal.ofReal_lt_top)]
     with ω hω

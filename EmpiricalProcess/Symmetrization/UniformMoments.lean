@@ -115,7 +115,7 @@ theorem lintegral_indicator_rpow_le_of_sq_mul_le {V : Ω → ℝ≥0∞} (hV : M
         _ = g k₀ ω := by
             simp only [g, Set.indicator_of_mem (show ω ∈ {ω | (T k₀ : ℝ≥0∞) < V ω} from hlow),
               Pi.one_apply, mul_one]
-        _ ≤ ∑' k, g k ω := ENNReal.le_tsum (f := fun k => g k ω) k₀
+        _ ≤ ∑' k, g k ω := le_tsum (f := fun k => g k ω) k₀
     · rw [Set.indicator_of_notMem (show ω ∉ {ω | (K : ℝ≥0∞) < V ω} from hKV)]
       exact zero_le
   -- each shell
@@ -148,7 +148,7 @@ theorem lintegral_indicator_rpow_le_of_sq_mul_le {V : Ω → ℝ≥0∞} (hV : M
   calc ∫⁻ ω, {ω | (K : ℝ≥0∞) < V ω}.indicator (fun ω => V ω ^ r) ω ∂μ
       ≤ ∫⁻ ω, ∑' k, g k ω ∂μ := lintegral_mono_ae hpt
     _ = ∑' k, ∫⁻ ω, g k ω ∂μ := lintegral_tsum fun k => (hgm k).aemeasurable
-    _ ≤ ∑' k, 2 ^ r * C * (K : ℝ≥0∞) ^ (r - 2) * q ^ k := ENNReal.tsum_le_tsum hshell
+    _ ≤ ∑' k, 2 ^ r * C * (K : ℝ≥0∞) ^ (r - 2) * q ^ k := tsum_le_tsum hshell
     _ = 2 ^ r * (1 - q)⁻¹ * C * (K : ℝ≥0∞) ^ (r - 2) := by
         rw [ENNReal.tsum_mul_left, ENNReal.tsum_geometric]; ring
 

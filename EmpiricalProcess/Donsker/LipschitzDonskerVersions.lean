@@ -152,7 +152,7 @@ theorem IsConsistentLifting.isPointwiseSeparable_liftingVersion
       refine ne_top_of_le_ne_top (ENNReal.ofReal_ne_top (r := b z)) (iSup₂_le fun g' hg' => ?_)
       rw [Real.eNorm_eq_ofReal_abs]
       exact ENNReal.ofReal_le_ofReal (hb z g' (h𝓖𝓕 hg'))
-    rw [← Real.norm_eq_abs, ← toReal_enorm]
+    rw [← Real.norm_eq_abs, ← toReal_eNorm]
     exact ENNReal.toReal_mono hne (le_iSup₂_of_le g hg le_rfl)
   set A : 𝒳 → ℝ := fun z => Real.arctan (H z)
   have hAL : MemLp A ∞ P := memLp_top_arctan_comp hHm.aestronglyMeasurable

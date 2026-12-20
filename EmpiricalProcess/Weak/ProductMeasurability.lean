@@ -315,7 +315,7 @@ theorem AsymptoticallyMeasurable.prod (hXt : AsymptoticallyTight μ X l)
       refine (tendsto_const_nhds (x := (0 : ℝ))).congr fun i => ?_
       simp [innerExp, outerExp_const]
     | add h₁ h₂ _ _ ih₁ ih₂ =>
-      simp only [BoundedContinuousFunction.coe_add, Pi.add_apply]
+      simp only [FunLike.coe_add, Pi.add_apply]
       have hle : ∀ i, outerExp (μ i) (fun ω => h₁ (X i ω, Y i ω) + h₂ (X i ω, Y i ω)) -
           innerExp (μ i) (fun ω => h₁ (X i ω, Y i ω) + h₂ (X i ω, Y i ω)) ≤
           (outerExp (μ i) (fun ω => h₁ (X i ω, Y i ω)) -
@@ -329,7 +329,7 @@ theorem AsymptoticallyMeasurable.prod (hXt : AsymptoticallyTight μ X l)
       exact sub_nonneg.2 (innerExp_le_outerExp ((isBoundedMap_comp h₁ _).add
         (isBoundedMap_comp h₂ _)))
     | smul c h _ ih =>
-      simp only [BoundedContinuousFunction.coe_smul, Pi.smul_apply, smul_eq_mul]
+      simp only [FunLike.coe_smul, Pi.smul_apply, smul_eq_mul]
       have e : ∀ i, outerExp (μ i) (fun ω => c * h (X i ω, Y i ω)) -
           innerExp (μ i) (fun ω => c * h (X i ω, Y i ω)) =
           |c| * (outerExp (μ i) (fun ω => h (X i ω, Y i ω)) -

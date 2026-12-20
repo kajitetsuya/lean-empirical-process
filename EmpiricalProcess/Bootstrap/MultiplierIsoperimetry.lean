@@ -485,7 +485,7 @@ theorem tsum_zpow_two_lt_le (y : ℝ≥0∞) :
     exact ⟨(n - j).toNat, by simp only; omega⟩
   calc ∑' j : ℤ, (if (2 : ℝ≥0∞) ^ j < y then (2 : ℝ≥0∞) ^ j else 0)
       ≤ ∑' j : ℤ, (if j ≤ n then (2 : ℝ≥0∞) ^ j else 0) := by
-        refine ENNReal.tsum_le_tsum fun j => ?_
+        refine tsum_le_tsum fun j => ?_
         split_ifs with h1 h3
         · exact le_rfl
         · exfalso
@@ -544,10 +544,10 @@ theorem tsum_dyadicTail_le (hV : Measurable V) (hc0 : c ≠ 0) (hct : c ≠ ⊤)
 theorem tsum_dyadicConv_le :
     ∑' n : ℕ, dyadicConv P V c n ≤ 2 * ∑' j : ℤ, dyadicTail P V c j := by
   calc ∑' n : ℕ, dyadicConv P V c n ≤ ∑' n : ℤ, dyadicConv P V c n :=
-        ENNReal.tsum_comp_le_tsum_of_injective Nat.cast_injective _
+        tsum_comp_le_tsum_of_injective Nat.cast_injective _
     _ = ∑' l : ℕ, 2⁻¹ ^ l * ∑' n : ℤ, dyadicTail P V c (n - l) := by
         simp only [dyadicConv]
-        rw [ENNReal.tsum_comm]
+        rw [tsum_comm]
         simp_rw [ENNReal.tsum_mul_left]
     _ = ∑' l : ℕ, 2⁻¹ ^ l * ∑' n : ℤ, dyadicTail P V c n := by
         congr 1
@@ -561,7 +561,7 @@ theorem tsum_dyadicConv_le :
 theorem dyadicTail_le_dyadicConv (n : ℤ) : dyadicTail P V c n ≤ dyadicConv P V c n := by
   calc dyadicTail P V c n = 2⁻¹ ^ (0 : ℕ) * dyadicTail P V c (n - (0 : ℕ)) := by simp
     _ ≤ dyadicConv P V c n :=
-        ENNReal.le_tsum (f := fun l : ℕ => 2⁻¹ ^ l * dyadicTail P V c (n - l)) 0
+        le_tsum (f := fun l : ℕ => 2⁻¹ ^ l * dyadicTail P V c (n - l)) 0
 
 /-- **Scaling** (p. 274): `2ⁿ P(c 2^{n-2l} < V) ≤ 2^{4l} β(n)`, the book's
 `γ_n(t 2^{-l}) ≤ 2^{4l} β_n(t)`. -/
@@ -571,7 +571,7 @@ theorem two_pow_mul_measure_le_dyadicConv (n l : ℕ) :
   have h2 : (2 : ℝ≥0∞) ≠ 0 := two_ne_zero
   have h2t : (2 : ℝ≥0∞) ≠ ⊤ := ENNReal.ofNat_ne_top
   have hle : 2⁻¹ ^ (2 * l) * dyadicTail P V c ((n : ℤ) - (2 * l : ℕ)) ≤ dyadicConv P V c n :=
-    ENNReal.le_tsum (f := fun l : ℕ => 2⁻¹ ^ l * dyadicTail P V c (n - l)) (2 * l)
+    le_tsum (f := fun l : ℕ => 2⁻¹ ^ l * dyadicTail P V c (n - l)) (2 * l)
   have hsplit : (2 : ℝ≥0∞) ^ n =
       2 ^ (4 * l) * 2⁻¹ ^ (2 * l) * 2 ^ ((n : ℤ) - (2 * l : ℕ)) := by
     have h1 : (2 : ℝ≥0∞) ^ (4 * l) * 2⁻¹ ^ (2 * l) = 2 ^ (2 * l) := by
@@ -758,7 +758,7 @@ theorem tsum_measure_multAvg_gt_le (P : Measure 𝒳) [IsProbabilityMeasure P]
       have h2lt : (2 : ℝ≥0∞) ^ (2 * l) ≠ ⊤ := ENNReal.pow_ne_top h2t
       rw [mul_comm l 2] at hsq
       exact (ENNReal.mul_lt_mul_iff_right h2l0 h2lt).1 hsq
-  calc _ ≤ ∑' n : ℕ, 2 ^ 33 * dyadicConv P V c n := ENNReal.tsum_le_tsum hn
+  calc _ ≤ ∑' n : ℕ, 2 ^ 33 * dyadicConv P V c n := tsum_le_tsum hn
     _ = 2 ^ 33 * ∑' n : ℕ, dyadicConv P V c n := ENNReal.tsum_mul_left
     _ ≤ 2 ^ 33 * (2 * ∑' j : ℤ, dyadicTail P V c j) := mul_le_mul_right tsum_dyadicConv_le _
     _ ≤ 2 ^ 33 * (2 * (2 * c⁻¹ * ∫⁻ y, V y ∂P)) :=

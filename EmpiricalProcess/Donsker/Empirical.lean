@@ -49,7 +49,7 @@ theorem empiricalMeasure_zero (x : Fin 0 → 𝒳) : empiricalMeasure x = 0 := b
 theorem isProbabilityMeasure_empiricalMeasure (x : Fin n → 𝒳) (hn : 0 < n) :
     IsProbabilityMeasure (empiricalMeasure x) := by
   constructor
-  simp only [empiricalMeasure, Measure.smul_apply, Measure.coe_finsetSum, Finset.sum_apply,
+  simp only [empiricalMeasure, _root_.smul_apply, FunLike.coe_sum, Finset.sum_apply,
     measure_univ, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one,
     smul_eq_mul]
   exact ENNReal.inv_mul_cancel (by exact_mod_cast hn.ne') (ENNReal.natCast_ne_top n)
@@ -83,7 +83,7 @@ theorem eLpNorm_two_empiricalMeasure (x : Fin n → 𝒳) {h : 𝒳 → ℝ} (hh
       ((n : ℝ≥0∞)⁻¹ * ∑ i, ‖h (x i)‖ₑ ^ (2 : ℝ)) ^ (1 / 2 : ℝ) := by
   rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
     hh.aestronglyMeasurable]
-  rw [lintegral_empiricalMeasure x (hh.enorm.pow_const _)]
+  rw [lintegral_empiricalMeasure x (hh.eNorm.pow_const _)]
   simp
 
 /-! ### The sample vector -/
@@ -112,7 +112,7 @@ theorem edist_evalVec (x : Fin n → 𝒳) {f g : 𝒳 → ℝ} (hf : Measurable
   congr 1
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [evalVec_apply, evalVec_apply, edist_eq_enorm_sub, ← ENNReal.rpow_two, enorm_sq_eq_ofReal,
+  rw [evalVec_apply, evalVec_apply, eDist_eq_eNorm_sub, ← ENNReal.rpow_two, enorm_sq_eq_ofReal,
     enorm_sq_eq_ofReal, Pi.sub_apply, ← mul_sub, mul_pow, ENNReal.ofReal_mul (sq_nonneg _),
     inv_pow, Real.sq_sqrt (Nat.cast_nonneg n), ENNReal.ofReal_inv_of_pos (by exact_mod_cast hn),
     ENNReal.ofReal_natCast]

@@ -336,7 +336,7 @@ private theorem isProbabilityMeasure_normalizedMeasure :
   split_ifs with h
   · infer_instance
   · constructor
-    rw [Measure.smul_apply, smul_eq_mul, ENNReal.inv_mul_cancel h (measure_ne_top ν univ)]
+    rw [_root_.smul_apply, smul_eq_mul, ENNReal.inv_mul_cancel h (measure_ne_top ν univ)]
 
 /-- `ν = ν(ℝ) · normalizedMeasure ν`. -/
 private theorem measureReal_eq_mul_normalizedMeasure (s : Set ℝ) :
@@ -345,7 +345,7 @@ private theorem measureReal_eq_mul_normalizedMeasure (s : Set ℝ) :
   by_cases h : ν univ = 0
   · have h0 : ν = 0 := Measure.measure_univ_eq_zero.1 h
     simp [h0]
-  · simp only [normalizedMeasure, h, ↓reduceIte, measureReal_def, Measure.smul_apply,
+  · simp only [normalizedMeasure, h, ↓reduceIte, measureReal_def, _root_.smul_apply,
       smul_eq_mul, ENNReal.toReal_mul, ENNReal.toReal_inv]
     field_simp [ENNReal.toReal_ne_zero.2 ⟨h, measure_ne_top ν univ⟩]
 
@@ -452,7 +452,7 @@ theorem prodInt_neg_stoppedHazard (hτ : leftLim (cdf P) τ < 1) (t : ℝ) :
     rw [hΛ u, abs_of_nonneg measureReal_nonneg]; exact measureReal_mono (subset_univ _)
   have hcoe : ⇑(-stoppedHazard P τ) = fun u => (-1) * ν.real (Iic u) := by
     funext u
-    rw [lp.coeFn_neg, Pi.neg_apply, stoppedHazard, linfOfFun_apply hbd u, hΛ u]
+    rw [FunLike.coe_neg, Pi.neg_apply, stoppedHazard, linfOfFun_apply hbd u, hΛ u]
     ring
   have hAbv : BoundedVariationOn (⇑(-stoppedHazard P τ)) univ := by
     rw [hcoe]; exact boundedVariationOn_measureReal_Iic ν (-1)
@@ -533,7 +533,7 @@ theorem kaplanMeierMap_eq_prod {A B : LInf ℝ} (hA : ∀ t, A t = c + ∑ s ∈
     intro u
     have h1 : nelsonAalenMap (A, B) u = stieltjesInt (Iic u) (fun x => (B x)⁻¹) A :=
       congrFun (coe_nelsonAalenMap_of_abs_le (p := (A, B)) hB) u
-    rw [lp.coeFn_neg, Pi.neg_apply, h1, stieltjesInt_pureJump hA measurableSet_Iic, zero_add,
+    rw [FunLike.coe_neg, Pi.neg_apply, h1, stieltjesInt_pureJump hA measurableSet_Iic, zero_add,
       Finset.sum_neg_distrib]
     simp only [mem_Iic, div_eq_inv_mul]
   rw [kaplanMeierMap, prodInt_eq_prod_of_pureJump hNA]
@@ -634,7 +634,7 @@ open scoped Finset
 example : prodInt (-indLInf (Ici 0)) 1 = 0 := by
   have hA : ∀ t, (-indLInf (Ici 0)) t = 0 + ∑ s ∈ ({0} : Finset ℝ) with s ≤ t, (-1 : ℝ) := by
     intro t
-    rw [lp.coeFn_neg, Pi.neg_apply, coe_indLInf]
+    rw [FunLike.coe_neg, Pi.neg_apply, coe_indLInf]
     by_cases ht : (0 : ℝ) ≤ t
     · simp [ht, Finset.filter_singleton]
     · simp [ht, Finset.filter_singleton]

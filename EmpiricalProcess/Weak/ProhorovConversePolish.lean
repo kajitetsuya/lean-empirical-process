@@ -239,7 +239,7 @@ theorem asymptoticallyTight_of_forall_ultrafilter_of_isEmbedding_of_completeSpac
           (measure_mono hKc).trans (measure_union_le _ _)
       _ ≤ 0 + ∑' k, (η k : ℝ≥0∞) := by
           rw [hνR]; exact add_le_add le_rfl ((measure_iUnion_le _).trans
-            (ENNReal.tsum_le_tsum hνF))
+            (tsum_le_tsum hνF))
       _ ≤ ENNReal.ofReal ε := by rw [zero_add]; exact hηsum.le
   have hT : IsClosed (thickening δ (e '' K'))ᶜ := isOpen_thickening.isClosed_compl
   have h1 : limsup (fun i => μ i {ω | X i ω ∈ (thickening δ (e '' K'))ᶜ}) (U : Filter ι) ≤

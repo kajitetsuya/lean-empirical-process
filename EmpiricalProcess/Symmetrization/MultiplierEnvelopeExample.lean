@@ -654,7 +654,7 @@ theorem isDonskerL2_spikeClass : IsDonskerL2 geometricHalfLaw spikeClass := by
       _ ≤ canonLaw P E2 + ∑' j, canonLaw P (T (j + K)) :=
           (measure_union_le _ _).trans (add_le_add le_rfl (measure_iUnion_le _))
       _ ≤ ENNReal.ofReal (2 / M) + ∑' j, ENNReal.ofReal C * a (j + K) :=
-          add_le_add hE2le (ENNReal.tsum_le_tsum fun j => hTle (j + K))
+          add_le_add hE2le (tsum_le_tsum fun j => hTle (j + K))
       _ = ENNReal.ofReal (2 / M) + ENNReal.ofReal C * ∑' j, a (j + K) := by
           rw [ENNReal.tsum_mul_left]
       _ ≤ ENNReal.ofReal (e / 2) + ENNReal.ofReal (e / 2) :=

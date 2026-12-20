@@ -134,9 +134,9 @@ theorem memLp_two_of_tsum_eLpNorm_indicator_ne_top {X : ℕ → Set 𝒳}
       _ = ∑' j, eLpNorm ((X j).indicator F) 2 P * eLpNorm ((X j).indicator F) 2 P := by
           refine tsum_congr fun j => ?_
           rw [hcell j, ENNReal.rpow_two, sq]
-      _ ≤ ∑' j, eLpNorm ((X j).indicator F) 2 P * S := ENNReal.tsum_le_tsum fun j => by
+      _ ≤ ∑' j, eLpNorm ((X j).indicator F) 2 P * S := tsum_le_tsum fun j => by
           gcongr
-          exact ENNReal.le_tsum (f := fun j => eLpNorm ((X j).indicator F) 2 P) j
+          exact le_tsum (f := fun j => eLpNorm ((X j).indicator F) 2 P) j
       _ = S * S := ENNReal.tsum_mul_right
   rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero]
   refine (eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top two_ne_zero ENNReal.ofNat_ne_top
@@ -166,9 +166,9 @@ theorem isDonskerL2_of_partition_l2Bracketing {𝓕 : Set (𝒳 → ℝ)} {X : �
     IsDonskerL2 P 𝓕 := by
   set 𝓕j : ℕ → Set (𝒳 → ℝ) := fun j => (fun f => (X j).indicator f) '' 𝓕 with h𝓕j
   have hJj : ∀ j, l2BracketingIntegral P (r j) (𝓕j j) ≠ ⊤ := fun j =>
-    ENNReal.ne_top_of_tsum_ne_top hJ j
+    ne_top_of_tsum_ne_top hJ j
   have hF2 : MemLp F 2 P := memLp_two_of_tsum_eLpNorm_indicator_ne_top hXm hdisj hcov hFm
-    (ne_top_of_le_ne_top hJ (ENNReal.tsum_le_tsum fun j => (hFr j).trans
+    (ne_top_of_le_ne_top hJ (tsum_le_tsum fun j => (hFr j).trans
       (ofReal_le_bracketingIntegral (adm := L2Admissible P) (size := l2BracketSize P) (r j) _)))
   have hmj : ∀ j, ∀ g ∈ 𝓕j j, Measurable g := by
     rintro j _ ⟨f, hf, rfl⟩
@@ -227,12 +227,12 @@ theorem isDonskerL2_of_partition_uniformBracketing {𝓕 : Set (𝒳 → ℝ)} {
     (hsum : Summable r) :
     IsDonskerL2 P 𝓕 := by
   refine isDonskerL2_of_partition_l2Bracketing hXm hdisj hcov hm hFm hF hr hFr ?_
-  refine ne_top_of_le_ne_top ?_ (ENNReal.tsum_le_tsum hJ)
+  refine ne_top_of_le_ne_top ?_ (tsum_le_tsum hJ)
   have hC : ∀ j, ENNReal.ofReal (C * r j) ≤ ENNReal.ofReal |C| * ENNReal.ofReal (r j) :=
     fun j => by
       rw [← ENNReal.ofReal_mul (abs_nonneg C)]
       exact ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right (le_abs_self C) (hr j).le)
-  refine ne_top_of_le_ne_top ?_ (ENNReal.tsum_le_tsum hC)
+  refine ne_top_of_le_ne_top ?_ (tsum_le_tsum hC)
   rw [ENNReal.tsum_mul_left, ← ENNReal.ofReal_tsum_of_nonneg (fun j => (hr j).le) hsum]
   exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top ENNReal.ofReal_ne_top
 
@@ -652,7 +652,7 @@ noncomputable def geometricPointMasses : Measure ℝ :=
 instance : IsProbabilityMeasure geometricPointMasses := by
   constructor
   rw [geometricPointMasses, Measure.sum_apply _ MeasurableSet.univ]
-  simp only [Measure.smul_apply, measure_univ, smul_eq_mul, mul_one]
+  simp only [_root_.smul_apply, measure_univ, smul_eq_mul, mul_one]
   rw [ENNReal.tsum_geometric_add_one, ENNReal.one_sub_inv_two, inv_inv]
   exact ENNReal.inv_mul_cancel (by norm_num) (by norm_num)
 
@@ -670,12 +670,12 @@ theorem isDonskerL2_monotoneEnvelopeClass_geometric :
     intro i
     have hS := measurableSet_rightClosedCell (fun j => (j : ℝ)) (i + 1)
     rw [geometricPointMasses, Measure.sum_apply _ hS, tsum_eq_single (i + 1)]
-    · rw [Measure.smul_apply, smul_eq_mul]
+    · rw [_root_.smul_apply, smul_eq_mul]
       calc (2⁻¹ : ℝ≥0∞) ^ (i + 1 + 1) * Measure.dirac ((i + 1 : ℕ) : ℝ) _
           ≤ (2⁻¹ : ℝ≥0∞) ^ (i + 1 + 1) * 1 := by gcongr; exact prob_le_one
         _ = (2⁻¹ : ℝ≥0∞) ^ (i + 2) := by rw [mul_one]
     · intro k hk
-      rw [Measure.smul_apply, smul_eq_mul, Measure.dirac_apply' _ hS,
+      rw [_root_.smul_apply, smul_eq_mul, Measure.dirac_apply' _ hS,
         indicator_of_notMem, mul_zero]
       intro hmem
       have h1 : (i : ℝ) < k := hmem.1

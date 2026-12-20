@@ -264,7 +264,7 @@ private theorem twoLine_ofReal_half : ENNReal.ofReal (1 / 2) = 2⁻¹ := by
 theorem twoLineLaw_apply {S : Set (Fin 2 → ℝ)} (hS : MeasurableSet S) :
     twoLineLaw S = volume (twoLineLow ⁻¹' S ∩ Icc 0 (1 / 2)) +
       2⁻¹ * volume (twoLineHigh ⁻¹' S ∩ Icc 0 1) := by
-  rw [twoLineLaw, Measure.add_apply, Measure.smul_apply, Measure.map_apply measurable_twoLineLow hS,
+  rw [twoLineLaw, _root_.add_apply, _root_.smul_apply, Measure.map_apply measurable_twoLineLow hS,
     Measure.map_apply measurable_twoLineHigh hS, Measure.restrict_apply (measurable_twoLineLow hS),
     Measure.restrict_apply (measurable_twoLineHigh hS), smul_eq_mul]
 
@@ -362,7 +362,7 @@ noncomputable def twoLineKernel : Kernel ℝ (Fin 2 → ℝ) where
     ENNReal.ofReal (1 - twoLineWeight s) • Measure.dirac (twoLineHigh s)
   measurable' := by
     refine Measure.measurable_of_measurable_coe _ fun A hA => ?_
-    simp only [Measure.add_apply, Measure.smul_apply, Measure.dirac_apply' _ hA, smul_eq_mul]
+    simp only [_root_.add_apply, _root_.smul_apply, Measure.dirac_apply' _ hA, smul_eq_mul]
     exact ((ENNReal.measurable_ofReal.comp measurable_twoLineWeight).mul
       ((measurable_one.indicator hA).comp measurable_twoLineLow)).add
       ((ENNReal.measurable_ofReal.comp (measurable_const.sub measurable_twoLineWeight)).mul
@@ -375,7 +375,7 @@ theorem twoLineKernel_apply (s : ℝ) : twoLineKernel s =
 theorem twoLineKernel_apply_measurableSet (s : ℝ) {A : Set (Fin 2 → ℝ)} (hA : MeasurableSet A) :
     twoLineKernel s A = ENNReal.ofReal (twoLineWeight s) * A.indicator 1 (twoLineLow s) +
       ENNReal.ofReal (1 - twoLineWeight s) * A.indicator 1 (twoLineHigh s) := by
-  rw [twoLineKernel_apply, Measure.add_apply, Measure.smul_apply, Measure.smul_apply,
+  rw [twoLineKernel_apply, _root_.add_apply, _root_.smul_apply, _root_.smul_apply,
     Measure.dirac_apply' _ hA, Measure.dirac_apply' _ hA, smul_eq_mul, smul_eq_mul]
 
 instance : IsMarkovKernel twoLineKernel :=
@@ -424,7 +424,7 @@ theorem twoLineLaw_map_eq_compProd :
   have hLHS : ((volume.restrict (Icc (0 : ℝ) (1 / 2))).map (fun s => (s, twoLineLow s)) +
       (2⁻¹ : ℝ≥0∞) • (volume.restrict (Icc (0 : ℝ) 1)).map (fun s => (s, twoLineHigh s))) A =
       (∫⁻ s in Icc 0 (1 / 2), f₁ s) + ∫⁻ s in Icc 0 1, 2⁻¹ * f₂ s := by
-    rw [Measure.add_apply, Measure.smul_apply, Measure.map_apply hΦ1 hA, Measure.map_apply hΦ2 hA,
+    rw [_root_.add_apply, _root_.smul_apply, Measure.map_apply hΦ1 hA, Measure.map_apply hΦ2 hA,
       ← lintegral_indicator_one (hΦ1 hA), ← lintegral_indicator_one (hΦ2 hA), smul_eq_mul,
       lintegral_const_mul _ hf₂m]
     rfl
@@ -537,7 +537,7 @@ theorem twoLineKernel_coordAtomSet_ne_zero {s : ℝ} (hs : s ∈ Icc (0 : ℝ) (
   refine (lt_of_lt_of_le ?_ (le_add_right le_rfl :
     (ENNReal.ofReal (twoLineWeight s) • Measure.dirac (twoLineLow s)) (coordAtomSet twoLineLaw) ≤
       _)).ne'
-  rw [Measure.smul_apply, Measure.dirac_apply_of_mem hmem, smul_eq_mul, mul_one, hw]
+  rw [_root_.smul_apply, Measure.dirac_apply_of_mem hmem, smul_eq_mul, mul_one, hw]
   exact ENNReal.ofReal_pos.2 (by norm_num)
 
 /-- **The influence function on the line `{x₀ = 1}`**: for `θ ∈ [1/8, 3/8]` and `u ∈ [0, 1]`,

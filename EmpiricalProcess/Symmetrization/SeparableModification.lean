@@ -331,9 +331,9 @@ theorem IsPointwiseMeasurable.isPointwiseSeparableLp_one {𝓕 : Set (𝒳 → �
     (fun m => ((h𝓕m _ (h𝓖 (hg𝓖 m))).sub (h𝓕m f hf)).eNorm)
     (fun m => Eventually.of_forall fun z => ?_) ?_ (Eventually.of_forall fun z => ?_)
   · simpa using hlim
-  · have h1 : ‖g m z‖ₑ ≤ ‖F z‖ₑ := enorm_le_iff_norm_le.2
+  · have h1 : ‖g m z‖ₑ ≤ ‖F z‖ₑ := eNorm_le_iff_norm_le.2
       ((hF _ (h𝓖 (hg𝓖 m)) z).trans (le_abs_self _))
-    have h2 : ‖f z‖ₑ ≤ ‖F z‖ₑ := enorm_le_iff_norm_le.2 ((hF f hf z).trans (le_abs_self _))
+    have h2 : ‖f z‖ₑ ≤ ‖F z‖ₑ := eNorm_le_iff_norm_le.2 ((hF f hf z).trans (le_abs_self _))
     calc ‖(g m - f) z‖ₑ ≤ ‖g m z‖ₑ + ‖f z‖ₑ := eNorm_sub_le
       _ ≤ ‖F z‖ₑ + ‖F z‖ₑ := add_le_add h1 h2
       _ = 2 * ‖F z‖ₑ := (two_mul _).symm

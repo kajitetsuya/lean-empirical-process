@@ -598,7 +598,7 @@ noncomputable def msExample : Measure (Bool × ℝ × ℝ) :=
 
 instance : IsProbabilityMeasure msExample := by
   constructor
-  rw [msExample, Measure.add_apply, Measure.smul_apply, Measure.smul_apply,
+  rw [msExample, _root_.add_apply, _root_.smul_apply, _root_.smul_apply,
     Measure.map_apply measurable_msPlus MeasurableSet.univ,
     Measure.map_apply measurable_msMinus MeasurableSet.univ, preimage_univ, preimage_univ,
     measure_univ, ← add_smul, show (2⁻¹ : ℝ≥0) + 2⁻¹ = 1 by norm_num, one_smul]

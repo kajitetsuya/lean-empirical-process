@@ -97,7 +97,7 @@ theorem IsFinitelyDiscrete.smul {Q : Measure 𝒳} (hQ : IsFinitelyDiscrete Q) {
 theorem IsFinitelyDiscrete.measure_univ_ne_top {Q : Measure 𝒳} (hQ : IsFinitelyDiscrete Q) :
     Q univ ≠ ⊤ := by
   obtain ⟨m, x, w, rfl⟩ := hQ
-  simp only [Measure.coe_finsetSum, Finset.sum_apply, Measure.smul_apply, measure_univ,
+  simp only [FunLike.coe_sum, Finset.sum_apply, _root_.smul_apply, measure_univ,
     smul_eq_mul, mul_one]
   exact ENNReal.sum_ne_top.2 fun j _ => ENNReal.coe_ne_top
 
@@ -125,7 +125,7 @@ theorem lpPackingNumber_le_finitelyDiscretePackingSup {r : ℝ≥0∞} {R : Meas
   set R' : Measure 𝒳 := k⁻¹ • R with hR'def
   have hRR' : R = k • R' := by rw [hR'def, smul_smul, ENNReal.mul_inv_cancel hk0 hktop, one_smul]
   have hprob : IsProbabilityMeasure R' :=
-    ⟨by rw [hR'def, Measure.smul_apply, smul_eq_mul, ← hkdef, ENNReal.inv_mul_cancel hk0 hktop]⟩
+    ⟨by rw [hR'def, _root_.smul_apply, smul_eq_mul, ← hkdef, ENNReal.inv_mul_cancel hk0 hktop]⟩
   have hR'fd : IsFinitelyDiscrete R' := hR.smul (ENNReal.inv_ne_top.2 hk0)
   have hF' : eLpNorm F r R' ≠ 0 := by
     intro h0
@@ -143,7 +143,7 @@ theorem lpPackingNumber_smul_class (r : ℝ≥0∞) (Q : Measure 𝒳) (𝓕 : S
     (F : 𝒳 → ℝ) {a : ℝ} (ha : a ≠ 0) (c : ℝ≥0∞) :
     lpPackingNumber r Q (c * eLpNorm (a • F) r Q) ((a • ·) '' 𝓕) =
       lpPackingNumber r Q (c * eLpNorm F r Q) 𝓕 := by
-  have hα0 : ‖a‖ₑ ≠ 0 := enorm_ne_zero.2 ha
+  have hα0 : ‖a‖ₑ ≠ 0 := eNorm_ne_zero.2 ha
   have hαtop : ‖a‖ₑ ≠ ⊤ := eNorm_ne_top
   have hdiff : ∀ (b : ℝ) (f g : 𝒳 → ℝ), b • f - b • g = b • (f - g) := fun b f g =>
     (smul_sub b f g).symm
@@ -344,7 +344,7 @@ theorem lpPackingNumber_le_withDensity_of_pos (hr : 0 < r) (hrs : r < s) {Q : Me
   have hr0' : (0 : ℝ) < r := hr
   have hs0' : (0 : ℝ) < s := hr.trans hrs
   have hsr : (0 : ℝ) < (s : ℝ) - r := sub_pos.2 (by exact_mod_cast hrs)
-  have hF0 : ∀ x, ‖F x‖ₑ ≠ 0 := fun x => enorm_ne_zero.2 (hFpos x).ne'
+  have hF0 : ∀ x, ‖F x‖ₑ ≠ 0 := fun x => eNorm_ne_zero.2 (hFpos x).ne'
   have hwm : Measurable w := hFm.eNorm.pow_const _
   have hwtop : ∀ x, w x ≠ ⊤ := fun x => by
     simp only [hwdef, Ne, ENNReal.rpow_eq_top_iff, hF0 x, false_and, eNorm_ne_top, false_or,
@@ -426,7 +426,7 @@ theorem finitelyDiscretePackingSup_mono (hr : 0 < r) (hrs : r ≤ s) {𝓕 : Set
   · exact le_rfl
   refine iSup_le fun Q => iSup_le fun hQ => iSup_le fun _ => iSup_le fun hFQ => ?_
   set w : 𝒳 → ℝ≥0∞ := fun x => ‖F x‖ₑ ^ ((r : ℝ) - s) with hwdef
-  have hF0 : ∀ x, ‖F x‖ₑ ≠ 0 := fun x => enorm_ne_zero.2 (hFpos x).ne'
+  have hF0 : ∀ x, ‖F x‖ₑ ≠ 0 := fun x => eNorm_ne_zero.2 (hFpos x).ne'
   have hwm : Measurable w := hFm.eNorm.pow_const _
   have hwtop : ∀ x, w x ≠ ⊤ := fun x => by
     simp only [hwdef, Ne, ENNReal.rpow_eq_top_iff, hF0 x, false_and, eNorm_ne_top, false_or,

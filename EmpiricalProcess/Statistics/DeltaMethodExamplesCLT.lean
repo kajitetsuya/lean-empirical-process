@@ -388,7 +388,7 @@ theorem censReindex_empProcLInfOf (hB : IsPointwiseCentredBounded P censClass) (
   classical
   refine Prod.ext (lp.ext (funext fun t => ?_)) (lp.ext (funext fun t => ?_))
   · simp only [censReindex, lInfPrecomp_apply, empProcLInfOf_apply, Prod.smul_fst,
-      Prod.fst_sub, censEmpPair, censPair, lp.coeFn_smul, lp.coeFn_sub, Pi.smul_apply,
+      Prod.fst_sub, censEmpPair, censPair, FunLike.coe_smul, FunLike.coe_sub, Pi.smul_apply,
       Pi.sub_apply, smul_eq_mul, stopLInf_apply, coe_empSubdistLInf, coe_censSubdist P]
     rw [empProc_eq_sqrt_mul, coe_censUncFn, integral_indicator_one (measurableSet_censUncSet _)]
     congr 3
@@ -397,7 +397,7 @@ theorem censReindex_empProcLInfOf (hB : IsPointwiseCentredBounded P censClass) (
     simp only [canonSample]
     by_cases h1 : (ω i).1 ≤ min t τ <;> by_cases h2 : (ω i).2 = true <;> simp [h1, h2]
   · simp only [censReindex, lInfPrecomp_apply, empProcLInfOf_apply, Prod.smul_snd,
-      Prod.snd_sub, censEmpPair, censPair, lp.coeFn_smul, lp.coeFn_sub, Pi.smul_apply,
+      Prod.snd_sub, censEmpPair, censPair, FunLike.coe_smul, FunLike.coe_sub, Pi.smul_apply,
       Pi.sub_apply, smul_eq_mul, stopLInf_apply, coe_empAtRiskLInf, coe_censAtRisk P]
     rw [empProc_eq_sqrt_mul, coe_censRiskFn, integral_indicator_one (measurableSet_censRiskSet _)]
     congr 3
@@ -656,7 +656,7 @@ theorem mem_kaplanMeierDom_of {p : LInf ℝ × LInf ℝ} (hA : Monotone ⇑p.1)
   have hBV : BoundedVariationOn (⇑p.1) univ := ne_top_of_le_ne_top ENNReal.ofReal_ne_top hTV
   refine ⟨⟨hTV, hBm⟩, ?_⟩
   show eVariationOn (⇑(-nelsonAalenMap p)) univ ≤ ENNReal.ofReal (4 * c⁻¹)
-  rw [lp.coeFn_neg, eVariationOn_neg, coe_nelsonAalenMap_of_inv hc hB]
+  rw [FunLike.coe_neg, eVariationOn_neg, coe_nelsonAalenMap_of_inv hc hB]
   refine (eVariationOn_stieltjesInt_Iic_le hBV hBm.inv
     (f := fun x => (p.2 x)⁻¹) (c := c⁻¹) fun x => ?_).trans
     (ENNReal.ofReal_le_ofReal ?_)
@@ -971,7 +971,7 @@ theorem lInfPrecomp_halfSpaceFn_empProcLInf {G : E → ℝ} (hGi : Integrable G 
   refine lp.ext (funext fun q => ?_)
   have hH : MeasurableSet (trimHalfSpace (q.1 : E) q.2) :=
     (isClosed_trimHalfSpace _ _).measurableSet
-  simp only [lInfPrecomp_apply, empProcLInf_apply, lp.coeFn_smul, lp.coeFn_sub, Pi.smul_apply,
+  simp only [lInfPrecomp_apply, empProcLInf_apply, FunLike.coe_smul, FunLike.coe_sub, Pi.smul_apply,
     Pi.sub_apply, smul_eq_mul, coe_halfSpaceCdf, coe_halfSpaceFn]
   rw [empProc_eq_sqrt_mul, integral_indicator_one hH]
   rcases Nat.eq_zero_or_pos n with rfl | hn
@@ -1343,18 +1343,18 @@ theorem sumSplit_wilcoxon (P Q : Measure ℝ) [IsProbabilityMeasure P] [IsProbab
         (empProcLInfOf Q hBQ fun j : Fin n => canonSample j ω.2)) =
       wilcoxonRate m n • (wilcoxonEmpPair m n ω - (cdfLInf P, cdfLInf Q)) := by
   refine Prod.ext (lp.ext (funext fun t => ?_)) (lp.ext (funext fun t => ?_))
-  · simp only [sumSplit, wilcoxonRate, wilcoxonEmpPair, lInfPrecomp_apply, lp.coeFn_add,
-      lp.coeFn_smul, Pi.add_apply, Pi.smul_apply, smul_eq_mul, empProcLInfOf_apply,
+  · simp only [sumSplit, wilcoxonRate, wilcoxonEmpPair, lInfPrecomp_apply, FunLike.coe_add,
+      FunLike.coe_smul, Pi.add_apply, Pi.smul_apply, smul_eq_mul, empProcLInfOf_apply,
       wilcoxonIdxL, wilcoxonIdxR, Sum.elim_inl, coe_wilcoxonFn, coe_wilcoxonZero,
-      empProc_zero, mul_zero, add_zero, Prod.smul_fst, Prod.fst_sub, lp.coeFn_sub,
+      empProc_zero, mul_zero, add_zero, Prod.smul_fst, Prod.fst_sub, FunLike.coe_sub,
       Pi.sub_apply]
     rw [sqrt_mul_empProc_Iic]
     congr 2
     ring
-  · simp only [sumSplit, wilcoxonRate, wilcoxonEmpPair, lInfPrecomp_apply, lp.coeFn_add,
-      lp.coeFn_smul, Pi.add_apply, Pi.smul_apply, smul_eq_mul, empProcLInfOf_apply,
+  · simp only [sumSplit, wilcoxonRate, wilcoxonEmpPair, lInfPrecomp_apply, FunLike.coe_add,
+      FunLike.coe_smul, Pi.add_apply, Pi.smul_apply, smul_eq_mul, empProcLInfOf_apply,
       wilcoxonIdxL, wilcoxonIdxR, Sum.elim_inr, coe_wilcoxonFn, coe_wilcoxonZero,
-      empProc_zero, mul_zero, zero_add, Prod.smul_snd, Prod.snd_sub, lp.coeFn_sub,
+      empProc_zero, mul_zero, zero_add, Prod.smul_snd, Prod.snd_sub, FunLike.coe_sub,
       Pi.sub_apply]
     rw [sqrt_mul_empProc_Iic]
     congr 2

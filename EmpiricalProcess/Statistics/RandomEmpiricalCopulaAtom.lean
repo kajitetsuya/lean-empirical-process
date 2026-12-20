@@ -95,7 +95,7 @@ noncomputable def copulaAtomLaw : Measure (Fin 1 → ℝ) :=
   (2 : ℝ≥0∞)⁻¹ • (Measure.dirac 0 + Measure.dirac 1)
 
 instance : IsProbabilityMeasure copulaAtomLaw := ⟨by
-  simp only [copulaAtomLaw, Measure.smul_apply, Measure.add_apply, measure_univ, smul_eq_mul]
+  simp only [copulaAtomLaw, _root_.smul_apply, _root_.add_apply, measure_univ, smul_eq_mul]
   rw [one_add_one_eq_two, ENNReal.inv_mul_cancel two_ne_zero ENNReal.ofNat_ne_top]⟩
 
 /-- `∫ F dP₀ = (F(0) + F(1))/2` for every `F`. -/
@@ -514,7 +514,7 @@ private theorem infDist_iUnion_tail_eq_zero (z : LInf ℕ) {A : ℝ} (hA : 0 ≤
   obtain ⟨M, hM⟩ := exists_nat_gt (A / δ)
   set t : LInf ℕ := ∑ k ∈ Finset.range M, lp.single ∞ k (z k) with ht
   have htj : ∀ j, t j = if j ∈ Finset.range M then z j else 0 := fun j => by
-    rw [ht, lp.coeFn_sum, Finset.sum_apply]
+    rw [ht, FunLike.coe_sum, Finset.sum_apply]
     simp only [lp.single_apply]
     exact Finset.sum_pi_single j (fun k => z k) _
   have htU : t ∈ ⋃ M : ℕ, {y : LInf ℕ | ∀ k, M ≤ k → y k = 0} :=
@@ -526,7 +526,7 @@ private theorem infDist_iUnion_tail_eq_zero (z : LInf ℕ) {A : ℝ} (hA : 0 ≤
   refine (infDist_le_dist_of_mem htU).trans ?_
   rw [dist_eq_norm, zero_add]
   refine lp.norm_le_of_forall_le hδ.le fun j => ?_
-  rw [lp.coeFn_sub, Pi.sub_apply, htj]
+  rw [FunLike.coe_sub, Pi.sub_apply, htj]
   split_ifs with hj
   · simp [hδ.le]
   · rw [sub_zero, Real.norm_eq_abs]
@@ -546,7 +546,7 @@ private theorem abs_le_infDist_tail (z : LInf ℕ) {M k : ℕ} (hk : M ≤ k) :
     ⟨0, fun j _ => rfl⟩).2 fun y hy => ?_
   rw [dist_eq_norm]
   have := lp.norm_apply_le_norm ENNReal.top_ne_zero (z - y) k
-  rwa [lp.coeFn_sub, Pi.sub_apply, hy k hk, sub_zero, Real.norm_eq_abs] at this
+  rwa [FunLike.coe_sub, Pi.sub_apply, hy k hk, sub_zero, Real.norm_eq_abs] at this
 
 /-- The deterministic lower bound behind the escape of mass: for `m ≥ 8`,
 `1/4 < |r(s − 1/2)| < 1` and `m²/(12r²) + 1/r ≤ 1/32`,
@@ -1078,7 +1078,7 @@ theorem not_weakConv_copulaAtom_of_centring_nonpos [IsProbabilityMeasure μ]
         have hy' : y 0 ≤ R := hy
         rw [dist_eq_norm]
         have h1 := lp.norm_apply_le_norm ENNReal.top_ne_zero (C n ω - y) 0
-        rw [lp.coeFn_sub, Pi.sub_apply, Real.norm_eq_abs] at h1
+        rw [FunLike.coe_sub, Pi.sub_apply, Real.norm_eq_abs] at h1
         have h2 := le_abs_self (C n ω 0 - y 0)
         linarith [hlow n hn0 ω hω]
       · rw [indicator_of_notMem hω, copulaAtomCutoff_apply]

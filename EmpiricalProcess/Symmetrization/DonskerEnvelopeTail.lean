@@ -478,7 +478,7 @@ theorem exists_envelope_tendsto_sq_mul_measure_lt_of_weakMoment {P : Measure �
     simp only [Pi.add_apply]
     linarith
   · have h1 : |f z - ∫ y, f y ∂P| ≤ (W z).toReal := by
-      rw [← Real.norm_eq_abs, ← toReal_enorm]
+      rw [← Real.norm_eq_abs, ← toReal_eNorm]
       exact ENNReal.toReal_mono (hWne z) (le_iSup₂_of_le f hf le_rfl)
     have h2 : |∫ y, f y ∂P| ≤ r :=
       (abs_integral_le_integral_of_envelope hGi hG hf).trans (le_abs_self _)

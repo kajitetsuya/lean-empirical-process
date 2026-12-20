@@ -759,7 +759,7 @@ private theorem rpow_natCast_mul_integral_le {α : Type*} [MeasurableSpace α] {
     ((n : ℝ) * ∫ y, f y ∂ν) ^ q ≤ (n : ℝ) * ∫ y, f y ^ q ∂ν := by
   set ν' := (n : ℝ≥0∞) • ν with hν'
   have : IsProbabilityMeasure ν' := ⟨by
-    rw [hν', Measure.smul_apply, hν, smul_eq_mul,
+    rw [hν', _root_.smul_apply, hν, smul_eq_mul,
       ENNReal.mul_inv_cancel (by exact_mod_cast hn.ne') (ENNReal.natCast_ne_top n)]⟩
   have hj := (convexOn_rpow hq).map_integral_le (μ := ν') (f := f)
     (Real.continuous_rpow_const (by linarith)).continuousOn isClosed_Ici

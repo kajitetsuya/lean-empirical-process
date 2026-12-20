@@ -903,7 +903,7 @@ theorem multisetSelectorCoverBound_2048 : MultisetSelectorCoverBound 2048 := by
     exact ⟨g, hg, hle⟩
   exfalso
   have hΛ : Λ.Nonempty := by
-    rw [nonempty_iff_ne_empty]
+    rw [← Finset.ne_empty_iff_nonempty]
     rintro rfl
     simp [hEdef, sampleSupMean, sampleSup] at hE
   have hτ : ∀ r : Ω → ℕ, ∃ l ∈ Λ, multisetSup Λ r = ∑ x, (r x : ℝ≥0) * l x :=

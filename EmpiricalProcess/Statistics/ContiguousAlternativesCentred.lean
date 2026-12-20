@@ -495,11 +495,11 @@ theorem weakConv_empProc_centred_of_differentiableInQuadraticMean (hhm : Measura
     filter_upwards [hdet (ε / 2) (half_pos hε), hbdd] with n hn hb
     rw [dist_eq_norm]
     refine lt_of_le_of_lt (lp.norm_le_of_forall_le (half_pos hε).le fun f => ?_) (half_lt_self hε)
-    rw [lp.coeFn_sub, Pi.sub_apply, alternativeShift_apply hb, hcv f, Real.norm_eq_abs]
+    rw [FunLike.coe_sub, Pi.sub_apply, alternativeShift_apply hb, hcv f, Real.norm_eq_abs]
     exact hn f f.2
   refine ⟨hB, ν, hν, htight, hnull, cv, hcv, hconv, ?_, ?_⟩
   · filter_upwards [hbdd] with n hb y f
-    rw [lp.coeFn_sub, Pi.sub_apply, empProcLInfOf_apply, alternativeShift_apply hb]
+    rw [FunLike.coe_sub, Pi.sub_apply, empProcLInfOf_apply, alternativeShift_apply hb]
     exact empProc_sub_sqrt_mul_integral_sub y f
   · have hY : ∀ ε : ℝ, 0 < ε → Tendsto (fun n => (Measure.pi fun _ : Fin n => Pn n)
         {y | ε < dist (-alternativeShift P Pn 𝓕 n) (-cv)}) atTop (𝓝 0) := by

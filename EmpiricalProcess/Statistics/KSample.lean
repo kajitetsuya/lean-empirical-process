@@ -489,7 +489,7 @@ theorem coordVec_kSampleChiSqMap {k : ℕ} {T : Type*} (u : Fin k → ℝ) (g : 
   simp only [coordVec, kSampleChiSqMap, kSampleQuad, sq]
   congr 1
   funext a
-  simp only [lp.infty_coeFn_mul, lp.coeFn_sum, lp.coeFn_sub, lp.coeFn_smul]
+  simp only [FunLike.coe_mul, FunLike.coe_sum, FunLike.coe_sub, FunLike.coe_smul]
   simp only [Finset.sum_apply, Pi.mul_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
 
 /-- **The `k`-sample process** of Problem 3.8.2 (p. 512) under a common law `P`:
@@ -529,8 +529,8 @@ theorem kSampleProc_apply {k : ℕ} {P : Measure 𝒳} (hB : IsPointwiseCentredB
   set N := ∑ l, (n l : ℝ) with hN
   set S : Fin k → ℝ := fun j => ∑ t : Fin (n j), (f : 𝒳 → ℝ) (ω j t) with hS
   have hG := kSampleEmpProc_apply_eq (fun _ : Fin k => hB) n ω
-  simp only [kSampleProc, kSampleChiSqMap, lp.coeFn_sum, lp.infty_coeFn_mul, lp.coeFn_sub,
-    lp.coeFn_smul, Finset.sum_apply, Pi.mul_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
+  simp only [kSampleProc, kSampleChiSqMap, FunLike.coe_sum, FunLike.coe_mul, FunLike.coe_sub,
+    FunLike.coe_smul, Finset.sum_apply, Pi.mul_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
   simp only [hG, ← hc]
   change ∑ j, _ = ∑ j, (n j : ℝ) * ((n j : ℝ)⁻¹ * S j - N⁻¹ * ∑ l, S l) ^ 2
   have hnS : ∀ l, (n l : ℝ) * ((n l : ℝ)⁻¹ * S l) = S l := fun l =>
@@ -704,7 +704,7 @@ noncomputable def kSamplePairMap {k : ℕ} {T : Type*} (u : Fin k → ℝ) (g : 
 theorem kSamplePairMap_apply {k : ℕ} {T : Type*} (u : Fin k → ℝ) (g : Fin k → LInf T)
     (p : Fin k × Fin k × T) :
     kSamplePairMap u g p = u p.2.1 * g p.1 p.2.2 - u p.1 * g p.2.1 p.2.2 := by
-  simp only [kSamplePairMap, lp.coeFn_sub, lp.infty_coeFn_mul, Pi.sub_apply, Pi.mul_apply,
+  simp only [kSamplePairMap, FunLike.coe_sub, FunLike.coe_mul, Pi.sub_apply, Pi.mul_apply,
     lInfPrecomp_apply, lInfOfFintype_apply, lInfStack_apply]
 
 /-- The diagonal of the array vanishes, so its norm is the supremum over `i ≠ j`. -/

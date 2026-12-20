@@ -444,7 +444,7 @@ theorem partitionCondition_of_majorizing
     simp only [hterm]
     rw [← ENNReal.toReal_sum fun k _ => ENNReal.mul_ne_top (hfin _ _) ENNReal.ofReal_ne_top]
     refine ENNReal.toReal_le_of_le_ofReal hη.le (le_trans ?_ (hj₀ t))
-    exact ENNReal.sum_le_tsum (f := fun k => Metric.ediam {s | c (j₀ + k) s = c (j₀ + k) t} *
+    exact sum_le_tsum (f := fun k => Metric.ediam {s | c (j₀ + k) s = c (j₀ + k) t} *
       ENNReal.ofReal (2 ^ (((j₀ + k : ℕ) : ℝ) / 2))) _
   refine partitionCondition_of_weakBracket hZm hX F hFm hFi hZF hLind c hcn hcc r hr hrc
     (tail_radii_of_tail hΔ0 htailR) (fun n j s t h => ?_) (fun n j t => ?_)
@@ -668,7 +668,7 @@ noncomputable def boolLaw : Measure Bool :=
   (2 : ℝ≥0∞)⁻¹ • (Measure.dirac true + Measure.dirac false)
 
 instance : IsProbabilityMeasure boolLaw :=
-  ⟨by rw [boolLaw, Measure.smul_apply, Measure.add_apply, measure_univ, measure_univ,
+  ⟨by rw [boolLaw, _root_.smul_apply, _root_.add_apply, measure_univ, measure_univ,
     smul_eq_mul, one_add_one_eq_two, ENNReal.inv_mul_cancel two_ne_zero ENNReal.ofNat_ne_top]⟩
 
 /-- The centred sums `∑ᵢ (Z_{ni} − E Z_{ni})` of the example, in `ℓ^∞(Bool)`. -/

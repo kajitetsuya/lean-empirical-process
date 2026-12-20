@@ -253,7 +253,7 @@ theorem exists_outerLIntegral_multSup_le :
     simp
   -- a measurable majorant
   set H : Ω → ℝ≥0∞ := fun ω => ⨆ u ∈ D, ‖Y u ω‖ₑ with hH
-  have hHm : Measurable H := Measurable.biSup D hDc fun u _ => (hYm u).enorm
+  have hHm : Measurable H := Measurable.biSup D hDc fun u _ => (hYm u).eNorm
   have hσr : (0 : ℝ) < σ := by exact_mod_cast hσ
   have hle : ∀ ω, multSup Θ (fun θ => empNorm x θ θ0) (Real.sqrt n) x (fun i => e i ω) θ0 δ ≤
       σ * H ω := by

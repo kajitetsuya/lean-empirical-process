@@ -162,7 +162,7 @@ private theorem gaussian_increment_mean [NeZero p] (μ : Measure S)
     have h1 : ‖G' ω t - G' ω (τ' (pr t))‖ₑ ≤ ⨆ t, ‖G' ω t - G' ω (τ' (pr t))‖ₑ :=
       le_iSup (fun t => ‖G' ω t - G' ω (τ' (pr t))‖ₑ) t
     have h2 := ENNReal.toReal_mono hω.ne h1
-    rwa [toReal_enorm, Real.norm_eq_abs] at h2
+    rwa [toReal_eNorm, Real.norm_eq_abs] at h2
   have hDiff := isGaussianProcess_sub_comp hG' (fun t => τ' (pr t))
   have hInt := BorellTIS.integrable_iSup_abs_of_ae_bddAbove hDiff hvar' hbdd
   have hm : ∫ ω, ⨆ t, |G' ω t - G' ω (τ' (pr t))| ∂Q

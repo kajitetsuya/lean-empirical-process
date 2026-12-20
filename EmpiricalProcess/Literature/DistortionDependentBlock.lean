@@ -306,7 +306,7 @@ theorem dist_weightedBlockBootProc_circBlockBootProc_le (hφ : Measurable φ)
     BoundedMeasurable ℝ) : LInf ℝ)‖ ≤ _
   rw [Submodule.coe_sub]
   refine lp.norm_le_of_forall_le (mul_nonneg (abs_nonneg _) hS) fun t => ?_
-  rw [lp.coeFn_sub, Pi.sub_apply, ← boundedMeasurableEval_apply,
+  rw [FunLike.coe_sub, Pi.sub_apply, ← boundedMeasurableEval_apply,
     ← boundedMeasurableEval_apply, boundedMeasurableEval_weightedBlockBootProc hφ hG hn hkℓ,
     boundedMeasurableEval_circBlockBootProc hφ hG, Real.norm_eq_abs,
     weightedBlockBootProcFun_sub_circBlockBootProcFun hn hkℓ, abs_mul]

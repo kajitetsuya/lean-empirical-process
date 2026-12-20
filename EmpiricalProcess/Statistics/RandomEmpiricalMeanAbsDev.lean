@@ -294,7 +294,7 @@ theorem measure_le_sqrt_mul_abs_le {X : ℕ → Ω → E} (hX2 : MemLp (X 0) 2 �
   · refine le_of_eq_of_le ?_ zero_le
     convert measure_empty (μ := μ)
     change _ ↔ False
-    simp only [Nat.cast_zero, Real.sqrt_zero, zero_mul, mem_ofPred_eq, mem_empty_iff_false,
+    simp only [Nat.cast_zero, Real.sqrt_zero, zero_mul,
       iff_false, not_le]
     exact ht
   set W : ℕ → Ω → ℝ := fun i ω => ℓ (X i ω) with hW

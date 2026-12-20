@@ -492,7 +492,7 @@ theorem tendsto_skorokhodEDist_scaledRestrict [PseudoMetricSpace E] {x : ℝ≥0
     refine le_trans ?_ hrε
     rw [edist_dist]
     refine ENNReal.ofReal_le_ofReal ?_
-    simp only [restrictIcc_apply, hψ, coe_glueTimeChange_apply, scaledRestrict]
+    simp only [restrictIcc_apply, hψ, scaledRestrict]
     have hx0 : x ⟨glueLinear (fun t => c * t) a u₀ t, (ψ t).2.1⟩ =
         x (Real.toNNReal (glueLinear (fun t => c * t) a u₀ t)) := by
       congr 1
@@ -1292,7 +1292,7 @@ theorem weakConv_skorokhodHalfLine_of_restrict [IsProbabilityMeasure L] {T : ℕ
       fun ω => g (SkorokhodHalfLine.restrict (T n) (X i ω))) l
       (𝓝 (∫ y, g y ∂(L.map (SkorokhodHalfLine.restrict (T n))))) := by
     have h1 := h n (-g)
-    simp only [BoundedContinuousFunction.coe_neg, Pi.neg_apply, integral_neg] at h1
+    simp only [FunLike.coe_neg, Pi.neg_apply, integral_neg] at h1
     have h2 := h1.neg
     rw [neg_neg] at h2
     refine h2.congr fun i => ?_

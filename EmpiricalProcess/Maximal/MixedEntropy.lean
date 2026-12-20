@@ -83,13 +83,13 @@ noncomputable def supEDist (f g : 𝒳 → ℝ) : ℝ≥0∞ := ⨆ x, ‖f x - 
 omit [MeasurableSpace 𝒳] in
 theorem supEDist_comm (f g : 𝒳 → ℝ) : supEDist f g = supEDist g f := by
   unfold supEDist
-  congr 1; funext x; rw [enorm_sub_rev]
+  congr 1; funext x; rw [eNorm_sub_rev]
 
 omit [MeasurableSpace 𝒳] in
 theorem supEDist_triangle (f g h : 𝒳 → ℝ) : supEDist f h ≤ supEDist f g + supEDist g h := by
   refine iSup_le fun x => ?_
   calc ‖f x - h x‖ₑ = ‖(f x - g x) + (g x - h x)‖ₑ := by congr 1; ring
-    _ ≤ ‖f x - g x‖ₑ + ‖g x - h x‖ₑ := enorm_add_le _ _
+    _ ≤ ‖f x - g x‖ₑ + ‖g x - h x‖ₑ := eNorm_add_le _ _
     _ ≤ supEDist f g + supEDist g h :=
         add_le_add (le_iSup (fun x => ‖f x - g x‖ₑ) x) (le_iSup (fun x => ‖g x - h x‖ₑ) x)
 
@@ -165,7 +165,7 @@ theorem measure_mixedTail_empProc_le (P : Measure 𝒳) [IsProbabilityMeasure P]
   have hsq : ∀ i, ∫⁻ ω, ‖Y i ω‖ₑ ^ 2 ∂μ = ENNReal.ofReal v := fun i => by
     have hmp := measurePreserving_eval (μ := fun _ : Fin n => P) i
     have h1 : ∫⁻ ω, ‖Y i ω‖ₑ ^ 2 ∂μ = ∫⁻ x, ‖h x‖ₑ ^ 2 ∂P := by
-      rw [← hmp.map_eq, lintegral_map (hm.enorm.pow_const 2) hmp.measurable]
+      rw [← hmp.map_eq, lintegral_map (hm.eNorm.pow_const 2) hmp.measurable]
     rw [h1]
     have h2 := eLpNorm_two_sq_eq_lintegral (Q := P) hm.aestronglyMeasurable
     have h3 : ∫⁻ x, ‖h x‖ₑ ^ 2 ∂P = ∫⁻ x, ENNReal.ofReal (h x ^ 2) ∂P := by

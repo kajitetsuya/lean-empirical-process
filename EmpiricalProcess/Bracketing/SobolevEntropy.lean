@@ -106,7 +106,9 @@ theorem det_diagEuclidean (σ : ι → ℝ) : LinearMap.det (diagEuclidean σ) =
   have := LinearMap.det_conj (Matrix.toLin' (Matrix.diagonal σ))
     (WithLp.linearEquiv 2 ℝ (ι → ℝ)).symm
   rw [LinearEquiv.symm_symm] at this
-  rw [diagEuclidean, this, LinearMap.det_toLin', Matrix.det_diagonal]
+  rw [diagEuclidean, this]
+  change LinearMap.det (Matrix.mulVecLin (Matrix.diagonal σ)) = _
+  rw [Matrix.det_mulVecLin, Matrix.det_diagonal]
 
 /-- **Volume bound for separated points of an ellipsoid.** Let `s : ι → ℝ` be positive
 semi-axes and `t` a finite set of points of the ellipsoid `∑ᵢ (θᵢ/sᵢ)² ≤ 1` in `ℝ^ι` (Euclidean

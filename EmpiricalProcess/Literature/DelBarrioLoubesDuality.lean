@@ -85,7 +85,7 @@ theorem tieSlope_injective : Function.Injective (tieSlope ι) := by
     have : 0 < Fintype.card ι := Fintype.card_pos_iff.2 ⟨i⟩
     exact_mod_cast this.ne'
   unfold tieSlope at h
-  rw [div_left_inj' hc] at h
+  rw [div_left_inj₀ hc] at h
   exact (Fintype.equivFin ι).injective (Fin.ext (by exact_mod_cast h))
 
 variable {𝒴 : Type*}
@@ -170,10 +170,10 @@ theorem isSemiDiscretePlan_map_fst [IsProbabilityMeasure Q] {π : ι → Measure
     rw [Measure.map_apply measurable_fst MeasurableSet.univ, Set.preimage_univ, hπ.mass i]
   sum := by
     ext s hs
-    rw [Measure.coe_finsetSum, Finset.sum_apply]
+    rw [FunLike.coe_sum, Finset.sum_apply]
     simp only [Measure.map_apply measurable_fst hs]
     have h := congrArg (fun μ : Measure (𝒴 × I) => μ (Prod.fst ⁻¹' s)) hπ.sum
-    simp only [Measure.coe_finsetSum, Finset.sum_apply] at h
+    simp only [FunLike.coe_sum, Finset.sum_apply] at h
     rw [h, ← Set.prod_univ, Measure.prod_prod, measure_univ, mul_one]
 
 omit [Nonempty ι] in

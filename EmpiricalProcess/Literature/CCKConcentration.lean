@@ -579,7 +579,7 @@ lemma lpPackingNumber_image_const_mul_le {r : ℝ≥0∞} {Q : Measure 𝒳} {c 
     convert hf using 1
     funext x
     field_simp
-  have hc0 : ‖c‖ₑ ≠ 0 := enorm_ne_zero.2 hc
+  have hc0 : ‖c‖ₑ ≠ 0 := eNorm_ne_zero.2 hc
   have hct : ‖c‖ₑ ≠ ⊤ := eNorm_ne_top
   have hsep' : S'.Pairwise fun f g => ε < eLpNorm (f - g) r Q := by
     rintro _ ⟨g, hg, rfl⟩ _ ⟨g', hg', rfl⟩ hne
@@ -714,7 +714,7 @@ theorem measureReal_empNetModulus_gt_le_of_isVCType_of_abs_le [IsProbabilityMeas
     rw [show (fun x => b⁻¹ * F x) = b⁻¹ • F from rfl, eLpNorm_const_smul]
   have hF0' : eLpNorm (fun x => b⁻¹ * F x) 2 μ ≠ 0 := by
     rw [hnorm]
-    exact mul_ne_zero (enorm_ne_zero.2 hb0) hF0
+    exact mul_ne_zero (eNorm_ne_zero.2 hb0) hF0
   have hrange : range (fun t x => b⁻¹ * f t x) = (fun g x => b⁻¹ * g x) '' range f :=
     range_comp (fun (g : S → ℝ) x => b⁻¹ * g x) f
   have hVC' : IsVCType (range fun t x => b⁻¹ * f t x) (fun x => b⁻¹ * F x) A v := by

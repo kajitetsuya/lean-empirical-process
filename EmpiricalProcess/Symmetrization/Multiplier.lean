@@ -138,7 +138,7 @@ omit [MeasurableSpace 𝒳] in
 theorem measurable_biSup_enorm {Ω : Type*} [MeasurableSpace Ω] (hc : 𝓗.Countable)
     {F : (𝒳 → ℝ) → Ω → ℝ} (hF : ∀ h ∈ 𝓗, Measurable (F h)) :
     Measurable fun ω => ⨆ h ∈ 𝓗, ‖F h ω‖ₑ :=
-  Measurable.biSup _ hc fun h hh => (hF h hh).enorm
+  Measurable.biSup _ hc fun h hh => (hF h hh).eNorm
 
 theorem measurable_wSup {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι] (hc : 𝓗.Countable)
     (hm : ∀ h ∈ 𝓗, Measurable h) {c : Ω → ι → ℝ} {y : Ω → ι → 𝒳}
@@ -361,7 +361,7 @@ theorem radMean_le_add (hc : 𝓗.Countable) (hm : ∀ h ∈ 𝓗, Measurable h)
         simp only [wSup]
         refine iSup₂_le fun h hh => ?_
         rw [← Finset.sum_add_sum_compl S]
-        refine (enorm_add_le _ _).trans (add_le_add ?_ ?_) <;> exact le_iSup₂_of_le h hh le_rfl
+        refine (eNorm_add_le _ _).trans (add_le_add ?_ ?_) <;> exact le_iSup₂_of_le h hh le_rfl
     _ = _ := by
         rw [lintegral_add_left hA, lintegral_biSup_sum_finset_sign hc hm S,
           lintegral_biSup_sum_finset_sign hc hm Sᶜ]
@@ -401,7 +401,7 @@ theorem radMean_card_le (hc : 𝓗.Countable) (hm : ∀ h ∈ 𝓗, Measurable h
           rw [eNorm_mul, Real.eNorm_eq_ofReal (by norm_num : (0 : ℝ) ≤ 2), ENNReal.ofReal_ofNat]
       _ = ‖(∑ i, boolSign (z i).2 * h (z i).1) + ∑ i, boolSign (T z i).2 * h (T z i).1‖ₑ := by
           rw [hsplit]
-      _ ≤ _ := enorm_add_le _ _
+      _ ≤ _ := eNorm_add_le _ _
       _ ≤ G z + G (T z) := by
           refine add_le_add ?_ ?_ <;> simp only [hG, wSup] <;> exact le_iSup₂_of_le h hh le_rfl
   have h2 : 2 * radMean P 𝓗 S.card ≤ 2 * radMean P 𝓗 k := by
@@ -630,7 +630,7 @@ theorem lintegral_signedMean_le (hc : 𝓗.Countable) (hm : ∀ h ∈ 𝓗, Meas
     (ENNReal.ofReal √(k : ℝ))⁻¹ * radMean P 𝓗 (k - (n₀ - 1))
   set C := ((n₀ - 1 : ℕ) : ℝ≥0∞) * envMean P 𝓗
   have hmax : Measurable fun ξ : Fin n → ℝ => ⨆ i, ‖ξ i‖ₑ :=
-    Measurable.iSup fun i => (measurable_pi_apply i).enorm
+    Measurable.iSup fun i => (measurable_pi_apply i).eNorm
   calc ∫⁻ ξ, signedMean P 𝓗 ξ ∂Measure.pi (fun _ : Fin n => Q)
       ≤ ∫⁻ ξ, (C * (⨆ i, ‖ξ i‖ₑ) + layerWeight ξ * R) ∂Measure.pi (fun _ : Fin n => Q) := by
         refine lintegral_mono fun ξ => ?_

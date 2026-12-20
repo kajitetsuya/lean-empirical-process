@@ -389,8 +389,8 @@ noncomputable def rawEstimator (n : ℕ) (omega : ℕ → Data) : RawProfiles :=
 
 theorem rawEstimator_apply (n : ℕ) (omega : ℕ → Data) (z : Data) :
     rawEstimator n omega z = profile (coefficientEstimator n omega) z := by
-  simp only [rawEstimator, coefficientEstimator, map_add, map_smul, lp.coeFn_add,
-    lp.coeFn_smul, Pi.add_apply, Pi.smul_apply, embedding_apply]
+  simp only [rawEstimator, coefficientEstimator, map_add, map_smul, FunLike.coe_add,
+    FunLike.coe_smul, Pi.add_apply, Pi.smul_apply, embedding_apply]
 
 theorem rawEstimator_zero (omega : ℕ → Data) : rawEstimator 0 omega = embedding (1 / 4, 1) := by
   simp [rawEstimator]

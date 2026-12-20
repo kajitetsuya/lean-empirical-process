@@ -686,7 +686,7 @@ theorem fixedDesignRisk_boundedLipschitzConvexClass_le (hd : 5 ≤ d) (hΩ : IsC
     have h2 : Real.log (S k).card ≤ A * a ^ (2 * (k + 1)) * ℓ := by
       refine (hlogS k (by omega)).trans ?_
       gcongr
-      all_goals omega
+      omega
     have h3 := gaussMaxFactor_le_of_log_le (m := (S (k + 1)).card * (S k).card)
       (h := 2 * (A * a ^ (2 * (k + 1)) * ℓ)) (by linarith)
       ((log_natCast_mul_le _ _).trans (by linarith))
@@ -706,7 +706,7 @@ theorem fixedDesignRisk_boundedLipschitzConvexClass_le (hd : 5 ≤ d) (hΩ : IsC
       exact Finset.sum_congr rfl fun k _ => by ring
     rw [e, mul_div_assoc']
     gcongr
-    all_goals linarith
+    linarith
   have hrK : r ^ K / √(n : ℝ) ≤ 1 / 2 ^ K := by
     rw [hr, div_pow, div_div, div_le_div_iff₀ (by positivity) (by positivity)]
     nlinarith [pow_pos (by norm_num : (0 : ℝ) < 2) K]

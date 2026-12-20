@@ -823,7 +823,7 @@ theorem isFiniteMeasure_volume_comap_subtype {Ω : Set (EuclideanSpace ℝ (Fin 
     (hΩ : IsCompact Ω) :
     IsFiniteMeasure (volume.comap (Subtype.val : Ω → EuclideanSpace ℝ (Fin d))) := by
   refine ⟨?_⟩
-  rw [(MeasurableEmbedding.subtype_coe hΩ.isClosed.measurableSet).comap_apply, image_univ,
+  rw [(MeasurableEmbedding.subtypeVal hΩ.isClosed.measurableSet).comap_apply, image_univ,
     Subtype.range_coe]
   exact hΩ.measure_lt_top
 
@@ -848,7 +848,7 @@ theorem l1BracketingNumber_boundedConvexClass_volume_le (hd : 0 < d)
       @lpBracketingNumber Ω _ (volume.comap (Subtype.val : Ω → EuclideanSpace ℝ (Fin d))) 1
         (ENNReal.ofReal η) ((fun f (y : Ω) => f y) '' boundedConvexClass Ω Γ) ≤ N := by
   have := isFiniteMeasure_volume_comap_subtype hΩ
-  have hemb := MeasurableEmbedding.subtype_coe hΩ.isClosed.measurableSet
+  have hemb := MeasurableEmbedding.subtypeVal hΩ.isClosed.measurableSet
   have hfin : volume Ω ≠ ⊤ := hΩ.measure_lt_top.ne
   set V := (volume Ω).toReal
   refine l1BracketingNumber_boundedConvexClass_le hΩ hΩR hR hΓ hΔ hK hθ

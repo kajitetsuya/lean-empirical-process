@@ -157,7 +157,7 @@ theorem exists_totallyBounded_of_isSeparable (L : Measure D) [IsFiniteMeasure L]
     exact mem_biUnion (mem_image_of_mem x hm) (ball_subset_ball hj.le hym)
   · rw [compl_iInter]
     calc L (⋃ j, (U j (N j))ᶜ) ≤ ∑' j, L (U j (N j))ᶜ := measure_iUnion_le _
-      _ ≤ ∑' j, (ε' j : ℝ≥0∞) := ENNReal.tsum_le_tsum hN
+      _ ≤ ∑' j, (ε' j : ℝ≥0∞) := tsum_le_tsum hN
       _ ≤ ε := hε'sum.le
 
 omit [OpensMeasurableSpace D] in

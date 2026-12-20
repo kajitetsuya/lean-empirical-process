@@ -297,7 +297,7 @@ theorem twoSampleProc_apply (hBP : IsPointwiseCentredBounded P 𝓕)
   have e2 : (n : ℝ) * (m / (m + n)) = m * n / (m + n) := by ring
   rw [e1] at h1
   rw [e2] at h2
-  simp only [twoSampleProc, lp.coeFn_sub, lp.coeFn_smul, Pi.sub_apply, Pi.smul_apply,
+  simp only [twoSampleProc, FunLike.coe_sub, FunLike.coe_smul, Pi.sub_apply, Pi.smul_apply,
     smul_eq_mul, empProcLInfOf_apply, empProc, canonSample]
   rw [h1, h2]
   ring
@@ -807,7 +807,7 @@ theorem indepProc_apply (hBC : IsPointwiseCentredBounded H (centredProdClass H �
     rw [e, h1, h2, h3, integral_const_mul, integral_const_mul, integral_const]
     simp only [probReal_univ, smul_eq_mul, one_mul, A, B, C]
     ring
-  simp only [indepProc, lp.coeFn_sub, lp.coeFn_smul, Pi.sub_apply, Pi.smul_apply, smul_eq_mul,
+  simp only [indepProc, FunLike.coe_sub, FunLike.coe_smul, Pi.sub_apply, Pi.smul_apply, smul_eq_mul,
     lInfPrecomp_apply, lInfMulMap_apply, empProcLInfOf_apply, empProc, centredProdIndex,
     liftFstIndex, liftSndIndex]
   rw [hint]

@@ -153,7 +153,7 @@ theorem mem_constLpSubmodule [IsFiniteMeasure ν] (c : E) :
 theorem isClosed_constLpSubmodule [IsFiniteMeasure ν] [FiniteDimensional ℝ E] :
     IsClosed (constLpSubmodule ν E : Set (Lp E 2 ν)) := by
   have : FiniteDimensional ℝ (constLpSubmodule ν E) := LinearMap.finiteDimensional_range _
-  exact Submodule.closed_of_finiteDimensional _
+  exact Submodule.isClosed_of_finiteDimensional _
 
 /-- The tangent cone (40) of the constant functions at any constant function is the closure of
 the constant functions (the space itself, for finite-dimensional `E`). -/
@@ -315,13 +315,13 @@ theorem coeFn_linfToLp {z : LInf T} (hz : z ∈ measurableLInf T) :
 theorem sub_mem_measurableLInf {z w : LInf T} (hz : z ∈ measurableLInf T)
     (hw : w ∈ measurableLInf T) : z - w ∈ measurableLInf T := by
   show Measurable fun t => (z - w) t
-  simp only [lp.coeFn_sub, Pi.sub_apply]
+  simp only [FunLike.coe_sub, Pi.sub_apply]
   exact (hz : Measurable fun t => z t).sub hw
 
 theorem smul_mem_measurableLInf (a : ℝ) {z : LInf T} (hz : z ∈ measurableLInf T) :
     a • z ∈ measurableLInf T := by
   show Measurable fun t => (a • z) t
-  simp only [lp.coeFn_smul, Pi.smul_apply, smul_eq_mul]
+  simp only [FunLike.coe_smul, Pi.smul_apply, smul_eq_mul]
   exact (hz : Measurable fun t => z t).const_mul a
 
 theorem linfToLp_sub {z w : LInf T} (hz : z ∈ measurableLInf T) (hw : w ∈ measurableLInf T) :

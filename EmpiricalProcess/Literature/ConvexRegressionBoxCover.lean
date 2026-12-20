@@ -913,10 +913,10 @@ theorem natCard_quotient_range_mulVecLin {B : Matrix (Fin d) (Fin d) ℤ} (hB : 
     (LinearEquiv.ofInjective B.mulVecLin hinj)]
   have : (LinearMap.range B.mulVecLin).subtype ∘ₗ AddMonoidHom.toIntLinearMap
       ((LinearEquiv.ofInjective B.mulVecLin hinj : (Fin d → ℤ) ≃ₗ[ℤ] _) :
-        (Fin d → ℤ) →+ LinearMap.range B.mulVecLin) = Matrix.toLin' B := by
+        (Fin d → ℤ) →+ LinearMap.range B.mulVecLin) = B.mulVecLin := by
     ext u i
     rfl
-  rw [this, LinearMap.det_toLin']
+  rw [this, Matrix.det_mulVecLin]
 
 /-- **At most `|det B|` coset representatives** for `z ↦ δ(Bz + p)`: `r ↦ Br mod Bℤᵈ` is
 injective on the representatives, and `|ℤᵈ / Bℤᵈ| = |det B|`. Hence the grid of

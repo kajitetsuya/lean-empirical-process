@@ -467,7 +467,7 @@ the response vector onto the (complete, finite-dimensional) design image of the 
 theorem exists_isLSE_span (x : Fin n → 𝒳) {N : ℕ} (ψ : Fin N → 𝒳 → ℝ) (Y : Fin n → ℝ) :
     ∃ θ, IsLSE (Submodule.span ℝ (Set.range ψ) : Set (𝒳 → ℝ)) x Y θ := by
   set K := (Submodule.span ℝ (Set.range ψ)).map (designMap x)
-  obtain ⟨v, hv, hmin⟩ := (Submodule.closed_of_finiteDimensional K).exists_infDist_eq_dist
+  obtain ⟨v, hv, hmin⟩ := (Submodule.isClosed_of_finiteDimensional K).exists_infDist_eq_dist
     ⟨0, K.zero_mem⟩ (WithLp.toLp 2 Y)
   obtain ⟨θ, hθ, rfl⟩ := Submodule.mem_map.1 hv
   have hss : ∀ g, sumSq x Y g = dist (WithLp.toLp 2 Y) (designMap x g) ^ 2 := by

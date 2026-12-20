@@ -110,10 +110,10 @@ theorem isLinearMap_multProcCentredLInfOf (hB : IsPointwiseCentredBounded P 𝓕
     IsLinearMap ℝ fun ξ : Fin n → ℝ => multProcCentredLInfOf P hB (fun i => (ξ i, x i)) := by
   refine ⟨fun a b => ?_, fun c a => ?_⟩
   · ext f
-    simp only [lp.coeFn_add, Pi.add_apply, multProcCentredLInfOf_apply, add_mul,
+    simp only [FunLike.coe_add, Pi.add_apply, multProcCentredLInfOf_apply, add_mul,
       Finset.sum_add_distrib, mul_add]
   · ext f
-    simp only [lp.coeFn_smul, Pi.smul_apply, multProcCentredLInfOf_apply, smul_eq_mul,
+    simp only [FunLike.coe_smul, Pi.smul_apply, multProcCentredLInfOf_apply, smul_eq_mul,
       Finset.mul_sum]
     exact Finset.sum_congr rfl fun i _ => by ring
 
@@ -320,7 +320,7 @@ theorem exists_integrable_envelope_of_weakConv_multProcCentredLInfOf
     fun f hf z => ?_⟩
   have hgle : ∀ g ∈ 𝓖, |g z| ≤ (centredEnvSup P 𝓖 z).toReal + M := fun g hg => by
     have h1 : |g z - ∫ y, g y ∂P| ≤ (centredEnvSup P 𝓖 z).toReal := by
-      rw [← Real.norm_eq_abs, ← toReal_enorm]
+      rw [← Real.norm_eq_abs, ← toReal_eNorm]
       exact ENNReal.toReal_mono (hVne z)
         (le_iSup (fun g' : 𝓖 => ‖(g' : 𝒳 → ℝ) z - ∫ y, (g' : 𝒳 → ℝ) y ∂P‖ₑ) ⟨g, hg⟩)
     calc |g z| = |(g z - ∫ y, g y ∂P) + ∫ y, g y ∂P| := by rw [sub_add_cancel]

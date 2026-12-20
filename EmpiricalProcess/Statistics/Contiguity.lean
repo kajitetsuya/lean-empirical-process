@@ -315,7 +315,7 @@ theorem exists_null_measure_diff_le (Q P : Measure α) [IsFiniteMeasure Q] [IsFi
   have hdec : Q (E ∩ M) = Q.singularPart P (E ∩ M) +
       ∫⁻ ω in E ∩ M, Q.rnDeriv P ω ∂P := by
     conv_lhs => rw [Measure.haveLebesgueDecomposition_add Q P]
-    rw [Measure.add_apply, withDensity_apply _ hEN]
+    rw [_root_.add_apply, withDensity_apply _ hEN]
   rw [hdec, h0, zero_add]
   calc ∫⁻ ω in E ∩ M, Q.rnDeriv P ω ∂P
       = ∫⁻ ω in E ∩ M, ENNReal.ofReal (likelihoodRatio Q P ω) ∂P :=
@@ -627,7 +627,7 @@ theorem Contiguous.leCam_third [l.NeBot] (h : Contiguous Q P l) {X : ∀ i, Ω i
               (show (X i ω, V i ω) ∉ G ×ˢ Ioi (c j) from fun hm => hω hm.1)
             have hHT : P i (H \ T) = 0 := by
               have := measure_toMeasurable_diff_eq_zero (μ := P i + Q i) hTm hST
-              rw [Measure.add_apply, add_eq_zero] at this
+              rw [_root_.add_apply, add_eq_zero] at this
               exact this.1
             have hsub : ({ω | c j < V i ω} ∩ Hᶜ)ᶜ ⊆ T ∪ (H \ T) := by
               intro ω hω

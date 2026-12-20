@@ -567,7 +567,7 @@ theorem ae_tendsto_empiricalSup_of_bounded (P : Measure 𝒳) [IsProbabilityMeas
     set κ : ℝ := t ^ 2 / (2 * M ^ 2) with hκdef
     have hκ : 0 < κ := by positivity
     refine ae_eventually_notMem (ne_top_of_le_ne_top (b := ∑' n : ℕ,
-      ENNReal.ofReal (2 * Real.exp (n * -κ))) ?_ (ENNReal.tsum_le_tsum fun n => ?_))
+      ENNReal.ofReal (2 * Real.exp (n * -κ))) ?_ (tsum_le_tsum fun n => ?_))
     · rw [← ENNReal.ofReal_tsum_of_nonneg (fun n => by positivity)
         ((Real.summable_exp_nat_mul_iff.2 (neg_neg_of_pos hκ)).mul_left 2)]
       exact ENNReal.ofReal_ne_top

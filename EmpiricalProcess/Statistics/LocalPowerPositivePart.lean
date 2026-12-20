@@ -92,7 +92,7 @@ theorem posPartIntegral_le_add (z z' : LInf realLowerHalfLineClass) :
     posPartIntegral z ≤ posPartIntegral z' + dist z z' := by
   have hd : ∀ t, z (lowerHalfLine t) ≤ z' (lowerHalfLine t) + dist z z' := fun t => by
     have h1 := abs_apply_le_norm_linf (z - z') (lowerHalfLine t)
-    rw [lp.coeFn_sub, Pi.sub_apply, abs_le] at h1
+    rw [FunLike.coe_sub, Pi.sub_apply, abs_le] at h1
     rw [dist_eq_norm]
     linarith [h1.2]
   have hle : ∫⁻ t in Icc (0 : ℝ) 1, ENNReal.ofReal (z (lowerHalfLine t)) ≤
@@ -310,7 +310,7 @@ theorem posPartStat_localPower_of_differentiableInQuadraticMean {Pn : ℕ → Me
     refine measure_mono fun z hz => ?_
     simp only [mem_preimage, mem_Ioi] at hz ⊢
     refine hz.trans_le (posPartIntegral_mono fun t ht => ?_)
-    rw [lp.coeFn_add, Pi.add_apply]
+    rw [FunLike.coe_add, Pi.add_apply]
     linarith [hcv0 t ht]
 
 /-- Non-vacuity of `posPartStat_localPower_of_differentiableInQuadraticMean`: the

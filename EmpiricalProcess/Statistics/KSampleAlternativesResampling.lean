@@ -98,7 +98,7 @@ theorem isProbabilityMeasure_kSampleMix {r : Fin K → ℝ} (hr0 : ∀ j, 0 ≤ 
     (hr1 : ∑ j, r j = 1) (P : Fin K → Measure α) [∀ j, IsProbabilityMeasure (P j)] :
     IsProbabilityMeasure (kSampleMix r P) := by
   constructor
-  simp only [kSampleMix, Measure.coe_finsetSum, Finset.sum_apply, Measure.smul_apply,
+  simp only [kSampleMix, FunLike.coe_sum, Finset.sum_apply, _root_.smul_apply,
     measure_univ, smul_eq_mul, mul_one]
   rw [← ENNReal.ofReal_sum_of_nonneg fun j _ => hr0 j, hr1, ENNReal.ofReal_one]
 
@@ -263,7 +263,7 @@ theorem exists_kSampleMix_bridge [NeZero K] (hFm : ∀ f ∈ 𝓕, Measurable f)
   have hdr_apply : ∀ j (f : 𝓕), dr j f = (∫ x, (f : 𝒳 → ℝ) x ∂P j) -
       ∑ i, r i * ∫ x, (f : 𝒳 → ℝ) x ∂P i := by
     intro j f
-    simp only [hdr, lp.coeFn_sub, Pi.sub_apply, meanLInf_apply]
+    simp only [hdr, FunLike.coe_sub, Pi.sub_apply, meanLInf_apply]
     rw [hHdef, integral_kSampleMix hr0 fun i => (hf2 i _ f.2).integrable one_le_two]
     simp only [smul_eq_mul]
   have hdrC : ∀ j, dr j ∈ C := by
@@ -334,7 +334,7 @@ theorem exists_kSampleMix_bridge [NeZero K] (hFm : ∀ f ∈ 𝓕, Measurable f)
   ext a b
   simp only [S, Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr, Matrix.sum_apply,
     Matrix.smul_apply, Matrix.vecMulVec_apply, smul_eq_mul, covMatrix,
-    Matrix.of_apply, lp.coeFn_smul, Pi.smul_apply]
+    Matrix.of_apply, FunLike.coe_smul, Pi.smul_apply]
   rw [covariance_kSampleMix hr0 hr1 (fun j => hf2 j _ (φ a).2) (fun j => hf2 j _ (φ b).2)]
   congr 1
   · refine Finset.sum_congr rfl fun j _ => ?_

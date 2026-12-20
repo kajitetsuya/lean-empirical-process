@@ -1076,7 +1076,7 @@ theorem ae_eventually_of_summable {Q : ℕ → Ω → Prop} {α : ℕ → ℝ} (
       exact ENNReal.ofReal_le_ofReal (by linarith [hPG n h, le_abs_self (α n)])
     · simp [s, h]
   have hfin : ∑' n, P (s n) ≠ ∞ := by
-    refine ne_top_of_le_ne_top ?_ (ENNReal.tsum_le_tsum hs)
+    refine ne_top_of_le_ne_top ?_ (tsum_le_tsum hs)
     rw [← ENNReal.ofReal_tsum_of_nonneg (fun n => abs_nonneg _) hsum.abs]
     exact ENNReal.ofReal_ne_top
   filter_upwards [ae_eventually_notMem hfin] with ω hω

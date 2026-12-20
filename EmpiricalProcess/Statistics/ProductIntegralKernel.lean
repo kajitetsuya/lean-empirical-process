@@ -88,7 +88,7 @@ theorem abs_rightLim_le_norm {α : LInf ℝ} (hα : α ∈ regLInf) (x : ℝ) :
 
 private theorem abs_sub_le_norm_sub (α β : LInf ℝ) (y : ℝ) : |α y - β y| ≤ ‖α - β‖ := by
   have := abs_apply_le_norm (α - β) y
-  rwa [lp.coeFn_sub, Pi.sub_apply] at this
+  rwa [FunLike.coe_sub, Pi.sub_apply] at this
 
 /-- `|α(x+) − β(x+)| ≤ ‖α − β‖` for regulated `α`, `β`. -/
 theorem abs_rightLim_sub_le_norm {α β : LInf ℝ} (hα : α ∈ regLInf) (hβ : β ∈ regLInf) (x : ℝ) :
@@ -409,17 +409,17 @@ end Kernel
 section NonVacuity
 
 private theorem bv_zero : BoundedVariationOn (⇑(0 : LInf ℝ) : ℝ → ℝ) univ := by
-  rw [lp.coeFn_zero]; exact boundedVariationOn_const 0
+  rw [FunLike.coe_zero]; exact boundedVariationOn_const 0
 
 private theorem stieltjesInt_zero' (s : Set ℝ) (f : ℝ → ℝ) :
     stieltjesInt s f (⇑(0 : LInf ℝ)) = 0 := by
   have h0 : bv_zero.vectorMeasure = 0 := by
     refine VectorMeasure.ext_of_Icc _ _ fun a b hab => ?_
     have hr : rightLim (⇑(0 : LInf ℝ) : ℝ → ℝ) b = 0 := by
-      rw [lp.coeFn_zero]
+      rw [FunLike.coe_zero]
       exact rightLim_eq_of_tendsto tendsto_const_nhds
     have hl : leftLim (⇑(0 : LInf ℝ) : ℝ → ℝ) a = 0 := by
-      rw [lp.coeFn_zero]
+      rw [FunLike.coe_zero]
       exact leftLim_eq_of_tendsto tendsto_const_nhds
     rw [bv_zero.vectorMeasure_Icc hab, hr, hl, sub_zero]; rfl
   rw [stieltjesInt_of_bv bv_zero, h0, VectorMeasure.restrict_zero,

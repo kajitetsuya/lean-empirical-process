@@ -193,7 +193,7 @@ theorem continuous_rescaleDivLInf (𝓕 : Set (𝒳 → ℝ)) (M : ℕ) :
   refine (LipschitzWith.of_dist_le_mul (K := Real.toNNReal √(M : ℝ)) fun z w => ?_).continuous
   rw [Real.coe_toNNReal _ (Real.sqrt_nonneg _), dist_eq_norm, dist_eq_norm]
   refine lp.norm_le_of_forall_le (by positivity) fun p => ?_
-  rw [lp.coeFn_sub, Pi.sub_apply]
+  rw [FunLike.coe_sub, Pi.sub_apply]
   show ‖(if h : (p.1 : ℝ) ≤ M then _ else 0) - (if h : (p.1 : ℝ) ≤ M then _ else 0)‖ ≤ _
   split_ifs with h
   · set q : Set.Icc (0 : ℝ) 1 × 𝓕 := (⟨(p.1 : ℝ) / M, div_nonneg p.1.2 (Nat.cast_nonneg M),
@@ -201,7 +201,7 @@ theorem continuous_rescaleDivLInf (𝓕 : Set (𝒳 → ℝ)) (M : ℕ) :
     have h1 : (1 : ℝ) ≤ max (p.1 : ℝ) 1 := le_max_right _ 1
     have e : √(M : ℝ) * z q / max (p.1 : ℝ) 1 - √(M : ℝ) * w q / max (p.1 : ℝ) 1 =
         √(M : ℝ) * (z - w) q / max (p.1 : ℝ) 1 := by
-      rw [lp.coeFn_sub, Pi.sub_apply]
+      rw [FunLike.coe_sub, Pi.sub_apply]
       ring
     rw [e, Real.norm_eq_abs, abs_div,
       abs_of_pos (lt_of_lt_of_le one_pos h1 : (0 : ℝ) < max (p.1 : ℝ) 1), abs_mul,
@@ -252,7 +252,7 @@ theorem setOf_lt_dist_rescaleDivLInf_subset (P : Measure 𝒳) {𝓕 : Set (𝒳
   refine (not_lt.2 ?_) hx'
   rw [dist_eq_norm]
   refine lp.norm_le_of_forall_le hδ.le fun p => ?_
-  rw [lp.coeFn_sub, Pi.sub_apply, seqEmpProcDivLInf_apply_of_memℓp P 𝓕 n x hmem,
+  rw [FunLike.coe_sub, Pi.sub_apply, seqEmpProcDivLInf_apply_of_memℓp P 𝓕 n x hmem,
     rescaleDivLInf_seqEmpProcLInf_apply P hGi hG (by omega) n x]
   split_ifs with ht
   · simp only [sub_self, norm_zero]
@@ -635,7 +635,7 @@ theorem continuous_supFromOneLInf (𝓕 : Set (𝒳 → ℝ)) : Continuous (supF
   have h1 : ∀ z w : LInf (Set.Ici (0 : ℝ) × 𝓕),
       supFromOneLInf 𝓕 z ≤ supFromOneLInf 𝓕 w + ‖z - w‖ := fun z w =>
     supFromOneLInf_le z (add_nonneg (norm_nonneg _) (norm_nonneg _)) fun p hp => by
-      have e : z p = w p + (z - w) p := by rw [lp.coeFn_sub, Pi.sub_apply]; ring
+      have e : z p = w p + (z - w) p := by rw [FunLike.coe_sub, Pi.sub_apply]; ring
       rw [e]
       refine (abs_add_le _ _).trans (add_le_add (abs_apply_le_supFromOneLInf 𝓕 w p hp) ?_)
       rw [← Real.norm_eq_abs]

@@ -125,7 +125,7 @@ theorem weakConv_comp_measurePreserving
   have hInner : Tendsto (fun i ↦ innerExp (ν i) (fun x ↦ f (X i x))) l
       (𝓝 (∫ y, f y ∂L)) := by
     have hn := (h (-f)).neg
-    simpa only [innerExp, BoundedContinuousFunction.coe_neg, Pi.neg_apply,
+    simpa only [innerExp, FunLike.coe_neg, Pi.neg_apply,
       integral_neg, neg_neg] using hn
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le hInner (h f) ?_ ?_
   · intro i

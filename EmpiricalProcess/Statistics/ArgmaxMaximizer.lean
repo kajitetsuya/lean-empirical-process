@@ -485,9 +485,9 @@ theorem exists_weakConv_argmax_add_drift_of_uniform [l.NeBot] {T : Type*} [Topol
     hntight hnear
   · intro K hK
     filter_upwards [hqb K hK] with i hi ω t
-    rw [lp.coeFn_add, Pi.add_apply, hGK K hK, CubeRoot.toLInf_apply hi]
+    rw [FunLike.coe_add, Pi.add_apply, hGK K hK, CubeRoot.toLInf_apply hi]
   · intro K hK ω t
-    rw [lp.coeFn_add, Pi.add_apply, hGK' K hK, CubeRoot.toLInf_apply (hq'b K hK)]
+    rw [FunLike.coe_add, Pi.add_apply, hGK' K hK, CubeRoot.toLInf_apply (hq'b K hK)]
   · intro K hK
     exact (continuous_id.add continuous_const).measurable.comp_aemeasurable (hGK'm K hK)
   · intro K hK

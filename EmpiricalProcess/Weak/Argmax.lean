@@ -132,7 +132,7 @@ theorem limsup_outerLIntegral_le_of_forall_isClosed [OpensMeasurableSpace D]
     limsup (fun i => outerLIntegral (μ i) fun ω => (g (X i ω) : ℝ≥0∞)) l ≤ ∫⁻ x, g x ∂L := by
   rcases l.eq_or_neBot with rfl | hne
   · simp
-  set C : ℝ≥0 := nndist g 0 + 1 with hCdef
+  set C : ℝ≥0 := NNDist.nnDist g 0 + 1 with hCdef
   have hC : ∀ x, g x ≤ C := fun x =>
     (BoundedContinuousFunction.NNReal.upper_bound g x).trans le_self_add
   have hCpos : 0 < C := add_pos_of_nonneg_of_pos (zero_le) one_pos
@@ -258,7 +258,7 @@ theorem weakConv_of_forall_isClosed [OpensMeasurableSpace D] [IsProbabilityMeasu
     filter_upwards [key (-f) (∫ x, f x ∂L - a) (by linarith)] with i hi
     have hb := isBoundedMap_comp f (X i)
     have h1 := innerExp_le_outerExp (μ := μ i) hb
-    simp only [BoundedContinuousFunction.coe_neg, Pi.neg_apply, integral_neg] at hi
+    simp only [FunLike.coe_neg, Pi.neg_apply, integral_neg] at hi
     rw [innerExp] at h1
     linarith
   · filter_upwards [key f (a - ∫ x, f x ∂L) (by linarith)] with i hi

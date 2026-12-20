@@ -492,7 +492,7 @@ theorem HasSignedIndexDensity.integral_eq_of_integrable {Z : Type*} [MeasurableS
       rw [abs_div, abs_of_pos (hN1 N), div_le_one (hN1 N)]; exact hgNb N p
     simp only [mul_div_assoc', div_mul_eq_mul_div] at h
     simp_rw [integral_div] at h
-    exact (div_left_inj' (hN1 N).ne').1 h
+    exact (div_left_inj₀ (hN1 N).ne').1 h
   have hL : Tendsto (fun N : ℕ => ∫ z, w z * gN N (x2 z, x1 z) ∂P) atTop
       (𝓝 (∫ z, w z * g (x2 z, x1 z) ∂P)) := by
     refine tendsto_integral_of_dominated_convergence (fun z => |g (x2 z, x1 z)|)

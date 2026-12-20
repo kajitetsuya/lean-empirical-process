@@ -194,7 +194,7 @@ theorem measure_lt_abs_sum_sub_integral_le_of_abs_le {Ω ι : Type*} [Measurable
     have hsum : ∑ i, ∫⁻ ω, ‖Y i ω‖ₑ ^ m ∂μ ≤ ENNReal.ofReal (M ^ (m - 2)) * S := by
       rw [hS, Finset.mul_sum]
       refine Finset.sum_le_sum fun i _ => ?_
-      rw [← lintegral_const_mul _ ((hY i).enorm.pow_const 2)]
+      rw [← lintegral_const_mul _ ((hY i).eNorm.pow_const 2)]
       exact lintegral_mono fun ω => hpt i ω
     have hcard : (Fintype.card ι : ℝ≥0∞) = ENNReal.ofReal n := by rw [hn]; simp
     have hfac : (1 : ℝ) ≤ m ! / 2 := by
@@ -688,7 +688,7 @@ theorem measure_bad_le {j₀ j : ℕ} (hj : j₀ < j) {u : ℝ} (hu : 0 < u) (t 
       refine le_trans (le_of_eq (Finset.sum_congr rfl fun i _ => ?_))
         (C.sum_lintegral_βPiece_sq_le hj t)
       exact (measurePreserving_eval Q i).lintegral_comp
-        ((C.measurable_βPiece j₀ j i t).enorm.pow_const 2)
+        ((C.measurable_βPiece j₀ j i t).eNorm.pow_const 2)
     have hb : ∀ i (x : Fin k → 𝒳), |C.βPiece j₀ j i (x i) t| ≤ C.lev (j - 1) t := fun i x => by
       rw [abs_of_nonneg (C.βPiece_nonneg _ _ _ _ _)]
       exact C.βPiece_le hj _ _ _
@@ -713,7 +713,7 @@ theorem measure_bad_le {j₀ j : ℕ} (hj : j₀ < j) {u : ℝ} (hu : 0 < u) (t 
       refine le_trans (le_of_eq (Finset.sum_congr rfl fun i _ => ?_))
         (C.sum_lintegral_lPiece_sq_le j₀ j t)
       exact (measurePreserving_eval Q i).lintegral_comp
-        ((C.measurable_lPiece j₀ j i t).enorm.pow_const 2)
+        ((C.measurable_lPiece j₀ j i t).eNorm.pow_const 2)
     have hb : ∀ i (x : Fin k → 𝒳), |C.lPiece j₀ j i (x i) t| ≤ C.lev (j - 1) t :=
       fun i x => C.abs_lPiece_le hj _ _ _
     have hx : 0 < C.xl u j t := by unfold xl; positivity
@@ -1070,7 +1070,7 @@ theorem measure_exists_lt_abs_le {j₀ : ℕ} (htr : ∀ i y t, C.D j₀ i y t �
     have : 12 * u * ∑ j ∈ Finset.Ioc j₀ q, (C.r (j - 1) t + C.r j t) * √(2 ^ j) ≤
         12 * u * B := by gcongr
     linarith
-  refine (measure_mono hsub).trans ((measure_iUnion_le _).trans (ENNReal.tsum_le_tsum fun j => ?_))
+  refine (measure_mono hsub).trans ((measure_iUnion_le _).trans (tsum_le_tsum fun j => ?_))
   by_cases hj : j₀ < j
   · simp only [hj, Set.iUnion_true]
     exact C.measure_iUnion_bad_le hj (by linarith)
@@ -1117,7 +1117,7 @@ theorem exists_tsum_ofReal_four_mul_exp_lt {η : ℝ} (hη : 0 < η) :
     · field_simp
   calc ∑' j : ℕ, ENNReal.ofReal (4 * exp ((1 - u) * 2 ^ j))
       ≤ ∑' j : ℕ, ENNReal.ofReal (4 * q ^ (j + 1)) :=
-        ENNReal.tsum_le_tsum fun j => ENNReal.ofReal_le_ofReal (by
+        tsum_le_tsum fun j => ENNReal.ofReal_le_ofReal (by
           have := hpt j; linarith)
     _ = ENNReal.ofReal (4 * (q / (1 - q))) := by
         rw [← ENNReal.ofReal_tsum_of_nonneg (fun j => by positivity) hsum.summable,

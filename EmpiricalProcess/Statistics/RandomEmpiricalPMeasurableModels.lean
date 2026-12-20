@@ -400,7 +400,7 @@ private theorem vc_union_classes {α : Type*} {A B : Set (Set α)}
     _ ≤ 2 * (s.card + 1) ^ (a + b) := by omega
     _ ≤ (s.card + 1) * (s.card + 1) ^ (a + b) := by
       apply Nat.mul_le_mul_right
-      have : 0 < s.card := Finset.card_pos.2 (Finset.nonempty_iff_ne_empty.2 hs)
+      have : 0 < s.card := Finset.card_pos.2 (Finset.ne_empty_iff_nonempty.1 hs)
       omega
     _ = (s.card + 1) ^ (a + b + 1) := by rw [pow_succ]; ring
 

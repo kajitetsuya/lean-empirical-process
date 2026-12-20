@@ -578,7 +578,7 @@ theorem ae_existsUnique_argmax_of_wholeIncrements (hFm : Measurable F)
     intro hz
     have hm : ν (_root_.parallelepiped ℝ b) = 1 := b.addHaar_self
     rw [hz] at hm
-    exact zero_ne_one (by simpa only [Measure.coe_zero, Pi.zero_apply] using hm)
+    exact zero_ne_one (by simpa only [FunLike.coe_zero, Pi.zero_apply] using hm)
   let _ : NeZero ν := ⟨hν⟩
   have hJoint : MeasurableSet {z : A × E | (F z.1, z.2) ∈ argmaxTiltUniqueEvent H} :=
     (measurableSet_argmaxTiltUniqueEvent H).preimage

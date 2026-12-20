@@ -262,7 +262,7 @@ theorem shellSum_antitone (μ : Measure 𝒳) (p₀ : 𝒳 → ℝ≥0) (S : Set
     (a : ℝ) : Antitone (shellSum μ p₀ S n a) := by
   intro k k' hk
   unfold shellSum
-  refine ENNReal.tsum_le_tsum fun j ↦ ?_
+  refine tsum_le_tsum fun j ↦ ?_
   split_ifs with h₁ h₂
   · exact le_rfl
   · exact absurd ⟨hk.trans h₁.1, h₁.2⟩ h₂

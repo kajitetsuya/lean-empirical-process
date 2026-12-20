@@ -72,7 +72,7 @@ theorem WeakConv.asymptoticallyMeasurable (h : WeakConv μ X l L) :
   intro f
   have h1 := h f
   have h2 := h (-f)
-  simp only [BoundedContinuousFunction.coe_neg, Pi.neg_apply, integral_neg] at h2
+  simp only [FunLike.coe_neg, Pi.neg_apply, integral_neg] at h2
   have : Tendsto (fun i => outerExp (μ i) (fun ω => f (X i ω)) -
       innerExp (μ i) fun ω => f (X i ω)) l (𝓝 ((∫ x, f x ∂L) - ∫ x, f x ∂L)) := by
     refine h1.sub ?_

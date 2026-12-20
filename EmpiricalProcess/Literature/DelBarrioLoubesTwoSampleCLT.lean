@@ -534,7 +534,7 @@ theorem quadTransportCost_zero_left_toReal (ν : Measure E) :
     have hπ0 : π = 0 := by
       have h1 := congrArg (fun κ : Measure E => κ Set.univ) hπ.map_fst
       simp only [Measure.map_apply measurable_fst MeasurableSet.univ, Set.preimage_univ,
-        Measure.coe_zero, Pi.zero_apply] at h1
+        FunLike.coe_zero, Pi.zero_apply] at h1
       exact Measure.measure_univ_eq_zero.1 h1
     have : quadTransportCost 0 ν = 0 := by
       refine le_antisymm ((iInf₂_le π hπ).trans ?_) bot_le
@@ -553,7 +553,7 @@ theorem quadTransportCost_zero_right_toReal (ν : Measure E) :
     have hπ0 : π = 0 := by
       have h1 := congrArg (fun κ : Measure E => κ Set.univ) hπ.map_snd
       simp only [Measure.map_apply measurable_snd MeasurableSet.univ, Set.preimage_univ,
-        Measure.coe_zero, Pi.zero_apply] at h1
+        FunLike.coe_zero, Pi.zero_apply] at h1
       exact Measure.measure_univ_eq_zero.1 h1
     have : quadTransportCost ν 0 = 0 := by
       refine le_antisymm ((iInf₂_le π hπ).trans ?_) bot_le
@@ -730,12 +730,12 @@ theorem conjPot_sub_const (ψ : L →ᵇ ℝ) (t : ℝ) (x : E) :
     conjPot (ψ - BoundedContinuousFunction.const L t) x = conjPot ψ x + t := by
   refine le_antisymm (conjPot_le_of_forall_le fun y => ?_) ?_
   · have := conjTerm_le_conjPot ψ x y
-    simp only [BoundedContinuousFunction.coe_sub, BoundedContinuousFunction.const_apply',
+    simp only [FunLike.coe_sub, BoundedContinuousFunction.const_apply',
       Pi.sub_apply]
     linarith
   · obtain ⟨y, hy⟩ := exists_conjPot_eq ψ x
     have := conjTerm_le_conjPot (ψ - BoundedContinuousFunction.const L t) x y
-    simp only [BoundedContinuousFunction.coe_sub, BoundedContinuousFunction.const_apply',
+    simp only [FunLike.coe_sub, BoundedContinuousFunction.const_apply',
       Pi.sub_apply] at this
     linarith
 
@@ -775,7 +775,7 @@ theorem ae_extPot_eq_of_le_of_isMinOn [IsProbabilityMeasure P] [IsProbabilityMea
   set f' := f - BoundedContinuousFunction.const L (f y₀) with hf'
   have hf'mem : f' ∈ potSet L R y₀ := by
     refine ⟨LipschitzWith.of_dist_le_mul fun y y' => ?_, by simp [hf']⟩
-    simp only [hf', BoundedContinuousFunction.coe_sub, BoundedContinuousFunction.const_apply',
+    simp only [hf', FunLike.coe_sub, BoundedContinuousFunction.const_apply',
       Pi.sub_apply, Real.dist_eq]
     rw [show f y - f y₀ - (f y' - f y₀) = f y - f y' by ring, ← Real.dist_eq]
     exact hf.dist_le_mul y y'

@@ -456,7 +456,7 @@ theorem perturbation_apply (n : ℕ) (ω : Sample) (x : Data) :
   classical
   unfold perturbation
   rw [Submodule.coe_smul, Submodule.coe_sum]
-  simp only [lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, lp.coeFn_sum, Finset.sum_apply,
+  simp only [FunLike.coe_smul, Pi.smul_apply, smul_eq_mul, FunLike.coe_sum, Finset.sum_apply,
     basisProfile]
   rw [sum_binProfile_apply]
 
@@ -740,7 +740,7 @@ theorem normalizedRawProfiles_eval (n : ℕ) (ω : Sample) (x : Data) :
     ((normalizedRawProfiles n ω).1 x, (normalizedRawProfiles n ω).2 x) =
       Real.sqrt n • (etaHat n ω x - rawBaseline x) := by
   simp [normalizedRawProfiles, normalizedPerturbation, etaHat, realize, rawBaseline,
-    lp.coeFn_smul, smul_eq_mul, Prod.smul_mk, Prod.sub_def]
+    smul_eq_mul, Prod.smul_mk, Prod.sub_def]
 
 theorem norm_normalizedRawProfiles (n : ℕ) (ω : Sample) :
     ‖normalizedRawProfiles n ω‖ = ‖normalizedPerturbation n ω‖ := by
@@ -776,7 +776,7 @@ private noncomputable def firstCoordinateLinear :
     simp
   map_smul' := by
     intro c f
-    ext x <;> simp [firstCoordinateProfile, lp.coeFn_smul, Pi.smul_apply]
+    ext x <;> simp [firstCoordinateProfile]
 
 private noncomputable def firstCoordinateCLM :
     LInf Data →L[ℝ] lp (fun _ : Data ↦ ℝ × ℝ) ∞ :=

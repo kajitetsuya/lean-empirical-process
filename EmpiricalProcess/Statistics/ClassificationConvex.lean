@@ -420,7 +420,7 @@ private noncomputable def boolLawConvex (p : ℝ) : Measure Bool :=
 private theorem isProbabilityMeasure_boolLawConvex {p : ℝ} (h0 : 0 ≤ p) (h1 : p ≤ 1) :
     IsProbabilityMeasure (boolLawConvex p) := by
   refine ⟨?_⟩
-  simp only [boolLawConvex, Measure.add_apply, Measure.smul_apply, measure_univ, smul_eq_mul,
+  simp only [boolLawConvex, _root_.add_apply, _root_.smul_apply, measure_univ, smul_eq_mul,
     mul_one]
   rw [← ENNReal.ofReal_add h0 (by linarith)]
   norm_num
@@ -449,14 +449,14 @@ private theorem volume_unitDisc_ne_top :
 
 instance : IsProbabilityMeasure unitDiscLaw := by
   refine ⟨?_⟩
-  simp only [unitDiscLaw, Measure.smul_apply, Measure.restrict_apply MeasurableSet.univ,
+  simp only [unitDiscLaw, _root_.smul_apply, Measure.restrict_apply MeasurableSet.univ,
     univ_inter, smul_eq_mul]
   exact ENNReal.inv_mul_cancel volume_unitDisc_ne_zero volume_unitDisc_ne_top
 
 /-- The uniform law on the unit disc has the bounded density `λ(B(0, 1))⁻¹`. -/
 theorem unitDiscLaw_le (s : Set (EuclideanSpace ℝ (Fin 2))) (hs : MeasurableSet s) :
     unitDiscLaw s ≤ (volume (closedBall (0 : EuclideanSpace ℝ (Fin 2)) 1))⁻¹ * volume s := by
-  simp only [unitDiscLaw, Measure.smul_apply, Measure.restrict_apply hs, smul_eq_mul]
+  simp only [unitDiscLaw, _root_.smul_apply, Measure.restrict_apply hs, smul_eq_mul]
   gcongr
   exact inter_subset_left
 

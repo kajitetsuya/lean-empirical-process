@@ -239,7 +239,7 @@ theorem gammaFunctional_le_iSup_finset (p : ℝ) :
               (x := ⟨_, h1⟩) (y := ⟨_, h2⟩) e1 e2
             simpa [Subtype.edist_eq] using this
           · exact zero_le
-      _ ≤ ∑' j, ediam {s | c F j s = c F j ⟨t, htF⟩} * w j := ENNReal.sum_le_tsum _
+      _ ≤ ∑' j, ediam {s | c F j s = c F j ⟨t, htF⟩} * w j := sum_le_tsum _
       _ ≤ ⨆ t', ∑' j, ediam {s | c F j s = c F j t'} * w j :=
           le_iSup (fun t' => ∑' j, ediam {s | c F j s = c F j t'} * w j) ⟨t, htF⟩
       _ ≤ M' := (hsum F).le

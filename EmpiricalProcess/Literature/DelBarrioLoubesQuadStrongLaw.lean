@@ -259,7 +259,7 @@ theorem quadTransportCost_le_of_simpleFunc (μ ν : Measure E) [IsProbabilityMea
   have hfst : π.map Prod.fst = μ := by
     ext t ht
     rw [Measure.map_apply measurable_fst ht, ← Set.prod_univ, hπ]
-    simp only [Measure.coe_finsetSum, Finset.sum_apply, Measure.smul_apply, smul_eq_mul,
+    simp only [FunLike.coe_sum, Finset.sum_apply, _root_.smul_apply, smul_eq_mul,
       Measure.prod_prod, Measure.restrict_apply ht, Measure.restrict_apply MeasurableSet.univ,
       Set.univ_inter]
     rw [← hrestr μ t ht]
@@ -271,7 +271,7 @@ theorem quadTransportCost_le_of_simpleFunc (μ ν : Measure E) [IsProbabilityMea
   have hsnd : π.map Prod.snd = ν := by
     ext t ht
     rw [Measure.map_apply measurable_snd ht, ← Set.univ_prod, hπ]
-    simp only [Measure.coe_finsetSum, Finset.sum_apply, Measure.smul_apply, smul_eq_mul,
+    simp only [FunLike.coe_sum, Finset.sum_apply, _root_.smul_apply, smul_eq_mul,
       Measure.prod_prod, Measure.restrict_apply ht, Measure.restrict_apply MeasurableSet.univ,
       Set.univ_inter]
     rw [← hrestr ν t ht, sum_comm]
@@ -426,7 +426,7 @@ theorem ae_tendsto_quadTransportCost_empiricalMeasure [IsProbabilityMeasure μ]
         have h2 : Tendsto (fun m => x - T m x) atTop (𝓝 (x - x)) := tendsto_const_nhds.sub h1
         rw [sub_self] at h2
         have h3 := (continuous_eNorm.tendsto (0 : E)).comp h2
-        rw [enorm_zero] at h3
+        rw [eNorm_zero] at h3
         simpa using ENNReal.Tendsto.pow (n := 2) h3)
     simpa using h
   -- the almost sure events

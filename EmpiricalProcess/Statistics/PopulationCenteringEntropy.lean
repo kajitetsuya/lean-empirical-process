@@ -54,7 +54,7 @@ private theorem packing_intervalConstants_le (Q : Measure X) {M : ℝ} (hM : 0 �
     funext x
     have hx := congrFun h x
     change f x / M = g x / M at hx
-    exact (div_left_inj' hM0).1 hx
+    exact (div_left_inj₀ hM0).1 hx
   refine iSup_le fun S => iSup_le fun hS => iSup_le fun hsep => ?_
   rw [← hinj.injOn.encard_image]
   refine le_iSup_of_le (v '' S) (le_iSup_of_le ?_ (le_iSup_of_le ?_ le_rfl))

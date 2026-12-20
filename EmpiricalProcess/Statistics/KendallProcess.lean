@@ -612,7 +612,7 @@ theorem weakConv_kendall_edf [IsProbabilityMeasure μ]
   refine absurd hω (not_lt.2 ?_)
   rw [dist_eq_norm]
   refine lp.norm_le_of_forall_le hε.le fun θ => ?_
-  rw [lp.coeFn_sub, Pi.sub_apply, Real.norm_eq_abs, abs_sub_comm, hG, kendallProcess_apply]
+  rw [FunLike.coe_sub, Pi.sub_apply, Real.norm_eq_abs, abs_sub_comm, hG, kendallProcess_apply]
   exact hnot θ θ.2
 
 end WeakConvergence

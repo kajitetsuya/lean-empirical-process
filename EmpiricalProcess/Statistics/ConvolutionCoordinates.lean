@@ -76,7 +76,7 @@ noncomputable def truncL2 (K : ℕ) (v : ℕ → ℝ) : lp (fun _ : ℕ => ℝ) 
 
 theorem truncL2_apply (K : ℕ) (v : ℕ → ℝ) (j : ℕ) :
     truncL2 K v j = if j < K then v j else 0 := by
-  simp only [truncL2, lp.coeFn_sum, Finset.sum_apply, lp.single_apply]
+  simp only [truncL2, FunLike.coe_sum, Finset.sum_apply, lp.single_apply]
   by_cases hj : j < K
   · simp only [hj, ↓reduceIte]
     rw [Finset.sum_eq_single_of_mem j (Finset.mem_range.2 hj)]
@@ -119,7 +119,7 @@ theorem norm_sub_truncL2_le (f : lp (fun _ : ℕ => ℝ) 2) (v : ℕ → ℝ) (K
   rw [Real.sq_sqrt (by positivity)]
   have hterm : ∀ k, ‖(f - truncL2 K v) k‖ ^ 2 ≤ (1 / 2 : ℝ) ^ k * η := by
     intro k
-    rw [lp.coeFn_sub, Pi.sub_apply, truncL2_apply, Real.norm_eq_abs, sq_abs]
+    rw [FunLike.coe_sub, Pi.sub_apply, truncL2_apply, Real.norm_eq_abs, sq_abs]
     split_ifs with hk
     · exact h1 k hk
     · simpa using h2 k (not_lt.1 hk)

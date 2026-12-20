@@ -745,7 +745,7 @@ theorem ofReal_one_sub_inv_pow_mul_lintegral_le (P : Measure 𝒳) [IsProbabilit
         refine Finset.sum_congr rfl fun I _ => ?_
         refine iSup_congr fun g => iSup_congr fun _ => ?_
         simp only [hc, id]
-        rw [sum_one_sub_count_mul_eq I (fun i => g (x i)) (∫ z, g z ∂P), enorm_neg]
+        rw [sum_one_sub_count_mul_eq I (fun i => g (x i)) (∫ z, g z ∂P), eNorm_neg]
 
 end Comparison
 
@@ -1113,7 +1113,7 @@ theorem tendsto_lintegral_centredSumSup_of_weakConv_bootProcLInf (P : Measure �
   have hHm : Measurable H :=
     (Measurable.biSup _ h𝓖c fun g hg => (h𝓖m g hg).eNorm).ennreal_toReal
   have hH : ∀ g ∈ 𝓖, ∀ z, |g z| ≤ H z := fun g hg z => by
-    rw [← Real.norm_eq_abs, ← toReal_enorm]
+    rw [← Real.norm_eq_abs, ← toReal_eNorm]
     exact ENNReal.toReal_mono (ne_top_of_le_ne_top ENNReal.ofReal_ne_top (hSG z))
       (le_iSup₂_of_le (f := fun g (_ : g ∈ 𝓖) => ‖g z‖ₑ) g hg le_rfl)
   have hH2 : ∀ z, ENNReal.ofReal (H z ^ 2) ≤ ENNReal.ofReal (G z ^ 2) := fun z => by

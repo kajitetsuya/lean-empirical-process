@@ -614,7 +614,7 @@ noncomputable def permIndepExampleLaw : Measure (ℝ × ℝ) :=
 
 instance : IsProbabilityMeasure permIndepExampleLaw := by
   refine ⟨?_⟩
-  simp only [permIndepExampleLaw, Measure.smul_apply, Measure.add_apply, measure_univ,
+  simp only [permIndepExampleLaw, _root_.smul_apply, _root_.add_apply, measure_univ,
     smul_eq_mul]
   rw [one_add_one_eq_two]
   exact ENNReal.inv_mul_cancel (by norm_num) (by norm_num)
@@ -684,7 +684,7 @@ noncomputable def permIndepExampleLaw3 : Measure (ℝ × ℝ) :=
 
 instance : IsProbabilityMeasure permIndepExampleLaw3 := by
   refine ⟨?_⟩
-  simp only [permIndepExampleLaw3, Measure.smul_apply, Measure.add_apply, measure_univ,
+  simp only [permIndepExampleLaw3, _root_.smul_apply, _root_.add_apply, measure_univ,
     smul_eq_mul]
   rw [show (1 : ENNReal) + 1 + 1 = 3 by norm_num]
   exact ENNReal.inv_mul_cancel (by norm_num) (by norm_num)

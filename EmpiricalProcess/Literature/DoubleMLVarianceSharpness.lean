@@ -248,7 +248,7 @@ lemma ae_forall_eq_one_or_eq_neg_one {Y : ℕ × ℕ × ℕ → Ω → ℝ} (hY 
   have hSm : MeasurableSet S :=
     ((measurableSet_singleton 1).union (measurableSet_singleton (-1))).compl
   have h0 : signLaw S = 0 := by
-    simp only [signLaw, Measure.smul_apply, Measure.add_apply, hS, smul_eq_mul]
+    simp only [signLaw, _root_.smul_apply, _root_.add_apply, hS, smul_eq_mul]
     simp
   have h1 : μ (Y i ⁻¹' S) = 0 := by
     rw [← Measure.map_apply (hY i) hSm, hlaw i, h0]

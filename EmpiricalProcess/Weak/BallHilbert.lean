@@ -398,20 +398,20 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 finite-dimensional subspaces. -/
 noncomputable def finProj (V : {V : Submodule ℝ H // FiniteDimensional ℝ V}) : H → H :=
   haveI := V.2
-  haveI : CompleteSpace V.1 := FiniteDimensional.complete ℝ V.1
+  haveI : CompleteSpace V.1 := FiniteDimensional.completeSpace ℝ V.1
   V.1.starProjection
 
 theorem continuous_finProj (V : {V : Submodule ℝ H // FiniteDimensional ℝ V}) :
     Continuous (finProj V) := by
   have := V.2
-  have : CompleteSpace V.1 := FiniteDimensional.complete ℝ V.1
+  have : CompleteSpace V.1 := FiniteDimensional.completeSpace ℝ V.1
   exact V.1.starProjection.continuous
 
 /-- `d(P_V x, x) = d(x, V)`. -/
 theorem dist_finProj_eq_infDist (V : {V : Submodule ℝ H // FiniteDimensional ℝ V}) (x : H) :
     dist (finProj V x) x = infDist x (V.1 : Set H) := by
   have := V.2
-  have : CompleteSpace V.1 := FiniteDimensional.complete ℝ V.1
+  have : CompleteSpace V.1 := FiniteDimensional.completeSpace ℝ V.1
   rw [dist_comm]
   exact V.1.dist_starProjection_eq_infDist x
 
@@ -445,7 +445,7 @@ theorem eq_of_map_inner_eq {ν₁ ν₂ : Measure H} [IsProbabilityMeasure ν₁
   refine eq_of_map_eq_of_isCompactApprox h₁ h₂ isCompactApprox_finProj
     (fun V => (continuous_finProj V).measurable) fun V => ?_
   have := V.2
-  have : CompleteSpace V.1 := FiniteDimensional.complete ℝ V.1
+  have : CompleteSpace V.1 := FiniteDimensional.completeSpace ℝ V.1
   set π := V.1.orthogonalProjectionOnto
   have hπ : Measurable π := π.continuous.measurable
   have hval : Measurable (Subtype.val : V.1 → H) := continuous_subtypeVal.measurable

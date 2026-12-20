@@ -248,7 +248,7 @@ theorem abs_prodInt_sub_mul_le (hA : BoundedVariationOn (⇑A) univ) {a b δ : �
   have hconst : stieltjesInt (Ioc a b) (fun _ => Y a) A =
       Y a * (rightLim ⇑A b - rightLim ⇑A a) := by
     rw [stieltjesInt_of_bv hA, VectorMeasure.setIntegral_const, hA.vectorMeasure_Ioc hab]
-    simp [smul_eq_mul, mul_comm]
+    simp [smul_eq_mul]
   have hsplit : Y b - Y a * (1 + (rightLim ⇑A b - rightLim ⇑A a)) =
       stieltjesInt (Ioc a b) (f - fun _ => Y a) A := by
     rw [stieltjesInt_sub measurableSet_Ioc hm measurable_const hc (fun _ => le_refl |Y a|),

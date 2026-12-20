@@ -415,7 +415,7 @@ theorem bernExp_series_le {σ x X Γ W K Λ : ℝ} (hσ : 0 < σ) (hx : 0 < x) (
     exact (Real.exp_le_exp.2 (by linarith)).trans h
   have hsumm : Summable fun q : ℕ => (2 * exp (-A / 2)) * r ^ q :=
     (summable_geometric_of_lt_one hr0 (by linarith)).mul_left _
-  refine (ENNReal.tsum_le_tsum fun q =>
+  refine (tsum_le_tsum fun q =>
     ENNReal.ofReal_le_ofReal (bernExp_link_term_le hσ hx hX hΓ hW hn hm hm2 hρ hlog hΛ hA
       q)).trans ?_
   rw [← ENNReal.ofReal_tsum_of_nonneg (fun q => by positivity) hsumm]

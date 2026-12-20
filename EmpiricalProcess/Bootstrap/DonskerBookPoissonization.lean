@@ -617,7 +617,7 @@ theorem multProcCentredLInf_countVec_sub_bootProcLInf (hHi : Integrable H P)
       bootProcLInf hG (fun i : Fin n => canonSample i ω) (seqTake (𝒳 := Fin n) n Z)) f =
       (√(n : ℝ))⁻¹ * (∑ j ∈ Finset.range m, ((f : 𝒳 → ℝ) (ω (Z j)) - ∫ z, (f : 𝒳 → ℝ) z ∂P) -
         ∑ j ∈ Finset.range n, ((f : 𝒳 → ℝ) (ω (Z j)) - ∫ z, (f : 𝒳 → ℝ) z ∂P)) := by
-  rw [lp.coeFn_sub, Pi.sub_apply, multProcCentredLInf_apply, bootProcLInf_apply]
+  rw [FunLike.coe_sub, Pi.sub_apply, multProcCentredLInf_apply, bootProcLInf_apply]
   simp only [canonSample, seqTake]
   set c := ∫ z, (f : 𝒳 → ℝ) z ∂P
   have hn : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (NeZero.ne n)

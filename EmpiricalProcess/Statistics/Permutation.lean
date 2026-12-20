@@ -658,7 +658,7 @@ theorem isProbabilityMeasure_twoSampleMix {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r ≤
     [IsProbabilityMeasure P] [IsProbabilityMeasure Q] :
     IsProbabilityMeasure (twoSampleMix r P Q) := by
   constructor
-  simp only [twoSampleMix, Measure.add_apply, Measure.smul_apply, measure_univ, smul_eq_mul,
+  simp only [twoSampleMix, _root_.add_apply, _root_.smul_apply, measure_univ, smul_eq_mul,
     mul_one]
   rw [← ENNReal.ofReal_add hr0 (by linarith), add_sub_cancel, ENNReal.ofReal_one]
 

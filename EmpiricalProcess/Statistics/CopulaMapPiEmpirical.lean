@@ -596,7 +596,7 @@ theorem lInfPrecomp_erealOrthantFn_empProcLInf (P : Measure (ι → ℝ)) [IsPro
       Real.sqrt n • (erealCdfPi (empiricalMeasureOr P n ω) - erealCdfPi P) := by
   refine lp.ext (funext fun s => ?_)
   have hO := measurableSet_erealOrthant s
-  simp only [lInfPrecomp_apply, empProcLInf_apply, lp.coeFn_smul, lp.coeFn_sub, Pi.smul_apply,
+  simp only [lInfPrecomp_apply, empProcLInf_apply, FunLike.coe_smul, FunLike.coe_sub, Pi.smul_apply,
     Pi.sub_apply, smul_eq_mul, coe_erealOrthantFn, erealCdfPi_apply]
   rw [empProc_eq_sqrt_mul, integral_indicator_one hO]
   rcases Nat.eq_zero_or_pos n with rfl | hn

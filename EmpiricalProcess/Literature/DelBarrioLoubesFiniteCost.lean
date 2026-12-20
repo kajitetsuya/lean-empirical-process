@@ -538,7 +538,7 @@ noncomputable def dyadicHeavyTailLaw : Measure ℝ :=
 instance isProbabilityMeasure_dyadicHeavyTailLaw : IsProbabilityMeasure dyadicHeavyTailLaw := by
   constructor
   rw [dyadicHeavyTailLaw, Measure.sum_apply _ MeasurableSet.univ]
-  simp only [Measure.smul_apply, measure_univ, smul_eq_mul, mul_one, pow_succ]
+  simp only [_root_.smul_apply, measure_univ, smul_eq_mul, mul_one, pow_succ]
   rw [ENNReal.tsum_mul_right, ENNReal.tsum_geometric, ENNReal.one_sub_inv_two, inv_inv,
     ENNReal.mul_inv_cancel two_ne_zero ENNReal.ofNat_ne_top]
 
@@ -564,7 +564,7 @@ theorem not_memLp_two_dyadicHeavyTailLaw : ¬ MemLp id 2 dyadicHeavyTailLaw := b
     refine top_unique ?_
     calc (∞ : ℝ≥0∞) = ∑' _ : ℕ, (2 : ℝ≥0∞)⁻¹ :=
           (ENNReal.tsum_const_eq_top_of_ne_zero (by simp)).symm
-      _ ≤ _ := ENNReal.tsum_le_tsum hterm
+      _ ≤ _ := tsum_le_tsum hterm
   exact absurd hfin (by rw [htop]; exact lt_irrefl _)
 
 /-- **Non-vacuity of the converse under finite transport cost, beyond finite second moments.**

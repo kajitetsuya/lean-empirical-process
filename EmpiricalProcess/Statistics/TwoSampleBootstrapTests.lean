@@ -710,7 +710,7 @@ theorem bootKsStat_eq_norm (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) (m n : �
   rw [bootKsStat, lp.norm_eq_ciSup]
   congr 1
   funext f
-  rw [Real.norm_eq_abs, lp.coeFn_sub, lp.coeFn_smul, lp.coeFn_smul, Pi.sub_apply,
+  rw [Real.norm_eq_abs, FunLike.coe_sub, FunLike.coe_smul, FunLike.coe_smul, Pi.sub_apply,
     Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul, resampleProcLInf_apply,
     resampleProcLInf_apply, sqrt_mul_inv_sqrt_sum_sub_eq, sqrt_mul_inv_sqrt_sum_sub_eq]
   have h1 : (m : ℝ) * (n / (m + n)) = m * n / (m + n) := by ring

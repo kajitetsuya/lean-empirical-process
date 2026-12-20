@@ -219,7 +219,7 @@ theorem lintegral_poisson_unifAvg_countVec (lam : ℝ≥0) (G : (W → ℕ) → 
         simp_rw [h]
         rw [tsum_ite_eq]
       simp_rw [this]
-      rw [← Summable.tsum_finsetSum fun _ _ => ENNReal.summable]
+      rw [← Summable.tsum_finsetSum fun _ _ => CompleteLattice.summable]
       refine tsum_congr fun c => ?_
       rw [fiberCount, Nat.cast_sum, Finset.sum_mul]
       refine Finset.sum_congr rfl fun J _ => ?_
@@ -242,7 +242,7 @@ theorem lintegral_poisson_unifAvg_countVec (lam : ℝ≥0) (G : (W → ℕ) → 
     ring
   rw [lintegral_countable', lintegral_countable']
   simp_rw [hsum]
-  rw [ENNReal.tsum_comm]
+  rw [tsum_comm]
   refine tsum_congr fun c => ?_
   rw [ENNReal.tsum_mul_right, hcoef_c, Measure.pi_singleton, mul_comm]
 
@@ -260,13 +260,13 @@ noncomputable def unifMeasure (W : Type*) [Fintype W] [MeasurableSpace W] : Meas
 
 instance : IsProbabilityMeasure (unifMeasure W) := by
   constructor
-  rw [unifMeasure, Measure.smul_apply, Measure.count_univ, smul_eq_mul,
+  rw [unifMeasure, _root_.smul_apply, Measure.count_univ, smul_eq_mul,
     ENat.card_eq_coe_fintype_card]
   simp [ENNReal.inv_mul_cancel]
 
 omit [Nonempty W] in
 theorem unifMeasure_singleton (w : W) : unifMeasure W {w} = (Fintype.card W : ℝ≥0∞)⁻¹ := by
-  rw [unifMeasure, Measure.smul_apply, Measure.count_singleton, smul_eq_mul, mul_one]
+  rw [unifMeasure, _root_.smul_apply, Measure.count_singleton, smul_eq_mul, mul_one]
 
 /-- Integrals over the product of uniform laws are uniform averages. -/
 theorem lintegral_pi_unifMeasure {ι : Type*} [Fintype ι] [DecidableEq ι] (f : (ι → W) → ℝ≥0∞) :

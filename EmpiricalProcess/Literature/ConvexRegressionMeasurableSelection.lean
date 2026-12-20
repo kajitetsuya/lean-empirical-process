@@ -873,6 +873,7 @@ noncomputable def envelopeExt (Ω : Set E) (B : ℝ) (G : Set (E →L[ℝ] ℝ))
     (θ : Fin n → ℝ) : E → ℝ :=
   maskedEnvelope Ω B G (fun j => decide (x j ∈ Ω)) x θ
 
+omit [NormedSpace ℝ E] in
 open Classical in
 private theorem measurable_design_mask [MeasurableSpace E] [BorelSpace E]
     (hΩm : MeasurableSet Ω) (n : ℕ) :

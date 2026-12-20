@@ -269,7 +269,7 @@ lemma map_empiricalMeasure_index (y : Fin n → S) :
     (empiricalMeasure (fun i : Fin n => i)).map y = empiricalMeasure y := by
   ext s hs
   rw [Measure.map_apply (measurable_of_countable y) hs]
-  simp only [empiricalMeasure, Measure.smul_apply, Measure.coe_finsetSum, Finset.sum_apply,
+  simp only [empiricalMeasure, _root_.smul_apply, FunLike.coe_sum, Finset.sum_apply,
     smul_eq_mul]
   congr 1
   refine Finset.sum_congr rfl fun i _ => ?_

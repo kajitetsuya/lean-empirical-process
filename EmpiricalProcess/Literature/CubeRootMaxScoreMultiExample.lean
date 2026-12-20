@@ -137,7 +137,7 @@ noncomputable def msVecExample : Measure (Bool × ℝ × E2) :=
 
 instance : IsProbabilityMeasure msVecExample := by
   constructor
-  rw [msVecExample, Measure.add_apply, Measure.smul_apply, Measure.smul_apply,
+  rw [msVecExample, _root_.add_apply, _root_.smul_apply, _root_.smul_apply,
     Measure.map_apply (measurable_msVecEmbed _) MeasurableSet.univ,
     Measure.map_apply (measurable_msVecEmbed _) MeasurableSet.univ, preimage_univ,
     preimage_univ, measure_univ, ← add_smul, show (2⁻¹ : ℝ≥0) + 2⁻¹ = 1 by norm_num, one_smul]
@@ -501,7 +501,7 @@ theorem weakConv_msVecExample_argmax :
         (measurable_snd.comp measurable_snd)
     have hnull : msVecExample {z : Bool × ℝ × E2 | z.2.2 ∉ ({msVecBasis 0, msVecBasis 1} :
         Set E2)} = 0 := by
-      rw [msVecExample, Measure.add_apply, Measure.smul_apply, Measure.smul_apply,
+      rw [msVecExample, _root_.add_apply, _root_.smul_apply, _root_.smul_apply,
         Measure.map_apply (measurable_msVecEmbed _) hS,
         Measure.map_apply (measurable_msVecEmbed _) hS]
       have e : ∀ j : Fin 2, msVecEmbed (msVecBasis j) ⁻¹' {z : Bool × ℝ × E2 |

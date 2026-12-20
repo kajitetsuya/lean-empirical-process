@@ -139,7 +139,7 @@ theorem exists_smul_donskerLimit (hX : ∀ i, Measurable (X i)) (hind : iIndepFu
       refine ⟨δ, hδ, fun a b hab => ?_⟩
       have h1 := hzδ a b (hρ a b δ hδ hab)
       have h2 : (s • z) a - (s • z) b = s * (z a - z b) := by
-        simp only [lp.coeFn_smul, Pi.smul_apply, smul_eq_mul]; ring
+        simp only [FunLike.coe_smul, Pi.smul_apply, smul_eq_mul]; ring
       rw [h2, abs_mul]
       calc |s| * |z a - z b| ≤ |s| * (ε / |s|) := mul_le_mul_of_nonneg_left h1 habs.le
         _ = ε := by field_simp

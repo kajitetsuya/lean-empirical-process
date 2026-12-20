@@ -113,7 +113,7 @@ theorem lintegral_exp_sub_one_sub_eq {Y : Ω → ℝ} (hY : AEMeasurable Y μ) {
     rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _),
       ← ENNReal.ofReal_mul (by positivity), mul_pow]
     ring_nf
-  rw [lintegral_congr hpt, lintegral_tsum fun k => (hY.enorm.pow_const _).const_mul _]
+  rw [lintegral_congr hpt, lintegral_tsum fun k => (hY.eNorm.pow_const _).const_mul _]
   congr 1
   ext k
   rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
@@ -129,7 +129,7 @@ theorem sum_lintegral_exp_sub_one_sub_le [Fintype ι] {Y : ι → Ω → ℝ}
       ENNReal.ofReal (Fintype.card ι * v * l ^ 2 / (2 * (1 - l * M))) := by
   have h1 : 0 < 1 - l * M := by linarith
   simp_rw [lintegral_exp_sub_one_sub_eq (hY _) hl]
-  rw [← Summable.tsum_finsetSum (fun i _ => ENNReal.summable)]
+  rw [← Summable.tsum_finsetSum (fun i _ => CompleteLattice.summable)]
   have hgeom : HasSum (fun k : ℕ => (Fintype.card ι : ℝ) * v * l ^ 2 / 2 * (l * M) ^ k)
       ((Fintype.card ι : ℝ) * v * l ^ 2 / (2 * (1 - l * M))) := by
     have := (hasSum_geometric_of_lt_one (mul_nonneg hl hM) hlM).mul_left
@@ -137,7 +137,7 @@ theorem sum_lintegral_exp_sub_one_sub_le [Fintype ι] {Y : ι → Ω → ℝ}
     convert this using 1
     field_simp
   rw [← hgeom.tsum_eq, ENNReal.ofReal_tsum_of_nonneg (fun k => by positivity) hgeom.summable]
-  refine ENNReal.tsum_le_tsum fun k => ?_
+  refine tsum_le_tsum fun k => ?_
   rw [← Finset.mul_sum]
   calc _ ≤ ENNReal.ofReal (l ^ (k + 2) / ((k + 2)! : ℝ)) *
         ENNReal.ofReal (Fintype.card ι * ((k + 2)! * M ^ (k + 2 - 2) * v / 2)) := by
@@ -312,7 +312,7 @@ theorem measure_lt_abs_sum_sub_integral_eq_zero [Fintype ι] {Y : ι → Ω → 
     μ {ω | x < |∑ i, (Y i ω - μ[Y i])|} = 0 := by
   have hae : ∀ i, Y i =ᵐ[μ] 0 := by
     intro i
-    have := (lintegral_eq_zero_iff' ((hY i).enorm.pow_const m)).1 (h0 i)
+    have := (lintegral_eq_zero_iff' ((hY i).eNorm.pow_const m)).1 (h0 i)
     filter_upwards [this] with ω hω
     simpa [hm] using hω
   have hint : ∀ i, μ[Y i] = 0 := fun i => by rw [integral_congr_ae (hae i)]; simp
@@ -357,7 +357,7 @@ theorem measure_lt_abs_sum_sub_integral_le [Fintype ι] {Y : ι → Ω → ℝ} 
     have hindn : iIndepFun (fun i ω => -Y i ω) μ :=
       hind.comp (fun _ y => -y) (fun _ => measurable_neg)
     have h2 := measureReal_le_sum_sub_integral_le_of_pos hindn (fun i => (hY i).neg) hM hv
-      (by simpa only [enorm_neg] using hmom') hx
+      (by simpa only [eNorm_neg] using hmom') hx
     have hneg : ∀ ω, ∑ i, (-Y i ω - μ[fun ω => -Y i ω]) = -S ω := by
       intro ω
       rw [hS, ← Finset.sum_neg_distrib]

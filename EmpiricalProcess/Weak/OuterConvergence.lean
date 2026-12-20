@@ -304,7 +304,7 @@ theorem TendstoOuterAS.tendstoAlmostUniformly [IsFiniteMeasure μ]
   refine ⟨(⋃ k, B k (N k))ᶜ, (MeasurableSet.iUnion fun k => hBm k (N k)).compl, ?_, ?_⟩
   · rw [compl_compl]
     calc μ (⋃ k, B k (N k)) ≤ ∑' k, μ (B k (N k)) := measure_iUnion_le _
-      _ ≤ ∑' k, (δ k : ℝ≥0∞) := ENNReal.tsum_le_tsum fun k => (hN k).le
+      _ ≤ ∑' k, (δ k : ℝ≥0∞) := tsum_le_tsum fun k => (hN k).le
       _ ≤ ENNReal.ofReal ε := hδsum.le
   · rw [EMetric.tendstoUniformlyOn_iff]
     intro η hη
@@ -351,7 +351,7 @@ theorem tendstoOuterProb_iff_subseq [IsFiniteMeasure μ] :
     have hsum : ∑' j : ℕ, μ {ω | ENNReal.ofReal (1 / ((j : ℝ) + 1)) <
         measurableCover μ (fun ω => edist (X (φ (ψ j)) ω) (X₀ ω)) ω} ≠ ⊤ :=
       ne_top_of_le_ne_top (by rw [ENNReal.tsum_geometric_two]; exact ENNReal.ofNat_ne_top)
-        (ENNReal.tsum_le_tsum fun j => (hψj j).le)
+        (tsum_le_tsum fun j => (hψj j).le)
     filter_upwards [ae_eventually_notMem hsum] with ω hω
     rw [ENNReal.tendsto_nhds_zero]
     intro η hη
@@ -407,7 +407,7 @@ theorem tendstoAlmostUniformly_iff_sup :
       ?_, ?_⟩
     · rw [compl_compl]
       calc μ (⋃ k, S k) ≤ ∑' k, μ (S k) := measure_iUnion_le _
-        _ ≤ ∑' k, (δ k : ℝ≥0∞) := ENNReal.tsum_le_tsum fun k => by
+        _ ≤ ∑' k, (δ k : ℝ≥0∞) := tsum_le_tsum fun k => by
             rw [hS, measure_toMeasurable]
             exact (hα k).le
         _ ≤ ENNReal.ofReal ε := hδsum.le

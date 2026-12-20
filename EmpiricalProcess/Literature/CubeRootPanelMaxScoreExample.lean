@@ -161,7 +161,7 @@ noncomputable def pmsExample : Measure (Bool × Bool × ℝ × E2) :=
 
 instance : IsProbabilityMeasure pmsExample := by
   constructor
-  rw [pmsExample, Measure.add_apply, Measure.smul_apply, Measure.smul_apply,
+  rw [pmsExample, _root_.add_apply, _root_.smul_apply, _root_.smul_apply,
     Measure.map_apply measurable_pmsSwitch MeasurableSet.univ,
     Measure.map_apply measurable_pmsStay MeasurableSet.univ, preimage_univ,
     preimage_univ, measure_univ, ← add_smul, show (2⁻¹ : ℝ≥0) + 2⁻¹ = 1 by norm_num, one_smul]
@@ -498,7 +498,7 @@ theorem pmsExample_conditions :
       ((measurableSet_insert.2 (measurableSet_singleton _)).compl).preimage measurable_pmsX2
     have hnull' : pmsExample {z : Bool × Bool × ℝ × E2 | pmsX2 z ∉
         ({msVecBasis 0, msVecBasis 1} : Set E2)} = 0 := by
-      rw [pmsExample, Measure.add_apply, Measure.smul_apply, Measure.smul_apply,
+      rw [pmsExample, _root_.add_apply, _root_.smul_apply, _root_.smul_apply,
         Measure.map_apply measurable_pmsSwitch hS, Measure.map_apply measurable_pmsStay hS]
       have hS' : MeasurableSet {z : Bool × ℝ × E2 | z.2.2 ∉
           ({msVecBasis 0, msVecBasis 1} : Set E2)} :=
@@ -506,7 +506,7 @@ theorem pmsExample_conditions :
           (measurable_snd.comp measurable_snd)
       have h0 : msVecExample {z : Bool × ℝ × E2 | z.2.2 ∉
           ({msVecBasis 0, msVecBasis 1} : Set E2)} = 0 := by
-        rw [msVecExample, Measure.add_apply, Measure.smul_apply, Measure.smul_apply,
+        rw [msVecExample, _root_.add_apply, _root_.smul_apply, _root_.smul_apply,
           Measure.map_apply (measurable_msVecEmbed _) hS',
           Measure.map_apply (measurable_msVecEmbed _) hS']
         have e : ∀ j : Fin 2, msVecEmbed (msVecBasis j) ⁻¹' {z : Bool × ℝ × E2 |

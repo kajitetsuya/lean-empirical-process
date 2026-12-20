@@ -122,7 +122,7 @@ theorem exists_isCompact_forall_measure_compl_le_of_totallyBoundedDBL [OpensMeas
     _ = (μ : Measure D) (⋃ m, (A m)ᶜ) := by rw [compl_iInter]
     _ ≤ ∑' m, (μ : Measure D) (A m)ᶜ := measure_iUnion_le _
     _ ≤ ∑' m, ENNReal.ofReal (ε / 2 / 2 ^ m) := by
-        refine ENNReal.tsum_le_tsum fun m => ?_
+        refine tsum_le_tsum fun m => ?_
         exact (measure_compl_le_ofReal isOpen_thickening.measurableSet (hPA m μ hμ)).trans
           (ENNReal.ofReal_le_ofReal (he2 m))
     _ = ENNReal.ofReal ε := by

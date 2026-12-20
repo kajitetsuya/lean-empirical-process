@@ -177,7 +177,7 @@ theorem one_sub_mul_measure_le_chaining (P : Measure 𝒳) [IsProbabilityMeasure
     rw [hset] at hch
     refine hch.trans (mul_le_mul_right ?_ _)
     have hT0n : (0 : ℝ) ≤ (T' 0).card := Nat.cast_nonneg _
-    refine add_le_add (ENNReal.ofReal_le_ofReal ?_) (ENNReal.tsum_le_tsum fun q =>
+    refine add_le_add (ENNReal.ofReal_le_ofReal ?_) (tsum_le_tsum fun q =>
       ENNReal.ofReal_le_ofReal ?_)
     · have := hcard 0
       have he := (exp_pos (-(2 * n * (u * b) ^ 2))).le
@@ -590,7 +590,7 @@ theorem tail_series_le {t κ K V : ℝ} (ht : 2 ≤ t) (hK : 0 < K) (hV : 0 ≤ 
     exact hcond2.trans h
   have hsumm : Summable fun q : ℕ => (2 * Kt ^ 2 * β * exp (-A)) * r ^ q :=
     (summable_geometric_of_lt_one hr0 (by linarith)).mul_left _
-  refine (ENNReal.tsum_le_tsum fun q =>
+  refine (tsum_le_tsum fun q =>
     ENNReal.ofReal_le_ofReal (tail_link_term_le ht hK hn q)).trans ?_
   rw [← ENNReal.ofReal_tsum_of_nonneg (fun q => by positivity) hsumm]
   refine ENNReal.ofReal_le_ofReal ?_

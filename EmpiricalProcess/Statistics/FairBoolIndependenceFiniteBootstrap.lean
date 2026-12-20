@@ -58,7 +58,7 @@ private theorem statistic_two_pos (y : Fin 2 → Bool × Bool) :
   · simp [h, varyingSamples]
 
 private theorem fair_atom_real (b : Bool) : fairLaw.real {b} = 1 / 2 := by
-  cases b <;> norm_num [fairLaw, Measure.real, Measure.smul_apply, Measure.add_apply,
+  cases b <;> norm_num [fairLaw, Measure.real, _root_.smul_apply, _root_.add_apply,
     smul_eq_mul]
 
 private theorem null_atom_real (z : Bool × Bool) : nullLaw.real {z} = 1 / 4 := by
@@ -93,7 +93,7 @@ private theorem varying_probability :
 private theorem empirical_false_two :
     empiricalMeasure (fun _ : Fin 2 => false) = Measure.dirac false := by
   ext s hs
-  simp only [empiricalMeasure, Fin.sum_univ_two, Measure.smul_apply, Measure.add_apply,
+  simp only [empiricalMeasure, Fin.sum_univ_two, _root_.smul_apply, _root_.add_apply,
     smul_eq_mul, Nat.cast_ofNat]
   rw [← two_mul, ← mul_assoc, ENNReal.inv_mul_cancel two_ne_zero ENNReal.ofNat_ne_top, one_mul]
 

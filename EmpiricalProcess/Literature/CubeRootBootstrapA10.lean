@@ -126,7 +126,7 @@ theorem map_unifLaw_id_eq_empiricalMeasure {n : ℕ} (z : Fin n → 𝒳) :
     (unifLaw (id : Fin n → Fin n)).map z = empiricalMeasure z := by
   ext s hs
   rw [Measure.map_apply (measurable_of_finite z) hs]
-  simp only [unifLaw, empiricalMeasure, Measure.smul_apply, Measure.coe_finsetSum,
+  simp only [unifLaw, empiricalMeasure, _root_.smul_apply, FunLike.coe_sum,
     Finset.sum_apply, smul_eq_mul, Fintype.card_fin, id]
   congr 1
   refine Finset.sum_congr rfl fun i _ => ?_
@@ -750,7 +750,7 @@ theorem exists_subseq_uniform_eventually_notMem {Ω : Type*} [MeasurableSpace Ω
   · rw [compl_compl]
     calc μ (⋃ i, C (e i) (K i)) ≤ ∑' i, μ (C (e i) (K i)) := measure_iUnion_le _
       _ ≤ ∑' i : ℕ, ENNReal.ofReal ε * (2⁻¹ : ℝ≥0∞) ^ (i + 1) :=
-          ENNReal.tsum_le_tsum fun i => hK i (K i) le_rfl
+          tsum_le_tsum fun i => hK i (K i) le_rfl
       _ = ENNReal.ofReal ε := by
           rw [ENNReal.tsum_mul_left]
           simp_rw [pow_succ, ENNReal.tsum_mul_right, ENNReal.tsum_geometric,
@@ -1289,7 +1289,7 @@ theorem CubeRoot.lipschitzWith_shiftIncr {K K' : Set E} {u : E} (hu : u ∈ K')
     refine lp.norm_le_of_forall_le (by positivity) fun s => ?_
     have h : (CubeRoot.shiftIncr hu hK z - CubeRoot.shiftIncr hu hK w) s =
         (z - w) ⟨u + s, hK s s.2⟩ - (z - w) ⟨u, hu⟩ := by
-      simp only [lp.coeFn_sub, Pi.sub_apply, CubeRoot.shiftIncr_apply]
+      simp only [FunLike.coe_sub, Pi.sub_apply, CubeRoot.shiftIncr_apply]
       ring
     rw [h]
     calc ‖(z - w) ⟨u + s, hK s s.2⟩ - (z - w) ⟨u, hu⟩‖

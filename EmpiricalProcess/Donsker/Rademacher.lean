@@ -47,7 +47,7 @@ noncomputable def boolUniform : Measure Bool := (2 : ℝ≥0∞)⁻¹ • Measur
 
 instance : IsProbabilityMeasure boolUniform := by
   constructor
-  rw [boolUniform, Measure.smul_apply, Measure.count_univ, smul_eq_mul]
+  rw [boolUniform, _root_.smul_apply, Measure.count_univ, smul_eq_mul]
   simp [Fintype.card_bool, ENNReal.inv_mul_cancel]
 
 /-- The uniform measure on `{±1}ⁿ` is the product of uniform measures on `{±1}`. -/
@@ -315,7 +315,7 @@ theorem exists_lintegral_rademacher_sup_le :
         = ‖∑ i, boolSign (e i) * a₀ i + ∑ i, boolSign (e i) * (a i - a₀ i)‖ₑ := by
           rw [← sum_boolSign_sub, add_sub_cancel]
       _ ≤ ‖∑ i, boolSign (e i) * a₀ i‖ₑ + ‖∑ i, boolSign (e i) * (a i - a₀ i)‖ₑ :=
-          enorm_add_le _ _
+          eNorm_add_le _ _
       _ ≤ ‖∑ i, boolSign (e i) * a₀ i‖ₑ + Y e := by gcongr
   calc ∫⁻ e, ⨆ a ∈ A, ‖∑ i, boolSign (e i) * a i‖ₑ ∂(rademacherMeasure n)
       ≤ ∫⁻ e, ‖∑ i, boolSign (e i) * a₀ i‖ₑ + Y e ∂(rademacherMeasure n) := lintegral_mono hpt

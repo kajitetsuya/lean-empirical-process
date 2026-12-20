@@ -127,9 +127,9 @@ noncomputable def supNorm {T : Type*} (x : T → ℝ) : ℝ≥0∞ := ⨆ t, ‖
 
 theorem isSupNormLike_supNorm {T : Type*} [Countable T] :
     IsSupNormLike (supNorm (T := T)) where
-  measurable := Measurable.iSup fun t => (measurable_pi_apply t).enorm
+  measurable := Measurable.iSup fun t => (measurable_pi_apply t).eNorm
   map_zero := by simp [supNorm]
-  add_le x y := iSup_le fun t => (enorm_add_le _ _).trans
+  add_le x y := iSup_le fun t => (eNorm_add_le _ _).trans
     (add_le_add (le_iSup (fun t => ‖x t‖ₑ) t) (le_iSup (fun t => ‖y t‖ₑ) t))
   neg x := by simp [supNorm]
   add_self x := by

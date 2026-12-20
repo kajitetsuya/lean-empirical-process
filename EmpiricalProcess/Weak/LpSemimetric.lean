@@ -97,7 +97,7 @@ theorem measurable_enorm_sub_rpow (s t : T) (p : ℝ) :
 
 theorem incMoment_comm (ν : Measure (LInf T)) (p : ℝ) (s t : T) :
     incMoment ν p s t = incMoment ν p t s := by
-  simp only [incMoment, enorm_sub_rev]
+  simp only [incMoment, eNorm_sub_rev]
 
 theorem enorm_add_rpow_le (x y : ℝ) {p : ℝ} (hp : 0 ≤ p) :
     ‖x + y‖ₑ ^ p ≤ 2 ^ p * (‖x‖ₑ ^ p + ‖y‖ₑ ^ p) := by

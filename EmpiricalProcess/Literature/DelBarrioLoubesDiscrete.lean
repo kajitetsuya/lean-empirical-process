@@ -316,7 +316,7 @@ theorem IsSemiDiscretePlan.le {π : ι → Measure 𝒴} (hπ : IsSemiDiscretePl
     π i ≤ Q := by
   rw [← hπ.sum, Measure.le_iff']
   intro s
-  rw [Measure.coe_finsetSum, Finset.sum_apply]
+  rw [FunLike.coe_sum, Finset.sum_apply]
   exact single_le_sum (f := fun j => π j s) (fun j _ => by positivity) (mem_univ i)
 
 omit [Fintype ι] [Nonempty ι] in
@@ -637,7 +637,7 @@ theorem isSemiDiscretePlan_cellPlan [IsProbabilityMeasure Q] (hcm : ∀ i, Measu
     rw [cellPlan, Measure.restrict_apply_univ, ← hmass i, ofReal_measureReal]
   sum := by
     ext s hs
-    rw [Measure.coe_finsetSum, Finset.sum_apply]
+    rw [FunLike.coe_sum, Finset.sum_apply]
     simp only [cellPlan, Measure.restrict_apply hs]
     have h := measure_biUnion_finset (μ := Q) (s := univ)
       (f := fun i => s ∩ openCell c g i)

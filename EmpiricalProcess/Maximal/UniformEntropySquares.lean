@@ -626,7 +626,7 @@ theorem eLpNorm_sq_le_rpow_mul_rpow {μ : Measure 𝒳} {p q : ℝ} (hpq : p.Hol
   have hap : ∀ x, a x ^ p = ‖f x‖ₑ ^ (2 : ℝ) := fun x => by
     rw [hadef, ← ENNReal.rpow_mul, div_mul_cancel₀ _ hp0.ne']
   have hbq : ∀ x, b x ^ q = ‖‖F x‖ ^ e‖ₑ ^ (2 : ℝ) := fun x => by
-    rw [hbdef, ← ENNReal.rpow_mul, Real.eNorm_rpow_of_nonneg (norm_nonneg _) he0, enorm_norm,
+    rw [hbdef, ← ENNReal.rpow_mul, Real.eNorm_rpow_of_nonneg (norm_nonneg _) he0, eNorm_norm,
       ← ENNReal.rpow_mul, hedef]
     congr 1
     ring

@@ -668,7 +668,7 @@ theorem tsum_ite_geometric_le {A ρ : ℝ} (hA : 0 ≤ A) (hρ0 : 0 ≤ ρ) (hρ
     rw [hσ, show (1 : ℝ) = Real.sqrt 1 by simp]; exact Real.sqrt_le_sqrt hρ1.le
   have hρσ : ρ = σ ^ 2 := (Real.sq_sqrt hρ0).symm
   rw [← ENNReal.tsum_geometric, ← ENNReal.tsum_mul_left]
-  refine ENNReal.tsum_le_tsum fun j ↦ ?_
+  refine tsum_le_tsum fun j ↦ ?_
   split_ifs with hkj
   · rw [← ENNReal.ofReal_pow hσ0, ← ENNReal.ofReal_mul (by positivity)]
     refine ENNReal.ofReal_le_ofReal ?_
@@ -727,7 +727,7 @@ theorem annularTail_of_powerEnvelope {μ : Measure 𝒳} {p₀ : 𝒳 → ℝ≥
   calc shellTail μ p₀ S a n k
       ≤ ∑' j, (if k ≤ j then ENNReal.ofReal (A * ρ ^ j) else 0) := by
         unfold shellTail shellSum
-        refine ENNReal.tsum_le_tsum fun j ↦ ?_
+        refine tsum_le_tsum fun j ↦ ?_
         split_ifs with h₁ h₂
         · exact hterm j h₁.2
         · exact absurd h₁.1 h₂

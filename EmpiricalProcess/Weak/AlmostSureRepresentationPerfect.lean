@@ -496,7 +496,7 @@ theorem exists_preservesOuterMeasure_almostUniform {ι : Type u} {Ω : ι → Ty
     have hQ₂S : ∀ j, Q₂ ((fun ω₂ : ∀ i, ∀ j, A' i j => (ω₂ i j).val) ⁻¹' S) =
         (μ i)[S | posSet (μ i) (A i j)] := fun j => by
       have h1 := (measurePreserving_eval_infinitePi (fun i => Measure.infinitePi (ν i)) i
-        ).measure_preimage (((measurable_pi_apply j).subtype_val) hS).nullMeasurableSet
+        ).measure_preimage (((measurable_pi_apply j).subtypeVal) hS).nullMeasurableSet
       have h2 := (measurePreserving_eval_infinitePi (ν i) j).measure_preimage
         (measurable_subtypeVal hS).nullMeasurableSet
       rw [hνS i j S hS] at h2
@@ -522,13 +522,13 @@ theorem exists_preservesOuterMeasure_almostUniform {ι : Type u} {Ω : ι → Ty
       Measure.sum (fun j => L (B (M i) j) • (μ i)[|A' i j]) with hNdef
     have hN : N = μ i := by
       ext T hT
-      rw [hNdef, Measure.add_apply, Measure.smul_apply, Measure.smul_apply,
+      rw [hNdef, _root_.add_apply, _root_.smul_apply, _root_.smul_apply,
         Measure.sum_apply _ hT, ← hid i T hT, smul_eq_mul, smul_eq_mul]
       congr 2
     have hμS : μ i S = e (M i) * μα i S +
         (1 - e (M i)) * ∑' j, L (B (M i) j) * (μ i)[S | A' i j] := by
-      rw [show μ i S = N S by rw [hN], hNdef, Measure.add_apply, Measure.smul_apply,
-        Measure.smul_apply, Measure.sum_apply_of_countable, smul_eq_mul, smul_eq_mul]
+      rw [show μ i S = N S by rw [hN], hNdef, _root_.add_apply, _root_.smul_apply,
+        _root_.smul_apply, Measure.sum_apply_of_countable, smul_eq_mul, smul_eq_mul]
       congr 2
     -- outer measures of the coordinate sets
     have hQ₁S : Q₁ ((fun ω₁ : ∀ i, Ω i => ω₁ i) ⁻¹' S) = μα i S :=
@@ -589,7 +589,7 @@ theorem exists_preservesOuterMeasure_almostUniform {ι : Type u} {Ω : ι → Ty
           refine tsum_congr fun j => ?_
           ring
       _ ≤ P' (W ∩ G₁) + ∑' j, P' (W ∩ G₂ j) :=
-          add_le_add (measure_mono hsub₁) (ENNReal.tsum_le_tsum fun j => measure_mono (hsub₂ j))
+          add_le_add (measure_mono hsub₁) (tsum_le_tsum fun j => measure_mono (hsub₂ j))
       _ = P' ((W ∩ G₁) ∪ ⋃ j, W ∩ G₂ j) := by
           rw [measure_union hdisj (MeasurableSet.iUnion fun j => hWm.inter (hG₂m j)),
             measure_iUnion hdisj₂ fun j => hWm.inter (hG₂m j)]
@@ -601,7 +601,7 @@ theorem exists_preservesOuterMeasure_almostUniform {ι : Type u} {Ω : ι → Ty
     inferInstance, hperf, preservesOuterMeasure_fst, fun δ hδ => ?_⟩
   set a : ℕ → ℝ≥0∞ := fun m => L (B m 0) with hadef
   have ha : ∑' m, a m ≠ ⊤ := by
-    refine ne_top_of_le_ne_top ?_ (ENNReal.tsum_le_tsum fun m => (hJ0 m).le)
+    refine ne_top_of_le_ne_top ?_ (tsum_le_tsum fun m => (hJ0 m).le)
     rw [ENNReal.tsum_geometric]
     exact ENNReal.inv_ne_top.2 (tsub_pos_of_lt (ENNReal.inv_lt_one.2 ENNReal.one_lt_two)).ne'
   have hinv : Tendsto (fun n : ℕ => ((n : ℝ≥0∞) + 1)⁻¹) atTop (𝓝 0) := by

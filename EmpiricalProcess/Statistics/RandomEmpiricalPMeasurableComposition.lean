@@ -76,10 +76,10 @@ private theorem lpPackingNumber_pairDiff_le {G : Set (𝒳 → ℝ)}
           ∀ p' ∈ evalVec y '' G, ∀ q' ∈ evalVec y '' G,
           edist (p - q) (p' - q') ≤ (1 : ℝ≥0) * (edist p p' + edist q q') := by
         intro p _ q _ p' _ q' _
-        simp only [ENNReal.coe_one, one_mul, edist_eq_enorm_sub]
+        simp only [ENNReal.coe_one, one_mul, eDist_eq_eNorm_sub]
         have he : (p - q) - (p' - q') = (p - p') + -(q - q') := by abel
         rw [he]
-        simpa only [enorm_neg] using eNorm_add_le (p - p') (-(q - q'))
+        simpa only [eNorm_neg] using eNorm_add_le (p - p') (-(q - q'))
       simpa using packingNumber_image2_le (by norm_num : (0 : ℝ≥0) < 1) hLip ε
     _ ≤ lpPackingNumber 2 (empiricalMeasure y) (ε / 4 : ℝ≥0) G ^ 2 := by
       gcongr

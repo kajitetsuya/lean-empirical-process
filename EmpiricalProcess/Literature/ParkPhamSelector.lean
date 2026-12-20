@@ -820,7 +820,7 @@ lemma nonempty_and_card_mul_gt {p : ℝ} {F : Finset (Finset α)} {lam : Finset 
     (hlam : ∀ S ∈ F, 1 ≤ ∑ i ∈ S, lam S i) (hF : ¬ IsPSmall p F) :
     F.Nonempty ∧ 1 / 2 < (Fintype.card α : ℝ) * p := by
   refine ⟨?_, ?_⟩
-  · rw [nonempty_iff_ne_empty]
+  · rw [← Finset.ne_empty_iff_nonempty]
     rintro rfl
     exact hF ⟨∅, fun T hT => absurd hT (notMem_empty T), by simp [coverCost]⟩
   · have hempty : ∅ ∉ F := fun h => by simpa using hlam ∅ h

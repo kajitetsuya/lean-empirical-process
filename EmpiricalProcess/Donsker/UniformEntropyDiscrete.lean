@@ -180,7 +180,7 @@ theorem sum_smul_dirac_le_sum_smul_dirac {m : ℕ} (x : Fin m → 𝒳) {c d : F
     (h : ∀ j, c j ≤ d j) :
     ∑ j, c j • Measure.dirac (x j) ≤ ∑ j, d j • Measure.dirac (x j) := by
   refine Measure.le_iff'.2 fun s => ?_
-  simp only [Measure.coe_finsetSum, Finset.sum_apply, Measure.smul_apply, smul_eq_mul]
+  simp only [FunLike.coe_sum, Finset.sum_apply, _root_.smul_apply, smul_eq_mul]
   exact Finset.sum_le_sum fun j _ => mul_le_mul_left (h j) _
 
 /-- The empirical measure of the sample listing each `xⱼ` exactly `kⱼ` times is
@@ -280,7 +280,7 @@ theorem exists_empiricalMeasure_le_smul {Q : Measure 𝒳} (hQ : IsFinitelyDiscr
     calc K⁻¹ • ∑ j, (k j : ℝ≥0∞) • Measure.dirac (x j)
         ≤ K⁻¹ • ∑ j, ((κ : ℝ≥0∞) * N * w j) • Measure.dirac (x j) := by
           refine Measure.le_iff'.2 fun s => ?_
-          simp only [Measure.smul_apply, smul_eq_mul]
+          simp only [_root_.smul_apply, smul_eq_mul]
           gcongr
       _ = (κ * N / K) • ∑ j, (w j : ℝ≥0∞) • Measure.dirac (x j) := by
           rw [Finset.smul_sum, Finset.smul_sum]

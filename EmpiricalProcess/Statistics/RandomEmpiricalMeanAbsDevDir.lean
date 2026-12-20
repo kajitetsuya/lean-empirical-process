@@ -935,7 +935,7 @@ noncomputable def threePointLaw : Measure ℝ :=
 
 instance : IsProbabilityMeasure threePointLaw := by
   constructor
-  simp only [threePointLaw, Measure.smul_apply, Measure.add_apply, measure_univ, smul_eq_mul]
+  simp only [threePointLaw, _root_.smul_apply, _root_.add_apply, measure_univ, smul_eq_mul]
   rw [show (1 : ℝ≥0∞) + 1 + 1 = 3 by norm_num]
   exact ENNReal.inv_mul_cancel (by norm_num) (by norm_num)
 
@@ -950,7 +950,7 @@ theorem integral_threePointLaw (f : ℝ → ℝ) :
   ring
 
 theorem threePointLaw_singleton_zero : threePointLaw.real {0} = 1 / 3 := by
-  simp only [measureReal_def, threePointLaw, Measure.smul_apply, Measure.add_apply,
+  simp only [measureReal_def, threePointLaw, _root_.smul_apply, _root_.add_apply,
     Measure.dirac_apply' _ (measurableSet_singleton _), smul_eq_mul]
   simp [Set.indicator]
 
@@ -959,7 +959,7 @@ theorem memLp_id_threePointLaw : MemLp id 2 threePointLaw := by
   have hset : MeasurableSet {x : ℝ | ¬ ‖id x‖ ≤ 1} :=
     (measurableSet_le measurable_id.norm measurable_const).compl
   rw [ae_iff]
-  simp only [threePointLaw, Measure.smul_apply, Measure.add_apply, Measure.dirac_apply' _ hset,
+  simp only [threePointLaw, _root_.smul_apply, _root_.add_apply, Measure.dirac_apply' _ hset,
     smul_eq_mul]
   simp [Set.indicator]
 

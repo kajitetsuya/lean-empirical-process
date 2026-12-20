@@ -432,7 +432,7 @@ theorem norm_volterraLInf_le (Y : LInf ℝ) :
 
 theorem volterraStep_apply (R Y : LInf ℝ) (t : ℝ) :
     volterraStep D R Y t = R t + volterraInt D Y t := by
-  simp only [volterraStep, lp.coeFn_add, Pi.add_apply, coe_volterraLInf]
+  simp only [volterraStep, FunLike.coe_add, Pi.add_apply, coe_volterraLInf]
 
 /-- The Volterra integral of a bounded regulated function is of bounded variation. -/
 theorem boundedVariationOn_volterraInt (hD : BoundedVariationOn D univ) {Y : LInf ℝ}
@@ -461,7 +461,7 @@ theorem volterraInt_add {Y Y' : LInf ℝ} (hY : Y ∈ regLInf) (hY' : Y' ∈ reg
   have hr : IsRegulated (⇑Y : ℝ → ℝ) := hY
   have hr' : IsRegulated (⇑Y' : ℝ → ℝ) := hY'
   have e : leftLim ⇑(Y + Y') = leftLim ⇑Y + leftLim ⇑Y' := by
-    funext x; rw [lp.coeFn_add, Pi.add_apply, leftLim_add_of_exists (hr.left x) (hr'.left x)]
+    funext x; rw [FunLike.coe_add, Pi.add_apply, leftLim_add_of_exists (hr.left x) (hr'.left x)]
   simp only [volterraInt]
   rw [e, stieltjesInt_add measurableSet_Iic (measurable_leftLim_of_mem_regLInf hY)
     (measurable_leftLim_of_mem_regLInf hY') (abs_leftLim_le (abs_apply_le_norm Y))
@@ -471,7 +471,7 @@ theorem volterraInt_smul {Y : LInf ℝ} (hY : Y ∈ regLInf) (c : ℝ) (t : ℝ)
     volterraInt D ⇑(c • Y) t = c * volterraInt D Y t := by
   have hr : IsRegulated (⇑Y : ℝ → ℝ) := hY
   have e : leftLim ⇑(c • Y) = c • leftLim ⇑Y := by
-    funext x; rw [lp.coeFn_smul, Pi.smul_apply, smul_eq_mul,
+    funext x; rw [FunLike.coe_smul, Pi.smul_apply, smul_eq_mul,
       leftLim_smul_of_exists c (hr.left x)]
   simp only [volterraInt]
   rw [e, stieltjesInt_smul]
@@ -513,7 +513,7 @@ theorem abs_volterraInt_le_pow (hD : BoundedVariationOn D univ) {f : ℝ → ℝ
         rw [← integral_const_mul]; congr 1; funext x; ring
     _ ≤ c / k ! * (ν.real (Iic t) ^ (k + 1) / (k + 1)) := by
         gcongr
-        exact integral_measureReal_Iio_pow_le measurableSet_Iic (isLowerSet_Iic t) k
+        exact integral_measureReal_Iio_pow_le measurableSet_Iic (IsLowerSet.Iic t) k
     _ = c * ν.real (Iic t) ^ (k + 1) / (k + 1)! := by
         rw [Nat.factorial_succ]; push_cast; field_simp
 
@@ -533,7 +533,7 @@ theorem abs_iterate_volterraStep_sub_le (hD : BoundedVariationOn D univ) {R Y Y'
     have e : (volterraStep D R ((volterraStep D R)^[k] Y) -
         volterraStep D R ((volterraStep D R)^[k] Y')) t =
         volterraInt D ⇑((volterraStep D R)^[k] Y - (volterraStep D R)^[k] Y') t := by
-      rw [lp.coeFn_sub, Pi.sub_apply, volterraStep_apply, volterraStep_apply,
+      rw [FunLike.coe_sub, Pi.sub_apply, volterraStep_apply, volterraStep_apply,
         volterraInt_sub hU hU']
       ring
     rw [e]
@@ -701,7 +701,7 @@ theorem volterraSol_add (hA : BoundedVariationOn (⇑A) univ) {R R' : LInf ℝ} 
   have h2 := volterraSol_mem_regLInf hA hR'
   refine (eq_volterraSol hA (regLInf.add_mem hR hR') (regLInf.add_mem h1 h2) fun t => ?_).symm
   rw [volterraInt_add h1 h2]
-  simp only [lp.coeFn_add, Pi.add_apply]
+  simp only [FunLike.coe_add, Pi.add_apply]
   rw [volterraSol_apply hA hR t, volterraSol_apply hA hR' t]
   ring
 
@@ -710,7 +710,7 @@ theorem volterraSol_smul (hA : BoundedVariationOn (⇑A) univ) (hR : R ∈ regLI
   have h1 := volterraSol_mem_regLInf hA hR
   refine (eq_volterraSol hA (regLInf.smul_mem c hR) (regLInf.smul_mem c h1) fun t => ?_).symm
   rw [volterraInt_smul h1]
-  simp only [lp.coeFn_smul, Pi.smul_apply, smul_eq_mul]
+  simp only [FunLike.coe_smul, Pi.smul_apply, smul_eq_mul]
   rw [volterraSol_apply hA hR t]
   ring
 
@@ -808,7 +808,7 @@ theorem exists_norm_prodInt_le (M : ℝ) : ∃ C, 0 ≤ C ∧ ∀ A : LInf ℝ,
 theorem stieltjesInt_zero_integrator (s : Set ℝ) (f : ℝ → ℝ) {c : ℝ} (hc : ∀ x, |f x| ≤ c) :
     stieltjesInt s f (⇑(0 : LInf ℝ)) = 0 := by
   have h0 : eVariationOn (⇑(0 : LInf ℝ) : ℝ → ℝ) univ = 0 := by
-    rw [lp.coeFn_zero]
+    rw [FunLike.coe_zero]
     exact eVariationOn.constant_on (by simp [Set.Subsingleton])
   have := abs_stieltjesInt_le s (D := ⇑(0 : LInf ℝ)) hc
   rw [h0, ENNReal.toReal_zero, mul_zero] at this
@@ -817,7 +817,7 @@ theorem stieltjesInt_zero_integrator (s : Set ℝ) (f : ℝ → ℝ) {c : ℝ} (
 /-- The product integral of `A = 0` is the constant `1`. -/
 theorem prodInt_zero : prodInt 0 = oneLInf := by
   have hA : BoundedVariationOn (⇑(0 : LInf ℝ) : ℝ → ℝ) univ := by
-    rw [lp.coeFn_zero]; exact boundedVariationOn_const 0
+    rw [FunLike.coe_zero]; exact boundedVariationOn_const 0
   refine (eq_prodInt hA oneLInf_mem_regLInf fun t => ?_).symm
   rw [stieltjesInt_zero_integrator _ _ (abs_leftLim_le (abs_apply_le_norm oneLInf)), coe_oneLInf,
     add_zero]

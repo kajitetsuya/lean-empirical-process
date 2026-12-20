@@ -52,7 +52,7 @@ theorem coefficient_sup_eq (n : ℕ) (e : Fin n → ℝ) (x : Fin n → ℝ) :
         (le_iSup (fun j : Fin n => ‖∑ i, if x i = x j then e i else 0‖ₑ) j)
     · have he : ∀ i, x i ≠ a := fun i hi => ha ⟨i, hi⟩
       simp only [spike, indicator_apply, mem_singleton_iff, he, ite_false, mul_zero,
-        Finset.sum_const_zero, enorm_zero]
+        Finset.sum_const_zero, eNorm_zero]
       exact zero_le
   · have h := le_iSup₂ (f := fun f (_ : f ∈ spikes) => ‖∑ i, e i * f (x i)‖ₑ)
       (spike (x j)) ⟨x j, rfl⟩

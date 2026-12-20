@@ -298,7 +298,7 @@ theorem negContrastSupMean_nonneg {Θ : Type*} (P : Measure 𝒳) [IsProbability
       obtain ⟨g, θ, hθ, rfl⟩ := g
       refine (abs_empProc_le_sqrt_mul _ y).trans (mul_le_mul_of_nonneg_left ?_
         (Real.sqrt_nonneg _))
-      rw [toReal_enorm, Real.norm_eq_abs]
+      rw [toReal_eNorm, Real.norm_eq_abs]
       exact abs_mean_sub_integral_le (fun z => by rw [abs_neg]; exact hmB θ hθ z) hB y
   have hbdd : ∀ y, BddAbove (range fun g : ((fun θ x => -m θ x) '' S) =>
       empProc P (g : 𝒳 → ℝ) y) := fun y =>

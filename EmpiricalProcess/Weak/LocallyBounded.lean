@@ -228,7 +228,7 @@ theorem exists_weakConv_of_tendsto_outerExp [l.NeBot] (htight : AsymptoticallyTi
     ge_of_tendsto' (hΛ f) fun i => const_le_outerExp (isBoundedMap_comp f (X i)) fun _ => hf _
   have hone : Λ 1 = 1 :=
     tendsto_nhds_unique (hΛ 1) (by
-      simp only [BoundedContinuousFunction.coe_one, Pi.one_apply]
+      simp only [FunLike.coe_one, Pi.one_apply]
       simp_rw [outerExp_const]
       exact tendsto_const_nhds)
   have htightΛ : ∀ ε : ℝ, 0 < ε → ∃ K : Set D, IsCompact K ∧
@@ -326,12 +326,12 @@ theorem exists_eventually_abs_outerExp_sub_le (htight : AsymptoticallyTight μ X
     linarith
   · have hnear' : ∀ ω, ω ∉ A → |(-f) (X i ω) - (-f) (P j (X i ω))| ≤ ε / 2 := fun ω hω => by
       have := hnear ω hω
-      simp only [BoundedContinuousFunction.coe_neg, Pi.neg_apply]
+      simp only [FunLike.coe_neg, Pi.neg_apply]
       rw [show -f (X i ω) - -f (P j (X i ω)) = -(f (X i ω) - f (P j (X i ω))) by ring, abs_neg]
       exact this
     have hbd' : ∀ ω, |(-f) (X i ω) - (-f) (P j (X i ω))| ≤ 2 * ‖f‖ := fun ω => by
       have := hbd ω
-      simp only [BoundedContinuousFunction.coe_neg, Pi.neg_apply]
+      simp only [FunLike.coe_neg, Pi.neg_apply]
       rw [show -f (X i ω) - -f (P j (X i ω)) = -(f (X i ω) - f (P j (X i ω))) by ring, abs_neg]
       exact this
     refine (abs_outerExp_sub_le_of_near (isBoundedMap_comp (-f) (X i))
@@ -361,7 +361,7 @@ theorem exists_weakConv_of_approx [l.NeBot] (htight : AsymptoticallyTight μ X l
     have h2 := Metric.tendsto_nhds.1 (hconv j (-f)) (ε / 8) (by positivity)
     filter_upwards [hj, h1, h2] with i hi hi1 hi2
     rw [innerExp_comp_neg, Real.dist_eq, sub_zero, sub_neg_eq_add]
-    simp only [BoundedContinuousFunction.coe_neg, Pi.neg_apply, integral_neg,
+    simp only [FunLike.coe_neg, Pi.neg_apply, integral_neg,
       Real.dist_eq] at hi1 hi2 hi ⊢
     rw [abs_lt] at hi1 hi2
     rw [abs_le, abs_le] at hi
@@ -581,7 +581,7 @@ theorem dist_extend_le (n : ℕ) (z w : LInf (S n)) : dist (extend n z) (extend 
   dist_le_of_forall_res_le dist_nonneg fun m => by
     rw [dist_eq_norm, dist_eq_norm]
     refine lp.norm_le_of_forall_le (norm_nonneg _) fun t => ?_
-    simp only [lp.coeFn_sub, Pi.sub_apply, extend_res_apply]
+    simp only [FunLike.coe_sub, Pi.sub_apply, extend_res_apply]
     by_cases h : (t : T) ∈ S n
     · simp only [h, dite_true]
       have := abs_apply_sub_le z w ⟨t, h⟩

@@ -440,7 +440,7 @@ theorem hadamardDirDiff_zeroMap_linf_of_ident {Θ : Set E} {θ0 : E} (hθ0 : θ0
       obtain ⟨hm, hz⟩ := hφ _ hd
       refine ⟨hm, ?_⟩
       rw [linfEval_apply_of_mem hm, ← hΨb _ hm]
-      rw [lp.coeFn_add, Pi.add_apply] at hz
+      rw [FunLike.coe_add, Pi.add_apply] at hz
       exact hz)
     (by rw [add_zero]; exact zeroMap_linf_base_eq_of_ident hΨb hident hφ hΨD) hzero
     hident (fun θ _ => norm_linfEval_le Θ θ) hdiff hG0 hGinv
@@ -495,9 +495,9 @@ theorem hadamardDiff_zeroMap_linf {Θ : Set E} {θ0 : E} (hθ0 : θ0 ∈ Θ) {Ψ
       (fun _ _ => G.continuous.continuousAt) hφ hΨD, fun x _ y _ => ?_, fun c x _ => ?_⟩
   · show G (-((x + y : lp (fun _ : Θ => F) ∞) ⟨θ0, hθ0⟩)) =
       G (-(x ⟨θ0, hθ0⟩)) + G (-(y ⟨θ0, hθ0⟩))
-    rw [lp.coeFn_add, Pi.add_apply, neg_add, map_add]
+    rw [FunLike.coe_add, Pi.add_apply, neg_add, map_add]
   · show G (-((c • x : lp (fun _ : Θ => F) ∞) ⟨θ0, hθ0⟩)) = c • G (-(x ⟨θ0, hθ0⟩))
-    rw [lp.coeFn_smul, Pi.smul_apply, ← smul_neg, map_smul]
+    rw [FunLike.coe_smul, Pi.smul_apply, ← smul_neg, map_smul]
 
 /-- **Example 3.10.37** (Z-estimators, van der Vaart and Wellner (2023), p. 544): if
 `θ̂_n = φ(Ψ_n)` solves `Ψ_n(θ̂_n) = 0` (`Ψ_n ∈ D_φ`), `r_n → ∞` and `r_n(Ψ_n − Ψ) ⇝ ℤ` in
@@ -765,7 +765,7 @@ theorem kinkedZeroDeriv_not_additive :
     ∃ x y : ℝ →ᵇ ℝ, min (-(x + y) 0) (-(x + y) 0 / 3) ≠
       min (-x 0) (-x 0 / 3) + min (-y 0) (-y 0 / 3) := by
   refine ⟨const ℝ 1, const ℝ (-1), ?_⟩
-  simp only [coe_add, Pi.add_apply, const_apply]
+  simp only [FunLike.coe_add, Pi.add_apply, const_apply]
   norm_num
 
 end Kinked

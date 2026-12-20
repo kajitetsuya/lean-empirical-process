@@ -130,7 +130,7 @@ theorem tsum_ofReal_pow_dist_le {β : ℝ} (hβ0 : 0 ≤ β) (hβ1 : β < 1) (m 
     rw [← ENNReal.ofReal_tsum_of_nonneg (fun j ↦ pow_nonneg hβ0 j)
       (summable_geometric_of_lt_one hβ0 hβ1), tsum_geometric_of_lt_one hβ0 hβ1]
   set s : Set ℕ := {k | m ≤ k}
-  rw [← ENNReal.summable.tsum_add_tsum_compl (s := s) ENNReal.summable]
+  rw [← CompleteLattice.summable.tsum_add_tsum_compl (s := s) CompleteLattice.summable]
   have h1 : ∑' k : s, ENNReal.ofReal (β ^ Nat.dist k m) ≤ ENNReal.ofReal (1 - β)⁻¹ := by
     rw [← hgeo]
     have : ∀ k : s, Nat.dist k m = (k : ℕ) - m := fun k ↦ by
@@ -142,7 +142,7 @@ theorem tsum_ofReal_pow_dist_le {β : ℝ} (hβ0 : 0 ≤ β) (hβ1 : β < 1) (m 
       have hy : m ≤ (y : ℕ) := y.2
       simp only at h
       exact Subtype.ext (by omega)
-    exact ENNReal.tsum_comp_le_tsum_of_injective hinj fun j ↦ ENNReal.ofReal (β ^ j)
+    exact tsum_comp_le_tsum_of_injective hinj fun j ↦ ENNReal.ofReal (β ^ j)
   have h2 : ∑' k : (sᶜ : Set ℕ), ENNReal.ofReal (β ^ Nat.dist k m) ≤
       ENNReal.ofReal (1 - β)⁻¹ := by
     rw [← hgeo]
@@ -156,7 +156,7 @@ theorem tsum_ofReal_pow_dist_le {β : ℝ} (hβ0 : 0 ≤ β) (hβ1 : β < 1) (m 
       have hy : (y : ℕ) < m := not_le.1 y.2
       simp only at h
       exact Subtype.ext (by omega)
-    exact ENNReal.tsum_comp_le_tsum_of_injective hinj fun j ↦ ENNReal.ofReal (β ^ j)
+    exact tsum_comp_le_tsum_of_injective hinj fun j ↦ ENNReal.ofReal (β ^ j)
   calc _ ≤ ENNReal.ofReal (1 - β)⁻¹ + ENNReal.ofReal (1 - β)⁻¹ := add_le_add h1 h2
     _ = ENNReal.ofReal (2 * (1 - β)⁻¹) := by
         rw [two_mul, ENNReal.ofReal_add (inv_nonneg.2 (by linarith))
@@ -179,23 +179,23 @@ theorem tsum_ofReal_le_of_dominant {α : ℝ} (hα : 1 < α) {a : ℕ → ℝ} (
     intro n
     rcases (ha n).lt_or_eq with hn | hn
     · obtain ⟨m, hm, hle⟩ := exists_dominant_index hα hb hn
-      refine le_trans ?_ (ENNReal.le_tsum (⟨m, hm⟩ : dominantIndices α a))
+      refine le_trans ?_ (le_tsum _ (⟨m, hm⟩ : dominantIndices α a))
       refine ENNReal.ofReal_le_ofReal ?_
       rw [hβ, inv_pow, ← div_eq_mul_inv, le_div_iff₀ (by positivity)]
       exact hle
     · rw [← hn]; simp
   calc ∑' n, ENNReal.ofReal (a n)
       ≤ ∑' n, ∑' m : dominantIndices α a, ENNReal.ofReal (a m * β ^ Nat.dist n m) :=
-        ENNReal.tsum_le_tsum hstep
+        tsum_le_tsum hstep
     _ = ∑' m : dominantIndices α a, ∑' n, ENNReal.ofReal (a m * β ^ Nat.dist n m) :=
-        ENNReal.tsum_comm
+        tsum_comm
     _ = ∑' m : dominantIndices α a, ENNReal.ofReal (a m) *
           ∑' n, ENNReal.ofReal (β ^ Nat.dist n m) := by
         refine tsum_congr fun m ↦ ?_
         rw [← ENNReal.tsum_mul_left]
         exact tsum_congr fun n ↦ ENNReal.ofReal_mul (ha m)
     _ ≤ ∑' m : dominantIndices α a, ENNReal.ofReal (a m) * ENNReal.ofReal (2 * (1 - β)⁻¹) :=
-        ENNReal.tsum_le_tsum fun m ↦ by gcongr; exact tsum_ofReal_pow_dist_le hβ0 hβ1 m
+        tsum_le_tsum fun m ↦ by gcongr; exact tsum_ofReal_pow_dist_le hβ0 hβ1 m
     _ = _ := by rw [ENNReal.tsum_mul_right, mul_comm]
 
 /-- Non-vacuity of `tsum_ofReal_le_of_dominant`: its hypotheses hold for `α = 2` and

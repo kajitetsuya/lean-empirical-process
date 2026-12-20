@@ -78,12 +78,12 @@ private theorem biweightCategoryLaw_eq (j : Fin 2) (b : Bool) :
   ext S hS
   have hm := measurable_biweightCategory j b
   rw [biweightCategoryLaw, Measure.map_apply hm hS, msVecExample,
-    Measure.add_apply, Measure.smul_apply, Measure.smul_apply,
+    _root_.add_apply, _root_.smul_apply, _root_.smul_apply,
     Measure.map_apply (measurable_msVecEmbed _) (hS.preimage hm),
     Measure.map_apply (measurable_msVecEmbed _) (hS.preimage hm),
     ermExample_apply ((hS.preimage hm).preimage (measurable_msVecEmbed _)),
     ermExample_apply ((hS.preimage hm).preimage (measurable_msVecEmbed _)),
-    Measure.add_apply, Measure.smul_apply, Measure.smul_apply,
+    _root_.add_apply, _root_.smul_apply, _root_.smul_apply,
     Measure.dirac_apply' _ hS]
   have hplus : unitWithDensity (fun x : ℝ => x) univ = (1 / 2 : ℝ≥0∞) :=
     unitWithDensity_biweightCategoryWeight_univ true
@@ -116,8 +116,8 @@ private theorem biweightCategoryLaw_eq (j : Fin 2) (b : Bool) :
 
 private theorem biweightCategoryLaw_sentinel (j : Fin 2) (b : Bool) :
     biweightCategoryLaw j b {2} = (3 / 4 : ℝ≥0∞) := by
-  rw [biweightCategoryLaw_eq, Measure.add_apply, Measure.smul_apply,
-    Measure.smul_apply, unitWithDensity_singleton]
+  rw [biweightCategoryLaw_eq, _root_.add_apply, _root_.smul_apply,
+    _root_.smul_apply, unitWithDensity_singleton]
   simp
 
 private theorem biweightCategoryLaw_outside_sentinel (j : Fin 2) (b : Bool) :

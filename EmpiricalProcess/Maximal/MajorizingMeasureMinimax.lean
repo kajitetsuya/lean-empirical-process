@@ -287,7 +287,7 @@ theorem majorizingIntegralWith_minorant_convex {μ₁ μ₂ : Measure T} [IsFini
     ← lintegral_const_mul _ (measurable_youngInvMinorant_ball μ₂ t),
     ← lintegral_add_left ((measurable_youngInvMinorant_ball μ₁ t).const_mul _)]
   refine lintegral_mono fun ε => ?_
-  simp only [Measure.add_apply, Measure.smul_apply, smul_eq_mul]
+  simp only [_root_.add_apply, _root_.smul_apply, smul_eq_mul]
   exact youngInvMinorant_convex hpq (measure_ne_top _ _) (measure_ne_top _ _)
 
 end WithIntegrand
@@ -305,7 +305,7 @@ noncomputable def weightMeasure (w : T → ℝ) : Measure T :=
 theorem weightMeasure_singleton (w : T → ℝ) (s : T) :
     weightMeasure w {s} = ENNReal.ofReal (w s) := by
   classical
-  simp only [weightMeasure, Measure.coe_finsetSum, Finset.sum_apply, Measure.smul_apply,
+  simp only [weightMeasure, FunLike.coe_sum, Finset.sum_apply, _root_.smul_apply,
     smul_eq_mul, Measure.dirac_apply' _ (measurableSet_singleton s)]
   rw [Finset.sum_eq_single s]
   · simp
@@ -317,7 +317,7 @@ omit [MeasurableSingletonClass T] in
 theorem weightMeasure_univ (w : T → ℝ) (hw : ∀ t, 0 ≤ w t) :
     weightMeasure w univ = ENNReal.ofReal (∑ t, w t) := by
   rw [ENNReal.ofReal_sum_of_nonneg fun t _ => hw t]
-  simp [weightMeasure, Measure.coe_finsetSum, Finset.sum_apply]
+  simp [weightMeasure]
 
 omit [MeasurableSingletonClass T] in
 theorem isProbabilityMeasure_weightMeasure (w : T → ℝ) (hw : ∀ t, 0 ≤ w t)
@@ -330,6 +330,7 @@ theorem isProbabilityMeasure_mix {μ₁ μ₂ : Measure T} [IsProbabilityMeasure
     IsProbabilityMeasure (ENNReal.ofReal a • μ₁ + ENNReal.ofReal b • μ₂) :=
   ⟨by simp [← ENNReal.ofReal_add ha hb, hab]⟩
 
+omit [MeasurableSingletonClass T] in
 private theorem separating_weights (Φ : Measure T → T → ℝ≥0∞) (U : Measure T)
     (p : T → ℝ) :
     let F : Set (T → ℝ) := {f | 0 ≤ f ∧ ∃ μ : Measure T, IsProbabilityMeasure μ ∧
@@ -425,13 +426,13 @@ private lemma no_separating_weights (Φ : Measure T → T → ℝ≥0∞)
     isProbabilityMeasure_mix (by linarith) hη0.le (by ring)
   have hμ'pos : ∀ s, μ' {s} ≠ 0 := fun s => by
     rw [hμ']
-    simp only [Measure.add_apply, Measure.smul_apply, smul_eq_mul]
+    simp only [_root_.add_apply, _root_.smul_apply, smul_eq_mul]
     refine ne_of_gt (lt_of_lt_of_le ?_ le_add_self)
     exact ENNReal.mul_pos (by simpa using hη0) (hUpos s)
   have hμ'ge : ∀ s, (1 - η) * π s ≤ (μ' {s}).toReal := fun s => by
     have hle' : ENNReal.ofReal ((1 - η) * π s) ≤ μ' {s} := by
       rw [hμ']
-      simp only [Measure.add_apply, Measure.smul_apply, smul_eq_mul]
+      simp only [_root_.add_apply, _root_.smul_apply, smul_eq_mul]
       refine le_trans ?_ le_self_add
       rw [hP, weightMeasure_singleton, ← ENNReal.ofReal_mul (by linarith)]
     have := ENNReal.toReal_mono (measure_ne_top μ' {s}) hle'

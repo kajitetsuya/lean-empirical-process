@@ -328,7 +328,7 @@ theorem tsum_two_pow_mul_sqrt_measure_dyadicEnvelopeCell_le (P : Measure 𝒳)
       1 + 4 * ∫⁻ x in Ioi (0 : ℝ), P {z | x < F z} ^ (1 / 2 : ℝ) := by
   set g : ℝ → ℝ≥0∞ := fun x => P {z | x < F z} ^ (1 / 2 : ℝ) with hg
   set I : ℕ → Set ℝ := fun j => Ioc ((2 : ℝ) ^ j / 2) (2 ^ j) with hI
-  rw [tsum_eq_zero_add' ENNReal.summable]
+  rw [tsum_eq_zero_add' CompleteLattice.summable]
   refine add_le_add ?_ ?_
   · simp only [pow_zero, ENNReal.ofReal_one, one_mul]
     exact ENNReal.rpow_le_one prob_le_one (by norm_num)
@@ -363,7 +363,7 @@ theorem tsum_two_pow_mul_sqrt_measure_dyadicEnvelopeCell_le (P : Measure 𝒳)
     · exact key i j h
     · exact (key j i h).symm
   calc ∑' j, ENNReal.ofReal (2 ^ (j + 1)) * P (dyadicEnvelopeCell F (j + 1)) ^ (1 / 2 : ℝ)
-      ≤ ∑' j, 4 * ∫⁻ x in I j, g x := ENNReal.tsum_le_tsum hterm
+      ≤ ∑' j, 4 * ∫⁻ x in I j, g x := tsum_le_tsum hterm
     _ = 4 * ∫⁻ x in ⋃ j, I j, g x := by
         rw [ENNReal.tsum_mul_left, lintegral_iUnion (fun j => measurableSet_Ioc) hdisj]
     _ ≤ 4 * ∫⁻ x in Ioi (0 : ℝ), g x := by
@@ -425,7 +425,7 @@ theorem memLp_two_of_lintegral_sqrt_measure_ne_top {P : Measure 𝒳} [IsProbabi
   refine memLp_two_of_tsum_eLpNorm_indicator_ne_top (measurableSet_dyadicEnvelopeCell hFm)
     (pairwise_disjoint_dyadicEnvelopeCell F) (iUnion_dyadicEnvelopeCell F) hFm
     (ne_top_of_le_ne_top (tsum_eLpNorm_indicator_dyadicEnvelopeCell_ne_top hFm hI)
-      (ENNReal.tsum_le_tsum fun j => eLpNorm_mono
+      (tsum_le_tsum fun j => eLpNorm_mono
         (hFm.indicator (measurableSet_dyadicEnvelopeCell hFm j)).aestronglyMeasurable
         fun x => ?_))
   by_cases hx : x ∈ dyadicEnvelopeCell F j

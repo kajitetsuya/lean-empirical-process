@@ -705,7 +705,7 @@ theorem weakConv_copulaSmooth [IsProbabilityMeasure μ]
   refine absurd (show ε < dist (G n ω) (C n ω) from hω) (not_lt.2 ?_)
   rw [dist_eq_norm]
   refine lp.norm_le_of_forall_le hε.le fun t => ?_
-  rw [lp.coeFn_sub, Pi.sub_apply, Real.norm_eq_abs, abs_sub_comm, hG, hC]
+  rw [FunLike.coe_sub, Pi.sub_apply, Real.norm_eq_abs, abs_sub_comm, hG, hC]
   exact hnot t
 
 end CopulaCorollary

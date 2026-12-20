@@ -407,7 +407,7 @@ theorem eq_map_diag_of_isQuadOptimalPlan {Q : Measure E} {π : Measure (E × E)}
   rw [lintegral_eq_zero_iff (by fun_prop)] at h0
   have hdiag : (fun p : E × E => p) =ᵐ[π] fun p => (p.1, p.1) := by
     filter_upwards [h0] with p hp
-    simp only [Pi.zero_apply, pow_eq_zero_iff two_ne_zero, enorm_eq_zero, sub_eq_zero] at hp
+    simp only [Pi.zero_apply, pow_eq_zero_iff two_ne_zero, eNorm_eq_zero, sub_eq_zero] at hp
     exact Prod.ext rfl hp.symm
   calc π = π.map (fun p : E × E => p) := Measure.map_id.symm
     _ = π.map (fun p : E × E => (p.1, p.1)) :=

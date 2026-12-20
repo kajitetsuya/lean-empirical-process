@@ -905,9 +905,9 @@ theorem gaussianG_le_of_nets {T₂ : Set (Fin n → ℝ)} {U : ℕ → Set (Fin 
             nlinarith
     calc chainSum Sq ⟨WithLp.toLp 2 s, hmemA s hs⟩
         ≤ ∑' j, ENNReal.ofReal (2 * (√2 ^ (4 * j) * lTwoDist s (u (4 * j)))) :=
-          ENNReal.tsum_le_tsum hterm
+          tsum_le_tsum hterm
       _ ≤ ∑' k, ENNReal.ofReal (2 * (√2 ^ k * lTwoDist s (u k))) :=
-          ENNReal.tsum_comp_le_tsum_of_injective (fun a b h ↦ by omega)
+          tsum_comp_le_tsum_of_injective (fun a b h ↦ by omega)
             (fun k ↦ ENNReal.ofReal (2 * (√2 ^ k * lTwoDist s (u k))))
       _ ≤ ENNReal.ofReal (2 * B) := by
           refine ENNReal.tsum_le_of_sum_range_le fun N ↦ ?_

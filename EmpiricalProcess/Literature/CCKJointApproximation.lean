@@ -408,7 +408,7 @@ theorem measureReal_allPairsModulus_gt_cckKn_le_of_jointApproximation [Nonempty 
     (fun d e : D => hcov d e) hsig hsigb hFb hm hn
   refine le_trans (measureReal_congr ?_).le hp
   filter_upwards [heq] with ω hω
-  simp only [Set.mem_ofPred_eq, hω]
+  simp only [hω]
 
 /-- The ordinary P-centered empirical shifted supremum admits the same
 countable restriction under CCK (2016), condition (A), p. 3635. The population

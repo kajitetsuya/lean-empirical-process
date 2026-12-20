@@ -651,9 +651,9 @@ def trimLevel (R : 𝕊 → ℝ) (V : 𝕊 → 𝕊) (u : 𝕊) : ℝ := R u * �
 contains the uniformly continuous `h` of Problem 3.10.12. -/
 def trimTangent (R : 𝕊 → ℝ) (V : 𝕊 → 𝕊) : Submodule ℝ (LInf (𝕊 × ℝ)) where
   carrier := {h | ∀ u, ContinuousAt (⇑h) (V u, trimLevel R V u)}
-  add_mem' := fun ha hb u => by rw [lp.coeFn_add]; exact (ha u).add (hb u)
-  zero_mem' := fun u => by rw [lp.coeFn_zero]; exact continuousAt_const
-  smul_mem' := fun c h hh u => by rw [lp.coeFn_smul]; exact (hh u).const_smul c
+  add_mem' := fun ha hb u => by rw [FunLike.coe_add]; exact (ha u).add (hb u)
+  zero_mem' := fun u => by rw [FunLike.coe_zero]; exact continuousAt_const
+  smul_mem' := fun c h hh u => by rw [FunLike.coe_smul]; exact (hh u).const_smul c
 
 /-- **The derivative** of Lemma 3.10.34 (p. 541):
 `φ'_P(h)(u) = −h(H_P(u)) / (u'V_P(u) p(u'V_P(u) R_P(u); V_P(u)))`. -/
@@ -684,8 +684,8 @@ theorem trimDeriv_sub (hm : 0 < m)
     (hden : ∀ u, m ≤ ⟪(V u : E), (u : E)⟫ * p (V u) (trimLevel R V u)) (h k : LInf (𝕊 × ℝ)) :
     trimDeriv R V p h - trimDeriv R V p k = trimDeriv R V p (h - k) := by
   refine lp.ext (funext fun u => ?_)
-  rw [lp.coeFn_sub, Pi.sub_apply, trimDeriv_apply hm hden, trimDeriv_apply hm hden,
-    trimDeriv_apply hm hden, lp.coeFn_sub, Pi.sub_apply]
+  rw [FunLike.coe_sub, Pi.sub_apply, trimDeriv_apply hm hden, trimDeriv_apply hm hden,
+    trimDeriv_apply hm hden, FunLike.coe_sub, Pi.sub_apply]
   ring
 
 theorem norm_trimDeriv_le (hm : 0 < m)
@@ -714,11 +714,11 @@ theorem isLinearOn_trimDeriv (hm : 0 < m)
     (hden : ∀ u, m ≤ ⟪(V u : E), (u : E)⟫ * p (V u) (trimLevel R V u))
     (D₀ : Set (LInf (𝕊 × ℝ))) : IsLinearOn (trimDeriv R V p) D₀ := by
   refine ⟨fun h _ k _ => lp.ext (funext fun u => ?_), fun c h _ => lp.ext (funext fun u => ?_)⟩
-  · rw [lp.coeFn_add, Pi.add_apply, trimDeriv_apply hm hden, trimDeriv_apply hm hden,
-      trimDeriv_apply hm hden, lp.coeFn_add, Pi.add_apply]
+  · rw [FunLike.coe_add, Pi.add_apply, trimDeriv_apply hm hden, trimDeriv_apply hm hden,
+      trimDeriv_apply hm hden, FunLike.coe_add, Pi.add_apply]
     ring
-  · rw [lp.coeFn_smul, Pi.smul_apply, trimDeriv_apply hm hden, trimDeriv_apply hm hden,
-      lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, smul_eq_mul]
+  · rw [FunLike.coe_smul, Pi.smul_apply, trimDeriv_apply hm hden, trimDeriv_apply hm hden,
+      FunLike.coe_smul, Pi.smul_apply, smul_eq_mul, smul_eq_mul]
     ring
 
 end Deriv
@@ -1367,7 +1367,7 @@ theorem hadamardDirDiff_trimMap (H : TrimmingHyp μ α ε V p) :
         trimDeriv (trimRadius α (halfSpaceProb μ)) V p h₀ u := by
     intro n u
     have := hμn n
-    rw [lp.coeFn_sub, Pi.sub_apply, lp.coeFn_smul, Pi.smul_apply, lp.coeFn_sub, Pi.sub_apply,
+    rw [FunLike.coe_sub, Pi.sub_apply, FunLike.coe_smul, Pi.smul_apply, FunLike.coe_sub, Pi.sub_apply,
       ← hμeq n, trimMap_halfSpaceCdf_apply H.alpha_pos,
       trimMap_halfSpaceCdf_apply H.alpha_pos, smul_eq_mul]
   rw [tendsto_iff_norm_sub_tendsto_zero]

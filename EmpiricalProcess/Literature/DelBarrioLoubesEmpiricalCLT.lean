@@ -185,7 +185,7 @@ omit [InnerProductSpace ℝ E] in
 theorem empiricalMeasure_compl_range (n : ℕ) (x : ℕ → A) :
     (empiricalMeasure fun i : Fin n => (x i : E))
       (↑(Set.finite_range fun i : Fin n => (x i : E)).toFinset)ᶜ = 0 := by
-  rw [empiricalMeasure, Measure.smul_apply, Measure.coe_finsetSum, Finset.sum_apply]
+  rw [empiricalMeasure, _root_.smul_apply, FunLike.coe_sum, Finset.sum_apply]
   have : ∑ i : Fin n, Measure.dirac ((x i : E))
       (↑(Set.finite_range fun i : Fin n => (x i : E)).toFinset)ᶜ = 0 := by
     refine Finset.sum_eq_zero fun i _ => ?_

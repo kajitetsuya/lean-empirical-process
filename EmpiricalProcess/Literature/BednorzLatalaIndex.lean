@@ -276,7 +276,7 @@ theorem ofReal_lOne_restrictAlong_le {n : ℕ} (ι : Fin n ↪ I) (t : I → ℝ
   calc ∑ k : Fin n, ENNReal.ofReal |t (ι k)|
       = ∑ i ∈ univ.map ι, ENNReal.ofReal |t i| :=
         (Finset.sum_map univ ι (fun i ↦ ENNReal.ofReal |t i|)).symm
-    _ ≤ _ := ENNReal.sum_le_tsum _
+    _ ≤ _ := sum_le_tsum _
 
 /-- `b(T) ≤ sup_{t ∈ T} ‖t‖₁` ([BL14], p. 1168). -/
 theorem bernoulliBIndex_le_lOneIndex (T : Set (I → ℝ)) :
@@ -379,7 +379,7 @@ theorem exists_subset_add_of_bernoulliConjecture {L : ℝ} (hBC : BernoulliConje
     exact ⟨x ⟨t, ht⟩, ⟨_, rfl⟩, (t : I → ℝ) - x ⟨t, ht⟩, ⟨⟨t, ht⟩, rfl⟩, add_sub_cancel _ _⟩
   · -- the `ℓ¹` bound on `T₁`
     rintro _ ⟨t, rfl⟩
-    refine ENNReal.summable.tsum_le_of_sum_le fun Kf ↦ ?_
+    refine CompleteLattice.summable.tsum_le_of_sum_le fun Kf ↦ ?_
     rw [← ENNReal.ofReal_sum_of_nonneg (fun i _ ↦ abs_nonneg _),
       ENNReal.ofReal_le_iff_le_toReal hRtop]
     refine le_of_forall_pos_le_add fun ε hε ↦ ?_

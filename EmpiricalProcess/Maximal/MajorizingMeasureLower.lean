@@ -703,7 +703,7 @@ theorem gammaFunctional_le_of_isometry {T T' : Type*} [PseudoEMetricSpace T]
       rintro _ ⟨t, rfl⟩
       exact ⟨_, rfl⟩
     exact_mod_cast Set.encard_le_encard hr
-  · refine iSup_le fun t ↦ le_iSup_of_le (f t) (ENNReal.tsum_le_tsum fun j ↦ ?_)
+  · refine iSup_le fun t ↦ le_iSup_of_le (f t) (tsum_le_tsum fun j ↦ ?_)
     gcongr
     rw [← hf.ediam_image]
     exact Metric.ediam_mono (by rintro _ ⟨s, hs, rfl⟩; exact hs)

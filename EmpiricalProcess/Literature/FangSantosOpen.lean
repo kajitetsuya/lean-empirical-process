@@ -615,7 +615,7 @@ theorem mem_fstLineSubmodule {T : Type*} {a : ℝ × LInf T} :
 theorem isClosed_fstLineSubmodule (T : Type*) :
     IsClosed (fstLineSubmodule T : Set (ℝ × LInf T)) := by
   unfold fstLineSubmodule
-  exact Submodule.closed_of_finiteDimensional _
+  exact Submodule.isClosed_of_finiteDimensional _
 
 /-- The line lies in `ℝ × {h_ψ continuous at b₀}`, and projects onto `ℝ`. -/
 theorem fstLineSubmodule_le {B : Set ℝ} (b₀ : ℝ) :
@@ -854,7 +854,7 @@ theorem map_toSpanSingleton_ball_pos {v : D} (hv : v ≠ 0) {a : D}
 
 omit [MeasurableSpace D] [BorelSpace D] in
 theorem isClosed_span_singleton (v : D) : IsClosed ((ℝ ∙ v : Submodule ℝ D) : Set D) :=
-  Submodule.closed_of_finiteDimensional _
+  Submodule.isClosed_of_finiteDimensional _
 
 end LineLaw
 
@@ -955,7 +955,7 @@ theorem standardBootstrap_intervalRegression_binary
     simp [PiLp.inner_apply, Fin.sum_univ_two]
   have hpos : ∀ s : Set (Fin 2), (1 : Fin 2) ∈ s →
       0 < ((2 : ℝ≥0)⁻¹ • Measure.count : Measure (Fin 2)) s := fun s hs =>
-    lt_of_lt_of_le (by simp [Measure.smul_apply]) (measure_mono (singleton_subset_iff.2 hs))
+    lt_of_lt_of_le (by simp) (measure_mono (singleton_subset_iff.2 hs))
   refine ⟨hpos _ hone, fun h => ?_, ?_⟩
   · rw [ae_iff] at h
     refine (hpos _ ?_).ne' h

@@ -124,7 +124,7 @@ theorem iIndepFun_padFin {μ : Measure Ω} [IsProbabilityMeasure μ] {Y : Fin m 
     have hpre : padFin Y k ⁻¹' sets k = ∅ := by
       ext ω; simp [padFin, hk, h0]
     have h1 : (⋂ i ∈ S, padFin Y i ⁻¹' sets i) = ∅ :=
-      Set.subset_eq_empty (Set.biInter_subset_of_mem hkS) hpre
+      Set.eq_empty_of_subset (Set.biInter_subset_of_mem hkS) hpre
     rw [h1, measure_empty, Finset.prod_eq_zero hkS (by rw [hpre, measure_empty])]
   have hbad' : ∀ k ∈ S, ¬ (1 ≤ k ∧ k ≤ m) → (0 : E) ∈ sets k := fun k hk hk' => by
     by_contra h0; exact hbad ⟨k, hk, hk', h0⟩

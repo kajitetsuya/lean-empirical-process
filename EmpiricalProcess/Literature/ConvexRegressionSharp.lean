@@ -517,7 +517,7 @@ theorem l1BracketingNumber_boundedConvexClass_volume_le_of_sharp {A : ℝ}
       @lpBracketingNumber Ω _ (volume.comap (Subtype.val : Ω → EuclideanSpace ℝ (Fin d))) 1
         (ENNReal.ofReal η) ((fun f (y : Ω) => f y) '' boundedConvexClass Ω Γ) ≤ N := by
   have := isFiniteMeasure_volume_comap_subtype hΩ
-  have hemb := MeasurableEmbedding.subtype_coe hΩ.isClosed.measurableSet
+  have hemb := MeasurableEmbedding.subtypeVal hΩ.isClosed.measurableSet
   have hfin : volume Ω ≠ ⊤ := hΩ.measure_lt_top.ne
   set V := (volume Ω).toReal
   refine l1BracketingNumber_boundedConvexClass_le_of_sharp hB hΩ hΩR hR hΓ hΔ hK hθ

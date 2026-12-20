@@ -622,7 +622,7 @@ noncomputable def boxPsi (κ : BoxItem Δ) :
 
 theorem boxPsi_apply (κ : BoxItem Δ) (u : EuclideanSpace ℝ (Fin (flatSet Δ κ).card))
     (k : Fin d) : boxPsi Δ κ u k = (Δ k).qMap (κ k) (boxLift Δ κ u k) := by
-  simp only [boxPsi, boxLinear, IntervalDecomposition.qMap, AffineMap.coe_add, Pi.add_apply,
+  simp only [boxPsi, boxLinear, IntervalDecomposition.qMap, FunLike.coe_add, Pi.add_apply,
     LinearMap.coe_toAffineMap, LinearMap.coe_mk, AddHom.coe_mk, AffineMap.const_apply,
     PiLp.add_apply]
   ring

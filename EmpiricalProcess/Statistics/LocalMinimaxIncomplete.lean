@@ -85,7 +85,7 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 theorem Minimax.exists_riesz_completion (A : H →L[ℝ] F) :
     ∃ R : StrongDual ℝ F →ₗ[ℝ] UniformSpace.Completion H,
       ∀ b (h : H), ⟪R b, (h : UniformSpace.Completion H)⟫_ℝ = b (A h) := by
-  have : CompleteSpace F := FiniteDimensional.complete ℝ F
+  have : CompleteSpace F := FiniteDimensional.completeSpace ℝ F
   set A' : UniformSpace.Completion H →L[ℝ] F := A.fromCompletion
   have hA' : ∀ h : H, A' h = A h := fun h => A.fromCompletion_apply_coe h
   refine ⟨{ toFun := fun b => (InnerProductSpace.toDual ℝ _).symm (b.comp A')

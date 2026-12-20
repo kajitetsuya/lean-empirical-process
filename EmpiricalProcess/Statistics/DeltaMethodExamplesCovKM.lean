@@ -744,7 +744,7 @@ noncomputable def twoAtomLaw : Measure (ℝ × Bool) :=
   (2⁻¹ : ℝ≥0∞) • (Measure.dirac ((0 : ℝ), true) + Measure.dirac ((1 : ℝ), true))
 
 instance : IsProbabilityMeasure twoAtomLaw := ⟨by
-  simp only [twoAtomLaw, Measure.smul_apply, Measure.add_apply, measure_univ, smul_eq_mul,
+  simp only [twoAtomLaw, _root_.smul_apply, _root_.add_apply, measure_univ, smul_eq_mul,
     one_add_one_eq_two]
   exact ENNReal.inv_mul_cancel two_ne_zero ENNReal.ofNat_ne_top⟩
 

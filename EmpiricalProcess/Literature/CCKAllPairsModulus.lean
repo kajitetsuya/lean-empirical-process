@@ -262,7 +262,7 @@ private theorem ae_bddAbove_netModulus [Countable T] {p : ℕ} [NeZero p]
   have h1 : ‖G' ω t - G' ω (τ' (pr t))‖ₑ ≤ ⨆ t, ‖G' ω t - G' ω (τ' (pr t))‖ₑ :=
     le_iSup (fun t => ‖G' ω t - G' ω (τ' (pr t))‖ₑ) t
   have h2 := ENNReal.toReal_mono hω.ne h1
-  rwa [toReal_enorm, Real.norm_eq_abs] at h2
+  rwa [toReal_eNorm, Real.norm_eq_abs] at h2
 
 /-- Ordinary all-pairs increment suprema are finite almost surely under the
 countable Gaussian/VC assumptions of CCK (2016), Step 2, display (11), p. 3639.

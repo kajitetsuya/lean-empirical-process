@@ -135,7 +135,7 @@ theorem realStep_apply (jf : T → Fin k) (v : EuclideanSpace ℝ (Fin k)) (t : 
 theorem norm_realStep_sub_le (jf : T → Fin k) (v w : EuclideanSpace ℝ (Fin k)) :
     ‖realStep jf v - realStep jf w‖ ≤ ‖v - w‖ := by
   refine lp.norm_le_of_forall_le (norm_nonneg _) fun t => ?_
-  rw [lp.coeFn_sub, Pi.sub_apply, realStep_apply, realStep_apply]
+  rw [FunLike.coe_sub, Pi.sub_apply, realStep_apply, realStep_apply]
   have := PiLp.norm_apply_le (v - w) (jf t)
   simpa using this
 
@@ -169,7 +169,7 @@ theorem norm_sub_realStep_coordVec_le {P : Fin k → Set T} {jf : T → Fin k}
     {z : LInf T} (hosc : ∀ j, ∀ s ∈ P j, ∀ t ∈ P j, |z s - z t| ≤ η) :
     ‖z - realStep jf (coordVec c z)‖ ≤ η := by
   refine lp.norm_le_of_forall_le hη fun t => ?_
-  rw [lp.coeFn_sub, Pi.sub_apply, realStep_apply, Real.norm_eq_abs]
+  rw [FunLike.coe_sub, Pi.sub_apply, realStep_apply, Real.norm_eq_abs]
   exact hosc (jf t) t (hjf t) (c (jf t)) (hc t)
 
 end Step2
@@ -347,8 +347,7 @@ theorem eventually_abs_outerExp_sub_integral_le (f : LInf T →ᵇ ℝ) {ε : �
           ≤ outerExp (μ i) (fun ω => (g (coordVec c (X i ω)) + ε) +
               A.indicator (fun _ => 2 * M) ω) :=
             outerExp_mono (hbf i) (((hbg i).add_const ε).add ⟨2 * M, fun ω => by
-              by_cases h : ω ∈ A <;> simp [h, abs_of_nonneg (by positivity : (0 : ℝ) ≤ 2 * M)] <;>
-                positivity⟩)
+              by_cases h : ω ∈ A <;> simp [h, abs_of_nonneg (by positivity : (0 : ℝ) ≤ 2 * M)]; positivity⟩)
               fun ω => (hpt i ω).1
         _ ≤ outerExp (μ i) (fun ω => g (coordVec c (X i ω)) + ε) + 2 * M * ((μ i) A).toReal :=
             outerExp_add_indicator_le ((hbg i).add_const ε) A (by positivity)
@@ -358,8 +357,7 @@ theorem eventually_abs_outerExp_sub_integral_le (f : LInf T →ᵇ ℝ) {ε : �
       calc outerExp (μ i) (fun ω => g (coordVec c (X i ω)))
           ≤ outerExp (μ i) (fun ω => (f (X i ω) + ε) + A.indicator (fun _ => 2 * M) ω) :=
             outerExp_mono (hbg i) (((hbf i).add_const ε).add ⟨2 * M, fun ω => by
-              by_cases h : ω ∈ A <;> simp [h, abs_of_nonneg (by positivity : (0 : ℝ) ≤ 2 * M)] <;>
-                positivity⟩)
+              by_cases h : ω ∈ A <;> simp [h, abs_of_nonneg (by positivity : (0 : ℝ) ≤ 2 * M)]; positivity⟩)
               fun ω => (hpt i ω).2
         _ ≤ outerExp (μ i) (fun ω => f (X i ω) + ε) + 2 * M * ((μ i) A).toReal :=
             outerExp_add_indicator_le ((hbf i).add_const ε) A (by positivity)

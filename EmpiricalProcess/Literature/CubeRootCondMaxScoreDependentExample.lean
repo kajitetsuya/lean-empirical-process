@@ -114,9 +114,9 @@ the response gate is part of this construction, not an assumption from the paper
 instance instIsProbabilityMeasureCmsDependentExample :
     IsProbabilityMeasure cmsDependentExample := by
   constructor
-  rw [cmsDependentExample, Measure.add_apply,
+  rw [cmsDependentExample, _root_.add_apply,
     Measure.map_apply measurable_cmsResponseZero MeasurableSet.univ, preimage_univ,
-    ← Measure.add_apply, cmsKeepLaw_add_cmsDropLaw, measure_univ]
+    ← _root_.add_apply, cmsKeepLaw_add_cmsDropLaw, measure_univ]
 
 private theorem lintegral_cmsDependentExample {g : ZCMS → ℝ≥0∞} (hg : Measurable g) :
     ∫⁻ z, g z ∂cmsDependentExample =

@@ -156,7 +156,7 @@ theorem exists_cellTail_of_isGaussianDominatedBy (hcrit : GaussianContinuityMajo
   simp only [hterm]
   rw [← ENNReal.toReal_sum fun k _ => ENNReal.mul_ne_top (hfin _ _) ENNReal.ofReal_ne_top]
   refine ENNReal.toReal_le_of_le_ofReal hη.le (le_trans ?_ (hj₀ t))
-  exact ENNReal.sum_le_tsum (f := fun k => Metric.ediam {s | c (j₀ + k) s = c (j₀ + k) t} *
+  exact sum_le_tsum (f := fun k => Metric.ediam {s | c (j₀ + k) s = c (j₀ + k) t} *
     ENNReal.ofReal (2 ^ (((j₀ + k : ℕ) : ℝ) / 2))) _
 
 end Dominated

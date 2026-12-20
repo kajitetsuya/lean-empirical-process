@@ -616,10 +616,10 @@ theorem quadKantorovichDuality_of_finite_support [IsProbabilityMeasure P]
   set p : G → ℝ := fun z => P.real {(z : E)} with hpdef
   have hfin : P = finiteLaw (fun z : G => (z : E)) p := by
     ext s hs
-    rw [hmeas s hs, finiteLaw, Measure.coe_finsetSum, Finset.sum_apply,
+    rw [hmeas s hs, finiteLaw, FunLike.coe_sum, Finset.sum_apply,
       ← Finset.sum_coe_sort G]
     refine Finset.sum_congr rfl fun z _ => ?_
-    rw [Measure.smul_apply, Measure.dirac_apply' _ hs, smul_eq_mul, hpdef, ofReal_measureReal]
+    rw [_root_.smul_apply, Measure.dirac_apply' _ hs, smul_eq_mul, hpdef, ofReal_measureReal]
   have hp : ∀ z, 0 < p z := fun z =>
     ENNReal.toReal_pos (Finset.mem_filter.1 z.2).2 (measure_ne_top _ _)
   have hsum : ∑ z ∈ G, P {z} = 1 := by

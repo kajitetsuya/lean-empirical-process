@@ -77,7 +77,7 @@ omit [PseudoMetricSpace D] [OpensMeasurableSpace D] in
 theorem ratDiscrete_univ (s : ℕ → D) {N : ℕ} (q : Fin N → ℚ≥0) :
     ratDiscrete s q univ =
       ((∑ k : Fin N, (q k : ℝ≥0) + (1 - ∑ k : Fin N, (q k : ℝ≥0)) : ℝ≥0) : ℝ≥0∞) := by
-  simp [ratDiscrete, Finset.sum_apply]
+  simp [ratDiscrete]
 
 omit [PseudoMetricSpace D] [OpensMeasurableSpace D] in
 theorem isProbabilityMeasure_ratDiscrete (s : ℕ → D) {N : ℕ} (q : Fin N → ℚ≥0)
@@ -524,7 +524,7 @@ theorem exists_smul_isProbabilityMeasure (P : Measure D) [IsFiniteMeasure P] (hP
   have hcpos : 0 < c := ENNReal.toNNReal_pos hne htop
   have hcP : (c : ℝ≥0∞) = P univ := ENNReal.coe_toNNReal htop
   refine ⟨c, c⁻¹ • P, hcpos, ⟨?_⟩, ?_⟩
-  · rw [Measure.smul_apply, ← hcP, ENNReal.smul_def, smul_eq_mul, ← ENNReal.coe_mul,
+  · rw [_root_.smul_apply, ← hcP, ENNReal.smul_def, smul_eq_mul, ← ENNReal.coe_mul,
       inv_mul_cancel₀ hcpos.ne', ENNReal.coe_one]
   · rw [smul_smul, mul_inv_cancel₀ hcpos.ne', one_smul]
 

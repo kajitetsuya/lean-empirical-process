@@ -129,7 +129,7 @@ theorem isCadlag_indicator_of_isUpperSet [Zero E] {U : Set T} (hU : IsUpperSet U
 one observation `x` (with `c = 1`). -/
 theorem isCadlag_indicator_Ici [Zero E] (x : T) (c : E) :
     IsCadlag ((Ici x).indicator fun _ => c) :=
-  isCadlag_indicator_of_isUpperSet (isUpperSet_Ici x) isClosed_Ici c
+  isCadlag_indicator_of_isUpperSet (IsUpperSet.Ici x) isClosed_Ici c
 
 /-- The indicator `c · 1_{[x, y)}` is cadlag. -/
 theorem isCadlag_indicator_Ico [AddGroup E] [ContinuousSub E] (x y : T) (c : E) :

@@ -951,7 +951,7 @@ theorem multProcCentredLInf_apply {𝓕 : Set (𝒳 → ℝ)} {G : 𝒳 → ℝ}
     (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) {n : ℕ} (z : Fin n → ℝ × 𝒳) (f : 𝓕) :
     multProcCentredLInf P hGi hG z f =
       (√(n : ℝ))⁻¹ * ∑ i, (z i).1 * ((f : 𝒳 → ℝ) (z i).2 - ∫ x, (f : 𝒳 → ℝ) x ∂P) := by
-  simp only [multProcCentredLInf, lp.coeFn_sub, lp.coeFn_smul, Pi.sub_apply, Pi.smul_apply,
+  simp only [multProcCentredLInf, FunLike.coe_sub, FunLike.coe_smul, Pi.sub_apply, Pi.smul_apply,
     smul_eq_mul, multProcLInf_apply, meanLInf_apply]
   simp only [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul]
   ring
@@ -973,7 +973,7 @@ theorem centreLInf_multProcLInf {𝓕 : Set (𝒳 → ℝ)} {G : 𝒳 → ℝ} (
     centreLInf P hGi hG (fun _ => 1) (multProcLInf (insert_one_envelope hG) z) =
       multProcCentredLInf P hGi hG z := by
   ext f
-  simp only [centreLInf, multProcCentredLInf, lp.coeFn_sub, lp.coeFn_smul, Pi.sub_apply,
+  simp only [centreLInf, multProcCentredLInf, FunLike.coe_sub, FunLike.coe_smul, Pi.sub_apply,
     Pi.smul_apply, smul_eq_mul, lInfPrecomp_apply, multProcLInf_apply, mul_one]
 
 /-- `E[ξ u(X)] = 0` for centred `ξ` independent of `X`. -/

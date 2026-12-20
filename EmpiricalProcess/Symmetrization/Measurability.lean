@@ -65,7 +65,7 @@ theorem IsPointwiseMeasurable.isPMeasurableClass {𝓕 : Set (𝒳 → ℝ)}
     funext fun x => IsPointwiseMeasurable.iSup_eq h𝓖 happrox e x
   rw [this]
   refine Measurable.biSup _ hcount fun g hg => ?_
-  refine (Finset.measurable_sum _ fun i _ => ?_).enorm
+  refine (Finset.measurable_sum _ fun i _ => ?_).eNorm
   exact measurable_const.mul ((h𝓕m g (h𝓖 hg)).comp (measurable_pi_apply i))
 
 end EmpiricalProcess

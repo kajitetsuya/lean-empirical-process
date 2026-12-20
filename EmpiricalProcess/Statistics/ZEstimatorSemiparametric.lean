@@ -138,8 +138,9 @@ def blockEquiv {A : E₁ →L[ℝ] F₁} {Ai : F₁ →L[ℝ] E₁} (hA : ∀ u,
     (hA' : ∀ x, Ai (A x) = x) {B : E₂ →L[ℝ] F₁} {C : E₁ →L[ℝ] F₂} {D : E₂ →L[ℝ] F₂}
     {Vi : F₂ →L[ℝ] E₂} (hV : ∀ v, D (Vi v) - C (Ai (B (Vi v))) = v)
     (hV' : ∀ y, Vi (D y - C (Ai (B y))) = y) : (E₁ × E₂) ≃L[ℝ] (F₁ × F₂) :=
-  ContinuousLinearEquiv.equivOfInverse (blockMap A B C D) (blockInverse Ai B C Vi)
-    (blockInverse_blockMap hA' hV') (blockMap_blockInverse hA hV)
+  ContinuousLinearEquiv.ofContinuousLinearMap (blockMap A B C D) (blockInverse Ai B C Vi)
+    (ContinuousLinearMap.ext (blockMap_blockInverse hA hV))
+    (ContinuousLinearMap.ext (blockInverse_blockMap hA' hV'))
 
 /-- Non-vacuity of `blockEquiv`: the shear `(x, y) ↦ (x + y, x + 2y)` on `ℝ × ℝ` (`A = B = C = 1`,
 `D = 2`, Schur complement `V = 2 − 1 = 1`) is inverted by `blockInverse`. -/

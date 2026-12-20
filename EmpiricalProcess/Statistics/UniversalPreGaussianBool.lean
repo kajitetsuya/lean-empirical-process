@@ -365,7 +365,7 @@ theorem fair_bridge_variance :
   rw [he, variance_const_mul, variance_fun_id_gaussianReal, stdDev_sq]
   have hp : parameter Q = 1 / 2 := by
     norm_num [parameter, Q, bernoulliSlopeLaw, measureReal_def,
-      Measure.add_apply, Measure.smul_apply]
+      _root_.add_apply, _root_.smul_apply]
   norm_num [hp]
 
 /-- At either endpoint law, the original full empirical process in the

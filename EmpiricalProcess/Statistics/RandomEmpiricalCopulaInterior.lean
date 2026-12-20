@@ -772,7 +772,7 @@ theorem exists_weakConv_rankProfile_canonical (Q : Measure (ι → ℝ))
   apply lp.norm_le_of_forall_le hε.le
   intro u
   have hu := hnot u u.2
-  simp only [lp.coeFn_sub, Pi.sub_apply, Real.norm_eq_abs]
+  simp only [FunLike.coe_sub, Pi.sub_apply, Real.norm_eq_abs]
   rw [hG, rankProfile_apply, abs_sub_comm]
   exact hu
 

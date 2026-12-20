@@ -93,7 +93,7 @@ theorem law_apply {S : Set (Fin 2 → ℝ)} (hS : MeasurableSet S) :
       volume (bLevel ⁻¹' S ∩ Icc (0 : ℝ) (1 / 2)) +
       volume (cLevel ⁻¹' S ∩ Icc (0 : ℝ) (1 / 8)) +
       volume (dLevel ⁻¹' S ∩ Icc (1 / 4 : ℝ) (3 / 8)) := by
-  simp only [law, Measure.add_apply, Measure.smul_apply, smul_eq_mul,
+  simp only [law, _root_.add_apply, _root_.smul_apply, smul_eq_mul,
     Measure.map_apply measurable_aLow hS, Measure.map_apply measurable_aHigh hS,
     Measure.map_apply measurable_bLevel hS, Measure.map_apply measurable_cLevel hS,
     Measure.map_apply measurable_dLevel hS, Measure.restrict_apply (measurable_aLow hS),
@@ -148,7 +148,7 @@ theorem law_real_Iic_aCurve_neg {u : ℝ} (hu : u ∈ Ico (-(1 / 2) : ℝ) 0) :
   simp only [ENNReal.toReal_ofReal']
   norm_num
   repeat rw [max_eq_left (by linarith [hu.1, hu.2])]
-  all_goals nlinarith [hu.1, hu.2]
+  nlinarith [hu.1, hu.2]
 
 /-- The joint CDF on the indicated component support. -/
 theorem law_real_Iic_aCurve_pos {u : ℝ} (hu : u ∈ Ioc (0 : ℝ) (1 / 2)) :
@@ -170,7 +170,7 @@ theorem law_real_Iic_aCurve_pos {u : ℝ} (hu : u ∈ Ioc (0 : ℝ) (1 / 2)) :
   simp only [ENNReal.toReal_ofReal']
   norm_num
   repeat rw [max_eq_left (by linarith [hu.1, hu.2])]
-  all_goals nlinarith [hu.1, hu.2]
+  nlinarith [hu.1, hu.2]
 
 /-- The joint CDF on the indicated component support. -/
 theorem law_real_Iic_zero :
@@ -215,7 +215,7 @@ theorem law_real_Iic_bCurve {u : ℝ} (hu : u ∈ Icc (-1 : ℝ) 1) :
   simp only [ENNReal.toReal_ofReal']
   norm_num
 
-  all_goals nlinarith [hu.1, hu.2]
+  nlinarith [hu.1, hu.2]
 
 /-- The joint CDF on the indicated component support. -/
 theorem law_real_Iic_cCurve {u : ℝ} (hu : u ∈ Icc (-3 : ℝ) (-2)) :
@@ -242,7 +242,7 @@ theorem law_real_Iic_cCurve {u : ℝ} (hu : u ∈ Icc (-3 : ℝ) (-2)) :
   simp only [ENNReal.toReal_ofReal']
   norm_num
 
-  all_goals nlinarith [hu.1, hu.2]
+  nlinarith [hu.1, hu.2]
 
 /-- The joint CDF on the indicated component support. -/
 theorem law_real_Iic_dCurve {u : ℝ} (hu : u ∈ Ico (-3 : ℝ) 0) :
@@ -270,7 +270,7 @@ theorem law_real_Iic_dCurve {u : ℝ} (hu : u ∈ Ico (-3 : ℝ) 0) :
   simp only [ENNReal.toReal_ofReal']
   norm_num
 
-  all_goals nlinarith [hu.1, hu.2]
+  nlinarith [hu.1, hu.2]
 
 /-- A density of the distribution of the joint CDF value. Endpoint values are immaterial. -/
 noncomputable def density (s : ℝ) : ℝ :=
@@ -294,7 +294,7 @@ private noncomputable def initialKernel : Kernel ℝ (Fin 2 → ℝ) where
     (ENNReal.ofReal (1 / 2 : ℝ)) • Measure.dirac (cLevel s)
   measurable' := by
     refine Measure.measurable_of_measurable_coe _ fun S hS => ?_
-    simp only [Measure.add_apply, Measure.smul_apply, smul_eq_mul,
+    simp only [_root_.add_apply, _root_.smul_apply, smul_eq_mul,
       Measure.dirac_apply' _ hS]
     exact (measurable_const.mul ((measurable_one.indicator hS).comp measurable_bLevel)).add
       (measurable_const.mul ((measurable_one.indicator hS).comp measurable_cLevel))
@@ -305,7 +305,7 @@ private noncomputable def lowerKernel : Kernel ℝ (Fin 2 → ℝ) where
     (ENNReal.ofReal (11 / 29 : ℝ)) • Measure.dirac (dLevel s)
   measurable' := by
     refine Measure.measurable_of_measurable_coe _ fun S hS => ?_
-    simp only [Measure.add_apply, Measure.smul_apply, smul_eq_mul,
+    simp only [_root_.add_apply, _root_.smul_apply, smul_eq_mul,
       Measure.dirac_apply' _ hS]
     exact ((measurable_const.mul ((measurable_one.indicator hS).comp measurable_aLow)).add
       (measurable_const.mul ((measurable_one.indicator hS).comp measurable_bLevel))).add
@@ -316,7 +316,7 @@ private noncomputable def upperKernel : Kernel ℝ (Fin 2 → ℝ) where
     (ENNReal.ofReal (11 / 29 : ℝ)) • Measure.dirac (bLevel s)
   measurable' := by
     refine Measure.measurable_of_measurable_coe _ fun S hS => ?_
-    simp only [Measure.add_apply, Measure.smul_apply, smul_eq_mul,
+    simp only [_root_.add_apply, _root_.smul_apply, smul_eq_mul,
       Measure.dirac_apply' _ hS]
     exact (measurable_const.mul ((measurable_one.indicator hS).comp measurable_aHigh)).add
       (measurable_const.mul ((measurable_one.indicator hS).comp measurable_bLevel))
@@ -325,7 +325,7 @@ private instance : IsMarkovKernel initialKernel := by
   refine ⟨fun s => ⟨?_⟩⟩
   change (ENNReal.ofReal (1 / 2) • Measure.dirac (bLevel s) +
     ENNReal.ofReal (1 / 2) • Measure.dirac (cLevel s)) univ = 1
-  simp only [Measure.add_apply, Measure.smul_apply, measure_univ, smul_eq_mul, mul_one]
+  simp only [_root_.add_apply, _root_.smul_apply, measure_univ, smul_eq_mul, mul_one]
   rw [← ENNReal.ofReal_add (p := 1 / 2) (q := 1 / 2) (by norm_num) (by norm_num)]
   norm_num
 
@@ -334,7 +334,7 @@ private instance : IsMarkovKernel lowerKernel := by
   change (ENNReal.ofReal (7 / 29) • Measure.dirac (aLow s) +
     ENNReal.ofReal (11 / 29) • Measure.dirac (bLevel s) +
     ENNReal.ofReal (11 / 29) • Measure.dirac (dLevel s)) univ = 1
-  simp only [Measure.add_apply, Measure.smul_apply, measure_univ, smul_eq_mul, mul_one]
+  simp only [_root_.add_apply, _root_.smul_apply, measure_univ, smul_eq_mul, mul_one]
   rw [← ENNReal.ofReal_add (p := 7 / 29) (q := 11 / 29) (by norm_num) (by norm_num),
     ← ENNReal.ofReal_add (p := 7 / 29 + 11 / 29) (q := 11 / 29)
       (by norm_num) (by norm_num)]
@@ -344,7 +344,7 @@ private instance : IsMarkovKernel upperKernel := by
   refine ⟨fun s => ⟨?_⟩⟩
   change (ENNReal.ofReal (18 / 29) • Measure.dirac (aHigh s) +
     ENNReal.ofReal (11 / 29) • Measure.dirac (bLevel s)) univ = 1
-  simp only [Measure.add_apply, Measure.smul_apply, measure_univ, smul_eq_mul, mul_one]
+  simp only [_root_.add_apply, _root_.smul_apply, measure_univ, smul_eq_mul, mul_one]
   rw [← ENNReal.ofReal_add (p := 18 / 29) (q := 11 / 29) (by norm_num) (by norm_num)]
   norm_num
 
@@ -513,7 +513,7 @@ theorem kernel_nonproper_mass :
     ite_eq_right (lt_irrefl _)]
   change (ENNReal.ofReal (18 / 29) • Measure.dirac (aHigh (3 / 8)) +
     ENNReal.ofReal (11 / 29) • Measure.dirac (bLevel (3 / 8))) _ = _
-  simp only [Measure.add_apply, Measure.smul_apply, Measure.dirac_apply' _ hS, smul_eq_mul]
+  simp only [_root_.add_apply, _root_.smul_apply, Measure.dirac_apply' _ hS, smul_eq_mul]
   rw [indicator_of_mem (show aHigh (3 / 8) ∈
       {x | law.real (Iic x) ≠ 3 / 8} from by rw [mem_ofPred_eq, ha]; norm_num),
     indicator_of_notMem (show bLevel (3 / 8) ∉
@@ -532,11 +532,11 @@ private theorem kernel_proper_at {s : ℝ} (hs : s ∈ Ioo (1 / 4 : ℝ) (23 / 4
   · rw [kernel_apply_lower ⟨hs.1, hl⟩]
     have ha := law_real_Iic_aLow ⟨hs.1.le, hl⟩
     have hd := law_real_Iic_dLevel ⟨hs.1.le, hl⟩
-    simp only [Measure.add_apply, Measure.smul_apply, Measure.dirac_apply' _ hS, smul_eq_mul]
+    simp only [_root_.add_apply, _root_.smul_apply, Measure.dirac_apply' _ hS, smul_eq_mul]
     simp [ha, hb, hd]
   · rw [kernel_apply_upper ⟨hr, hs.2⟩]
     have ha := law_real_Iic_aHigh ⟨hr, hs.2.le⟩
-    simp only [Measure.add_apply, Measure.smul_apply, Measure.dirac_apply' _ hS, smul_eq_mul]
+    simp only [_root_.add_apply, _root_.smul_apply, Measure.dirac_apply' _ hS, smul_eq_mul]
     simp [ha, hb]
 
 /-- Local exact-level support holds at every off-critical conditioning value. This is the
@@ -765,11 +765,11 @@ theorem law_map_eq_compProd :
     have hpre (x : Fin 2 → ℝ) :
         (Prod.mk r ⁻¹' S).indicator (1 : (Fin 2 → ℝ) → ℝ≥0∞) x =
           S.indicator 1 (r, x) := rfl
-    simp only [Measure.smul_apply, smul_eq_mul, Measure.add_apply, hEval] at h
+    simp only [_root_.smul_apply, smul_eq_mul, _root_.add_apply, hEval] at h
     simp only [indicator_apply] at h ⊢
     simp only [Measure.dirac_apply' _ (measurable_prodMk_left hS), hpre] at h
     simpa only [f_aLow, f_aHigh, f_bLevel, f_cLevel, f_dLevel, mul_ite, mul_zero] using h
-  simp only [Measure.add_apply, Measure.smul_apply, smul_eq_mul]
+  simp only [_root_.add_apply, _root_.smul_apply, smul_eq_mul]
   rw [map_graph_piece_apply aLow measurable_aLow (Icc (1 / 4 : ℝ) (3 / 8)) measurableSet_Icc S hS]
   rw [map_graph_piece_apply aHigh measurable_aHigh (Icc (3 / 8 : ℝ) (23 / 48))
     measurableSet_Icc S hS]

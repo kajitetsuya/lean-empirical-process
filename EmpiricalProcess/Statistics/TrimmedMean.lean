@@ -200,7 +200,7 @@ theorem linfOfFun_mem_boundedMeasurable {f : T → ℝ} (hf : Measurable f) :
   unfold linfOfFun
   split_ifs
   · exact hf
-  · rw [lp.coeFn_zero]; exact measurable_const
+  · rw [FunLike.coe_zero]; exact measurable_const
 
 /-- The integral `∫ h(t) w(t) dν(t)` of `h ∈ ℓ^∞(T)` against a weight `w : T → F`. -/
 noncomputable def linfIntegral (ν : Measure T) (w : T → F) (h : LInf T) : F :=
@@ -233,7 +233,7 @@ theorem linfIntegral_sub [IsFiniteMeasure ν] (hw : StronglyMeasurable w) {C : �
   rw [← integral_sub (integrable_smul_weight hw hC ha) (integrable_smul_weight hw hC hb)]
   congr 1
   ext t
-  rw [lp.coeFn_sub, Pi.sub_apply, sub_smul]
+  rw [FunLike.coe_sub, Pi.sub_apply, sub_smul]
 
 /-- The integral against a bounded strongly measurable weight, as a continuous linear map on the
 measurable elements of `ℓ^∞(T)`. -/
@@ -246,13 +246,13 @@ noncomputable def linfIntegralOn [IsFiniteMeasure ν] (hw : StronglyMeasurable w
         rw [← integral_add (integrable_smul_weight hw hC a.2) (integrable_smul_weight hw hC b.2)]
         congr 1
         ext t
-        rw [Submodule.coe_add, lp.coeFn_add, Pi.add_apply, add_smul]
+        rw [Submodule.coe_add, FunLike.coe_add, Pi.add_apply, add_smul]
       map_smul' := fun c a => by
         unfold linfIntegral
         rw [RingHom.id_apply, ← integral_smul]
         congr 1
         ext t
-        rw [Submodule.coe_smul, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, mul_smul] }
+        rw [Submodule.coe_smul, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul, mul_smul] }
     (C * ν.real univ) fun h => norm_linfIntegral_le hC (h : LInf T)
 
 variable [FiniteDimensional ℝ F]
@@ -626,10 +626,10 @@ theorem hasFDerivWithinAt_trimMeanMap [Nontrivial E] {R : LInf 𝕊}
   have ha : ∀ u, a u = R u ^ dim E := linfOfFun_apply (abs_linf_pow_le R _)
   have hb : ∀ u, b u = R u ^ (dim E - 1) := linfOfFun_apply (abs_linf_pow_le R _)
   have hah : Measurable ⇑(a * h) := by
-    rw [lp.infty_coeFn_mul]
+    rw [FunLike.coe_mul]
     exact (linfOfFun_mem_boundedMeasurable (hR'.pow_const _)).mul hh
   have hbh : Measurable ⇑(b * h) := by
-    rw [lp.infty_coeFn_mul]
+    rw [FunLike.coe_mul]
     exact (linfOfFun_mem_boundedMeasurable (hR'.pow_const _)).mul hh
   simp only [add_apply, smul_apply,
     ContinuousLinearMap.comp_apply, ContinuousLinearMap.smulRight_apply,
@@ -643,7 +643,7 @@ theorem hasFDerivWithinAt_trimMeanMap [Nontrivial E] {R : LInf 𝕊}
       (a * h) u • (u : E) - (b * h) u • trimMeanMap lam R := fun u => by
     have hp : R u ^ (dim E - 1) * R u = R u ^ dim E := by
       rw [← pow_succ, Nat.sub_add_cancel hd]
-    rw [lp.infty_coeFn_mul, lp.infty_coeFn_mul, Pi.mul_apply, Pi.mul_apply, ha, hb,
+    rw [FunLike.coe_mul, FunLike.coe_mul, Pi.mul_apply, Pi.mul_apply, ha, hb,
       trimMeanWeight, smul_sub, smul_smul, hp, smul_sub, smul_smul, smul_smul, mul_comm (h u),
       mul_comm (h u)]
   simp only [linfIntegral, hpt, smul_eq_mul, mul_one]
@@ -865,7 +865,7 @@ theorem hadamardDiff_trimmedMeanCdf (H : TrimmingHyp μ α ε V p) :
       by_contra hneg
       push Not at hneg
       have h1 := abs_apply_le_norm (halfSpaceCdf ν - halfSpaceCdf μ) (v, r)
-      rw [lp.coeFn_sub, Pi.sub_apply, coe_halfSpaceCdf, coe_halfSpaceCdf] at h1
+      rw [FunLike.coe_sub, Pi.sub_apply, coe_halfSpaceCdf, coe_halfSpaceCdf] at h1
       have h2 := halfSpaceProb_mono (μ := μ) v hneg.le
       have h3 := hgap v
       have := (abs_le.1 h1).2
@@ -932,7 +932,7 @@ open scoped Pointwise in
 theorem trimExample_toSphere :
     (volume : Measure ℝ).toSphere = Measure.dirac trimExampleP + Measure.dirac trimExampleM := by
   ext s hs
-  rw [Measure.toSphere_apply' _ hs, Measure.add_apply, Measure.dirac_apply' _ hs,
+  rw [Measure.toSphere_apply' _ hs, _root_.add_apply, Measure.dirac_apply' _ hs,
     Measure.dirac_apply' _ hs, Module.finrank_self, Nat.cast_one, one_mul]
   have hset : Ioo (0 : ℝ) 1 • ((↑) '' s : Set ℝ) =
       {x | 0 < x ∧ x < 1 ∧ trimExampleP ∈ s} ∪ {x | -1 < x ∧ x < 0 ∧ trimExampleM ∈ s} := by

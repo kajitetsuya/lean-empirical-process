@@ -415,7 +415,7 @@ theorem exists_lintegral_pathOsc_lt [PseudoEMetricSpace T] {ν : Measure (LInf T
       rw [ENNReal.coe_inv (by positivity)]
       push_cast
       exact ENNReal.inv_le_inv.2 le_self_add
-    rw [← edist_eq_enorm_sub]
+    rw [← eDist_eq_eNorm_sub]
     exact hzδ hd
   rw [hzero] at hlim
   obtain ⟨n, hn⟩ := iInf_lt_iff.1 (hlim ▸ hη)

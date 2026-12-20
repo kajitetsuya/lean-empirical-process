@@ -233,8 +233,8 @@ noncomputable def sqWeightMixture {m : ℕ} (Q : Fin m → Measure α) (w : Fin 
 theorem sqWeightMixture_apply_toReal {m : ℕ} (Q : Fin m → Measure α)
     [∀ i, IsProbabilityMeasure (Q i)] (w : Fin m → ℝ) (A : Set α) :
     (sqWeightMixture Q w A).toReal = ∑ i, w i ^ 2 / (∑ j, w j ^ 2) * (Q i A).toReal := by
-  rw [sqWeightMixture, Measure.coe_finsetSum, Finset.sum_apply]
-  simp only [Measure.smul_apply, smul_eq_mul]
+  rw [sqWeightMixture, FunLike.coe_sum, Finset.sum_apply]
+  simp only [_root_.smul_apply, smul_eq_mul]
   rw [ENNReal.toReal_sum fun i _ => ENNReal.mul_ne_top ENNReal.ofReal_ne_top (measure_ne_top _ _)]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal
@@ -244,8 +244,8 @@ theorem isProbabilityMeasure_sqWeightMixture {m : ℕ} (Q : Fin m → Measure α
     [∀ i, IsProbabilityMeasure (Q i)] {w : Fin m → ℝ} (hw : 0 < ∑ j, w j ^ 2) :
     IsProbabilityMeasure (sqWeightMixture Q w) := by
   have hfin : sqWeightMixture Q w univ ≠ ⊤ := by
-    rw [sqWeightMixture, Measure.coe_finsetSum, Finset.sum_apply]
-    simp only [Measure.smul_apply, smul_eq_mul]
+    rw [sqWeightMixture, FunLike.coe_sum, Finset.sum_apply]
+    simp only [_root_.smul_apply, smul_eq_mul]
     exact ENNReal.sum_ne_top.2 fun i _ => ENNReal.mul_ne_top ENNReal.ofReal_ne_top
       (measure_ne_top _ _)
   refine ⟨?_⟩
@@ -433,8 +433,8 @@ noncomputable def weightedSqIncrVec (Q : Fin m → Measure α) (c : T → Set α
 instance isFiniteMeasure_sqWeightMixture (Q : Fin m → Measure α)
     [∀ i, IsFiniteMeasure (Q i)] (w : Fin m → ℝ) : IsFiniteMeasure (sqWeightMixture Q w) := by
   refine ⟨?_⟩
-  rw [sqWeightMixture, Measure.coe_finsetSum, Finset.sum_apply]
-  simp only [Measure.smul_apply, smul_eq_mul]
+  rw [sqWeightMixture, FunLike.coe_sum, Finset.sum_apply]
+  simp only [_root_.smul_apply, smul_eq_mul]
   exact ENNReal.sum_lt_top.2 fun i _ => ENNReal.mul_lt_top ENNReal.ofReal_lt_top
     (measure_lt_top _ _)
 

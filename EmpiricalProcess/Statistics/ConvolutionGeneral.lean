@@ -332,7 +332,7 @@ theorem exists_measurable_approx_prod_weightedCoordMap {Ω : ℕ → Type*}
     refine (LipschitzWith.of_dist_le_mul fun f g => ?_).continuous (K := 1)
     rw [Real.dist_eq, NNReal.coe_one, one_mul, dist_eq_norm]
     have := hev (f - g)
-    rwa [lp.coeFn_sub, Pi.sub_apply] at this
+    rwa [FunLike.coe_sub, Pi.sub_apply] at this
   have hc : 0 < ‖b‖ + 1 := by positivity
   refine ⟨fun n x => ((‖b‖ + 1) * Y1 n x 0, Y2 n x),
     fun n => ((hevc.measurable.comp (hY1m n)).const_mul _).prodMk (hY2m n), fun ε hε => ?_⟩
@@ -354,7 +354,7 @@ theorem exists_measurable_approx_prod_weightedCoordMap {Ω : ℕ → Type*}
     rw [hb, Real.dist_eq, ← mul_sub, abs_mul, abs_of_pos hc] at hx
     rw [div_lt_iff₀ hc, dist_eq_norm]
     have := hev (Y1 n x - weightedCoordMap (fun _ => b) (Z n x))
-    rw [lp.coeFn_sub, Pi.sub_apply] at this
+    rw [FunLike.coe_sub, Pi.sub_apply] at this
     nlinarith
   · exact Or.inr hx
 

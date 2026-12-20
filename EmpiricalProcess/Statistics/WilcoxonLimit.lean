@@ -186,7 +186,7 @@ private theorem coordVec_wilcoxon_fst (P : Measure ℝ) [IsProbabilityMeasure P]
       Real.sqrt ((n : ℝ) / (m + n)) • coordVec (wilcoxonFn ∘ s)
         (empProcLInfOf P hB fun j : Fin m => canonSample j x) := by
   refine PiLp.ext fun j => ?_
-  simp only [coordVec, PiLp.smul_apply, PiLp.toLp_apply, lp.coeFn_smul, lp.coeFn_sub,
+  simp only [coordVec, PiLp.smul_apply, PiLp.toLp_apply, FunLike.coe_smul, FunLike.coe_sub,
     Pi.smul_apply, Pi.sub_apply, smul_eq_mul, empProcLInfOf_apply, Function.comp_apply,
     coe_wilcoxonFn]
   rw [sqrt_mul_empProc_Iic, wilcoxonRate]

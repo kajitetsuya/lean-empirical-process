@@ -234,7 +234,7 @@ theorem l2BracketingIntegral_truncDiffs_le {G : 𝒳 → ℝ} (hGm : Measurable 
         · have h := l2BracketingNumber_truncDiffs_le (P := P) hGm hK hN
           have hNe : l2BracketingNumber P (ENNReal.ofReal s) F =
               (((l2BracketingNumber P (ENNReal.ofReal s) F).toNat : ℕ) : ℕ∞) :=
-            (ENat.coe_toNat hN).symm
+            (ENat.natCast_toNat hN).symm
           have := entropyIntegrand_le_of_le_sq h
           rw [← hNe] at this
           exact this

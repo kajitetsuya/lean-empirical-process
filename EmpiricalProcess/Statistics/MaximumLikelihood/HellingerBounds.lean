@@ -522,8 +522,8 @@ theorem exists_shell {a : ℝ} (ha : 0 < a) {k : ℕ} {h : ℝ≥0∞}
 /-- `Σ u_j² ≤ (Σ u_j)²` in `[0, ∞]`. -/
 theorem tsum_sq_le_sq_tsum (u : ℕ → ℝ≥0∞) : ∑' j, u j ^ 2 ≤ (∑' j, u j) ^ 2 := by
   calc ∑' j, u j ^ 2 = ∑' j, u j * u j := by simp_rw [sq]
-    _ ≤ ∑' j, u j * ∑' i, u i := ENNReal.tsum_le_tsum fun j ↦
-        mul_le_mul_of_nonneg_left (ENNReal.le_tsum j) zero_le
+    _ ≤ ∑' j, u j * ∑' i, u i := tsum_le_tsum fun j ↦
+        mul_le_mul_of_nonneg_left (le_tsum _ j) zero_le
     _ = (∑' j, u j) ^ 2 := by rw [ENNReal.tsum_mul_right, sq]
 
 end EmpiricalProcess.MaximumLikelihood

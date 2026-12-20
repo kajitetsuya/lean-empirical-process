@@ -421,7 +421,7 @@ theorem norm_scaledGlobalBallPath (r : ℝ) (hr : 0 < r)
     apply ((Real.sqrt r • f).norm_le (norm_nonneg (scaledGlobalBallPath r hr f))).2
     intro b
     obtain ⟨s, hs⟩ := surjective_globalBallNormalize r hr b
-    simpa only [ContinuousMap.smul_apply, smul_eq_mul, scaledGlobalBallPath_apply, hs] using
+    simpa only [_root_.smul_apply, smul_eq_mul, scaledGlobalBallPath_apply, hs] using
       (scaledGlobalBallPath r hr f).norm_coe_le_norm s
   simpa only [norm_smul, Real.norm_eq_abs, abs_of_nonneg (Real.sqrt_nonneg r)] using hl
 

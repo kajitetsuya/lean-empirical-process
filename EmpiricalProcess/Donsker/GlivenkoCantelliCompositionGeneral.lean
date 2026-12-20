@@ -290,7 +290,7 @@ theorem tendsto_eLpNorm_indicator_comp_sub {P : Measure 𝒳} [IsProbabilityMeas
             rw [ENNReal.ofReal_add (by positivity) (by positivity), ENNReal.ofReal_mul hC0,
               ENNReal.ofReal_sum_of_nonneg (fun j _ => abs_nonneg _)]
             simp only [Real.eNorm_eq_ofReal_abs]
-          · simp only [Pi.sub_apply, indicator_of_notMem hz, sub_zero, enorm_zero]
+          · simp only [Pi.sub_apply, indicator_of_notMem hz, sub_zero, eNorm_zero]
             exact zero_le
       _ = ENNReal.ofReal (r / 2) + ENNReal.ofReal C * ∑ j, eLpNorm (g m j - f j) 1 P := by
           rw [lintegral_add_left measurable_const, lintegral_const, measure_univ, mul_one,

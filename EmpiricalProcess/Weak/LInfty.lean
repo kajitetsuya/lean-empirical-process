@@ -222,7 +222,7 @@ theorem exists_stepFun_near {k : ℕ} {P : Fin k → Set T} (hcov : ∀ t, ∃ j
       push_cast; linarith
     exact_mod_cast h3
   · refine lp.norm_le_of_forall_le (by positivity) fun t => ?_
-    rw [Real.norm_eq_abs, lp.coeFn_sub, Pi.sub_apply, stepFun_apply]
+    rw [Real.norm_eq_abs, FunLike.coe_sub, Pi.sub_apply, stepFun_apply]
     have hf1 := Int.floor_le (z (c (jf t)) / ε)
     have hf2 := Int.lt_floor_add_one (z (c (jf t)) / ε)
     have hm1 : ε * ⌊z (c (jf t)) / ε⌋ ≤ z (c (jf t)) := by

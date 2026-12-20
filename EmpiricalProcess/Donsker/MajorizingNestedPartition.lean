@@ -392,7 +392,7 @@ theorem exists_greedy_partition (μ : Measure T) [IsProbabilityMeasure μ] {δ :
   obtain ⟨N, hN⟩ := exists_nat_gt (1 / c)
   have hSN : S N = ∅ := by
     by_contra hne'
-    have hNe : (S N).Nonempty := nonempty_iff_ne_empty.2 hne'
+    have hNe : (S N).Nonempty := Set.ne_empty_iff_nonempty.1 hne'
     have hge : ∑ k ∈ Finset.range (N + 1), μ (B k) ≥ (N + 1 : ℕ) * ENNReal.ofReal c := by
       calc ((N + 1 : ℕ) : ℝ≥0∞) * ENNReal.ofReal c =
             ∑ _k ∈ Finset.range (N + 1), ENNReal.ofReal c := by
@@ -685,21 +685,21 @@ theorem exists_nested_partition_of_majorizing (μ : Measure T) [IsProbabilityMea
     have hq : ∀ q : ℕ, (∑ a ∈ Fintype.piFinset (fun p : Fin (q + 1) => Finset.range (N p)),
         coef q a • Measure.dirac (rep q a)) univ ≤ 2⁻¹ ^ (q + 1) := by
       intro q
-      rw [Measure.coe_finsetSum, Finset.sum_apply]
-      simp only [Measure.smul_apply, measure_univ, smul_eq_mul, mul_one, coef]
+      rw [FunLike.coe_sum, Finset.sum_apply]
+      simp only [_root_.smul_apply, measure_univ, smul_eq_mul, mul_one, coef]
       rw [← Finset.mul_sum, ← Finset.prod_univ_sum]
       calc 2⁻¹ ^ (q + 1) * ∏ p : Fin (q + 1), ∑ k ∈ Finset.range (N p), w p k
           ≤ 2⁻¹ ^ (q + 1) * 1 := by gcongr; exact Finset.prod_le_one fun p _ => hw p
         _ = 2⁻¹ ^ (q + 1) := mul_one _
     calc ∑' q : ℕ, (∑ a ∈ Fintype.piFinset (fun p : Fin (q + 1) => Finset.range (N p)),
           coef q a • Measure.dirac (rep q a)) univ
-        ≤ ∑' q : ℕ, (2⁻¹ : ℝ≥0∞) ^ (q + 1) := ENNReal.tsum_le_tsum hq
+        ≤ ∑' q : ℕ, (2⁻¹ : ℝ≥0∞) ^ (q + 1) := tsum_le_tsum hq
       _ = 1 := by
         rw [ENNReal.tsum_geometric_add_one, ENNReal.one_sub_inv_two, inv_inv,
           ENNReal.inv_mul_cancel two_ne_zero ENNReal.ofNat_ne_top]
   let m : Measure T := m₀ + (1 - m₀ univ) • Measure.dirac t₀
   have hm : IsProbabilityMeasure m := ⟨by
-    simp only [m, Measure.add_apply, Measure.smul_apply, measure_univ, smul_eq_mul, mul_one]
+    simp only [m, _root_.add_apply, _root_.smul_apply, measure_univ, smul_eq_mul, mul_one]
     exact add_tsub_cancel_of_le hm₀⟩
   -- the lower bound on the masses of the partitioning sets
   have hlow : ∀ q t, coef q (fun p => ℓ p t) ≤ m {s | L q s = L q t} := by
@@ -709,17 +709,17 @@ theorem exists_nested_partition_of_majorizing (μ : Measure T) [IsProbabilityMea
       Fintype.mem_piFinset.2 fun p => Finset.mem_range.2 (hℓN p t)
     have hmem : rep q a ∈ {s | L q s = L q t} := (hLiff q _ t).2 (hrep q t)
     calc coef q a = (coef q a • Measure.dirac (rep q a)) {s | L q s = L q t} := by
-          rw [Measure.smul_apply, Measure.dirac_apply_of_mem hmem, smul_eq_mul, mul_one]
+          rw [_root_.smul_apply, Measure.dirac_apply_of_mem hmem, smul_eq_mul, mul_one]
       _ ≤ (∑ a ∈ Fintype.piFinset (fun p : Fin (q + 1) => Finset.range (N p)),
             coef q a • Measure.dirac (rep q a)) {s | L q s = L q t} := by
-          rw [Measure.coe_finsetSum, Finset.sum_apply]
+          rw [FunLike.coe_sum, Finset.sum_apply]
           exact Finset.single_le_sum (f := fun a => (coef q a • Measure.dirac (rep q a))
             {s | L q s = L q t}) (fun _ _ => zero_le) ha
       _ ≤ m₀ {s | L q s = L q t} := Measure.le_iff'.1 (Measure.le_sum (fun q : ℕ =>
             ∑ a ∈ Fintype.piFinset (fun p : Fin (q + 1) => Finset.range (N p)),
               coef q a • Measure.dirac (rep q a)) q) _
       _ ≤ m {s | L q s = L q t} := by
-          simp only [m, Measure.add_apply]
+          simp only [m, _root_.add_apply]
           exact le_self_add
   -- real forms of the weights and of the ball masses
   set β : ℕ → T → ℝ := fun p t => (μ (closedBall t ((1 / 2 : ℝ) ^ (p + 2)))).toReal with hβdef
@@ -850,12 +850,12 @@ noncomputable def uniformTwoPointLaw : Measure TwoPointSet :=
   (2 : ℝ≥0∞)⁻¹ • (Measure.dirac twoPointZero + Measure.dirac twoPointOne)
 
 instance : IsProbabilityMeasure uniformTwoPointLaw :=
-  ⟨by rw [uniformTwoPointLaw, Measure.smul_apply, Measure.add_apply, measure_univ, measure_univ,
+  ⟨by rw [uniformTwoPointLaw, _root_.smul_apply, _root_.add_apply, measure_univ, measure_univ,
     smul_eq_mul, one_add_one_eq_two, ENNReal.inv_mul_cancel two_ne_zero ENNReal.ofNat_ne_top]⟩
 
 theorem inv_two_le_uniformTwoPointLaw {t : TwoPointSet} {S : Set TwoPointSet} (ht : t ∈ S) :
     (2 : ℝ≥0∞)⁻¹ ≤ uniformTwoPointLaw S := by
-  rw [uniformTwoPointLaw, Measure.smul_apply, Measure.add_apply, smul_eq_mul]
+  rw [uniformTwoPointLaw, _root_.smul_apply, _root_.add_apply, smul_eq_mul]
   refine le_trans (le_of_eq (mul_one _).symm) (mul_le_mul_of_nonneg_left ?_ bot_le)
   rcases twoPoint_cases t with rfl | rfl
   · exact le_trans (le_of_eq (Measure.dirac_apply_of_mem ht).symm) le_self_add

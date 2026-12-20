@@ -286,7 +286,7 @@ theorem gaussian_risk_le_of_tilted_risk_le_on {ι : Type*} [Fintype ι] {k : ℕ
     have hR : ∫⁻ a, tiltDensity δ a ∂normalPi k t = C := by
       have := congrArg (fun m : Measure (Fin k → ℝ) => m univ) hC
       simp only [withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ,
-        Measure.smul_apply, smul_eq_mul, measure_univ, mul_one] at this
+        _root_.smul_apply, smul_eq_mul, measure_univ, mul_one] at this
       exact this
     rw [hL, hR, mul_comm]
     gcongr

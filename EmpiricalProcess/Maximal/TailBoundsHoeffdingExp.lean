@@ -291,7 +291,7 @@ theorem exp_series_le {t W κ K : ℝ} (ht : 2 ≤ t) (hW : W < 2) (hK : 0 ≤ K
     exact (Real.exp_le_exp.2 (by linarith)).trans h
   have hsumm : Summable fun q : ℕ => (2 * exp (-A / 2)) * r ^ q :=
     (summable_geometric_of_lt_one hr0 (by linarith)).mul_left _
-  refine (ENNReal.tsum_le_tsum fun q =>
+  refine (tsum_le_tsum fun q =>
     ENNReal.ofReal_le_ofReal (exp_link_term_le ht hW hK hn hA q)).trans ?_
   rw [← ENNReal.ofReal_tsum_of_nonneg (fun q => by positivity) hsumm]
   refine ENNReal.ofReal_le_ofReal ?_

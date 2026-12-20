@@ -321,7 +321,7 @@ theorem orliczNormENN_iSup_chain_le_of_ends (hφ : IsYoung φ) (hψ : IsYoung ψ
   set V : Ω → ℝ≥0∞ := fun ω => ⨆ t ∈ F, ∑ j ∈ Finset.range (k + 1), Z j (p t (j + 1)) ω
     with hV
   -- measurability
-  have hYm : ∀ j u, AEMeasurable (Y j u) μ := fun j u => ((hX u).sub (hX _)).enorm
+  have hYm : ∀ j u, AEMeasurable (Y j u) μ := fun j u => ((hX u).sub (hX _)).eNorm
   have hZm : ∀ j u, AEMeasurable (Z j u) μ := by
     intro j u
     have : Measurable fun y : ℝ≥0∞ => if (c : ℝ≥0∞) * w j u < y then y else 0 :=
@@ -602,7 +602,7 @@ theorem truncChain_hyps {S : ℕ → Set T} (hfin : ∀ j, (S j).Finite) {j₀ k
       rw [sum_range_eq_of_eq_zero (f := fun j => infEDist t (S' j) * 4 ^ j) (j₀ := j₀)
         (n := k + 1) (by omega) fun j hj => by simp only [hS'lo j hj, zero_mul]]
       unfold chainSumFrom
-      refine le_trans (le_of_eq (Finset.sum_congr rfl fun i _ => ?_)) (ENNReal.sum_le_tsum _)
+      refine le_trans (le_of_eq (Finset.sum_congr rfl fun i _ => ?_)) (sum_le_tsum _)
       rw [hS'hi _ (Nat.le_add_right _ _)]
     calc ∑ j ∈ Finset.range (k + 1),
           C * edist (chainPt π k t (j + 1)) (chainPt π k t j) * 4 ^ (j + 1)
@@ -655,7 +655,7 @@ theorem orliczNormENN_iSup_lt_sub_le_of_ends (hφ : IsYoung φ) {K₂ : ℝ≥0}
   set M : Ω → ℝ≥0∞ := fun ω => P.sup fun q' => ‖X (rep q').1 ω - X (rep q').2 ω‖ₑ with hM
   have hMb : orliczNormENN φ M μ ≤ K₂ * youngInv ψ ((A.card : ℝ≥0∞) ^ 2) * (C * δ) := by
     refine (hK₂ P (fun q' ω => ‖X (rep q').1 ω - X (rep q').2 ω‖ₑ)
-      (fun q' _ => ((hX _).sub (hX _)).enorm)).trans ?_
+      (fun q' _ => ((hX _).sub (hX _)).eNorm)).trans ?_
     refine mul_le_mul' (mul_le_mul' le_rfl (youngInv_mono ψ ?_)) ?_
     · have hsub : P ⊆ A ×ˢ A := by
         intro q' hq'
@@ -710,7 +710,7 @@ theorem orliczNormENN_iSup_lt_sub_le_of_ends (hφ : IsYoung φ) {K₂ : ℝ≥0}
       _ = ((4 : ℝ≥0) : ℝ≥0∞) * W ω + M ω := by push_cast; ring
   have hWm : AEMeasurable W μ :=
     aemeasurable_biSup_countable (D := (F : Set T)) F.countable_toSet fun t _ =>
-      ((hX t).sub (hX _)).enorm
+      ((hX t).sub (hX _)).eNorm
   calc orliczNormENN φ (fun ω => ⨆ s ∈ F, ⨆ t ∈ F, ⨆ (_ : edist s t < δ), ‖X s ω - X t ω‖ₑ) μ
       ≤ orliczNormENN φ (fun ω => ((4 : ℝ≥0) : ℝ≥0∞) * W ω + M ω) μ :=
         hφ.orliczNormENN_mono hdec
@@ -806,7 +806,7 @@ theorem orliczNormENN_iSup_lt_sub_le_finset (hφ : IsYoung φ) (hψ : IsYoung ψ
               gcongr
               rw [hG]
               unfold chainAvgFrom
-              refine le_trans ?_ (ENNReal.sum_le_tsum (Finset.range (k - j₀)))
+              refine le_trans ?_ (sum_le_tsum (Finset.range (k - j₀)))
               gcongr with i _
               exact sum_toFinset_le_tsum_subtype (hfin (j₀ + i + 1)) _
       · have hk0 : ¬ (k < j₀) := by omega
@@ -890,7 +890,7 @@ theorem IsYoung.orliczNormENN_iSup_lt_sub_le_countable (hφ : IsYoung φ)
   have hGm : ∀ n, AEMeasurable (G n) μ := fun n =>
     aemeasurable_biSup_countable (D := (F n : Set T)) (F n).countable_toSet fun s _ =>
       aemeasurable_biSup_countable (D := (F n : Set T)) (F n).countable_toSet fun t _ =>
-        aemeasurable_iSup_prop ((hX s).sub (hX t)).enorm
+        aemeasurable_iSup_prop ((hX s).sub (hX t)).eNorm
   have hle : ∀ ω, (⨆ s ∈ range f, ⨆ t ∈ range f, ⨆ (_ : edist s t < δ), ‖X s ω - X t ω‖ₑ)
       ≤ ⨆ n, G n ω := by
     intro ω
@@ -1132,7 +1132,7 @@ theorem orliczNormENN_iSup_lt_sub_le_finset_psiExp [IsProbabilityMeasure μ] {p 
   set W : Ω → ℝ≥0∞ := fun ω => ⨆ t ∈ F, ‖X t ω - X (chainPt π k t 0) ω‖ₑ with hW
   have hWm : AEMeasurable W μ :=
     aemeasurable_biSup_countable (D := (F : Set T)) F.countable_toSet fun t _ =>
-      ((hX t).sub (hX _)).enorm
+      ((hX t).sub (hX _)).eNorm
   have hWt : ∀ ω, W ω ≠ ⊤ := by
     intro ω
     refine ne_top_of_le_ne_top (b := ∑ t ∈ F, ‖X t ω - X (chainPt π k t 0) ω‖ₑ)
@@ -1147,7 +1147,7 @@ theorem orliczNormENN_iSup_lt_sub_le_finset_psiExp [IsProbabilityMeasure μ] {p 
     split_ifs with hj
     · rw [hπid j hj u]
       simp
-    · exact hψ.measure_mul_lt_le ((hX u).sub (hX _)).enorm (hE u (π j u)) (by positivity)
+    · exact hψ.measure_mul_lt_le ((hX u).sub (hX _)).eNorm (hE u (π j u)) (by positivity)
   -- the tail bound
   have htail : ∀ r : ℝ≥0∞, Λ ≤ r → ∀ x : ℝ, 0 < x → 2 ≤ x ^ p →
       μ {ω | ENNReal.ofReal x * r < W ω} ≤ ENNReal.ofReal (3 * Real.exp (-(x ^ p))) := by

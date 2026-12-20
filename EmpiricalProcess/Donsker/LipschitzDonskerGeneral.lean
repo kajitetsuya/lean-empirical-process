@@ -89,7 +89,7 @@ theorem edist_evalVec_le_add_empNormDev {P : Measure 𝒳} {𝓖 : Set (𝒳 →
     (hf : f ∈ 𝓖) (hg : g ∈ 𝓖) {n : ℕ} (y : Fin n → 𝒳) :
     edist (evalVec y f) (evalVec y g) ≤
       eLpNorm (f - g) 2 P + empNormDev P (image2 (fun f g => f - g) 𝓖 𝓖) y := by
-  rw [edist_eq_enorm_sub, ← evalVec_sub]
+  rw [eDist_eq_eNorm_sub, ← evalVec_sub]
   refine le_add_tsub.trans (add_le_add le_rfl ?_)
   refine le_trans ?_ (le_iSup₂_of_le (f := fun h (_ : h ∈ image2 (fun f g => f - g) 𝓖 𝓖) =>
     normGap P h y) (f - g) (mem_image2_of_mem hf hg) le_rfl)

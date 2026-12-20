@@ -234,9 +234,9 @@ theorem measure_hdist_gt_le {μ : Measure 𝒳} {p₀ : 𝒳 → ℝ≥0} (hp₀
       · exact measure_annulus_empProcSup_le hp₀ hS hX hind hlaw hn (shellScale_pos ha j)
       · simp
     calc Pr (⋃ j, E' j) ≤ ∑' j, Pr (E' j) := measure_iUnion_le _
-      _ ≤ ∑' j, (C * v j + 1280 * v j ^ 2) := ENNReal.tsum_le_tsum hEj
+      _ ≤ ∑' j, (C * v j + 1280 * v j ^ 2) := tsum_le_tsum hEj
       _ = C * (∑' j, v j) + 1280 * ∑' j, v j ^ 2 := by
-          rw [ENNReal.tsum_add, ENNReal.tsum_mul_left, ENNReal.tsum_mul_left]
+          rw [tsum_add, ENNReal.tsum_mul_left, ENNReal.tsum_mul_left]
       _ ≤ C * (∑' j, v j) + 1280 * (∑' j, v j) ^ 2 := by
           gcongr; exact tsum_sq_le_sq_tsum v
       _ = _ := by rw [hT]

@@ -628,7 +628,7 @@ noncomputable def defBootExampleLaw : Measure ℝ :=
 
 instance : IsProbabilityMeasure defBootExampleLaw := by
   refine ⟨?_⟩
-  simp only [defBootExampleLaw, Measure.smul_apply, Measure.add_apply, measure_univ,
+  simp only [defBootExampleLaw, _root_.smul_apply, _root_.add_apply, measure_univ,
     smul_eq_mul]
   rw [one_add_one_eq_two]
   exact ENNReal.inv_mul_cancel (by norm_num) (by norm_num)

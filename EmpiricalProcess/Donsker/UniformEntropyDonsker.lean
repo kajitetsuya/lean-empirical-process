@@ -477,7 +477,7 @@ theorem lintegral_symmetrizedSup_sqTruncClass_le_uniformEntropy {𝓖 : Set (�
   have hb₀ : Φ (evalVec y f₀) (evalVec y f₀) ∈ B :=
     mem_image2_of_mem (mem_image_of_mem _ hf₀) (mem_image_of_mem _ hf₀)
   have hR := rademacherConst_spec n B θ hθpos hdiam _ hb₀
-  rw [hΦ, sqTruncVec_self, enorm_zero, zero_add] at hR
+  rw [hΦ, sqTruncVec_self, eNorm_zero, zero_add] at hR
   have hcov : coveringIntegral (psiExp 2) B θ ≤
       ENNReal.ofReal (16 * M) * ν * (2 * uniformEntropyIntegral 𝓖 F 1) := by
     unfold coveringIntegral
@@ -1442,7 +1442,7 @@ theorem isPointwiseSeparable_convexHull {P : Measure 𝒳} {𝓕 𝓖 : Set (�
         (continuous_eNorm.tendsto _).comp (hw i)
       have h2 : Tendsto (fun m : ℕ => ‖((w m i : ℚ) : ℝ) - a i‖ₑ) atTop (𝓝 0) := by
         have := (continuous_eNorm.tendsto _).comp ((hw i).sub_const (a i))
-        rw [sub_self, enorm_zero] at this
+        rw [sub_self, eNorm_zero] at this
         exact this
       have h3 := ENNReal.Tendsto.mul h1 (Or.inr ENNReal.zero_ne_top) (hgL i)
         (Or.inr eNorm_ne_top)

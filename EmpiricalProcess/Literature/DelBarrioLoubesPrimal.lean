@@ -169,7 +169,7 @@ theorem IsTransportPlan.le {Q : Measure E} {n : ℕ} {π : ℕ → Measure E}
     (hπ : IsTransportPlan Q n π) {i : ℕ} (hi : i < n) : π i ≤ Q := by
   rw [← hπ.sum, Measure.le_iff']
   intro s
-  rw [Measure.coe_finsetSum, Finset.sum_apply]
+  rw [FunLike.coe_sum, Finset.sum_apply]
   exact single_le_sum (f := fun j => π j s) (fun j _ => by positivity) (mem_range.2 hi)
 
 omit [PseudoMetricSpace E] in
@@ -194,8 +194,8 @@ theorem isTransportPlan_uniformPlan (Q : Measure E) [IsProbabilityMeasure Q] {n 
   mass i _ := by simp [uniformPlan]
   sum := by
     ext s hs
-    rw [Measure.coe_finsetSum, Finset.sum_apply]
-    simp only [uniformPlan, Measure.smul_apply, smul_eq_mul, sum_const, card_range,
+    rw [FunLike.coe_sum, Finset.sum_apply]
+    simp only [uniformPlan, _root_.smul_apply, smul_eq_mul, sum_const, card_range,
       nsmul_eq_mul]
     rw [← mul_assoc, ENNReal.mul_inv_cancel (by exact_mod_cast hn.ne') (ENNReal.natCast_ne_top n),
       one_mul]

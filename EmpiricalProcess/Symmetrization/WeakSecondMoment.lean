@@ -191,7 +191,7 @@ theorem indicator_le_tsum_dyadic {c : ℝ≥0∞} (hc0 : c ≠ 0) (hct : c ≠ �
   · rw [Set.indicator_of_mem (show v ∈ {x | c < x} from hv), id]
     rcases eq_or_ne v ⊤ with rfl | hvt
     · calc (⊤ : ℝ≥0∞) = ∑' _ : ℕ, c := (ENNReal.tsum_const_eq_top_of_ne_zero hc0).symm
-        _ ≤ _ := ENNReal.tsum_le_tsum fun j => by
+        _ ≤ _ := tsum_le_tsum fun j => by
             rw [Set.indicator_of_mem (show (⊤ : ℝ≥0∞) ∈ {x | 2 ^ j * c < x} from
               lt_top_iff_ne_top.2 (ENNReal.mul_ne_top (ENNReal.pow_ne_top ENNReal.ofNat_ne_top)
                 hct)), Pi.one_apply, mul_one]
@@ -215,7 +215,7 @@ theorem indicator_le_tsum_dyadic {c : ℝ≥0∞} (hc0 : c ≠ 0) (hct : c ≠ �
         _ = 2 ^ (j + 1) * c * {x | 2 ^ j * c < x}.indicator 1 v := by
             rw [Set.indicator_of_mem (show v ∈ {x | 2 ^ j * c < x} from hlow), Pi.one_apply,
               mul_one]
-        _ ≤ _ := ENNReal.le_tsum (f := fun j => 2 ^ (j + 1) * c *
+        _ ≤ _ := le_tsum (f := fun j => 2 ^ (j + 1) * c *
             {x | 2 ^ j * c < x}.indicator 1 v) j
   · rw [Set.indicator_of_notMem (show v ∉ {x | c < x} from hv)]
     exact zero_le
@@ -266,7 +266,7 @@ theorem lintegral_indicator_le_of_tail {V : Ω → ℝ≥0∞} (hV : Measurable 
           (measurable_one.indicator (measurableSet_lt measurable_const measurable_id)).comp hV
         rw [lintegral_const_mul _ hm, hset,
           lintegral_indicator_one (measurableSet_lt measurable_const hV)]
-    _ ≤ ∑' j : ℕ, 2 * η * c⁻¹ * 2⁻¹ ^ j := ENNReal.tsum_le_tsum hterm
+    _ ≤ ∑' j : ℕ, 2 * η * c⁻¹ * 2⁻¹ ^ j := tsum_le_tsum hterm
     _ = 4 * η * c⁻¹ := by
         rw [ENNReal.tsum_mul_left, ENNReal.tsum_geometric_two]
         ring
@@ -669,7 +669,7 @@ theorem tendsto_sq_mul_measure_le_enorm {E : Type*} [NormedAddCommGroup E] [Meas
     refine tendsto_const_nhds.congr' ?_
     filter_upwards [eventually_gt_atTop (‖z‖₊)] with x hx
     refine (Set.indicator_of_notMem ?_ _).symm
-    simp only [Set.mem_ofPred_eq, not_le, enorm]
+    simp only [Set.mem_ofPred_eq, not_le]
     exact_mod_cast hx
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun _ => zero_le) hle
 

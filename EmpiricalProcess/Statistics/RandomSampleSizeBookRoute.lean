@@ -261,7 +261,6 @@ theorem IsDonsker.weakConv_empProcLInfOf_randomIndex_natCast_of_iIndep {𝓕 : S
         · have hn' : (0 : ℝ) < n := by exact_mod_cast hn
           rw [Nat.cast_min, Nat.cast_mul, ← min_div_div_right hn'.le,
             mul_div_cancel_right₀ _ hn'.ne']
-      beta_reduce at hω
       rw [e, Real.dist_eq] at hω
       rw [Real.dist_eq]
       refine hω.trans_le ((abs_min_sub_min_le_max _ _ _ _).trans ?_)

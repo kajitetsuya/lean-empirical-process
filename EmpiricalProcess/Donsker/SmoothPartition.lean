@@ -375,17 +375,17 @@ theorem geometricPointMasses_Ico_le (z : ℤ) :
   rw [geometricPointMasses, Measure.sum_apply _ measurableSet_Ico]
   split_ifs with hz
   · rw [tsum_eq_single z.toNat]
-    · rw [Measure.smul_apply, smul_eq_mul]
+    · rw [_root_.smul_apply, smul_eq_mul]
       calc (2⁻¹ : ℝ≥0∞) ^ (z.toNat + 1) * Measure.dirac ((z.toNat : ℕ) : ℝ) _
           ≤ (2⁻¹ : ℝ≥0∞) ^ (z.toNat + 1) * 1 := by gcongr; exact prob_le_one
         _ = _ := mul_one _
     · intro k hk
-      rw [Measure.smul_apply, smul_eq_mul, Measure.dirac_apply' _ measurableSet_Ico,
+      rw [_root_.smul_apply, smul_eq_mul, Measure.dirac_apply' _ measurableSet_Ico,
         indicator_of_notMem, mul_zero]
       intro h
       exact hk (by have := hmem k h; omega)
-  · refine le_of_eq (ENNReal.tsum_eq_zero.2 fun k => ?_)
-    rw [Measure.smul_apply, smul_eq_mul, Measure.dirac_apply' _ measurableSet_Ico,
+  · refine le_of_eq (tsum_eq_zero_iff.2 fun k => ?_)
+    rw [_root_.smul_apply, smul_eq_mul, Measure.dirac_apply' _ measurableSet_Ico,
       indicator_of_notMem, mul_zero]
     intro h
     have := hmem k h

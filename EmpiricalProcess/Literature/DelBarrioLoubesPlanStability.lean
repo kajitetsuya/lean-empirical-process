@@ -223,7 +223,7 @@ theorem measure_le_cthickening_add_quadPlanCost_div {ν μ : Measure E} {γ : Me
     · right
       rw [mem_cthickening_iff, not_le] at h2
       have h3 := h2.trans_le (infEDist_le_edist_of_mem hp)
-      rw [edist_eq_enorm_sub, enorm_sub_rev] at h3
+      rw [eDist_eq_eNorm_sub, eNorm_sub_rev] at h3
       show ENNReal.ofReal δ ^ 2 ≤ ‖p.1 - p.2‖ₑ ^ 2
       gcongr
   calc ν F = γ (Prod.fst ⁻¹' F) := by rw [← h.map_fst, Measure.map_apply measurable_fst hF]

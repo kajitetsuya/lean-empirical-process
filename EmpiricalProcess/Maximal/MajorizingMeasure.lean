@@ -617,10 +617,10 @@ theorem tsum_lintegral_le_lintegral_tsum {α : Type*} [MeasurableSpace α] {μ :
       calc ∑ n ∈ Finset.range N, ∫⁻ x, f n x ∂μ + ∫⁻ x, f N x ∂μ
           ≤ ∫⁻ x, ∑ n ∈ Finset.range N, f n x ∂μ + ∫⁻ x, f N x ∂μ := by gcongr
         _ ≤ ∫⁻ x, (∑ n ∈ Finset.range N, f n x + f N x) ∂μ := le_lintegral_add _ _
-  exact (h N).trans (lintegral_mono fun x => ENNReal.sum_le_tsum _)
+  exact (h N).trans (lintegral_mono fun x => sum_le_tsum _)
 
 theorem tsum_succ_le_tsum (f : ℕ → ℝ≥0∞) : ∑' j, f (j + 1) ≤ ∑' j, f j :=
-  ENNReal.tsum_comp_le_tsum_of_injective (add_left_injective 1) f
+  tsum_comp_le_tsum_of_injective (add_left_injective 1) f
 
 theorem tsum_subtype_eq_sum_toFinset {T : Type*} {s : Set T} (hs : s.Finite) (f : T → ℝ≥0∞) :
     ∑' u : s, f u = ∑ u ∈ hs.toFinset, f u := by
@@ -665,8 +665,8 @@ theorem IsYoung.exists_admissible_le_majorizingIntegral (hψ : IsYoung ψ) (hψ4
   have hadm₁ : IsAdmissibleSeq ψ (fun _ => ({t₀} : Set T)) :=
     ⟨by simp, fun j hj => by simpa using hψj j (by omega)⟩
   have havg₁ : chainAvg ψ (fun _ => ({t₀} : Set T)) = 0 := by
-    refine ENNReal.tsum_eq_zero.2 fun j => ?_
-    rw [ENNReal.tsum_eq_zero.2 fun u => by rw [infEDist_zero_of_mem u.2, zero_mul], mul_zero]
+    refine tsum_eq_zero_iff.2 fun j => ?_
+    rw [tsum_eq_zero_iff.2 fun u => by rw [infEDist_zero_of_mem u.2, zero_mul], mul_zero]
   have hK0 : ((72 + 24 * κψ : ℝ≥0) : ℝ≥0∞) ≠ 0 := by
     have : (0 : ℝ≥0) < 72 + 24 * κψ := by positivity
     exact_mod_cast this.ne'
@@ -677,7 +677,7 @@ theorem IsYoung.exists_admissible_le_majorizingIntegral (hψ : IsYoung ψ) (hψ4
   by_cases hM0 : M = 0
   · refine ⟨fun _ => {t₀}, hadm₁, fun _ => singleton_nonempty _, ?_⟩
     rw [havg₁, add_zero]
-    refine iSup_le fun t => (ENNReal.tsum_eq_zero.2 fun j => ?_).le.trans zero_le
+    refine iSup_le fun t => (tsum_eq_zero_iff.2 fun j => ?_).le.trans zero_le
     have hD : eccDist t = 0 := by
       have := hDM t; rw [hM0, mul_zero, nonpos_iff_eq_zero] at this; exact this
     have : edist t t₀ = 0 := nonpos_iff_eq_zero.1 (hD ▸ edist_le_eccDist t t₀)
@@ -721,7 +721,7 @@ theorem IsYoung.exists_admissible_le_majorizingIntegral (hψ : IsYoung ψ) (hψ4
     · rw [hrs, hrs]; exact massRadius_le_add s u
   have FR : ∀ t, ∑' n, r n t * 4 ^ n ≤ (κψ + 2) * M := by
     intro t
-    rw [tsum_eq_zero_add' ENNReal.summable, hr0, pow_zero, mul_one]
+    rw [tsum_eq_zero_add' CompleteLattice.summable, hr0, pow_zero, mul_one]
     have h3 := hψ.three_mul_tsum_massRadius_le hψ4 (μ := μ) t
     have hX : ∑' j, r (j + 1) t * 4 ^ (j + 1) ≤ 2 * M := by
       simp_rw [hrs]
@@ -737,11 +737,11 @@ theorem IsYoung.exists_admissible_le_majorizingIntegral (hψ : IsYoung ψ) (hψ4
   have part1 : ⨆ t, chainSum S t ≤ 4 * (2 * M) + 8 * ((κψ + 2) * M) := by
     refine iSup_le fun t => ?_
     calc chainSum S t = ∑' n, infEDist t (S n) * 4 ^ n := rfl
-      _ ≤ ∑' n, (4 * (η n * 4 ^ n) + 8 * (r n t * 4 ^ n)) := ENNReal.tsum_le_tsum fun n => by
+      _ ≤ ∑' n, (4 * (η n * 4 ^ n) + 8 * (r n t * 4 ^ n)) := tsum_le_tsum fun n => by
           calc infEDist t (S n) * 4 ^ n ≤ (4 * η n + 8 * r n t) * 4 ^ n := by gcongr; exact F1 n t
             _ = _ := by ring
       _ = 4 * ∑' n, η n * 4 ^ n + 8 * ∑' n, r n t * 4 ^ n := by
-          rw [ENNReal.tsum_add, ENNReal.tsum_mul_left, ENNReal.tsum_mul_left]
+          rw [tsum_add, ENNReal.tsum_mul_left, ENNReal.tsum_mul_left]
       _ ≤ 4 * (2 * M) + 8 * ((κψ + 2) * M) := by rw [FE]; gcongr; exact FR t
   -- the second series
   set g : ℕ → T → ℝ≥0∞ := fun j s =>
@@ -782,7 +782,7 @@ theorem IsYoung.exists_admissible_le_majorizingIntegral (hψ : IsYoung ψ) (hψ4
         (4 * (η (j + 1) * 4 ^ (j + 1)) + 8 * (r (j + 1) s * 4 ^ (j + 1))) := fun j => by
       simp only [hg]; ring
     simp_rw [hexp]
-    rw [ENNReal.tsum_add, ENNReal.tsum_add, ENNReal.tsum_add, ENNReal.tsum_mul_left,
+    rw [tsum_add, tsum_add, tsum_add, ENNReal.tsum_mul_left,
       ENNReal.tsum_mul_left, ENNReal.tsum_mul_left, ENNReal.tsum_mul_left]
     have hE' := tsum_succ_le_tsum fun j => η j * 4 ^ j
     have hR' := tsum_succ_le_tsum fun j => r j s * 4 ^ j
@@ -798,7 +798,7 @@ theorem IsYoung.exists_admissible_le_majorizingIntegral (hψ : IsYoung ψ) (hψ4
             ∑' u : S (j + 1), infEDist (u : T) (S j)) * 4 ^ j := by
           refine tsum_congr fun j => ?_
           rw [ENNReal.tsum_mul_right, mul_assoc]
-      _ ≤ ∑' j, (∫⁻ s, g j s ∂μ) * 4 ^ j := ENNReal.tsum_le_tsum fun j => by
+      _ ≤ ∑' j, (∫⁻ s, g j s ∂μ) * 4 ^ j := tsum_le_tsum fun j => by
           gcongr; exact hterm j
       _ = ∑' j, ∫⁻ s, g j s * 4 ^ j ∂μ := tsum_congr fun j =>
           (lintegral_mul_const' _ _ (ENNReal.pow_ne_top (by simp))).symm

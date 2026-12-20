@@ -204,13 +204,13 @@ section StoppedNelsonAalen
 private theorem isFiniteMeasure_sum_dirac {ι : Type*} (s : Finset ι) (z : ι → ℝ) :
     IsFiniteMeasure (∑ i ∈ s, Measure.dirac (z i)) := by
   refine ⟨?_⟩
-  rw [Measure.coe_finsetSum, Finset.sum_apply]
+  rw [FunLike.coe_sum, Finset.sum_apply]
   exact ENNReal.sum_lt_top.2 fun j _ => measure_lt_top _ _
 
 private theorem eq_measureReal_sum_dirac {ι : Type*} (s : Finset ι) (z : ι → ℝ) (c : ℝ)
     {D : ℝ → ℝ} (hD : ∀ u, D u = c * ∑ i ∈ s, (Iic u).indicator (fun _ => (1 : ℝ)) (z i)) :
     D = fun t => c * (∑ i ∈ s, Measure.dirac (z i)).real (Iic t) := funext fun t => by
-  rw [hD, measureReal_def, Measure.coe_finsetSum, Finset.sum_apply,
+  rw [hD, measureReal_def, FunLike.coe_sum, Finset.sum_apply,
     ENNReal.toReal_sum fun j _ => measure_ne_top _ _]
   congr 1
   refine Finset.sum_congr rfl fun j _ => ?_
@@ -586,7 +586,7 @@ theorem nelsonAalenDeriv_censPair_apply {h : LInf ℝ × LInf ℝ}
     ← integral_neg]
   congr 1
   refine integral_congr_ae (Eventually.of_forall fun u => ?_)
-  rw [lp.infty_coeFn_mul, Pi.mul_apply,
+  rw [FunLike.coe_mul, Pi.mul_apply,
     linfOfFun_apply (fun x => by rw [abs_neg]; exact abs_inv_sq_censPair_snd_le hτ x)]
   ring
 
@@ -832,7 +832,7 @@ theorem weakConv_nelsonAalen_censored_marginals [MeasurableSpace (LInf ℝ × LI
   congr 1
   funext j
   rw [hΛD]
-  simp only [lp.coeFn_smul, lp.coeFn_sub, Pi.smul_apply, Pi.sub_apply, smul_eq_mul,
+  simp only [FunLike.coe_smul, FunLike.coe_sub, Pi.smul_apply, Pi.sub_apply, smul_eq_mul,
     nelsonAalenDeriv_censEmpPair hτ, nelsonAalenDeriv_censPair_self hτ, hmean, sub_zero,
     mul_zero]
   rw [← Fin.sum_univ_eq_sum_range (fun i => naInfl P τ (t j) (canonSample i ω))]
@@ -956,7 +956,7 @@ include hp0 hp1
 
 theorem isProbabilityMeasure_twoPointLaw (x y : ℝ) :
     IsProbabilityMeasure (twoPointLaw p x y) := ⟨by
-  rw [twoPointLaw, Measure.add_apply, Measure.smul_apply, Measure.smul_apply, measure_univ,
+  rw [twoPointLaw, _root_.add_apply, _root_.smul_apply, _root_.smul_apply, measure_univ,
     measure_univ, smul_eq_mul, smul_eq_mul, mul_one, mul_one,
     ← ENNReal.ofReal_add hp0 (sub_nonneg.2 hp1), add_sub_cancel, ENNReal.ofReal_one]⟩
 

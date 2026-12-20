@@ -83,7 +83,7 @@ theorem gammaFunctional_mono {E : Type*} [PseudoEMetricSpace E] {A B : Set E} (h
       exact ⟨_, rfl⟩
     exact_mod_cast Set.encard_le_encard hr
   · refine iSup_le fun a ↦ le_iSup_of_le (Set.inclusion hAB a)
-      (ENNReal.tsum_le_tsum fun j ↦ ?_)
+      (tsum_le_tsum fun j ↦ ?_)
     gcongr
     have hiso : Isometry (Set.inclusion hAB) := fun x y ↦ rfl
     rw [← hiso.ediam_image]

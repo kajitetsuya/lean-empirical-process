@@ -129,7 +129,7 @@ private theorem basisPlan_cost : quadPlanCost l2BasisDilationPlan = 1 := by
     lintegral_map (by fun_prop) measurable_basisPair]
   have hc : ∀ n, ‖hilbertBasisAtom n - (2 : ℝ) • hilbertBasisAtom n‖ₑ ^ 2 = (1 : ℝ≥0∞) := by
     intro n
-    rw [he, enorm_neg, ← ofReal_norm, norm_hilbertBasisAtom]
+    rw [he, eNorm_neg, ← ofReal_norm, norm_hilbertBasisAtom]
     norm_num
   simp_rw [hc]
   simp

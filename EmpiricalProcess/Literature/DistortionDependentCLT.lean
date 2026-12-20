@@ -1010,7 +1010,7 @@ private theorem oscSup_le_oscSup_add {T : Type*} (ρ : T → T → ℝ) (δ : �
   have h1 := abs_sub_le_oscSup z' q.2
   have h2 := abs_apply_le_norm (z - z') q.1.1
   have h3 := abs_apply_le_norm (z - z') q.1.2
-  simp only [lp.coeFn_sub, Pi.sub_apply] at h2 h3
+  simp only [FunLike.coe_sub, Pi.sub_apply] at h2 h3
   rw [abs_le] at h1 h2 h3 ⊢
   constructor <;> linarith [h1.1, h1.2, h2.1, h2.2, h3.1, h3.2]
 

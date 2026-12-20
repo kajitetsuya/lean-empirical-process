@@ -267,7 +267,7 @@ theorem exists_efronSup_coupled_cckDelta3_gaussian_ae [NeZero n] [NeZero p] {f :
   have hρs : Q.real {ω' | r₂ < Ds ω'} ≤ ρ₂ := by
     refine le_trans (measureReal_congr ?_).le hρ₂
     filter_upwards [hDeq] with ω hω
-    simp only [Set.mem_ofPred_eq, hω]
+    simp only [hω]
   obtain ⟨W, hW, hlaw, hbad⟩ :=
     CCKEfronPaper.exists_efronSup_coupled_cckDelta3_of_cube_le hfm hFm hF0 hfF hF2
       hq hb hFq hmq hsig hsigb hf2 hf3 hf4i hf4 hA hv hVC hc B hB hGsm hGslaw
@@ -321,7 +321,7 @@ theorem exists_multiplierSup_coupled_cckDelta2_gaussian_ae [NeZero p] {f : T →
   have hρs : Q.real {ω' | r₂ < Ds ω'} ≤ ρ₂ := by
     refine le_trans (measureReal_congr ?_).le hρ₂
     filter_upwards [hDeq] with ω hω
-    simp only [Set.mem_ofPred_eq, hω]
+    simp only [hω]
   obtain ⟨W, hW, hlaw, hbad⟩ := CCKEnvelopeRates.exists_multiplierSup_coupled_cckDelta2
     hfm hFm hF0 hfF hF2 hq hb hFq hmq hsig hsigb hf2 hf4i hf4 hA hv hVC hc B hB
     hGsm hGslaw hZs hDs hr₂ hρs hn hnet hnL hγ hγ1

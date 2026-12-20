@@ -145,7 +145,7 @@ private theorem continuous_noAtomBallLin : Continuous (noAtomBallLin (T := T) (k
   refine lp.norm_le_of_forall_le (by positivity) fun p => ?_
   have e : (noAtomBallLin g - noAtomBallLin h) p =
       ∑ j, (p.2 : EuclideanSpace ℝ (Fin k)) j * (g - h) j p.1 := by
-    simp only [lp.coeFn_sub, Pi.sub_apply, noAtomBallLin_apply, ← Finset.sum_sub_distrib,
+    simp only [FunLike.coe_sub, Pi.sub_apply, noAtomBallLin_apply, ← Finset.sum_sub_distrib,
       mul_sub]
   rw [e, Real.norm_eq_abs]
   refine (abs_sum_mul_le_noAtomBall (g - h) p).trans ?_
@@ -157,7 +157,7 @@ private theorem continuous_noAtomBallLin : Continuous (noAtomBallLin (T := T) (k
 private theorem norm_noAtomBallLin_sq (g : Fin k → LInf T) :
     ‖noAtomBallLin g‖ ^ 2 = ‖∑ j, g j * g j‖ := by
   have hsum : ∀ t, (∑ j, g j * g j) t = ∑ j, g j t ^ 2 := fun t => by
-    simp only [lp.coeFn_sum, Finset.sum_apply, lp.infty_coeFn_mul, Pi.mul_apply, sq]
+    simp only [FunLike.coe_sum, Finset.sum_apply, FunLike.coe_mul, Pi.mul_apply, sq]
   set x : T → EuclideanSpace ℝ (Fin k) := fun t => WithLp.toLp 2 fun j => g j t with hx
   have hxn : ∀ t, ‖x t‖ ^ 2 = ∑ j, g j t ^ 2 := fun t => by
     rw [EuclideanSpace.norm_eq, Real.sq_sqrt (Finset.sum_nonneg fun j _ => sq_nonneg _)]
@@ -259,7 +259,7 @@ private theorem exists_noAtomBallLin_limit [Nonempty T]
     funext ω
     congr 1
     ext a
-    simp [coordVec, kSampleSqSum, lp.infty_coeFn_mul, sq]
+    simp [coordVec, kSampleSqSum, sq]
   set Lm : ∀ d, (Fin d → T × NoAtomBall k) → Measure (EuclideanSpace ℝ (Fin d)) := fun d c =>
     (Measure.pi fun _ : Fin k => multivariateGaussian 0 (S d (Prod.fst ∘ c))).map
       fun y => (WithLp.toLp 2 fun a => ∑ j, ((c a).2 : EuclideanSpace ℝ (Fin k)) j * y j a :

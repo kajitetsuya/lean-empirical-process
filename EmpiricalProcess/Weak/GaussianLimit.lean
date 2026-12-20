@@ -340,7 +340,7 @@ theorem isSeparable_setOf_uniformContinuous_of_nets (d : T → T → ℝ≥0∞)
     have h1 := hzE.2 t c htc
     have h2 := hbE.2 t c htc
     have h3 := hzb c hc
-    rw [lp.coeFn_sub, Pi.sub_apply, Real.norm_eq_abs]
+    rw [FunLike.coe_sub, Pi.sub_apply, Real.norm_eq_abs]
     calc |z t - b t| ≤ |z t - z c| + |z c - b c| + |b c - b t| := by
           have := abs_sub_le (z t) (z c) (b t)
           have := abs_sub_le (z c) (b c) (b t)
@@ -651,7 +651,7 @@ theorem hasGaussianIncrements_gaussianLine (a : LInf T) :
   rw [gaussianLine, Measure.map_map (measurable_apply_sub_apply s t) hc.measurable]
   have : ((fun z : LInf T => z s - z t) ∘ fun x : ℝ => x • a) = fun x => (a s - a t) * x := by
     ext x
-    simp only [Function.comp_apply, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul]
+    simp only [Function.comp_apply, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul]
     ring
   rw [this]
   exact gaussianReal_map_const_mul _

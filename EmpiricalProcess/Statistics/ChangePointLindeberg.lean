@@ -472,7 +472,7 @@ theorem spikeUniform_natCeil_div_eq_le {n : ℕ} (hn : 0 < n) (c : ℝ) :
     obtain ⟨htc, ht0, -⟩ := ht
     have hj : ⌈(n : ℝ) * t⌉₊ = j := by
       have h1 : (⌈(n : ℝ) * t⌉₊ : ℝ) / n = (j : ℝ) / n := htc.trans ht₀.symm
-      exact_mod_cast (div_left_inj' hn0.ne').1 h1
+      exact_mod_cast (div_left_inj₀ hn0.ne').1 h1
     have hle : (n : ℝ) * t ≤ j := hj ▸ Nat.le_ceil _
     have hlt : (j : ℝ) < n * t + 1 := hj ▸ Nat.ceil_lt_add_one (by positivity)
     constructor
@@ -521,7 +521,7 @@ theorem tendstoInMeasure_stepApprox_spikeFun :
       calc ∑' k, spikeUniform (Ico 0 (spikeWidth k)) *
             spikeUniform {t | (⌈(n : ℝ) * t⌉₊ : ℝ) / n = spikeTime k}
           ≤ ∑' k : ℕ, (2⁻¹ : ℝ≥0∞) ^ k * ENNReal.ofReal (1 / n) := by
-            refine ENNReal.tsum_le_tsum fun k => mul_le_mul' ?_
+            refine tsum_le_tsum fun k => mul_le_mul' ?_
               (spikeUniform_natCeil_div_eq_le hn _)
             refine (spikeUniform_spikeSet_le k).trans ?_
             exact mul_le_of_le_one_right' (pow_le_one₀ zero_le (by norm_num))
@@ -565,7 +565,7 @@ theorem tendsto_measure_pi_spikeFun_sq :
   have htinj : Function.Injective t := by
     intro i j hij
     simp only [ht] at hij
-    rw [div_left_inj' hn0.ne', add_left_inj] at hij
+    rw [div_left_inj₀ hn0.ne', add_left_inj] at hij
     exact Fin.ext (by exact_mod_cast hij)
   set D : Fin n → Set ℝ := fun i =>
     ⋃ k, if K ≤ k ∧ t i = spikeTime k then Ico 0 (spikeWidth k) else ∅ with hD
@@ -612,9 +612,9 @@ theorem tendsto_measure_pi_spikeFun_sq :
         ≤ ∑ i, ∑' k, spikeUniform (if K ≤ k ∧ t i = spikeTime k then Ico 0 (spikeWidth k)
             else ∅) := Finset.sum_le_sum fun i _ => measure_iUnion_le _
       _ = ∑' k, ∑ i, spikeUniform (if K ≤ k ∧ t i = spikeTime k then Ico 0 (spikeWidth k)
-            else ∅) := (Summable.tsum_finsetSum fun _ _ => ENNReal.summable).symm
+            else ∅) := (Summable.tsum_finsetSum fun _ _ => CompleteLattice.summable).symm
       _ ≤ ∑' k : ℕ, (2⁻¹ : ℝ≥0∞) ^ K * (2⁻¹ : ℝ≥0∞) ^ k := by
-          refine ENNReal.tsum_le_tsum fun k => ?_
+          refine tsum_le_tsum fun k => ?_
           by_cases hKk : K ≤ k
           · have hle : ∑ i, spikeUniform (if K ≤ k ∧ t i = spikeTime k then Ico 0 (spikeWidth k)
                 else ∅) ≤ spikeUniform (Ico 0 (spikeWidth k)) := by

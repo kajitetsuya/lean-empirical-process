@@ -436,10 +436,10 @@ theorem choose_mul_pow_le {p0 p : ℝ} (hp0 : 0 < p0) (hp0p : p0 ≤ p) (hp1 : p
 private theorem binomial_apply_eq_sum (n : ℕ) (p : I) (S : Set ℕ) [DecidablePred (· ∈ S)] :
     Bin(n, p) S = ENNReal.ofReal (∑ k ∈ (Finset.Iic n).filter (· ∈ S),
       (n.choose k : ℝ) * (p : ℝ) ^ k * (1 - (p : ℝ)) ^ (n - k)) := by
-  rw [binomial_eq_sum_dirac, Measure.finsetSum_apply, ENNReal.ofReal_sum_of_nonneg
+  rw [binomial_eq_sum_dirac, _root_.sum_apply, ENNReal.ofReal_sum_of_nonneg
     (fun k _ => binomial_nonneg), Finset.sum_filter]
   refine Finset.sum_congr rfl fun k _ => ?_
-  rw [Measure.smul_apply, Measure.dirac_apply' _ (MeasurableSet.of_discrete), smul_eq_mul]
+  rw [_root_.smul_apply, Measure.dirac_apply' _ (MeasurableSet.of_discrete), smul_eq_mul]
   by_cases hk : k ∈ S <;> simp [hk]
 
 /-- Convexity of `h(y) = 2y² + y⁴/4`: `h(y) ≥ h(u) + (y − u)(4u + u³)`. -/
@@ -504,7 +504,7 @@ theorem binomial_measure_eq_le {p0 : ℝ} (hp0 : 0 < p0) (n : ℕ) (p : I) (hp0p
       have := ha.trans hb.symm
       have := mul_left_cancel₀ hsn this
       linarith
-    rw [div_left_inj' hn] at this
+    rw [div_left_inj₀ hn] at this
     exact_mod_cast this
   have hterm : ∀ k ∈ T, (n.choose k : ℝ) * (p : ℝ) ^ k * (1 - (p : ℝ)) ^ (n - k) ≤
       20 / p0 ^ 2 / √n * exp (-(2 * x ^ 2 + x ^ 4 / (4 * n))) := by

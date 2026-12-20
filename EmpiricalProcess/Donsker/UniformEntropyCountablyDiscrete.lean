@@ -84,13 +84,13 @@ theorem isFinitelyDiscrete_discreteTruncation (x : ℕ → 𝒳) (w : ℕ → �
 theorem discreteTruncation_le (x : ℕ → 𝒳) (w : ℕ → ℝ≥0) (N : ℕ) :
     discreteTruncation x w N ≤ Measure.sum fun j => (w j : ℝ≥0∞) • Measure.dirac (x j) := by
   refine Measure.le_iff.2 fun s hs => ?_
-  rw [Measure.sum_apply _ hs, discreteTruncation, Measure.coe_finsetSum, Finset.sum_apply]
-  exact ENNReal.sum_le_tsum _
+  rw [Measure.sum_apply _ hs, discreteTruncation, FunLike.coe_sum, Finset.sum_apply]
+  exact sum_le_tsum _
 
 theorem le_discreteTruncation (x : ℕ → 𝒳) (w : ℕ → ℝ≥0) {j N : ℕ} (hj : j < N) :
     (w j : ℝ≥0∞) • Measure.dirac (x j) ≤ discreteTruncation x w N := by
   refine Measure.le_iff.2 fun s hs => ?_
-  rw [discreteTruncation, Measure.coe_finsetSum, Finset.sum_apply]
+  rw [discreteTruncation, FunLike.coe_sum, Finset.sum_apply]
   exact Finset.single_le_sum (f := fun i => ((w i : ℝ≥0∞) • Measure.dirac (x i)) s)
     (fun _ _ => zero_le) (Finset.mem_range.2 hj)
 
@@ -184,7 +184,7 @@ theorem IsFinitelyDiscrete.isCountablyDiscrete [Nonempty 𝒳] {Q : Measure 𝒳
   refine ⟨fun j => if h : j < m then x ⟨j, h⟩ else Classical.arbitrary 𝒳,
     fun j => if h : j < m then w ⟨j, h⟩ else 0, ?_⟩
   ext s hs
-  rw [Measure.sum_apply _ hs, Measure.coe_finsetSum, Finset.sum_apply,
+  rw [Measure.sum_apply _ hs, FunLike.coe_sum, Finset.sum_apply,
     tsum_eq_sum (s := Finset.range m) fun j hj => by
       rw [Finset.mem_range] at hj
       simp [hj]]

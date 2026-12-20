@@ -317,7 +317,7 @@ omit [IsProbabilityMeasure P] in
 /-- `|𝔾ₙ f| ≤ √n |n⁻¹ ∑ (f(yᵢ) − P f)|`, the bridge between `empProc` and `empiricalSup`. -/
 theorem abs_empProc_le_sqrt_mul (f : 𝒳 → ℝ) (y : Fin n → 𝒳) :
     |empProc P f y| ≤ √(n : ℝ) * ‖(n : ℝ)⁻¹ * ∑ i, (f (y i) - ∫ z, f z ∂P)‖ₑ.toReal := by
-  rw [toReal_enorm, Real.norm_eq_abs]
+  rw [toReal_eNorm, Real.norm_eq_abs]
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · simp [empProc]
   have hs : (√(n : ℝ))⁻¹ = √(n : ℝ) * (n : ℝ)⁻¹ := by
@@ -406,7 +406,7 @@ theorem negContrastSupMean_le_of_shift {S : Set Θ} {m : Θ → 𝒳 → ℝ} {B
       obtain ⟨g, θ, hθ, rfl⟩ := g
       refine (abs_empProc_le_sqrt_mul _ y).trans (mul_le_mul_of_nonneg_left ?_
         (Real.sqrt_nonneg _))
-      rw [toReal_enorm, Real.norm_eq_abs]
+      rw [toReal_eNorm, Real.norm_eq_abs]
       exact abs_mean_sub_integral_le (fun z => by rw [abs_neg]; exact hmB θ hθ z) hB y
   set T : (Fin n → 𝒳) → ℝ := fun y => ⨆ g : ((fun θ x => -m θ x) '' S), empProc P (g : 𝒳 → ℝ) y
     with hT

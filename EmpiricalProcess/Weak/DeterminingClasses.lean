@@ -573,7 +573,7 @@ theorem expNegPos_zero : expNegPos (0 : ι → ℕ) = 1 := by
 
 theorem expNegPos_add (m m' : ι → ℕ) : expNegPos (m + m') = expNegPos m * expNegPos m' := by
   ext x
-  simp only [expNegPos_apply, BoundedContinuousFunction.coe_mul, Pi.mul_apply, ← Real.exp_add,
+  simp only [expNegPos_apply, FunLike.coe_mul, Pi.mul_apply, ← Real.exp_add,
     Pi.add_apply, Nat.cast_add, add_mul, Finset.sum_add_distrib, neg_add]
 
 theorem expNegPos_eq_of_mem {m : ι → ℕ} {x : EuclideanSpace ℝ ι} (hx : x ∈ nonnegOrthant) :
@@ -619,7 +619,7 @@ theorem ext_of_integral_expNegPos {ρ L : Measure (EuclideanSpace ℝ ι)} [IsFi
       map_mul' := fun m m' => by
         ext x
         simp only [toAdd_mul, expNegPos_add, BoundedContinuousFunction.compContinuous_apply,
-          ContinuousMap.coe_mk, BoundedContinuousFunction.coe_mul, Pi.mul_apply] }
+          ContinuousMap.coe_mk, FunLike.coe_mul, Pi.mul_apply] }
   have he : ∀ m x, e m x = expNegPos (Multiplicative.toAdd m) (x : EuclideanSpace ℝ ι) :=
     fun _ _ => rfl
   have hint : ∀ (π : Measure (EuclideanSpace ℝ ι)), π Oᶜ = 0 → ∀ m,
@@ -664,11 +664,11 @@ theorem ext_of_integral_expNegPos {ρ L : Measure (EuclideanSpace ℝ ι)} [IsFi
       rw [hint ρ hρ, hint L hL, h]
     · simp
     · intro f g _ _ hf hg
-      simp only [BoundedContinuousFunction.coe_add, Pi.add_apply]
+      simp only [FunLike.coe_add, Pi.add_apply]
       rw [integral_add (f.integrable _) (g.integrable _),
         integral_add (f.integrable _) (g.integrable _), hf, hg]
     · intro c f _ hf
-      simp only [BoundedContinuousFunction.coe_smul, Pi.smul_apply, smul_eq_mul]
+      simp only [FunLike.coe_smul, Pi.smul_apply, smul_eq_mul]
       rw [integral_const_mul, integral_const_mul, hf]
 
 theorem expNegPos_nsmul (m : ι → ℕ) (i : ℕ) : expNegPos (i • m) = expNegPos m ^ i := by
@@ -709,7 +709,7 @@ theorem integral_laplaceTail (j : ι) (N : ℕ) (ρ : Measure (EuclideanSpace �
       (-1 : ℝ) ^ i * (N.choose i : ℝ) * expNegPos (i • Pi.single j 1) x := fun x => by
     rw [laplaceTail, sub_eq_neg_add, add_pow]
     refine Finset.sum_congr rfl fun i _ => ?_
-    rw [expNegPos_nsmul, BoundedContinuousFunction.coe_pow, Pi.pow_apply, neg_pow, one_pow,
+    rw [expNegPos_nsmul, FunLike.coe_pow, Pi.pow_apply, neg_pow, one_pow,
       mul_one]
     ring
   simp_rw [hpt]

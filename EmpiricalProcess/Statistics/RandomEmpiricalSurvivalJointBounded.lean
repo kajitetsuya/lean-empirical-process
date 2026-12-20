@@ -178,7 +178,7 @@ theorem operator_coordinate_difference (E : H →L[ℝ] lp (fun _ : Data ↦ ι 
     (h k : H) (x : Data) (j : ι) :
     |(E h) x j - (E k) x j| ≤ coeff E * ‖h - k‖ := by
   have he : (E (h - k)) x j = (E h) x j - (E k) x j := by
-    rw [map_sub, lp.coeFn_sub]
+    rw [map_sub, FunLike.coe_sub]
     rfl
   rw [← he]
   exact (operator_coordinate_bound E (h - k) x j).trans
@@ -194,7 +194,7 @@ theorem criterion_scaled (ν : Θ → Measure (ι → ℝ)) (U : Data → ι →
     (n : ℕ) (θ : Θ) (h : H) (x : Data) :
     criterion ν U E θ ((Real.sqrt n)⁻¹ • h) x =
       (ν θ).real (Ici (localRaw U E n h x)) := by
-  rw [criterion, map_smul, lp.coeFn_smul]
+  rw [criterion, map_smul, FunLike.coe_smul]
   rfl
 
 /-- For a fixed direction with measurable evaluation, every finite sum of marginal threshold-window
@@ -613,7 +613,7 @@ theorem tendsto_measure_sup_empProc_survival_joint_bounded
   have hzero (θ : Θ) : criterion ν U E θ (0 : H) =
       fun x ↦ (ν θ).real (Ici (U x)) := by
     funext x
-    simp only [criterion, map_zero, lp.coeFn_zero, Pi.zero_apply, add_zero]
+    simp only [criterion, map_zero, FunLike.coe_zero, Pi.zero_apply, add_zero]
   have hscaled (n : ℕ) (θ : Θ) (h : H) :
       criterion ν U E θ ((Real.sqrt n)⁻¹ • h) =
         fun x : Data ↦ (ν θ).real (Ici (localRaw U E n h x)) := by
@@ -977,7 +977,7 @@ actual direction.
 Local compact-density application of van der Vaart and Wellner (2023), Lemma 3.13.17, pp.
 577–578, and Theorem 3.13.9, pp. 572–573. -/
 theorem embedding_apply (a : ℝ) (v : Vec) : (embedding a) v = a • direction v := by
-  rw [embedding, ContinuousLinearMap.toSpanSingleton_apply, lp.coeFn_smul]
+  rw [embedding, ContinuousLinearMap.toSpanSingleton_apply, FunLike.coe_smul]
   rfl
 
 /-- For each fixed real parameter, the actual perturbation evaluated on data is continuous.

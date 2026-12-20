@@ -92,7 +92,7 @@ theorem efronMeasure_forall_mem_eq {n : ℕ} (i : Fin n) (S : Finset (Fin n)) :
       · simp [hj]
     · simpa [hj] using h j
   have hsing : unifLaw (id : Fin n → Fin n) {i} = (n : ℝ≥0∞)⁻¹ := by
-    simp only [unifLaw, Measure.smul_apply, Measure.coe_finsetSum, Finset.sum_apply,
+    simp only [unifLaw, _root_.smul_apply, FunLike.coe_sum, Finset.sum_apply,
       Fintype.card_fin, smul_eq_mul, id]
     rw [Finset.sum_eq_single i (fun b _ hb => by simp [hb])
       (fun h => absurd (Finset.mem_univ i) h)]

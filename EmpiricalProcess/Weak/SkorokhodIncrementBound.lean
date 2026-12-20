@@ -596,7 +596,7 @@ theorem measure_lt_minIncrement_le_geometric {Ω : Type*} [MeasurableSpace Ω] {
     rw [hDdef]; exact mul_nonneg (by linarith) (by positivity)
   calc μ _ ≤ μ (⋃ i, ⋃ b ∈ W (k + i), {ω | η (k + i) < a (k + i) b ω}) := measure_mono hsub
     _ ≤ ∑' i, μ (⋃ b ∈ W (k + i), {ω | η (k + i) < a (k + i) b ω}) := measure_iUnion_le _
-    _ ≤ ∑' i, ENNReal.ofReal (D * ρ ^ (k + i)) := ENNReal.tsum_le_tsum fun i => hlev (k + i)
+    _ ≤ ∑' i, ENNReal.ofReal (D * ρ ^ (k + i)) := tsum_le_tsum fun i => hlev (k + i)
     _ = ENNReal.ofReal (D * ρ ^ k * (1 - ρ)⁻¹) := by
         have hfun : (fun i => D * ρ ^ (k + i)) = fun i => D * ρ ^ k * ρ ^ i :=
           funext fun i => by rw [pow_add]; ring

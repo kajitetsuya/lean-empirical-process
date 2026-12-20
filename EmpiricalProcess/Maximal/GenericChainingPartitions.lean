@@ -161,7 +161,7 @@ theorem IsAdmissiblePartition.isAdmissibleSeq [Nonempty T] {c : ℕ → T → �
 the partition bound (p. 159). -/
 theorem chainSum_partPoints_le (c : ℕ → T → ℕ) (t : T) :
     chainSum (partPoints c) t ≤ partitionSum c t :=
-  ENNReal.tsum_le_tsum fun j => mul_le_mul_left (infEDist_partPoints_le c j t) _
+  tsum_le_tsum fun j => mul_le_mul_left (infEDist_partPoints_le c j t) _
 
 omit [PseudoEMetricSpace T] in
 theorem card_fiber_partPoints_le (c : ℕ → T → ℕ) (j k : ℕ) :
@@ -184,10 +184,10 @@ theorem tsum_infEDist_partPoints_le (c : ℕ → T → ℕ) (j : ℕ) :
   set A := partPoints c (j + 1)
   calc ∑' u : A, infEDist (u : T) (partPoints c j) * 4 ^ j
       ≤ ∑' u : A, ediam {s | c j s = c j u} * 4 ^ j :=
-        ENNReal.tsum_le_tsum fun u => mul_le_mul_left (infEDist_partPoints_le c j u) _
+        tsum_le_tsum fun u => mul_le_mul_left (infEDist_partPoints_le c j u) _
     _ = ∑' k : ℕ, ∑' u : ((fun u : A => c j u) ⁻¹' {k}),
           ediam {s | c j s = c j (u : A)} * 4 ^ j :=
-        (ENNReal.tsum_fiberwise (fun u : A => ediam {s | c j s = c j u} * 4 ^ j) _).symm
+        (tsum_fiberwise (fun u : A => ediam {s | c j s = c j u} * 4 ^ j) _).symm
     _ = ∑' k : ℕ, ∑' _ : ((fun u : A => c j u) ⁻¹' {k}), ediam {s | c j s = k} * 4 ^ j := by
         refine tsum_congr fun k => tsum_congr fun u => ?_
         have hu : c j ((u : A) : T) = k := u.2
@@ -195,7 +195,7 @@ theorem tsum_infEDist_partPoints_le (c : ℕ → T → ℕ) (j : ℕ) :
     _ = ∑' k : ℕ, (ENat.card ((fun u : A => c j u) ⁻¹' {k}) : ℝ≥0∞) *
           (ediam {s | c j s = k} * 4 ^ j) :=
         tsum_congr fun k => ENNReal.tsum_const _
-    _ ≤ _ := ENNReal.tsum_le_tsum fun k => by
+    _ ≤ _ := tsum_le_tsum fun k => by
         rw [mul_assoc]
         gcongr
         exact card_fiber_partPoints_le c j k
@@ -203,7 +203,7 @@ theorem tsum_infEDist_partPoints_le (c : ℕ → T → ℕ) (j : ℕ) :
 /-- The second series of Theorem 2.2.14 for the chosen points is dominated by the second series
 of the partition bound (p. 159). -/
 theorem chainAvg_partPoints_le (c : ℕ → T → ℕ) : chainAvg ψ (partPoints c) ≤ partitionAvg ψ c :=
-  ENNReal.tsum_le_tsum fun j => mul_le_mul_right (tsum_infEDist_partPoints_le c j) _
+  tsum_le_tsum fun j => mul_le_mul_right (tsum_infEDist_partPoints_le c j) _
 
 end Partitions
 
@@ -349,7 +349,7 @@ theorem exists_admissibleSeq_of_pow (hψ : MonotoneOn ψ (Ici 0)) (hr : 1 < r) (
         = ∑' i, infEDist t (S (powIndex r i)) * 4 ^ i := rfl
       _ ≤ ∑' i, ENNReal.ofReal r *
             (infEDist t (S (powIndex r i)) * ENNReal.ofReal r ^ powIndex r i) := by
-          refine ENNReal.tsum_le_tsum fun i => ?_
+          refine tsum_le_tsum fun i => ?_
           rw [mul_left_comm]
           refine mul_le_mul_right ?_ _
           rw [four_pow_eq_ofReal, ← ENNReal.ofReal_pow hr0, ← ENNReal.ofReal_mul hr0,
@@ -358,7 +358,7 @@ theorem exists_admissibleSeq_of_pow (hψ : MonotoneOn ψ (Ici 0)) (hr : 1 < r) (
       _ = ENNReal.ofReal r *
             ∑' i, infEDist t (S (powIndex r i)) * ENNReal.ofReal r ^ powIndex r i :=
           ENNReal.tsum_mul_left
-      _ ≤ _ := mul_le_mul_right (ENNReal.tsum_comp_le_tsum_of_injective
+      _ ≤ _ := mul_le_mul_right (tsum_comp_le_tsum_of_injective
           (powIndex_strictMono hr hr4).injective
           (fun j => infEDist t (S j) * ENNReal.ofReal r ^ j)) _
 
@@ -377,7 +377,7 @@ theorem tsum_pow_powBlock_fiber_le (hr : 1 < r) (hr4 : r ≤ 4) (j : ℕ) :
     omega
   calc ∑' i : (powBlock r ⁻¹' {j}), ENNReal.ofReal r ^ (i : ℕ)
       ≤ ∑' i : (↑(Finset.range n) : Set ℕ), ENNReal.ofReal r ^ (i : ℕ) :=
-        ENNReal.tsum_mono_subtype _ hsub
+        tsum_mono_subtype _ hsub
     _ = ∑ i ∈ Finset.range n, ENNReal.ofReal r ^ i := Finset.tsum_subtype _ _
     _ = ENNReal.ofReal (∑ i ∈ Finset.range n, r ^ i) := by
         rw [ENNReal.ofReal_sum_of_nonneg (fun i _ => by positivity)]
@@ -420,7 +420,7 @@ theorem exists_powSeq_of_admissible (hψ : MonotoneOn ψ (Ici 0)) (hr : 1 < r) (
   · set g : ℕ → ℝ≥0∞ := fun j => infEDist t (S j)
     calc ∑' i, infEDist t (S (powBlock r i)) * ENNReal.ofReal r ^ i
         = ∑' j, ∑' i : (powBlock r ⁻¹' {j}), g (powBlock r i) * ENNReal.ofReal r ^ (i : ℕ) :=
-          (ENNReal.tsum_fiberwise (fun i => g (powBlock r i) * ENNReal.ofReal r ^ i) _).symm
+          (tsum_fiberwise (fun i => g (powBlock r i) * ENNReal.ofReal r ^ i) _).symm
       _ = ∑' j, g j * ∑' i : (powBlock r ⁻¹' {j}), ENNReal.ofReal r ^ (i : ℕ) := by
           refine tsum_congr fun j => ?_
           rw [← ENNReal.tsum_mul_left]
@@ -428,7 +428,7 @@ theorem exists_powSeq_of_admissible (hψ : MonotoneOn ψ (Ici 0)) (hr : 1 < r) (
           have hi : powBlock r (i : ℕ) = j := i.2
           rw [hi]
       _ ≤ ∑' j, g j * (ENNReal.ofReal (4 * r / (r - 1)) * 4 ^ j) :=
-          ENNReal.tsum_le_tsum fun j => mul_le_mul_right (tsum_pow_powBlock_fiber_le hr hr4 j) _
+          tsum_le_tsum fun j => mul_le_mul_right (tsum_pow_powBlock_fiber_le hr hr4 j) _
       _ = ENNReal.ofReal (4 * r / (r - 1)) * chainSum S t := by
           rw [chainSum, ← ENNReal.tsum_mul_left]
           exact tsum_congr fun j => by ring
@@ -718,14 +718,14 @@ theorem exists_ringPartition {r : ℝ} (hr : 1 < r) {U : ℕ → Set T} (hfin : 
     have hsplit : ∑' j, ediam (partCell c j t) * w ^ j =
         ∑ j ∈ Finset.range k, ediam (partCell c j t) * w ^ j +
           ∑' i, ediam (partCell c (i + k) t) * w ^ (i + k) :=
-      (ENNReal.summable.sum_add_tsum_nat_add' (f := fun j => ediam (partCell c j t) * w ^ j)).symm
+      (CompleteLattice.summable.sum_add_tsum_nat_add' (f := fun j => ediam (partCell c j t) * w ^ j)).symm
     have h1 : ∑ j ∈ Finset.range k, ediam (partCell c j t) * w ^ j ≤
         D * ∑ j ∈ Finset.range k, w ^ j := by
       rw [Finset.mul_sum]
       exact Finset.sum_le_sum fun j _ => mul_le_mul_left (ediam_mono (subset_univ _)) _
     have h2 : ∑' i, ediam (partCell c (i + k) t) * w ^ (i + k) ≤
         ∑' i, 2 * (w * infEDist t (U i) + ρ ^ (2 * i + 1) * D) * w ^ (i + k) :=
-      ENNReal.tsum_le_tsum fun i => by
+      tsum_le_tsum fun i => by
         rw [hshift]
         exact mul_le_mul_left (hcell i) _
     have h3 : ∑' i, 2 * (w * infEDist t (U i) + ρ ^ (2 * i + 1) * D) * w ^ (i + k) =
@@ -735,7 +735,7 @@ theorem exists_ringPartition {r : ℝ} (hr : 1 < r) {U : ℕ → Set T} (hfin : 
           2 * w ^ (k + 1) * (infEDist t (U i) * w ^ i) +
             D * (2 * w ^ k) * (ρ ^ (2 * i + 1) * w ^ i) := fun i => by ring
       simp_rw [hpt]
-      rw [ENNReal.tsum_add, ENNReal.tsum_mul_left, ENNReal.tsum_mul_left]
+      rw [tsum_add, ENNReal.tsum_mul_left, ENNReal.tsum_mul_left]
       ring
     rw [hsplit]
     calc _ ≤ D * ∑ j ∈ Finset.range k, w ^ j +
@@ -803,7 +803,7 @@ theorem exists_nestedPartition_psiExp {p r : ℝ} (hp : 0 < p) (hr : 1 < r) (hr4
         rw [not_nonempty_iff_eq_empty] at hj
         have htop : ⨆ t, chainSum S t = ⊤ := by
           refine top_unique (le_iSup_of_le (Classical.arbitrary T) ?_)
-          refine le_trans ?_ (ENNReal.le_tsum j)
+          refine le_trans ?_ (le_tsum _ j)
           rw [hj, infEDist_empty, ENNReal.top_mul (pow_ne_zero _ four_ne_zero)]
         rw [htop, ENNReal.mul_top hK0]
         exact le_top
@@ -849,7 +849,7 @@ theorem exists_nestedPartition_psiExp {p r : ℝ} (hp : 0 < p) (hr : 1 < r) (hr4
       have hD : ediam (univ : Set T) ≤ 2 * M := by
         refine (ediam_univ_le_two_mul_iSup hU0.le).trans
           (mul_le_mul_right (iSup_mono fun t => ?_) 2)
-        refine le_trans ?_ (ENNReal.le_tsum 0)
+        refine le_trans ?_ (le_tsum _ 0)
         rw [pow_zero, mul_one]
       have hM : M ≤ ENNReal.ofReal (4 * r / (r - 1)) * ⨆ t, chainSum S t := by
         refine iSup_le fun t => (hUsum t).trans ?_
@@ -912,7 +912,7 @@ theorem exists_gammaFunctional_le {p : ℝ} (hp : 1 / 2 ≤ p) :
   refine iInf_le_of_le c ?_
   refine iInf_le_of_le hnest ?_
   refine iInf_le_of_le hcount' ?_
-  refine iSup_mono fun t => ENNReal.tsum_le_tsum fun j => le_of_eq ?_
+  refine iSup_mono fun t => tsum_le_tsum fun j => le_of_eq ?_
   rw [ofReal_two_rpow_pow]
   rfl
 
@@ -970,7 +970,7 @@ theorem exists_admissibleSeq_of_gammaPartition {p : ℝ} (hp : 1 / 2 ≤ p) [Non
     (fun j _ => hcount' j)
   refine ⟨_, hadm, fun i => partPoints_nonempty c _, ?_⟩
   rw [ENNReal.mul_iSup]
-  refine iSup_mono fun t => (hsum t).trans (mul_le_mul_right (ENNReal.tsum_le_tsum fun j => ?_) _)
+  refine iSup_mono fun t => (hsum t).trans (mul_le_mul_right (tsum_le_tsum fun j => ?_) _)
   rw [ofReal_two_rpow_pow]
   exact mul_le_mul_left (infEDist_partPoints_le c j t) _
 

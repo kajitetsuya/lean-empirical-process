@@ -164,7 +164,7 @@ theorem tsum_measure_jointStarAvg_gt_le_envelope (P : Measure 𝒳) [IsProbabili
       have h2lt : (2 : ℝ≥0∞) ^ (2 * l) ≠ ⊤ := ENNReal.pow_ne_top h2t
       rw [mul_comm l 2] at hsq
       exact (ENNReal.mul_lt_mul_iff_right h2l0 h2lt).1 hsq
-  calc _ ≤ ∑' n : ℕ, 2 ^ 33 * dyadicConv P V c n := ENNReal.tsum_le_tsum hn
+  calc _ ≤ ∑' n : ℕ, 2 ^ 33 * dyadicConv P V c n := tsum_le_tsum hn
     _ = 2 ^ 33 * ∑' n : ℕ, dyadicConv P V c n := ENNReal.tsum_mul_left
     _ ≤ 2 ^ 33 * (2 * ∑' j : ℤ, dyadicTail P V c j) := mul_le_mul_right tsum_dyadicConv_le _
     _ ≤ 2 ^ 33 * (2 * (2 * c⁻¹ * ∫⁻ y, V y ∂P)) :=
@@ -804,7 +804,7 @@ private theorem sourceAvg_zero_moment_ae
     filter_upwards [hp] with q hq
     change (⨆ h ∈ H, ‖∑ i : Fin N, ξ i q.2 * h (q.1 i)‖ₑ) = 0
     refine le_antisymm (iSup₂_le fun h hh => ?_) zero_le
-    simp only [hq, zero_mul, Finset.sum_const_zero, enorm_zero, le_refl]
+    simp only [hq, zero_mul, Finset.sum_const_zero, eNorm_zero, le_refl]
   have hc : measurableCover ((canonLaw P).prod Q) T =ᵐ[(canonLaw P).prod Q] 0 := by
     filter_upwards [measurableCover_ae_le (μ := (canonLaw P).prod Q)
       measurable_const hraw.le] with q hq

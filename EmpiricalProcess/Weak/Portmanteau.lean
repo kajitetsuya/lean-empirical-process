@@ -36,7 +36,7 @@ omit [MeasurableSpace D] in
 theorem outerLIntegral_comp_lt_top {Ω' : Type*} [MeasurableSpace Ω'] (ν : Measure Ω')
     [IsFiniteMeasure ν] (Y : Ω' → D) (g : D →ᵇ ℝ≥0) :
     outerLIntegral ν (fun ω => (g (Y ω) : ℝ≥0∞)) < ∞ := by
-  refine (outerLIntegral_le_lintegral (U := fun _ => ((nndist g 0 : ℝ≥0) : ℝ≥0∞))
+  refine (outerLIntegral_le_lintegral (U := fun _ => ((NNDist.nnDist g 0 : ℝ≥0) : ℝ≥0∞))
     measurable_const fun ω => ENNReal.coe_le_coe.2
       (BoundedContinuousFunction.NNReal.upper_bound g (Y ω))).trans_lt ?_
   rw [lintegral_const]

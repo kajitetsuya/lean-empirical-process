@@ -128,10 +128,10 @@ theorem exists_solution_one_add_of_lipschitz {K : (α →ᵇ ℝ) →L[ℝ] (α 
     (e.symm : (α →ᵇ ℝ) →L[ℝ] (α →ᵇ ℝ)).le_opNorm g
   refine ⟨e.symm g, hsol, hn, fun x y => ?_⟩
   have hx : e.symm g x = g x - K (e.symm g) x := by
-    have := congrArg (fun f : α →ᵇ ℝ => f x) hsol; simp only [coe_add, Pi.add_apply] at this
+    have := congrArg (fun f : α →ᵇ ℝ => f x) hsol; simp only [FunLike.coe_add, Pi.add_apply] at this
     linarith
   have hy : e.symm g y = g y - K (e.symm g) y := by
-    have := congrArg (fun f : α →ᵇ ℝ => f y) hsol; simp only [coe_add, Pi.add_apply] at this
+    have := congrArg (fun f : α →ᵇ ℝ => f y) hsol; simp only [FunLike.coe_add, Pi.add_apply] at this
     linarith
   rw [hx, hy]
   have hc : c * ‖e.symm g‖ * dist x y ≤
@@ -524,7 +524,7 @@ theorem injective_one_add_mixtureFredholmOp :
         -mixtureAdjoint μ p b z + d / I * mixtureAdjoint μ p ℓ z := by
       intro z hz
       have := congrArg (fun f : Icc (-M) M →ᵇ ℝ => f ⟨z, abs_le.1 hz⟩) hh
-      simp only [coe_add, Pi.add_apply, coe_zero, Pi.zero_apply, mixtureFredholmOp_apply,
+      simp only [FunLike.coe_add, Pi.add_apply, FunLike.coe_zero, Pi.zero_apply, mixtureFredholmOp_apply,
         H.eq_mixtureFredholmFun_of_mem hz] at this
       have hu' : u z = h ⟨z, abs_le.1 hz⟩ := IccExtend_of_mem H.neg_le _ (abs_le.1 hz)
       rw [hu']
@@ -771,7 +771,7 @@ theorem exists_mem_lipUnitClass_solution : ∃ S, 0 < S ∧ ∀ g ∈ lipUnitCla
               mul_zero, add_zero]
     have hpt : u z + (mixtureAdjoint μ p b z - d / I * mixtureAdjoint μ p ℓ z) = g z := by
       have := congrArg (fun f : Icc (-M) M →ᵇ ℝ => f ⟨z, abs_le.1 hz⟩) hh
-      simp only [coe_add, Pi.add_apply, mixtureFredholmOp_apply,
+      simp only [FunLike.coe_add, Pi.add_apply, mixtureFredholmOp_apply,
         H.eq_mixtureFredholmFun_of_mem hz] at this
       have hu' : u z = h ⟨z, abs_le.1 hz⟩ := IccExtend_of_mem H.neg_le _ (abs_le.1 hz)
       rw [hu']

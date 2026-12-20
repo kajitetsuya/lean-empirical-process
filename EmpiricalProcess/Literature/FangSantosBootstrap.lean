@@ -379,6 +379,7 @@ private lemma exists_simultaneous_bounds {A : Type*} [MeasurableSpace A]
   rw [add_tsub_cancel_of_le ht1.le] at hlt
   exact absurd (hle.trans_lt hlt) (lt_irrefl 1)
 
+omit [NormedSpace ℝ D] in
 private lemma eventually_exists_near_of_weakConv {A : ℕ → Type*} [∀ n, MeasurableSpace (A n)]
     {P : ∀ n, Measure (A n)} [∀ n, IsProbabilityMeasure (P n)]
     {X : ∀ n, A n → D} {L : Measure D} (hconv : WeakConv P X atTop L)
@@ -400,6 +401,7 @@ private lemma eventually_exists_near_of_weakConv {A : ℕ → Type*} [∀ n, Mea
   filter_upwards [hB1, (tendsto_order.1 hB23).2 _ (tsub_pos_of_lt ht1)] with n h1 h23
   exact exists_simultaneous_bounds (P n) (fun ω => X n ω ∈ ball a c) (f n) (g n) ht1 h1 h23
 
+omit [NormedSpace ℝ D] [MeasurableSpace D] [BorelSpace D] [NormedSpace ℝ E] [MeasurableSpace E] [BorelSpace E] in
 private lemma translate_close_on_thickening (F : D × D → E) {K : Set D}
     {a x y : D} {c ρ ε : ℝ} (hcρ : c ≤ ρ) (hρ : 0 < ρ)
     (hUC : ∀ k ∈ K ×ˢ ({a} : Set D), ∀ u, dist k u < ρ → dist (F k) (F u) < ε)
@@ -414,6 +416,7 @@ private lemma translate_close_on_thickening (F : D × D → E) {K : Set D}
     exact max_lt (hdk.trans_le hcρ) hρ)
   linarith only [u1, u2, dist_triangle_left (F (x, y)) (F (x, a)) (F (k, a))]
 
+omit [NormedSpace ℝ E] [BorelSpace E] in
 private lemma dBL_four_steps (A B C G H : Measure E)
     [IsProbabilityMeasure A] [IsProbabilityMeasure B] [IsProbabilityMeasure C]
     [IsProbabilityMeasure G] [IsProbabilityMeasure H] {ε x y : ℝ}
@@ -424,6 +427,7 @@ private lemma dBL_four_steps (A B C G H : Measure E)
   linarith only [h1, h2, h3, h4, hx, hy, dBL_triangle A B H, dBL_triangle B C H,
     dBL_triangle C G H, dBL_comm A B, dBL_comm B C, dBL_comm C G]
 
+omit [NormedSpace ℝ D] [NormedSpace ℝ E] in
 private lemma bootstrap_translate_bound {W : Type*} [Fintype W] [Nonempty W]
     (V : W → D) (A B : W → E) (ψ : D → E) (hψ : Continuous ψ)
     (L : Measure D) [IsProbabilityMeasure L] (H : Measure E) [IsProbabilityMeasure H]
@@ -448,6 +452,7 @@ private lemma bootstrap_translate_bound {W : Type*} [Fintype W] [Nonempty W]
       (ε := 2 * (ε / 8)) (by positivity) h2)
     h3 h4
 
+omit [MeasurableSpace D] [BorelSpace D] [MeasurableSpace E] [BorelSpace E] in
 private lemma eventually_translate_approx {φ : D → E} {Dφ D₀ : Set D}
     {P : D} {φ' : D → E} (hφ : HadamardDirDiff φ Dφ P D₀ φ') (hφ' : Continuous φ')
     (hadd : ∀ x ∈ D₀, ∀ y ∈ D₀, x + y ∈ D₀) {r : ℕ → ℝ} (hr : Tendsto r atTop atTop)

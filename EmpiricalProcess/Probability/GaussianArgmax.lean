@@ -323,10 +323,7 @@ theorem bddAbove_and_sSup_eq_of_isMax {f : T → ℝ} [TopologicalSpace T] (hf :
     obtain ⟨d, hdD, hdW, hdU⟩ := hD.inter_nhds_nonempty hW'
     exact ⟨f d, hdW, ⟨d, hdD⟩, hdU, rfl⟩
   have hlub := isLUB_of_mem_closure hub hcl
-  have hne : S.Nonempty := by
-    obtain ⟨d, hdU, hdD⟩ := hD.inter_open_nonempty U hU ⟨t₀, ht₀⟩
-    exact ⟨f d, ⟨d, hdD⟩, hdU, rfl⟩
-  exact ⟨⟨f t₀, hub⟩, hlub.csSup_eq hne⟩
+  exact ⟨⟨f t₀, hub⟩, hlub.sSup_eq⟩
 
 /-- **Proposition A.2.25, general form** (p. 616). Let `X` be a Gaussian process (Mathlib's
 `IsGaussianProcess`, not necessarily centred) indexed by a second-countable topological space

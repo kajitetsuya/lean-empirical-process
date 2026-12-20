@@ -339,7 +339,7 @@ theorem condWeakConvOuterProb_msVecExample_bootstrap_argmax :
         (measurable_snd.comp measurable_snd)
     have hnull' : msVecExample {z : Bool × ℝ × E2 | z.2.2 ∉ ({msVecBasis 0, msVecBasis 1} :
         Set E2)} = 0 := by
-      rw [msVecExample, Measure.add_apply, Measure.smul_apply, Measure.smul_apply,
+      rw [msVecExample, _root_.add_apply, _root_.smul_apply, _root_.smul_apply,
         Measure.map_apply (measurable_msVecEmbed _) hS,
         Measure.map_apply (measurable_msVecEmbed _) hS]
       have e : ∀ j : Fin 2, msVecEmbed (msVecBasis j) ⁻¹' {z : Bool × ℝ × E2 |

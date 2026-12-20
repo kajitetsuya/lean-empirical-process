@@ -122,7 +122,7 @@ theorem limFun_neg (f : LInf T →ᵇ ℝ) :
       (∫ v, f (realStep jf v) ∂(Lm k c))).abs (h1.mono fun i hi => hi)
     have hl2 := le_of_tendsto ((tendsto_limFun Lm htight hmarg (-f)).sub_const
       (∫ v, (-f) (realStep jf v) ∂(Lm k c))).abs (h2.mono fun i hi => hi)
-    simp only [BoundedContinuousFunction.coe_neg, Pi.neg_apply, integral_neg] at hl2
+    simp only [FunLike.coe_neg, Pi.neg_apply, integral_neg] at hl2
     rw [abs_le] at hl1 hl2
     linarith [hl1.1, hl1.2, hl2.1, hl2.2]
   · -- `0 ≤ L(−f) + L(f)`, from `0 = E* 0 ≤ E*(−f) + E* f`
@@ -132,7 +132,7 @@ theorem limFun_neg (f : LInf T →ᵇ ℝ) :
       (tendsto_limFun Lm htight hmarg (-f)).add (tendsto_limFun Lm htight hmarg f)
     refine ge_of_tendsto' hsum fun i => ?_
     have := outerExp_add_le (μ := μ i) (isBoundedMap_comp (-f) (X i)) (isBoundedMap_comp f (X i))
-    simp only [BoundedContinuousFunction.coe_neg, Pi.neg_apply, neg_add_cancel] at this
+    simp only [FunLike.coe_neg, Pi.neg_apply, neg_add_cancel] at this
     rw [outerExp_const] at this
     simpa using this
 
@@ -176,7 +176,7 @@ theorem limFun_nonneg (f : LInf T →ᵇ ℝ) (hf : ∀ x, 0 ≤ f x) : 0 ≤ li
 
 theorem limFun_one : limFun Lm htight hmarg 1 = 1 :=
   tendsto_nhds_unique (tendsto_limFun Lm htight hmarg 1) (by
-    simp only [BoundedContinuousFunction.coe_one, Pi.one_apply]
+    simp only [FunLike.coe_one, Pi.one_apply]
     simp_rw [outerExp_const]
     exact tendsto_const_nhds)
 

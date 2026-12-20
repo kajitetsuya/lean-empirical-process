@@ -114,7 +114,7 @@ theorem exists_localGradientEnvelope_of_rawMoment {X V : Type*} [MeasurableSpace
     le_iSup_of_le (η : X → V) (le_iSup_of_le hmem le_rfl)
   have hr := ENNReal.toReal_mono ENNReal.ofReal_ne_top (hsingle.trans (hdom x hx))
   apply (Real.rpow_le_rpow_iff (norm_nonneg _) (hG0 x) hq).1
-  simpa only [← ENNReal.toReal_rpow, toReal_enorm,
+  simpa only [← ENNReal.toReal_rpow, toReal_eNorm,
     ENNReal.toReal_ofReal (Real.rpow_nonneg (hG0 x) q)] using! hr
 
 private theorem exists_integrable_profile_in_ball {X V : Type*} [MeasurableSpace X]
@@ -157,7 +157,7 @@ private theorem integrable_comp_top_of_continuous {X V : Type*} [MeasurableSpace
   have hb : ∀ᵐ x ∂P, ‖η x‖ ≤ R := by
     filter_upwards [hae] with x hx
     have hr := ENNReal.toReal_mono hfinite hx
-    simpa only [toReal_enorm] using hr
+    simpa only [toReal_eNorm] using hr
   have hK : IsCompact (closedBall (0 : V) R) := isCompact_closedBall _ _
   have hne : (closedBall (0 : V) R).Nonempty := by
     refine ⟨0, ?_⟩

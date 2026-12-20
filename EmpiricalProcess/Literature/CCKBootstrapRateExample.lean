@@ -60,7 +60,7 @@ noncomputable def ratePointLaw : Measure ℝ :=
 
 instance : IsProbabilityMeasure ratePointLaw := by
   constructor
-  simp only [ratePointLaw, Measure.smul_apply, Measure.add_apply, measure_univ, smul_eq_mul]
+  simp only [ratePointLaw, _root_.smul_apply, _root_.add_apply, measure_univ, smul_eq_mul]
   rw [one_add_one_eq_two, ENNReal.inv_mul_cancel two_ne_zero ENNReal.ofNat_ne_top]
 
 lemma integral_ratePointLaw (h : ℝ → ℝ) : ∫ x, h x ∂ratePointLaw = (h 1 + h (-1)) / 2 := by

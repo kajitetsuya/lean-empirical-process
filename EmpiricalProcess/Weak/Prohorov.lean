@@ -321,7 +321,7 @@ theorem exists_subseq_weakConv (htight : AsymptoticallyTight μ X atTop)
     obtain ⟨z, hz, hd⟩ := mem_thickening_iff.1 (not_not.1 hω)
     have h1 := hθ z hz (X (φ n) ω) z hd (by rw [dist_self]; exact hθ0)
     have h2 := hk z hz
-    simp only [BoundedContinuousFunction.coe_sub, Pi.sub_apply] at h1
+    simp only [FunLike.coe_sub, Pi.sub_apply] at h1
     rw [abs_lt] at h1 h2
     rw [abs_le]
     constructor <;> linarith

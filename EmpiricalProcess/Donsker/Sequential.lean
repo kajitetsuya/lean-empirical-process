@@ -220,9 +220,9 @@ end Blocks
 /-- The extended norm of `ℝ` satisfies the axioms of `IsSupNormLike`. -/
 theorem isSupNormLike_enorm_real : IsSupNormLike (fun x : ℝ => ‖x‖ₑ) where
   measurable := measurable_eNorm
-  map_zero := enorm_zero
+  map_zero := eNorm_zero
   add_le x y := eNorm_add_le x y
-  neg x := enorm_neg x
+  neg x := eNorm_neg x
   add_self x := by
     rw [← two_mul, eNorm_mul]
     congr 1

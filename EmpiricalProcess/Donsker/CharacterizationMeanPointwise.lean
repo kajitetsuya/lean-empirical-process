@@ -110,7 +110,7 @@ theorem IsPointwiseCentredBounded.centredSup_ne_top {𝓕 : Set (𝒳 → ℝ)}
 theorem abs_sub_integral_le_toReal_centredSup {𝓕 : Set (𝒳 → ℝ)} {f : 𝒳 → ℝ} (hf : f ∈ 𝓕)
     {z : 𝒳} (hz : centredSup P 𝓕 z ≠ ⊤) :
     |f z - ∫ y, f y ∂P| ≤ (centredSup P 𝓕 z).toReal := by
-  rw [← Real.norm_eq_abs, ← toReal_enorm]
+  rw [← Real.norm_eq_abs, ← toReal_eNorm]
   exact ENNReal.toReal_mono hz (enorm_sub_integral_le_centredSup hf z)
 
 /-- **Dominated convergence for the means without an envelope.** Let `𝓖` be a class of

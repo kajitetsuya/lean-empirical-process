@@ -128,7 +128,7 @@ omit [PseudoMetricSpace T] in
 lemma integrable_norm_of_lintegral (hint : ∫⁻ z, ‖z‖ₑ ∂ν ≠ ∞) :
     Integrable (fun z : LInf T => ‖z‖) ν :=
   ⟨continuous_norm.aestronglyMeasurable, by
-    simpa [HasFiniteIntegral, enorm_norm] using lt_top_iff_ne_top.2 hint⟩
+    simpa [HasFiniteIntegral, eNorm_norm] using lt_top_iff_ne_top.2 hint⟩
 
 omit [PseudoMetricSpace T] in
 lemma integrable_supOn (hint : ∫⁻ z, ‖z‖ₑ ∂ν ≠ ∞) (A : Set T) : Integrable (supOn A) ν :=
@@ -368,7 +368,7 @@ theorem mul_sqrt_log_coveringNumber_le_gaussSup_example (A : Set (Icc (0 : ℝ) 
         (Eventually.of_forall fun ξ => by
           rw [Real.norm_eq_abs, abs_norm]; exact norm_linPath_le ξ)
     have := hI.hasFiniteIntegral
-    simp only [HasFiniteIntegral, enorm_norm] at this
+    simp only [HasFiniteIntegral, eNorm_norm] at this
     exact this.ne
 
 end Example

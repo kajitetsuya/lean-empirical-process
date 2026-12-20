@@ -168,7 +168,7 @@ theorem isClosed_setOf_isUniformContinuousFor {T : Type*} (d : T → T → ℝ) 
   have h1 : ∀ u, |z u - w u| < ε / 3 := fun u => by
     have := lp.norm_apply_le_norm ENNReal.top_ne_zero (z - w) u
     rw [dist_eq_norm] at hzw
-    simp only [lp.coeFn_sub, Pi.sub_apply, Real.norm_eq_abs] at this
+    simp only [FunLike.coe_sub, Pi.sub_apply, Real.norm_eq_abs] at this
     exact this.trans_lt hzw
   have h2 := hwδ s t hst
   have h3 := h1 s

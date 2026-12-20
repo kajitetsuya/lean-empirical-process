@@ -302,7 +302,7 @@ private theorem affinity_pi :
     affinity (Measure.pi P) (Measure.pi Q) = ∏ i, affinity (P i) (Q i) := by
   let R := fun i => (2 : ℝ≥0∞)⁻¹ • (P i + Q i)
   have : ∀ i, IsProbabilityMeasure (R i) := fun i => ⟨by
-    simp only [R, Measure.smul_apply, Measure.add_apply, measure_univ, smul_eq_mul,
+    simp only [R, _root_.smul_apply, _root_.add_apply, measure_univ, smul_eq_mul,
       one_add_one_eq_two]
     exact ENNReal.inv_mul_cancel (by norm_num) (by norm_num)⟩
   have hp : ∀ i, P i ≪ R i := fun i =>

@@ -266,7 +266,7 @@ theorem tendsto_eLpNorm_two_sub_of_abs_le {H : α → ℝ} (hH : MemLp H 2 Q) {a
     have := tendsto_lintegral_of_dominated_convergence' (μ := Q)
       (F := fun m x => ‖(a m - f) x‖ₑ ^ (2 : ℝ)) (f := fun _ => 0)
       (fun x => ‖H x‖ₑ ^ (2 : ℝ))
-      (fun m => (((ham m).sub hfm).enorm.pow_const _).aemeasurable)
+      (fun m => (((ham m).sub hfm).eNorm.pow_const _).aemeasurable)
       (fun m => Eventually.of_forall fun x => by
         refine ENNReal.rpow_le_rpow ?_ (by norm_num)
         rw [Pi.sub_apply, Real.eNorm_eq_ofReal_abs, Real.eNorm_eq_ofReal_abs]

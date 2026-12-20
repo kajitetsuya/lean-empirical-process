@@ -520,13 +520,13 @@ theorem lintegral_sup_centredEval_rpow_le (hX : ∀ i, Measurable (X i))
     intro k ω
     refine iSup_le fun h => ?_
     simp only [centredEval]
-    refine (enorm_sub_le).trans (add_le_add ?_ ?_)
+    refine (eNorm_sub_le).trans (add_le_add ?_ ?_)
     · rw [Real.eNorm_eq_ofReal_abs, Real.eNorm_eq_ofReal_abs]
       exact ENNReal.ofReal_le_ofReal ((hFenv h h.2 _).trans (le_abs_self _))
     · refine (eNorm_integral_le_lintegral_eNorm _).trans (lintegral_mono fun x => ?_)
       rw [Real.eNorm_eq_ofReal_abs, Real.eNorm_eq_ofReal_abs]
       exact ENNReal.ofReal_le_ofReal ((hFenv h h.2 _).trans (le_abs_self _))
-  have hFe : Measurable fun x => ‖F x‖ₑ := hFm.enorm
+  have hFe : Measurable fun x => ‖F x‖ₑ := hFm.eNorm
   have hJ : a ^ p ≤ ∫⁻ x, ‖F x‖ₑ ^ p ∂P := (isNondecConvex_rpow hp).map_lintegral_le hFe
   have hk : ∀ k, ∫⁻ ω, ‖F (X k ω)‖ₑ ^ p ∂μ = ∫⁻ x, ‖F x‖ₑ ^ p ∂P := fun k => by
     rw [← hlaw k, lintegral_map (hFe.pow_const p) (hX k)]

@@ -388,7 +388,7 @@ theorem exists_admissible_tail_of_majorizing [OpensMeasurableSpace T] (μ : Meas
     exact hcs k
   have hsingle : ∀ i t, dm {s | c k i s = c k i t} *
       ENNReal.ofReal (2 ^ ((i : ℝ) / 2)) ≤ b k := fun i t =>
-    (ENNReal.le_tsum (f := fun i => dm {s | c k i s = c k i t} *
+    (le_tsum (f := fun i => dm {s | c k i s = c k i t} *
       ENNReal.ofReal (2 ^ ((i : ℝ) / 2))) i).trans ((le_iSup (fun t => ∑' i : ℕ,
         dm {s | c k i s = c k i t} * ENNReal.ofReal (2 ^ ((i : ℝ) / 2))) t).trans
         hcsk.le)
@@ -444,13 +444,13 @@ theorem exists_admissible_tail_of_majorizing [OpensMeasurableSpace T] (μ : Meas
         ENNReal.ofReal (2 ^ (((k + 1 + i₀ + j : ℕ) : ℝ) / 2))
       ≤ ∑' j : ℕ, ENNReal.ofReal (2 ^ (((k : ℝ) + 1) / 2)) *
           (dm {s | c k (i₀ + j) s = c k (i₀ + j) t} *
-            ENNReal.ofReal (2 ^ (((i₀ + j : ℕ) : ℝ) / 2))) := ENNReal.tsum_le_tsum hterm
+            ENNReal.ofReal (2 ^ (((i₀ + j : ℕ) : ℝ) / 2))) := tsum_le_tsum hterm
     _ = ENNReal.ofReal (2 ^ (((k : ℝ) + 1) / 2)) * ∑' j : ℕ,
           dm {s | c k (i₀ + j) s = c k (i₀ + j) t} *
             ENNReal.ofReal (2 ^ (((i₀ + j : ℕ) : ℝ) / 2)) := ENNReal.tsum_mul_left
     _ ≤ ENNReal.ofReal (2 ^ (((k : ℝ) + 1) / 2)) * ∑' i : ℕ,
           dm {s | c k i s = c k i t} * ENNReal.ofReal (2 ^ ((i : ℝ) / 2)) := by
-        exact mul_le_mul' le_rfl (ENNReal.tsum_comp_le_tsum_of_injective (add_right_injective i₀)
+        exact mul_le_mul' le_rfl (tsum_comp_le_tsum_of_injective (add_right_injective i₀)
           (fun i : ℕ => dm {s | c k i s = c k i t} * ENNReal.ofReal (2 ^ ((i : ℝ) / 2))))
     _ ≤ ENNReal.ofReal (2 ^ (((k : ℝ) + 1) / 2)) * b k := by
         gcongr

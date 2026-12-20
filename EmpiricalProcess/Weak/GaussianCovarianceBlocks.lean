@@ -594,7 +594,7 @@ example (i j : Fin 1) {ε : ℝ} (hε : 0 < ε) :
       EuclideanSpace ℝ (Fin (1 + 1)) => ω.2) Prod.fst (covGaussianKernel (1 + 1)) (P n) :=
     fun n => hasCondDistrib_snd_fst_covGaussianKernel _
   have hC : ∀ n, ∀ᵐ ω ∂P n, (ω.1 : Matrix (Fin (1 + 1)) (Fin (1 + 1)) ℝ).PosSemidef := fun n =>
-    hae n posSemidef_is_closed (posSemidef_pairCovPlus (hc0 n) (hc1 n))
+    hae n isClosed_setOfPred_posSemidef (posSemidef_pairCovPlus (hc0 n) (hc1 n))
       (posSemidef_pairCovMinus (hc0 n) (hc1 n))
   have hind : ∀ n, IndepFun
       (fun ω : Matrix (Fin (1 + 1)) (Fin (1 + 1)) ℝ × EuclideanSpace ℝ (Fin (1 + 1)) =>
@@ -651,7 +651,7 @@ example (i j : Fin 1) {ε : ℝ} (hε : 0 < ε) :
     simp_rw [e']
     refine tendsto_covGaussMixP_of_tendsto (π := π) (fun n => ?_) hπlim
     rw [← hfst]
-    exact (ae_map_iff measurable_fst.aemeasurable posSemidef_is_closed.measurableSet).2 (hC n)
+    exact (ae_map_iff measurable_fst.aemeasurable isClosed_setOfPred_posSemidef.measurableSet).2 (hC n)
   exact tendsto_measure_offDiagBlock_of_hasCondDistrib (C := fun _ => Prod.fst) hY hC hind hY'
     hlim i j hε
 

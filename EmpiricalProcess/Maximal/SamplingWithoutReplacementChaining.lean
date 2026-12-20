@@ -242,7 +242,7 @@ theorem card_exists_lt_abs_le_chaining (hm : 0 < m) (hn : 0 < n) (ι : Fin n ↪
           (fun _ _ => by positivity) (hprT 0 g hg))
         simp [hind, hE0, hD, h0]
       · refine le_trans ?_ le_add_self
-        refine le_trans ?_ (ENNReal.le_tsum q)
+        refine le_trans ?_ (le_tsum _ q)
         have hmem : (pr (q + 1) g, pr q g) ∈ L q := by
           simp only [hL, Finset.mem_filter, Finset.mem_product]
           refine ⟨⟨hprT _ g hg, hprT _ g hg⟩, ?_⟩
@@ -263,7 +263,7 @@ theorem card_exists_lt_abs_le_chaining (hm : 0 < m) (hn : 0 < n) (ι : Fin n ↪
     congr 1
     · exact Finset.sum_congr rfl fun h _ => (hcardA _).symm
     · rw [← tsum_fintype (L := SummationFilter.unconditional _)
-        (fun σ => ∑' q, ∑ p ∈ L q, ind (E q p) σ), ENNReal.tsum_comm]
+        (fun σ => ∑' q, ∑ p ∈ L q, ind (E q p) σ), tsum_comm]
       refine tsum_congr fun q => ?_
       rw [tsum_fintype (L := SummationFilter.unconditional _), Finset.sum_comm]
       exact Finset.sum_congr rfl fun p _ => (hcardA _).symm
@@ -320,6 +320,6 @@ theorem card_exists_lt_abs_le_chaining (hm : 0 < m) (hn : 0 < n) (ι : Fin n ↪
     nlinarith
   refine hsum.trans ?_
   rw [mul_add, ← ENNReal.tsum_mul_left]
-  exact add_le_add hlev0 (ENNReal.tsum_le_tsum hlink)
+  exact add_le_add hlev0 (tsum_le_tsum hlink)
 
 end EmpiricalProcess.SamplingWithoutReplacement

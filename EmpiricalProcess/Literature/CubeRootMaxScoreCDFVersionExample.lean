@@ -165,7 +165,7 @@ private theorem ae_cauchyFeature_norm : ∀ᵐ v ∂cauchyFeatureLaw, ‖v‖ = 
     intro j
     rw [Measure.dirac_apply]
     simp [Set.indicator]
-  simp only [cauchyFeatureLaw, unifLaw, Measure.smul_apply, Measure.coe_finsetSum,
+  simp only [cauchyFeatureLaw, unifLaw, _root_.smul_apply, FunLike.coe_sum,
     Finset.sum_apply, hd, Finset.sum_const_zero, smul_zero]
 
 private theorem cauchyFeature_moment_six :
@@ -260,7 +260,7 @@ theorem cauchyFeature_basis_mass (j : Fin 2) :
     cauchyFeatureLaw {msVecBasis j} = (1 / 2 : ℝ≥0∞) := by
   classical
   have hinj := msVecBasis.orthonormal.linearIndependent.injective
-  simp only [cauchyFeatureLaw, unifLaw, Measure.smul_apply, Measure.coe_finsetSum,
+  simp only [cauchyFeatureLaw, unifLaw, _root_.smul_apply, FunLike.coe_sum,
     Finset.sum_apply]
   have he : ∀ i : Fin 2, Measure.dirac (msVecBasis i) {msVecBasis j} =
       if i = j then 1 else 0 := by

@@ -1438,7 +1438,7 @@ theorem gridOne_scale_injective (r : ℕ) :
   intro i j h
   have := smul_unitVecOne_injective h
   have hS : (2 : ℝ) ^ (r + 2) ≠ 0 := by positivity
-  simp only [div_left_inj' hS, Nat.cast_inj] at this
+  simp only [div_left_inj₀ hS, Nat.cast_inj] at this
   exact this
 
 theorem card_filter_gridOneG (r : ℕ) (p : ℝ¹ → Prop) [DecidablePred p] :

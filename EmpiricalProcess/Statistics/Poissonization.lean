@@ -603,7 +603,7 @@ theorem outerLIntegral_seqPartialSumSup_sub_le [NormedSpace ℝ E] [CompleteSpac
         ⨆ t, ‖∑ i ∈ range k, Z (ω i) t - ∑ i ∈ range (k + d), Z (ω i) t‖ₑ) =
         fun ω => seqPartialSumSup Z d (fun i => ω (k + i)) := by
       funext ω
-      simp [seqPartialSumSup, Finset.sum_range_add, enorm_neg]
+      simp [seqPartialSumSup, Finset.sum_range_add]
     rw [hrw]
     exact (outerLIntegral_seqPartialSumSup_shift_le P Z k d).trans
       (piSumOuterMean_fin_mono P Z hZi hZ0 (by omega))

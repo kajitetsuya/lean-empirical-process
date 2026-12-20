@@ -38,7 +38,7 @@ variable {ι : Type*} {Ω : ι → Type*} [∀ i, MeasurableSpace (Ω i)] {μ : 
 theorem WeakConv.isProbabilityMeasure [l.NeBot] (h : WeakConv μ X l L) :
     IsProbabilityMeasure L := by
   have h1 := h 1
-  simp only [BoundedContinuousFunction.coe_one, Pi.one_apply, outerExp_const] at h1
+  simp only [FunLike.coe_one, Pi.one_apply, outerExp_const] at h1
   have heq : ∫ _x, (1 : ℝ) ∂L = 1 := tendsto_nhds_unique h1 tendsto_const_nhds
   rw [integral_const, smul_eq_mul, mul_one, measureReal_def] at heq
   refine ⟨?_⟩

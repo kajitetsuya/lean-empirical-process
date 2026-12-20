@@ -700,8 +700,8 @@ noncomputable def scaledBasisLaw (n : ℕ) : Measure (EuclideanSpace ℝ (Fin (n
 private theorem isProbabilityMeasure_uniformOfFinset_univ (n : ℕ) :
     IsProbabilityMeasure (Measure.uniformOfFinset (Finset.univ : Finset (Fin (n + 1)))) := by
   refine ⟨?_⟩
-  simp only [Measure.uniformOfFinset, Measure.coe_finsetSum, Finset.sum_apply,
-    Measure.smul_apply, measure_univ, smul_eq_mul, mul_one, Finset.sum_const,
+  simp only [Measure.uniformOfFinset, FunLike.coe_sum, Finset.sum_apply,
+    _root_.smul_apply, measure_univ, smul_eq_mul, mul_one, Finset.sum_const,
     Finset.card_univ, nsmul_eq_mul]
   exact ENNReal.mul_inv_cancel (by simp) (by simp)
 

@@ -132,7 +132,7 @@ theorem isProbabilityMeasure_subgraphMeasure (Q : Measure α) {F : α → ℝ} (
     (hF0 : ∀ x, 0 ≤ F x) (hFi : Integrable F Q) (hpos : 0 < ∫ x, F x ∂Q) :
     IsProbabilityMeasure (subgraphMeasure Q F) := by
   constructor
-  rw [subgraphMeasure, Measure.smul_apply, Measure.restrict_apply MeasurableSet.univ, univ_inter,
+  rw [subgraphMeasure, _root_.smul_apply, Measure.restrict_apply MeasurableSet.univ, univ_inter,
     prod_abs_le_eq Q hF hF0 hFi, smul_eq_mul]
   exact ENNReal.inv_mul_cancel (by simp; linarith) ENNReal.ofReal_ne_top
 
@@ -143,7 +143,7 @@ theorem eLpNorm_indicator_subgraph_sub (Q : Measure α) {F f g : α → ℝ} (hf
         (subgraphMeasure Q F) =
       (ENNReal.ofReal (2 * ∫ x, F x ∂Q))⁻¹ * eLpNorm (f - g) 1 Q := by
   rw [eLpNorm_indicator_sub_indicator (measurableSet_subgraph hf) (measurableSet_subgraph hg)
-    one_ne_zero ENNReal.one_ne_top, subgraphMeasure, Measure.smul_apply,
+    one_ne_zero ENNReal.one_ne_top, subgraphMeasure, _root_.smul_apply,
     Measure.restrict_apply ((measurableSet_subgraph hf).symmDiff (measurableSet_subgraph hg)),
     inter_eq_left.2 (subgraph_symmDiff_subset hfF hgF),
     eLpNorm_one_eq_lintegral_eNorm (hf.sub hg).aestronglyMeasurable,
@@ -254,7 +254,7 @@ theorem eLpNorm_one_envelopeDensityMeasure (Q : Measure α) {F f : α → ℝ} (
   have hm0 : 0 ≤ ∫ y, F y ^ (r - 1) ∂Q := integral_nonneg fun x => Real.rpow_nonneg (hF0 x) _
   rw [eLpNorm_one_eq_lintegral_eNorm hf.aestronglyMeasurable, envelopeDensityMeasure,
     lintegral_withDensity_eq_lintegral_mul _ ((hF.pow_const _).div_const _).ennreal_ofReal
-      hf.enorm]
+      hf.eNorm]
   refine lintegral_congr fun x => ?_
   rw [Pi.mul_apply, Real.eNorm_eq_ofReal_abs,
     ← ENNReal.ofReal_mul (div_nonneg (Real.rpow_nonneg (hF0 x) _) hm0)]

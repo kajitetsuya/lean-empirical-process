@@ -64,7 +64,7 @@ theorem intervalRegMisclassWeight_mono (b₀ : F) {δ δ' : ℝ} (hδ : δ ≤ �
   unfold intervalRegMisclassWeight
   have h0 : 0 ≤ ‖z‖ * |d| := by positivity
   have hle : δ * ‖z‖ ≤ δ' * ‖z‖ := mul_le_mul_of_nonneg_right hδ (norm_nonneg z)
-  split_ifs with h1 h2 <;> try simp
+  split_ifs with h1 h2 <;> simp
   · exact absurd ⟨h1.1, h1.2.trans hle⟩ h2
   · positivity
 

@@ -1232,7 +1232,7 @@ theorem tsum_ite_div_dyRoot_le {a : ℝ} (ha : 0 ≤ a) :
             rw [← mul_assoc, ← mul_pow, inv_mul_cancel₀ (by positivity), one_pow, one_mul]
     · positivity
   have hsum : ∑' k, (f (k + M)) ≤ 4 := by
-    refine (ENNReal.tsum_le_tsum hshift).trans ?_
+    refine (tsum_le_tsum hshift).trans ?_
     rw [← ENNReal.ofReal_tsum_of_nonneg (fun k => by positivity)
       (summable_geometric_of_lt_one hq0 (by linarith)), tsum_geometric_of_lt_one hq0
         (by linarith)]
@@ -1240,7 +1240,7 @@ theorem tsum_ite_div_dyRoot_le {a : ℝ} (ha : 0 ≤ a) :
     refine ENNReal.ofReal_le_ofReal ?_
     rw [inv_le_comm₀ (by linarith) (by norm_num)]
     linarith
-  rw [← (ENNReal.summable).sum_add_tsum_nat_add' (k := M), Finset.sum_eq_zero hzero, zero_add]
+  rw [← (CompleteLattice.summable).sum_add_tsum_nat_add' (k := M), Finset.sum_eq_zero hzero, zero_add]
   exact hsum
 
 end Series
@@ -1391,7 +1391,7 @@ theorem tsum_measure_dyEvent_le (hXm : ∀ i, Measurable (X i)) (hX : iIndepFun 
         rw [ite_eq_left h2, ENNReal.ofReal_pow (by norm_num), ENNReal.ofReal_ofNat]
       · rw [Set.indicator_of_notMem (show ω ∉ {ω | t * dyRoot m < F (X 0 ω)} from hm)]
         exact bot_le
-    refine (ENNReal.tsum_le_tsum hpt).trans ((tsum_ite_two_pow_le _).trans (le_of_eq ?_))
+    refine (tsum_le_tsum hpt).trans ((tsum_ite_two_pow_le _).trans (le_of_eq ?_))
     rw [ofReal_sq_eq, ← ENNReal.ofReal_mul (by positivity)]
     congr 1
     simp only [y]
@@ -1445,7 +1445,7 @@ theorem tsum_measure_dyEvent_le (hXm : ∀ i, Measurable (X i)) (hX : iIndepFun 
           positivity
         · simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, zero_div, mul_zero,
             le_refl]
-      refine (ENNReal.tsum_le_tsum hterm).trans ?_
+      refine (tsum_le_tsum hterm).trans ?_
       rw [ENNReal.tsum_mul_left]
       refine (mul_le_mul_of_nonneg_left (tsum_ite_div_dyRoot_le (by positivity)) bot_le).trans
         (le_of_eq ?_)
@@ -1461,9 +1461,9 @@ theorem tsum_measure_dyEvent_le (hXm : ∀ i, Measurable (X i)) (hX : iIndepFun 
       ≤ ∑' m : ℕ, ((2 : ℝ≥0∞) ^ m * μ {ω | t * dyRoot m < F (X 0 ω)} +
         ENNReal.ofReal (B / t ^ 4) *
           ENNReal.ofReal ((∫ ω, truncEnv F (t * dyRoot m) (X 0 ω) ^ 3 ∂μ) / dyRoot m)) :=
-        ENNReal.tsum_le_tsum fun m => measure_dyEvent_le hXm hX hident h𝓗c h𝓗m hF hFenv ht m
+        tsum_le_tsum fun m => measure_dyEvent_le hXm hX hident h𝓗c h𝓗m hF hFenv ht m
           (hB m)
-    _ = _ := ENNReal.tsum_add
+    _ = _ := tsum_add
     _ ≤ ENNReal.ofReal (2 / t ^ 2) * σ2 + ENNReal.ofReal (4 * B / t ^ 3) * σ2 := add_le_add h1 h2
     _ = _ := (add_mul _ _ _).symm
 
@@ -1597,7 +1597,7 @@ theorem le_add_tsum_ite {y c₀ d : ℝ≥0∞} (hc₀ : c₀ ≠ ∞) (hd0 : d 
         ⟨hc₀, ENNReal.mul_ne_top hdt (ENNReal.pow_ne_top ENNReal.ofNat_ne_top)⟩))]
     have htop : ∑' j : ℕ, d * 2 ^ j = ∞ := by
       refine top_unique ((ENNReal.tsum_const_eq_top_of_ne_zero hd0).symm.le.trans
-        (ENNReal.tsum_le_tsum fun j => ?_))
+        (tsum_le_tsum fun j => ?_))
       exact le_mul_of_one_le_right bot_le (one_le_pow₀ (by norm_num))
     simp_rw [hall, htop, add_top]
     exact le_top
@@ -1622,7 +1622,7 @@ theorem le_add_tsum_ite {y c₀ d : ℝ≥0∞} (hc₀ : c₀ ≠ ∞) (hd0 : d 
         ring
     _ = c₀ + d + ∑ j ∈ Finset.range J, (if c₀ + d * 2 ^ j < y then d * 2 ^ j else 0) := by
         rw [Finset.sum_congr rfl hlt]
-    _ ≤ _ := add_le_add le_rfl (ENNReal.sum_le_tsum _)
+    _ ≤ _ := add_le_add le_rfl (sum_le_tsum _)
 
 omit [MeasurableSpace 𝒳] in
 theorem radSup_fin_zero (x : ℕ → 𝒳) : radSup 𝓗 (fun i : Fin 0 => x i) = 0 := by
@@ -1746,7 +1746,7 @@ theorem lintegral_iSup_radSup_le (hXm : ∀ i, Measurable (X i)) (hX : iIndepFun
               (measurable_const.indicator (hs j)).aemeasurable]
           simp_rw [lintegral_indicator_const (hs _)]
       _ ≤ 2 * M + d + ∑' j : ℕ, ENNReal.ofReal (6 / a + 12 * B / a ^ 2) * σ2 * 2⁻¹ ^ j :=
-          add_le_add le_rfl (ENNReal.tsum_le_tsum hterm)
+          add_le_add le_rfl (tsum_le_tsum hterm)
       _ = 2 * M + 3 * ENNReal.ofReal a + 2 * ENNReal.ofReal (6 / a + 12 * B / a ^ 2) * σ2 := by
           rw [ENNReal.tsum_mul_left, ENNReal.tsum_geometric_two, hd]
           ring

@@ -319,7 +319,7 @@ theorem exists_finRangeExtend_tendsto_ae
   set Λ : ∀ k, (S k → ℝ) →L[ℝ] LInf T := fun k =>
     LinearMap.toContinuousLinearMap (finRangeExtend (S k) (σ k) (hσS k)) with hΛdef
   have hsum : (∑' k, P (X ⁻¹' (C k)ᶜ)) ≠ ⊤ :=
-    ne_top_of_le_ne_top (by simp) (ENNReal.tsum_le_tsum hCP)
+    ne_top_of_le_ne_top (by simp) (tsum_le_tsum hCP)
   refine ⟨S, Λ, ?_⟩
   filter_upwards [ae_eventually_notMem hsum] with ω hω
   rw [tendsto_iff_norm_sub_tendsto_zero]

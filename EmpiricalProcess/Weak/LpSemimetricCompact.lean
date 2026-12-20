@@ -54,7 +54,7 @@ theorem tendsto_lintegral_enorm_sub_rpow {α : Type*} [MeasurableSpace α] {μ :
   set B : ℕ → α → ℝ≥0∞ := fun n a => c * (‖F n a‖ₑ ^ p + ‖f a‖ₑ ^ p) with hBdef
   have hle : ∀ n a, ‖F n a - f a‖ₑ ^ p ≤ B n a := fun n a => by
     have := enorm_add_rpow_le (F n a) (-f a) hp.le
-    simpa [sub_eq_add_neg, enorm_neg] using this
+    simpa [sub_eq_add_neg, eNorm_neg] using this
   set b : ℕ → ℝ≥0∞ := fun n => ∫⁻ a, B n a ∂μ with hbdef
   set A : ℝ≥0∞ := c * (I + I) with hA
   have hAne : A ≠ ∞ := ENNReal.mul_ne_top hcne (ENNReal.add_ne_top.2 ⟨hfin, hfin⟩)

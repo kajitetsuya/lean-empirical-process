@@ -268,19 +268,19 @@ theorem normalPi_withDensity_tilt {k : ℕ} {t : ℝ≥0} (ht : t ≠ 0) (δ : F
     refine Finset.prod_congr rfl fun i _ => ?_
     rw [ofReal_integral_eq_lintegral_ofReal (hinti i) (Eventually.of_forall (hg0 i))]
     have h1 := congrArg (fun m : Measure ℝ => m (S i)) (gaussianReal_withDensity_tilt ht (δ i))
-    simp only [withDensity_apply _ (hS i), Measure.smul_apply, smul_eq_mul] at h1
+    simp only [withDensity_apply _ (hS i), _root_.smul_apply, smul_eq_mul] at h1
     have hl : ∫⁻ x, ENNReal.ofReal (g i x) ∂gaussianReal 0 t =
         ∫⁻ x in S i, ENNReal.ofReal (Real.exp (x * δ i - x ^ 2 / 2)) ∂gaussianReal 0 t := by
       rw [← lintegral_indicator (hS i)]
       congr 1
       funext x
       by_cases hx : x ∈ S i <;> simp [hg, hx]
-    rw [hl, h1, Measure.smul_apply, ENNReal.smul_def, smul_eq_mul]
+    rw [hl, h1, _root_.smul_apply, ENNReal.smul_def, smul_eq_mul]
     rfl
   refine ⟨∏ i, (tiltConst t (δ i)).toNNReal, ?_⟩
   rw [hbox, hmap]
   refine Measure.pi_eq fun S hS => ?_
-  simp only [Measure.smul_apply, Measure.pi_pi, ENNReal.smul_def, smul_eq_mul,
+  simp only [_root_.smul_apply, Measure.pi_pi, ENNReal.smul_def, smul_eq_mul,
     ENNReal.ofNNReal_finsetProd, ← Finset.prod_mul_distrib]
 
 end GaussianPrior
@@ -813,7 +813,7 @@ theorem gaussian_risk_le_of_tilted_risk_le {ι : Type*} [Fintype ι] {k : ℕ}
     have hR : ∫⁻ a, tiltDensity δ a ∂normalPi k t = C := by
       have := congrArg (fun m : Measure (Fin k → ℝ) => m univ) hC
       simp only [withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ,
-        Measure.smul_apply, smul_eq_mul, measure_univ, mul_one] at this
+        _root_.smul_apply, smul_eq_mul, measure_univ, mul_one] at this
       exact this
     rw [hL, hR, mul_comm]
     gcongr
@@ -1561,7 +1561,7 @@ theorem minimax_of_measurable_of_finiteDimensional [FiniteDimensional ℝ H]
     (hZ : ∀ n, Measurable fun x => r n (T n x - κ n 0)) (hℓ : WeakSubconvex B' ℓ) :
     ∫⁻ ω, ENNReal.ofReal (ℓ (G ω)) ∂μ ≤ ⨆ I : Finset H, liminf (fun n => ⨆ h ∈ I,
       ∫⁻ x, ENNReal.ofReal (ℓ (r n (T n x - κ n h))) ∂P n h) atTop :=
-  have : CompleteSpace H := FiniteDimensional.complete ℝ H
+  have : CompleteSpace H := FiniteDimensional.completeSpace ℝ H
   minimax_of_measurable hP hAN hRP _hμ hG hZ hℓ
 
 end Theorem

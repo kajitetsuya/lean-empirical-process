@@ -136,7 +136,7 @@ theorem norm_integral_comp_sub_le_of_localGradient [IsFiniteMeasure P]
     exact eNorm_integral_le_lintegral_eNorm _
   have hr := ENNReal.toReal_mono (ENNReal.mul_ne_top hG.eLpNorm_ne_top eNorm_ne_top)
     (hbase.trans hsem)
-  simpa only [ENNReal.toReal_mul, toReal_enorm] using hr
+  simpa only [ENNReal.toReal_mul, toReal_eNorm] using hr
 
 omit [NormedSpace ℝ V] [Fact (1 ≤ p)] in
 private theorem integral_holder_of_bound [IsFiniteMeasure P]
@@ -159,7 +159,7 @@ private theorem integral_holder_of_bound [IsFiniteMeasure P]
     exact eNorm_integral_le_lintegral_eNorm _
   have hr := ENNReal.toReal_mono (ENNReal.mul_ne_top hG.eLpNorm_ne_top hg.eLpNorm_ne_top)
     (hbase.trans hsem)
-  exact ⟨hi, by simpa only [ENNReal.toReal_mul, toReal_enorm] using hr⟩
+  exact ⟨hi, by simpa only [ENNReal.toReal_mul, toReal_eNorm] using hr⟩
 
 /-- The local gradient premise derives a proper continuous-linear derivative integral
 for every Lp tangent, including infinity tangents paired with an L1 envelope. -/

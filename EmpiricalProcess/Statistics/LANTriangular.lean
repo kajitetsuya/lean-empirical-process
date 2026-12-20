@@ -277,7 +277,7 @@ theorem one_sub_integral_likelihoodRatio_eq :
     1 - ∫ x, likelihoodRatio Q P x ∂P = (Q.singularPart P univ).toReal := by
   have hdec : Q.singularPart P univ + ∫⁻ x, Q.rnDeriv P x ∂P = 1 := by
     have := congrArg (fun μ : Measure 𝒳 => μ univ) (Measure.singularPart_add_rnDeriv Q P)
-    simp only [Measure.add_apply, withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ,
+    simp only [_root_.add_apply, withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ,
       measure_univ] at this
     exact this
   have hρ : ∫ x, likelihoodRatio Q P x ∂P = (∫⁻ x, Q.rnDeriv P x ∂P).toReal :=

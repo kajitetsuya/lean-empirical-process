@@ -559,7 +559,7 @@ theorem WeakConv.tendsto_measure_ge_of_measure_singleton_eq_zero {X : ∀ n, Ω 
     calc limsup (fun n => μ n {ω | c ≤ X n ω}) atTop
         = limsup (fun n => μ n {ω | X n ω ∈ Ici c}) atTop := rfl
       _ ≤ L (Ici c) := h.limsup_measure_le_of_isClosed isClosed_Ici
-      _ ≤ L {c} + L (Ioi c) := by rw [← Ioi_insert, insert_eq]; exact measure_union_le _ _
+      _ ≤ L {c} + L (Ioi c) := by rw [← Set.insert_Ioi, insert_eq]; exact measure_union_le _ _
       _ = L (Ioi c) := by rw [hc, zero_add]
   have hlow : L (Ioi c) ≤ liminf (fun n => μ n {ω | c ≤ X n ω}) atTop := by
     refine (h.le_liminf_one_sub_measure_of_isOpen isOpen_Ioi).trans

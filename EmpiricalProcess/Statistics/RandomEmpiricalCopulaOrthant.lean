@@ -1728,7 +1728,7 @@ theorem exists_weakConv_copulaOrthant_gaussian (P : Measure (ι → ℝ)) [IsPro
   rw [dist_eq_norm]
   refine lp.norm_le_of_forall_le hε.le fun θ => ?_
   have h := hcon θ θ.2
-  simp only [lp.coeFn_sub, Pi.sub_apply, Real.norm_eq_abs]
+  simp only [FunLike.coe_sub, Pi.sub_apply, Real.norm_eq_abs]
   rw [abs_sub_comm, hG]
   exact h
 

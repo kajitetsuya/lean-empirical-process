@@ -322,7 +322,7 @@ theorem l2BracketingNumber_monotoneOn_le (hab : a ≤ b) (hZm : ∀ t, Measurabl
           (ENNReal.ofReal_le_ofReal (hlevel k s hs t ht).le)
       · have := (hinc t ht.1 s hs.1 hts).trans
           (ENNReal.ofReal_le_ofReal (hlevel k t ht s hs).le)
-        simpa only [enorm_sub_rev] using this
+        simpa only [eNorm_sub_rev] using this
     obtain ⟨L, U, hLm, hUm, hAL, hUB, hcov, hsz⟩ :=
       exists_bracket_of_monotoneOn (P := P) hZm hmono (by exact fun t ht => ht.1) hI hpair
     obtain ⟨t₀, ht₀⟩ := hI

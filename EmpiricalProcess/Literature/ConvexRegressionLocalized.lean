@@ -311,13 +311,13 @@ theorem volume_affineCell_inter_le (ℓ : Fin m → 𝔼 →ᵃ[ℝ] ℝ) (j : F
 
 theorem volume_comap_val_preimage {U : Set 𝔼} (hU : MeasurableSet U) {S : Set 𝔼} (hSU : S ⊆ U) :
     volume.comap (Subtype.val : U → 𝔼) (Subtype.val ⁻¹' S) = volume S := by
-  rw [(MeasurableEmbedding.subtype_coe hU).comap_apply, Subtype.image_preimage_coe,
+  rw [(MeasurableEmbedding.subtypeVal hU).comap_apply, Subtype.image_preimage_coe,
     inter_eq_right.2 hSU]
 
 theorem setLIntegral_comap_val {U : Set 𝔼} (hU : MeasurableSet U) {S : Set 𝔼} (hS : MeasurableSet S)
     (hSU : S ⊆ U) (F : 𝔼 → ℝ≥0∞) :
     ∫⁻ y in Subtype.val ⁻¹' S, F y ∂(volume.comap (Subtype.val : U → 𝔼)) = ∫⁻ x in S, F x := by
-  have hemb := MeasurableEmbedding.subtype_coe hU
+  have hemb := MeasurableEmbedding.subtypeVal hU
   rw [← lintegral_indicator (hS.preimage measurable_subtypeVal)]
   have : (Subtype.val ⁻¹' S).indicator (fun y : U => F y) = fun y : U => S.indicator F y := by
     funext y
@@ -329,7 +329,7 @@ theorem setLIntegral_comap_val {U : Set 𝔼} (hU : MeasurableSet U) {S : Set �
 
 theorem lintegral_comap_val {U : Set 𝔼} (hU : MeasurableSet U) (F : 𝔼 → ℝ≥0∞) :
     ∫⁻ y, F y ∂(volume.comap (Subtype.val : U → 𝔼)) = ∫⁻ x in U, F x := by
-  rw [← (MeasurableEmbedding.subtype_coe hU).lintegral_map, map_comap_subtypeVal hU]
+  rw [← (MeasurableEmbedding.subtypeVal hU).lintegral_map, map_comap_subtypeVal hU]
 
 end Volume
 
@@ -426,7 +426,7 @@ theorem lpBracketingNumber_localizedConvexBall_le {p : ℝ} (hp : 1 ≤ p) {C : 
   have hUΩ : U ⊆ Ω := iUnion_subset hΩ
   have hcellfin : ∀ i, volume (affineCell (ℓ i)) ≠ ⊤ := fun i => (hbdd i).measure_lt_top.ne
   set μ : Measure U := volume.comap Subtype.val with hμdef
-  have hemb := MeasurableEmbedding.subtype_coe hUm
+  have hemb := MeasurableEmbedding.subtypeVal hUm
   have hμuniv : μ univ ≤ ∑ i, volume (affineCell (ℓ i)) := by
     rw [hemb.comap_apply, image_univ, Subtype.range_coe]
     exact measure_iUnion_fintype_le _ _
@@ -872,7 +872,7 @@ theorem not_bracketing_bound_of_eps_near_Gamma (C : ℝ) :
   -- the bracketing number is at least `2`
   set μ : Measure I := volume.comap Subtype.val
   have hμ : μ univ = 1 := by
-    rw [(MeasurableEmbedding.subtype_coe hIm).comap_apply, image_univ, Subtype.range_coe, hvol]
+    rw [(MeasurableEmbedding.subtypeVal hIm).comap_apply, image_univ, Subtype.range_coe, hvol]
   have hmem : ∀ c : ℝ, |c| ≤ 1 → (fun _ : I => c) ∈ (fun f (y : I) => f y) ''
       localizedConvexBall I 1 0 1 2 := by
     intro c hc

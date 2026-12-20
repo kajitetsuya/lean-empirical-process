@@ -183,8 +183,8 @@ theorem lt_iff_mem_ratMaxRightSet {X q : ℝ → ℝ} (hF : Continuous fun t => 
       have := hpmax ⟨hge, hr'x⟩
       simp only [mem_ofPred_eq] at this
       linarith
-    exact htie ⟨⟨_, hU.1⟩, ⟨_, hV.1⟩, (hU.csSup_eq hU.nonempty).trans
-      (hV.csSup_eq hV.nonempty).symm⟩
+    exact htie ⟨⟨_, hU.1⟩, ⟨_, hV.1⟩, hU.sSup_eq.trans
+      hV.sSup_eq.symm⟩
   · rintro ⟨r, hr, n, hn⟩
     by_contra hle
     push Not at hle

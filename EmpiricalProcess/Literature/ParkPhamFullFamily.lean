@@ -83,7 +83,7 @@ theorem isMultisetSmall_of_le_multisetSup {μ : Ω → ℝ} (hμ0 : ∀ x, 0 ≤
   set a : ℝ := Real.exp 1 * N with ha
   by_contra hsmall
   have hΛ : Λ.Nonempty := by
-    rw [nonempty_iff_ne_empty]
+    rw [← Finset.ne_empty_iff_nonempty]
     rintro rfl
     simp [hEdef, sampleSupMean, sampleSup] at hE
   have hτ : ∀ r : Ω → ℕ, ∃ l ∈ Λ, multisetSup Λ r = ∑ x, (r x : ℝ≥0) * l x :=

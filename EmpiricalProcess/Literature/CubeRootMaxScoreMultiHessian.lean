@@ -319,7 +319,7 @@ theorem ae_map_x2_msVecExample :
   rw [ae_map_iff hx2m.aemeasurable hS, ae_iff]
   have hS' : MeasurableSet {z : Bool × ℝ × E2 | ¬(z.2.2 = msVecBasis 0 ∨
       z.2.2 = msVecBasis 1)} := (hS.preimage hx2m).compl
-  rw [msVecExample, Measure.add_apply, Measure.smul_apply, Measure.smul_apply,
+  rw [msVecExample, _root_.add_apply, _root_.smul_apply, _root_.smul_apply,
     Measure.map_apply (measurable_msVecEmbed _) hS',
     Measure.map_apply (measurable_msVecEmbed _) hS']
   have e : ∀ j : Fin 2, msVecEmbed (msVecBasis j) ⁻¹' {z : Bool × ℝ × E2 |
@@ -341,8 +341,8 @@ theorem integral_map_x2_msVecExample {φ : E2 → ℝ} (hφ : Measurable φ) :
 theorem map_x2_msVecExample_ne_zero {S : Set E2} (hS : MeasurableSet S) {j : Fin 2}
     (hj : msVecBasis j ∈ S) : (msVecExample.map fun z : Bool × ℝ × E2 => z.2.2) S ≠ 0 := by
   have hx2m : Measurable fun z : Bool × ℝ × E2 => z.2.2 := measurable_snd.comp measurable_snd
-  rw [Measure.map_apply hx2m hS, msVecExample, Measure.add_apply, Measure.smul_apply,
-    Measure.smul_apply, Measure.map_apply (measurable_msVecEmbed _) (hS.preimage hx2m),
+  rw [Measure.map_apply hx2m hS, msVecExample, _root_.add_apply, _root_.smul_apply,
+    _root_.smul_apply, Measure.map_apply (measurable_msVecEmbed _) (hS.preimage hx2m),
     Measure.map_apply (measurable_msVecEmbed _) (hS.preimage hx2m)]
   have e : msVecEmbed (msVecBasis j) ⁻¹' ((fun z : Bool × ℝ × E2 => z.2.2) ⁻¹' S) = univ := by
     ext w

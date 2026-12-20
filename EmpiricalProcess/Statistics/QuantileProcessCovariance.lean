@@ -135,10 +135,10 @@ theorem weakConv_empiricalQuantileProcess_marginals {T : Set ℝ} {ξ a : ℝ �
   refine map_eq_of_weakConv_of_linearOn hw ⊤ (ae_of_all _ fun _ => Submodule.mem_top)
     (ψ := ψ) ⟨fun x _ y _ => ?_, fun c x _ => ?_⟩ hψc.continuousOn ?_ hN
   · ext j
-    simp only [hψapply, PiLp.add_apply, lp.coeFn_add, Pi.add_apply]
+    simp only [hψapply, PiLp.add_apply, FunLike.coe_add, Pi.add_apply]
     ring
   · ext j
-    simp only [hψapply, PiLp.smul_apply, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul]
+    simp only [hψapply, PiLp.smul_apply, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul]
     ring
   · refine Eventually.of_forall fun n ω => ⟨Submodule.mem_top, ?_⟩
     ext j

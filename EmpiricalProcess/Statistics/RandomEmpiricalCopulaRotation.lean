@@ -47,7 +47,7 @@ instance isProbabilityMeasure_copulaRotationLaw : IsProbabilityMeasure copulaRot
   refine ⟨?_⟩
   calc
     copulaRotationLaw univ = ENNReal.ofReal (1 / 2 : ℝ) + ENNReal.ofReal (1 / 2 : ℝ) := by
-      simp [copulaRotationLaw, Measure.add_apply,
+      simp [copulaRotationLaw,
         Measure.map_apply continuous_rotationLower.measurable,
         Measure.map_apply continuous_rotationUpper.measurable, Real.volume_Ico]
     _ = 1 := by rw [← ENNReal.ofReal_add (by norm_num) (by norm_num)]; norm_num
@@ -243,7 +243,7 @@ private theorem map_half_compl_support (f : ℝ → Fin 2 → ℝ) (hm : Measura
   rw [he, measure_empty]
 
 theorem copulaRotationLaw_compl_support : copulaRotationLaw copulaRotationSupportᶜ = 0 := by
-  rw [copulaRotationLaw, Measure.add_apply,
+  rw [copulaRotationLaw, _root_.add_apply,
     map_half_compl_support _ continuous_rotationLower.measurable (fun _ => lower_mem_support),
     map_half_compl_support _ continuous_rotationUpper.measurable (fun _ => upper_mem_support)]
   simp

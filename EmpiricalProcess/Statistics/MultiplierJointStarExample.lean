@@ -100,7 +100,7 @@ private theorem ae_weight_bound : ∀ᵐ t ∂weightLaw, |t| ≤ 2 := by
     rw [Measure.dirac_apply' _ hAm]
     exact ite_eq_right (by exact not_not.mpr (weight_bound k))
   change weightLaw A = 0
-  simp only [weightLaw, unifLaw, Measure.smul_apply, Measure.coe_finsetSum,
+  simp only [weightLaw, unifLaw, _root_.smul_apply, FunLike.coe_sum,
     Finset.sum_apply, hz, Finset.sum_const_zero, smul_eq_mul, mul_zero]
 
 private theorem integrable_weight_id : Integrable (fun t : ℝ ↦ t) weightLaw :=

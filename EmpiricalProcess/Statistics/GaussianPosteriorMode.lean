@@ -89,7 +89,7 @@ omit [OpensMeasurableSpace Θ] in
 /-- Modes are unchanged by a normalizing constant `c ∈ (0, ∞)`. -/
 theorem isBallMode_smul_iff (ν : Measure Θ) {c : ℝ≥0∞} (hc0 : c ≠ 0) (hct : c ≠ ∞) (ε : ℝ)
     (θ₀ : Θ) : IsBallMode (c • ν) ε θ₀ ↔ IsBallMode ν ε θ₀ := by
-  simp only [IsBallMode, Measure.smul_apply, smul_eq_mul]
+  simp only [IsBallMode, _root_.smul_apply, smul_eq_mul]
   exact forall_congr' fun θ => ENNReal.mul_le_mul_iff_right hc0 hct
 
 /-- The properties of a prior `μ` with "reproducing kernel Hilbert space" `H ⊆ Θ` and norm `nH`

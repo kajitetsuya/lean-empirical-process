@@ -1202,7 +1202,7 @@ theorem weakConv_localize_of_CRA_example :
     exact hzero n s
   · intro n δ _ e
     simp only [indepSignedSup, closePairIncr, changingClassArray, hzero, sub_self, mul_zero,
-      Finset.sum_const_zero, enorm_zero]
+      Finset.sum_const_zero, eNorm_zero]
     exact measurable_const
   · intro n x s
     simp [localize]
@@ -1245,7 +1245,7 @@ private theorem abs_indicator_incr_le {θ δ z : ℝ} (hθ : |θ - 1 / 2| ≤ δ
     by_cases h4 : z ≤ 1 / 2 + δ <;>
     simp only [indicator, mem_Iic, mem_Icc, h1, h2, h3, h4, and_self, and_true, and_false,
       ite_true, ite_false, sub_self, abs_zero, le_refl, sub_zero, zero_sub, abs_one, abs_neg] <;>
-    (try simp only [not_le] at h1 h2 h3 h4) <;> (try norm_num) <;> linarith
+    (try simp only [not_le] at h1 h2 h3 h4) <;> (norm_num) <;> linarith
 
 private theorem uniform_real_Ioc {a b : ℝ} (ha : 0 ≤ a) (hb : b ≤ 1) :
     (volume.restrict (Icc (0 : ℝ) 1)).real (Ioc a b) = max (b - a) 0 := by

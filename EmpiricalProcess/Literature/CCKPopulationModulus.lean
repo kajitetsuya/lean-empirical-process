@@ -251,7 +251,7 @@ theorem measureReal_gaussModulus_gt_le [Countable T] [NeZero p] (μ : Measure S)
     have h1 : ‖G' ω t - G' ω (τ' (pr t))‖ₑ ≤ ⨆ t, ‖G' ω t - G' ω (τ' (pr t))‖ₑ :=
       le_iSup (fun t => ‖G' ω t - G' ω (τ' (pr t))‖ₑ) t
     have h2 := ENNReal.toReal_mono hω.ne h1
-    rwa [toReal_enorm, Real.norm_eq_abs] at h2
+    rwa [toReal_eNorm, Real.norm_eq_abs] at h2
   have hB := CCKBootstrapModulus.measureReal_netModulus_gt_le_sharp hG'
     (fun t => τ' (pr t)) hη hvar' hbdd hm (r := x / η) (div_nonneg hx hη.le)
   have he1 : x / η * η = x := div_mul_cancel₀ x hη.ne'

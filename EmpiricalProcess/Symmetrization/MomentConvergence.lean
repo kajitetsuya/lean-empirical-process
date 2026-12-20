@@ -90,9 +90,9 @@ namespace EmpiricalProcess
 theorem isSupNormLike_enorm {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [MeasurableSpace E] [OpensMeasurableSpace E] : IsSupNormLike (fun x : E => ‖x‖ₑ) where
   measurable := continuous_eNorm.measurable
-  map_zero := enorm_zero
+  map_zero := eNorm_zero
   add_le x y := eNorm_add_le x y
-  neg x := enorm_neg x
+  neg x := eNorm_neg x
   add_self x := by
     rw [← two_smul ℝ x, eNorm_smul]
     congr 1

@@ -435,10 +435,10 @@ theorem isLinearMap_multProcCentredLInf (hGi : Integrable G P)
     IsLinearMap ℝ fun ξ : Fin n → ℝ => multProcCentredLInf P hGi hG (fun i => (ξ i, x i)) := by
   refine ⟨fun a b => ?_, fun c a => ?_⟩
   · ext f
-    simp only [lp.coeFn_add, Pi.add_apply, multProcCentredLInf_apply, Pi.add_apply, add_mul,
+    simp only [FunLike.coe_add, Pi.add_apply, multProcCentredLInf_apply, Pi.add_apply, add_mul,
       Finset.sum_add_distrib, mul_add]
   · ext f
-    simp only [lp.coeFn_smul, Pi.smul_apply, multProcCentredLInf_apply, smul_eq_mul,
+    simp only [FunLike.coe_smul, Pi.smul_apply, multProcCentredLInf_apply, smul_eq_mul,
       Finset.mul_sum]
     exact Finset.sum_congr rfl fun i _ => by ring
 
@@ -1032,7 +1032,7 @@ theorem continuous_wildProc (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) {n : ℕ
       multProcLInf hG (fun i => (w i - (n : ℝ)⁻¹ * ∑ j, w j, x i)) := by
     refine ⟨fun a b => ?_, fun c a => ?_⟩
     · ext f
-      simp only [lp.coeFn_add, Pi.add_apply, multProcLInf_apply]
+      simp only [FunLike.coe_add, Pi.add_apply, multProcLInf_apply]
       rw [← mul_add, ← Finset.sum_add_distrib]
       congr 1
       refine Finset.sum_congr rfl fun i _ => ?_
@@ -1042,7 +1042,7 @@ theorem continuous_wildProc (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) {n : ℕ
       have key : ∀ i, (c * a i - (n : ℝ)⁻¹ * ∑ j, c * a j) * (f : 𝒳 → ℝ) (x i) =
           c * ((a i - (n : ℝ)⁻¹ * ∑ j, a j) * (f : 𝒳 → ℝ) (x i)) := fun i => by
         rw [← Finset.mul_sum]; ring
-      simp only [lp.coeFn_smul, Pi.smul_apply, multProcLInf_apply, smul_eq_mul]
+      simp only [FunLike.coe_smul, Pi.smul_apply, multProcLInf_apply, smul_eq_mul]
       rw [Finset.sum_congr rfl fun i _ => key i, ← Finset.mul_sum]
       ring
   exact (hlin.mk' _).continuous_of_finiteDimensional
@@ -1096,7 +1096,7 @@ theorem wildProc_eq (hGi : Integrable G P) (hG : ∀ f ∈ 𝓕, ∀ z, |f z| �
       multProcCentredLInf P hGi hG (fun i => (ξ i, x i)) -
         ((n : ℝ)⁻¹ * ∑ i, ξ i) • empProcLInf P hGi hG x := by
   ext f
-  simp only [multProcLInf_apply, multProcCentredLInf_apply, lp.coeFn_sub, lp.coeFn_smul,
+  simp only [multProcLInf_apply, multProcCentredLInf_apply, FunLike.coe_sub, FunLike.coe_smul,
     Pi.sub_apply, Pi.smul_apply, smul_eq_mul, empProcLInf_apply, empProc]
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · simp
@@ -1565,7 +1565,7 @@ theorem exists_weakConv_and_tendsto_measure_dBL_multCondLaw (hX : ∀ i, Measura
       refine ⟨δ, hδ, fun s t hst => ?_⟩
       have h1 := hzδ s t hst
       have h2 : (σ • z) s - (σ • z) t = σ * (z s - z t) := by
-        simp only [lp.coeFn_smul, Pi.smul_apply, smul_eq_mul]; ring
+        simp only [FunLike.coe_smul, Pi.smul_apply, smul_eq_mul]; ring
       rw [h2, abs_mul, abs_of_pos hpos]
       calc σ * |z s - z t| ≤ σ * (ε / σ) := mul_le_mul_of_nonneg_left h1 hpos.le
         _ = ε := by field_simp

@@ -242,7 +242,7 @@ theorem skorokhodEDist_restrictIcc_taperPath_le (m u : ℝ) (x y : ℝ≥0 → B
       (1 + (C : ℝ≥0∞)) * skorokhodEDist (restrictIcc x u) (restrictIcc y u) := by
   rw [restrictIcc_taperPath, restrictIcc_taperPath]
   have hL : LipschitzWith 1 fun t : Icc (0 : ℝ) u => halfLineTaper m t := by
-    have := (lipschitzWith_halfLineTaper m).comp (LipschitzWith.subtype_val (Icc (0 : ℝ) u))
+    have := (lipschitzWith_halfLineTaper m).comp (LipschitzWith.subtypeVal (Icc (0 : ℝ) u))
     rw [one_mul] at this
     exact this
   exact skorokhodEDist_smul_le hL (fun t => abs_halfLineTaper_le_one m t) hy

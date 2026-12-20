@@ -290,7 +290,7 @@ private lemma ofReal_exp_le_tsum {a y : ℝ} (ha : 0 < a) (hy : 0 ≤ y) :
   set k := m - 2 with hk
   have hkm : (k : ℝ) + 2 = m := by
     rw [hk, Nat.cast_sub hm2]; push_cast; ring
-  refine le_add_left (le_trans ?_ (ENNReal.le_tsum k))
+  refine le_add_left (le_trans ?_ (le_tsum _ k))
   have hmem : y ∈ {r : ℝ | ((k : ℝ) + 1) * a < r} := by
     show ((k : ℝ) + 1) * a < y
     have : (k : ℝ) + 1 = m - 1 := by linarith
@@ -353,7 +353,7 @@ private theorem integrable_exp_abs_div_of_tail {α : Type*} [MeasurableSpace α]
           gcongr
           · exact exp_quarter_le
           · rw [← hgeom, ENNReal.ofReal_tsum_of_nonneg (fun k => by positivity) hsum]
-            exact ENNReal.tsum_le_tsum hterm
+            exact tsum_le_tsum hterm
       _ = ENNReal.ofReal (3 / 2) := by
           rw [← ENNReal.ofReal_add (by norm_num) (by norm_num)]; norm_num
   have hm : Measurable fun x => rexp (|g x| / (4 * a)) :=

@@ -206,7 +206,7 @@ theorem eventually_outerExp_mul_le_of_weakConv_cond (hm : m₀ ≤ mΩ)
       simp only [ENNReal.toReal_zero, mul_zero, zero_mul, zero_add]
       exact hε'.le
     · have hW := hcond (B m) (hBm0 m) h0 (((m : ℝ) / t) • g)
-      simp only [BoundedContinuousFunction.coe_smul, Pi.smul_apply, smul_eq_mul,
+      simp only [FunLike.coe_smul, Pi.smul_apply, smul_eq_mul,
         integral_const_mul] at hW
       filter_upwards [hW.eventually (gt_mem_nhds (lt_add_of_pos_right _ hε'))] with i hi
       have hB1 : μ.real (B m) ≤ 1 := measureReal_le_one
@@ -337,7 +337,7 @@ theorem stableConv_prod_of_weakConv_cond (hm : m₀ ≤ mΩ)
           (abs_nonneg _) (norm_nonneg _)⟩
     have hlow := innerExp_le_outerExp (μ := μ) hb
     rw [innerExp] at hlow
-    simp only [BoundedContinuousFunction.coe_neg, Pi.neg_apply, integral_neg, neg_mul] at hi
+    simp only [FunLike.coe_neg, Pi.neg_apply, integral_neg, neg_mul] at hi
     linarith
   · intro c hc
     have h := eventually_outerExp_mul_le_of_weakConv_cond hm hcond f hZ hZb
@@ -760,7 +760,7 @@ theorem continuous_rescaleTimeLInf (M : ℕ) :
   have e : (rescaleTimeLInf M z - rescaleTimeLInf M w) p = √(M : ℝ) *
       (z - w) (⟨p.1 / M, div_nonneg p.1.2.1 (Nat.cast_nonneg M),
         div_le_one_of_le₀ p.1.2.2 (Nat.cast_nonneg M)⟩, p.2) := by
-    simp only [lp.coeFn_sub, Pi.sub_apply, mul_sub]
+    simp only [FunLike.coe_sub, Pi.sub_apply, mul_sub]
     rfl
   rw [e, norm_mul, Real.norm_of_nonneg (Real.sqrt_nonneg _)]
   exact mul_le_mul_of_nonneg_left (lp.norm_apply_le_norm ENNReal.top_ne_zero _ _)

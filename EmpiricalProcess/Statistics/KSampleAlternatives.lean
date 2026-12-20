@@ -1141,7 +1141,7 @@ noncomputable def shiftedTwoPointLaw {m : ℕ} (j : Fin m) : Measure ℝ :=
 instance isProbabilityMeasure_shiftedTwoPointLaw {m : ℕ} (j : Fin m) :
     IsProbabilityMeasure (shiftedTwoPointLaw j) := by
   constructor
-  simp only [shiftedTwoPointLaw, Measure.smul_apply, Measure.add_apply, measure_univ,
+  simp only [shiftedTwoPointLaw, _root_.smul_apply, _root_.add_apply, measure_univ,
     smul_eq_mul]
   rw [one_add_one_eq_two, ENNReal.inv_mul_cancel two_ne_zero ENNReal.ofNat_ne_top]
 

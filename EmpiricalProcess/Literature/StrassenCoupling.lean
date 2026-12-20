@@ -241,7 +241,7 @@ lemma halfDiracs_singleton_zero : halfDiracs {0} = (2 : ENNReal)⁻¹ := by
 
 instance : IsProbabilityMeasure halfDiracs := by
   constructor
-  simp only [halfDiracs, Measure.smul_apply, Measure.add_apply, measure_univ, smul_eq_mul]
+  simp only [halfDiracs, _root_.smul_apply, _root_.add_apply, measure_univ, smul_eq_mul]
   rw [one_add_one_eq_two, ENNReal.inv_mul_cancel (by norm_num) (by norm_num)]
 
 /-- **The randomization hypothesis cannot be dropped.** The statement of [CCK16], Lemma 4.1

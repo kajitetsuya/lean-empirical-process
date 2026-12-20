@@ -197,8 +197,8 @@ theorem sum_kSampleWeight_smul_resampleProcLInf (hG : ∀ f ∈ 𝓕, ∀ z, |f 
     (n : Fin k → ℕ) (z : Fin (∑ l, n l) → 𝒳) (σ : Equiv.Perm (Fin (∑ l, n l))) :
     ∑ j, kSampleWeight n j • resampleProcLInf hG z (fun s => σ (kSampleBlock n j s)) = 0 := by
   refine lp.ext (funext fun f => ?_)
-  simp only [lp.coeFn_sum, Finset.sum_apply, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul,
-    resampleProcLInf_apply, lp.coeFn_zero, Pi.zero_apply]
+  simp only [FunLike.coe_sum, Finset.sum_apply, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul,
+    resampleProcLInf_apply, FunLike.coe_zero, Pi.zero_apply]
   set g : Fin (∑ l, n l) → ℝ := fun i => (f : 𝒳 → ℝ) (z i) -
     ((∑ l, n l : ℕ) : ℝ)⁻¹ * ∑ i, (f : 𝒳 → ℝ) (z i) with hg
   have hterm : ∀ j, kSampleWeight n j * ((√(n j : ℝ))⁻¹ * ∑ s, g (σ (kSampleBlock n j s))) =
@@ -227,8 +227,8 @@ theorem coordVec_kSamplePermProc (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) {k 
   refine kSampleQuad_eq_kSampleSqSum_of_sum_eq_zero fun a => ?_
   have h := congrArg (fun g : LInf 𝓕 => (g : 𝓕 → ℝ) (c a))
     (sum_kSampleWeight_smul_resampleProcLInf hG n z σ)
-  simp only [lp.coeFn_sum, Finset.sum_apply, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul,
-    lp.coeFn_zero, Pi.zero_apply] at h
+  simp only [FunLike.coe_sum, Finset.sum_apply, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul,
+    FunLike.coe_zero, Pi.zero_apply] at h
   simpa [coordVec] using h
 
 end Statistic

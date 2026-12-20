@@ -1105,7 +1105,7 @@ theorem gaussMean_weakConv_localCrit_argmax_of_normalizedLocalUniformEntropy :
     (fun ε hε => ?_) (fun ε hε => ?_) (hl := fun ω => ω / C) (measurable_id.div_const C) ?_
     (fun ε hε => ?_)
   · -- the limit process
-    simp only [lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, haK K hK h]
+    simp only [FunLike.coe_smul, Pi.smul_apply, smul_eq_mul, haK K hK h]
     ring
   · -- the Gaussian marginals
     have hcont : Continuous fun ω : ℝ => ω • aK K := continuous_id.smul continuous_const

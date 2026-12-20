@@ -1568,7 +1568,7 @@ noncomputable def signLaw : Measure ℝ :=
 
 instance : IsProbabilityMeasure signLaw :=
   ⟨by
-    simp only [signLaw, Measure.smul_apply, Measure.add_apply, measure_univ, smul_eq_mul]
+    simp only [signLaw, _root_.smul_apply, _root_.add_apply, measure_univ, smul_eq_mul]
     rw [one_add_one_eq_two, ENNReal.inv_mul_cancel two_ne_zero ENNReal.ofNat_ne_top]⟩
 
 theorem integrable_signLaw (f : ℝ → ℝ) : Integrable f signLaw :=

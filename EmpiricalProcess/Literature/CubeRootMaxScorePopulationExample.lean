@@ -164,7 +164,7 @@ private theorem ae_cauchyFeature_norm : ∀ᵐ v ∂cauchyFeatureLaw, ‖v‖ = 
     intro j
     rw [Measure.dirac_apply]
     simp [Set.indicator]
-  simp only [cauchyFeatureLaw, unifLaw, Measure.smul_apply, Measure.coe_finsetSum,
+  simp only [cauchyFeatureLaw, unifLaw, _root_.smul_apply, FunLike.coe_sum,
     Finset.sum_apply, hd, Finset.sum_const_zero, smul_zero]
 
 private theorem cauchyFeature_moment_two :

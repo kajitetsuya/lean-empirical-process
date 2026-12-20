@@ -680,7 +680,7 @@ private noncomputable def twoPointMixing : Measure ℝ :=
 
 private instance : IsProbabilityMeasure twoPointMixing :=
   ⟨by
-    simp only [twoPointMixing, Measure.smul_apply, Measure.add_apply, measure_univ, smul_eq_mul]
+    simp only [twoPointMixing, _root_.smul_apply, _root_.add_apply, measure_univ, smul_eq_mul]
     rw [one_add_one_eq_two]
     exact ENNReal.inv_mul_cancel two_ne_zero ENNReal.ofNat_ne_top⟩
 
@@ -694,7 +694,7 @@ example : (fun x : Fin 1 → ℝ => mixtureScoreOperator (fun x z => gaussianPDF
   · rw [ae_iff]
     have hm : MeasurableSet {z : ℝ | ¬ |z| ≤ 1} :=
       (measurableSet_le continuous_abs.measurable measurable_const).compl
-    simp only [twoPointMixing, Measure.smul_apply, Measure.add_apply,
+    simp only [twoPointMixing, _root_.smul_apply, _root_.add_apply,
       Measure.dirac_apply' _ hm, smul_eq_mul]
     simp
   · by_cases hz : z ∈ Ici (0 : ℝ) <;> simp [hz]
@@ -704,7 +704,7 @@ private theorem ae_abs_le_one_twoPointMixing : ∀ᵐ z ∂twoPointMixing, |z| �
   rw [ae_iff]
   have hm : MeasurableSet {z : ℝ | ¬ |z| ≤ 1} :=
     (measurableSet_le continuous_abs.measurable measurable_const).compl
-  simp only [twoPointMixing, Measure.smul_apply, Measure.add_apply,
+  simp only [twoPointMixing, _root_.smul_apply, _root_.add_apply,
     Measure.dirac_apply' _ hm, smul_eq_mul]
   simp
 

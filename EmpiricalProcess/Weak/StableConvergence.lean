@@ -102,7 +102,7 @@ measure (take `f = 1`, `Z = 1` in (1.15.1)). -/
 theorem StableConv.isProbabilityMeasure [l.NeBot] (h : StableConv μ m₀ X l L) :
     IsProbabilityMeasure L := by
   have h1 := h 1 (fun _ => 1) (@measurable_const _ _ _ m₀ _) ⟨1, fun _ => by simp⟩
-  simp only [BoundedContinuousFunction.coe_one, Pi.one_apply, mul_one, outerExp_const] at h1
+  simp only [FunLike.coe_one, Pi.one_apply, mul_one, outerExp_const] at h1
   have e := tendsto_nhds_unique tendsto_const_nhds h1
   rw [integral_const, smul_eq_mul, mul_one, measureReal_def] at e
   exact ⟨(ENNReal.toReal_eq_one_iff _).1 e.symm⟩
@@ -113,7 +113,7 @@ theorem StableConv.integral_snd [l.NeBot] (h : StableConv μ m₀ X l L) (hm : m
     {Z : Ω → ℝ} (hZ : Measurable[m₀] Z) (hZb : IsBoundedMap Z) :
     ∫ p, Z p.2 ∂L = ∫ ω, Z ω ∂μ := by
   have h1 := h 1 Z hZ hZb
-  simp only [BoundedContinuousFunction.coe_one, Pi.one_apply, one_mul] at h1
+  simp only [FunLike.coe_one, Pi.one_apply, one_mul] at h1
   rw [outerExp_eq_integral hZb (hZ.mono hm le_rfl)] at h1
   exact tendsto_nhds_unique h1 tendsto_const_nhds
 
@@ -495,11 +495,11 @@ theorem StableConv.weakConv_prodMk (h : StableConv μ m₀ X l L) (hm : m₀ ≤
     intro k
     have h1 := (h (-g k) (Z k) (hZm k) ⟨1, hZb k⟩).neg
     have e2 : -∫ p, (-g k) p.1 * Z k p.2 ∂L = ∫ p, g k p.1 * Z k p.2 ∂L := by
-      simp only [BoundedContinuousFunction.coe_neg, Pi.neg_apply, neg_mul, integral_neg,
+      simp only [FunLike.coe_neg, Pi.neg_apply, neg_mul, integral_neg,
         neg_neg]
     rw [e2] at h1
     refine h1.congr fun i => ?_
-    simp only [innerExp, BoundedContinuousFunction.coe_neg, Pi.neg_apply, neg_mul]
+    simp only [innerExp, FunLike.coe_neg, Pi.neg_apply, neg_mul]
   -- the integrated upper bound
   have hSind : ∫ p, (S J)ᶜ.indicator (1 : Ω → ℝ) p.2 ∂L = μ.real (S J)ᶜ := by
     have hZS : Measurable[m₀] ((S J)ᶜ.indicator (1 : Ω → ℝ)) := by

@@ -253,7 +253,7 @@ theorem one_sub_mul_measure_le_chaining_bernstein (P : Measure 𝒳) [IsProbabil
       ext σ; simp [hG]
     rw [hset] at hch
     refine hch.trans (mul_le_mul_right ?_ _)
-    refine add_le_add (ENNReal.ofReal_le_ofReal ?_) (ENNReal.tsum_le_tsum fun q =>
+    refine add_le_add (ENNReal.ofReal_le_ofReal ?_) (tsum_le_tsum fun q =>
       ENNReal.ofReal_le_ofReal ?_)
     · have := hcard 0
       have he := (exp_pos (-(n * (u * b) ^ 2) / (2 * v + 2 * (u * b) * 1 / 3))).le

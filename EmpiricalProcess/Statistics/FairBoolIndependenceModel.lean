@@ -30,7 +30,7 @@ noncomputable def fairLaw : Measure Bool :=
 /-- Probability of the fair marginal in the Problem 3.11.4 model (p. 558). -/
 instance isProbabilityMeasure_fairLaw : IsProbabilityMeasure fairLaw := by
   constructor
-  simp only [fairLaw, Measure.smul_apply, Measure.add_apply, measure_univ, smul_eq_mul]
+  simp only [fairLaw, _root_.smul_apply, _root_.add_apply, measure_univ, smul_eq_mul]
   rw [one_add_one_eq_two, ENNReal.inv_mul_cancel two_ne_zero ENNReal.ofNat_ne_top]
 
 /-- The independent fair-Bool null of Problem 3.11.4 (p. 558). -/
@@ -160,7 +160,7 @@ private theorem integral_alternative (n : ℕ) (f : Bool × Bool → ℝ) :
     integral_const_mul]
 
 private theorem fair_singleton (b : Bool) : fairLaw.real {b} = 1 / 2 := by
-  cases b <;> norm_num [fairLaw, Measure.real, Measure.smul_apply, Measure.add_apply,
+  cases b <;> norm_num [fairLaw, Measure.real, _root_.smul_apply, _root_.add_apply,
     smul_eq_mul]
 
 private theorem bool_law_eq_fair (P : Measure Bool) [IsProbabilityMeasure P]

@@ -63,8 +63,8 @@ theorem exists_near_of_vectorLattice (F : Submodule ℝ (D →ᵇ ℝ)) (hone : 
   have hsup : ∀ f ∈ F, ∀ h ∈ F, f ⊔ h ∈ F := fun f hf h hh => by
     have e : f ⊔ h = f + (h - f) ⊔ 0 := by
       ext x
-      simp only [BoundedContinuousFunction.coe_sup, BoundedContinuousFunction.coe_add,
-        BoundedContinuousFunction.coe_sub, BoundedContinuousFunction.coe_zero, Pi.sup_apply,
+      simp only [BoundedContinuousFunction.coe_sup, FunLike.coe_add,
+        FunLike.coe_sub, FunLike.coe_zero, Pi.sup_apply,
         Pi.add_apply, Pi.sub_apply, Pi.zero_apply]
       rcases le_total (f x) (h x) with hle | hle
       · rw [max_eq_right hle, max_eq_left (by linarith)]; ring
@@ -75,7 +75,7 @@ theorem exists_near_of_vectorLattice (F : Submodule ℝ (D →ᵇ ℝ)) (hone : 
     have e : f ⊓ h = f - (f - h) ⊔ 0 := by
       ext x
       simp only [BoundedContinuousFunction.coe_inf, BoundedContinuousFunction.coe_sup,
-        BoundedContinuousFunction.coe_sub, BoundedContinuousFunction.coe_zero, Pi.inf_apply,
+        FunLike.coe_sub, FunLike.coe_zero, Pi.inf_apply,
         Pi.sup_apply, Pi.sub_apply, Pi.zero_apply]
       rcases le_total (f x) (h x) with hle | hle
       · rw [min_eq_left hle, max_eq_right (by linarith)]; ring
@@ -127,15 +127,14 @@ theorem exists_near_of_subalgebra (F : NonUnitalSubalgebra ℝ (D →ᵇ ℝ))
         rintro _ _ ⟨g, hg, c, hgc⟩ ⟨g', hg', c', hgc'⟩
         refine ⟨g * g' + c' • g + c • g', F.add_mem (F.add_mem (F.mul_mem hg hg')
           (F.smul_mem c' hg)) (F.smul_mem c hg'), c * c', fun x => ?_⟩
-        simp only [ContinuousMap.mul_apply, hgc, hgc', BoundedContinuousFunction.coe_add,
-          BoundedContinuousFunction.coe_mul, BoundedContinuousFunction.coe_smul, Pi.add_apply,
+        simp only [_root_.mul_apply, hgc, hgc', FunLike.coe_add,
+          FunLike.coe_mul, FunLike.coe_smul, Pi.add_apply,
           Pi.mul_apply, Pi.smul_apply, smul_eq_mul]
         ring
       add_mem' := by
         rintro _ _ ⟨g, hg, c, hgc⟩ ⟨g', hg', c', hgc'⟩
         refine ⟨g + g', F.add_mem hg hg', c + c', fun x => ?_⟩
-        simp only [ContinuousMap.add_apply, hgc, hgc', BoundedContinuousFunction.coe_add,
-          Pi.add_apply]
+        simp only [_root_.add_apply, hgc, hgc']
         ring
       algebraMap_mem' := fun r => ⟨0, F.zero_mem, r, fun x => by simp⟩ }
   have hsepA : A.SeparatesPoints := by
@@ -225,8 +224,8 @@ theorem ext_of_integral_eq_of_vectorLattice {L₁ L₂ : Measure D} [IsProbabili
       intro f' hf' h' hh'
       have e1 : f' ⊔ h' = f' + (h' - f') ⊔ 0 := by
         ext x
-        simp only [BoundedContinuousFunction.coe_sup, BoundedContinuousFunction.coe_add,
-          BoundedContinuousFunction.coe_sub, BoundedContinuousFunction.coe_zero, Pi.sup_apply,
+        simp only [BoundedContinuousFunction.coe_sup, FunLike.coe_add,
+          FunLike.coe_sub, FunLike.coe_zero, Pi.sup_apply,
           Pi.add_apply, Pi.sub_apply, Pi.zero_apply]
         rcases le_total (f' x) (h' x) with hle | hle
         · rw [max_eq_right hle, max_eq_left (by linarith)]; ring
@@ -234,7 +233,7 @@ theorem ext_of_integral_eq_of_vectorLattice {L₁ L₂ : Measure D} [IsProbabili
       have e2 : f' ⊓ h' = f' - (f' - h') ⊔ 0 := by
         ext x
         simp only [BoundedContinuousFunction.coe_inf, BoundedContinuousFunction.coe_sup,
-          BoundedContinuousFunction.coe_sub, BoundedContinuousFunction.coe_zero, Pi.inf_apply,
+          FunLike.coe_sub, FunLike.coe_zero, Pi.inf_apply,
           Pi.sup_apply, Pi.sub_apply, Pi.zero_apply]
         rcases le_total (f' x) (h' x) with hle | hle
         · rw [min_eq_left hle, max_eq_right (by linarith)]; ring

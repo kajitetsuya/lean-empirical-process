@@ -1300,7 +1300,7 @@ theorem sqrt_smul_sub_apply {P : Measure 𝒳} {ψ : E → H → 𝒳 → ℝ}
     (hΨn : ∀ n ω θ h, Ψn n ω θ h = (n : ℝ)⁻¹ * ∑ i : Fin n, ψ θ h (X i ω))
     (hΨ : ∀ θ h, Ψ θ h = ∫ x, ψ θ h x ∂P) (n : ℕ) (ω : Ω) (θ : E) (h : H) :
     (Real.sqrt n • (Ψn n ω θ - Ψ θ)) h = empProc P (ψ θ h) (fun i : Fin n => X i ω) := by
-  rw [lp.coeFn_smul, lp.coeFn_sub, Pi.smul_apply, Pi.sub_apply, hΨn, hΨ, smul_eq_mul,
+  rw [FunLike.coe_smul, FunLike.coe_sub, Pi.smul_apply, Pi.sub_apply, hΨn, hΨ, smul_eq_mul,
     empProc_eq_sqrt_mul]
 
 /-- `𝔾ₙ` is linear on integrable functions: `𝔾ₙ(f − g) = 𝔾ₙf − 𝔾ₙg`. -/
@@ -1332,7 +1332,7 @@ theorem stochastic_condition_iid {P : Measure 𝒳} {ψ : E → H → 𝒳 → �
   push Not at hno
   have hle : ‖Real.sqrt n • ((Ψn n ω (θh n ω) - Ψ (θh n ω)) - (Ψn n ω θ0 - Ψ θ0))‖ ≤ ε := by
     refine lp.norm_le_of_forall_le hε.le fun h => ?_
-    rw [smul_sub, lp.coeFn_sub, Pi.sub_apply, sqrt_smul_sub_apply hΨn hΨ,
+    rw [smul_sub, FunLike.coe_sub, Pi.sub_apply, sqrt_smul_sub_apply hΨn hΨ,
       sqrt_smul_sub_apply hΨn hΨ, ← empProc_sub (hint _ h) (hint _ h), Real.norm_eq_abs]
     exact hno h
   have h1 : ε ≤ ε * (1 + Real.sqrt n * ‖θh n ω - θ0‖) := by

@@ -346,7 +346,7 @@ private theorem exists_efron_gaussian_source_cube [NeZero n] [NeZero p] {f : T �
   have hρs : Q.real {ω' | r₂ < Ds ω'} ≤ ρ₂ := by
     refine le_trans (measureReal_congr ?_).le hρ₂
     filter_upwards [hDeq] with ω hω
-    simp only [Set.mem_ofPred_eq, hω]
+    simp only [hω]
   obtain ⟨W, hW, hlaw, hbad⟩ :=
     exists_efron_fixedNet_source_cube hfm hFm hF0 hfF hF2
       hq hb hFq hmq hsig hsigb hf2 hf3 hf4i hf4 hA hv hVC hc B hB hGsm hGslaw

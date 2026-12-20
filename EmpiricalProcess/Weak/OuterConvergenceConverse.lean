@@ -220,7 +220,7 @@ theorem tendstoOuterAS_of_tendstoAS_of_dist [MeasurableSpace D] [OpensMeasurable
           rw [hS'0]
           refine add_le_add ?_ (add_le_add hKμ le_rfl)
           calc μ (⋃ j, (A j)ᶜ) ≤ ∑' j, μ (A j)ᶜ := measure_iUnion_le _
-            _ ≤ ∑' j, (δ j : ℝ≥0∞) := ENNReal.tsum_le_tsum fun j =>
+            _ ≤ ∑' j, (δ j : ℝ≥0∞) := tsum_le_tsum fun j =>
                 (hAμ j).trans_eq (ENNReal.ofReal_coe_nnreal)
             _ ≤ ENNReal.ofReal (ε / 2) := hδsum.le
       _ = ENNReal.ofReal ε := by

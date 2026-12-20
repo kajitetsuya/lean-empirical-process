@@ -1171,7 +1171,7 @@ noncomputable def ermExample : Measure (Bool × ℝ) :=
 theorem ermExample_apply {S : Set (Bool × ℝ)} (hS : MeasurableSet S) :
     ermExample S = unitWithDensity (fun x => x) (Prod.mk true ⁻¹' S) +
       unitWithDensity (fun x => 1 - x) (Prod.mk false ⁻¹' S) := by
-  rw [ermExample, Measure.add_apply, Measure.map_apply measurable_prodMk_left hS,
+  rw [ermExample, _root_.add_apply, Measure.map_apply measurable_prodMk_left hS,
     Measure.map_apply measurable_prodMk_left hS]
 
 theorem integral_id_zero_to (θ : ℝ) : ∫ x in (0 : ℝ)..θ, x = θ ^ 2 / 2 := by

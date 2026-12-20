@@ -138,7 +138,7 @@ noncomputable def skeletonIntervalLaw : Measure ℝ :=
 
 instance isProbabilityMeasure_skeletonIntervalLaw : IsProbabilityMeasure skeletonIntervalLaw := by
   constructor
-  norm_num [skeletonIntervalLaw, Measure.smul_apply, Real.volume_Icc]
+  norm_num [skeletonIntervalLaw, _root_.smul_apply, Real.volume_Icc]
   exact ENNReal.inv_mul_cancel (by norm_num) (by norm_num)
 
 private theorem skeletonIntervalLaw_real_Iic {x : ℝ} (hx : x ∈ Icc (-1 : ℝ) 1) :
@@ -802,7 +802,7 @@ private theorem memLp_norm_of_lintegral_sq {T : Type*} {ν : Measure (LInf T)}
   apply (memLp_two_iff_integrable_sq continuous_norm.measurable.aestronglyMeasurable).mpr
   refine ⟨(continuous_norm.pow 2).measurable.aestronglyMeasurable, ?_⟩
   rw [hasFiniteIntegral_iff_eNorm]
-  simpa only [eNorm_pow, enorm_norm] using hn.lt_top
+  simpa only [eNorm_pow, eNorm_norm] using hn.lt_top
 
 section DenseSkeleton
 

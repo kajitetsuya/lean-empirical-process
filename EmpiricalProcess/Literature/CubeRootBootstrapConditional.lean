@@ -138,7 +138,7 @@ theorem exists_subseq_ae_eventually_notMem {Ω : Type*} [MeasurableSpace Ω] {μ
   obtain ⟨ψ, hψ, hψB⟩ := extraction_forall_of_eventually hB
   refine ⟨ψ, hψ, ?_⟩
   have hfin : ∑' j, μ (B j (φ (ψ j))) ≠ ∞ := by
-    refine ne_top_of_le_ne_top ?_ (ENNReal.tsum_le_tsum hψB)
+    refine ne_top_of_le_ne_top ?_ (tsum_le_tsum hψB)
     rw [ENNReal.tsum_geometric]
     exact ENNReal.inv_ne_top.2 (by simp)
   have hnull := measure_limsup_atTop_eq_zero hfin

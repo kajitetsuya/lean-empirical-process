@@ -125,7 +125,7 @@ def boundedLipschitz : Submodule ℝ (D →ᵇ ℝ) where
   add_mem' := by
     rintro f g ⟨c₁, h₁⟩ ⟨c₂, h₂⟩
     refine ⟨c₁ + c₂, fun x y => ?_⟩
-    simp only [BoundedContinuousFunction.coe_add, Pi.add_apply]
+    simp only [FunLike.coe_add, Pi.add_apply]
     calc |f x + g x - (f y + g y)| = |(f x - f y) + (g x - g y)| := by ring_nf
       _ ≤ |f x - f y| + |g x - g y| := abs_add_le _ _
       _ ≤ c₁ * dist x y + c₂ * dist x y := add_le_add (h₁ x y) (h₂ x y)
@@ -134,7 +134,7 @@ def boundedLipschitz : Submodule ℝ (D →ᵇ ℝ) where
   smul_mem' := by
     rintro a f ⟨c, h⟩
     refine ⟨|a| * c, fun x y => ?_⟩
-    simp only [BoundedContinuousFunction.coe_smul, Pi.smul_apply, smul_eq_mul]
+    simp only [FunLike.coe_smul, Pi.smul_apply, smul_eq_mul]
     rw [← mul_sub, abs_mul, mul_assoc]
     exact mul_le_mul_of_nonneg_left (h x y) (abs_nonneg a)
 
@@ -263,7 +263,7 @@ instance : CompleteSpace (BoundedLipschitz D) := by
       have h1 := (hN n hn m hm).le
       rw [dist_def] at h1
       have h2 := BoundedContinuousFunction.norm_coe_le_norm (toBCF (u n) - toBCF (u m)) x
-      rw [BoundedContinuousFunction.coe_sub, Pi.sub_apply, Real.norm_eq_abs] at h2
+      rw [FunLike.coe_sub, Pi.sub_apply, Real.norm_eq_abs] at h2
       simp only [Function.comp_apply]
       linarith [lipNorm_nonneg (⇑(toBCF (u n) - toBCF (u m)))]
     · have hlim : Tendsto (fun m => |(toBCF (u n) x - toBCF (u m) x) -
@@ -278,7 +278,7 @@ instance : CompleteSpace (BoundedLipschitz D) := by
       obtain ⟨c, hc⟩ := exists_lip (u n - u m)
       rw [toBCF_sub] at hc
       have h2 := abs_sub_le_lipNorm_mul hc x y
-      simp only [BoundedContinuousFunction.coe_sub, Pi.sub_apply] at h2
+      simp only [FunLike.coe_sub, Pi.sub_apply] at h2
       calc _ ≤ lipNorm (⇑(toBCF (u n) - toBCF (u m))) * dist x y := h2
         _ ≤ ε * dist x y := by
           refine mul_le_mul_of_nonneg_right ?_ dist_nonneg
@@ -302,10 +302,10 @@ instance : CompleteSpace (BoundedLipschitz D) := by
   rw [dist_def, toBCF_mk]
   have h1 : ‖toBCF (u n) - g‖ ≤ ε / 3 :=
     (BoundedContinuousFunction.norm_le (by positivity)).2 fun x => by
-      rw [BoundedContinuousFunction.coe_sub, Pi.sub_apply, Real.norm_eq_abs]; exact hsup x
+      rw [FunLike.coe_sub, Pi.sub_apply, Real.norm_eq_abs]; exact hsup x
   have h2 : lipNorm (⇑(toBCF (u n) - g)) ≤ ε / 3 :=
     lipNorm_le (by positivity) fun x y => by
-      simp only [BoundedContinuousFunction.coe_sub, Pi.sub_apply]; exact hlip x y
+      simp only [FunLike.coe_sub, Pi.sub_apply]; exact hlip x y
   linarith
 
 /-! ### The norm `‖f‖_∞ ∨ ‖f‖_l` -/

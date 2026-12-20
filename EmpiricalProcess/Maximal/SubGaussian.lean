@@ -184,7 +184,7 @@ theorem exists_lintegral_iSup_le_of_isSubGaussianProcess :
   set Yc : Ω → ℝ≥0∞ := fun ω => ⨆ s ∈ D, ⨆ t ∈ D, ⨆ (_ : edist s t < δ₂), ‖X s ω - X t ω‖ₑ
   have hYc : AEMeasurable Yc μ :=
     aemeasurable_biSup_countable hD fun s _ => aemeasurable_biSup_countable hD fun t _ =>
-      aemeasurable_iSup_prop ((hX s).sub (hX t)).enorm
+      aemeasurable_iSup_prop ((hX s).sub (hX t)).eNorm
   have hYYc : Y =ᵐ[μ] Yc := by
     filter_upwards [hsep δ₂] with ω hω
     refine le_antisymm hω ?_

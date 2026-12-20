@@ -398,7 +398,7 @@ theorem ofReal_lOne_seqTrunc_le (N : ℕ) (t : ℕ → ℝ) :
   unfold lOne seqTrunc lOneSeq
   rw [ENNReal.ofReal_sum_of_nonneg (fun i _ ↦ abs_nonneg _),
     Fin.sum_univ_eq_sum_range (fun i ↦ ENNReal.ofReal |t i|) N]
-  exact ENNReal.sum_le_tsum _
+  exact sum_le_tsum _
 
 /-- `b(T_{<N}) ≤ b(T)`. -/
 theorem bernoulliB_seqTrunc_le_bernoulliBSeq (N : ℕ) (T : Set (ℕ → ℝ)) :

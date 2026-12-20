@@ -1490,6 +1490,7 @@ private lemma transfer_sparse_truncation {U V Z : Type*} [MeasurableSpace U] [Me
     exact (abs_measureReal_sub_measureReal_le_one _ _ _ _).trans
       (one_le_mul_of_one_le_of_one_le (by linarith) hD1)
 
+omit [IsProbabilityMeasure P] in
 private theorem sparseConvex_truncated_E1 {ε₀ : ℝ} (hε₀ : 0 < ε₀) (hBar : BarvinokAt 1 ε₀)
     (hFac : PolytopeFacetCount) (hp : 1 ≤ Real.log p)
     {X : Fin n → Ω → Fin p → ℝ} (hX : ∀ i, Measurable (X i))
@@ -1602,6 +1603,7 @@ private theorem sparseConvex_truncated_E1 {ε₀ : ℝ} (hε₀ : 0 < ε₀) (hB
       linarith [show (c0 + c1 + ε₀⁻¹) * D = (c0 + c1) * D + ε₀⁻¹ * D by ring]
   exact hA'b
 
+omit [DecidableEq κ] [IsProbabilityMeasure P] in
 private theorem sparse_cube_comparison (hp : 1 ≤ Real.log p)
     {X : Fin n → Ω → Fin p → ℝ} (B : Matrix (Fin p) κ ℝ)
     {Bn α : ℝ} (ω : Ω)
@@ -1669,6 +1671,7 @@ private lemma prop42_constants {ε₀ b : ℝ} (hε₀ : 0 < ε₀) (hb : 0 < b)
     rw [prop42ConstE1, hc0, hc1, hc2]
   exact ⟨add_nonneg (add_nonneg hc00 hc10) hε₀', hc20, hC⟩
 
+omit [DecidableEq κ] in
 private lemma measurable_truncation_events (x : Fin n → Fin p → ℝ)
     (B : Matrix (Fin p) κ ℝ) (R : ℝ) :
     MeasurableSet {e : Fin n → ℝ | multStat x e ∈ {w : Fin p → ℝ | ‖w‖ ≤ R}} ∧
@@ -1684,6 +1687,7 @@ private lemma measurable_truncation_events (x : Fin n → Fin p → ℝ)
     (hcl.preimage (continuous_mulVec B)).measurableSet
   exact ⟨hmS, hmT⟩
 
+omit [DecidableEq κ] in
 private theorem prop42_transfer {ε₀ b : ℝ} (hε₀ : 0 < ε₀) (hb : 0 < b) (s : ℕ)
     {Bn α : ℝ} {D : ℝ} (hDy : 1 ≤ Real.log (p * (n : ℝ)) ^ 5 * Real.log (1 / α) ^ 2)
     (hDe : D = (Bn ^ 2 / n * (Real.log (p * n) ^ 5 * Real.log (1 / α) ^ 2)) ^ (1 / 6 : ℝ))

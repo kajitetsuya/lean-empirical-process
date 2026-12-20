@@ -396,7 +396,7 @@ theorem measure_two_pow_mul_lt_empNorm_le [IsFiniteMeasure μ] {F : Set (𝒳 �
     exact (summable_geometric_of_lt_one hq0 hq1).mul_left _
   calc μ {ω | 2 ^ M * δ < empNorm (x ω) (f ω) f₀} ≤ μ (⋃ k, A k) := measure_mono hcover
     _ ≤ ∑' k, μ (A k) := measure_iUnion_le _
-    _ ≤ ∑' k, ENNReal.ofReal (8 * q ^ (M + 1 + k)) := ENNReal.tsum_le_tsum hshell
+    _ ≤ ∑' k, ENNReal.ofReal (8 * q ^ (M + 1 + k)) := tsum_le_tsum hshell
     _ = ENNReal.ofReal (∑' k, 8 * q ^ (M + 1 + k)) :=
         (ENNReal.ofReal_tsum_of_nonneg (fun _ => by positivity) hsum).symm
     _ = ENNReal.ofReal (8 * q ^ (M + 1) / (1 - q)) := by

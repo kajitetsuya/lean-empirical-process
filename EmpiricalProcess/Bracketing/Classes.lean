@@ -689,7 +689,7 @@ theorem lpBracketingNumber_subgraph_le {ν : Measure Y} [SFinite ν] {Q : Measur
     gcongr
     calc Q _ ≤ (c • ν.prod volume) {z : Y × ℝ | g z.1 - ε ≤ z.2 ∧ z.2 < g z.1 + ε} := hQ _
       _ = c * (ENNReal.ofReal (2 * ε) * ν univ) := by
-        rw [Measure.smul_apply, smul_eq_mul, prod_volume_band (hSm g hg) ε]
+        rw [_root_.smul_apply, smul_eq_mul, prod_volume_band (hSm g hg) ε]
   · rintro _ ⟨f, hf, rfl⟩
     obtain ⟨g, hg, hfg⟩ := hnet f hf
     refine ⟨g, hg, fun z => ?_, fun z => ?_⟩ <;>
@@ -837,7 +837,7 @@ theorem innerParallel_subset_of_hausdorffEDist_lt {E : Type*} [NormedAddCommGrou
   rcases D.eq_empty_or_nonempty with hD | hDne
   · have hC : C = ∅ := by
       by_contra hC
-      have := nonempty_of_hausdorffEDist_ne_top (nonempty_iff_ne_empty.2 hC) h.ne_top
+      have := nonempty_of_hausdorffEDist_ne_top (Set.ne_empty_iff_nonempty.1 hC) h.ne_top
       rw [hD] at this
       exact not_nonempty_empty this
     simp [innerParallel, hC, infEDist_zero_of_mem (mem_univ x)] at hx

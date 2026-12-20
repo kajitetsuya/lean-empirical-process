@@ -360,7 +360,7 @@ theorem weightedMean_le (hc : 𝓗.Countable) (hm : ∀ h ∈ 𝓗, Measurable h
       exact Finset.sum_congr rfl fun i _ => by rw [hsplit i]; ring
     have key : ‖∑ i, w i * h (x i)‖ₑ ≤
         ‖∑ i, wp i * h (x i)‖ₑ + ‖∑ i, wn i * h (x i)‖ₑ := by
-      rw [heq, ← enorm_neg (∑ i, wn i * h (x i))]
+      rw [heq, ← eNorm_neg (∑ i, wn i * h (x i))]
       exact eNorm_add_le _ _
     have h1 : ‖∑ i, wp i * h (x i)‖ₑ ≤ wSup 𝓗 wp x :=
       le_iSup₂_of_le (f := fun (g : 𝒳 → ℝ) (_ : g ∈ 𝓗) => ‖∑ i, wp i * g (x i)‖ₑ) h hh le_rfl
@@ -2417,7 +2417,7 @@ theorem exists_weakConv_and_tendsto_measure_dBL_exchCondLaw (hR : RankCLT)
       refine ⟨δ, hδ, fun s t hst => ?_⟩
       have h1 := hzδ s t hst
       have h2 : (σ • z) s - (σ • z) t = σ * (z s - z t) := by
-        simp only [lp.coeFn_smul, Pi.smul_apply, smul_eq_mul]; ring
+        simp only [FunLike.coe_smul, Pi.smul_apply, smul_eq_mul]; ring
       rw [h2, abs_mul, abs_of_pos hpos]
       calc σ * |z s - z t| ≤ σ * (ε / σ) := mul_le_mul_of_nonneg_left h1 hpos.le
         _ = ε := by field_simp

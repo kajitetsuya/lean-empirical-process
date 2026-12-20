@@ -583,7 +583,7 @@ private noncomputable def coinBoolLaw (p : ℝ) : Measure Bool :=
 private theorem isProbabilityMeasure_boolLaw {p : ℝ} (h0 : 0 ≤ p) (h1 : p ≤ 1) :
     IsProbabilityMeasure (coinBoolLaw p) := by
   refine ⟨?_⟩
-  simp only [coinBoolLaw, Measure.add_apply, Measure.smul_apply, measure_univ, smul_eq_mul, mul_one]
+  simp only [coinBoolLaw, _root_.add_apply, _root_.smul_apply, measure_univ, smul_eq_mul, mul_one]
   rw [← ENNReal.ofReal_add h0 (by linarith)]
   norm_num
 

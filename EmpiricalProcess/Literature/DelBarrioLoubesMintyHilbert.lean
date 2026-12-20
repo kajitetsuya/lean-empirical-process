@@ -85,8 +85,8 @@ private def mintyHSet (c : E) (p : E × E) : Set (WeakDual ℝ E) :=
 private theorem isClosed_mintyHSet (c : E) (p : E × E) : IsClosed (mintyHSet c p) := by
   simp only [mintyHSet, ofPred_forall]
   refine isClosed_iInter fun z => isClosed_le ?_ ?_
-  · exact (continuous_const.mul (WeakDual.eval_continuous z)).sub continuous_const
-  · exact (WeakDual.eval_continuous _).sub continuous_const
+  · exact (continuous_const.mul (WeakDual.continuous_eval continuous_id z)).sub continuous_const
+  · exact (WeakDual.continuous_eval continuous_id (c - p.2 + p.1)).sub continuous_const
 
 variable [CompleteSpace E]
 

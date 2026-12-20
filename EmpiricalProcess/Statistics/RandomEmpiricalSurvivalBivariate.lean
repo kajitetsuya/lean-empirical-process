@@ -606,7 +606,7 @@ noncomputable def tentKernel : Kernel ℝ (Fin 2 → ℝ) where
   toFun s := (2⁻¹ : ℝ≥0∞) • (Measure.dirac (tentCurve s) + Measure.dirac (tentCurve (1 - s)))
   measurable' := by
     refine Measure.measurable_of_measurable_coe _ fun A hA => ?_
-    simp only [Measure.smul_apply, Measure.add_apply, Measure.dirac_apply' _ hA, smul_eq_mul]
+    simp only [_root_.smul_apply, _root_.add_apply, Measure.dirac_apply' _ hA, smul_eq_mul]
     exact measurable_const.mul (((measurable_one.indicator hA).comp measurable_tentCurve).add
       ((measurable_one.indicator hA).comp (measurable_tentCurve.comp
         (measurable_const.sub measurable_id))))
@@ -616,12 +616,12 @@ theorem tentKernel_apply (s : ℝ) : tentKernel s =
 
 instance : IsMarkovKernel tentKernel :=
   ⟨fun s => ⟨by
-    rw [tentKernel_apply, Measure.smul_apply, Measure.add_apply, measure_univ, measure_univ,
+    rw [tentKernel_apply, _root_.smul_apply, _root_.add_apply, measure_univ, measure_univ,
       one_add_one_eq_two, smul_eq_mul, ENNReal.inv_mul_cancel two_ne_zero ENNReal.ofNat_ne_top]⟩⟩
 
 theorem tentKernel_apply_measurableSet (s : ℝ) {A : Set (Fin 2 → ℝ)} (hA : MeasurableSet A) :
     tentKernel s A = 2⁻¹ * (A.indicator 1 (tentCurve s) + A.indicator 1 (tentCurve (1 - s))) := by
-  rw [tentKernel_apply, Measure.smul_apply, Measure.add_apply, Measure.dirac_apply' _ hA,
+  rw [tentKernel_apply, _root_.smul_apply, _root_.add_apply, Measure.dirac_apply' _ hA,
     Measure.dirac_apply' _ hA, smul_eq_mul]
 
 /-- **Weak continuity of `tentKernel`**: `∫ φ dκ(s) = (φ(s, tent(s)) + φ(1 − s, tent(1 − s)))/2`

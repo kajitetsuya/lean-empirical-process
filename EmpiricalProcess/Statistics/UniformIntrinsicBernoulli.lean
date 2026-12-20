@@ -38,7 +38,7 @@ Theorem 2.8.2 (pp. 259–261) example. -/
 instance isProbabilityMeasure_bernoulliSlopeLaw (p : Icc (1 / 4 : ℝ) (3 / 4)) :
     IsProbabilityMeasure (bernoulliSlopeLaw p) := by
   refine ⟨?_⟩
-  simp only [bernoulliSlopeLaw, Measure.add_apply, Measure.smul_apply, measure_univ,
+  simp only [bernoulliSlopeLaw, _root_.add_apply, _root_.smul_apply, measure_univ,
     smul_eq_mul, mul_one]
   rw [← ENNReal.ofReal_add (p_nonneg p) (one_sub_p_nonneg p)]
   have he : (p : ℝ) + (1 - (p : ℝ)) = 1 := by ring

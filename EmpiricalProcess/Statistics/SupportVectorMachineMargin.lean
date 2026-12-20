@@ -892,13 +892,13 @@ noncomputable def threeQuarterKernel : Kernel Unit Bool :=
 
 instance : IsMarkovKernel threeQuarterKernel := by
   refine ⟨fun _ => ⟨?_⟩⟩
-  simp only [threeQuarterKernel, Kernel.const_apply, Measure.coe_add, Measure.coe_smul,
+  simp only [threeQuarterKernel, Kernel.const_apply, FunLike.coe_add, FunLike.coe_smul,
     Pi.add_apply, Pi.smul_apply, measure_univ, smul_eq_mul, mul_one]
   rw [← ENNReal.add_div, show (3 : ℝ≥0∞) + 1 = 4 by norm_num]
   exact ENNReal.div_self (by norm_num) (by norm_num)
 
 theorem condProb_threeQuarterKernel (x : Unit) : condProb threeQuarterKernel x = 3 / 4 := by
-  simp only [condProb, threeQuarterKernel, Kernel.const_apply, Measure.coe_add, Measure.coe_smul,
+  simp only [condProb, threeQuarterKernel, Kernel.const_apply, FunLike.coe_add, FunLike.coe_smul,
     Pi.add_apply, Pi.smul_apply, smul_eq_mul]
   rw [Measure.dirac_apply' _ (measurableSet_singleton true),
     Measure.dirac_apply' _ (measurableSet_singleton true)]

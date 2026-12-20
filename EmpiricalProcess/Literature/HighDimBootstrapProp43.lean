@@ -397,8 +397,8 @@ lemma tailMoment_ebVec_zero_eq_zero [NeZero n] (x : Fin n → Fin p → ℝ) {T 
   have h : ∀ i, (ebMeasure x) {ω | T < ‖ebVec 0 i ω‖} = 0 := fun i => by
     rw [show {ω | T < ‖ebVec 0 i ω‖} = ebVec 0 i ⁻¹' {y : Fin p → ℝ | T < ‖y‖} from rfl,
       (measurePreserving_ebVec x 0 i).measure_preimage hS.nullMeasurableSet]
-    rw [show ebLaw x 0 = centredEmpLaw x by simp [ebLaw], centredEmpLaw, Measure.smul_apply,
-      Measure.coe_finsetSum, Finset.sum_apply, smul_eq_mul, Finset.sum_eq_zero fun k _ => ?_,
+    rw [show ebLaw x 0 = centredEmpLaw x by simp [ebLaw], centredEmpLaw, _root_.smul_apply,
+      FunLike.coe_sum, Finset.sum_apply, smul_eq_mul, Finset.sum_eq_zero fun k _ => ?_,
       mul_zero]
     rw [Measure.dirac_apply' _ hS, indicator_of_notMem]
     exact not_lt.2 (hx k)

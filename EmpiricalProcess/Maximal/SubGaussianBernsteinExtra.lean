@@ -697,7 +697,7 @@ theorem exists_subGaussian_corollary :
       refine iSup_le fun t => ?_
       have h1 : ‖X t ω‖ₑ ≤ ‖X t₀ ω‖ₑ + ‖X t ω - X t₀ ω‖ₑ := by
         calc ‖X t ω‖ₑ = ‖X t₀ ω + (X t ω - X t₀ ω)‖ₑ := by congr 1; ring
-          _ ≤ _ := enorm_add_le _ _
+          _ ≤ _ := eNorm_add_le _ _
       have h2 : edist t t₀ ≤ ((B + 1 : ℝ≥0) : ℝ≥0∞) :=
         (hB t t₀).trans (by exact_mod_cast le_self_add)
       exact h1.trans (add_le_add le_rfl
@@ -707,7 +707,7 @@ theorem exists_subGaussian_corollary :
           lintegral_mono hpt
       _ = ∫⁻ ω, ‖X t₀ ω‖ₑ ∂μ + ∫⁻ ω,
           ⨆ s, ⨆ t, ⨆ (_ : edist s t ≤ ((B + 1 : ℝ≥0) : ℝ≥0∞)), ‖X s ω - X t ω‖ₑ ∂μ :=
-          lintegral_add_left' (hX t₀).enorm _
+          lintegral_add_left' (hX t₀).eNorm _
       _ ≤ ∫⁻ ω, ‖X t₀ ω‖ₑ ∂μ + K₁ * ∫⁻ ε in Ioc (0 : ℝ) (B + 1 : ℝ≥0),
           sqrtLogENN (packingNumber ε.toNNReal (univ : Set T)) := by
           gcongr

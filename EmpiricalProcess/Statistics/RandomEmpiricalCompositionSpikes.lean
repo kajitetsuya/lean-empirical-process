@@ -42,7 +42,7 @@ private theorem coefficient_sup_pow (c : ℝ) {k : ℕ} (hk : 0 < k) (n : ℕ)
       have h1 : ∀ i : Fin n, x i + c ≠ a := fun i hi => ha ⟨(true, i), hi⟩
       simp only [translatedSpike, spike, indicator_apply, mem_singleton_iff,
         Pi.one_apply, h0, h1, ite_false, sub_self, zero_pow hk.ne', mul_zero,
-        Finset.sum_const_zero, enorm_zero]
+        Finset.sum_const_zero, eNorm_zero]
       exact bot_le
   · exact le_iSup₂ (f := fun f (_ : f ∈ range (fun a x => translatedSpike c a x ^ k)) =>
       ‖∑ i, e i * f (x i)‖ₑ) (fun z => translatedSpike c (label c x j) z ^ k)

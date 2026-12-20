@@ -35,7 +35,7 @@ noncomputable def sparseRad : Measure ℝ :=
 data model used for the CCK (2016), Theorems 2.2-2.3, p. 3637, applications. -/
 instance instIsProbabilityMeasureSparseRad : IsProbabilityMeasure sparseRad := by
   constructor
-  simp only [sparseRad, Measure.add_apply, Measure.smul_apply, measure_univ]
+  simp only [sparseRad, _root_.add_apply, _root_.smul_apply, measure_univ]
   change ((15 / 16 : ℝ≥0) : ℝ≥0∞) * 1 +
     ((1 / 32 : ℝ≥0) : ℝ≥0∞) * (1 + 1) = 1
   exact_mod_cast (by norm_num : (15 / 16 : ℝ≥0) * 1 + (1 / 32 : ℝ≥0) * (1 + 1) = 1)

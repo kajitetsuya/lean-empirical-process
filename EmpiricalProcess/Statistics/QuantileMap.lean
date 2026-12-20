@@ -377,7 +377,7 @@ theorem measurable_linfOfFun {T : Type*} [MeasurableSpace T] {f : T → ℝ} (hf
         rw [← Real.norm_eq_abs]; exact hC ⟨y, rfl⟩) x
     rw [this]; exact hf
   · have : linfOfFun f = 0 := by simp [linfOfFun, h]
-    rw [this, lp.coeFn_zero]; exact measurable_const
+    rw [this, FunLike.coe_zero]; exact measurable_const
 
 end LInfMaps
 
@@ -387,7 +387,7 @@ section InverseMap
 /-- Coordinates of `A + t • h` in `ℓ^∞(T)`, for any index set `T`. -/
 theorem linf_add_smul_apply {T : Type*} (A h : LInf T) (t : ℝ) (x : T) :
     (A + t • h) x = A x + t * h x := by
-  rw [lp.coeFn_add, lp.coeFn_smul]; rfl
+  rw [FunLike.coe_add, FunLike.coe_smul]; rfl
 
 /-- Left separation from monotonicity: if `A` is nondecreasing and has the uniform expansion, then
 `A ≤ p − c` left of `ξ_p − ε`, uniformly in `p ∈ T`. -/
@@ -452,7 +452,7 @@ theorem norm_genInvDeriv_sub_le {T : Set ℝ} {ξ a : ℝ → ℝ} {a₀ : ℝ} 
     ‖genInvDeriv T ξ a α - genInvDeriv T ξ a β‖ ≤ ‖α - β‖ / a₀ := by
   refine lp.norm_le_of_forall_le (by positivity) fun p => ?_
   have hp := ha p p.2
-  rw [lp.coeFn_sub, Pi.sub_apply, genInvDeriv_apply ha₀ ha, genInvDeriv_apply ha₀ ha,
+  rw [FunLike.coe_sub, Pi.sub_apply, genInvDeriv_apply ha₀ ha, genInvDeriv_apply ha₀ ha,
     Real.norm_eq_abs, show -α (ξ p) / a p - -β (ξ p) / a p = -((α (ξ p) - β (ξ p)) / a p) by
       ring, abs_neg, abs_div, abs_of_pos (show 0 < a p by linarith),
     div_le_div_iff₀ (show 0 < a p by linarith) ha₀]
@@ -472,10 +472,10 @@ theorem isLinearOn_genInvDeriv {T : Set ℝ} {ξ a : ℝ → ℝ} {a₀ : ℝ} (
     (ha : ∀ p ∈ T, a₀ ≤ a p) (D₀ : Set (LInf ℝ)) : IsLinearOn (genInvDeriv T ξ a) D₀ := by
   refine ⟨fun x _ y _ => ?_, fun c x _ => ?_⟩
   · ext p
-    simp only [lp.coeFn_add, Pi.add_apply, genInvDeriv_apply ha₀ ha]
+    simp only [FunLike.coe_add, Pi.add_apply, genInvDeriv_apply ha₀ ha]
     ring
   · ext p
-    simp only [lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, genInvDeriv_apply ha₀ ha]
+    simp only [FunLike.coe_smul, Pi.smul_apply, smul_eq_mul, genInvDeriv_apply ha₀ ha]
     ring
 
 /-- The bounded functions that are equicontinuous at the points of `S`: for every `η > 0` there is
@@ -489,7 +489,7 @@ def unifContAtSubmodule (S : Set ℝ) : Submodule ℝ (LInf ℝ) where
     obtain ⟨δ₁, hδ₁, h₁⟩ := hα (η / 2) (by positivity)
     obtain ⟨δ₂, hδ₂, h₂⟩ := hβ (η / 2) (by positivity)
     refine ⟨min δ₁ δ₂, lt_min hδ₁ hδ₂, fun y hy x hx => ?_⟩
-    simp only [lp.coeFn_add, Pi.add_apply]
+    simp only [FunLike.coe_add, Pi.add_apply]
     have e1 := h₁ y hy x (lt_of_lt_of_le hx (min_le_left _ _))
     have e2 := h₂ y hy x (lt_of_lt_of_le hx (min_le_right _ _))
     calc |α x + β x - (α y + β y)| = |(α x - α y) + (β x - β y)| := by ring_nf
@@ -501,7 +501,7 @@ def unifContAtSubmodule (S : Set ℝ) : Submodule ℝ (LInf ℝ) where
     intro c α hα η hη
     obtain ⟨δ, hδ, h⟩ := hα (η / (|c| + 1)) (by positivity)
     refine ⟨δ, hδ, fun y hy x hx => ?_⟩
-    simp only [lp.coeFn_smul, Pi.smul_apply, smul_eq_mul]
+    simp only [FunLike.coe_smul, Pi.smul_apply, smul_eq_mul]
     rw [← mul_sub, abs_mul]
     have := h y hy x hx
     calc |c| * |α x - α y| ≤ (|c| + 1) * (η / (|c| + 1)) := by
@@ -672,7 +672,7 @@ theorem hadamardDirDiff_genInvLInf {T : Set ℝ} {ξ a : ℝ → ℝ} {A : LInf 
   rw [dist_eq_norm]
   refine lt_of_le_of_lt (lp.norm_le_of_forall_le (by positivity) fun p => ?_) (half_lt_self hε)
   have hp := ha p p.2
-  rw [lp.coeFn_sub, lp.coeFn_smul, lp.coeFn_sub, Pi.sub_apply, Pi.smul_apply, Pi.sub_apply,
+  rw [FunLike.coe_sub, FunLike.coe_smul, FunLike.coe_sub, Pi.sub_apply, Pi.smul_apply, Pi.sub_apply,
     hB, hA, genInvDeriv_apply ha₀ ha, smul_eq_mul, Real.norm_eq_abs]
   have e1 := hn p p.2
   have : (t n)⁻¹ * (genInv (fun x => A x + t n * h n x) p - ξ p) - -h₀ (ξ p) / a p =
@@ -821,8 +821,8 @@ theorem hadamardDiff_genInvAt {A : LInf ℝ} {p ξ a : ℝ} (ha : 0 < a)
   refine (hadamardDirDiff_and_isLinearOn_iff (unifContAtSubmodule {ξ})).1
     ⟨?_, fun x _ y _ => ?_, fun c x _ => ?_⟩
   · rw [← hset]; exact hadamardDirDiff_genInvAt ha hA hAξ hsep
-  · simp only [lp.coeFn_add, Pi.add_apply]; ring
-  · simp only [lp.coeFn_smul, Pi.smul_apply, smul_eq_mul]; ring
+  · simp only [FunLike.coe_add, Pi.add_apply]; ring
+  · simp only [FunLike.coe_smul, Pi.smul_apply, smul_eq_mul]; ring
 
 /-- **Lemma 3.10.21 with the book's hypotheses** (p. 531): `A` nondecreasing, differentiable at
 `ξ` with `A(ξ) = p` and `A'(ξ) > 0`. -/
@@ -998,7 +998,7 @@ theorem continuous_iicEval : Continuous iicEval :=
   Metric.continuous_iff.2 fun b ε hε => ⟨ε, hε, fun c hc => by
     rw [dist_eq_norm] at hc ⊢
     refine lt_of_le_of_lt (lp.norm_le_of_forall_le (norm_nonneg _) fun t => ?_) hc
-    rw [lp.coeFn_sub, Pi.sub_apply, iicEval_apply, iicEval_apply, Real.norm_eq_abs]
+    rw [FunLike.coe_sub, Pi.sub_apply, iicEval_apply, iicEval_apply, Real.norm_eq_abs]
     exact abs_apply_sub_le c b _⟩
 
 /-- The distribution function of `P` as an element of `ℓ^∞(ℝ)`. -/
@@ -1028,7 +1028,7 @@ theorem iicEval_empProcLInf (P : Measure ℝ) [IsProbabilityMeasure P]
     (y : Fin n → ℝ) :
     iicEval (empProcLInf P hGi hG y) = Real.sqrt n • (empCdfLInf y - cdfLInf P) := by
   ext t
-  rw [iicEval_apply, lp.coeFn_smul, lp.coeFn_sub, Pi.smul_apply, Pi.sub_apply, empCdfLInf_apply,
+  rw [iicEval_apply, FunLike.coe_smul, FunLike.coe_sub, Pi.smul_apply, Pi.sub_apply, empCdfLInf_apply,
     cdfLInf_apply, smul_eq_mul]
   show empProc P ((Iic t).indicator fun _ => (1 : ℝ)) y = _
   rw [empProc, integral_indicator_const _ measurableSet_Iic, smul_eq_mul, mul_one,
@@ -1750,8 +1750,8 @@ theorem hadamardDiff_genInvAt_of_slope {A : LInf ℝ} {p ξ ℓ : ℝ} (hℓ : 0
   · rw [← hset]
     have := hadamardDirDiff_genInvAt_of_slopes hℓ hℓ hL1 hL2 hR1 hR2 hsep
     simpa only [hq] using this
-  · simp only [lp.coeFn_add, Pi.add_apply]; ring
-  · simp only [lp.coeFn_smul, Pi.smul_apply, smul_eq_mul]; ring
+  · simp only [FunLike.coe_add, Pi.add_apply]; ring
+  · simp only [FunLike.coe_smul, Pi.smul_apply, smul_eq_mul]; ring
 
 end Directional2
 end EmpiricalProcess

@@ -239,7 +239,7 @@ theorem IsDonsker.exists_integrable_envelope (hD : IsDonsker P 𝓕)
     fun f hf z => ?_⟩
   have hgle : ∀ g ∈ 𝓖, |g z| ≤ (V z).toReal + M := fun g hg => by
     have h1 : |g z - ∫ y, g y ∂P| ≤ (V z).toReal := by
-      rw [← Real.norm_eq_abs, ← toReal_enorm]
+      rw [← Real.norm_eq_abs, ← toReal_eNorm]
       exact ENNReal.toReal_mono (hVne z)
         (le_iSup (fun g' : 𝓖 => ‖(g' : 𝒳 → ℝ) z - ∫ y, (g' : 𝒳 → ℝ) y ∂P‖ₑ) ⟨g, hg⟩)
     calc |g z| = |(g z - ∫ y, g y ∂P) + ∫ y, g y ∂P| := by rw [sub_add_cancel]

@@ -572,7 +572,7 @@ attribute [local instance] isProbabilityMeasure_twoPointLaw_half_zero_one
 theorem ae_eq_or_eq_twoPointLaw (p x y : ℝ) : ∀ᵐ z ∂twoPointLaw p x y, z = x ∨ z = y := by
   have hS : MeasurableSet {z : ℝ | ¬(z = x ∨ z = y)} :=
     ((measurableSet_singleton x).union (measurableSet_singleton y)).compl
-  rw [ae_iff, twoPointLaw, Measure.add_apply, Measure.smul_apply, Measure.smul_apply,
+  rw [ae_iff, twoPointLaw, _root_.add_apply, _root_.smul_apply, _root_.smul_apply,
     Measure.dirac_apply' _ hS, Measure.dirac_apply' _ hS]
   simp [indicator]
 

@@ -370,7 +370,7 @@ theorem measure_iUnion_union_le [Countable K] {x : K → ℝ}
     ring_nf
   calc μ (⋃ k, (A k ∪ B k)) ≤ ∑' k, μ (A k ∪ B k) := measure_iUnion_le _
     _ ≤ ∑' k, 2 * (ENNReal.ofReal (exp (-x k)) * ENNReal.ofReal (exp (-ξ))) := by
-        refine ENNReal.tsum_le_tsum fun k => ?_
+        refine tsum_le_tsum fun k => ?_
         calc μ (A k ∪ B k) ≤ μ (A k) + μ (B k) := measure_union_le _ _
           _ ≤ _ := by rw [two_mul, ← he]; exact add_le_add (hA k) (hB k)
     _ = 2 * ((∑' k, ENNReal.ofReal (exp (-x k))) * ENNReal.ofReal (exp (-ξ))) := by
@@ -382,7 +382,7 @@ theorem measure_iUnion_union_le [Countable K] {x : K → ℝ}
 /-- `∑ₖ e^{−xₖ} ≤ 1` forces every `xₖ ≥ 0`. -/
 theorem nonneg_of_tsum_exp_neg_le_one {x : K → ℝ}
     (hx : ∑' k, ENNReal.ofReal (exp (-x k)) ≤ 1) (k : K) : 0 ≤ x k := by
-  have h1 : ENNReal.ofReal (exp (-x k)) ≤ 1 := (ENNReal.le_tsum k).trans hx
+  have h1 : ENNReal.ofReal (exp (-x k)) ≤ 1 := (le_tsum _ k).trans hx
   rw [ENNReal.ofReal_le_one] at h1
   have := (exp_le_one_iff).1 h1
   linarith
@@ -758,7 +758,7 @@ theorem lintegral_iSup_ratio_le {S : Set Θ} (hS : S.Countable) {g : Θ → 𝒳
         calc 1 / (r θ ^ 2 + δ ^ 2) ≤ (1 / 4 : ℝ) ^ i / δ ^ 2 := by
               rw [div_le_div_iff₀ hc (by positivity)]; linarith
           _ = 4 / δ ^ 2 * (1 / 4 : ℝ) ^ (i + 1) := by rw [pow_succ]; ring
-    refine le_trans ?_ (ENNReal.le_tsum (Nat.find hex))
+    refine le_trans ?_ (le_tsum _ (Nat.find hex))
     by_cases hG : empProc P (g θ) y ≤ 0
     · rw [ENNReal.ofReal_of_nonpos (div_nonpos_of_nonpos_of_nonneg hG hc.le)]
       exact zero_le
@@ -805,7 +805,7 @@ theorem lintegral_iSup_ratio_le {S : Set Θ} (hS : S.Countable) {g : Θ → 𝒳
         funext j
         exact lintegral_const_mul _ (hUm j)
     _ ≤ ∑' j : ℕ, ENNReal.ofReal (4 * φ δ / δ ^ 2 * (1 / 2 : ℝ) ^ j) :=
-        ENNReal.tsum_le_tsum hterm
+        tsum_le_tsum hterm
     _ = ENNReal.ofReal (8 * φ δ / δ ^ 2) := by
         rw [← ENNReal.ofReal_tsum_of_nonneg (fun j => by positivity)
           (summable_geometric_two.mul_left _), tsum_mul_left, tsum_geometric_two]

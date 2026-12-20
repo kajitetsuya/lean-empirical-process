@@ -343,7 +343,7 @@ theorem sum_mul_indicator_mem_survivalClass (s : Finset (ι → ℤ)) (m : ℕ) 
     with hνdef
   have happ : ∀ A, ν A = ∑ k ∈ s, ENNReal.ofReal (q k) * Measure.dirac (orthantGridPoint m k) A :=
     fun A => by
-      rw [hνdef, Measure.coe_finsetSum, Finset.sum_apply]
+      rw [hνdef, FunLike.coe_sum, Finset.sum_apply]
       rfl
   have huniv : ν univ ≤ 1 := by
     rw [happ]

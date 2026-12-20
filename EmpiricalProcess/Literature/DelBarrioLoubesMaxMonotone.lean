@@ -362,7 +362,7 @@ theorem GraphConverges.isMaxCyclicallyMonotone_of_nonempty [FiniteDimensional �
     {T : ℕ → E → Set E} {T' : E → Set E} (h : GraphConverges T T')
     (hT : ∀ n, IsMaxCyclicallyMonotone (T n)) (hne : (setGraph T').Nonempty) :
     IsMaxCyclicallyMonotone T' := by
-  have : CompleteSpace E := FiniteDimensional.complete ℝ E
+  have : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
   have hrange : ∀ n c, ∃ x, c - x ∈ T n x := fun n c => by
     obtain ⟨D, ψ, hψ, hT'⟩ := rockafellarMaxCyclic E (T n) (hT n)
     rw [← hT']
@@ -383,7 +383,7 @@ theorem exists_strictMono_graphConverges_subdiffOn_of_isBounded [FiniteDimension
     ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ (D' : Set E) (ψ' : E → ℝ), IsProperLSCConvex D' ψ' ∧
       (∃ x, (subdiffOn D' ψ' x).Nonempty) ∧
       GraphConverges (fun j => subdiffOn (D (φ j)) (ψ (φ j))) (subdiffOn D' ψ') := by
-  have : CompleteSpace E := FiniteDimensional.complete ℝ E
+  have : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
   obtain ⟨φ, hφ, T', ⟨x, y, hxy⟩, hconv⟩ :=
     exists_strictMono_graphConverges_nonempty_dom (T := fun n => subdiffOn (D n) (ψ n)) hC hK
       hfreq
@@ -459,7 +459,7 @@ theorem isMaxCyclicallyMonotone_id_of_graphConverges_example [FiniteDimensional 
         (fun x => {x}) ∧
       (setGraph (fun x : E => ({x} : Set E))).Nonempty ∧
       IsMaxCyclicallyMonotone (fun x : E => ({x} : Set E)) := by
-  have : CompleteSpace E := FiniteDimensional.complete ℝ E
+  have : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
   have hT : ∀ n : ℕ, IsMaxCyclicallyMonotone
       (fun x : E => ({x + (1 / ((n : ℝ) + 1)) • v} : Set E)) := fun n => by
     have h := isMaxCyclicallyMonotone_subdiffOn (subdiffMaxMonotone E)
@@ -503,9 +503,9 @@ private def finSuppEllTwo : Submodule ℝ (lp (fun _ : ℕ => ℝ) 2) where
   carrier := {f | (Function.support (f : ℕ → ℝ)).Finite}
   zero_mem' := by show (Function.support (0 : ℕ → ℝ)).Finite; simp
   add_mem' := fun {f g} hf hg => (hf.union hg).subset (by
-    rw [lp.coeFn_add]; exact Function.support_add _ _)
+    rw [FunLike.coe_add]; exact Function.support_add _ _)
   smul_mem' := fun c f hf => hf.subset (by
-    rw [lp.coeFn_smul]; exact Function.support_const_smul_subset c _)
+    rw [FunLike.coe_smul]; exact Function.support_const_smul_subset c _)
 
 private theorem memℓp_half_pow : Memℓp (fun n : ℕ => (1 / 2 : ℝ) ^ n) 2 := by
   refine memℓp_gen ?_

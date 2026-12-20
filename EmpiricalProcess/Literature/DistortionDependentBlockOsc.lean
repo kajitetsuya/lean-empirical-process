@@ -1083,7 +1083,7 @@ private theorem outerLIntegral_draw_le [IsProbabilityMeasure P] {μ : Measure (�
             else 4 * n₀ * PG))) +
         ENNReal.ofReal ((Real.sqrt n)⁻¹ * ℓ * (2 * PG)) := by
         gcongr with a
-        all_goals exact hS' _
+        exact hS' _
     _ = _ := by
         rw [drawBound, ENNReal.ofReal_add (mul_nonneg hsq0 (add_nonneg (by positivity)
           (Finset.sum_nonneg fun a _ => mul_nonneg (by positivity)

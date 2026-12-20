@@ -92,10 +92,10 @@ theorem boundedVariationOn_of_mem_stepSpan {f : LInf ℝ} (hf : f ∈ stepSpan) 
   | mem f hf =>
     obtain ⟨E, hE, rfl⟩ := hf
     exact boundedVariationOn_indLInf hE
-  | zero => rw [lp.coeFn_zero]; exact boundedVariationOn_const 0
-  | add f g _ _ hf hg => rw [lp.coeFn_add]; exact boundedVariationOn_add hf hg
+  | zero => rw [FunLike.coe_zero]; exact boundedVariationOn_const 0
+  | add f g _ _ hf hg => rw [FunLike.coe_add]; exact boundedVariationOn_add hf hg
   | smul c f _ hf =>
-    rw [lp.coeFn_smul]
+    rw [FunLike.coe_smul]
     exact boundedVariationOn_const_mul c hf
 
 /-- **Extension from the step functions**: a map `L` on `ℓ^∞(ℝ)` that is Lipschitz on `regLInf`
@@ -129,21 +129,21 @@ theorem coe_ibpProc (hW : BoundedVariationOn (⇑W) univ) {α : LInf ℝ} (hα :
 theorem ibpProc_add (hW : BoundedVariationOn (⇑W) univ) {α β : LInf ℝ} (hα : α ∈ regLInf)
     (hβ : β ∈ regLInf) : ibpProc lc W (α + β) = ibpProc lc W α + ibpProc lc W β := by
   refine lp.ext (funext fun t => ?_)
-  rw [lp.coeFn_add, Pi.add_apply, coe_ibpProc hW (regLInf.add_mem hα hβ), coe_ibpProc hW hα,
+  rw [FunLike.coe_add, Pi.add_apply, coe_ibpProc hW (regLInf.add_mem hα hβ), coe_ibpProc hW hα,
     coe_ibpProc hW hβ]
   exact ibpDeriv_add hα hβ t
 
 theorem ibpProc_smul (hW : BoundedVariationOn (⇑W) univ) {α : LInf ℝ} (hα : α ∈ regLInf)
     (c : ℝ) : ibpProc lc W (c • α) = c • ibpProc lc W α := by
   refine lp.ext (funext fun t => ?_)
-  rw [lp.coeFn_smul, Pi.smul_apply, coe_ibpProc hW (regLInf.smul_mem c hα), coe_ibpProc hW hα,
+  rw [FunLike.coe_smul, Pi.smul_apply, coe_ibpProc hW (regLInf.smul_mem c hα), coe_ibpProc hW hα,
     smul_eq_mul]
   exact ibpDeriv_smul hα c t
 
 theorem ibpProc_sub (hW : BoundedVariationOn (⇑W) univ) {α β : LInf ℝ} (hα : α ∈ regLInf)
     (hβ : β ∈ regLInf) : ibpProc lc W (α - β) = ibpProc lc W α - ibpProc lc W β := by
   refine lp.ext (funext fun t => ?_)
-  rw [lp.coeFn_sub, Pi.sub_apply, coe_ibpProc hW (regLInf.sub_mem hα hβ), coe_ibpProc hW hα,
+  rw [FunLike.coe_sub, Pi.sub_apply, coe_ibpProc hW (regLInf.sub_mem hα hβ), coe_ibpProc hW hα,
     coe_ibpProc hW hβ]
   exact ibpDeriv_sub hα hβ t
 
@@ -368,10 +368,10 @@ theorem hadamardDiff_prodInt (M : ℝ) :
           (volterraInt An (prodIntDeriv A α) s - volterraInt A (prodIntDeriv A α) s) := by
         intro s
         have eR : R s = E s - volterraInt An E s := by
-          rw [hRdef, lp.coeFn_sub, Pi.sub_apply, coe_volterraLInf]
+          rw [hRdef, FunLike.coe_sub, Pi.sub_apply, coe_volterraLInf]
         have eE : E s = (t n)⁻¹ * (prodInt An s - prodInt A s) - prodIntDeriv A α s := by
           rw [hEdef]
-          simp only [lp.coeFn_sub, lp.coeFn_smul, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
+          simp only [FunLike.coe_sub, FunLike.coe_smul, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
         have eV : volterraInt An E s = (t n)⁻¹ * (volterraInt An (prodInt An) s -
             volterraInt An (prodInt A) s) - volterraInt An (prodIntDeriv A α) s := by
           rw [hEdef, volterraInt_sub (regLInf.smul_mem _ hD1) hY', volterraInt_smul hD1,
@@ -469,7 +469,7 @@ theorem prodInt_sub_eq_volterraSol (hA : BoundedVariationOn (⇑A) univ) {B : LI
   rw [coe_ibpProc hW (regLInf.sub_mem hBr hAr)]
   dsimp only
   rw [volterraInt_sub hYB hYA, ibpDeriv_sub hBr hAr, ← volterraInt_prodInt_eq_ibpDeriv hA hB,
-    ← volterraInt_prodInt_eq_ibpDeriv hA hA, lp.coeFn_sub, Pi.sub_apply, prodInt_apply hB t,
+    ← volterraInt_prodInt_eq_ibpDeriv hA hA, FunLike.coe_sub, Pi.sub_apply, prodInt_apply hB t,
     prodInt_apply hA t]
   simp only [volterraInt]
   ring

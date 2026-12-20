@@ -101,7 +101,7 @@ theorem exists_chain_majorant (Z : ℝ → Ω → ℝ) {a K : ℝ} (hK : 0 ≤ K
         rcases Finset.mem_insert.1 hv with hvx | hvs
       · simp [hux, hvx]
       · rw [hux]; exact key v hvs
-      · rw [hvx, enorm_sub_rev]; exact key u hus
+      · rw [hvx, eNorm_sub_rev]; exact key u hus
       · exact (hV ω u hus v hvs).trans le_self_add
     · have hxm : m < x := hlt m hms
       have ham : a ≤ m := (hab m (Finset.mem_insert_of_mem hms)).1
@@ -332,7 +332,7 @@ theorem isDonsker_of_meanLipschitz_separable (hcrit : GaussianContinuityMajorizi
         le_iSup₂_of_le (f := fun u v : S => ‖Z u y - Z v y‖ₑ) (⟨u n, huD n, hn.1⟩ : S)
           (⟨v n, hvD n, hn.2⟩ : S) le_rfl
       have h2 := ENNReal.toReal_mono (hWt y) h1
-      rwa [toReal_enorm, Real.norm_eq_abs] at h2
+      rwa [toReal_eNorm, Real.norm_eq_abs] at h2
   · -- Markov's inequality for `Dm²`
     have hae : ∀ᵐ y ∂P, ENNReal.ofReal (Dm y) = W y := by
       have : ∀ᵐ y ∂P, y ∉ N := measure_eq_zero_iff_ae_notMem.1 hN0

@@ -179,7 +179,7 @@ private theorem c2_cauchy_feature_M2 :
       intro j
       rw [Measure.dirac_apply]
       simp [Set.indicator]
-    simp only [cauchyFeatureLaw, unifLaw, Measure.smul_apply, Measure.coe_finsetSum,
+    simp only [cauchyFeatureLaw, unifLaw, _root_.smul_apply, FunLike.coe_sum,
       Finset.sum_apply, hd, Finset.sum_const_zero, smul_zero]
   exact (integrable_const (1 : ℝ)).congr (hn.mono fun v hv ↦ by
     change (1 : ℝ) = ‖v‖ ^ 2

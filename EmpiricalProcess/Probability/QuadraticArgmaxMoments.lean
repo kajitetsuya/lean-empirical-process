@@ -204,7 +204,7 @@ theorem measure_norm_argmax_ge_le {A : Type*} [MeasurableSpace A]
     P {x | R ≤ ‖S x‖} ≤ P (⋃ j : ℕ, B j) := measure_mono_ae hCover
     _ ≤ ∑' j : ℕ, P (B j) := measure_iUnion_le B
     _ ≤ ∑' j : ℕ, ENNReal.ofReal (dyadicShellMajorant κ R c j) :=
-      ENNReal.tsum_le_tsum hEach
+      tsum_le_tsum hEach
     _ = ENNReal.ofReal ((16 / 7 : ℝ) * c / (κ ^ 2 * R ^ 3)) :=
       tsum_ofReal_dyadicShellMajorant hκ hR hc
 
@@ -231,7 +231,7 @@ theorem ofReal_sq_le_dyadic_indicator_sum (x : ℝ) (hx : 0 ≤ x) :
           norm_num
     have ht : ENNReal.ofReal ((4 : ℝ) ^ (n + 1)) ≤
         ∑' j : ℕ, if (2 : ℝ) ^ j ≤ x then ENNReal.ofReal ((4 : ℝ) ^ (j + 1)) else 0 := by
-      simpa only [ite_eq_left hn] using (ENNReal.le_tsum
+      simpa only [ite_eq_left hn] using (le_tsum
         (f := fun j : ℕ ↦
           if (2 : ℝ) ^ j ≤ x then ENNReal.ofReal ((4 : ℝ) ^ (j + 1)) else 0) n)
     exact (ENNReal.ofReal_le_ofReal hs).trans
@@ -315,7 +315,7 @@ theorem lintegral_sq_norm_le_of_cubic_tail {A : Type*} [MeasurableSpace A]
     (∫⁻ x, ENNReal.ofReal (‖S x‖ ^ 2) ∂P) ≤
         1 + ∑' n : ℕ, ENNReal.ofReal ((4 : ℝ) ^ (n + 1)) * P (B n) := hFirst
     _ ≤ 1 + ∑' n : ℕ, ENNReal.ofReal (4 * K * (1 / 2 : ℝ) ^ n) :=
-      add_le_add le_rfl (ENNReal.tsum_le_tsum hEach)
+      add_le_add le_rfl (tsum_le_tsum hEach)
     _ = 1 + ENNReal.ofReal (8 * K) := by rw [tsum_ofReal_dyadic_square_majorant hK]
     _ = ENNReal.ofReal (1 + 8 * K) := by
       simpa only [ENNReal.ofReal_one] using

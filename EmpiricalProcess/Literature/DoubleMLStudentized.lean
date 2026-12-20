@@ -195,7 +195,7 @@ theorem tendstoInMeasure_apply_sub_of_continuousWithinAt
     exact hcon (i', j')
   have h2 := hu (A n) (hA n) (B n ω) (hB n ω) hdist
   rw [dist_eq_norm] at h2
-  have h3 := Matrix.norm_entry_le_entrywise_sup_norm (f (B n ω) - f (A n)) (i := i) (j := j)
+  have h3 := Matrix.norm_apply_le_norm (f (B n ω) - f (A n)) (i := i) (j := j)
   rw [Matrix.sub_apply, Real.norm_eq_abs] at h3
   linarith
 

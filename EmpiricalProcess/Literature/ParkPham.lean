@@ -361,7 +361,7 @@ theorem isPSmall_singletons {p : ℝ} {F : Finset (Finset X)} (hF : ∅ ∉ F)
     (h : (Fintype.card X : ℝ) * p ≤ 1 / 2) : IsPSmall p F := by
   refine ⟨univ.image fun x => ({x} : Finset X), ?_, ?_⟩
   · intro T hT
-    obtain ⟨x, hx⟩ := nonempty_iff_ne_empty.2 fun h => hF (h ▸ hT)
+    obtain ⟨x, hx⟩ := Finset.ne_empty_iff_nonempty.1 fun h => hF (h ▸ hT)
     exact ⟨{x}, mem_image_of_mem _ (mem_univ x), singleton_subset_iff.2 hx⟩
   · unfold coverCost
     rw [sum_image fun x _ y _ hxy => singleton_injective hxy]
@@ -409,7 +409,7 @@ theorem selectorRandomSubsetBound_of_card_le_floor {K p : ℝ} {F : Finset (Fins
   rw [hw, Nat.choose_self, Nat.cast_one, div_one, ← card_univ, powersetCard_self,
     sum_singleton]
   obtain ⟨S, hS⟩ : F.Nonempty := by
-    rw [nonempty_iff_ne_empty]
+    rw [← Finset.ne_empty_iff_nonempty]
     rintro rfl
     exact hF ⟨∅, fun T hT => absurd hT (notMem_empty T), by simp [coverCost]⟩
   have h1 : (1 : ℝ≥0) ≤ F.sup fun S => ∑ i ∈ S ∩ univ, lam S i := by
@@ -430,7 +430,7 @@ theorem selectorConjectureBound_of_selectorMeanBound {L' : ℝ} (hL' : 0 < L')
   intro X _ _ p hp0 hp1 Λ hE
   by_contra hns
   have hΛ : Λ.Nonempty := by
-    rw [nonempty_iff_ne_empty]
+    rw [← Finset.ne_empty_iff_nonempty]
     rintro rfl
     simp [expSup, supSum] at hE
   have hτ : ∀ S : Finset X, ∃ l ∈ Λ, supSum Λ S = ∑ i ∈ S, l i :=

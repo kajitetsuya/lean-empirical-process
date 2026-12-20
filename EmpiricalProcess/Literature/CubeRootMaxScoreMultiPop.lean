@@ -322,19 +322,19 @@ theorem ind_incr_mul_ind_incr (w a b : ℝ) :
   · rw [max_eq_left ha, max_eq_left hb, max_eq_right (neg_nonpos.2 ha),
       max_eq_right (neg_nonpos.2 hb), min_self]
     rcases le_total a b with hab | hab
-    · rw [min_eq_left hab]; split_ifs <;> (try norm_num) <;> (try linarith)
-    · rw [min_eq_right hab]; split_ifs <;> (try norm_num) <;> (try linarith)
+    · rw [min_eq_left hab]; split_ifs <;> (norm_num) <;> (linarith)
+    · rw [min_eq_right hab]; split_ifs <;> (norm_num) <;> (linarith)
   · rw [max_eq_left ha, max_eq_right hb, max_eq_right (neg_nonpos.2 ha),
       max_eq_left (neg_nonneg.2 hb), min_eq_right ha, min_eq_left (neg_nonneg.2 hb)]
-    split_ifs <;> (try norm_num) <;> (try linarith)
+    split_ifs <;> (norm_num) <;> (linarith)
   · rw [max_eq_right ha, max_eq_left hb, max_eq_left (neg_nonneg.2 ha),
       max_eq_right (neg_nonpos.2 hb), min_eq_left hb, min_eq_right (neg_nonneg.2 ha)]
-    split_ifs <;> (try norm_num) <;> (try linarith)
+    split_ifs <;> (norm_num) <;> (linarith)
   · rw [max_eq_right ha, max_eq_right hb, max_eq_left (neg_nonneg.2 ha),
       max_eq_left (neg_nonneg.2 hb), min_self]
     rcases le_total (-a) (-b) with hab | hab
-    · rw [min_eq_left hab]; split_ifs <;> (try norm_num) <;> (try linarith)
-    · rw [min_eq_right hab]; split_ifs <;> (try norm_num) <;> (try linarith)
+    · rw [min_eq_left hab]; split_ifs <;> (norm_num) <;> (linarith)
+    · rw [min_eq_right hab]; split_ifs <;> (norm_num) <;> (linarith)
 
 end Covariance
 

@@ -250,7 +250,7 @@ theorem exists_lintegral_symmetrizedSup_sqTruncClass_le (V : ℕ) {M : ℝ} (hM 
   have hb₀ : Φ (evalVec y f₀) (evalVec y f₀) ∈ B :=
     mem_image2_of_mem (mem_image_of_mem _ hf₀) (mem_image_of_mem _ hf₀)
   have hR := hKR n B θ hθpos hdiam _ hb₀
-  rw [hΦ, sqTruncVec_self, enorm_zero, zero_add] at hR
+  rw [hΦ, sqTruncVec_self, eNorm_zero, zero_add] at hR
   -- step 3: the covering integral
   set G : 𝒳 → ℝ := fun z => F z + 1 with hG
   have hGm : Measurable G := hFm.add_const 1
@@ -413,7 +413,7 @@ theorem enorm_mean_sq_sub_le (P : Measure 𝒳) [IsProbabilityMeasure P] {F : �
     field_simp
     ring
   rw [hid]
-  refine (enorm_add_le _ _).trans (add_le_add le_rfl ((enorm_sub_le).trans (add_le_add ?_ ?_)))
+  refine (eNorm_add_le _ _).trans (add_le_add le_rfl ((eNorm_sub_le).trans (add_le_add ?_ ?_)))
   · have hmean0 : 0 ≤ (n : ℝ)⁻¹ * ∑ i, r (y i) :=
       mul_nonneg (inv_nonneg.2 (Nat.cast_nonneg n)) (Finset.sum_nonneg fun i _ => hr0 _)
     rw [Real.eNorm_eq_ofReal hmean0]
@@ -437,7 +437,7 @@ theorem measurable_symmetrizedSup {𝓗 : Set (𝒳 → ℝ)} (h𝓗c : 𝓗.Cou
   refine Measurable.biSup _ h𝓗c fun h hh => ?_
   exact (measurable_const.mul (Finset.measurable_sum _ fun i _ =>
     (hb.comp ((measurable_pi_apply i).comp measurable_snd)).mul
-      ((h𝓗m h hh).comp ((measurable_pi_apply i).comp measurable_fst)))).enorm
+      ((h𝓗m h hh).comp ((measurable_pi_apply i).comp measurable_fst)))).eNorm
 
 /-! ### The bound for fixed `n` and `M` -/
 

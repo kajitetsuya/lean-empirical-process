@@ -234,7 +234,7 @@ theorem le_one_add_tsum_indicator (t : ℝ≥0∞) :
           have : (n : ℝ≥0∞) + 1 ≤ t := (show (n : ℝ≥0∞) + 1 ≤ k by
             exact_mod_cast Finset.mem_range.1 hn).trans hkt
           simp only [this, ↓reduceIte]
-    _ ≤ _ := ENNReal.sum_le_tsum _
+    _ ≤ _ := sum_le_tsum _
 
 omit [IsProbabilityMeasure P] in
 /-- The increment identity: `f(ωₙ) − P f = (n + 1)(ℙₙ₊₁ − P) f − n (ℙₙ − P) f`. -/
@@ -482,7 +482,7 @@ theorem rpow_le_mul_add_indicator {d E M p : ℝ} (hd : 0 ≤ d) (hdE : d ≤ 2 
         rw [← Real.rpow_add_one hd'.ne']; ring_nf
       rw [hsplit]
       gcongr
-      all_goals linarith
+      linarith
   · simp only [hME, ↓reduceIte]
     have h1 : d ^ p ≤ (2 * E) ^ p := Real.rpow_le_rpow hd hdE (by linarith)
     have h2 : 0 ≤ (2 * M) ^ (p - 1) * d := mul_nonneg (Real.rpow_nonneg (by linarith) _) hd

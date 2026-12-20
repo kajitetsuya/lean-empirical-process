@@ -302,7 +302,7 @@ theorem HasUniversalL1Bracketing.exists_approx (hB : HasUniversalL1Bracketing �
       ENNReal.ofReal_one]
   set Q : Measure 𝒳 := c⁻¹ • (P + ∑ z ∈ s, Measure.dirac z) with hQ
   have : IsProbabilityMeasure Q := ⟨by
-    rw [hQ, Measure.smul_apply, Measure.add_apply, Measure.coe_finsetSum, Finset.sum_apply]
+    rw [hQ, _root_.smul_apply, _root_.add_apply, FunLike.coe_sum, Finset.sum_apply]
     simp only [measure_univ, Finset.sum_const, nsmul_eq_mul, mul_one, smul_eq_mul]
     rw [add_comm]
     exact ENNReal.inv_mul_cancel hc0 hctop⟩

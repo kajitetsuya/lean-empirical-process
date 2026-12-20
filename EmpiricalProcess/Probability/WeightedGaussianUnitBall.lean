@@ -88,7 +88,7 @@ theorem ucDenseExtension_add (hj : Isometry j) (hd : DenseRange j)
     ucDenseExtension hj hd (z + w) = ucDenseExtension hj hd z + ucDenseExtension hj hd w := by
   apply ucDenseExtension_unique
   intro s
-  simp only [ContinuousMap.add_apply, ucDenseExtension_apply]
+  simp only [_root_.add_apply, ucDenseExtension_apply]
   rfl
 
 /-- Dense extension preserves real scalar multiplication. -/
@@ -97,7 +97,7 @@ theorem ucDenseExtension_smul (hj : Isometry j) (hd : DenseRange j)
     ucDenseExtension hj hd (r • z) = r • ucDenseExtension hj hd z := by
   apply ucDenseExtension_unique
   intro s
-  simp only [ContinuousMap.smul_apply, ucDenseExtension_apply]
+  simp only [_root_.smul_apply, ucDenseExtension_apply]
   rfl
 
 variable [CompactSpace B]
@@ -528,6 +528,7 @@ section ActualWeightedBall
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
 
+omit [FiniteDimensional ℝ E] in
 private lemma continuous_weightedCov_restrict (Q : Measure E) {w : E → ℝ} (hwm : Measurable w)
     (hw : ∀ v, 0 ≤ w v) (hW : Integrable (fun v ↦ w v * ‖v‖) Q) (A : Set E) :
     Continuous (fun p : A × A ↦ WeightedGaussian.gaussianWeightedCov Q w p.1.1 p.2.1) := by

@@ -278,7 +278,7 @@ theorem diffSup_le_symmetrizedSupCentered (𝓕 : Set (𝒳 → ℝ)) {n : ℕ}
         funext i
         ring
     _ ≤ ‖(n : ℝ)⁻¹ * ∑ i, boolSign (e i) * (f (x i) - m i f)‖ₑ +
-          ‖(n : ℝ)⁻¹ * ∑ i, boolSign (e i) * (f (y i) - m i f)‖ₑ := enorm_sub_le
+          ‖(n : ℝ)⁻¹ * ∑ i, boolSign (e i) * (f (y i) - m i f)‖ₑ := eNorm_sub_le
     _ ≤ _ := add_le_add (le_iSup₂_of_le f hf le_rfl) (le_iSup₂_of_le f hf le_rfl)
 
 /-- The triangle inequality for the unsigned difference: `D(x, y) ≤ ‖ℙₙ − P‖(x) + ‖ℙₙ − P‖(y)`. -/
@@ -331,7 +331,7 @@ theorem map_symmetrizedSupCentered_le {Φ : ℝ≥0∞ → ℝ≥0∞} (hΦ : Is
   have hmeas : Measurable fun y : Fin n → 𝒳 =>
       ‖(n : ℝ)⁻¹ * ∑ i, boolSign (e i) * (f (x i) - f (y i))‖ₑ :=
     (measurable_const.mul (Finset.measurable_sum _ fun i _ => measurable_const.mul
-      (measurable_const.sub ((h𝓕m f hf).comp (measurable_pi_apply i))))).enorm
+      (measurable_const.sub ((h𝓕m f hf).comp (measurable_pi_apply i))))).eNorm
   show Φ ‖(n : ℝ)⁻¹ * ∑ i, boolSign (e i) * (f (x i) - ∫ y, f y ∂P)‖ₑ ≤ _
   rw [hkey]
   calc Φ ‖∫ y, (n : ℝ)⁻¹ * ∑ i, boolSign (e i) * (f (x i) - f (y i)) ∂Pn‖ₑ
@@ -634,7 +634,7 @@ theorem mul_measure_lt_empiricalSup_le (𝓕 : Set (𝒳 → ℝ)) (n : ℕ) (m 
         have hab : a ≤ v + b := by
           show ‖(n : ℝ)⁻¹ * ∑ i, (f (x i) - ∫ z, f z ∂P)‖ₑ ≤ v + b
           rw [hsum]
-          exact enorm_add_le _ _
+          exact eNorm_add_le _ _
         have hvD : v ≤ D (x, y) := le_iSup₂_of_le f hf le_rfl
         by_contra hcon
         push Not at hcon

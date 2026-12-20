@@ -84,7 +84,7 @@ section UnifPi
 theorem unifLaw_apply_eq_sum {W B : Type*} [Fintype W] [MeasurableSpace B] (f : W → B)
     {s : Set B} (hs : MeasurableSet s) :
     unifLaw f s = (Fintype.card W : ℝ≥0∞)⁻¹ * ∑ w, s.indicator 1 (f w) := by
-  simp only [unifLaw, Measure.smul_apply, Measure.coe_finsetSum, Finset.sum_apply,
+  simp only [unifLaw, _root_.smul_apply, FunLike.coe_sum, Finset.sum_apply,
     Measure.dirac_apply' _ hs, smul_eq_mul]
 
 private theorem inv_prod_natCast_eq {κ : Type*} (s : Finset κ) (c : κ → ℕ) :
@@ -450,8 +450,8 @@ theorem kSampleBootProc_apply (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) {N k :
       ((N : ℝ)⁻¹ * ∑ i, (f : 𝒳 → ℝ) (z i))
     simp only [Real.sqrt_one, one_mul, mul_one] at h
     rw [resampleProcLInf_apply, h]
-  simp only [kSampleBootProc, kSampleChiSqMap, lp.coeFn_sum, lp.infty_coeFn_mul, lp.coeFn_sub,
-    lp.coeFn_smul, Finset.sum_apply, Pi.mul_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
+  simp only [kSampleBootProc, kSampleChiSqMap, FunLike.coe_sum, FunLike.coe_mul, FunLike.coe_sub,
+    FunLike.coe_smul, Finset.sum_apply, Pi.mul_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
   simp only [hG']
   exact sum_chiSq_eq n (fun j t => (f : 𝒳 → ℝ) (z (J j t))) _
 

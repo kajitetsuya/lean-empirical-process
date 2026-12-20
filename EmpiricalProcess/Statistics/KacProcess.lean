@@ -577,7 +577,7 @@ theorem empProcLInfOf_add_sub_kacProcLInf_apply (hB : IsPointwiseCentredBounded 
         ((Real.sqrt n)⁻¹ * ((k : ℝ) - n)) • meanLInfOf P hP - kacProcLInf P hB hP n k ω) f =
       (Real.sqrt n)⁻¹ * (∑ i ∈ range n, ((f : 𝒳 → ℝ) (ω i) - ∫ z, (f : 𝒳 → ℝ) z ∂P) -
         ∑ i ∈ range k, ((f : 𝒳 → ℝ) (ω i) - ∫ z, (f : 𝒳 → ℝ) z ∂P)) := by
-  simp only [lp.coeFn_sub, lp.coeFn_add, lp.coeFn_smul, Pi.sub_apply, Pi.add_apply,
+  simp only [FunLike.coe_sub, FunLike.coe_add, FunLike.coe_smul, Pi.sub_apply, Pi.add_apply,
     Pi.smul_apply, smul_eq_mul, empProcLInfOf_apply, meanLInfOf_apply, kacProcLInf_apply,
     empProc]
   simp only [canonSample, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ,

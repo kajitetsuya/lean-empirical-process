@@ -1513,7 +1513,7 @@ private noncomputable def twoPointMix : Measure ℝ :=
 
 private instance : IsProbabilityMeasure twoPointMix :=
   ⟨by
-    simp only [twoPointMix, Measure.smul_apply, Measure.add_apply, measure_univ, smul_eq_mul]
+    simp only [twoPointMix, _root_.smul_apply, _root_.add_apply, measure_univ, smul_eq_mul]
     rw [one_add_one_eq_two]
     exact ENNReal.inv_mul_cancel two_ne_zero ENNReal.ofNat_ne_top⟩
 
@@ -1521,7 +1521,7 @@ private theorem ae_abs_le_one_twoPointMix : ∀ᵐ z ∂twoPointMix, |z| ≤ 1 :
   rw [ae_iff]
   have hm : MeasurableSet {z : ℝ | ¬ |z| ≤ 1} :=
     (measurableSet_le continuous_abs.measurable measurable_const).compl
-  simp only [twoPointMix, Measure.smul_apply, Measure.add_apply,
+  simp only [twoPointMix, _root_.smul_apply, _root_.add_apply,
     Measure.dirac_apply' _ hm, smul_eq_mul]
   simp
 

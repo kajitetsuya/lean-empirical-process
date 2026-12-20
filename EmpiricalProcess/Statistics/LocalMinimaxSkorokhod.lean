@@ -510,7 +510,7 @@ theorem subconvex_integral_rpow (μ : Measure (Icc a b)) [IsFiniteMeasure μ] {p
   · have : ℓ (-z) = ℓ z := by
       simp only [hℓ]
       refine integral_congr_ae (ae_of_all _ fun t => ?_)
-      simp only [Submodule.coe_neg, lp.coeFn_neg, Pi.neg_apply, abs_neg]
+      simp only [Submodule.coe_neg, FunLike.coe_neg, Pi.neg_apply, abs_neg]
     exact this.le.trans hz
 
 /-- `z ↦ ℓ₀(‖z‖)` is subconvex for the weak topology `τ(B')` on `D[a, b]` of every subspace `B'`
@@ -641,10 +641,10 @@ section Example
 
 /-- The constant function `1` in `D[0, 1]` (library notation, for the examples). -/
 noncomputable def cadlagOne : cadlagLInf (Icc (0 : ℝ) 1) :=
-  ⟨1, by rw [mem_cadlagLInf, lp.infty_coeFn_one]; exact IsCadlag.const⟩
+  ⟨1, by rw [mem_cadlagLInf, FunLike.coe_one]; exact IsCadlag.const⟩
 
 theorem cadlagOne_apply (t : Icc (0 : ℝ) 1) : (cadlagOne : LInf (Icc (0 : ℝ) 1)) t = 1 := by
-  simp [cadlagOne, lp.infty_coeFn_one]
+  simp [cadlagOne]
 
 /-- Non-vacuity of `minimax_skorokhod_supNorm`: in `D[0, 1]`, in the Gaussian shift
 `Pₙ,ₕ = N(h, 1)` with `κₙ(h) = h e` (`e = 1`), `rₙ = id`, `Tₙ(x) = x e`, `G = ω e` and
@@ -665,7 +665,7 @@ example :
       have : (fun x : ℝ => ((LinearMap.id : cadlagLInf (Icc (0 : ℝ) 1) →ₗ[ℝ] _)
           (x • cadlagOne - (0 : ℝ) • cadlagOne) : LInf (Icc (0 : ℝ) 1)) t) = fun x => x := by
         funext x
-        simp [lp.coeFn_smul, cadlagOne_apply]
+        simp [cadlagOne_apply]
       rw [this]
       exact measurable_id)
     (fun a b hab => max_le_max hab le_rfl)
@@ -689,7 +689,7 @@ example (hrep : SkorokhodDualRepresentation 0 1) :
       have : (fun x : ℝ => ((x • cadlagOne : cadlagLInf (Icc (0 : ℝ) 1)) :
           LInf (Icc (0 : ℝ) 1)) t) = fun x => x := by
         funext x
-        simp [lp.coeFn_smul, cadlagOne_apply]
+        simp [cadlagOne_apply]
       rw [this]
       exact measurable_id)
     subconvex_norm

@@ -398,12 +398,12 @@ def copulaTangent (F : X → ℝ) (G : Y → ℝ) : Submodule ℝ (LInf (X × Y)
   add_mem' := by
     rintro a b ⟨k, hk, hak⟩ ⟨l, hl, hbl⟩
     exact ⟨k + l, hk.add hl, fun x y => by
-      rw [lp.coeFn_add, Pi.add_apply, hak, hbl, Pi.add_apply]⟩
-  zero_mem' := ⟨0, continuousOn_const, fun x y => by rw [lp.coeFn_zero]; rfl⟩
+      rw [FunLike.coe_add, Pi.add_apply, hak, hbl, Pi.add_apply]⟩
+  zero_mem' := ⟨0, continuousOn_const, fun x y => by rw [FunLike.coe_zero]; rfl⟩
   smul_mem' := by
     rintro c a ⟨k, hk, hak⟩
     exact ⟨c • k, hk.const_smul c, fun x y => by
-      rw [lp.coeFn_smul, Pi.smul_apply, hak, Pi.smul_apply]⟩
+      rw [FunLike.coe_smul, Pi.smul_apply, hak, Pi.smul_apply]⟩
 
 /-- **The derivative** of Lemma 3.10.30:
 `φ'(h)(u, v) = h(F⁻¹(u), G⁻¹(v)) − Ċ₁(u, v) h(F⁻¹(u), ⊤) − Ċ₂(u, v) h(⊤, G⁻¹(v))` (the book
@@ -447,7 +447,7 @@ theorem norm_copulaDeriv_sub_le
   have hM0 : 0 ≤ M := (abs_nonneg _).trans
     (hM₁ (1 / 2) ⟨by norm_num, by norm_num⟩ (1 / 2) ⟨by norm_num, by norm_num⟩)
   refine lp.norm_le_of_forall_le (by positivity) fun w => ?_
-  rw [lp.coeFn_sub, Pi.sub_apply, copulaDeriv_apply hM₁ hM₂, copulaDeriv_apply hM₁ hM₂,
+  rw [FunLike.coe_sub, Pi.sub_apply, copulaDeriv_apply hM₁ hM₂, copulaDeriv_apply hM₁ hM₂,
     Real.norm_eq_abs]
   have e1 := abs_apply_sub_le h h' (ordQuantile F w.1, ordQuantile G w.2)
   have e2 := abs_apply_sub_le h h' (ordQuantile F w.1, ⊤)
@@ -492,10 +492,10 @@ theorem isLinearOn_copulaDeriv
     (D₀ : Set (LInf (X × Y))) : IsLinearOn (copulaDeriv F G C₁ C₂) D₀ := by
   refine ⟨fun x _ y _ => ?_, fun c x _ => ?_⟩
   · ext w
-    simp only [lp.coeFn_add, Pi.add_apply, copulaDeriv_apply hM₁ hM₂]
+    simp only [FunLike.coe_add, Pi.add_apply, copulaDeriv_apply hM₁ hM₂]
     ring
   · ext w
-    simp only [lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, copulaDeriv_apply hM₁ hM₂]
+    simp only [FunLike.coe_smul, Pi.smul_apply, smul_eq_mul, copulaDeriv_apply hM₁ hM₂]
     ring
 
 variable [TopologicalSpace X] [OrderTopology X] [DenselyOrdered X] [TopologicalSpace Y]
@@ -670,7 +670,7 @@ theorem hadamardDirDiff_copulaMap {H : LInf (X × Y)}
   refine lt_of_le_of_lt (lp.norm_le_of_forall_le (by positivity : (0 : ℝ) ≤ 3 * ε / 4) ?_)
     (by linarith)
   rintro ⟨⟨u, hu⟩, ⟨v, hv⟩⟩
-  rw [lp.coeFn_sub, lp.coeFn_smul, lp.coeFn_sub, Pi.sub_apply, Pi.smul_apply, Pi.sub_apply,
+  rw [FunLike.coe_sub, FunLike.coe_smul, FunLike.coe_sub, Pi.sub_apply, Pi.smul_apply, Pi.sub_apply,
     copulaMap_apply, copulaMap_apply, copulaDeriv_apply hM₁' hM₂', smul_eq_mul,
     Real.norm_eq_abs]
   simp only [linf_add_smul_apply, hF, hG]

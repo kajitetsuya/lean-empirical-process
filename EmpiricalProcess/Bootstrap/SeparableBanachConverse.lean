@@ -401,7 +401,7 @@ theorem dualBallEmbed_sub (x y : E) :
     dualBallEmbed E x - dualBallEmbed E y = dualBallEmbed E (x - y) := by
   refine lp.ext (funext fun f => ?_)
   obtain ⟨_, f, -, rfl⟩ := f
-  rw [lp.coeFn_sub, Pi.sub_apply]
+  rw [FunLike.coe_sub, Pi.sub_apply]
   exact (map_sub f x y).symm
 
 omit [CompleteSpace E] [TopologicalSpace.SeparableSpace E] [MeasurableSpace E] [BorelSpace E] in

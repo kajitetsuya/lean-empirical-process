@@ -732,8 +732,8 @@ lemma exists_empiricalMeasure_restrict_eq {n : ℕ} (y : Fin n → S) {A : Set S
   set e : Fin s.card ≃ s := s.equivFin.symm
   refine ⟨s.card, fun j => y (e j), ?_⟩
   ext B hB
-  rw [Measure.restrict_apply hB, Measure.smul_apply, smul_eq_mul]
-  simp only [empiricalMeasure, Measure.smul_apply, Measure.coe_finsetSum, Finset.sum_apply,
+  rw [Measure.restrict_apply hB, _root_.smul_apply, smul_eq_mul]
+  simp only [empiricalMeasure, _root_.smul_apply, FunLike.coe_sum, Finset.sum_apply,
     smul_eq_mul, Measure.dirac_apply' _ (hB.inter hA), Measure.dirac_apply' _ hB]
   have hsum : ∑ i, (B ∩ A).indicator (1 : S → ℝ≥0∞) (y i) =
       ∑ j : Fin s.card, B.indicator (1 : S → ℝ≥0∞) (y (e j)) := by

@@ -173,7 +173,7 @@ theorem lipschitzWith_indepLimitMap (a b c : T → S) (U V : LInf T) :
   rw [Real.norm_eq_abs]
   have e : (indepLimitMap a b c U V w - indepLimitMap a b c U V w') t =
       (w (a t) - w' (a t)) - (w (b t) - w' (b t)) * U t - (w (c t) - w' (c t)) * V t := by
-    rw [lp.coeFn_sub, Pi.sub_apply, indepLimitMap_apply, indepLimitMap_apply]
+    rw [FunLike.coe_sub, Pi.sub_apply, indepLimitMap_apply, indepLimitMap_apply]
     ring
   rw [e]
   calc |(w (a t) - w' (a t)) - (w (b t) - w' (b t)) * U t - (w (c t) - w' (c t)) * V t|
@@ -291,7 +291,7 @@ theorem indepBootProc_apply {f' : S → 𝒳 → ℝ} {g' : S → 𝒴 → ℝ} 
     rw [← Real.norm_eq_abs]
     exact norm_integral_le_of_norm_le hI (Eventually.of_forall fun p => by
       rw [Real.norm_eq_abs]; exact hpt s p)
-  simp only [indepBootProc, hb, ↓reduceDIte] <;> rfl
+  simp only [indepBootProc, hb, ↓reduceDIte]; rfl
 
 /-- **The decomposition of `Ẑₙ`** (proof of Theorem 3.9.3, p. 515), in terms of the bootstrap
 process `Ĝₙ` (`indepBootProc`) on a class containing `f_t × g_t`, `f_t × 1` and `1 × g_t`
@@ -564,7 +564,7 @@ theorem ae_weakConv_indepBootZ [Nonempty S] (hS : TotallyBounded (univ : Set S))
       positivity)), eventually_gt_atTop 0] with n hAn hBn hsqn hn x hx
     rw [dist_eq_norm]
     refine lp.norm_le_of_forall_le hε.le fun t => ?_
-    rw [Real.norm_eq_abs, lp.coeFn_sub, Pi.sub_apply, hZb,
+    rw [Real.norm_eq_abs, FunLike.coe_sub, Pi.sub_apply, hZb,
       sqrt_mul_bootIndep_eq hfm hgm hFm hGm hfF hgG hfa hga hfb hgb hfc hgc z hn x t]
     simp only [Φ, indepLimitMap_apply]
     set Xb := indepBootProc f' g' z n x (jf t)

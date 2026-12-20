@@ -62,7 +62,7 @@ theorem sum_setLIntegral_le_of_overlap {μ : Measure X} {ι : Type*} [Fintype ι
   rw [← lintegral_finsetSum_measure]
   have hle : ∑ i, μ.restrict (Ã i) ≤ (M : ℝ≥0∞) • μ := by
     refine Measure.le_iff.2 fun s hs => ?_
-    rw [Measure.coe_finsetSum, Finset.sum_apply, Measure.smul_apply, smul_eq_mul]
+    rw [FunLike.coe_sum, Finset.sum_apply, _root_.smul_apply, smul_eq_mul]
     simp_rw [Measure.restrict_apply hs]
     calc ∑ i, μ (s ∩ Ã i) = ∑ i, ∫⁻ x in s, (Ã i).indicator 1 x ∂μ := by
           refine Finset.sum_congr rfl fun i _ => ?_

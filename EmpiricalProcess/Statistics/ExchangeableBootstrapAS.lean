@@ -828,7 +828,7 @@ theorem exists_weakConv_and_ae_tendsto_dBL_exchCondLaw (hR : RankCLT)
       refine ⟨δ, hδ, fun s t hst => ?_⟩
       have h1 := hzδ s t hst
       have h2 : (σ • z) s - (σ • z) t = σ * (z s - z t) := by
-        simp only [lp.coeFn_smul, Pi.smul_apply, smul_eq_mul]; ring
+        simp only [FunLike.coe_smul, Pi.smul_apply, smul_eq_mul]; ring
       rw [h2, abs_mul, abs_of_pos hpos]
       calc σ * |z s - z t| ≤ σ * (ε / σ) := mul_le_mul_of_nonneg_left h1 hpos.le
         _ = ε := by field_simp

@@ -419,12 +419,12 @@ theorem outerLIntegral_prod_le_lintegral_add [Nonempty X]
       ((hFm k).comp measurable_snd)
   have hUm : Measurable Uf := by
     simp only [hUf]
-    simp_rw [ENNReal.tsum_eq_iSup_sum]
+    simp_rw [tsum_eq_iSup_sum]
     exact .iSup fun s => s.measurable_fun_sum fun k _ => hmk k
   have hTU : ∀ p, T p ≤ Uf p := by
     rintro ⟨x, y⟩
     obtain ⟨k, hk⟩ := hAcov x
-    refine le_trans ?_ (ENNReal.le_tsum k)
+    refine le_trans ?_ (le_tsum _ k)
     simp only [indicator_of_mem hk, one_mul, hF]
     calc T (x, y) ≤ T (u k, y) + edist x (u k) * H y := hT x (u k) y (hρδ' k x hk)
       _ ≤ measurableCover P₂ (fun y => T (u k, y)) y + (ρ : ℝ≥0∞) * Hs y :=
@@ -462,7 +462,7 @@ theorem outerLIntegral_prod_le_lintegral_add [Nonempty X]
   calc outerLIntegral (P₁.prod P₂) T ≤ ∫⁻ p, Uf p ∂(P₁.prod P₂) :=
         outerLIntegral_le_lintegral hUm hTU
     _ = ∑' k, P₁ (A k) * (g (u k) + ρ * c) := hUint
-    _ ≤ ∑' k, ∫⁻ x in A k, (g x + ρ * (2 * c)) ∂P₁ := ENNReal.tsum_le_tsum hcell
+    _ ≤ ∑' k, ∫⁻ x in A k, (g x + ρ * (2 * c)) ∂P₁ := tsum_le_tsum hcell
     _ = ∫⁻ x in ⋃ k, A k, (g x + ρ * (2 * c)) ∂P₁ := (lintegral_iUnion hAm hAd _).symm
     _ = ∫⁻ x, g x ∂P₁ + ρ * (2 * c) * P₁ univ := by
         rw [hAuniv, Measure.restrict_univ, lintegral_add_right _ measurable_const,

@@ -463,7 +463,7 @@ noncomputable def uniformPairLaw (a b : ℝ) : Measure ℝ :=
 
 instance (a b : ℝ) : IsProbabilityMeasure (uniformPairLaw a b) :=
   ⟨by
-    rw [uniformPairLaw, Measure.smul_apply, Measure.add_apply, measure_univ, measure_univ,
+    rw [uniformPairLaw, _root_.smul_apply, _root_.add_apply, measure_univ, measure_univ,
       smul_eq_mul, one_add_one_eq_two, ENNReal.inv_mul_cancel two_ne_zero ENNReal.ofNat_ne_top]⟩
 
 theorem integral_uniformPairLaw (a b : ℝ) (g : ℝ → ℝ) :

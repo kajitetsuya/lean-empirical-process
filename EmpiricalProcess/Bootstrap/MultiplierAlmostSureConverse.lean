@@ -362,7 +362,7 @@ theorem lintegral_centredSup_sq_ne_top_of_ae_tendsto_dBL_multCondLaw
     exact ENNReal.div_pos (ENNReal.div_pos (ENNReal.div_pos hR (by simp)).ne' (by simp)).ne'
       (by simp)
   have hq8t : q / 2 / 2 / 2 ≠ ∞ := by
-    simp only [ne_eq, ENNReal.div_eq_top]; simp [hq1]
+    simp only [ne_eq, ENNReal.div_eq_top_iff]; simp [hq1]
   obtain ⟨k0, hk0⟩ : ∃ k : ℕ, ν {z | (k : ℝ) < ‖z‖} < q / 2 / 2 / 2 := by
     have hanti : Antitone fun k : ℕ => {z : LInf 𝓕 | (k : ℝ) < ‖z‖} := fun a b hab z hz => by
       simp only [mem_ofPred_eq] at hz ⊢

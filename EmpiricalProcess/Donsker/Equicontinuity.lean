@@ -336,7 +336,7 @@ theorem measurable_sqDev (P : Measure 𝒳) {𝓖 : Set (𝒳 → ℝ)} (h𝓖c 
     (h𝓖m : ∀ f ∈ 𝓖, Measurable f) (n : ℕ) :
     Measurable fun y : Fin n → 𝒳 => sqDev P 𝓖 y := by
   refine Measurable.biSup _ h𝓖c fun f hf => Measurable.biSup _ h𝓖c fun g hg => ?_
-  refine ((Measurable.const_mul (Finset.measurable_sum _ fun i _ => ?_) _).sub_const _).enorm
+  refine ((Measurable.const_mul (Finset.measurable_sum _ fun i _ => ?_) _).sub_const _).eNorm
   exact (((h𝓖m f hf).comp (measurable_pi_apply i)).sub
     ((h𝓖m g hg).comp (measurable_pi_apply i))).pow_const 2
 
@@ -402,7 +402,7 @@ theorem measurable_empModulus (P : Measure 𝒳) {𝓖 : Set (𝒳 → ℝ)} (h�
     Measurable fun y : Fin n → 𝒳 => empModulus P 𝓖 δ y := by
   refine Measurable.biSup _ h𝓖c fun f hf => Measurable.biSup _ h𝓖c fun g hg => ?_
   refine Measurable.iSup fun _ => ?_
-  refine (Measurable.const_mul (Finset.measurable_sum _ fun i _ => ?_) _).enorm
+  refine (Measurable.const_mul (Finset.measurable_sum _ fun i _ => ?_) _).eNorm
   exact (((h𝓖m f hf).sub (h𝓖m g hg)).comp (measurable_pi_apply i)).sub_const _
 
 theorem closeDiffs_countable (P : Measure 𝒳) {𝓖 : Set (𝒳 → ℝ)} (h𝓖c : 𝓖.Countable) (δ : ℝ) :

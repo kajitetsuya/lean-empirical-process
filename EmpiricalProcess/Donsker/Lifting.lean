@@ -80,7 +80,7 @@ theorem exists_ae_abs_le_of_memLp_top {f : α → ℝ} (hf : MemLp f ∞ μ) :
     exact this.ne
   filter_upwards [ae_le_eLpNormEssSup (f := f) (μ := μ)] with z hz
   have := ENNReal.toReal_mono hfin hz
-  rwa [toReal_enorm, Real.norm_eq_abs] at this
+  rwa [toReal_eNorm, Real.norm_eq_abs] at this
 
 /-- A product of essentially bounded functions is essentially bounded. -/
 theorem memLp_top_mul {f g : α → ℝ} (hf : MemLp f ∞ μ) (hg : MemLp g ∞ μ) :

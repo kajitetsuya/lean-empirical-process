@@ -756,7 +756,7 @@ theorem medianDeriv_injective {β f0 fa fb : ℝ} (hβ : β ≠ 0) (hf0 : f0 ≠
   refine (injective_iff_map_eq_zero _).2 fun v hv => ?_
   have h0 := congrArg (fun z : LInf (Fin 2) => z 0) hv
   have h1 := congrArg (fun z : LInf (Fin 2) => z 1) hv
-  simp only [medianDeriv_apply_zero, medianDeriv_apply_one, lp.coeFn_zero, Pi.zero_apply] at h0 h1
+  simp only [medianDeriv_apply_zero, medianDeriv_apply_one, FunLike.coe_zero, Pi.zero_apply] at h0 h1
   have hv1 : v.1 = 0 := by
     rcases mul_eq_zero.1 h0 with h | h
     · exact absurd (by linarith : f0 = 0) hf0

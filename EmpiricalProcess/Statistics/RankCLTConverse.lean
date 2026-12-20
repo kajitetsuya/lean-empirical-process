@@ -960,8 +960,6 @@ private theorem rank_projection_char_limit {ι : Type*} {l : Filter ι}
     {N : ι → ℕ} (hN : Tendsto N l atTop) (a b : ∀ n, Fin (N n) → ℝ)
     (hA : ∀ᶠ n in l, 0 < ∑ i, centredScores (a n) i ^ 2)
     (hB : ∀ᶠ n in l, 0 < ∑ i, centredScores (b n) i ^ 2)
-    (hNa : ∀ δ > 0, ∀ᶠ n in l, ∀ i,
-      centredScores (a n) i ^ 2 ≤ δ * ∑ j, centredScores (a n) j ^ 2)
     (hNb : ∀ δ > 0, ∀ᶠ n in l, ∀ i,
       centredScores (b n) i ^ 2 ≤ δ * ∑ j, centredScores (b n) j ^ 2)
     (hconv : Tendsto (β := ProbabilityMeasure ℝ)
@@ -1096,7 +1094,7 @@ theorem tendsto_rankLindebergRatio_of_tendsto_rankStdLaw {ι : Type*} {l : Filte
   set φ : ι → ℝ → ℂ := fun n t => ∏ i, ((N n : ℂ)⁻¹ * ∑ j,
     exp (((t * √((N n : ℝ) - 1) / √(A2 n * B2 n) * (a' n i * c n j)) : ℝ) * I)) with hφdef
   have hφ : ∀ t, Tendsto (fun n => φ n t) l (𝓝 (Real.exp (-(t ^ 2 / 2)) : ℂ)) :=
-    rank_projection_char_limit hN a b hA hB hNa hNb hconv
+    rank_projection_char_limit hN a b hA hB hNb hconv
   -- Step 3: Feller's converse for the projection.
   have hne : ∀ n, Nonempty (Fin (N n) → Fin (N n)) := fun n => ⟨id⟩
   have hP : ∀ n, IsProbabilityMeasure (unifLaw (id : (Fin (N n) → Fin (N n)) → _)) :=

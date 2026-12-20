@@ -169,7 +169,7 @@ theorem ae_posSemidef_of_tendsto {π : ℕ → ProbabilityMeasure (Matrix (Fin p
     (h : Tendsto π atTop (𝓝 π₀)) :
     ∀ᵐ S ∂(π₀ : Measure (Matrix (Fin p) (Fin p) ℝ)), S.PosSemidef := by
   have hO : IsOpen {S : Matrix (Fin p) (Fin p) ℝ | S.PosSemidef}ᶜ :=
-    posSemidef_is_closed.isOpen_compl
+    isClosed_setOfPred_posSemidef.isOpen_compl
   refine le_antisymm ((ProbabilityMeasure.le_liminf_measure_open_of_tendsto h hO).trans ?_)
     zero_le
   have : ∀ n, (π n : Measure (Matrix (Fin p) (Fin p) ℝ)) {S | S.PosSemidef}ᶜ = 0 :=
@@ -407,7 +407,7 @@ theorem ae_posSemidef_map_of_hasCondDistrib
     (hY : ∀ n, HasCondDistrib (Y n) (C n) (covGaussianKernel p) (P n))
     (hC : ∀ n, ∀ᵐ ω ∂P n, (C n ω).PosSemidef) (n : ℕ) :
     ∀ᵐ S ∂((P n).map (C n)), S.PosSemidef :=
-  (ae_map_iff (hY n).aemeasurable_fst posSemidef_is_closed.measurableSet).2 (hC n)
+  (ae_map_iff (hY n).aemeasurable_fst isClosed_setOfPred_posSemidef.measurableSet).2 (hC n)
 
 theorem probabilityMeasure_map_eq_covGaussMixP
     (hY : ∀ n, HasCondDistrib (Y n) (C n) (covGaussianKernel p) (P n)) (n : ℕ) :
@@ -493,7 +493,7 @@ example : Tendsto (fun n : ℕ => covGaussMixP (diracProba
     (covGaussMixP (diracProba (1 : Matrix (Fin 2) (Fin 2) ℝ)) : Measure (EuclideanSpace ℝ (Fin 2)))
       = stdGaussian (EuclideanSpace ℝ (Fin 2)) := by
   refine ⟨tendsto_covGaussMixP_of_tendsto (fun n => ?_) ?_, ?_⟩
-  · refine (ae_dirac_iff posSemidef_is_closed.measurableSet).2 ?_
+  · refine (ae_dirac_iff isClosed_setOfPred_posSemidef.measurableSet).2 ?_
     exact PosSemidef.one.smul (by positivity)
   · refine (continuous_diracProba.tendsto _).comp ?_
     have h : Tendsto (fun n : ℕ => 1 + 1 / ((n : ℝ) + 1)) atTop (𝓝 (1 + 0)) :=
@@ -538,8 +538,8 @@ theorem ae_posSemidef_halfDiracPairLaw {A B : Matrix (Fin p) (Fin p) ℝ} (hA : 
   have e : (halfDiracPairLaw A B : Measure (Matrix (Fin p) (Fin p) ℝ)) =
       (2⁻¹ : ℝ≥0∞) • Measure.dirac A + (2⁻¹ : ℝ≥0∞) • Measure.dirac B := rfl
   rw [e, ae_add_measure_iff]
-  exact ⟨Measure.ae_smul_measure ((ae_dirac_iff posSemidef_is_closed.measurableSet).2 hA) _,
-    Measure.ae_smul_measure ((ae_dirac_iff posSemidef_is_closed.measurableSet).2 hB) _⟩
+  exact ⟨Measure.ae_smul_measure ((ae_dirac_iff isClosed_setOfPred_posSemidef.measurableSet).2 hA) _,
+    Measure.ae_smul_measure ((ae_dirac_iff isClosed_setOfPred_posSemidef.measurableSet).2 hB) _⟩
 
 /-- `diag(1, 0)` is nonnegative definite. -/
 theorem posSemidef_diagonal_one_zero : (diagonal ![(1 : ℝ), 0]).PosSemidef :=

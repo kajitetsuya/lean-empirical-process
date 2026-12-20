@@ -219,7 +219,7 @@ theorem exists_outerLIntegral_ladSup_le :
     exact ladVecProc_zero μ e ω
   -- a measurable majorant
   set H : Ω → ℝ≥0∞ := fun ω => ⨆ u ∈ D, ‖Y u ω‖ₑ with hH
-  have hHm : Measurable H := Measurable.biSup D hDc fun u _ => (hYm u).enorm
+  have hHm : Measurable H := Measurable.biSup D hDc fun u _ => (hYm u).eNorm
   have hle : ∀ ω, ladSup Θ x (fun i => e i ω) (ladMean μ e) θ0 (Real.sqrt n) δ ≤ H ω := by
     intro ω
     refine iSup₂_le fun θ hθ => ?_

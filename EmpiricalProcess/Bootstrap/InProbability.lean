@@ -159,7 +159,7 @@ theorem map_unifLaw (f : W → B) {g : B → C} (hg : Measurable g) :
     (unifLaw f).map g = unifLaw (g ∘ f) := by
   ext s hs
   rw [Measure.map_apply hg hs]
-  simp only [unifLaw, Measure.smul_apply, Measure.coe_finsetSum, Finset.sum_apply,
+  simp only [unifLaw, _root_.smul_apply, FunLike.coe_sum, Finset.sum_apply,
     Measure.dirac_apply' _ (hg hs), Measure.dirac_apply' _ hs, Function.comp_apply]
   rfl
 

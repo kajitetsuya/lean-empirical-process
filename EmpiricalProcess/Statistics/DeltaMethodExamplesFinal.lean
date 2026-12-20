@@ -312,7 +312,7 @@ theorem halfSpaceCdf_dirac_sub_apply (μ : Measure E) [IsProbabilityMeasure μ] 
     (q : 𝕊 × ℝ) :
     (halfSpaceCdf (Measure.dirac x) - halfSpaceCdf μ) q =
       (trimHalfSpace (q.1 : E) q.2).indicator 1 x - halfSpaceProb μ q := by
-  rw [lp.coeFn_sub, Pi.sub_apply, coe_halfSpaceCdf, coe_halfSpaceCdf, halfSpaceProb_dirac]
+  rw [FunLike.coe_sub, Pi.sub_apply, coe_halfSpaceCdf, coe_halfSpaceCdf, halfSpaceProb_dirac]
 
 omit [FiniteDimensional ℝ E] in
 theorem norm_halfSpaceCdf_dirac_sub_le (μ : Measure E) [IsProbabilityMeasure μ] (x : E) :
@@ -343,8 +343,8 @@ theorem sqrt_smul_halfSpaceCdf_empMeasureOr_sub (μ : Measure E) [IsProbabilityM
       integral_empiricalMeasure _ (measurable_one.indicator hH),
       Fin.sum_univ_eq_sum_range (fun i => (trimHalfSpace (q.1 : E) q.2).indicator
         (1 : E → ℝ) (ω i)) n]
-  rw [lp.coeFn_smul, Pi.smul_apply, lp.coeFn_sub, Pi.sub_apply, coe_halfSpaceCdf,
-    coe_halfSpaceCdf, he, lp.coeFn_smul, Pi.smul_apply, lp.coeFn_sum, Finset.sum_apply]
+  rw [FunLike.coe_smul, Pi.smul_apply, FunLike.coe_sub, Pi.sub_apply, coe_halfSpaceCdf,
+    coe_halfSpaceCdf, he, FunLike.coe_smul, Pi.smul_apply, FunLike.coe_sum, Finset.sum_apply]
   simp only [halfSpaceCdf_dirac_sub_apply, smul_eq_mul, Finset.sum_sub_distrib,
     Finset.sum_const, Finset.card_range, nsmul_eq_mul]
   have hn' : (0 : ℝ) < n := by exact_mod_cast hn

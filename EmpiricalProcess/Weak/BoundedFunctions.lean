@@ -91,7 +91,7 @@ theorem abs_sub_le_norm_evalLInf {K : Set (LInf T)} (hK : Bornology.IsBounded K)
 theorem norm_evalLInf_sub_le {K : Set (LInf T)} (hK : Bornology.IsBounded K) {s t : T} {c : ℝ}
     (hc : 0 ≤ c) (h : ∀ z ∈ K, |z s - z t| ≤ c) : ‖evalLInf K hK s - evalLInf K hK t‖ ≤ c :=
   lp.norm_le_of_forall_le hc fun z => by
-    rw [lp.coeFn_sub, Pi.sub_apply, Real.norm_eq_abs]
+    rw [FunLike.coe_sub, Pi.sub_apply, Real.norm_eq_abs]
     exact h z z.2
 
 /-- **The semimetric `ρ_K(s, t) = sup_{z ∈ K} |z(s) − z(t)|`** on `T` (proof of Theorem 1.5.7,
@@ -240,7 +240,7 @@ theorem totallyBounded_of_equicontinuous (hT : TotallyBounded (univ : Set T))
   have h2 := hδK w w.2 t c htc
   have h3 := hzw ⟨c, hu.mem_toFinset.2 hc⟩
   simp only [v] at h3
-  rw [lp.coeFn_sub, Pi.sub_apply, Real.norm_eq_abs]
+  rw [FunLike.coe_sub, Pi.sub_apply, Real.norm_eq_abs]
   calc |z t - (w : LInf T) t| ≤ |z t - z c| + |z c - (w : LInf T) c| +
         |(w : LInf T) c - (w : LInf T) t| := by
         have := abs_sub_le (z t) (z c) ((w : LInf T) t)
@@ -311,7 +311,7 @@ theorem mul_abs_sub_le_norm_evalLInf {K : ℕ → Set (LInf T)} {a : ℕ → ℝ
     (hb : Bornology.IsBounded (scaledUnion K a)) {m : ℕ} {z : LInf T} (hz : z ∈ K m) (s t : T) :
     a m * |z s - z t| ≤ ‖evalLInf _ hb s - evalLInf _ hb t‖ := by
   have := abs_sub_le_norm_evalLInf hb (smul_mem_scaledUnion a hz) s t
-  rwa [lp.coeFn_smul, Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul, ← mul_sub,
+  rwa [FunLike.coe_smul, Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul, ← mul_sub,
     abs_mul, abs_of_pos (ha m)] at this
 
 end Scaled
@@ -786,22 +786,22 @@ theorem dist_sumLInf (p q : LInf S × LInf T) : dist (sumLInf p) (sumLInf q) = d
   rw [Prod.dist_eq, dist_eq_norm, dist_eq_norm, dist_eq_norm]
   refine le_antisymm (lp.norm_le_of_forall_le (le_max_of_le_left (norm_nonneg _)) fun x => ?_)
     (max_le ?_ ?_)
-  · rw [lp.coeFn_sub, Pi.sub_apply]
+  · rw [FunLike.coe_sub, Pi.sub_apply]
     cases x with
     | inl s =>
       have := lp.norm_apply_le_norm ENNReal.top_ne_zero (p.1 - q.1) s
-      rw [lp.coeFn_sub, Pi.sub_apply] at this
+      rw [FunLike.coe_sub, Pi.sub_apply] at this
       exact this.trans (le_max_left _ _)
     | inr t =>
       have := lp.norm_apply_le_norm ENNReal.top_ne_zero (p.2 - q.2) t
-      rw [lp.coeFn_sub, Pi.sub_apply] at this
+      rw [FunLike.coe_sub, Pi.sub_apply] at this
       exact this.trans (le_max_right _ _)
   · refine lp.norm_le_of_forall_le (norm_nonneg _) fun s => ?_
     have := lp.norm_apply_le_norm ENNReal.top_ne_zero (sumLInf p - sumLInf q) (Sum.inl s)
-    rwa [lp.coeFn_sub, Pi.sub_apply, sumLInf_inl, sumLInf_inl] at this
+    rwa [FunLike.coe_sub, Pi.sub_apply, sumLInf_inl, sumLInf_inl] at this
   · refine lp.norm_le_of_forall_le (norm_nonneg _) fun t => ?_
     have := lp.norm_apply_le_norm ENNReal.top_ne_zero (sumLInf p - sumLInf q) (Sum.inr t)
-    rwa [lp.coeFn_sub, Pi.sub_apply, sumLInf_inr, sumLInf_inr] at this
+    rwa [FunLike.coe_sub, Pi.sub_apply, sumLInf_inr, sumLInf_inr] at this
 
 theorem isometry_sumLInf : Isometry (sumLInf : LInf S × LInf T → LInf (S ⊕ T)) :=
   Isometry.of_dist_eq dist_sumLInf

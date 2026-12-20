@@ -191,7 +191,7 @@ theorem eLpNorm_empiricalMeasure_eq {n : ℕ} (y : Fin n → 𝒳) {F : 𝒳 →
   rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
     hF.aestronglyMeasurable]
   simp only [ENNReal.toReal_ofNat]
-  rw [lintegral_empiricalMeasure y (hF.enorm.pow_const _)]
+  rw [lintegral_empiricalMeasure y (hF.eNorm.pow_const _)]
 
 /-- Jensen's inequality for the empirical envelope norm: `E ‖F‖_{ℙₙ,2} ≤ ‖F‖_{P,2}`. -/
 theorem lintegral_eLpNorm_empiricalMeasure_le (P : Measure 𝒳) [IsProbabilityMeasure P]
@@ -199,7 +199,7 @@ theorem lintegral_eLpNorm_empiricalMeasure_le (P : Measure 𝒳) [IsProbabilityM
     ∫⁻ y, eLpNorm F 2 (empiricalMeasure y) ∂(Measure.pi fun _ : Fin n => P) ≤
       eLpNorm F 2 P := by
   set q : 𝒳 → ℝ≥0∞ := fun z => ‖F z‖ₑ ^ (2 : ℝ)
-  have hq : Measurable q := hF.enorm.pow_const _
+  have hq : Measurable q := hF.eNorm.pow_const _
   set g : (Fin n → 𝒳) → ℝ≥0∞ := fun y => (n : ℝ≥0∞)⁻¹ * ∑ i, q (y i)
   have hg : Measurable g :=
     measurable_const.mul (Finset.measurable_sum _ fun i _ => hq.comp (measurable_pi_apply i))
@@ -266,7 +266,7 @@ theorem lintegral_symmetrizedSup_le_sampleEntropy :
   by_cases hσ0 : σ = 0
   · have h0 : ∀ e : Fin n → Bool, (⨆ a ∈ A, ‖∑ i, boolSign (e i) * a i‖ₑ) = 0 := fun e => by
       refine le_antisymm (iSup₂_le fun a ha => ?_) bot_le
-      have : a = 0 := enorm_eq_zero.1 (le_antisymm ((hnorm a ha).trans hσ0.le) bot_le)
+      have : a = 0 := eNorm_eq_zero.1 (le_antisymm ((hnorm a ha).trans hσ0.le) bot_le)
       simp [this]
     simp [h0]
   -- the main case
@@ -308,7 +308,7 @@ theorem measurable_eLpNorm_empiricalMeasure {F : 𝒳 → ℝ} (hF : Measurable 
     Measurable fun y : Fin n → 𝒳 => eLpNorm F 2 (empiricalMeasure y) := by
   simp_rw [eLpNorm_empiricalMeasure_eq _ hF]
   exact (measurable_const.mul (Finset.measurable_sum _ fun i _ =>
-    (hF.enorm.pow_const _).comp (measurable_pi_apply i))).pow_const _
+    (hF.eNorm.pow_const _).comp (measurable_pi_apply i))).pow_const _
 
 /-! ### Theorem 2.14.1 -/
 

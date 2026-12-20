@@ -492,7 +492,7 @@ private theorem componentLaw_le_jointLaw (j : ℕ) : componentLaw j ≤ jointLaw
   intro z
   change ENNReal.ofReal (component j z) ≤ ENNReal.ofReal (density z)
   rw [ofReal_density_eq_tsum]
-  exact ENNReal.le_tsum (f := fun k : ℕ ↦ ENNReal.ofReal (component k z)) j
+  exact le_tsum (f := fun k : ℕ ↦ ENNReal.ofReal (component k z)) j
 
 /-- Positive actual mass occurs below every finite second-coordinate bound. Thus an
 ordinary or essential bounded RAW-baseline reading excludes this law. -/

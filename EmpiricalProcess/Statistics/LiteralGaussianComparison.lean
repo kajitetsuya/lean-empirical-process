@@ -126,7 +126,7 @@ theorem lintegral_literal_gaussian_absSup_le
   have hfm : ∀ T : Finset D, Measurable (f T) := by
     intro T
     exact Measurable.iSup fun p => Measurable.iSup fun _hp =>
-      (Finset.measurable_sum _ fun i _ => (measurable_pi_apply i).const_mul _).enorm
+      (Finset.measurable_sum _ fun i _ => (measurable_pi_apply i).const_mul _).eNorm
   have hdir : Directed (· ≤ ·) f := by
     intro F G
     exact ⟨F ∪ G, fun g => biSup_mono fun p hp => Finset.mem_union_left _ hp,

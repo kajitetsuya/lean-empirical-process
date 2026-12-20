@@ -301,7 +301,7 @@ theorem smul_add_smul_mem_setOf_uniformContinuousWrt {ρ : T → T → ℝ} (a b
   obtain ⟨δ₂, hδ₂, h₂⟩ := hv (ε / (2 * (|b| + 1))) (by positivity)
   refine ⟨min δ₁ δ₂, lt_min hδ₁ hδ₂, fun s t hst => ?_⟩
   have e : (a • u + b • v) s - (a • u + b • v) t = a * (u s - u t) + b * (v s - v t) := by
-    simp only [lp.coeFn_add, lp.coeFn_smul, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+    simp only [FunLike.coe_add, FunLike.coe_smul, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
     ring
   have ha : |a| * (ε / (2 * (|a| + 1))) ≤ ε / 2 := by
     rw [mul_div_assoc', div_le_div_iff₀ (by positivity) (by positivity)]

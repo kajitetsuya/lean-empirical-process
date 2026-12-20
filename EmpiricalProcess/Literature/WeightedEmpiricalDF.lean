@@ -226,15 +226,15 @@ def boundedMeasurableSubmodule : Submodule ℝ (LInf α) where
   carrier := {f | Measurable (f : α → ℝ)}
   add_mem' {f g} hf hg := by
     show Measurable (⇑(f + g) : α → ℝ)
-    rw [lp.coeFn_add]
+    rw [FunLike.coe_add]
     exact hf.add hg
   zero_mem' := by
     show Measurable (⇑(0 : LInf α) : α → ℝ)
-    rw [lp.coeFn_zero]
+    rw [FunLike.coe_zero]
     exact measurable_const
   smul_mem' c f hf := by
     show Measurable (⇑(c • f) : α → ℝ)
-    rw [lp.coeFn_smul]
+    rw [FunLike.coe_smul]
     exact hf.const_smul c
 
 /-- The normed space `B_m(α)` of bounded measurable functions `α → ℝ` with the sup norm (the
@@ -246,10 +246,10 @@ noncomputable def boundedMeasurableEval : BoundedMeasurable α →ₗ[ℝ] (α �
   toFun h x := (h : LInf α) x
   map_add' g h := by
     funext x
-    simp only [Submodule.coe_add, lp.coeFn_add, Pi.add_apply]
+    simp only [Submodule.coe_add, FunLike.coe_add, Pi.add_apply]
   map_smul' c g := by
     funext x
-    simp only [Submodule.coe_smul, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, RingHom.id_apply]
+    simp only [Submodule.coe_smul, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul, RingHom.id_apply]
 
 variable {α}
 

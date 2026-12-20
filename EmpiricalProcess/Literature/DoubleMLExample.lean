@@ -423,7 +423,7 @@ theorem scoreClassConditions_signLawPi_sub_sub :
   σ_pos n := nonlinearExampleRadius_pos n
   norm_envelope_le n z _ := by
     rw [eLpNorm_const _ two_ne_zero (NeZero.ne _), measure_univ, ENNReal.one_rpow, mul_one,
-      toReal_enorm, Real.norm_eq_abs, abs_of_pos (nonlinearExampleRadius_pos n)]
+      toReal_eNorm, Real.norm_eq_abs, abs_of_pos (nonlinearExampleRadius_pos n)]
   variance_le n z _ θ hθ j := by
     have h0 := norm_le_pi_norm θ j
     rw [Real.norm_eq_abs] at h0

@@ -710,7 +710,7 @@ theorem lintegral_seriesBound_le {n : ℕ} (ν : Measure (Fin n → 𝒳 × Bool
   · refine (lintegral_rpow_half_le ν hTm.aemeasurable).trans ?_
     gcongr
     rw [hTeq, lintegral_tsum fun j => (((hE (j + N)).ennreal_ofReal).const_mul _).aemeasurable]
-    refine ENNReal.tsum_le_tsum fun j => ?_
+    refine tsum_le_tsum fun j => ?_
     rw [lintegral_const_mul _ (hE (j + N)).ennreal_ofReal]
     gcongr
     exact lintegral_ofReal_empMeanSq_le ν P hmarg (hψ (j + N))

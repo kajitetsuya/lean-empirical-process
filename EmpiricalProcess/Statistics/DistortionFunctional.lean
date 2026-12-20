@@ -372,11 +372,11 @@ theorem quasiHadamardDiff_distortionFunctional (hg : LipschitzWith K g) (hw : In
       C₀, fun h _ h' _ => ?_, fun c h _ => ?_⟩
   · rw [← integral_add (hint h) (hint h')]
     refine integral_congr_ae (Eventually.of_forall fun x => ?_)
-    simp only [BoundedContinuousFunction.coe_add, Pi.add_apply]
+    simp only [FunLike.coe_add, Pi.add_apply]
     ring
   · rw [smul_eq_mul, ← integral_const_mul]
     refine integral_congr_ae (Eventually.of_forall fun x => ?_)
-    simp only [BoundedContinuousFunction.coe_smul, Pi.smul_apply, smul_eq_mul]
+    simp only [FunLike.coe_smul, Pi.smul_apply, smul_eq_mul]
     ring
 
 /-- `QuasiHadamardDiff` with the derivative `h ↦ ∫ g′(F(x)) w(x) h(x) dν(x)` when `g` is
@@ -686,7 +686,7 @@ theorem not_quasiHadamardTwoSidedDiff_avar {p : ℝ} (hp : 0 < p) {w : ℝ → �
   have hfx : ∀ x, avarDeriv p (F x) (w x * e x) + avarDeriv p (F x) (w x * (-e) x) = -f x :=
     fun x => by
       have := avarDeriv_add_neg p (F x) (w x)
-      simp only [he, BoundedContinuousFunction.coe_neg, Pi.neg_apply,
+      simp only [he, FunLike.coe_neg, Pi.neg_apply,
         BoundedContinuousFunction.const_apply, mul_one, mul_neg, hf, indicator,
         mem_ofPred_eq] at this ⊢
       exact this

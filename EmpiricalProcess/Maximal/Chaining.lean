@@ -136,9 +136,9 @@ theorem sum_le_four_coveringIntegral (ψ : ℝ → ℝ) (A : Set T) (η : ℝ≥
 
 theorem enorm_sub_le_add (a b c : ℝ) : ‖a - c‖ₑ ≤ ‖a - b‖ₑ + ‖b - c‖ₑ := by
   calc ‖a - c‖ₑ = ‖(a - b) + (b - c)‖ₑ := by congr 1; ring
-    _ ≤ _ := enorm_add_le _ _
+    _ ≤ _ := eNorm_add_le _ _
 
-theorem enorm_sub_comm' (a b : ℝ) : ‖a - b‖ₑ = ‖b - a‖ₑ := by rw [← enorm_neg, neg_sub]
+theorem enorm_sub_comm' (a b : ℝ) : ‖a - b‖ₑ = ‖b - a‖ₑ := by rw [← eNorm_neg, neg_sub]
 
 theorem aemeasurable_finset_sup {ι : Type*} (I : Finset ι) {f : ι → Ω → ℝ≥0∞}
     (hf : ∀ i ∈ I, AEMeasurable (f i) μ) : AEMeasurable (fun ω => I.sup fun i => f i ω) μ := by
@@ -210,7 +210,7 @@ theorem orliczNormENN_iSup_lt_le_finset (hψ : IsYoung ψ) {K : ℝ≥0} (hK : F
   choose! π hπS hπd using hcov
   -- increments
   set Δ : T → T → Ω → ℝ≥0∞ := fun s t ω => ‖X s ω - X t ω‖ₑ with hΔ
-  have hΔm : ∀ s t, AEMeasurable (Δ s t) μ := fun s t => ((hX s).sub (hX t)).enorm
+  have hΔm : ∀ s t, AEMeasurable (Δ s t) μ := fun s t => ((hX s).sub (hX t)).eNorm
   have hΔn : ∀ s t, orliczNormENN ψ (Δ s t) μ ≤ C * edist s t := hinc
   have hΔsymm : ∀ s t ω, Δ s t ω = Δ t s ω := fun s t ω => enorm_sub_comm' _ _
   have hΔtri : ∀ a b c ω, Δ a c ω ≤ Δ a b ω + Δ b c ω := fun a b c ω => enorm_sub_le_add _ _ _
@@ -436,7 +436,7 @@ theorem orliczNormENN_iSup_lt_le_countable (hψ : IsYoung ψ) {K : ℝ≥0}
   have hGm : ∀ n, AEMeasurable (G n) μ := fun n =>
     aemeasurable_biSup_countable (F n).countable_toSet fun s _ =>
       aemeasurable_biSup_countable (F n).countable_toSet fun t _ =>
-        aemeasurable_iSup_prop ((hX s).sub (hX t)).enorm
+        aemeasurable_iSup_prop ((hX s).sub (hX t)).eNorm
   have hle : ∀ ω, (⨆ s ∈ range f, ⨆ t ∈ range f, ⨆ (_ : edist s t < δ), ‖X s ω - X t ω‖ₑ)
       ≤ ⨆ n, G n ω := by
     intro ω

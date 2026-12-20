@@ -637,7 +637,7 @@ theorem intervalRegression_example_atom :
           (evalContSubmodule (linfEval ℝ (Icc (-2 : ℝ) 2)) (Icc (-2) 2) 1)) φ' := by
   constructor
   · refine lt_of_lt_of_le ?_ (measure_mono (s := {(0 : Fin 2)}) fun ω hω => ?_)
-    · simp [Measure.smul_apply]
+    · simp
     · rw [mem_singleton_iff] at hω
       subst hω
       simp
@@ -671,7 +671,7 @@ theorem intervalRegression_example_kink :
     aestronglyMeasurable_const aestronglyMeasurable_const Integrable.of_finite isBounded_ball hb₀
     (Eventually.of_forall fun _ => zero_le_one), ae_iff]
   refine (lt_of_lt_of_le ?_ (measure_mono (s := {(1 : Fin 3)}) fun ω hω => ?_)).ne'
-  · simp [Measure.smul_apply]
+  · simp
   · rw [mem_singleton_iff] at hω
     subst hω
     simp only [mem_ofPred_eq, not_imp, not_or]

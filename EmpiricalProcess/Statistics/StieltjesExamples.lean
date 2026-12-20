@@ -322,11 +322,11 @@ noncomputable def naExampleB : LInf ℝ :=
 theorem naExampleB_inv : (fun x => (naExampleB x)⁻¹) =
     fun y : ℝ => if y ≤ 0 then (2 : ℝ)⁻¹ else 1 := by
   funext y
-  rw [naExampleB, lp.coeFn_add, Pi.add_apply, coe_indLInf_Iic, coe_indLInf, indicator_univ]
+  rw [naExampleB, FunLike.coe_add, Pi.add_apply, coe_indLInf_Iic, coe_indLInf, indicator_univ]
   by_cases hy : y ≤ 0 <;> norm_num [hy]
 
 theorem naExampleB_abs (x : ℝ) : 1 ≤ |naExampleB x| := by
-  rw [naExampleB, lp.coeFn_add, Pi.add_apply, coe_indLInf_Iic, coe_indLInf, indicator_univ]
+  rw [naExampleB, FunLike.coe_add, Pi.add_apply, coe_indLInf_Iic, coe_indLInf, indicator_univ]
   by_cases hx : x ≤ 0 <;> norm_num [hx]
 
 theorem naExampleB_bv : BoundedVariationOn (fun x => (naExampleB x)⁻¹) univ := by

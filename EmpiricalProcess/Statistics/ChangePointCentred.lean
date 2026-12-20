@@ -698,7 +698,7 @@ theorem seqEmpProcPi_sub_seqAlternativeShift_apply (hGi : Integrable G P)
     (seqEmpProcPi P hGi hG n y - seqAlternativeShift P Q 𝓕 n) p = (√(n : ℝ))⁻¹ * ∑ i : Fin n,
       (if (i : ℕ) < ⌊(n : ℝ) * (p.1 : ℝ)⌋₊ then (1 : ℝ) else 0) *
         ((p.2 : 𝒳 → ℝ) (y i) - ∫ x, (p.2 : 𝒳 → ℝ) x ∂Q n i) := by
-  rw [lp.coeFn_sub, Pi.sub_apply, seqEmpProcPi_apply, seqAlternativeShift_apply hb, ← mul_sub,
+  rw [FunLike.coe_sub, Pi.sub_apply, seqEmpProcPi_apply, seqAlternativeShift_apply hb, ← mul_sub,
     ← Finset.sum_sub_distrib]
   congr 1
   exact Finset.sum_congr rfl fun i _ => by ring
@@ -801,7 +801,7 @@ theorem weakConv_seqEmpProcPi_centred_alt (hT : TriangularDQM (fun n (_ : Fin n)
     rw [dist_eq_norm]
     refine lt_of_le_of_lt (lp.norm_le_of_forall_le (half_pos hε).le fun p => ?_)
       (half_lt_self hε)
-    rw [lp.coeFn_sub, Pi.sub_apply, seqAlternativeShift_apply hb, Real.norm_eq_abs]
+    rw [FunLike.coe_sub, Pi.sub_apply, seqAlternativeShift_apply hb, Real.norm_eq_abs]
     exact hn p
   refine ⟨hconv, ?_, ?_, ?_⟩
   · filter_upwards [hbdd] with n hb p

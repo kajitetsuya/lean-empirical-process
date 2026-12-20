@@ -232,7 +232,7 @@ private noncomputable def symmTwoPoint (a : ℝ) : Measure ℝ :=
 
 private instance (a : ℝ) : IsProbabilityMeasure (symmTwoPoint a) :=
   ⟨by
-    simp only [symmTwoPoint, Measure.smul_apply, Measure.add_apply, measure_univ, smul_eq_mul]
+    simp only [symmTwoPoint, _root_.smul_apply, _root_.add_apply, measure_univ, smul_eq_mul]
     rw [one_add_one_eq_two]
     exact ENNReal.inv_mul_cancel two_ne_zero ENNReal.ofNat_ne_top⟩
 
@@ -243,7 +243,7 @@ private theorem ae_abs_le_symmTwoPoint {a M : ℝ} (ha : |a| ≤ M) :
     (measurableSet_le continuous_abs.measurable measurable_const).compl
   have h1 : -a ∉ {z : ℝ | ¬ |z| ≤ M} := by simpa [abs_neg] using ha
   have h2 : a ∉ {z : ℝ | ¬ |z| ≤ M} := by simpa using ha
-  simp only [symmTwoPoint, Measure.smul_apply, Measure.add_apply, Measure.dirac_apply' _ hm,
+  simp only [symmTwoPoint, _root_.smul_apply, _root_.add_apply, Measure.dirac_apply' _ hm,
     smul_eq_mul, Set.indicator_of_notMem h1, Set.indicator_of_notMem h2, add_zero, mul_zero]
 
 private theorem integral_symmTwoPoint {f : ℝ → ℝ} (a : ℝ) :

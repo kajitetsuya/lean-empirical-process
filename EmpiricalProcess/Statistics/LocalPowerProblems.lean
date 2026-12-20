@@ -286,7 +286,7 @@ theorem tendsto_measure_lt_of_weakConv_of_tendsto_crit {T C : ∀ i, Ω i → �
       (fun k => measurableSet_Ici.nullMeasurableSet) hanti ⟨0, measure_ne_top _ _⟩
     have heq : L (Ici c) = L (Ioi c) := by
       refine le_antisymm ?_ (measure_mono Ioi_subset_Ici_self)
-      rw [← Ioi_insert, insert_eq]
+      rw [← Set.insert_Ioi, insert_eq]
       exact (measure_union_le _ _).trans (by rw [hc, zero_add])
     rwa [hI, heq] at h
   exact tendsto_of_le_liminf_of_limsup_le (le_of_tendsto' hIoi hlow) (ge_of_tendsto' hIci hup)

@@ -80,7 +80,7 @@ noncomputable def cmsWLaw : Measure ℝ := (2⁻¹ : ℝ≥0) • volume.restric
 
 instance : IsProbabilityMeasure cmsWLaw := by
   constructor
-  rw [cmsWLaw, Measure.smul_apply, Measure.restrict_apply MeasurableSet.univ, univ_inter,
+  rw [cmsWLaw, _root_.smul_apply, Measure.restrict_apply MeasurableSet.univ, univ_inter,
     Real.volume_Icc]
   rw [ENNReal.smul_def, smul_eq_mul, ← ENNReal.ofReal_coe_nnreal, ← ENNReal.ofReal_mul
     (by positivity)]
@@ -137,7 +137,7 @@ theorem cmsKernel_eq {b : ℝ} (hb : 0 < b) (w : ℝ) :
   rw [cmsKernel, Module.finrank_self, pow_one, cmsExampleKernel_smul hb]
 
 theorem cmsWLaw_Icc {b : ℝ} (hb1 : b ≤ 1) : cmsWLaw (Icc (-b) b) = ENNReal.ofReal b := by
-  rw [cmsWLaw, Measure.smul_apply, Measure.restrict_apply measurableSet_Icc,
+  rw [cmsWLaw, _root_.smul_apply, Measure.restrict_apply measurableSet_Icc,
     Icc_inter_Icc, max_eq_left (by linarith), min_eq_left hb1, Real.volume_Icc,
     ENNReal.smul_def, smul_eq_mul, ← ENNReal.ofReal_coe_nnreal, ← ENNReal.ofReal_mul
     (by positivity)]

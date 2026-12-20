@@ -651,7 +651,7 @@ theorem tsum_le_tsum_jumps :
     have heq : S.j (m + 1) = S.j m := le_antisymm (not_lt.1 hj) (S.j_le_succ m)
     rw [S.a_succ_of_eq heq] at h
     linarith
-  exact h1.trans (by gcongr; exact ENNReal.tsum_mono_subtype (fun m ↦ ENNReal.ofReal (S.a m)) hsub)
+  exact h1.trans (by gcongr; exact tsum_mono_subtype (fun m ↦ ENNReal.ofReal (S.a m)) hsub)
 
 /-- The bound on a dominant jump `n_q = e q` ([BL14], pp. 1192–1194): `a_{n_0} ≤ sup a` and, for
 `q ≥ 1`, the four cases. -/
@@ -701,9 +701,9 @@ theorem tsum_jumps_le (e : ℕ ≃o S.jumps) :
     intro q
     rw [hc]
     exact S.ofReal_a_enum_le hr hrk hκ hL₁₀ hL₁₁ hL₁₂ hL e q.1 q.2
-  refine (ENNReal.tsum_le_tsum h6).trans
-    ((ENNReal.tsum_comp_le_tsum_of_injective Subtype.val_injective c).trans (le_of_eq ?_))
-  rw [tsum_eq_zero_add' ENNReal.summable, hc]
+  refine (tsum_le_tsum h6).trans
+    ((tsum_comp_le_tsum_of_injective Subtype.val_injective c).trans (le_of_eq ?_))
+  rw [tsum_eq_zero_add' CompleteLattice.summable, hc]
   simp only [ite_true, Nat.succ_ne_zero, ite_false, Nat.add_sub_cancel,
     show ∀ q : ℕ, q + 1 + 2 = q + 3 from fun q ↦ by ring]
 
@@ -733,12 +733,12 @@ theorem tsum_telescope_le (e : ℕ ≃o S.jumps) {K : ℝ} (hK : 0 ≤ K) :
     ring_nf
   have hshift : ∀ k, ∑' q, ENNReal.ofReal (S.F (e (q + k)) - S.F (e (q + k + 1))) ≤
       ENNReal.ofReal (S.F 0) := fun k ↦
-    (ENNReal.tsum_comp_le_tsum_of_injective (add_left_injective k)
+    (tsum_comp_le_tsum_of_injective (add_left_injective k)
       (fun i ↦ ENNReal.ofReal (S.F (e i) - S.F (e (i + 1))))).trans hGsum
   simp_rw [h9]
   rw [ENNReal.tsum_mul_left]
   gcongr
-  rw [ENNReal.tsum_add, ENNReal.tsum_add]
+  rw [tsum_add, tsum_add]
   have e0 := hshift 0
   have e1 := hshift 1
   have e2 := hshift 2
@@ -781,7 +781,7 @@ theorem sum_le (N : ℕ) :
   have ht := S.tsum_a_le hr hrk hκ hL₁₀ hL₁₁ hL₁₂ hL
   have hsum : ENNReal.ofReal (∑ m ∈ range N, S.a m) ≤ ∑' m, ENNReal.ofReal (S.a m) := by
     rw [ENNReal.ofReal_sum_of_nonneg fun m _ ↦ (S.a_pos hr m).le]
-    exact ENNReal.sum_le_tsum _
+    exact sum_le_tsum _
   set M := 2 * (r : ℝ) ^ (-S.j 0) + 2 * r * L₁₁ * S.F 0 with hM
   set K := (r : ℝ) ^ 2 * L₁₂ + 2 * r * L₁₁ with hKdef
   have hM0 : 0 ≤ M := by positivity
