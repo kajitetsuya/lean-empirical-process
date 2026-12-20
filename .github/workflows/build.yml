@@ -1,0 +1,53 @@
+name: Build and audit
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Install the pinned Lean toolchain
+        run: |
+          set -euo pipefail
+          df -h .
+          curl -fsSL --retry 3 https://github.com/leanprover/elan/releases/latest/download/elan-x86_64-unknown-linux-gnu.tar.gz |
+            tar -xz -C "$RUNNER_TEMP"
+          "$RUNNER_TEMP/elan-init" -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/lean" --version
+
+      - name: Download the Mathlib cache
+        run: |
+          /usr/bin/time -v lake exe cache get
+          df -h .
+
+      - name: Build EmpiricalProcess from source
+        run: /usr/bin/time -v lake build EmpiricalProcess
+
+      - name: Build the examples
+        run: /usr/bin/time -v lake build Examples
+
+      - name: Audit the library and examples
+        run: /usr/bin/time -v lake env lean scripts/AxiomAudit.lean
+
+      - name: Report disk and memory usage
+        if: always()
+        run: |
+          df -h .
+          du -sh .lake || true
+          free -h
+          if [ -r /sys/fs/cgroup/memory.peak ]; then
+            echo "Peak cgroup memory in bytes"
+            cat /sys/fs/cgroup/memory.peak
+          fi

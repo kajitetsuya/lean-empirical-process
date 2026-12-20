@@ -42,8 +42,10 @@ lake env lean scripts/AxiomAudit.lean
 ```
 
 `lake exe cache get` downloads compiled Mathlib files in a fresh clone.
-Building the library itself takes several hours.
+Building the library from source can take several hours.
 The last command visits every declaration of the library and of the examples, private and generated ones included, and fails unless the axioms they depend on are among `propext`, `Classical.choice` and `Quot.sound`.
+
+The [GitHub Actions workflow](.github/workflows/build.yml) runs these checks on pull requests to `main` and can also be started manually. It downloads the Mathlib cache and builds this library from source with a six-hour job limit.
 
 The toolchain is Lean `4.37.1`, and Mathlib is pinned to commit `58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf` in `lake-manifest.json`.
 A project that depends on this package must use the same Mathlib commit.
