@@ -110,7 +110,9 @@ theorem HadamardDirDiff.limsup_lowerRejection_local_le (hφ : HadamardDirDiff φ
       ≤ limsup (fun n => μ n {ω | r n • (φ (θh n ω) - φ (θs n)) ∈ Iic c}) atTop := by
         refine limsup_le_limsup ?_
         filter_upwards [hnull, hr.eventually_ge_atTop 0] with n hn hrn
-        refine measure_mono fun ω (hω : r n * (φ (θh n ω) - c₀) < c) => ?_
+        refine measure_mono ?_
+        intro ω hω
+        change r n * (φ (θh n ω) - c₀) < c at hω
         show r n * (φ (θh n ω) - φ (θs n)) ≤ c
         have : r n * (φ (θh n ω) - φ (θs n)) ≤ r n * (φ (θh n ω) - c₀) :=
           mul_le_mul_of_nonneg_left (by linarith) hrn
@@ -385,8 +387,11 @@ theorem intervalRegression_limsup_lowerRejection_local_le_of_min
     limsup (fun n => μ n {ω | r n * (linfEval ℝ B (θh n ω).1 (θh n ω).2 - c₀) < c}) atTop ≤
       α :=
   intervalRegression_limsup_lowerRejection_local_le hZ hYl hYu hw hle hB hb₀ hr hθs hθ' hlim hθh
-    hconv hcpt hnull c fun v => (measure_mono fun h (hh : _ ≤ c) =>
-      (intervalRegMinDeriv_le_lowerDeriv hZ hYl hYu hw hle b₀ v h).trans hh).trans hc
+    hconv hcpt hnull c fun v => by
+      refine le_trans (measure_mono ?_) hc
+      intro h hh
+      simp only [Set.mem_ofPred_eq] at hh ⊢
+      exact (intervalRegMinDeriv_le_lowerDeriv hZ hYl hYu hw hle b₀ v h).trans hh
 
 end IntervalRegressionCritical
 

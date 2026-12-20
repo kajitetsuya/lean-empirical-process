@@ -38,7 +38,7 @@ private theorem normalized_pair_eq_scaled {H : Set (X → ℝ)} {n : ℕ} (hn : 
   intro h
   apply iSup_congr
   intro _hh
-  rw [← Real.enorm_of_nonneg (Real.sqrt_nonneg n), ← enorm_mul]
+  rw [← Real.eNorm_of_nonneg (Real.sqrt_nonneg n), ← eNorm_mul]
   congr 1
   rw [hscale, Finset.mul_sum, Finset.mul_sum]
   exact Finset.sum_congr rfl fun i _ => by ring

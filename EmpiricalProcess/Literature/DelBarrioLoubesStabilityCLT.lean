@@ -292,7 +292,7 @@ theorem tendsto_avg_integral_incr_of_ae_uniform (hXm : ∀ i, Measurable (X i))
     rw [h]
     exact hG
   refine tendsto_integral_of_dominated_convergence (fun _ => (4 * K) ^ 2)
-    (fun n => (Measurable.aestronglyMeasurable (measurable_const.mul (Finset.measurable_sum _
+    (fun n => (Measurable.aestronglyMeasurable (measurable_const.mul (Finset.measurable_sum (Finset.range n)
       fun i _ => (measurable_incrFirst hθm ham ha₀m n i).comp hsample))))
     (integrable_const _) (fun n => Eventually.of_forall fun ω => ?_) ?_
   · have hnn : 0 ≤ g n ω :=
@@ -575,7 +575,7 @@ theorem measurable_quadMeanIccHat {h : 𝒳 → ℝ} (hm : Measurable h) {H : �
 
 theorem measurable_uncurry_quadMean_Icc {h : 𝒳 → ℝ} (hm : Measurable h) (H α β : ℝ) :
     Measurable (Function.uncurry fun (θ : Set.Icc (-H) H) (y : 𝒳) => (2 * α * θ + β) * h y) :=
-  ((measurable_const.mul (measurable_subtype_coe.comp measurable_fst)).add
+  ((measurable_const.mul (measurable_subtypeVal.comp measurable_fst)).add
     measurable_const).mul (hm.comp measurable_snd)
 
 /-- The strong law of large numbers for the empirical mean of a bounded measurable `h`. -/

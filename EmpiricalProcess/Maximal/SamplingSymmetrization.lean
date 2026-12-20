@@ -112,7 +112,7 @@ theorem one_sub_mul_measure_le_prod {F : Set (𝒳 → ℝ)} (hF : F.Countable)
       refine ⟨f, hf, ?_⟩
       have hn'' : (n' : ℝ) ≠ 0 := by exact_mod_cast hn'.ne'
       have hy' : |(∑ k, f (y k)) / n' - ∫ z, f z ∂P| < (1 - a) * τ := by
-        rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_ofNat 2,
+        rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_ofNat 2,
           ← ENNReal.ofReal_mul zero_le_two, ENNReal.ofReal_lt_ofReal_iff (by positivity)] at hy
         have e : (n' : ℝ)⁻¹ * ∑ i, (f (y i) - ∫ z, f z ∂P) =
             (∑ k, f (y k)) / n' - ∫ z, f z ∂P := by

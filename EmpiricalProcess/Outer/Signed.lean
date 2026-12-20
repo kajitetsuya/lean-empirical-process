@@ -480,7 +480,9 @@ theorem erealCover_indicator_ae_eq [IsFiniteMeasure μ] (T : Ω → EReal) (c : 
     measurableSet_lt measurable_const hTm
   refine (erealCover_ae_le (measurable_const.indicator hset)
     (Eventually.of_forall fun ω => indicator_le_indicator_of_subset
-      (fun ω (hω : (c : EReal) < T ω) => lt_of_lt_of_le hω (le_erealCover μ T ω))
+      (show {x | (c : EReal) < T x} ⊆ {x | (c : EReal) < erealCover μ T x} from by
+        intro x hx
+        exact lt_of_lt_of_le hx (le_erealCover μ T x))
       (fun _ => zero_le_one) ω)).antisymm ?_
   set W := erealCover μ ({ω | (c : EReal) < T ω}.indicator fun _ => (1 : EReal)) with hW
   have hWm : Measurable W := measurable_erealCover μ _

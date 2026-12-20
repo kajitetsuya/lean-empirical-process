@@ -770,8 +770,10 @@ lemma approxSeq_eq (Φ : ℝ → ℝ) (N : ℕ) (u : ℝ) :
 
 lemma continuous_approxSeq (Φ : ℝ → ℝ) (N : ℕ) : Continuous (approxSeq Φ N) := by
   simp_rw [funext (approxSeq_eq Φ N)]
-  exact continuous_const.add (continuous_finsetSum _ fun k _ =>
-    continuous_const.mul ((continuous_id.sub continuous_const).max continuous_const))
+  exact continuous_const.add (continuous_finsetSum (Finset.range ((N + 1) ^ 2 + 1)) fun k _ =>
+    (continuous_const (y := gridCoef Φ (1 / (N + 1)) k)).mul
+      ((continuous_id.sub (continuous_const (y := ((k : ℝ) + 1) * (1 / (N + 1))))).max
+        continuous_const))
 
 variable {Φ : ℝ → ℝ}
 
@@ -854,19 +856,24 @@ lemma integral_approxSeq_le (A : Matrix (Fin p) κ₁ ℝ) (B : Matrix (Fin p) �
   exact mul_le_mul_of_nonneg_left (integral_max_rangeMax_sub_mulVec_le A B hinc _)
     (gridCoef_nonneg hconv hmono (by positivity) k)
 
+private lemma integrable_approxSeq_comp {X : Type*} [MeasurableSpace X] {μ : Measure X}
+    [IsFiniteMeasure μ] {f : X → ℝ} (hf : Integrable f μ) (Φ : ℝ → ℝ) (N : ℕ) :
+    Integrable (fun x => approxSeq Φ N (f x)) μ := by
+  simp_rw [approxSeq_eq]
+  exact (integrable_const (Φ 0)).add
+    (integrable_finsetSum (Finset.range ((N + 1) ^ 2 + 1)) fun k _ =>
+      ((hf.sub (integrable_const (((k : ℝ) + 1) * (1 / (N + 1))))).pos_part).const_mul
+        (gridCoef Φ (1 / (N + 1)) k))
+
 lemma lintegral_approxSeq_le (A : Matrix (Fin p) κ₁ ℝ) (B : Matrix (Fin p) κ₂ ℝ)
     (hinc : ∀ i j, ∑ k, (A i k - A j k) ^ 2 ≤ ∑ k, (B i k - B j k) ^ 2)
     (hconv : ConvexOn ℝ (Ici 0) Φ) (hmono : MonotoneOn Φ (Ici 0)) (hΦ0 : 0 ≤ Φ 0) (N : ℕ) :
     ∫⁻ x, ENNReal.ofReal (approxSeq Φ N (rangeMax (A *ᵥ x))) ∂gaussPi κ₁ ≤
       ∫⁻ x, ENNReal.ofReal (approxSeq Φ N (rangeMax (B *ᵥ x))) ∂gaussPi κ₂ := by
   have hintA : Integrable (fun x => approxSeq Φ N (rangeMax (A *ᵥ x))) (gaussPi κ₁) := by
-    simp_rw [approxSeq_eq]
-    exact (integrable_const _).add (integrable_finsetSum _ fun k _ =>
-      (((integrable_rangeMax_mulVec A).sub (integrable_const _)).pos_part).const_mul _)
+    exact integrable_approxSeq_comp (integrable_rangeMax_mulVec A) Φ N
   have hintB : Integrable (fun x => approxSeq Φ N (rangeMax (B *ᵥ x))) (gaussPi κ₂) := by
-    simp_rw [approxSeq_eq]
-    exact (integrable_const _).add (integrable_finsetSum _ fun k _ =>
-      (((integrable_rangeMax_mulVec B).sub (integrable_const _)).pos_part).const_mul _)
+    exact integrable_approxSeq_comp (integrable_rangeMax_mulVec B) Φ N
   rw [← ofReal_integral_eq_lintegral_ofReal hintA
       (Eventually.of_forall fun x => approxSeq_nonneg hconv hmono hΦ0 N _),
     ← ofReal_integral_eq_lintegral_ofReal hintB

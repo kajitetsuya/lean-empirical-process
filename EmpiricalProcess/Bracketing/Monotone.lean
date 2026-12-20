@@ -59,7 +59,7 @@ single bracket `[0, 1]` suffices, so only `ε ≤ 1` is stated.
 ## Conventions
 
 * `L_r(Q)` brackets (`LpAdmissible`, `lpBracketSize`, `lpBracketingNumber`) are the library's
-  generalization of `L2Admissible` (`= LpAdmissible Q 2`, definitionally) and `L1Admissible`
+  generalization of `L2Admissible` (`l2BracketingNumber_eq_lpBracketingNumber`) and `L1Admissible`
   (equivalent for `p = 1`), in the generic framework of `EmpiricalProcess.Bracketing.Defs`:
   measurable endpoints in `L_p`, size `‖u − l‖_{Q,p} < ε`. The exponent is
   `ENNReal.ofReal r`.
@@ -397,7 +397,7 @@ theorem eLpNorm_stepUpper_sub_stepLower_le {S : Finset ℝ} {M : ℕ} {k : ℝ �
     exact Finset.measurable_sum _ fun i _ =>
       measurable_const.indicator (levelCell_ordConnected S k i).measurableSet
   have hc : eLpNorm (fun x => (c x : ℝ)) (ENNReal.ofReal r) Q ≤ M * η ^ (1 / r) := by
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 ENNReal.ofReal_ne_top
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 ENNReal.ofReal_ne_top
         hcm.aestronglyMeasurable,
       ENNReal.toReal_ofReal (by linarith)]
     have hM0 : (M : ℝ≥0∞) ≠ 0 := by exact_mod_cast hM.ne'
@@ -441,7 +441,7 @@ theorem eLpNorm_stepUpper_sub_stepLower_le {S : Finset ℝ} {M : ℕ} {k : ℝ �
     _ = ENNReal.ofReal δ +
           ENNReal.ofReal δ * eLpNorm (fun x => (c x : ℝ)) (ENNReal.ofReal r) Q := by
         rw [eLpNorm_const _ hp0 (IsProbabilityMeasure.ne_zero Q), eLpNorm_const_smul,
-          measure_univ, ENNReal.one_rpow, mul_one, Real.enorm_eq_ofReal hδ]
+          measure_univ, ENNReal.one_rpow, mul_one, Real.eNorm_eq_ofReal hδ]
     _ ≤ ENNReal.ofReal δ + ENNReal.ofReal δ * (M * η ^ (1 / r)) := by gcongr
     _ = ENNReal.ofReal δ * (1 + M * η ^ (1 / r)) := by ring
 
@@ -453,10 +453,12 @@ section Lp
 
 variable {𝒳 : Type*} [MeasurableSpace 𝒳]
 
-/-- `L_p(P)` brackets: measurable endpoints in `L_p(P)`. For `p = 2` this is `L2Admissible`; for
+/-- `L_p(P)` brackets have measurable endpoints of finite homogeneous seminorm.
+This also specifies the convention at exponent zero for infinite measures.
+For `p = 2` this is `L2Admissible`; for
 `p = 1` it is equivalent to `L1Admissible` (`l1BracketingNumber_eq_lpBracketingNumber`). -/
 def LpAdmissible (P : Measure 𝒳) (p : ℝ≥0∞) (l u : 𝒳 → ℝ) : Prop :=
-  Measurable l ∧ Measurable u ∧ MemLp l p P ∧ MemLp u p P
+  Measurable l ∧ Measurable u ∧ eLpNorm l p P < ∞ ∧ eLpNorm u p P < ∞
 
 /-- Bracket size `‖u − l‖_{P,p}`. -/
 noncomputable def lpBracketSize (P : Measure 𝒳) (p : ℝ≥0∞) (l u : 𝒳 → ℝ) : ℝ≥0∞ :=
@@ -468,13 +470,20 @@ noncomputable def lpBracketingNumber (P : Measure 𝒳) (p : ℝ≥0∞) (ε : �
   bracketingNumber (LpAdmissible P p) (lpBracketSize P p) ε F
 
 theorem l2BracketingNumber_eq_lpBracketingNumber (P : Measure 𝒳) (ε : ℝ≥0∞)
-    (F : Set (𝒳 → ℝ)) : l2BracketingNumber P ε F = lpBracketingNumber P 2 ε F := rfl
+    (F : Set (𝒳 → ℝ)) : l2BracketingNumber P ε F = lpBracketingNumber P 2 ε F := by
+  have h : L2Admissible P = LpAdmissible P 2 := by
+    funext l u
+    simp only [L2Admissible, LpAdmissible, memLp_iff_eLpNorm_of_ne_zero two_ne_zero]
+  unfold l2BracketingNumber lpBracketingNumber
+  rw [h]
+  rfl
 
 theorem l1BracketingNumber_eq_lpBracketingNumber (P : Measure 𝒳) (ε : ℝ≥0∞)
     (F : Set (𝒳 → ℝ)) : l1BracketingNumber P ε F = lpBracketingNumber P 1 ε F := by
   have h : L1Admissible P = LpAdmissible P 1 := by
     funext l u
-    simp only [L1Admissible, LpAdmissible, memLp_one_iff_integrable]
+    simp only [L1Admissible, LpAdmissible, ← memLp_iff_eLpNorm_of_ne_zero one_ne_zero,
+      memLp_one_iff_integrable]
   unfold l1BracketingNumber lpBracketingNumber
   rw [h]
   rfl
@@ -508,6 +517,7 @@ theorem stepBracket_admissible {S : Finset ℝ} {M : ℕ} {k : ℝ → ℕ} {δ 
       stepLower δ S k ≤ stepUpper δ S M k := by
   have hmL := (monotone_stepLower hδ S k).measurable
   have hmU := (monotone_stepUpper hδ S M k).measurable
+  simp only [LpAdmissible, ← memLp_iff_eLpNorm_of_isFiniteMeasure]
   refine ⟨⟨hmL, hmU, MemLp.of_bound hmL.aestronglyMeasurable (δ * M)
     (Eventually.of_forall fun x => ?_), MemLp.of_bound hmU.aestronglyMeasurable (δ * (M + 1))
     (Eventually.of_forall fun x => ?_)⟩, fun x => ?_⟩
@@ -626,7 +636,9 @@ theorem isBracketCover_monotoneUnitClass {p : ℝ≥0∞} {ε : ℝ≥0∞} {n :
   · refine Fin.addCases (fun i => ?_) (fun i => ?_) j
     · rw [Fin.append_left]; exact hb.1 i
     · rw [Fin.append_right]
-      obtain ⟨⟨hlm, hum, hlL, huL⟩, hle, hsz⟩ := hb.1 i
+      have hi := hb.1 i
+      simp only [LpAdmissible, ← memLp_iff_eLpNorm_of_isFiniteMeasure] at hi ⊢
+      obtain ⟨⟨hlm, hum, hlL, huL⟩, hle, hsz⟩ := hi
       refine ⟨⟨measurable_const.sub hum, measurable_const.sub hlm, (memLp_const 1).sub huL,
         (memLp_const 1).sub hlL⟩, fun x => by simp only; linarith [hle x], ?_⟩
       have : ((fun x => 1 - (b i).1 x) - fun x => 1 - (b i).2 x) = (b i).2 - (b i).1 := by

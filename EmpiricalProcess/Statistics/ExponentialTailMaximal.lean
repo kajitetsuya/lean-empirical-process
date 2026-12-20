@@ -269,7 +269,7 @@ theorem lintegral_ofReal_iSup_le_of_exp_tail [IsProbabilityMeasure μ] {ι : Typ
 `E max_{i < m} X ≤ 2 log(1 + m e)`. -/
 example (m : ℕ) : ∫⁻ ω : unitInterval, ENNReal.ofReal (⨆ _i : Fin m, (ω : ℝ)) ≤
     ENNReal.ofReal ((2 / 1 * log (1 + Fintype.card (Fin m) * exp 1)) ^ (1 / (1 : ℝ))) := by
-  refine lintegral_ofReal_iSup_le_of_exp_tail (fun _ => measurable_subtype_coe.aemeasurable)
+  refine lintegral_ofReal_iSup_le_of_exp_tail (fun _ => measurable_subtypeVal.aemeasurable)
     (exp_pos 1).le one_pos le_rfl fun _ x _ => ?_
   rcases lt_or_ge x 1 with hx | hx
   · refine prob_le_one.trans ?_

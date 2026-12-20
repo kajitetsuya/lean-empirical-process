@@ -294,7 +294,7 @@ theorem exists_measurable_isMax {H : Type*} [TopologicalSpace H] [SecondCountabl
     · rintro _ ⟨y, -, rfl⟩
       exact y.2
     · have : (⟨x, hx⟩ : s) ∈ closure t := htd.closure_eq ▸ mem_univ _
-      exact image_closure_subset_closure_image continuous_subtype_val ⟨_, this, rfl⟩
+      exact image_closure_subset_closure_image continuous_subtypeVal ⟨_, this, rfl⟩
   choose D' hD'c hD's hD'cl using hsub
   have key : ∀ F : Set H, IsClosed F → NullMeasurableSet (hl0 ⁻¹' F) P := by
     intro F hF
@@ -306,8 +306,8 @@ theorem exists_measurable_isMax {H : Type*} [TopologicalSpace H] [SecondCountabl
       exact nullMeasurableSet_le (hZm d) ((hZm e).add_const _)
     refine hT.congr ?_
     filter_upwards [hcont, hmax0, huniq] with ω hc hm hu
-    change (ω ∈ T) = (hl0 ω ∈ F)
-    refine propext ⟨fun hω => ?_, fun hω => ?_⟩
+    change (ω ∈ T) ↔ (hl0 ω ∈ F)
+    refine ⟨fun hω => ?_, fun hω => ?_⟩
     · simp only [hTdef, mem_iUnion, mem_iInter, mem_ofPred_eq] at hω
       obtain ⟨R, hR⟩ := hω
       set s := F ∩ compactCovering H R

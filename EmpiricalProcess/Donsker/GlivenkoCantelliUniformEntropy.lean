@@ -149,7 +149,7 @@ theorem HasUniformPackingBound.of_section {Z α β : Type*} [MeasurableSpace Z] 
     rw [hmap E hEm]
     have : E ∘ (σ ∘ π) = C • (F ∘ π) := funext fun z => by
       simp only [Function.comp_apply, Pi.smul_apply, smul_eq_mul, hE]
-    rw [this, eLpNorm_const_smul, Real.enorm_eq_ofReal_abs, abs_of_pos hC]
+    rw [this, eLpNorm_const_smul, Real.eNorm_eq_ofReal_abs, abs_of_pos hC]
   have hv0 : eLpNorm E r (empiricalMeasure v) ≠ 0 := by
     rw [hEv]
     exact mul_ne_zero (ENNReal.ofReal_pos.2 hC).ne' hw
@@ -171,7 +171,7 @@ theorem HasUniformPackingBound.of_section {Z α β : Type*} [MeasurableSpace Z] 
       (hΦ k' hk').2]
     ring
   rw [hmap _ ((h𝓗m _ (hΦ k hk).1).sub (h𝓗m _ (hΦ k' hk').1)), hdiff, eLpNorm_const_smul,
-    Real.enorm_eq_ofReal_abs, hEv]
+    Real.eNorm_eq_ofReal_abs, hEv]
   have hc0 : 0 < |c| := abs_pos.2 hc
   calc ENNReal.ofReal (ε * |c| / C) * (ENNReal.ofReal C * eLpNorm (F ∘ π) r (empiricalMeasure w))
       = ENNReal.ofReal |c| * (ENNReal.ofReal ε * eLpNorm (F ∘ π) r (empiricalMeasure w)) := by
@@ -259,9 +259,9 @@ theorem eLpNorm_empiricalMeasure_rpow_eq {r : ℝ≥0∞} (hr0 : r ≠ 0) (hr : 
     (hF : Measurable F) {n : ℕ} (y : Fin n → 𝒳) :
     eLpNorm F r (empiricalMeasure y) ^ r.toReal =
       (n : ℝ≥0∞)⁻¹ * ∑ i, ‖F (y i)‖ₑ ^ r.toReal := by
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hr0 hr hF.aestronglyMeasurable, ← ENNReal.rpow_mul,
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hr0 hr hF.aestronglyMeasurable, ← ENNReal.rpow_mul,
     one_div, inv_mul_cancel₀ (ENNReal.toReal_pos hr0 hr).ne', ENNReal.rpow_one,
-    lintegral_empiricalMeasure y (hF.enorm.pow_const _)]
+    lintegral_empiricalMeasure y (hF.eNorm.pow_const _)]
 
 /-- `E ‖F‖^r_{ℙₙ,r} = ‖F‖^r_{P,r}` under `Pⁿ`, for `n > 0` and `0 < r < ∞`. -/
 theorem lintegral_eLpNorm_empiricalMeasure_rpow (P : Measure 𝒳) [IsProbabilityMeasure P]
@@ -269,7 +269,7 @@ theorem lintegral_eLpNorm_empiricalMeasure_rpow (P : Measure 𝒳) [IsProbabilit
     (hn : 0 < n) :
     ∫⁻ y, eLpNorm F r (empiricalMeasure y) ^ r.toReal ∂(Measure.pi fun _ : Fin n => P) =
       eLpNorm F r P ^ r.toReal := by
-  have hq : Measurable fun z => ‖F z‖ₑ ^ r.toReal := hF.enorm.pow_const _
+  have hq : Measurable fun z => ‖F z‖ₑ ^ r.toReal := hF.eNorm.pow_const _
   simp_rw [eLpNorm_empiricalMeasure_rpow_eq hr0 hr hF]
   have hqi : ∀ i : Fin n, Measurable fun y : Fin n → 𝒳 => ‖F (y i)‖ₑ ^ r.toReal := fun i =>
     hq.comp (measurable_pi_apply i)
@@ -282,7 +282,7 @@ theorem lintegral_eLpNorm_empiricalMeasure_rpow (P : Measure 𝒳) [IsProbabilit
   simp_rw [hi]
   rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, ← mul_assoc,
     ENNReal.inv_mul_cancel (by exact_mod_cast hn.ne') (ENNReal.natCast_ne_top n), one_mul,
-    eLpNorm_eq_lintegral_rpow_enorm_toReal hr0 hr hF.aestronglyMeasurable, ← ENNReal.rpow_mul,
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal hr0 hr hF.aestronglyMeasurable, ← ENNReal.rpow_mul,
     one_div, inv_mul_cancel₀ (ENNReal.toReal_pos hr0 hr).ne', ENNReal.rpow_one]
 
 /-- **The random `L₁` entropy condition from uniform packing bounds.** If `𝓕` has a measurable
@@ -338,7 +338,7 @@ theorem hasRandomL1Entropy_of_hasUniformPackingBound (P : Measure 𝒳) [IsProba
   have hmeas : Measurable fun y : Fin n → 𝒳 => eLpNorm F r (empiricalMeasure y) ^ p := by
     simp_rw [hpdef, eLpNorm_empiricalMeasure_rpow_eq hr0 hr hFm]
     exact measurable_const.mul (Finset.measurable_sum _ fun i _ =>
-      (hFm.enorm.pow_const _).comp (measurable_pi_apply i))
+      (hFm.eNorm.pow_const _).comp (measurable_pi_apply i))
   calc μ {x | ENNReal.ofReal (Real.exp (δ * n)) <
         (lpPackingNumber 1 (empiricalMeasure x) (ENNReal.ofReal ε) 𝓕 : ℝ≥0∞)}
       ≤ μ {x | ENNReal.ofReal L ^ p ≤ eLpNorm F r (empiricalMeasure x) ^ p} := by
@@ -410,6 +410,62 @@ theorem isGlivenkoCantelli_of_uniformEntropyIntegral_ne_top (P : Measure 𝒳)
 
 /-! ### Products -/
 
+private lemma product_radius_eq (Q : Measure 𝒳) {F G : 𝒳 → ℝ} (hFm : Measurable F)
+    (hGm : Measurable G) (ε : ℝ≥0∞) :
+    let L : Fin 2 → 𝒳 → ℝ≥0∞ :=
+      ![fun x => ENNReal.ofReal (2 * G x ^ 2), fun x => ENNReal.ofReal (2 * F x ^ 2)]
+    let E : Fin 2 → 𝒳 → ℝ := ![F, G]
+    2 * (ε * (∫⁻ x, ∑ i, L i x * ‖E i x‖ₑ ^ (2 : ℝ) ∂Q) ^ (1 / 2 : ℝ)) =
+      4 * ε * eLpNorm (fun x => F x * G x) 2 Q := by
+  intro L E
+  have hsum : ∀ x, ∑ i, L i x * ‖E i x‖ₑ ^ (2 : ℝ) = 4 * ‖F x * G x‖ₑ ^ (2 : ℝ) := by
+    intro x
+    rw [Fin.sum_univ_two]
+    simp only [L, E, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one,
+      enorm_rpow_two_eq_ofReal_sq]
+    rw [← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity),
+      ← ENNReal.ofReal_add (by positivity) (by positivity), ← ENNReal.ofReal_ofNat 4,
+      ← ENNReal.ofReal_mul (by norm_num)]
+    congr 1
+    ring
+  have hrad : 2 * (ε * (∫⁻ x, ∑ i, L i x * ‖E i x‖ₑ ^ (2 : ℝ) ∂Q) ^ (1 / 2 : ℝ)) =
+      4 * ε * eLpNorm (fun x => F x * G x) 2 Q := by
+    have hFG : Measurable fun x => F x * G x := hFm.mul hGm
+    have hq : Measurable fun x => ‖F x * G x‖ₑ ^ (2 : ℝ) := hFG.eNorm.pow_const _
+    simp_rw [hsum]
+    rw [lintegral_const_mul _ hq,
+      ENNReal.mul_rpow_of_nonneg _ _ (by norm_num : (0 : ℝ) ≤ 1 / 2),
+      eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
+        hFG.aestronglyMeasurable]
+    have h4 : (4 : ℝ≥0∞) ^ (1 / 2 : ℝ) = 2 := by
+      rw [show (4 : ℝ≥0∞) = 2 ^ (2 : ℝ) by norm_num, ← ENNReal.rpow_mul]
+      norm_num
+    rw [h4, ENNReal.toReal_ofNat]
+    ring
+  exact hrad
+
+private lemma packing_product_comp (Q : Measure 𝒳) (𝓒 : Fin 2 → Set (𝒳 → ℝ))
+    (L : Fin 2 → 𝒳 → ℝ≥0∞) (E : Fin 2 → 𝒳 → ℝ)
+    (h𝓒m : ∀ i, ∀ f ∈ 𝓒 i, Measurable f) (hL : ∀ i, Measurable (L i))
+    (hE : ∀ i, Measurable (E i)) (ε : ℝ≥0∞)
+    (hLip : ∀ f g : Fin 2 → 𝒳 → ℝ, (∀ i, f i ∈ 𝓒 i) → (∀ i, g i ∈ 𝓒 i) → ∀ x,
+      ‖f 0 x * f 1 x - g 0 x * g 1 x‖ₑ ^ (2 : ℝ) ≤
+        ∑ i, L i x * ‖f i x - g i x‖ₑ ^ (2 : ℝ)) :
+    lpPackingNumber 2 Q (2 * (ε * (∫⁻ x, ∑ i, L i x * ‖E i x‖ₑ ^ (2 : ℝ) ∂Q) ^ (1 / 2 : ℝ)))
+        (compClass (fun v : Fin 2 → ℝ => v 0 * v 1) 𝓒) ≤
+      lpPackingNumber 2 (Q.withDensity (L 0))
+          (ε * eLpNorm (E 0) 2 (Q.withDensity (L 0))) (𝓒 0) *
+        lpPackingNumber 2 (Q.withDensity (L 1))
+          (ε * eLpNorm (E 1) 2 (Q.withDensity (L 1))) (𝓒 1) := by
+  have hm : ∀ h ∈ compClass (fun v : Fin 2 → ℝ => v 0 * v 1) 𝓒, AEStronglyMeasurable h Q := by
+    rintro _ ⟨w, hw, rfl⟩
+    exact ((h𝓒m 0 _ (hw 0 (mem_univ _))).mul (h𝓒m 1 _ (hw 1 (mem_univ _)))).aestronglyMeasurable
+  have key := lpPackingNumber_compClass_le_envelope Q h𝓒m (φ := fun v : Fin 2 → ℝ => v 0 * v 1) hL (p := fun _ => 2)
+    (fun _ => two_pos) hLip hm hE ε
+  simp only [Fin.prod_univ_two, ENNReal.ofReal_ofNat, div_self (two_ne_zero' ℝ),
+    ENNReal.rpow_one] at key
+  exact key
+
 /-- **Packing numbers of pointwise products** (the entropy bound of Theorem 2.10.22 for
 `φ(f, g) = fg` as in Example 2.10.25, §2.10.4, pp. 290–291). For classes `𝓕`, `𝓖`
 of measurable functions with measurable envelopes `F`, `G` and any measure `Q`,
@@ -454,38 +510,9 @@ theorem lpPackingNumber_image2_mul_le (Q : Measure 𝒳) {𝓕 𝓖 : Set (𝒳 
     intro f g hf hg x
     rw [Fin.sum_univ_two]
     exact enorm_mul_sub_mul_rpow_two_le (hF _ (hg 0) x) (hG _ (hf 1) x)
-  have hm : ∀ h ∈ compClass (fun v : Fin 2 → ℝ => v 0 * v 1) 𝓒, AEStronglyMeasurable h Q := by
-    rintro _ ⟨w, hw, rfl⟩
-    exact ((h𝓒m 0 _ (hw 0 (mem_univ _))).mul (h𝓒m 1 _ (hw 1 (mem_univ _)))).aestronglyMeasurable
-  have key := lpPackingNumber_compClass_le_envelope Q h𝓒m hL (p := fun _ => 2)
-    (fun _ => two_pos) hLip hm hE ε
-  simp only [Fin.prod_univ_two, ENNReal.ofReal_ofNat, div_self (two_ne_zero' ℝ),
-    ENNReal.rpow_one] at key
   -- the radius
-  have hsum : ∀ x, ∑ i, L i x * ‖E i x‖ₑ ^ (2 : ℝ) = 4 * ‖F x * G x‖ₑ ^ (2 : ℝ) := by
-    intro x
-    rw [Fin.sum_univ_two]
-    simp only [hLdef, hEdef, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one,
-      enorm_rpow_two_eq_ofReal_sq]
-    rw [← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity),
-      ← ENNReal.ofReal_add (by positivity) (by positivity), ← ENNReal.ofReal_ofNat 4,
-      ← ENNReal.ofReal_mul (by norm_num)]
-    congr 1
-    ring
   have hrad : 2 * (ε * (∫⁻ x, ∑ i, L i x * ‖E i x‖ₑ ^ (2 : ℝ) ∂Q) ^ (1 / 2 : ℝ)) =
-      4 * ε * eLpNorm (fun x => F x * G x) 2 Q := by
-    have hFG : Measurable fun x => F x * G x := hFm.mul hGm
-    have hq : Measurable fun x => ‖F x * G x‖ₑ ^ (2 : ℝ) := hFG.enorm.pow_const _
-    simp_rw [hsum]
-    rw [lintegral_const_mul _ hq,
-      ENNReal.mul_rpow_of_nonneg _ _ (by norm_num : (0 : ℝ) ≤ 1 / 2),
-      eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top
-        hFG.aestronglyMeasurable]
-    have h4 : (4 : ℝ≥0∞) ^ (1 / 2 : ℝ) = 2 := by
-      rw [show (4 : ℝ≥0∞) = 2 ^ (2 : ℝ) by norm_num, ← ENNReal.rpow_mul]
-      norm_num
-    rw [h4, ENNReal.toReal_ofNat]
-    ring
+      4 * ε * eLpNorm (fun x => F x * G x) 2 Q := product_radius_eq Q hFm hGm ε
   have hsub : image2 (· * ·) 𝓕 𝓖 ⊆ compClass (fun v : Fin 2 → ℝ => v 0 * v 1) 𝓒 := by
     rintro _ ⟨f, hf, g, hg, rfl⟩
     refine ⟨![f, g], fun i _ => ?_, ?_⟩
@@ -494,12 +521,9 @@ theorem lpPackingNumber_image2_mul_le (Q : Measure 𝒳) {𝓕 𝓖 : Set (𝒳 
       · exact hg
     · funext x
       simp
-  calc lpPackingNumber 2 Q (4 * ε * eLpNorm (fun x => F x * G x) 2 Q) (image2 (· * ·) 𝓕 𝓖)
-      ≤ lpPackingNumber 2 Q (4 * ε * eLpNorm (fun x => F x * G x) 2 Q)
-          (compClass (fun v : Fin 2 → ℝ => v 0 * v 1) 𝓒) := lpPackingNumber_mono hsub
-    _ = lpPackingNumber 2 Q (2 * (ε * (∫⁻ x, ∑ i, L i x * ‖E i x‖ₑ ^ (2 : ℝ) ∂Q) ^ (1 / 2 : ℝ)))
-          (compClass (fun v : Fin 2 → ℝ => v 0 * v 1) 𝓒) := by rw [hrad]
-    _ ≤ _ := key
+  refine (lpPackingNumber_mono hsub).trans ?_
+  rw [← hrad]
+  exact packing_product_comp Q 𝓒 L E h𝓒m hL hE ε hLip
 
 /-- **The constants of Example 2.10.25 (p. 291) fail (2.10.21).** For `φ(u, v) = uv` with
 `F = G = 1`, `L = (G, F)` and orders `(1, 1)`, the condition

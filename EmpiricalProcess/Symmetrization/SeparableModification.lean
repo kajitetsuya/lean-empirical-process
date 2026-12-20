@@ -324,24 +324,24 @@ theorem IsPointwiseMeasurable.isPointwiseSeparableLp_one {𝓕 : Set (𝒳 → �
   obtain ⟨g, hg𝓖, hgp⟩ := happrox f hf
   refine ⟨g, hg𝓖, ?_, fun i => hgp (y i)⟩
   have heq : ∀ m, eLpNorm (g m - f) 1 P = ∫⁻ z, ‖(g m - f) z‖ₑ ∂P := fun m =>
-    eLpNorm_one_eq_lintegral_enorm ((h𝓕m _ (h𝓖 (hg𝓖 m))).sub (h𝓕m f hf)).aestronglyMeasurable
+    eLpNorm_one_eq_lintegral_eNorm ((h𝓕m _ (h𝓖 (hg𝓖 m))).sub (h𝓕m f hf)).aestronglyMeasurable
   simp_rw [heq]
   have hlim := tendsto_lintegral_of_dominated_convergence (μ := P)
     (F := fun m z => ‖(g m - f) z‖ₑ) (f := fun _ => 0) (fun z => 2 * ‖F z‖ₑ)
-    (fun m => ((h𝓕m _ (h𝓖 (hg𝓖 m))).sub (h𝓕m f hf)).enorm)
+    (fun m => ((h𝓕m _ (h𝓖 (hg𝓖 m))).sub (h𝓕m f hf)).eNorm)
     (fun m => Eventually.of_forall fun z => ?_) ?_ (Eventually.of_forall fun z => ?_)
   · simpa using hlim
   · have h1 : ‖g m z‖ₑ ≤ ‖F z‖ₑ := enorm_le_iff_norm_le.2
       ((hF _ (h𝓖 (hg𝓖 m)) z).trans (le_abs_self _))
     have h2 : ‖f z‖ₑ ≤ ‖F z‖ₑ := enorm_le_iff_norm_le.2 ((hF f hf z).trans (le_abs_self _))
-    calc ‖(g m - f) z‖ₑ ≤ ‖g m z‖ₑ + ‖f z‖ₑ := enorm_sub_le
+    calc ‖(g m - f) z‖ₑ ≤ ‖g m z‖ₑ + ‖f z‖ₑ := eNorm_sub_le
       _ ≤ ‖F z‖ₑ + ‖F z‖ₑ := add_le_add h1 h2
       _ = 2 * ‖F z‖ₑ := (two_mul _).symm
   · rw [lintegral_const_mul' _ _ (by norm_num)]
     exact ENNReal.mul_ne_top (by norm_num) hFi.hasFiniteIntegral.ne
   · have : Tendsto (fun m => (g m - f) z) atTop (𝓝 0) := by
       simpa using (hgp z).sub (tendsto_const_nhds (x := f z))
-    simpa [Function.comp_def] using (continuous_enorm.tendsto (0 : ℝ)).comp this
+    simpa [Function.comp_def] using (continuous_eNorm.tendsto (0 : ℝ)).comp this
 
 /-! ### Illustration -/
 

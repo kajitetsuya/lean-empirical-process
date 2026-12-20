@@ -319,7 +319,7 @@ theorem card_exists_lt_abs_le_chaining_bernstein_singleton (hm : 0 < m) (hn : 0 
     refine ENNReal.ofReal_le_ofReal ?_
     simp only [Finset.card_singleton, Nat.cast_one, mul_one]
     have hpow : r * r ^ q = exp (-((q + 1) * (n * u ^ 2 / m))) := by
-      rw [← pow_succ', hr, ← Real.exp_nat_mul]; push_cast; ring_nf
+      rw [← pow_succ', hr, ← Real.exp_natCast_mul]; push_cast; ring_nf
     rw [mul_assoc, hpow]
     refine mul_le_mul_of_nonneg_left (exp_le_exp.2 ?_) (by norm_num)
     rw [neg_div, neg_le_neg_iff]

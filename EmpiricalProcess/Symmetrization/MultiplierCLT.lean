@@ -133,7 +133,7 @@ theorem ofReal_abs_inv_sqrt_mul (k : ℕ) (S : ℝ) (hS : k = 0 → S = 0) :
   · simp [hS rfl]
   have hs : 0 < √(k : ℝ) := Real.sqrt_pos.2 (by exact_mod_cast hk)
   rw [abs_mul, abs_of_pos (inv_pos.2 hs), ENNReal.ofReal_mul (inv_nonneg.2 hs.le),
-    ENNReal.ofReal_inv_of_pos hs, Real.enorm_eq_ofReal_abs]
+    ENNReal.ofReal_inv_of_pos hs, Real.eNorm_eq_ofReal_abs]
 
 /-- The two encodings of the normalized Rademacher mean agree for a countable class of
 measurable functions: `∫ radSupMean 𝓗 dPᵏ = k^{-1/2} radMean P 𝓗 k`, i.e.
@@ -180,18 +180,18 @@ variable {P : Measure 𝒳} [IsProbabilityMeasure P]
 /-- `‖t h(x)‖_{L₂(Q ⊗ P)} = ‖ξ‖_{L₂(Q)} ‖h‖_{L₂(P)}`. -/
 theorem eLpNorm_two_mul_prod (Q : Measure ℝ) [SFinite Q] {h : 𝒳 → ℝ} (hh : Measurable h) :
     eLpNorm (fun y : ℝ × 𝒳 => y.1 * h y.2) 2 (Q.prod P) = eLpNorm id 2 Q * eLpNorm h 2 P := by
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
       (f := fun y : ℝ × 𝒳 => y.1 * h y.2)
       (measurable_fst.mul (hh.comp measurable_snd)).aestronglyMeasurable,
-    eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
       measurable_id.aestronglyMeasurable,
-    eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
       hh.aestronglyMeasurable, ← ENNReal.mul_rpow_of_nonneg _ _ (by norm_num),
-    ← lintegral_prod_mul (measurable_id.enorm.pow_const _).aemeasurable
-      (hh.enorm.pow_const _).aemeasurable]
+    ← lintegral_prod_mul (measurable_id.eNorm.pow_const _).aemeasurable
+      (hh.eNorm.pow_const _).aemeasurable]
   congr 1
   refine lintegral_congr fun y => ?_
-  rw [enorm_mul, ENNReal.mul_rpow_of_nonneg _ _ (by norm_num)]
+  rw [eNorm_mul, ENNReal.mul_rpow_of_nonneg _ _ (by norm_num)]
   rfl
 
 /-- The multiplier means are asymptotically controlled by the Rademacher means: for centred
@@ -276,7 +276,7 @@ theorem eventually_measure_multiplierSum_le {𝓕 : Set (𝒳 → ℝ)} (hpm : I
       (hGi.const_mul 2).lintegral_lt_top.ne ?_
     refine lintegral_mono fun z => iSup₂_le fun h hh => ?_
     obtain ⟨f, hf, g, hg, -, rfl⟩ := hh
-    rw [Real.enorm_eq_ofReal_abs]
+    rw [Real.eNorm_eq_ofReal_abs]
     refine ENNReal.ofReal_le_ofReal ?_
     have h1 := hG f (h𝓖𝓕 hf) z
     have h2 := hG g (h𝓖𝓕 hg) z
@@ -389,7 +389,7 @@ theorem isDonskerL2_multClass {𝓕 : Set (𝒳 → ℝ)} (hpm : IsPointwiseMeas
   refine ⟨?_, ?_, ?_⟩
   · rintro _ ⟨f, hf, rfl⟩
     show MemLp (fun y : ℝ × 𝒳 => y.1 * f y.2) 2 (Q.prod P)
-    rw [memLp_iff, eLpNorm_two_mul_prod Q (h𝓕m f hf)]
+    rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero, eLpNorm_two_mul_prod Q (h𝓕m f hf)]
     exact ENNReal.mul_lt_top hσt.lt_top (hf2 f hf).eLpNorm_lt_top
   · intro ε hε
     obtain ⟨S, hS𝓕, hS⟩ := hnet (ε / σ.toReal) (div_pos hε hσr)
@@ -521,7 +521,7 @@ theorem lintegral_enorm_sq_le_lorentzNorm (Q : Measure ℝ) [IsProbabilityMeasur
     (p := 2) two_pos
   have heq : ∫⁻ x, ‖x‖ₑ ^ (2 : ℝ) ∂Q = ∫⁻ x, ENNReal.ofReal (|x| ^ (2 : ℝ)) ∂Q :=
     lintegral_congr fun x => by
-      rw [Real.enorm_eq_ofReal_abs, ENNReal.ofReal_rpow_of_nonneg (abs_nonneg x) (by norm_num)]
+      rw [Real.eNorm_eq_ofReal_abs, ENNReal.ofReal_rpow_of_nonneg (abs_nonneg x) (by norm_num)]
   rw [heq, hlc]
   have hpt : ∀ t ∈ Ioi (0 : ℝ), Q {a | t < |a|} * ENNReal.ofReal (t ^ ((2 : ℝ) - 1)) ≤
       L * Q {a | t < |a|} ^ (2 : ℝ)⁻¹ := by
@@ -556,7 +556,7 @@ theorem lintegral_enorm_sq_le_lorentzNorm (Q : Measure ℝ) [IsProbabilityMeasur
 /-- `‖ξ‖_{2,1} < ∞` implies `ξ ∈ L₂` (`lintegral_enorm_sq_le_lorentzNorm`). -/
 theorem memLp_id_two_of_lorentzNorm_ne_top (Q : Measure ℝ) [IsProbabilityMeasure Q]
     (hL : lorentzNorm Q 2 ≠ ∞) : MemLp id 2 Q := by
-  rw [memLp_iff, eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top
+  rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero, eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
     measurable_id.aestronglyMeasurable, ENNReal.toReal_ofNat]
   refine ENNReal.rpow_lt_top_of_nonneg (by norm_num) ?_
   exact ne_top_of_le_ne_top (ENNReal.mul_ne_top (by norm_num) (ENNReal.pow_ne_top hL))
@@ -1042,7 +1042,7 @@ theorem exists_weakConv_multProcCentredLInf_of_insert {𝓕 : Set (𝒳 → ℝ)
     measurable_fst.mul (((hφm j).sub_const _).comp measurable_snd)
   have hg2 : ∀ j, MemLp (g j ∘ canonSample 0) 2 (canonLaw (Q.prod P)) := fun j => by
     have hm : MemLp (g j) 2 (Q.prod P) := by
-      rw [memLp_iff, eLpNorm_two_mul_prod Q ((hφm j).sub_const _)]
+      rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero, eLpNorm_two_mul_prod Q ((hφm j).sub_const _)]
       exact ENNReal.mul_lt_top hQm.eLpNorm_lt_top
         (((hD₁.1 _ (Set.mem_insert_of_mem _ (φ j).2)).sub (memLp_const (c j))).eLpNorm_lt_top)
     exact hm.comp_measurePreserving ⟨measurable_canonSample 0, map_canonSample _ 0⟩
@@ -1177,7 +1177,7 @@ section Example
 
 /-- The indicators `1{x ≥ q}` of the half-lines at rational points (a countable subclass of the
 monotone unit class, `ratHalfLineClass_subset`). -/
-def ratHalfLineClass : Set (ℝ → ℝ) := range fun q : ℚ => (Ici (q : ℝ)).indicator fun _ => 1
+noncomputable def ratHalfLineClass : Set (ℝ → ℝ) := range fun q : ℚ => (Ici (q : ℝ)).indicator fun _ => 1
 
 /-- Each `1{x ≥ q}` is monotone with values in `[0, 1]`. -/
 theorem ratHalfLineClass_subset : ratHalfLineClass ⊆ monotoneUnitClass := by

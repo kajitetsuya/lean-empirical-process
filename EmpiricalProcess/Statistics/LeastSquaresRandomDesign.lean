@@ -215,7 +215,7 @@ theorem lintegral_ofReal_sq_le_eLpNorm_sq (P : Measure 𝒳) {g h : 𝒳 → ℝ
   simp only [ENNReal.coe_ofNat, NNReal.coe_ofNat, ENNReal.rpow_two] at h2
   rw [h2]
   refine lintegral_mono fun x => ?_
-  rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), ← sq_abs]
+  rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), ← sq_abs]
   exact ENNReal.ofReal_le_ofReal (pow_le_pow_left₀ (abs_nonneg _) (hgh x) 2)
 
 end L2Helpers
@@ -752,7 +752,7 @@ theorem outerLIntegral_multSup_le_randomDesign (hZ : ∀ i, Measurable (Z i))
         ≤ ENNReal.ofReal K * l2BracketingIntegral P δ
             {θ | θ ∈ S ∧ Real.sqrt (∫ x, (θ x - θ0 x) ^ 2 ∂P) < δ} :=
           bBracketingIntegral_mulError_le P Pe hM ht hexp hθ0m hθ0
-            (fun θ hθ => (hS θ hθ.1).2) δ
+            (by exact fun θ hθ => (hS θ hθ.1).2) δ
       _ ≤ ENNReal.ofReal K * ENNReal.ofReal ψ := by gcongr
       _ = ENNReal.ofReal (K * ψ) := (ENNReal.ofReal_mul hK0.le).symm
   have hsn : 0 < Real.sqrt n := Real.sqrt_pos.2 (by exact_mod_cast hn)
@@ -840,7 +840,7 @@ theorem outerLIntegral_devSup_le_randomDesign (hZ : ∀ i, Measurable (Z i))
     calc bBracketingIntegral (P.prod Pe) (K * δ) F
         ≤ ENNReal.ofReal K * l2BracketingIntegral P δ
             {θ | θ ∈ S ∧ Real.sqrt (∫ x, (θ x - θ0 x) ^ 2 ∂P) < δ} :=
-          bBracketingIntegral_sqDev_le P Pe hM hθ0m hθ0 (fun θ hθ => (hS θ hθ.1).2) δ
+          bBracketingIntegral_sqDev_le P Pe hM hθ0m hθ0 (by exact fun θ hθ => (hS θ hθ.1).2) δ
       _ ≤ ENNReal.ofReal K * ENNReal.ofReal ψ := by gcongr
       _ = ENNReal.ofReal (K * ψ) := (ENNReal.ofReal_mul hK0.le).symm
   have hsn : 0 < Real.sqrt n := Real.sqrt_pos.2 (by exact_mod_cast hn)

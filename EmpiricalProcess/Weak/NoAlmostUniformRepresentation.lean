@@ -65,14 +65,14 @@ noncomputable def subtypeTrace (μ : Measure α) (B : Set α) : Measure B :=
 /-- `subtypeTrace μ B (val⁻¹ t) = μ*(t ∩ B)` for measurable `t`. -/
 theorem subtypeTrace_preimage (μ : Measure α) (B : Set α) {t : Set α} (ht : MeasurableSet t) :
     subtypeTrace μ B (Subtype.val ⁻¹' t) = μ (t ∩ B) := by
-  rw [subtypeTrace, toMeasure_apply _ _ (measurable_subtype_coe ht),
+  rw [subtypeTrace, toMeasure_apply _ _ (measurable_subtypeVal ht),
     OuterMeasure.comap_apply, Measure.coe_toOuterMeasure, Subtype.image_preimage_coe,
     inter_comm]
 
 /-- The law of the inclusion `B → α` under the trace measure: `μ*(t ∩ B)` for measurable `t`. -/
 theorem map_subtypeTrace_apply (μ : Measure α) (B : Set α) {t : Set α} (ht : MeasurableSet t) :
     (subtypeTrace μ B).map Subtype.val t = μ (t ∩ B) := by
-  rw [Measure.map_apply measurable_subtype_coe ht, subtypeTrace_preimage μ B ht]
+  rw [Measure.map_apply measurable_subtypeVal ht, subtypeTrace_preimage μ B ht]
 
 end Trace
 
@@ -137,7 +137,7 @@ theorem exists_weakConv_and_not_exists_almostUniform_representation.{u} {ι : Ty
   refine ⟨B, ν, hν, fun f => ?_, ?_⟩
   · have heq : outerExp ν (fun ω : B => f ω.1) = ∫ x, f x ∂L := by
       rw [outerExp_eq_integral (isBoundedMap_comp f _) (f.continuous.measurable.comp
-        measurable_subtype_coe), ← hmap, integral_map measurable_subtype_coe.aemeasurable
+        measurable_subtypeVal), ← hmap, integral_map measurable_subtypeVal.aemeasurable
         f.continuous.aestronglyMeasurable]
     exact tendsto_const_nhds.congr fun _ => heq.symm
   · intro Ω' _ P _ Y Y₀ h1 h2 hau

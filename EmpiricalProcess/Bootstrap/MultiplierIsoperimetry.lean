@@ -100,14 +100,14 @@ theorem measurable_multSupOn_uncurry (h𝓗c : 𝓗.Countable) (h𝓗m : ∀ h �
     Measurable fun p : (Fin N → 𝒳) × (Fin N → ℝ) => multSupOn 𝓗 I p.1 p.2 :=
   Measurable.biSup _ h𝓗c fun h hh => (Finset.measurable_sum _ fun i _ =>
     ((measurable_pi_apply i).comp measurable_snd).mul
-      ((h𝓗m h hh).comp ((measurable_pi_apply i).comp measurable_fst))).enorm
+      ((h𝓗m h hh).comp ((measurable_pi_apply i).comp measurable_fst))).eNorm
 
 omit [MeasurableSpace 𝒳] in
 theorem measurable_multSupOn (h𝓗c : 𝓗.Countable) {N : ℕ}
     (I : Finset (Fin N)) (x : Fin N → 𝒳) : Measurable (multSupOn 𝓗 I x) := by
   unfold multSupOn
   exact Measurable.biSup _ h𝓗c fun h _ =>
-    (Finset.measurable_sum _ fun i _ => (measurable_pi_apply i).mul_const _).enorm
+    (Finset.measurable_sum _ fun i _ => (measurable_pi_apply i).mul_const _).eNorm
 
 theorem measurable_multAvgOn [SigmaFinite R] (h𝓗c : 𝓗.Countable) (h𝓗m : ∀ h ∈ 𝓗, Measurable h)
     {N : ℕ} (I : Finset (Fin N)) : Measurable (multAvgOn R 𝓗 I) :=
@@ -199,7 +199,7 @@ theorem multAvgOn_le_multAvg [IsProbabilityMeasure R] (hRi : Integrable (fun t :
       exact le_iSup₂_of_le h hh le_rfl
     rw [hrep]
     calc ‖∫ η, ∑ i, mix (ξ, η) i * h (x i) ∂Rn‖ₑ
-        ≤ ∫⁻ η, ‖∑ i, mix (ξ, η) i * h (x i)‖ₑ ∂Rn := enorm_integral_le_lintegral_enorm _
+        ≤ ∫⁻ η, ‖∑ i, mix (ξ, η) i * h (x i)‖ₑ ∂Rn := eNorm_integral_le_lintegral_eNorm _
       _ ≤ ∫⁻ η, Φ (mix (ξ, η)) ∂Rn := lintegral_mono fun η => hkey (mix (ξ, η))
   calc multAvgOn R 𝓗 I x ≤ ∫⁻ ξ, ∫⁻ η, Φ (mix (ξ, η)) ∂Rn ∂Rn := lintegral_mono hpt
     _ = ∫⁻ p, Φ (mix p) ∂(Rn.prod Rn) :=
@@ -213,17 +213,17 @@ theorem multAvgOn_le_sum [IsProbabilityMeasure R] {N : ℕ} (I : Finset (Fin N))
     multAvgOn R 𝓗 I x ≤ ∑ i ∈ I, (∫⁻ t, ‖t‖ₑ ∂R) * envSup 𝓗 (x i) := by
   have hpt : ∀ ξ, multSupOn 𝓗 I x ξ ≤ ∑ i ∈ I, ‖ξ i‖ₑ * envSup 𝓗 (x i) := by
     intro ξ
-    refine iSup₂_le fun h hh => (enorm_sum_le _ _).trans (Finset.sum_le_sum fun i _ => ?_)
-    rw [enorm_mul]
+    refine iSup₂_le fun h hh => (eNorm_sum_le _ _).trans (Finset.sum_le_sum fun i _ => ?_)
+    rw [eNorm_mul]
     refine mul_le_mul_right ?_ _
     unfold envSup
     exact le_iSup₂_of_le h hh le_rfl
   refine (lintegral_mono hpt).trans (le_of_eq ?_)
-  rw [lintegral_finsetSum _ fun i _ => ((measurable_pi_apply i).enorm).mul_const _]
+  rw [lintegral_finsetSum _ fun i _ => ((measurable_pi_apply i).eNorm).mul_const _]
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [lintegral_mul_const _ (measurable_pi_apply i).enorm]
+  rw [lintegral_mul_const _ (measurable_pi_apply i).eNorm]
   congr 1
-  exact (measurePreserving_eval (fun _ : Fin N => R) i).lintegral_comp measurable_enorm
+  exact (measurePreserving_eval (fun _ : Fin N => R) i).lintegral_comp measurable_eNorm
 
 omit [MeasurableSpace 𝒳] in
 open Classical in
@@ -243,7 +243,7 @@ theorem multAvg_le_of_control [IsProbabilityMeasure R] (hRi : Integrable (fun t 
     intro ξ
     refine iSup₂_le fun h hh => ?_
     rw [← Finset.sum_fiberwise Finset.univ σ]
-    refine (enorm_sum_le _ _).trans (Finset.sum_le_sum fun o _ => ?_)
+    refine (eNorm_sum_le _ _).trans (Finset.sum_le_sum fun o _ => ?_)
     unfold multSupOn
     exact le_iSup₂_of_le h hh le_rfl
   have hsplit : multAvg R 𝓗 x ≤ ∑ o, multAvgOn R 𝓗 (fib o) x := by
@@ -473,7 +473,7 @@ theorem tsum_zpow_two_lt_le (y : ℝ≥0∞) :
   have h2 : (2 : ℝ≥0∞) ≠ 0 := two_ne_zero
   have h2t : (2 : ℝ≥0∞) ≠ ⊤ := ENNReal.ofNat_ne_top
   obtain ⟨n, hn1, hn2⟩ := ENNReal.exists_mem_Ioc_zpow hy0 hyt
-    (by norm_num : (1 : ℝ≥0∞) < 2) h2t
+    (by norm_num : (1 : ℝ≥0∞) < 2)
   have hinj : Function.Injective (fun m : ℕ => n - (m : ℤ)) := fun a b h => by
     simpa using h
   have hsupp : Function.support (fun j : ℤ => if j ≤ n then (2 : ℝ≥0∞) ^ j else 0) ⊆

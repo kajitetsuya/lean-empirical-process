@@ -119,7 +119,7 @@ theorem IsCadlag.comp_monotone {E : Type*} [TopologicalSpace E] {z : T → E} (h
   · intro a
     have h1 : ContinuousWithinAt z (Ici (g a)) (g a) :=
       continuousWithinAt_Ioi_iff_Ici.1 (hz.1 (g a))
-    exact (h1.comp hgc.continuousWithinAt fun s (hs : a ≤ s) => hg hs).mono
+    exact (h1.comp hgc.continuousWithinAt (show MapsTo g (Ici a) (Ici (g a)) from fun _ hs => hg hs)).mono
       Ioi_subset_Ici_self
   · intro a
     by_cases h : ∃ s < a, g s = g a
@@ -224,7 +224,7 @@ def iccToNNReal (u : ℝ) (t : Icc (0 : ℝ) u) : ℝ≥0 := ⟨t, t.2.1⟩
 theorem strictMono_iccToNNReal (u : ℝ) : StrictMono (iccToNNReal u) := fun _ _ h => h
 
 theorem continuous_iccToNNReal (u : ℝ) : Continuous (iccToNNReal u) :=
-  continuous_subtype_val.subtype_mk _
+  NNReal.isEmbedding_coe.continuous_iff.2 continuous_subtypeVal
 
 /-- **The restriction `z|[0, u]`** of a function on `[0, ∞)` to `[0, u]` (p. 92), an element of
 `D[0, u]` when `z` is cadlag (`isCadlag_restrictIcc`). -/
@@ -497,6 +497,8 @@ theorem tendsto_skorokhodEDist_scaledRestrict [PseudoMetricSpace E] {x : ℝ≥0
         x (Real.toNNReal (glueLinear (fun t => c * t) a u₀ t)) := by
       congr 1
       exact (Real.toNNReal_of_nonneg (ψ t).2.1).symm
+    change dist (x ⟨glueLinear (fun t => c * t) a u₀ t, (ψ t).2.1⟩)
+      (x (Real.toNNReal (c * t))) ≤ r
     rw [hx0]
     rcases le_or_gt (t : ℝ) a with hta | hta
     · rw [glueLinear_of_le hta, dist_self]
@@ -877,7 +879,7 @@ theorem exists_pos_forall_skorokhodEDist_restrictIcc_lt {z : ℝ≥0 → E} {T :
   set h : ℝ → ℝ := fun t => (φ (projIcc 0 u hu0 t) : ℝ) with hhdef
   have hh : ∀ t (ht : t ∈ Icc (0 : ℝ) u), h t = φ ⟨t, ht⟩ := fun t ht => by
     simp only [hhdef, projIcc_of_mem hu0 ht]
-  have hc : Continuous h := continuous_subtype_val.comp (φ.continuous.comp continuous_projIcc)
+  have hc : Continuous h := continuous_subtypeVal.comp (φ.continuous.comp continuous_projIcc)
   set a := T - η with hadef
   have ha0 : 0 ≤ a := by linarith
   have haT : a < T := by linarith
@@ -972,7 +974,7 @@ theorem tendsto_skorokhodEDist_restrictIcc_of_tendsto {ι : Type*} {l : Filter �
         · linarith [hu.2]
         · exact hall u hu
     _ ≤ skorokhodHalfLineEDist (z i : ℝ≥0 → E) w :=
-        lintegral_mono' (Measure.restrict_mono (fun u hu => lt_of_le_of_lt hT hu.1) le_rfl)
+        lintegral_mono' (Measure.restrict_mono (show Ioo T (T + 1) ⊆ Ioi 0 from fun u hu => lt_of_le_of_lt hT hu.1) le_rfl)
           le_rfl
 
 /-- **Lemma 1.14.12, (ii) ⇒ (i)** (p. 93): if `d_T(zₙ|[0, T], z|[0, T]) → 0` for every
@@ -1066,7 +1068,7 @@ theorem skorokhodEDist_restrictIcc_le_of_const {f g : ℝ≥0 → E} {T U : ℝ}
   set h : ℝ → ℝ := fun t => if t ≤ T then (φ (projIcc 0 T hT t) : ℝ) else t with hhdef
   have hφT := coe_orderIso_Icc_right φ hT
   have hcont : Continuous h := by
-    refine Continuous.if_le (continuous_subtype_val.comp (φ.continuous.comp continuous_projIcc))
+    refine Continuous.if_le (continuous_subtypeVal.comp (φ.continuous.comp continuous_projIcc))
       continuous_id continuous_id continuous_const fun t ht => ?_
     simp only [ht, projIcc_right]
     exact hφT
@@ -1114,7 +1116,7 @@ theorem skorokhodEDist_restrictIcc_le_of_const {f g : ℝ≥0 → E} {T U : ℝ}
         rw [restrictIcc_apply, restrictIcc_apply_eq]
         have hψt : ((ψ t : Icc (0 : ℝ) U) : ℝ) = t := by
           rw [hψ, coe_orderIsoIccOfStrictMonoOn_apply, hgt t htT]
-        have : (⟨(ψ t : ℝ), (ψ t).2.1⟩ : ℝ≥0) = ⟨t, t.2.1⟩ := Subtype.ext hψt
+        have : (⟨(ψ t : ℝ), (ψ t).2.1⟩ : ℝ≥0) = ⟨t, t.2.1⟩ := NNReal.eq hψt
         rw [this, hf _ hTt, hφT]
       have h2 : restrictIcc g U t = restrictIcc g T ⟨T, hT, le_rfl⟩ := by
         rw [restrictIcc_apply, restrictIcc_apply_eq, hg _ hTt]
@@ -1181,10 +1183,9 @@ theorem dist_extendConst_restrict_le {T : ℝ} (hT : 0 ≤ T) (z : SkorokhodHalf
         funext t
         change (z : ℝ≥0 → E) (iccToNNReal T (projIcc 0 T hT ((iccToNNReal u t : ℝ≥0) : ℝ))) =
           z (iccToNNReal u t)
-        refine congrArg z (Subtype.ext ?_)
+        refine congrArg z (NNReal.eq ?_)
         simp only [coe_iccToNNReal]
         rw [projIcc_of_mem hT ⟨t.2.1, t.2.2.trans (not_lt.1 hu)⟩]
-        rfl
       simp [skorokhodHalfLineIntegrand, hres, skorokhodEDist_self]
   have hint : skorokhodHalfLineEDist (z : ℝ≥0 → E) w ≤ ENNReal.ofReal (Real.exp (-T)) := by
     calc skorokhodHalfLineEDist (z : ℝ≥0 → E) w

@@ -115,10 +115,10 @@ theorem tilt_of_tilt_on_isOpen [IsFiniteMeasure μ] {Z : Ω → B} {Δ : Ω → 
   have hρfin : IsFiniteMeasure ρ := by
     refine isFiniteMeasure_withDensity ?_
     have := (hint a₀).hasFiniteIntegral
-    rw [hasFiniteIntegral_iff_enorm] at this
+    rw [hasFiniteIntegral_iff_eNorm] at this
     refine ne_of_lt (lt_of_le_of_lt (le_of_eq ?_) this)
     refine lintegral_congr fun ω => ?_
-    rw [Real.enorm_eq_ofReal (Real.exp_pos _).le]
+    rw [Real.eNorm_eq_ofReal (Real.exp_pos _).le]
     rfl
   set X : Ω → ℝ := fun ω => b (Z ω) with hX
   set V : Ω → ℝ := fun ω => ∑ j, d j * Δ ω j with hV
@@ -448,7 +448,7 @@ theorem tilt_of_weakConv_on {P : ∀ n, H → Measure (𝒳 n)}
       ← Measure.map_map (by fun_prop) (by fun_prop), ← Measure.map_map (by fun_prop)
       measurable_snd, hsnd, hνlaw, gaussianReal_map_sub_const]
     congr 2
-    simp only [NNReal.coe_pow, coe_nnnorm, zero_sub]
+    simp only [NNReal.coe_pow, coe_nnNorm, zero_sub]
     ring
   have hcontig : Contiguous (fun n => P n h) (fun n => P n 0) l := by
     have h3' : WeakConv (fun n => P n 0) (fun n => likelihoodRatio (P n h) (P n 0)) l
@@ -600,7 +600,7 @@ theorem exists_conv_gaussian_of_isOpen_coeff {P : ∀ n, H → Measure (𝒳 n)}
     rw [this, hgauss (coef c)]
     congr 1
     ext
-    simp only [NNReal.coe_pow, coe_nnnorm]
+    simp only [NNReal.coe_pow, coe_nnNorm]
     exact hnorm c
   have hm : Measurable fun p : B × (Fin m → ℝ) => ∑ i, Δ' p i • κdot (es i) :=
     (continuous_sum_smul _).measurable.comp hΔ'm
@@ -615,7 +615,7 @@ theorem exists_conv_gaussian_of_isOpen_coeff {P : ∀ n, H → Measure (𝒳 n)}
     rw [h2, hlaw]
     congr 1
     ext
-    simp only [NNReal.coe_pow, coe_nnnorm]
+    simp only [NNReal.coe_pow, coe_nnNorm]
     rw [e.norm_dual]
     rfl
   · rw [Measure.map_apply hm isClosed_closure.measurableSet.compl]
@@ -850,7 +850,7 @@ theorem AsymptoticallyNormalOn.contiguous {P : ∀ n, H → Measure (𝒳 n)}
     rw [hcomp, ← Measure.map_map Real.measurable_exp (by fun_prop),
       ← Measure.map_map (by fun_prop) (by fun_prop), hl, gaussianReal_map_sub_const]
     congr 2
-    simp only [NNReal.coe_pow, coe_nnnorm, zero_sub]
+    simp only [NNReal.coe_pow, coe_nnNorm, zero_sub]
     ring
   have h2 : WeakConv (fun n => P n 0) (fun n => likelihoodRatio (P n h) (P n 0)) atTop
       ((gaussianReal (-((‖h‖₊ ^ 2 : ℝ≥0) : ℝ) / 2) (‖h‖₊ ^ 2)).map Real.exp) := by
@@ -1194,7 +1194,7 @@ theorem convolutionConclusion_of_regularEstimatorOn {P : ∀ n, H → Measure (�
     have hb0 : b.comp κdot = 0 := ContinuousLinearMap.ext hb
     have := hGlaw b
     have e : ((0 : ℝ≥0) ^ 2) = 0 := by norm_num
-    rw [hb0, nnnorm_zero, e, gaussianReal_zero_var] at this
+    rw [hb0, nnNorm_zero, e, gaussianReal_zero_var] at this
     have hm : Measurable fun ω => b (G ω) := b.continuous.measurable.comp hGm
     refine ae_of_ae_map hm.aemeasurable (p := fun t : ℝ => t = 0) ?_
     rw [this, ae_dirac_eq]

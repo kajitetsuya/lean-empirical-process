@@ -474,7 +474,7 @@ theorem eventually_measure_empModulus_le_of_l2Bracketing_uniform {𝓕 : Set (�
   simp only [empModulus, mem_ofPred_eq, lt_iSup_iff] at hy
   obtain ⟨f, hf, g, hg, hfg, hlt⟩ := hy
   refine ⟨f, hf, g, hg, hfg, ?_⟩
-  rw [Real.enorm_eq_ofReal_abs] at hlt
+  rw [Real.eNorm_eq_ofReal_abs] at hlt
   exact (ENNReal.ofReal_lt_ofReal_iff_of_nonneg hx.le).1 hlt
 
 /-! ### From the book's integral conditions to uniformly small bracketing integrals -/

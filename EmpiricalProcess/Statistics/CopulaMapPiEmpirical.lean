@@ -128,7 +128,6 @@ theorem isClosed_copulaTangentPi (hFc : ∀ i, Continuous (F i))
     exact (abs_apply_sub_le h₀ (h n) _).trans_lt (by rw [← dist_eq_norm, dist_comm]; exact hn)
   · obtain ⟨k, hk, hkh⟩ := hmem n
     refine hk.congr fun w hw => ?_
-    simp only
     rw [hkh]
     congr 1
     funext i
@@ -274,7 +273,7 @@ of the class. -/
 def erealOrthant (s : ι → EReal) : Set (ι → ℝ) := {u | ∀ j, (u j : EReal) ≤ s j}
 
 /-- The indicators of the orthants `erealOrthant s`, `s ∈ ℝ̄^ι` (including the zero function). -/
-def erealOrthantClass (ι : Type*) : Set ((ι → ℝ) → ℝ) :=
+noncomputable def erealOrthantClass (ι : Type*) : Set ((ι → ℝ) → ℝ) :=
   range fun s : ι → EReal => (erealOrthant s).indicator 1
 
 /-- `1{· ≤ s}` as a member of `erealOrthantClass ι`. -/
@@ -453,13 +452,13 @@ theorem isVCSubgraph_erealOrthantClass : IsVCSubgraph (erealOrthantClass ι) :=
     exact ⟨erealOrthant s, ⟨s, rfl⟩, rfl⟩)
 
 /-- The countable set of thresholds `{−∞, ∞} ∪ ℚ` in `ℝ̄`. -/
-def erealRatThreshold : Set EReal := {⊥, ⊤} ∪ range fun q : ℚ => ((q : ℝ) : EReal)
+noncomputable def erealRatThreshold : Set EReal := {⊥, ⊤} ∪ range fun q : ℚ => ((q : ℝ) : EReal)
 
 theorem countable_erealRatThreshold : erealRatThreshold.Countable :=
   ((countable_singleton ⊤).insert ⊥).union (countable_range _)
 
 /-- The countable subclass of `erealOrthantClass ι` with thresholds in `({−∞, ∞} ∪ ℚ)^ι`. -/
-def erealOrthantRatClass (ι : Type*) : Set ((ι → ℝ) → ℝ) :=
+noncomputable def erealOrthantRatClass (ι : Type*) : Set ((ι → ℝ) → ℝ) :=
   (fun s : ι → EReal => (erealOrthant s).indicator 1) '' {s | ∀ j, s j ∈ erealRatThreshold}
 
 private theorem exists_seq_erealRatThreshold (a : EReal) : ∃ q : ℕ → EReal,

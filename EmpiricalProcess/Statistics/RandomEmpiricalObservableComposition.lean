@@ -152,7 +152,7 @@ private theorem lpPackingNumber_pairDiff_le {G : Set (𝒳 → ℝ)}
         simp only [ENNReal.coe_one, one_mul, edist_eq_enorm_sub]
         have he : (p - q) - (p' - q') = (p - p') + -(q - q') := by abel
         rw [he]
-        simpa only [enorm_neg] using enorm_add_le (p - p') (-(q - q'))
+        simpa only [enorm_neg] using eNorm_add_le (p - p') (-(q - q'))
       simpa using packingNumber_image2_le (by norm_num : (0 : ℝ≥0) < 1) hLip ε
     _ ≤ lpPackingNumber 2 (empiricalMeasure y) (ε / 4 : ℝ≥0) G ^ 2 := by
       gcongr
@@ -286,7 +286,7 @@ theorem tendsto_measure_sup_empProc_comp_alln
     have hlim4 : Tendsto (fun n => δ n / 4) atTop (𝓝 0) := by
       simpa using hlim.div_const 4
     have hΦJ := hJ0.comp (tendsto_nhdsWithin_iff.2
-      ⟨hlim4, Eventually.of_forall fun n => div_pos (hδ n) (by norm_num)⟩)
+      ⟨hlim4, Eventually.of_forall fun n => div_pos (hδ n) (show 0 < (4 : ℝ) by norm_num)⟩)
     have hδR : Tendsto (fun n => ENNReal.ofReal (δ n / 4)) atTop (𝓝 0) := by
       simpa using ENNReal.tendsto_ofReal hlim4
     have hψ := youngInv_psiExp_two_one_ne_top
@@ -453,7 +453,7 @@ private theorem square_integral_of_eLpNorm_bound
       eLpNorm f 2 P ^ 2 = ENNReal.ofReal (∫ x, f x ^ 2 ∂P) ∧
       (∫ x, f x ^ 2 ∂P) ≤ B ^ 2 := by
   have hm : MemLp f 2 P :=
-    lt_of_le_of_lt hb ENNReal.ofReal_lt_top
+    (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 (lt_of_le_of_lt hb ENNReal.ofReal_lt_top)
   have hi : Integrable (fun x ↦ f x ^ 2) P :=
     (memLp_two_iff_integrable_sq hf.aestronglyMeasurable).1 hm
   have heq : eLpNorm f 2 P ^ 2 = ENNReal.ofReal (∫ x, f x ^ 2 ∂P) := by

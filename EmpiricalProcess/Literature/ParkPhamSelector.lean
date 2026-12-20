@@ -1175,7 +1175,7 @@ theorem sum_prod_witnessEvent_le {μ : Ω → ℝ} (hμ0 : ∀ x, 0 ≤ μ x) (h
       positivity
     calc (1 + t / N) ^ N ≤ (Real.exp (t / N)) ^ N :=
           pow_le_pow_left₀ h0 (by linarith [Real.add_one_le_exp (t / N)]) N
-      _ = Real.exp t := by rw [← Real.exp_nat_mul]; congr 1; field_simp
+      _ = Real.exp t := by rw [← Real.exp_natCast_mul]; congr 1; field_simp
   -- the factorwise bound
   have h4 : ∀ x, Real.exp ((G x : ℝ) - G x * g x) ≤
       (Real.exp 1 * N * μ x) ^ (G x) / ((G x).factorial : ℝ) := by

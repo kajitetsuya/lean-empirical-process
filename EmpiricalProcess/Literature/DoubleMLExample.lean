@@ -580,8 +580,8 @@ theorem tendstoInDistribution_dml1_nonlinear_example {Y : ℕ × ℕ × ℕ → 
     (fun _ θ _ _ z _ => norm_popMoment_signLawPi_sub_sub_mulVec θ z)
     (fun _ _ _ => mem_closedBall_zero_iff.2 (norm_clamp_le_one _))
     (fun n k => measurable_pi_iff.2 fun r => measurable_const.max (measurable_const.min
-      (measurable_const.mul (Finset.measurable_sum _ fun i _ =>
-        (measurable_pi_apply r).comp (hY _)))))
+      (measurable_const.mul (Finset.measurable_sum (Finset.univ : Finset (Fin n)) fun i _ =>
+        (measurable_pi_apply r).comp (hY (n, k, i))))))
     (fun n ω k θ hθ => norm_empMoment_clamp_le _ () θ hθ)
     (fun _ => by simp) tendsto_sqrt_mul_min_nonlinearExampleRadius
     (hsmall.mono fun n hn => by linarith) eventually_nonlinearExampleRadius_lt_one

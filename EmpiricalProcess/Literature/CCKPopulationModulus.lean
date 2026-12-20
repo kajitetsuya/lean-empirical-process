@@ -241,7 +241,7 @@ theorem measureReal_gaussModulus_gt_le [Countable T] [NeZero p] (μ : Measure S)
       rwa [ENNReal.coe_toReal, Real.coe_toNNReal _ hη.le] at this
     exact pow_le_pow_left₀ ENNReal.toReal_nonneg h1 2
   have hmeas : AEMeasurable (fun ω => ⨆ t, ‖G' ω t - G' ω (τ' (pr t))‖ₑ) Q :=
-    AEMeasurable.iSup fun t => ((hGm t).sub (hGm _)).enorm
+    AEMeasurable.iSup fun t => ((hGm t).sub (hGm _)).eNorm
   have hfinE : ∫⁻ ω, ⨆ t, ‖G' ω t - G' ω (τ' (pr t))‖ₑ ∂Q ≠ ⊤ :=
     ne_top_of_le_ne_top ENNReal.ofReal_ne_top hE'
   have hbdd : ∀ᵐ ω ∂Q, BddAbove (range fun t => |G' ω t - G' ω (τ' (pr t))|) := by

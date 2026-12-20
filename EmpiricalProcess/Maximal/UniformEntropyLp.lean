@@ -170,7 +170,7 @@ theorem lintegral_rpow_eLpNorm_empiricalMeasure_le (P : Measure 𝒳) [IsProbabi
       eLpNorm F (ENNReal.ofReal (max 2 p)) P ^ p := by
   set Pn := Measure.pi fun _ : Fin n => P
   set q : 𝒳 → ℝ≥0∞ := fun z => ‖F z‖ₑ ^ (2 : ℝ)
-  have hq : Measurable q := hF.enorm.pow_const _
+  have hq : Measurable q := hF.eNorm.pow_const _
   have hc : ∀ y : Fin n → 𝒳, eLpNorm F 2 (empiricalMeasure y) =
       ((n : ℝ≥0∞)⁻¹ * ∑ i, q (y i)) ^ (1 / 2 : ℝ) := fun y => eLpNorm_empiricalMeasure_eq y hF
   rcases le_total p 2 with hp2 | hp2
@@ -184,7 +184,7 @@ theorem lintegral_rpow_eLpNorm_empiricalMeasure_le (P : Measure 𝒳) [IsProbabi
     simp_rw [hsq] at hL
     rw [lintegral_pi_mean P hq hn] at hL
     have hF2 : (∫⁻ z, q z ∂P) ^ (2 : ℝ)⁻¹ = eLpNorm F 2 P := by
-      rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top
+      rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
         hF.aestronglyMeasurable]
       simp [q]
     rw [hF2] at hL
@@ -199,7 +199,7 @@ theorem lintegral_rpow_eLpNorm_empiricalMeasure_le (P : Measure 𝒳) [IsProbabi
       rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
         ENNReal.mul_inv_cancel (Nat.cast_ne_zero.2 hn.ne') (ENNReal.natCast_ne_top n)]
     set r : 𝒳 → ℝ≥0∞ := fun z => ‖F z‖ₑ ^ p
-    have hr : Measurable r := hF.enorm.pow_const _
+    have hr : Measurable r := hF.eNorm.pow_const _
     have hqr : ∀ z, q z ^ (p / 2) = r z := fun z => by
       simp only [q, r, ← ENNReal.rpow_mul]; congr 1; ring
     have hpt : ∀ y : Fin n → 𝒳, eLpNorm F 2 (empiricalMeasure y) ^ p ≤
@@ -215,7 +215,7 @@ theorem lintegral_rpow_eLpNorm_empiricalMeasure_le (P : Measure 𝒳) [IsProbabi
         ≤ ∫⁻ y, (n : ℝ≥0∞)⁻¹ * ∑ i, r (y i) ∂Pn := lintegral_mono hpt
       _ = ∫⁻ z, r z ∂P := lintegral_pi_mean P hr hn
       _ = eLpNorm F (ENNReal.ofReal p) P ^ p := by
-          rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 ENNReal.ofReal_ne_top
+          rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 ENNReal.ofReal_ne_top
             hF.aestronglyMeasurable, ENNReal.toReal_ofReal hp.le, one_div,
             ENNReal.rpow_inv_rpow hp.ne']
 
@@ -261,7 +261,7 @@ theorem lintegral_rpow_empiricalSup_le_uniformEntropy (P : Measure 𝒳) [IsProb
       exact ENNReal.ofReal_le_ofReal (le_max_left _ _)
     have hlt : eLpNorm F 2 P < ⊤ :=
       lt_of_le_of_lt (eLpNorm_le_eLpNorm_of_exponent_le h2le) (lt_top_iff_ne_top.2 hFt)
-    exact hlt
+    exact (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 hlt
   have hF1 : Integrable F P := hF2.integrable one_le_two
   have h𝓕i : ∀ f ∈ 𝓕, Integrable f P := fun f hf =>
     hF1.mono' (h𝓕m f hf).aestronglyMeasurable

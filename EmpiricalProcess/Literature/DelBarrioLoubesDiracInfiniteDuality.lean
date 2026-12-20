@@ -69,7 +69,7 @@ theorem quadTransportCost_dirac_duality_of_not_memLp (P : Measure E) [IsProbabil
     change (∫⁻ x, ‖‖x‖ ^ 2‖ₑ ∂P) < ∞
     have he : ∀ x : E, ‖‖x‖ ^ 2‖ₑ = ‖x‖ₑ ^ 2 := by
       intro x
-      rw [Real.enorm_eq_ofReal_abs, abs_of_nonneg (sq_nonneg ‖x‖),
+      rw [Real.eNorm_eq_ofReal_abs, abs_of_nonneg (sq_nonneg ‖x‖),
         ENNReal.ofReal_pow (norm_nonneg x), ofReal_norm]
     simpa only [he] using lt_top_iff_ne_top.mpr hfin
   let u : ℕ → E → ℝ := fun n x => min ‖x‖ (n : ℝ) ^ 2 / 2

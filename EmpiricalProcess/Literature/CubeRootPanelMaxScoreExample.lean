@@ -111,7 +111,8 @@ theorem tendsto_near_indexEstimator [MeasurableSpace Z] (P : Measure Z) (w x1 : 
         (n : ℝ)⁻¹ * ∑ i, indexCrit w x1 x2 θ (x i)}) atTop (𝓝 0) := by
   refine tendsto_const_nhds.congr fun n => ?_
   symm
-  convert measure_empty (μ := Measure.pi fun _ : Fin n => P)
+  refine Eq.trans (congrArg (fun s => (Measure.pi fun _ : Fin n => P) s) ?_)
+    (measure_empty (μ := Measure.pi fun _ : Fin n => P))
   ext x
   simp only [mem_ofPred_eq, mem_empty_iff_false, iff_false, not_exists, not_and, not_lt]
   intro θ hθ
@@ -322,8 +323,8 @@ theorem indexCov_pmsExample (s t : E2) :
   have hFm : Measurable F := by
     refine (measurable_pmsExampleWeightDensity.comp (hv.prodMk (hi msVecTheta0).neg)).mul ?_
     unfold twoSidedBrownianCov
-    exact measurable_const.mul ((((hi s).min (hi t)).sub ((hi s).min measurable_const)).sub
-      (measurable_const.min (hi t)))
+    exact measurable_const.mul ((((hi s).min (hi t)).sub ((hi s).min (measurable_const (a := 0)))).sub
+      ((measurable_const (a := 0)).min (hi t)))
   have h1 : indexCov pmsExample pmsX2 pmsExampleWeightDensity msVecTheta0 s t =
       ∫ p, F p ∂(pmsExample.map (indexPt pmsX1 pmsX2)) :=
     (integral_map_indexPt measurable_pmsX1 measurable_pmsX2 hFm).symm
@@ -665,8 +666,8 @@ theorem condWeakConvOuterProb_pmsExample_bootstrap_argmax :
       (f := fun (ω : ℕ → Z) θ => (n : ℝ)⁻¹ * ∑ i : Fin n, m θ (ω i))
       (fun k => measurable_const) (fun k _ => hdΘ k) (fun k => ?_) (fun ω θ hθ τ hτ => ?_)
       (fun ω => ⟨1, ?_⟩) (ermBootTol_pos n)
-    · exact measurable_const.mul (Finset.measurable_sum _ fun i _ =>
-        (hm (d k)).comp (measurable_pi_apply _))
+    · exact measurable_const.mul (Finset.measurable_sum (Finset.univ : Finset (Fin n)) fun i _ =>
+        (hm (d k)).comp (measurable_pi_apply (i : ℕ)))
     · obtain ⟨u, -, hu⟩ := hdapprox θ hθ
       obtain ⟨j, hj⟩ := (eventually_all.2 fun i : Fin n => hu (ω i)).exists
       refine ⟨u j, ?_⟩

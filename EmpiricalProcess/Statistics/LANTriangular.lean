@@ -115,8 +115,11 @@ theorem measure_pi_le_abs_sum_sub_le {f : ι → 𝒳 → ℝ} (hfm : ∀ i, Mea
   have hvar : variance (∑ i, Y i) μ ≤ ∑ i, ∫ x, f i x ^ 2 ∂P i := by
     rw [IndepFun.variance_sum (fun i _ => hY2 i) (fun i _ j _ hij => hind.indepFun hij)]
     refine Finset.sum_le_sum fun i _ => ?_
-    refine (variance_le_expectation_sq (hYm i).aestronglyMeasurable).trans (le_of_eq ?_)
-    exact integral_comp_eval (μ := P) (i := i) ((hfm i).pow_const 2).aestronglyMeasurable
+    have hi := measurePreserving_eval P i
+    have h := variance_map (X := f i) (Y := fun y : ι → 𝒳 => y i)
+      (μ := Measure.pi P) (hfm i).aemeasurable hi.measurable.aemeasurable
+    rw [hi.map_eq] at h
+    exact h.symm.le.trans (variance_le_expectation_sq (hfm i).aestronglyMeasurable)
   have hmean : μ[∑ i, Y i] = ∑ i, ∫ x, f i x ∂P i := by
     simp only [Finset.sum_apply]
     rw [integral_finsetSum _ fun i _ => (hY2 i).integrable one_le_two]

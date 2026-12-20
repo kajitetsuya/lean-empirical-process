@@ -342,7 +342,9 @@ theorem tendstoOuterProb_ndHessianDir {θ0 : E} {η : ℝ} (hη : 0 < η) {r q :
     refine MEstimators.tendsto_of_forall_eventually_le (μ := fun _ : ℕ => μ) fun e he => ?_
     obtain ⟨K, hK⟩ := hrate e he
     filter_upwards [hK, hrε.eventually_ge_atTop K, hr.eventually_gt_atTop 0] with n hn hKn hrn
-    refine le_trans (measure_mono fun ω (hω : ε n < ‖θhat n ω - θ0‖) => ?_) hn
+    refine le_trans (measure_mono ?_) hn
+    intro ω hω
+    change ε n < ‖θhat n ω - θ0‖ at hω
     simp only [mem_ofPred_eq]
     rw [abs_of_nonneg (mul_nonneg hrn.le (norm_nonneg _))]
     calc K ≤ r n * ε n := hKn

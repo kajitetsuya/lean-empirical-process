@@ -90,6 +90,14 @@ theorem pi_measure_exists_coord_mem_le {n : ℕ} {A : Set 𝒳} (hA : Measurable
   simp only [(measurePreserving_eval (fun _ : Fin n => P) _).measure_preimage
     hA.nullMeasurableSet, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
 
+private lemma variance_eval_le {f : 𝒳 → ℝ} (hfm : Measurable f) {n : ℕ} (i : Fin n) :
+    variance (fun y : Fin n → 𝒳 => f (y i)) (Measure.pi fun _ => P) ≤ ∫ x, f x ^ 2 ∂P := by
+  have hi := measurePreserving_eval (fun _ : Fin n => P) i
+  have h := variance_map (X := f) (Y := fun y : Fin n → 𝒳 => y i)
+    (μ := Measure.pi fun _ => P) hfm.aemeasurable hi.measurable.aemeasurable
+  rw [hi.map_eq] at h
+  exact h.symm.le.trans (variance_le_expectation_sq hfm.aestronglyMeasurable)
+
 /-- Chebyshev's inequality for `∑ f(yᵢ)` under `Pⁿ`, `f ∈ L₂(P)`. -/
 theorem pi_measure_le_abs_sum_sub_le {f : 𝒳 → ℝ} (hfm : Measurable f) (hf2 : MemLp f 2 P)
     (n : ℕ) {t : ℝ} (ht : 0 < t) :
@@ -105,11 +113,7 @@ theorem pi_measure_le_abs_sum_sub_le {f : 𝒳 → ℝ} (hfm : Measurable f) (hf
   have hvar : variance (∑ i, Y i) μ ≤ n * ∫ x, f x ^ 2 ∂P := by
     rw [IndepFun.variance_sum (fun i _ => hY2 i) (fun i _ j _ hij => hind.indepFun hij)]
     calc ∑ i, variance (Y i) μ ≤ ∑ _i : Fin n, ∫ x, f x ^ 2 ∂P :=
-          Finset.sum_le_sum fun i _ => by
-            refine (variance_le_expectation_sq (hYm i).aestronglyMeasurable).trans
-              (le_of_eq ?_)
-            exact integral_comp_eval (μ := fun _ : Fin n => P) (i := i)
-              (hfm.pow_const 2).aestronglyMeasurable
+          Finset.sum_le_sum fun i _ => variance_eval_le (P := P) hfm i
       _ = n * ∫ x, f x ^ 2 ∂P := by simp
   have hmean : μ[∑ i, Y i] = n * ∫ x, f x ∂P := by
     simp only [Finset.sum_apply]

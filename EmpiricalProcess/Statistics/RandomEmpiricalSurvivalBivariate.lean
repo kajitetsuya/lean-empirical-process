@@ -134,8 +134,8 @@ theorem measurable_empProc_orthantIndicator (P : Measure (ι → ℝ)) [IsFinite
     rw [integral_indicator_one measurableSet_Iic]
     rfl
   rw [heq]
-  exact measurable_const.mul (Finset.measurable_sum _ fun i _ =>
-    (measurable_one.indicator measurableSet_Ici).sub hP)
+  exact measurable_const.mul (Finset.measurable_sum Finset.univ fun i _ =>
+    (measurable_one.indicator (measurableSet_Ici (a := x i))).sub hP)
 
 /-- The empirical process on the orthants as a local parameter. -/
 noncomputable def empProcOrthantPath (P : Measure (ι → ℝ)) [IsFiniteMeasure P] {n : ℕ}
@@ -162,7 +162,7 @@ theorem exists_isCompact_continuous_empProcOrthantPath (P : Measure (ι → ℝ)
   obtain ⟨-, -, -, -, -, hK⟩ := exists_weakConv_orthant_continuous P hatom
   obtain ⟨K, hKc, hKcont, hKlim⟩ := hK ε hε
   set v : MeasurableOrthantPaths ι → LInf (orthantClass ι) := fun h => h.1 with hv
-  have hind : Topology.IsInducing v := Topology.IsInducing.subtypeVal
+  have hind : Topology.IsInducing v := (show Isometry v from fun _ _ => rfl).isUniformInducing.isInducing
   refine ⟨v ⁻¹' K, ⟨?_, fun h hh => hKcont _ hh⟩, fun δ hδ => ?_⟩
   · refine hind.isCompact_iff.2 ?_
     rw [image_preimage_eq_of_subset fun z hz => ⟨⟨z, (hKcont z hz).measurable⟩, rfl⟩]
@@ -182,7 +182,7 @@ section Influence
 variable {ι : Type*} [Fintype ι]
 
 /-- The level-set indicators `x ↦ 1{η₀(x) ≤ θ}`, `θ ∈ ℝ`. -/
-def levelSetIndicatorClass {𝒳 : Type*} (η₀ : 𝒳 → ℝ) : Set (𝒳 → ℝ) :=
+noncomputable def levelSetIndicatorClass {𝒳 : Type*} (η₀ : 𝒳 → ℝ) : Set (𝒳 → ℝ) :=
   range fun θ : ℝ => fun x => (Iic θ).indicator (1 : ℝ → ℝ) (η₀ x)
 
 theorem levelSetIndicator_eq {𝒳 : Type*} (η₀ : 𝒳 → ℝ) (θ : ℝ) :

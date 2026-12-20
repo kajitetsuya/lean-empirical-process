@@ -439,7 +439,7 @@ theorem tendsto_of_tendsto_integral_exp_inner {G T : Set E} (hG : G ∈ 𝓝 0) 
   -- domination of `exp⟨t, ·⟩` for `‖t‖ ≤ ρ₀ / 2`
   have hdom : ∀ t : E, ‖t‖ ≤ ρ₀ / 2 → ∀ x, Real.exp ⟪t, x⟫ ^ 2 ≤ H x := by
     intro t ht x
-    rw [← Real.exp_nat_mul]
+    rw [← Real.exp_natCast_mul]
     refine le_trans (Real.exp_le_exp.2 ?_) (hvb x)
     have := real_inner_le_norm t x
     have : ‖t‖ * ‖x‖ ≤ ρ₀ / 2 * ‖x‖ := mul_le_mul_of_nonneg_right ht (norm_nonneg _)

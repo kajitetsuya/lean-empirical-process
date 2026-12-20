@@ -365,7 +365,7 @@ theorem ae_tendsto_dBL_permIndepLaw (hZ : ∀ i, Measurable (Z i))
       (fun i : Fin n => (Z i ω).2) f g) t = combCharFun (c n) (1 / √(n : ℝ)) := by
     intro n
     rw [permIndepLaw, charFun_unifLaw, combCharFun, Fintype.card_perm, Fintype.card_fin]
-    congr 1
+    apply congrArg (fun z : ℂ => (n.factorial : ℂ)⁻¹ * z)
     refine Finset.sum_congr rfl fun σ _ => ?_
     rw [inner_permIndepVec]
   -- the covariances of the scores
@@ -633,7 +633,7 @@ theorem abs_permIndepExampleIndicator_le (x : ℝ) : |permIndepExampleIndicator 
 theorem integral_permIndepExampleLaw (φ : ℝ × ℝ → ℝ) :
     ∫ z, φ z ∂permIndepExampleLaw = (φ (0, 0) + φ (1, 1)) / 2 := by
   rw [permIndepExampleLaw, integral_smul_measure,
-    integral_add_measure (integrable_dirac enorm_lt_top) (integrable_dirac enorm_lt_top),
+    integral_add_measure (integrable_dirac eNorm_lt_top) (integrable_dirac eNorm_lt_top),
     integral_dirac, integral_dirac]
   simp only [ENNReal.toReal_inv, ENNReal.toReal_ofNat, smul_eq_mul]
   ring
@@ -692,9 +692,9 @@ instance : IsProbabilityMeasure permIndepExampleLaw3 := by
 theorem integral_permIndepExampleLaw3 (φ : ℝ × ℝ → ℝ) :
     ∫ z, φ z ∂permIndepExampleLaw3 = (φ (0, 0) + φ (1, 1) + φ (2, 2)) / 3 := by
   rw [permIndepExampleLaw3, integral_smul_measure,
-    integral_add_measure ((integrable_dirac enorm_lt_top).add_measure
-      (integrable_dirac enorm_lt_top)) (integrable_dirac enorm_lt_top),
-    integral_add_measure (integrable_dirac enorm_lt_top) (integrable_dirac enorm_lt_top),
+    integral_add_measure ((integrable_dirac eNorm_lt_top).add_measure
+      (integrable_dirac eNorm_lt_top)) (integrable_dirac eNorm_lt_top),
+    integral_add_measure (integrable_dirac eNorm_lt_top) (integrable_dirac eNorm_lt_top),
     integral_dirac, integral_dirac, integral_dirac]
   simp only [ENNReal.toReal_inv, ENNReal.toReal_ofNat, smul_eq_mul]
   ring

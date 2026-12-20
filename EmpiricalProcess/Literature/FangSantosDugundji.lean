@@ -154,7 +154,7 @@ omit [TopologicalSpace X] in
 `L(Sᶜ) = 0`, then `L ∘ f⁻¹ = L ∘ g⁻¹` (no measurability of `f`, `g` or `S` is needed). -/
 theorem map_eq_map_of_eqOn_of_measure_compl_eq_zero {Y : Type*} [MeasurableSpace Y]
     {S : Set X} {f g : X → Y} (hfg : EqOn f g S) (hLS : L Sᶜ = 0) : L.map f = L.map g :=
-  Measure.map_congr (ae_iff.2 (measure_mono_null (fun _ hx hxS => hx (hfg hxS)) hLS))
+  Measure.map_congr (ae_iff.2 (measure_mono_null (by intro x hx hxS; exact hx (hfg hxS)) hLS))
 
 /-- If `L` is concentrated on compacts inside `D₀` (`∀ η > 0, ∃ K ⊆ D₀` compact with
 `L(Kᶜ) ≤ η`), then `L(D₀ᶜ) = 0`. -/
@@ -294,7 +294,10 @@ theorem HadamardDirDiff.deltaMethod_dugundji_of_support (hφ : HadamardDirDiff �
   have := WeakConv.isProbabilityMeasure hconv
   have hcptS := exists_isCompact_subset_compl_sUnion_null htight
   have hS : IsClosed (⋃₀ {U : Set D | IsOpen U ∧ L U = 0})ᶜ :=
-    (isOpen_sUnion fun _ hU => hU.1).isClosed_compl
+    by
+      apply IsOpen.isClosed_compl
+      apply isOpen_sUnion
+      exact fun _ hU => hU.1
   have hLS := measure_compl_eq_zero_of_forall_exists_isCompact hcptS
   obtain ⟨ψ, hψ, hψS, hψd, -⟩ := hφ.exists_continuous_extension hS (compl_sUnion_null_subset hsupp)
   have hmap := map_eq_map_of_eqOn_of_measure_compl_eq_zero hψS hLS

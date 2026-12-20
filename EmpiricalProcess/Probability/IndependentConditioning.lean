@@ -203,7 +203,7 @@ lemma bernsteinMoment_of_bounded {Y : Fin n → Ω → ℝ} {K : ℝ} (hK : 0 �
     calc ∫⁻ ω, ‖Y i ω‖ₑ ^ m ∂P ≤ ∫⁻ _, ENNReal.ofReal (K ^ m) ∂P := by
           refine lintegral_mono_ae ?_
           filter_upwards [hbd i] with ω hω
-          rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _)]
+          rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _)]
           exact ENNReal.ofReal_le_ofReal (pow_le_pow_left₀ (abs_nonneg _) hω m)
       _ = _ := by rw [lintegral_const, measure_univ, mul_one]
   have hK' : K ^ m ≤ m ! * K ^ (m - 2) * (2 * K ^ 2) / 2 := by
@@ -236,7 +236,7 @@ lemma bernsteinMoment_of_expMoment {Y : Fin n → Ω → ℝ} {B : ℝ} (hB : 0 
     calc ∫⁻ ω, ‖Y i ω‖ₑ ^ m ∂P
         ≤ ∫⁻ ω, ENNReal.ofReal (m ! * B ^ m) * ENNReal.ofReal (rexp (|Y i ω| / B)) ∂P := by
           refine lintegral_mono fun ω => ?_
-          rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _),
+          rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _),
             ← ENNReal.ofReal_mul hc]
           refine ENNReal.ofReal_le_ofReal ?_
           have h := Real.pow_div_factorial_le_exp (|Y i ω| / B) (div_nonneg (abs_nonneg _) hB.le) m

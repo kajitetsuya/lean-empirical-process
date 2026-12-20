@@ -497,8 +497,8 @@ theorem measurable_intervalRegMisclassWeight (hZ : Measurable Z) (hYl : Measurab
   have hc : Measurable fun ω => |inner ℝ b₀ (Z ω)| :=
     continuous_abs.measurable.comp hZ.const_inner
   exact (hZ.norm.mul (continuous_abs.measurable.comp (hYu.sub hYl))).mul
-    (Measurable.ite ((measurableSet_lt measurable_const hc).inter
-      (measurableSet_le hc (measurable_const.mul hZ.norm))) measurable_const measurable_const)
+    (Measurable.ite ((measurableSet_lt (measurable_const (a := 0)) hc).inter
+      (measurableSet_le hc (hZ.norm.const_mul δ))) measurable_const measurable_const)
 
 /-- Measurability of the integrand of (15). -/
 theorem measurable_intervalRegDerivIntegrand (hZ : Measurable Z) (hYl : Measurable Yl)
@@ -611,7 +611,9 @@ theorem derivEstConsistent_intervalRegDerivEst {Ω 𝒳 : Type*} [MeasurableSpac
   obtain ⟨M1, hM1⟩ := hO (η / 4) (by positivity)
   have E1 : ∀ᶠ n in atTop, P {ω | ρ ≤ ‖bh n ω - b₀‖} ≤ ENNReal.ofReal (η / 4) := by
     filter_upwards [hM1, hrinf.eventually_gt_atTop (max (M1 / ρ) 0)] with n hn hrn
-    refine (measure_mono fun ω (hω : ρ ≤ _) => ?_).trans hn
+    refine le_trans (measure_mono ?_) hn
+    intro ω hω
+    change ρ ≤ _ at hω
     show M1 < r n * ‖bh n ω - b₀‖
     have h1 : M1 / ρ < r n := (le_max_left _ _).trans_lt hrn
     have h0 : 0 < r n := (le_max_right _ _).trans_lt hrn
@@ -623,7 +625,10 @@ theorem derivEstConsistent_intervalRegDerivEst {Ω 𝒳 : Type*} [MeasurableSpac
   have hM : 0 ≤ M := le_max_right _ _
   have E2 : ∀ᶠ n in atTop, P {ω | M < r n * ‖bh n ω - b₀‖} ≤ ENNReal.ofReal (η / 4) :=
     hM0.mono fun n hn =>
-      (measure_mono fun ω (h : M < _) => (le_max_left M0 0).trans_lt h).trans hn
+      le_trans (measure_mono (by
+        intro ω h
+        simp only [Set.mem_ofPred_eq] at h ⊢
+        exact (le_max_left M0 0).trans_lt h)) hn
   -- (3) the misclassification weights are small
   set t := ε / (8 * R) with htdef
   have ht : 0 < t := by positivity
@@ -691,7 +696,7 @@ theorem derivEstConsistent_intervalRegDerivEst {Ω 𝒳 : Type*} [MeasurableSpac
               ∫ ω, intervalRegDerivIntegrand zf ylf yuf b₀ v (X 0 ω) ∂P|}) := by
         refine measure_mono fun ω ⟨h, hh, hlt⟩ => ?_
         by_contra hnot
-        simp only [mem_union, mem_ofPred_eq, not_or, not_le, not_lt, not_exists, not_and]
+        simp only [Set.mem_union, mem_ofPred_eq, not_or, not_le, not_lt, not_exists, not_and]
           at hnot
         obtain ⟨⟨⟨n1, n2⟩, n3⟩, n4⟩ := hnot
         obtain ⟨k, hk, hhk⟩ := mem_thickening_iff.1 hh

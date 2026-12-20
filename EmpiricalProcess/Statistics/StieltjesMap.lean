@@ -1143,7 +1143,7 @@ noncomputable def stieltjesDerivAt (lc : Bool) (A B : ℝ → ℝ) (τ : WithTop
 
 /-- The tangent set of Lemma 3.10.18: integrands in the uniform closure of the step functions,
 integrators in `regLInf`. -/
-def stieltjesTangent : Set (LInf ℝ × LInf ℝ) :=
+noncomputable def stieltjesTangent : Set (LInf ℝ × LInf ℝ) :=
   (stepClosure : Set (LInf ℝ)) ×ˢ (regLInf : Set (LInf ℝ))
 
 variable {A B : LInf ℝ} {lc : Bool}

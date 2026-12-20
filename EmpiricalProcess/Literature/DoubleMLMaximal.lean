@@ -117,7 +117,7 @@ theorem _root_.EmpiricalProcess.CCKModuli.IsVCType.const_mul_envelope {𝓕 : Se
     exact right_ne_zero_of_mul hy
   refine le_trans (ENat.toENNReal_le.2 (lpPackingNumber_anti ?_)) (h n y hy' ε hε0 hε1)
   refine ENNReal.ofReal_le_ofReal ?_
-  rw [hnorm, ENNReal.toReal_mul, Real.enorm_eq_ofReal_abs, ENNReal.toReal_ofReal (abs_nonneg _),
+  rw [hnorm, ENNReal.toReal_mul, Real.eNorm_eq_ofReal_abs, ENNReal.toReal_ofReal (abs_nonneg _),
     abs_of_pos (by linarith)]
   have h0 : 0 ≤ ε * (eLpNorm F 2 (empiricalMeasure y)).toReal :=
     mul_nonneg hε0.le ENNReal.toReal_nonneg
@@ -278,7 +278,7 @@ theorem integral_empProcNorm_le_vcMaximalMeanBound [Countable T] [Nonempty T] {f
         inv_mul_le_iff₀ hM, mul_one]
       exact hFMle x
     have hG2 : eLpNorm G 2 μ = ENNReal.ofReal (a' / M) := by
-      rw [hGeq, eLpNorm_const_smul, hFMa, Real.enorm_eq_ofReal (inv_pos.2 hM).le,
+      rw [hGeq, eLpNorm_const_smul, hFMa, Real.eNorm_eq_ofReal (inv_pos.2 hM).le,
         ← ENNReal.ofReal_mul (inv_pos.2 hM).le, inv_mul_eq_div]
     have hG0 : eLpNorm G 2 μ ≠ 0 := by
       rw [hG2]; exact (ENNReal.ofReal_pos.2 (by positivity)).ne'
@@ -317,7 +317,7 @@ theorem integral_empProcNorm_le_vcMaximalMeanBound [Countable T] [Nonempty T] {f
         rcases min_cases σ a' with ⟨h1, -⟩ | ⟨h1, -⟩
         · rw [hmdef, h1]; exact hfMσ t
         · rw [hmdef, h1]; exact hfMa' t
-      rw [hgt, eLpNorm_const_smul, hG2, Real.enorm_eq_ofReal hc0.le,
+      rw [hgt, eLpNorm_const_smul, hG2, Real.eNorm_eq_ofReal hc0.le,
         ← ENNReal.ofReal_mul hδ0.le]
       calc ENNReal.ofReal c * eLpNorm (fM t) 2 μ ≤ ENNReal.ofReal c * ENNReal.ofReal m := by
             gcongr
@@ -384,7 +384,7 @@ theorem integral_empProcNorm_le_vcMaximalMeanBound [Countable T] [Nonempty T] {f
       have habs : |empProc μ (fM t) y| = 2 * M * |empProc μ (g t) y| := by
         rw [hge, abs_mul, abs_of_pos hc0, ← mul_assoc, hcdef, mul_inv_cancel₀ (by positivity),
           one_mul]
-      rw [Real.enorm_eq_ofReal_abs, habs, ENNReal.ofReal_mul (by positivity)]
+      rw [Real.eNorm_eq_ofReal_abs, habs, ENNReal.ofReal_mul (by positivity)]
       gcongr
       exact ofReal_abs_empProc_le_mul_empiricalSup (𝓗 := range g) hn (mem_range_self t) y
     have hlin : ∫⁻ y, ⨆ t, ‖empProc μ (fM t) y‖ₑ ∂Pn ≤ ENNReal.ofReal (2 * M * B1) := by
@@ -516,7 +516,7 @@ theorem scoreSeparable_of_continuousOn {g : (Fin d → ℝ) → 𝒵 → 𝒲 �
     mem_univ (⟨θ, hθ⟩ : U))
   refine ⟨fun k => (x k).1, fun k => ⟨x k, hxD k, rfl⟩, fun w => ?_⟩
   have hx' : Tendsto (fun k => (x k).1) atTop (𝓝[U] θ) :=
-    tendsto_nhdsWithin_iff.2 ⟨(continuous_subtype_val.tendsto _).comp hx,
+    tendsto_nhdsWithin_iff.2 ⟨(continuous_subtypeVal.tendsto _).comp hx,
       Eventually.of_forall fun k => (x k).2⟩
   exact ((hg z hz w) θ hθ).tendsto.comp hx'
 
@@ -572,7 +572,7 @@ lemma measurable_empMoment_uncurry {n : ℕ} {g : (Fin d → ℝ) → 𝒵 → �
     Measurable fun p : 𝒵 × (Fin n → 𝒲) => empMoment g p.2 θ p.1 := by
   refine measurable_pi_iff.2 fun j => ?_
   simp only [empMoment]
-  exact measurable_const.mul (Finset.measurable_sum _ fun i _ =>
+  exact measurable_const.mul (Finset.measurable_sum (Finset.univ : Finset (Fin n)) fun i _ =>
     (hgm θ j).comp (measurable_fst.prodMk ((measurable_pi_apply i).comp measurable_snd)))
 
 omit [MeasurableSpace Ω] in
@@ -652,10 +652,9 @@ theorem measure_exists_lt_sqrt_mul_norm_empMoment_sub_le {P : Measure 𝒲}
       ext p; simp [hBdef]
     rw [h1]
     refine (hT.prod MeasurableSet.univ).inter (MeasurableSet.biUnion hDc fun θ _ => ?_)
-    refine measurableSet_lt measurable_const (measurable_const.mul
-      (continuous_norm.measurable.comp ?_))
-    exact (measurable_empMoment_uncurry hgm θ).sub ((measurable_popMoment hgm θ).comp
-      measurable_fst)
+    have hme := (measurable_empMoment_uncurry (n := n) hgm θ).sub
+      ((measurable_popMoment (P := P) hgm θ).comp measurable_fst)
+    exact measurableSet_lt (measurable_const (a := b)) (hme.norm.const_mul (Real.sqrt n))
   -- each section of the bad set is small
   have hsec : ∀ z, (Measure.pi fun _ : Fin n => P) (Prod.mk z ⁻¹' B) ≤
       ENNReal.ofReal (Real.exp (-t) + γ) := by

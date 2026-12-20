@@ -253,7 +253,7 @@ theorem integral_exp_mul_sub_le :
     have hmgf := hH.mgf_le t
     simp only [mgf] at hmgf
     have hpar : (((‖L + c 0 - L‖₊ / 2) ^ 2 : ℝ≥0) : ℝ) * t ^ 2 / 2 = t ^ 2 * c 0 ^ 2 / 8 := by
-      simp only [add_sub_cancel_left, NNReal.coe_pow, NNReal.coe_div, coe_nnnorm,
+      simp only [add_sub_cancel_left, NNReal.coe_pow, NNReal.coe_div, coe_nnNorm,
         Real.norm_eq_abs, abs_of_nonneg hc0, NNReal.coe_ofNat]
       ring
     rw [hpar] at hmgf
@@ -467,8 +467,9 @@ omit [IsProbabilityMeasure P] in
 private theorem measurable_empProc' {f : 𝒳 → ℝ} (hf : Measurable f) :
     Measurable fun y : Fin n → 𝒳 => empProc P f y := by
   unfold empProc
-  exact measurable_const.mul (Finset.measurable_sum _ fun i _ =>
-    (hf.comp (measurable_pi_apply i)).sub measurable_const)
+  have hsum : Measurable fun y : Fin n → 𝒳 => ∑ i, (f (y i) - ∫ z, f z ∂P) :=
+    Finset.measurable_fun_sum _ fun i _ => (hf.comp (measurable_pi_apply i)).sub_const _
+  exact hsum.const_mul (√(n : ℝ))⁻¹
 
 private theorem sum_sq_div_sqrt (hn : 0 < n) (c : ℝ) :
     ∑ _i : Fin n, (c / √n) ^ 2 = c ^ 2 := by

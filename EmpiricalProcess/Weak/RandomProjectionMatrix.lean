@@ -263,7 +263,8 @@ variable {E : ℕ → Type*} [∀ n, NormedAddCommGroup (E n)] [∀ n, InnerProd
 theorem smul_gram_sub_one_apply {p : ℕ} {F : Type*} [NormedAddCommGroup F]
     [InnerProductSpace ℝ F] (d : ℝ) (z : Fin p → F) (i j : Fin p) :
     (d⁻¹ • gram ℝ z - 1) i j = ⟪z i, z j⟫ / d - if i = j then 1 else 0 := by
-  simp [gram, one_apply, div_eq_inv_mul]
+  rw [Matrix.sub_apply, Matrix.one_apply]
+  simp [gram, div_eq_inv_mul, real_inner_comm]
 
 /-- **`dₙ⁻¹ Zₙᵗ Zₙ → I_p` in probability**, in the entrywise distance: for independent standard
 Gaussian columns `z₁, …, z_p` in `Eₙ` with `dₙ = dim Eₙ → ∞`, the entrywise distance of

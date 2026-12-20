@@ -778,7 +778,8 @@ theorem sum_lintegral_exceed_le (h : ∀ i, E i → ℝ) (hm : ∀ i, Measurable
   rw [hL0, show (fun x => ENNReal.ofReal (⨆ i, h i (x i))) = fun x => ENNReal.ofReal (H x)
     from rfl, hcakeH]
   rw [← lintegral_finsetSum' _ fun i _ => (Antitone.measurable fun a b hab =>
-    measure_mono fun y (hy : b < k i y) => (lt_of_le_of_lt hab hy : a < k i y)).aemeasurable,
+    measure_mono (show {y | b < k i y} ⊆ {y | a < k i y} from fun y hy =>
+      lt_of_le_of_lt hab (show b < k i y from hy))).aemeasurable,
     ← lintegral_const_mul' _ _ ENNReal.ofNat_ne_top]
   refine setLIntegral_mono' measurableSet_Ioi fun t ht => ?_
   have ht0 : 0 < t := ht

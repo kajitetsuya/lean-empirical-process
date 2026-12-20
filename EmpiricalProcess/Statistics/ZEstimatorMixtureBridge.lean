@@ -248,8 +248,8 @@ private theorem ae_abs_le_symmTwoPoint {a M : ℝ} (ha : |a| ≤ M) :
 
 private theorem integral_symmTwoPoint {f : ℝ → ℝ} (a : ℝ) :
     ∫ z, f z ∂symmTwoPoint a = (f (-a) + f a) / 2 := by
-  rw [symmTwoPoint, integral_smul_measure, integral_add_measure (integrable_dirac enorm_lt_top)
-    (integrable_dirac enorm_lt_top), integral_dirac, integral_dirac]
+  rw [symmTwoPoint, integral_smul_measure, integral_add_measure (integrable_dirac eNorm_lt_top)
+    (integrable_dirac eNorm_lt_top), integral_dirac, integral_dirac]
   simp only [ENNReal.toReal_inv, ENNReal.toReal_ofNat, smul_eq_mul]
   ring
 

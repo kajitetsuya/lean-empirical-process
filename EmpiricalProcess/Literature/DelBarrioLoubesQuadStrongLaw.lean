@@ -425,7 +425,7 @@ theorem ae_tendsto_quadTransportCost_empiricalMeasure [IsProbabilityMeasure μ]
             (by simp)
         have h2 : Tendsto (fun m => x - T m x) atTop (𝓝 (x - x)) := tendsto_const_nhds.sub h1
         rw [sub_self] at h2
-        have h3 := (continuous_enorm.tendsto (0 : E)).comp h2
+        have h3 := (continuous_eNorm.tendsto (0 : E)).comp h2
         rw [enorm_zero] at h3
         simpa using ENNReal.Tendsto.pow (n := 2) h3)
     simpa using h

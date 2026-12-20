@@ -123,7 +123,7 @@ section Process
 noncomputable def expJumpInfo (t x : ℝ) : ℝ := if 0 < x ∧ x ≤ t then x else t + 1
 
 theorem measurable_expJumpInfo (t : ℝ) : Measurable (expJumpInfo t) :=
-  Measurable.ite (measurableSet_Ioi.inter measurableSet_Iic) measurable_id measurable_const
+  Measurable.ite (show MeasurableSet {y : ℝ | 0 < y ∧ y ≤ (t : ℝ)} from measurableSet_Ioc) measurable_id measurable_const
 
 theorem expJumpInfo_comp {s t : ℝ} (hst : s ≤ t) :
     expJumpInfo s ∘ expJumpInfo t = expJumpInfo s := by
@@ -182,7 +182,7 @@ theorem expJumpComp_eq_comp (r t : ℝ) :
 theorem stronglyMeasurable_expJumpCount (t : ℝ≥0) :
     StronglyMeasurable[expJumpFiltration t] (expJumpCount t) := by
   rw [expJumpCount_eq_comp, expJumpFiltration_apply]
-  exact (Measurable.comp (Measurable.ite (measurableSet_Ioi.inter measurableSet_Iic)
+  exact (Measurable.comp (Measurable.ite (show MeasurableSet {y : ℝ | 0 < y ∧ y ≤ (t : ℝ)} from measurableSet_Ioc)
     measurable_const measurable_const) (comap_measurable _)).stronglyMeasurable
 
 theorem stronglyMeasurable_expJumpComp (r : ℝ) (t : ℝ≥0) :
@@ -257,7 +257,7 @@ theorem martingale_of_expJump {r : ℝ} (hr : 0 < r) {f : ℝ≥0 → ℝ → �
       ∫ x in Ioi (i : ℝ), f i x ∂(expMeasure r) = ∫ x in Ioi (i : ℝ), f j x ∂(expMeasure r)) :
     Martingale f expJumpFiltration (expMeasure r) := by
   have := isProbabilityMeasure_expMeasure hr
-  refine ⟨hfm, fun i j hij => ?_⟩
+  refine ⟨hfm, fun {i j} hij => ?_⟩
   refine (ae_eq_condExp_of_forall_setIntegral_eq (expJumpFiltration.le i) (hfi j)
     (fun _ _ _ => (hfi i).integrableOn) (fun G hG _ => ?_)
     (hfm i).aestronglyMeasurable).symm
@@ -298,7 +298,7 @@ theorem expJumpComp_of_lt {r : ℝ} {t x : ℝ} (ht : 0 ≤ t) (hx : t < x) :
   simp only [expJumpComp, ite_eq_left (ht.trans_lt hx), min_eq_right hx.le]
 
 theorem measurable_expJumpMart (r t : ℝ) : Measurable (expJumpMart r t) :=
-  (Measurable.ite (measurableSet_Ioi.inter measurableSet_Iic) measurable_const
+  (Measurable.ite (show MeasurableSet {y : ℝ | 0 < y ∧ y ≤ (t : ℝ)} from measurableSet_Ioc) measurable_const
     measurable_const).sub (measurable_const.mul (Measurable.ite measurableSet_Ioi
       (measurable_id.min measurable_const) measurable_const))
 
@@ -594,7 +594,7 @@ example {r : ℝ} (hr : 0 < r) (T : ℝ≥0) {η : ℝ} (hη : 0 < η) :
     (G := fun t x => expJumpCount t x) (G' := fun t x => expJumpComp r t x)
     (martingale_expJumpMart hr) (fun t => stronglyMeasurable_expJumpCount t)
     (fun t => integrable_expMeasure_of_abs_le hr (C := 1)
-      (Measurable.ite (measurableSet_Ioi.inter measurableSet_Iic) measurable_const
+      (Measurable.ite (show MeasurableSet {y : ℝ | 0 < y ∧ y ≤ (t : ℝ)} from measurableSet_Ioc) measurable_const
         measurable_const) fun x => abs_le.2 ⟨by linarith [(hcount t x).1], (hcount t x).2⟩)
     (fun t => integrable_expMeasure_of_abs_le hr (measurable_expJumpComp r t)
       (abs_expJumpComp_le hr.le t.coe_nonneg))

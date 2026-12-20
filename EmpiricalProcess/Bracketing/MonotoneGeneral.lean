@@ -362,6 +362,7 @@ theorem msBracket_admissible (C : MsCode Q m R) (p : ℝ≥0∞) :
     LpAdmissible Q p (msLower C) fun x => max (msLower C x) (msUpper C x) := by
   have hmL := (monotone_msLower C).measurable
   have hmU := ((monotone_msLower C).sup (monotone_msUpper C)).measurable
+  simp only [LpAdmissible, ← memLp_iff_eLpNorm_of_isFiniteMeasure]
   refine ⟨hmL, hmU, MemLp.of_bound hmL.aestronglyMeasurable 2
     (Eventually.of_forall fun x => ?_), MemLp.of_bound hmU.aestronglyMeasurable 2
     (Eventually.of_forall fun x => ?_)⟩
@@ -441,7 +442,7 @@ theorem eLpNorm_msBracket_le {r : ℝ} (hr : 1 ≤ r) (hR : r ≤ R) (C : MsCode
   set B : ℕ → ℝ≥0∞ := fun t => ENNReal.ofReal (2 * msStep m (t + 1)) ^ r
   have hpt : ∀ x, ‖w x‖ₑ ^ r ≤ A + ∑ t ∈ range m, B t * (msCount C t x : ℝ≥0∞) := by
     intro x
-    rw [Real.enorm_eq_ofReal (hw0 x)]
+    rw [Real.eNorm_eq_ofReal (hw0 x)]
     exact ofReal_rpow_le_multiscale hr0 (fun t => (msStep_pos m t).le)
       (fun t ht => msWidth_le C x ht) (msCount_last_le C x)
   have hmc : ∀ t, Measurable fun x => (msCount C t x : ℝ≥0∞) := fun t => by
@@ -484,7 +485,7 @@ theorem eLpNorm_msBracket_le {r : ℝ} (hr : 1 ≤ r) (hR : r ≤ R) (C : MsCode
           have h4 : 0 < a ^ r := Real.rpow_pos_of_pos ha r
           have h5 := mul_le_mul_of_nonneg_left this h2.le
           nlinarith [mul_le_mul_of_nonneg_left h5 h4.le]
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 ENNReal.ofReal_ne_top hwm.aestronglyMeasurable,
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 ENNReal.ofReal_ne_top hwm.aestronglyMeasurable,
     ENNReal.toReal_ofReal hr0]
   calc (∫⁻ x, ‖w x‖ₑ ^ r ∂Q) ^ (1 / r)
       ≤ ENNReal.ofReal (a ^ r * (1 + 2 ^ (R + 1))) ^ (1 / r) :=

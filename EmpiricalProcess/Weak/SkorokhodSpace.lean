@@ -244,7 +244,7 @@ private theorem isCadlag_block (t : Icc a b) (δ : ℝ) :
       {s : Icc a b | (t : ℝ) + δ ≤ s}.indicator (fun _ => (1 : ℝ)) s :=
   (isCadlag_indicator_Ici t (1 : ℝ)).sub (isCadlag_indicator_of_isUpperSet
     (fun _ _ hxy hx => le_trans hx (Subtype.coe_le_coe.2 hxy))
-    (isClosed_le continuous_const continuous_subtype_val) (1 : ℝ))
+    (isClosed_le continuous_const continuous_subtypeVal) (1 : ℝ))
 
 private theorem block_apply {t : Icc a b} {δ : ℝ} (hδ : 0 < δ) (s : Icc a b) :
     (Ici t).indicator (fun _ => (1 : ℝ)) s -
@@ -325,7 +325,7 @@ theorem measurable_apply_ballSigma_Icc (t : Icc a b) :
       have hrc : ContinuousWithinAt (⇑(z : LInf (Icc a b))) (Ici t) t :=
         continuousWithinAt_Ioi_iff_Ici.1 ((mem_cadlagLInf.1 z.2).isRightContinuous t)
       have hG : {s | c + η / 2 < (z : LInf (Icc a b)) s} ∈ 𝓝[≥] t :=
-        hrc (Ioi_mem_nhds (by linarith))
+        hrc (Ioi_mem_nhds (show c + η / 2 < (z : LInf (Icc a b)) t by linarith))
       -- a block `[t, t + δₙ)` inside `hG`, with `δₙ < η / 2`
       obtain ⟨n, hnη, hnG⟩ : ∃ n, δ n < η / 2 ∧
           ∀ s : Icc a b, t ≤ s → (s : ℝ) < t + δ n → c + η / 2 < (z : LInf (Icc a b)) s := by

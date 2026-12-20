@@ -35,10 +35,10 @@ namespace Examples.HalfLineDonsker
 open EmpiricalProcess MeasureTheory Set Filter Topology
 
 /-- The indicators `1_{(-∞, t]}` of the closed lower half-lines, `t ∈ ℝ`. -/
-def halfLineClass : Set (ℝ → ℝ) := range fun t : ℝ => (Iic t).indicator 1
+noncomputable def halfLineClass : Set (ℝ → ℝ) := range fun t : ℝ => (Iic t).indicator 1
 
 /-- The countable subclass with rational thresholds, `{1_{(-∞, q]} : q ∈ ℚ}`. -/
-def ratHalfLineSubclass : Set (ℝ → ℝ) := range fun q : ℚ => (Iic (q : ℝ)).indicator 1
+noncomputable def ratHalfLineSubclass : Set (ℝ → ℝ) := range fun q : ℚ => (Iic (q : ℝ)).indicator 1
 
 theorem ratHalfLineSubclass_subset : ratHalfLineSubclass ⊆ halfLineClass := by
   rintro _ ⟨q, rfl⟩

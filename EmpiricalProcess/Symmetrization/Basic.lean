@@ -145,7 +145,7 @@ theorem empiricalSup_le_outerLIntegral {𝓕 : Set (𝒳 → ℝ)} (h𝓕m : ∀
     simp
   rw [hkey]
   calc ‖∫ y, (n : ℝ)⁻¹ * ∑ i, (f (x i) - f (y i)) ∂Pn‖ₑ
-      ≤ ∫⁻ y, ‖(n : ℝ)⁻¹ * ∑ i, (f (x i) - f (y i))‖ₑ ∂Pn := enorm_integral_le_lintegral_enorm _
+      ≤ ∫⁻ y, ‖(n : ℝ)⁻¹ * ∑ i, (f (x i) - f (y i))‖ₑ ∂Pn := eNorm_integral_le_lintegral_eNorm _
     _ ≤ ∫⁻ y, diffSup 𝓕 n (fun _ => true) (x, y) ∂Pn := by
         refine lintegral_mono fun y => le_iSup₂_of_le f hf ?_
         simp only [boolSign_true, one_mul]

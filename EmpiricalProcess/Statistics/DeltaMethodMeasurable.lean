@@ -1324,7 +1324,7 @@ private theorem uniformHadamardDirDiff_sq_one :
     simp only [smul_eq_mul]
     convert this.hasDerivWithinAt using 1
     simp
-  · exact ((show Continuous fun p : ℝ × ℝ => 2 * p.1 * p.2 by fun_prop).tendsto _).mono_left
+  · exact ((show Continuous fun p : ℝ × ℝ => 2 * p.1 * p.2 by fun_prop).tendsto (1, h)).mono_left
       nhdsWithin_le_nhds
 
 /-- Non-vacuity of `UniformHadamardDirDiff.condAsymptoticallyMeasurableAS_weights`: the square map

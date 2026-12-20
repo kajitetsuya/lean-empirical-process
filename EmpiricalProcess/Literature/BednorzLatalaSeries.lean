@@ -294,14 +294,15 @@ theorem ae_tendsto_partialSignSum {t : ℕ → ℝ} (ht : Summable fun i ↦ t i
   have hbdd : ∀ n, eLpNorm (partialSignSum t (n + 1)) 1 signSeqMeasure ≤
       ENNReal.ofReal √(∑' i, t i ^ 2) := by
     intro n
-    rw [eLpNorm_one_eq_lintegral_enorm,
-      ← ofReal_integral_norm_eq_lintegral_enorm (integrable_partialSignSum t _)]
+    rw [eLpNorm_one_eq_lintegral_eNorm,
+      ← ofReal_integral_norm_eq_lintegral_eNorm (integrable_partialSignSum t _)]
     refine ENNReal.ofReal_le_ofReal ?_
     simp_rw [Real.norm_eq_abs]
     exact (integral_abs_partialSignSum_le t _).trans
       (Real.sqrt_le_sqrt (ht.sum_le_tsum _ (fun i _ ↦ sq_nonneg _)))
     all_goals exact (integrable_partialSignSum t _).aestronglyMeasurable
-  filter_upwards [(martingale_partialSignSum t).submartingale.exists_ae_tendsto_of_bdd hbdd]
+  filter_upwards [(martingale_partialSignSum t).submartingale.exists_ae_tendsto_of_bdd
+    ((iSup_le hbdd).trans_lt ENNReal.ofReal_lt_top)]
     with ω hω
   obtain ⟨c, hc⟩ := hω
   have h : Tendsto (fun N ↦ partialSignSum t N ω) atTop (𝓝 c) :=
@@ -377,7 +378,7 @@ theorem integrable_signSeries {t : ℕ → ℝ} (ht : Summable fun i ↦ t i ^ 2
   refine ⟨aestronglyMeasurable_signSeries ht, ?_⟩
   have h := lintegral_abs_signSeries_sub_le ht 0
   simp only [partialSignSum, range_zero, sum_empty, sub_zero] at h
-  simp only [HasFiniteIntegral, Real.enorm_eq_ofReal_abs]
+  simp only [HasFiniteIntegral, Real.eNorm_eq_ofReal_abs]
   exact h.trans_lt ENNReal.ofReal_lt_top
 
 /-- `E |X_t − S_N(t)| ≤ (∑_{i ≥ N} tᵢ²)^{1/2}`. -/

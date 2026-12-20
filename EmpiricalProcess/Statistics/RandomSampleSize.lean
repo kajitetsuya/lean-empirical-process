@@ -688,8 +688,8 @@ theorem tendsto_setIntegral_of_asymptoticIndep {ℱ : Filtration ℕ mΩ} {Y : �
   have hL : Tendsto (fun k => ∫ ω, |gk k ω - g ω| ∂μ) atTop (𝓝 0) := by
     have h := tendsto_eLpNorm_condExp (μ := μ) (ℱ := ℱ) ind
     have e : ∀ k, ∫ ω, |gk k ω - g ω| ∂μ = (eLpNorm (gk k - g) 1 μ).toReal := fun k => by
-      rw [eLpNorm_one_eq_lintegral_enorm ((hgk_int k).sub hg_int).aestronglyMeasurable,
-        ← integral_norm_eq_lintegral_enorm ((hgk_int k).sub hg_int).aestronglyMeasurable]
+      rw [eLpNorm_one_eq_lintegral_eNorm ((hgk_int k).sub hg_int).aestronglyMeasurable,
+        ← integral_norm_eq_lintegral_eNorm ((hgk_int k).sub hg_int).aestronglyMeasurable]
       simp [Real.norm_eq_abs]
     simp_rw [e]
     rw [← ENNReal.toReal_zero]

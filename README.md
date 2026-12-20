@@ -45,7 +45,7 @@ lake env lean scripts/AxiomAudit.lean
 Building the library itself takes several hours.
 The last command visits every declaration of the library and of the examples, private and generated ones included, and fails unless the axioms they depend on are among `propext`, `Classical.choice` and `Quot.sound`.
 
-The toolchain is Lean `4.35.0`, and Mathlib is pinned to commit `56a005855ea17e0b0958f73ec801ae140b0a1679` in `lake-manifest.json`.
+The toolchain is Lean `4.37.1`, and Mathlib is pinned to commit `58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf` in `lake-manifest.json`.
 A project that depends on this package must use the same Mathlib commit.
 To use the tagged release, add the following to your project’s `lakefile.toml` once the tag is available.
 

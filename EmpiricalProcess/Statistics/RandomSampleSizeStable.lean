@@ -190,7 +190,7 @@ theorem eventually_outerExp_mul_le_of_weakConv_cond (hm : m₀ ≤ mΩ)
     rw [Finset.sum_eq_single_of_mem ⌊t * Z ω⌋ (hmem ω)]
     · exact Set.indicator_of_mem (show ω ∈ B ⌊t * Z ω⌋ from rfl) _
     · intro m _ hne
-      exact Set.indicator_of_notMem (fun h => hne h.symm) _
+      exact Set.indicator_of_notMem (show ω ∉ B m from fun h => hne (Eq.symm h)) _
   set ε' : ℝ := ε / (4 * (S.card + 1)) with hε'def
   have hε' : 0 < ε' := by positivity
   have hb : ∀ (c : ℝ) i, IsBoundedMap fun ω => c * g (X i ω) := fun c i =>
@@ -206,7 +206,7 @@ theorem eventually_outerExp_mul_le_of_weakConv_cond (hm : m₀ ≤ mΩ)
       simp only [ENNReal.toReal_zero, mul_zero, zero_mul, zero_add]
       exact hε'.le
     · have hW := hcond (B m) (hBm0 m) h0 (((m : ℝ) / t) • g)
-      simp only [BoundedContinuousFunction.coe_smul, smul_eq_mul,
+      simp only [BoundedContinuousFunction.coe_smul, Pi.smul_apply, smul_eq_mul,
         integral_const_mul] at hW
       filter_upwards [hW.eventually (gt_mem_nhds (lt_add_of_pos_right _ hε'))] with i hi
       have hB1 : μ.real (B m) ≤ 1 := measureReal_le_one

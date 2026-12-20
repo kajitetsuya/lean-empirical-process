@@ -39,7 +39,8 @@ private theorem outerLIntegral_empModulus_le_affine
   let Pn := Measure.pi fun _ : Fin n => P
   let H := closeDiffs P G δ
   have hmemL2 : ∀ f ∈ G, MemLp f 2 P := fun f hf =>
-    (eLpNorm_mono_real (hm f hf).aestronglyMeasurable (hGF f hf)).trans_lt hF2
+    (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 <|
+      (eLpNorm_mono_real (hm f hf).aestronglyMeasurable (hGF f hf)).trans_lt hF2.eLpNorm_lt_top
   have hmem : ∀ f ∈ G, ∀ g ∈ G, MemLp (f - g) 2 P :=
     fun f hf g hg => (hmemL2 f hf).sub (hmemL2 g hg)
   have hi : ∀ h ∈ H, Integrable h P := by

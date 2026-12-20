@@ -161,7 +161,7 @@ theorem measureReal_le_abs_empiricalFreq_sub_le (hXm : ∀ j, Measurable (X j))
     rw [h, integral_indicator_comp hXm i, hlaw i]
   set c₀ : ℝ≥0 := (‖(1 : ℝ) - 0‖₊ / 2) ^ 2 with hc₀
   have hc₀r : (c₀ : ℝ) = 1 / 4 := by
-    simp only [hc₀, sub_zero, nnnorm_one, NNReal.coe_pow, NNReal.coe_div, NNReal.coe_one,
+    simp only [hc₀, sub_zero, nnNorm_one, NNReal.coe_pow, NNReal.coe_div, NNReal.coe_one,
       NNReal.coe_ofNat]
     norm_num
   have hsub : ∀ j, HasSubgaussianMGF (fun ω => f (X j ω) - p i) c₀ μ := fun j => by

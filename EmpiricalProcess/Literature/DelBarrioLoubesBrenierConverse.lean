@@ -273,6 +273,44 @@ private theorem quadPlanCost_eq_ofReal_of_isCoupling (hπ : IsCoupling π P Q)
   rw [e, integral_sub hadd (hi3.const_mul 2), integral_add hi1 hi2, integral_const_mul,
     (hπ.integral_fst hP').2, (hπ.integral_snd hQ').2]
 
+private lemma integrable_of_lower_bounds_and_sum {A : Type*} [MeasurableSpace A]
+    {μ : Measure A} {a b f u v : A → ℝ} (ha : AEStronglyMeasurable a μ)
+    (hu : Integrable u μ) (hv : Integrable v μ) (hf : Integrable f μ)
+    (h : ∀ᵐ z ∂μ, u z ≤ a z ∧ v z ≤ b z ∧ a z + b z = f z) :
+    Integrable a μ ∧ Integrable b μ := by
+  have hai : Integrable a μ := by
+    refine (hu.abs.add (hf.sub hv).abs).mono' ha ?_
+    filter_upwards [h] with z hz
+    change ‖a z‖ ≤ |u z| + |f z - v z|
+    rw [Real.norm_eq_abs, abs_le]
+    constructor <;> linarith only [neg_abs_le (u z), le_abs_self (f z - v z),
+      abs_nonneg (u z), abs_nonneg (f z - v z), hz.1, hz.2.1, hz.2.2]
+  refine ⟨hai, (hf.sub hai).congr ?_⟩
+  filter_upwards [h] with z hz
+  change f z - a z = b z
+  linarith only [hz.2.2]
+
+private lemma integrable_dual_on_coupling [IsProbabilityMeasure P]
+    (hπ : IsCoupling π P Q) (hP2 : MemLp id 2 P) (hQ2 : MemLp id 2 Q)
+    {a b : E → ℝ} (ham : Measurable a) (z₀ : E × E) (r : ℝ)
+    (hae : ∀ᵐ z ∂π, ⟪z.1, z₀.2⟫ - b z₀.2 ≤ a z.1 ∧
+      ⟪z₀.1, z.2⟫ - r ≤ b z.2 ∧ a z.1 + b z.2 = ⟪z.1, z.2⟫) :
+    Integrable (fun z : E × E => a z.1) π ∧ Integrable (fun z : E × E => b z.2) π := by
+  have := hπ.isProbabilityMeasure_of_fst
+  have h1 : Integrable (fun z : E × E => z.1) π :=
+    (memLp_fst_of_isCoupling hπ hP2).integrable one_le_two
+  have h2 : Integrable (fun z : E × E => z.2) π :=
+    (memLp_snd_of_isCoupling hπ hQ2).integrable one_le_two
+  have h12 := integrable_inner_of_isCoupling hπ hP2 hQ2
+  have hu : Integrable (fun z : E × E => ⟪z.1, z₀.2⟫) π := h1.inner_const z₀.2
+  have hv : Integrable (fun z : E × E => ⟪z₀.1, z.2⟫) π := h2.const_inner z₀.1
+  exact integrable_of_lower_bounds_and_sum (μ := π) (f := fun z => ⟪z.1, z.2⟫)
+    (a := fun z : E × E => a z.1) (b := fun z : E × E => b z.2)
+    (u := fun z => ⟪z.1, z₀.2⟫ - b z₀.2) (v := fun z => ⟪z₀.1, z.2⟫ - r)
+    (ham.comp measurable_fst).aestronglyMeasurable
+    (hu.sub (integrable_const (b z₀.2))) (hv.sub (integrable_const r)) h12
+    hae
+
 /-- **Kantorovich potentials from a subdifferential.** Let `π` be a coupling of probability
 measures `P` and `Q` with finite second moments, concentrated on the graph
 `{(x, y) | y ∈ ∂ψ(x)}` of the subdifferential of the function equal to `ψ` on `D` and `+∞` off
@@ -313,36 +351,8 @@ theorem exists_isQuadDualFeasible_of_ae_mem_subdiffOn [IsProbabilityMeasure P]
     exact ae_iff.1 (hae.mono fun z hz => hz.2.1)
   have ham : Measurable a := measurable_biconjE.ereal_toReal
   have hbm : Measurable b := measurable_conjE.ereal_toReal
-  have h1 : Integrable (fun z : E × E => z.1) π :=
-    (memLp_fst_of_isCoupling hπ hP2).integrable one_le_two
-  have h2 : Integrable (fun z : E × E => z.2) π :=
-    (memLp_snd_of_isCoupling hπ hQ2).integrable one_le_two
-  have h12 := integrable_inner_of_isCoupling hπ hP2 hQ2
-  -- two-sided integrable bounds
-  have hbound : ∀ {f L U : E × E → ℝ}, AEStronglyMeasurable f π → Integrable L π →
-      Integrable U π → (∀ᵐ z ∂π, L z ≤ f z ∧ f z ≤ U z) → Integrable f π := by
-    intro f L U hf hL hU h
-    refine (hL.abs.add hU.abs).mono' hf (h.mono fun z hz => ?_)
-    show ‖f z‖ ≤ |L z| + |U z|
-    rw [Real.norm_eq_abs, abs_le]
-    constructor <;> linarith [neg_abs_le (L z), le_abs_self (U z), abs_nonneg (L z),
-      abs_nonneg (U z), hz.1, hz.2]
-  have hai : Integrable (fun z : E × E => a z.1) π := by
-    refine hbound (L := fun z => ⟪z.1, z₀.2⟫ - b z₀.2)
-      (U := fun z => ⟪z.1, z.2⟫ - (⟪z₀.1, z.2⟫ - ψ z₀.1))
-      (ham.comp measurable_fst).aestronglyMeasurable
-      ((h1.inner_const _).sub (integrable_const _))
-      (h12.sub ((h2.const_inner _).sub (integrable_const _))) ?_
-    filter_upwards [hae] with z hz
-    exact ⟨biconjR_ge hz₀ hz.1, by linarith [conjR_ge hz₀ hz.2.1, hz.2.2]⟩
-  have hbi : Integrable (fun z : E × E => b z.2) π := by
-    refine hbound (L := fun z => ⟪z₀.1, z.2⟫ - ψ z₀.1)
-      (U := fun z => ⟪z.1, z.2⟫ - (⟪z.1, z₀.2⟫ - b z₀.2))
-      (hbm.comp measurable_snd).aestronglyMeasurable
-      ((h2.const_inner _).sub (integrable_const _))
-      (h12.sub ((h1.inner_const _).sub (integrable_const _))) ?_
-    filter_upwards [hae] with z hz
-    exact ⟨conjR_ge hz₀ hz.2.1, by linarith [biconjR_ge hz₀ hz.1, hz.2.2]⟩
+  obtain ⟨hai, hbi⟩ := integrable_dual_on_coupling hπ hP2 hQ2 (b := b) ham z₀ (ψ z₀.1)
+    (hae.mono fun z hz => ⟨biconjR_ge hz₀ hz.1, conjR_ge hz₀ hz.2.1, hz.2.2⟩)
   refine ⟨a, b, ⟨?_, ?_, SP, SQ, hPSP, hQSQ, fun x hx y hy => ?_⟩,
     hae.mono fun z hz => hz.2.2⟩
   · rw [← hπ.map_fst]

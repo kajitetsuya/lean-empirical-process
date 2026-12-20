@@ -44,7 +44,7 @@ instance isProbabilityMeasure_nullLaw : IsProbabilityMeasure nullLaw := by
 private theorem integral_fair (f : Bool → ℝ) :
     (∫ b, f b ∂fairLaw) = (f false + f true) / 2 := by
   have hi (b : Bool) : Integrable f (Measure.dirac b) :=
-    integrable_dirac' (measurable_of_countable f).stronglyMeasurable enorm_lt_top
+    integrable_dirac' (measurable_of_countable f).stronglyMeasurable eNorm_lt_top
   rw [fairLaw, integral_smul_measure, integral_add_measure (hi false) (hi true),
     integral_dirac, integral_dirac]
   norm_num

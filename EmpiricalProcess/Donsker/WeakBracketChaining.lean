@@ -635,7 +635,7 @@ theorem sum_lintegral_βPiece_sq_le {j₀ j : ℕ} (hj : j₀ < j) (t : T) :
     intro i y
     have h0 := C.βPiece_nonneg j₀ j i y t
     have h1 := C.βPiece_le hj i y t
-    rw [← ENNReal.ofReal_mul (C.lev_pos _ _).le, Real.enorm_eq_ofReal_abs, abs_of_nonneg h0,
+    rw [← ENNReal.ofReal_mul (C.lev_pos _ _).le, Real.eNorm_eq_ofReal_abs, abs_of_nonneg h0,
       ← ENNReal.ofReal_pow h0]
     exact ENNReal.ofReal_le_ofReal (by nlinarith)
   calc ∑ i, ∫⁻ y, ‖C.βPiece j₀ j i y t‖ₑ ^ 2 ∂Q i
@@ -667,7 +667,7 @@ theorem sum_lintegral_lPiece_sq_le (j₀ j : ℕ) (t : T) :
   rw [C.r_cell (j - 1) _ t (C.rep_label (j - 1) t)] at h
   refine le_trans (Finset.sum_le_sum fun i _ => lintegral_mono fun y => ?_) h
   gcongr
-  rw [Real.enorm_eq_ofReal_abs, Real.enorm_eq_ofReal_abs]
+  rw [Real.eNorm_eq_ofReal_abs, Real.eNorm_eq_ofReal_abs]
   exact ENNReal.ofReal_le_ofReal (C.abs_lPiece_le_abs j₀ j i y t)
 
 variable [∀ i, IsProbabilityMeasure (Q i)]
@@ -1102,7 +1102,7 @@ theorem exists_tsum_ofReal_four_mul_exp_lt {η : ℝ} (hη : 0 < η) :
       _ ≤ _ := Real.exp_le_exp.2 (le_max_right _ _)
   have hpt : ∀ j : ℕ, exp ((1 - u) * 2 ^ j) ≤ q ^ (j + 1) := by
     intro j
-    rw [hq, ← Real.exp_nat_mul]
+    rw [hq, ← Real.exp_natCast_mul]
     refine Real.exp_le_exp.2 ?_
     have h1u : 1 - u ≤ 0 := by linarith
     have hj : ((j + 1 : ℕ) : ℝ) ≤ 2 ^ j := by

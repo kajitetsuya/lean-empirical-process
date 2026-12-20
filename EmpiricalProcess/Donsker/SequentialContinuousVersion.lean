@@ -141,7 +141,6 @@ theorem IsKieferMullerLaw.incMoment_two_eq (hf2 : ∀ f ∈ 𝓕, MemLp f 2 P)
   have h0 : ∫ z, (z p - z q) ∂K = 0 := by
     have h1 := hc.integral_eq_zero p
     have h2 := hc.integral_eq_zero q
-    simp only at h1 h2
     rw [integral_sub (hs.integrable one_le_two) (ht.integrable one_le_two), h1, h2, sub_zero]
   have e1 : incMoment K 2 p q =
       evariance (fun z : LInf (Set.Icc (0 : ℝ) M × 𝓕) => z p - z q) K := by
@@ -150,7 +149,6 @@ theorem IsKieferMullerLaw.incMoment_two_eq (hf2 : ∀ f ∈ 𝓕, MemLp f 2 P)
   have hss := hc.covariance_eq p p
   have hpq := hc.covariance_eq p q
   have hqq := hc.covariance_eq q q
-  simp only at hss hpq hqq
   rw [e1, ← hG.memLp_two.ofReal_variance_eq, variance_fun_sub hs ht,
     ← covariance_self hs.aemeasurable, ← covariance_self ht.aemeasurable, hss, hpq, hqq]
 

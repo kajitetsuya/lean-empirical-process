@@ -412,12 +412,12 @@ theorem measure_two_pow_lt_le_of_scaling {Ω : Type*} [MeasurableSpace Ω] (μ :
       ENNReal.ofReal (8 * C * 2 ^ α / c * q ^ (k + 1 + i)) := by
     intro i
     by_cases hδ : ENNReal.ofReal (2 ^ (k + 1 + i + 1) / rr) < η0
-    · refine (measure_mono fun ω hω => hω.2).trans ?_
-      have hlt : 1 / rr < 2 ^ (k + 1 + i + 1) / rr := by
+    · have hlt : 1 / rr < 2 ^ (k + 1 + i + 1) / rr := by
         rw [div_lt_div_iff_of_pos_right hrr]
         exact one_lt_pow₀ one_lt_two (Nat.succ_ne_zero _)
-      exact measure_shell_le_of_scaling μ W d θ0 hs hC hc hrr hφ hrate _
-        (hmod _ hlt hδ)
+      refine le_trans (measure_mono ?_) (measure_shell_le_of_scaling μ W d θ0 hs hC hc
+        hrr hφ hrate (k + 1 + i) (hmod _ hlt hδ))
+      exact fun _ hω => hω.2
     · have : A (k + 1 + i) = ∅ := by
         ext ω; simp only [hA, mem_ofPred_eq, mem_empty_iff_false, iff_false, not_and]
         exact fun h => absurd h hδ
@@ -547,10 +547,11 @@ theorem boundedOuterProb_rate_mul_dist_general {Ω : ℕ → Type*} [∀ n, Meas
     (θh n) hsn hC hc hrn hα hMn hmn hφn hrtn k hk1
   have hslack : μ n {ω | K < r n ^ 2 * (Mn n ω (θ0 n) - Mn n ω (θh n ω))} ≤
       ENNReal.ofReal e := by
-    refine (measure_mono fun ω (hω : K < _) => ?_).trans hn1
+    refine le_trans (measure_mono ?_) hn1
+    intro ω hω
     have hx0 : 0 < r n ^ 2 * (Mn n ω (θ0 n) - Mn n ω (θh n ω)) :=
       lt_of_le_of_lt (le_max_right _ _) hω
-    show K0 < |max 0 _|
+    change K0 < |max 0 (r n ^ 2 * (Mn n ω (θ0 n) - Mn n ω (θh n ω)))|
     rw [max_eq_right hx0.le, abs_of_pos hx0]
     exact lt_of_le_of_lt (le_max_left _ _) hω
   calc μ n {ω | 2 ^ k < |r n * d n ω (θh n ω)|} = μ n {ω | 2 ^ k < r n * d n ω (θh n ω)} := by
@@ -785,8 +786,7 @@ theorem BoundedOuterProb.of_abs_le_mul {X Y : ∀ n, Ω n → ℝ} (hY : Bounded
   show K < |Y n ω|
   by_contra hle
   push Not at hle
-  have := h n ω
-  nlinarith [mul_le_mul_of_nonneg_left hle ha]
+  exact (not_lt_of_ge ((h n ω).trans (mul_le_mul_of_nonneg_left hle ha))) hω
 
 /-- `rₙ Yₙ = O*_P(1)` with `rₙ → ∞` and `Yₙ ≥ 0` gives `Yₙ → 0` in outer probability. -/
 theorem tendstoZero_of_boundedOuterProb_mul {r : ℕ → ℝ} (hrtop : Tendsto r atTop atTop)

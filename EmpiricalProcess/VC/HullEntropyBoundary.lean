@@ -65,7 +65,7 @@ With nets `F_j` at radius `R 2^{−j}` and increments of norm at most `R 2^{−j
 namespace EmpiricalProcess
 
 open MeasureTheory Set Filter Topology Real
-open scoped ENNReal NNReal
+open scoped ENNReal NNReal Pointwise
 
 variable {α : Type*} [MeasurableSpace α] {Q : Measure α}
 
@@ -266,7 +266,7 @@ theorem eLpNorm_sub_sum_smul_le {p : ℝ≥0∞} (hp : 1 ≤ p) {G : Finset (α 
         eLpNorm_sum_le hp
     _ ≤ ∑ g ∈ G, ENNReal.ofReal (w g) * D := by
         refine Finset.sum_le_sum fun g hg => ?_
-        rw [eLpNorm_const_smul, Real.enorm_eq_ofReal (hw0 g hg)]
+        rw [eLpNorm_const_smul, Real.eNorm_eq_ofReal (hw0 g hg)]
         exact mul_le_mul_right (hD f hf g hg) _
     _ = D := by
         rw [← Finset.sum_mul, ← ENNReal.ofReal_sum_of_nonneg hw0, hw1, ENNReal.ofReal_one,

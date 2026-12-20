@@ -113,6 +113,9 @@ theorem l2BracketingIntegral_indicator_jetClass_le (P : Measure (Fin d → ℝ))
     have hvγ : 1 ≤ v ^ γ := Real.one_le_rpow hv1 (by linarith)
     obtain ⟨n, hN, hlog⟩ : ∃ n : ℕ, bracketingNumber (L2Admissible P) (l2BracketSize P)
         (ENNReal.ofReal ε) 𝓗 ≤ n ∧ 1 + Real.log n ≤ K * v ^ γ := by
+      change ∃ n : ℕ, l2BracketingNumber P (ENNReal.ofReal ε) 𝓗 ≤ n ∧
+        1 + Real.log n ≤ K * v ^ γ
+      rw [l2BracketingNumber_eq_lpBracketingNumber]
       rcases lt_or_ge (2 * s) ε with hbig | hsmall
       · refine ⟨1, lpBracketingNumber_indicator_le_one hAm hM hbd 2 (by rw [hq]; exact hbig),
           ?_⟩
@@ -293,7 +296,7 @@ theorem isDonskerL2_jetPartition (P : Measure (Fin d → ℝ)) [IsProbabilityMea
     (C := jetEntropyConst d m α R) (fun j => ?_) (hsum.add summable_geometric_two)
   · rw [hFX j]
     refine (eLpNorm_indicator_const_le (M j) 2 (hXm j).nullMeasurableSet).trans ?_
-    rw [rpow_measure_eq_ofReal_toReal, Real.enorm_eq_ofReal (hM j),
+    rw [rpow_measure_eq_ofReal_toReal, Real.eNorm_eq_ofReal (hM j),
       ← ENNReal.ofReal_mul (hM j)]
     refine ENNReal.ofReal_le_ofReal ((le_of_eq ?_).trans (hsr j))
     rw [show (2 : ℝ≥0∞).toReal = 2 by norm_num, ← ENNReal.toReal_rpow, Real.sqrt_eq_rpow]

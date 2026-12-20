@@ -169,6 +169,7 @@ private theorem measurable_weightedIndicator_left {φ : ℝ → ℝ} (hφ : Meas
         indicator_of_notMem (fun h' => h (mem_Ici.1 h'))]
   unfold weightedIndicator
   refine hφ.mul (Measurable.sub ?_ (measurable_const.indicator measurableSet_Ici))
+  change Measurable fun t => (Iic t).indicator (fun _ => (1 : ℝ)) x
   rw [e]
   exact measurable_const.indicator measurableSet_Ici
 
@@ -201,8 +202,10 @@ theorem boundedMeasurableEval_circBlockBootProc (hφ : Measurable φ)
     unfold circBlockBootProcFun
     refine measurable_const.mul (Measurable.sub (measurable_const.mul ?_)
       (measurable_const.mul ?_))
-    · exact Finset.measurable_sum _ fun m _ => measurable_weightedIndicator_left hφ _
-    · exact Finset.measurable_sum _ fun m _ => measurable_weightedIndicator_left hφ _
+    · exact Finset.measurable_sum (Finset.univ : Finset (Fin (k * ℓ))) fun m _ =>
+        measurable_weightedIndicator_left hφ (circBlockSample n ℓ k ω I m)
+    · exact Finset.measurable_sum (Finset.univ : Finset (Fin n)) fun m _ =>
+        measurable_weightedIndicator_left hφ (ω m)
   unfold circBlockBootProc
   simp only [hm, ↓reduceDIte]
   rw [boundedMeasurableEval_apply]

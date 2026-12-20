@@ -38,7 +38,7 @@ instance isProbabilityMeasure_shiftedPairLaw (a : ℝ) :
 private theorem integral_shiftedPairLaw (a : ℝ) (g : ℝ × ℝ → ℝ) :
     (∫ x, g x ∂shiftedPairLaw a) = (g (1, a) + g (3, a)) / 2 := by
   rw [shiftedPairLaw, integral_smul_measure,
-    integral_add_measure (integrable_dirac enorm_lt_top) (integrable_dirac enorm_lt_top),
+    integral_add_measure (integrable_dirac eNorm_lt_top) (integrable_dirac eNorm_lt_top),
     integral_dirac, integral_dirac]
   simp only [ENNReal.toReal_inv, ENNReal.toReal_ofNat, smul_eq_mul]
   ring
@@ -278,7 +278,7 @@ private theorem shiftedPair_bracket_count (a : ℝ) {η : ℝ} (hη : 0 < η) (h
         ring
       rw [hw, eLpNorm_const _ two_ne_zero (IsProbabilityMeasure.ne_zero _),
         measure_univ, ENNReal.one_rpow, mul_one,
-        Real.enorm_eq_ofReal (by positivity)]
+        Real.eNorm_eq_ofReal (by positivity)]
       apply (ENNReal.ofReal_lt_ofReal_iff hη).2
       dsimp [ε]
       linarith

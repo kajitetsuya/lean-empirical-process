@@ -602,7 +602,7 @@ theorem lorentzNorm_two_ne_top_of_integrable_rpow {Q : Measure ℝ} [IsProbabili
   have hgm : Measurable g := by
     refine (measurable_one.indicator measurableSet_Ioc).add
       (measurable_const.mul (Measurable.indicator ?_ measurableSet_Ioi))
-    exact (measurable_id.pow_const _).enorm
+    exact (measurable_id.pow_const _).eNorm
   have hpt : ∀ t ∈ Ioi (0 : ℝ), Q {x | t < |x|} ^ (2 : ℝ)⁻¹ ≤ g t := by
     intro t ht
     have ht0 : 0 < t := ht
@@ -611,7 +611,7 @@ theorem lorentzNorm_two_ne_top_of_integrable_rpow {Q : Measure ℝ} [IsProbabili
       rw [Set.indicator_of_mem (show t ∈ Ioc 0 1 from ⟨ht0, h1⟩), Pi.one_apply]
     · refine le_trans ?_ (le_add_left le_rfl)
       rw [Set.indicator_of_mem (show t ∈ Ioi 1 from h1),
-        Real.enorm_eq_ofReal (Real.rpow_nonneg ht0.le _)]
+        Real.eNorm_eq_ofReal (Real.rpow_nonneg ht0.le _)]
       have htr : 0 < t ^ r := Real.rpow_pos_of_pos ht0 r
       have hmk : Q.real {x | t ^ r ≤ |x| ^ r} ≤ m / t ^ r := by
         rw [le_div_iff₀ htr, mul_comm]

@@ -345,7 +345,7 @@ theorem dBL_le_dBL_map_subtypeVal {p : B → Prop} (μ ν : Measure (Subtype p))
     [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] :
     dBL μ ν ≤ dBL (μ.map Subtype.val) (ν.map Subtype.val) := by
   classical
-  have hv : Measurable (Subtype.val : Subtype p → B) := measurable_subtype_coe
+  have hv : Measurable (Subtype.val : Subtype p → B) := measurable_subtypeVal
   have : IsProbabilityMeasure (μ.map Subtype.val) :=
     (Measure.isProbabilityMeasure_map_iff hv.aemeasurable).2 inferInstance
   have : IsProbabilityMeasure (ν.map Subtype.val) :=

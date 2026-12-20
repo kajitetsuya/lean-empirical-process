@@ -187,7 +187,7 @@ theorem tendsto_finMaxSeq (hρ : ∀ h ∈ S, ∑ k, h k ^ 2 ≤ ρ ^ 2) {u : �
   refine hu.induction_on (p := fun s : S => ∑ k, (s : κ → ℝ) k * z k ≤ ⨆ N, finMaxSeq v N z)
     ⟨h, hh⟩ (isClosed_le ?_ continuous_const) fun j => ?_
   · exact continuous_finsetSum _ fun k _ =>
-      ((continuous_apply k).comp continuous_subtype_val).mul continuous_const
+      ((continuous_apply k).comp continuous_subtypeVal).mul continuous_const
   · exact (le_finMaxSeq v le_rfl z).trans (le_ciSup hbdd j)
 
 theorem measurable_linSup (hS : S.Nonempty) (hρ : ∀ h ∈ S, ∑ k, h k ^ 2 ≤ ρ ^ 2) :
@@ -330,7 +330,7 @@ theorem integral_noiseLaw {f : (Fin n → ℝ) → ℝ} (hf : Continuous f) :
 
 /-- The scaled differences `(σ n⁻¹ (g(xᵢ) − f₀(xᵢ)))ᵢ` over `g ∈ F` with
 `ℓ_{Pₙ}(g, f₀) ≤ t`. -/
-def scaledLocalSet (F : Set (𝒳 → ℝ)) (x : Fin n → 𝒳) (f₀ : 𝒳 → ℝ) (σ t : ℝ) :
+noncomputable def scaledLocalSet (F : Set (𝒳 → ℝ)) (x : Fin n → 𝒳) (f₀ : 𝒳 → ℝ) (σ t : ℝ) :
     Set (Fin n → ℝ) :=
   (fun g i => σ * (n : ℝ)⁻¹ * (g (x i) - f₀ (x i))) '' {g | g ∈ F ∧ empNorm x g f₀ ≤ t}
 
@@ -452,7 +452,7 @@ theorem noiseNorm_const_mul (σ : ℝ) (z : Fin n → ℝ) :
 
 theorem continuous_noiseNorm : Continuous (noiseNorm : (Fin n → ℝ) → ℝ) :=
   Real.continuous_sqrt.comp (continuous_const.mul
-    (continuous_finsetSum _ fun i _ => (continuous_apply i).pow 2))
+    (continuous_finsetSum Finset.univ fun i _ => (continuous_apply i).pow 2))
 
 theorem integrable_noiseNorm : Integrable (noiseNorm : (Fin n → ℝ) → ℝ) (noiseLaw n σ) := by
   rw [noiseLaw_eq_map, integrable_map_measure continuous_noiseNorm.aestronglyMeasurable

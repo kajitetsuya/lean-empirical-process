@@ -94,14 +94,14 @@ theorem eLpNorm_truncLow_le {G : 𝒳 → ℝ} (hGm : Measurable G) {K : ℝ} (h
         · rw [indicator_of_notMem (show z ∉ {z | 2 * G z ≤ K} from hz)]
           simp
     _ = ENNReal.ofReal (2 * K)⁻¹ * eLpNorm h 2 P := by
-        rw [heq, eLpNorm_const_smul, Real.enorm_eq_ofReal (by positivity)]
+        rw [heq, eLpNorm_const_smul, Real.eNorm_eq_ofReal (by positivity)]
         congr 1
         simpa only [Real.norm_eq_abs] using eLpNorm_norm (p := 2) (μ := P) h hh.aestronglyMeasurable
 
 /-! ### Brackets for the truncated differences -/
 
 /-- The truncated differences of members of `𝓕`. -/
-def truncDiffs (G : 𝒳 → ℝ) (K : ℝ) (F : Set (𝒳 → ℝ)) : Set (𝒳 → ℝ) :=
+noncomputable def truncDiffs (G : 𝒳 → ℝ) (K : ℝ) (F : Set (𝒳 → ℝ)) : Set (𝒳 → ℝ) :=
   (fun p : (𝒳 → ℝ) × (𝒳 → ℝ) => truncLow G K (p.1 - p.2)) '' (F ×ˢ F)
 
 /-- Brackets of size `< ε` for `𝓕` give brackets of size `< 2(2K)⁻¹ε` for the truncated
@@ -161,7 +161,7 @@ theorem l2BracketingNumber_truncDiffs_le {G : 𝒳 → ℝ} (hGm : Measurable G)
               exact mul_nonneg hc0.le (by linarith)
         _ = ENNReal.ofReal c * eLpNorm (((b (e k).1).2 - (b (e k).1).1) +
               ((b (e k).2).2 - (b (e k).2).1)) 2 P := by
-            rw [eLpNorm_const_smul, Real.enorm_eq_ofReal hc0.le]
+            rw [eLpNorm_const_smul, Real.eNorm_eq_ofReal hc0.le]
         _ < ENNReal.ofReal c * (ENNReal.ofReal ε + ENNReal.ofReal ε) :=
             ENNReal.mul_lt_mul_right (ENNReal.ofReal_pos.2 hc0).ne' ENNReal.ofReal_ne_top hsum
         _ ≤ ENNReal.ofReal (2 * c * ε) := by
@@ -228,7 +228,7 @@ theorem l2BracketingIntegral_truncDiffs_le {G : 𝒳 → ℝ} (hGm : Measurable 
         by_cases hN : l2BracketingNumber P (ENNReal.ofReal s) F = ⊤
         · have : entropyIntegrand (bracketingNumber (L2Admissible P) (l2BracketSize P)
               (ENNReal.ofReal s) F) = ⊤ := by
-            simp only [entropyIntegrand]; exact if_pos hN
+            simp only [entropyIntegrand]; exact ite_eq_left hN
           rw [this, ENNReal.mul_top (by simp)]
           exact le_top
         · have h := l2BracketingNumber_truncDiffs_le (P := P) hGm hK hN

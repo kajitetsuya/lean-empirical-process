@@ -104,7 +104,7 @@ theorem nat_mul_one_sub_le_neg_log {a b : ℝ} (ha : 0 ≤ a) (hb : 0 < b) {n : 
     (hab : b ≤ a ^ n) : n * (1 - a) ≤ -Real.log b := by
   have h1 : a ≤ Real.exp (a - 1) := by linarith [Real.add_one_le_exp (a - 1)]
   have h2 : a ^ n ≤ Real.exp (n * (a - 1)) := by
-    rw [Real.exp_nat_mul]
+    rw [Real.exp_natCast_mul]
     exact pow_le_pow_left₀ ha h1 n
   have h3 : Real.log b ≤ n * (a - 1) :=
     (Real.log_le_iff_le_exp hb).2 (hab.trans h2)
@@ -409,7 +409,7 @@ theorem memLp_two_of_lintegral_map_sq_ne_top {Y : Ω → ℝ} (hY : AEMeasurable
     rw [memLp_two_iff_integrable_sq aestronglyMeasurable_id]
     refine ⟨by fun_prop, ?_⟩
     rw [HasFiniteIntegral]
-    simp_rw [id, Real.enorm_of_nonneg (sq_nonneg _)]
+    simp_rw [id, Real.eNorm_of_nonneg (sq_nonneg _)]
     exact lt_top_iff_ne_top.2 h
   exact (memLp_map_measure_iff aestronglyMeasurable_id hY).1 hid
 
@@ -489,7 +489,7 @@ theorem memLp_two_of_stochBounded_partialSum (hindep : iIndepFun X μ)
     refine ⟨M, hM.mono fun n hn => le_trans (measure_mono fun ω hω => ?_) hn⟩
     have hω' : (M : ℝ) * √(n : ℝ) < |∑ k ∈ range n, Y k ω| := hω
     show (M : ℝ≥0∞) * ENNReal.ofReal √(n : ℝ) < ‖partialSum X n ω‖ₑ
-    rw [partialSum_eq_sum_range_succ, Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_coe_nnreal,
+    rw [partialSum_eq_sum_range_succ, Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_coe_nnreal,
       ← ENNReal.ofReal_mul M.coe_nonneg]
     exact (ENNReal.ofReal_lt_ofReal_iff_of_nonneg (by positivity)).2 hω'
   exact (hident 1).memLp_iff.1 h1
@@ -543,7 +543,9 @@ theorem stochBounded_of_tendstoInDistribution {Y : Ω' → ℝ}
   obtain ⟨M, hM⟩ := exists_eventually_measure_lt_abs_le_of_tendstoInDistribution h hε
   refine ⟨M, ?_⟩
   filter_upwards [hM, eventually_ge_atTop 1] with n hn hn1
-  refine le_trans (measure_mono fun ω (hω : M * √(n : ℝ) < _) => ?_) hn
+  refine le_trans (measure_mono ?_) hn
+  intro ω hω
+  change M * √(n : ℝ) < _ at hω
   have hsq : 0 < √(n : ℝ) := Real.sqrt_pos.2 (by exact_mod_cast hn1)
   show M < |(√(n : ℝ))⁻¹ * ∑ k ∈ range n, X k ω|
   rw [abs_mul, abs_of_pos (inv_pos.2 hsq), lt_inv_mul_iff₀ hsq, mul_comm]
@@ -720,7 +722,9 @@ theorem IsDonsker.memLp_two (hD : IsDonsker P 𝓕) {f : 𝒳 → ℝ} (hf : f �
   obtain ⟨M, hM⟩ := hw.exists_eventually_measure_lt_enorm_le hε
   refine ⟨M, ?_⟩
   filter_upwards [hM, eventually_ge_atTop 1] with n hn hn1
-  refine le_trans (measure_mono fun ω (hω : (M : ℝ) * √(n : ℝ) < |∑ k ∈ range n, X k ω|) => ?_) hn
+  refine le_trans (measure_mono ?_) hn
+  intro ω hω
+  change (M : ℝ) * √(n : ℝ) < |∑ k ∈ range n, X k ω| at hω
   have hsq : 0 < √(n : ℝ) := Real.sqrt_pos.2 (by exact_mod_cast hn1)
   show (M : ℝ≥0∞) < ‖empProcLInfOf P hB (fun i : Fin n => canonSample i ω)‖ₑ
   have hcoord := lp.norm_apply_le_norm ENNReal.top_ne_zero
@@ -760,7 +764,7 @@ theorem IsKac.memLp_two (hK : IsKac P 𝓕) {f : 𝒳 → ℝ} (hf : f ∈ 𝓕)
     obtain ⟨M, hM⟩ := exists_eventually_measure_lt_supNorm_kacSum_le hB hP hw h𝓖 hε
     refine ⟨M, hM.mono fun n hn => ?_⟩
     have heq := measure_partialSum_poissonProc_eq (P := P) hZ (N := fun x : ℝ => ‖x‖ₑ)
-      continuous_enorm.measurable n
+      continuous_eNorm.measurable n
       (measurableSet_Ioi (a := (M : ℝ≥0∞) * ENNReal.ofReal √(n : ℝ)))
     simp only [Set.mem_Ioi] at heq
     rw [heq]
@@ -777,7 +781,7 @@ theorem IsKac.memLp_two (hK : IsKac P 𝓕) {f : 𝒳 → ℝ} (hf : f ∈ 𝓕)
   have hfin : ∫⁻ ω, ENNReal.ofReal (poissonProc Z 0 ω ^ 2) ∂poissonProcLaw P ≠ ⊤ := by
     have := h2.integrable_sq.2
     rw [HasFiniteIntegral] at this
-    simp_rw [Real.enorm_of_nonneg (sq_nonneg _)] at this
+    simp_rw [Real.eNorm_of_nonneg (sq_nonneg _)] at this
     exact this.ne
   have hm : Measurable fun x : ℝ => ENNReal.ofReal (x ^ 2) :=
     ENNReal.measurable_ofReal.comp (measurable_id.pow_const 2)
@@ -817,7 +821,7 @@ theorem IsKac.memLp_two (hK : IsKac P 𝓕) {f : 𝒳 → ℝ} (hf : f ∈ 𝓕)
     rw [memLp_two_iff_integrable_sq hZ.aestronglyMeasurable]
     refine ⟨(hZ.pow_const 2).aestronglyMeasurable, ?_⟩
     rw [HasFiniteIntegral]
-    simp_rw [Real.enorm_of_nonneg (sq_nonneg _)]
+    simp_rw [Real.eNorm_of_nonneg (sq_nonneg _)]
     exact lt_top_iff_ne_top.2 hZfin
   convert hZ2.add (memLp_const c) using 1
   funext x

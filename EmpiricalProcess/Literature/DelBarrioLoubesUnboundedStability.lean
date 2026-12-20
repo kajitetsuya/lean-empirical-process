@@ -993,7 +993,7 @@ theorem eq_map_add_of_isQuadOptimalPlan {P : Measure ℝ} [IsProbabilityMeasure 
   have hopt := isQuadOptimalPlan_shiftPlan P hP1 0 v
   rw [map_add_zero] at hopt
   have hcost : quadPlanCost π' = ENNReal.ofReal (v ^ 2) := by
-    rw [h.2, ← hopt.2, quadPlanCost_shiftPlan, zero_sub, enorm_neg, Real.enorm_eq_ofReal_abs,
+    rw [h.2, ← hopt.2, quadPlanCost_shiftPlan, zero_sub, enorm_neg, Real.eNorm_eq_ofReal_abs,
       ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs]
   have : IsProbabilityMeasure π' := h.1.isProbabilityMeasure
   set g : ℝ × ℝ → ℝ := fun p => p.1 - p.2 with hg
@@ -1011,7 +1011,7 @@ theorem eq_map_add_of_isQuadOptimalPlan {P : Measure ℝ} [IsProbabilityMeasure 
     rw [quadPlanCost]
     congr 1
     funext p
-    rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs]
+    rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs]
   have hgm : Measurable g := by rw [hg]; fun_prop
   have hfi : Integrable (fun p => g p ^ 2) π' := by
     refine ⟨(hgm.pow_const 2).aestronglyMeasurable, ?_⟩
@@ -1019,7 +1019,7 @@ theorem eq_map_add_of_isQuadOptimalPlan {P : Measure ℝ} [IsProbabilityMeasure 
     have e : ∫⁻ p, ‖g p ^ 2‖ₑ ∂π' = ∫⁻ p, ENNReal.ofReal (g p ^ 2) ∂π' := by
       congr 1
       funext p
-      rw [Real.enorm_eq_ofReal_abs, abs_of_nonneg (sq_nonneg _)]
+      rw [Real.eNorm_eq_ofReal_abs, abs_of_nonneg (sq_nonneg _)]
     rw [e, hlin, hcost]
     exact ENNReal.ofReal_lt_top
   have hfe : ∫ p, g p ^ 2 ∂π' = v ^ 2 := by

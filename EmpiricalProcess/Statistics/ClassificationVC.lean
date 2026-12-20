@@ -469,7 +469,7 @@ theorem exists_forall_sum_zeroOneLoss_le (S : Set (X → Bool)) (hS : S.Nonempty
   have hfin : (p '' S).Finite := Set.toFinite _
   obtain ⟨b, hb, hmin⟩ := hfin.toFinset.exists_min_image
     (fun b => ∑ i, if (z i).2 = b i then (0 : ℝ) else 1)
-    (by simpa using hS.image p)
+    (by obtain ⟨b, hb⟩ := hS.image p; exact ⟨b, hfin.mem_toFinset.2 hb⟩)
   obtain ⟨θ, hθ, rfl⟩ := hfin.mem_toFinset.1 hb
   refine ⟨θ, hθ, fun θ' hθ' => ?_⟩
   simpa [zeroOneLoss, hp] using hmin (p θ') (hfin.mem_toFinset.2 ⟨θ', hθ', rfl⟩)

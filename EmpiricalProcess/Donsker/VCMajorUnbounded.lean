@@ -160,7 +160,7 @@ theorem lpPackingNumber_le_cond_of_vanish {Q : Measure 𝒳} [IsFiniteMeasure Q]
   have hat : a ≠ ⊤ := ENNReal.rpow_ne_top_of_nonneg (by norm_num) (measure_ne_top Q S)
   have hind : eLpNorm (S.indicator fun _ => M) 2 Q = ENNReal.ofReal M * a := by
     rw [eLpNorm_indicator_const hS.nullMeasurableSet two_ne_zero ENNReal.ofNat_ne_top,
-      Real.enorm_eq_ofReal hM]
+      Real.eNorm_eq_ofReal hM]
     simp [ha]
   have hrad : ENNReal.ofReal (u * (eLpNorm (S.indicator fun _ => M) 2 Q).toReal) =
       ENNReal.ofReal (u * M) * a := by
@@ -410,7 +410,7 @@ theorem tsum_eLpNorm_indicator_dyadicEnvelopeCell_ne_top {P : Measure 𝒳}
   have h : ∀ j, eLpNorm ((dyadicEnvelopeCell F j).indicator fun _ => (2 : ℝ) ^ j) 2 P =
       ENNReal.ofReal (2 ^ j) * P (dyadicEnvelopeCell F j) ^ (1 / 2 : ℝ) := fun j => by
     rw [eLpNorm_indicator_const (measurableSet_dyadicEnvelopeCell hFm j).nullMeasurableSet
-      two_ne_zero ENNReal.ofNat_ne_top, Real.enorm_eq_ofReal (by positivity)]
+      two_ne_zero ENNReal.ofNat_ne_top, Real.eNorm_eq_ofReal (by positivity)]
     simp
   simp_rw [h]
   exact ne_top_of_le_ne_top (ENNReal.add_ne_top.2 ⟨ENNReal.one_ne_top,
@@ -458,12 +458,12 @@ theorem lintegral_sqrt_measure_ne_top_of_lintegral_rpow {P : Measure 𝒳} [IsPr
         intro z hz
         have hz' : x < F z := hz
         show ENNReal.ofReal (x ^ p) ≤ ‖F z‖ₑ ^ p
-        rw [Real.enorm_eq_ofReal_abs, ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _) hp0]
+        rw [Real.eNorm_eq_ofReal_abs, ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _) hp0]
         exact ENNReal.ofReal_le_ofReal (Real.rpow_le_rpow hx0.le
           (hz'.le.trans (le_abs_self _)) hp0)
       have hmk : P {z | x < F z} ≤ m * ENNReal.ofReal (x ^ (-p)) := by
         refine (measure_mono hsub).trans ((meas_ge_le_lintegral_div
-          (hFm.enorm.pow_const p).aemeasurable (ENNReal.ofReal_pos.2 hxp).ne'
+          (hFm.eNorm.pow_const p).aemeasurable (ENNReal.ofReal_pos.2 hxp).ne'
           ENNReal.ofReal_ne_top).trans (le_of_eq ?_))
         rw [div_eq_mul_inv, ← ENNReal.ofReal_inv_of_pos hxp, Real.rpow_neg hx0.le]
       calc P {z | x < F z} ^ (1 / 2 : ℝ) ≤ (m * ENNReal.ofReal (x ^ (-p))) ^ (1 / 2 : ℝ) :=
@@ -691,11 +691,11 @@ example : IsDonsker (gaussianReal 0 1) clippedIdClass := by
   have hFm : Measurable fun x : ℝ => max x 0 := measurable_id.max measurable_const
   have h3 : ∫⁻ x, ‖max x 0‖ₑ ^ (3 : ℝ) ∂gaussianReal 0 1 ≠ ⊤ := by
     have hmem := memLp_id_gaussianReal (μ := 0) (v := 1) 3
-    have hlt := (eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top (by norm_num) (by simp)
+    have hlt := (eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top (by norm_num) (by simp)
       hmem.aestronglyMeasurable).1 hmem.eLpNorm_lt_top
     refine ne_top_of_le_ne_top hlt.ne (lintegral_mono fun x => ?_)
     have hle : ‖max x 0‖ₑ ≤ ‖x‖ₑ := by
-      rw [Real.enorm_eq_ofReal_abs, Real.enorm_eq_ofReal_abs]
+      rw [Real.eNorm_eq_ofReal_abs, Real.eNorm_eq_ofReal_abs]
       refine ENNReal.ofReal_le_ofReal ?_
       rcases le_total x 0 with h | h
       · rw [max_eq_right h, abs_zero]; exact abs_nonneg _

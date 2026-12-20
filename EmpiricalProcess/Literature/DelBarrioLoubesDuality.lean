@@ -117,7 +117,7 @@ variable [MeasurableSpace 𝒴]
 
 theorem measurable_perturbedCost (hcm : ∀ i, Measurable (c i)) (ε : ℝ) (i : ι) :
     Measurable (perturbedCost c ε i) :=
-  ((hcm i).comp measurable_fst).add (measurable_const.mul (measurable_subtype_coe.comp
+  ((hcm i).comp measurable_fst).add (measurable_const.mul (measurable_subtypeVal.comp
     measurable_snd))
 
 theorem integrable_perturbedCost {Q : Measure 𝒴} [IsFiniteMeasure Q]
@@ -125,7 +125,7 @@ theorem integrable_perturbedCost {Q : Measure 𝒴} [IsFiniteMeasure Q]
     Integrable (perturbedCost c ε i) (Q.prod volume) := by
   have hb : Integrable (fun z : 𝒴 × I => ε * tieSlope ι i * (z.2 : ℝ)) (Q.prod volume) := by
     refine Integrable.of_bound
-      (measurable_const.mul (measurable_subtype_coe.comp measurable_snd)).aestronglyMeasurable
+      (measurable_const.mul (measurable_subtypeVal.comp measurable_snd)).aestronglyMeasurable
       (|ε * tieSlope ι i|) (Eventually.of_forall fun z => ?_)
     rw [Real.norm_eq_abs, abs_mul]
     have : |(z.2 : ℝ)| ≤ 1 := abs_le.2 ⟨by linarith [z.2.2.1], z.2.2.2⟩

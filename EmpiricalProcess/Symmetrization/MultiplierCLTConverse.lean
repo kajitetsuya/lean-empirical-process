@@ -71,7 +71,7 @@ theorem radSupMean_eq_ofReal_sqrt_mul_lintegral_symmetrizedSup (𝓗 : Set (𝒳
   simp only [symmetrizedSup, ENNReal.mul_iSup]
   refine iSup_congr fun h => iSup_congr fun _ => ?_
   set a := ∑ i, boolSign (e i) * h (y i)
-  rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_mul (Real.sqrt_nonneg _)]
+  rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_mul (Real.sqrt_nonneg _)]
   congr 1
   simp only [abs_mul, abs_inv, Nat.abs_cast, abs_of_nonneg (Real.sqrt_nonneg (k : ℝ))]
   rw [← mul_assoc, ← div_eq_mul_inv, Real.sqrt_div_self', one_div]
@@ -243,25 +243,25 @@ theorem lintegral_enorm_mul_radMean_le_radMean_multClass {𝓚 : Set (𝒳 → �
 theorem eLpNorm_two_mul_prod_of_aestronglyMeasurable (Q : Measure ℝ) [SFinite Q]
     {h : 𝒳 → ℝ} (hh : AEStronglyMeasurable h P) :
     eLpNorm (fun y : ℝ × 𝒳 => y.1 * h y.2) 2 (Q.prod P) = eLpNorm id 2 Q * eLpNorm h 2 P := by
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
       (f := fun y : ℝ × 𝒳 => y.1 * h y.2)
       (measurable_fst.aestronglyMeasurable.mul hh.comp_snd),
-    eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
       measurable_id.aestronglyMeasurable,
-    eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top hh,
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top hh,
     ← ENNReal.mul_rpow_of_nonneg _ _ (by norm_num),
-    ← lintegral_prod_mul (measurable_id.enorm.pow_const _).aemeasurable
-      (hh.enorm.pow_const _)]
+    ← lintegral_prod_mul (measurable_id.eNorm.pow_const _).aemeasurable
+      (hh.eNorm.pow_const _)]
   congr 1
   refine lintegral_congr fun y => ?_
-  rw [enorm_mul, ENNReal.mul_rpow_of_nonneg _ _ (by norm_num)]
+  rw [eNorm_mul, ENNReal.mul_rpow_of_nonneg _ _ (by norm_num)]
   rfl
 
 /-- `t h(x) ∈ L₂(Q ⊗ P)` for `ξ ∈ L₂(Q)` and `h ∈ L₂(P)`. -/
 theorem memLp_prod_mul {Q : Measure ℝ} [IsProbabilityMeasure Q] (hQ2 : MemLp id 2 Q)
     {h : 𝒳 → ℝ} (h2 : MemLp h 2 P) :
     MemLp (fun y : ℝ × 𝒳 => y.1 * h y.2) 2 (Q.prod P) := by
-  rw [memLp_iff, eLpNorm_two_mul_prod_of_aestronglyMeasurable Q h2.aestronglyMeasurable]
+  rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero, eLpNorm_two_mul_prod_of_aestronglyMeasurable Q h2.aestronglyMeasurable]
   exact ENNReal.mul_lt_top hQ2.eLpNorm_lt_top h2.eLpNorm_lt_top
 
 omit [IsProbabilityMeasure P] in
@@ -279,7 +279,7 @@ theorem IsPointwiseMeasurable.multClass {𝓕 : Set (𝒳 → ℝ)} (hpm : IsPoi
 
 /-- The centred pair class `{(t, x) ↦ t (f(x) − Pf) : f ∈ 𝓕}` on `ℝ × 𝒳`: its empirical process
 under `Q ⊗ P` is the centred multiplier process `n^{-1/2} ∑ ξᵢ (f(Xᵢ) − Pf)`. -/
-def centredMultClass (P : Measure 𝒳) (𝓕 : Set (𝒳 → ℝ)) : Set (ℝ × 𝒳 → ℝ) :=
+noncomputable def centredMultClass (P : Measure 𝒳) (𝓕 : Set (𝒳 → ℝ)) : Set (ℝ × 𝒳 → ℝ) :=
   (fun f y => y.1 * (f y.2 - ∫ x, f x ∂P)) '' 𝓕
 
 /-- `E ξ (f(X) − Pf) = 0` for every `f` and every law of `ξ` (no integrability needed: if `f` is
@@ -573,7 +573,7 @@ theorem isDonskerL2_of_weakConv_multProcCentredLInf {𝓕 : Set (𝒳 → ℝ)}
 theorem lintegral_enorm_ne_zero_of_integral_sq_pos {Q : Measure ℝ} (h : 0 < ∫ t, t ^ 2 ∂Q) :
     ∫⁻ x, ‖x‖ₑ ∂Q ≠ 0 := by
   intro h0
-  have hae := (lintegral_eq_zero_iff measurable_enorm).1 h0
+  have hae := (lintegral_eq_zero_iff measurable_eNorm).1 h0
   have : ∫ t, t ^ 2 ∂Q = 0 := by
     rw [integral_congr_ae (hae.mono fun t ht => show t ^ 2 = (0 : ℝ → ℝ) t by
       have ht' : t = 0 := by simpa using ht

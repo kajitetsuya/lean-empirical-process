@@ -196,7 +196,7 @@ noncomputable def envelope : Value → ℝ := criterion
 /-- The value-space function class is the singleton observable criterion.
 Concrete example for the observable refinement of van der Vaart and Wellner
 (2023), Lemma 3.13.14, p.575; standing conditions pp.569–570. -/
-def criterionClass : Set (Value → ℝ) := {criterion}
+noncomputable def criterionClass : Set (Value → ℝ) := {criterion}
 
 /-- The value-space scalar criterion is Borel measurable.
 Concrete example for the observable refinement of van der Vaart and Wellner
@@ -258,7 +258,7 @@ private theorem power_integrableOn_Ioo : IntegrableOn power (Ioo (0 : ℝ) 1) :=
   have hp : IntegrableOn (fun t : ℝ => t ^ (-3 / 4 : ℝ)) (Ioo 0 1) :=
     (intervalIntegral.integrableOn_Ioo_rpow_iff (by norm_num : (0 : ℝ) < 1)).mpr
       (by norm_num)
-  exact (integrableOn_congr_fun (fun t ht => power_eq_rpow ht.1) measurableSet_Ioo).mpr hp
+  exact (integrableOn_congr_fun (s := Ioo (0 : ℝ) 1) (fun t ht => power_eq_rpow ht.1) measurableSet_Ioo).mpr hp
 
 private theorem power_integrable_uniform : Integrable power uniform := by
   exact (integrableOn_Icc_iff_integrableOn_Ioo (μ := (volume : Measure ℝ))
@@ -304,7 +304,7 @@ theorem criterion_row_one_eLpNorm_eq_top : eLpNorm (criterion ∘ row 1) 2 law =
   have hc : eLpNorm (fun t => power (clamp t)) 2 uniform = ⊤ := by
     by_contra htop
     have hp : MemLp (fun t => power (clamp t)) 2 uniform :=
-      lt_top_iff_ne_top.mpr htop
+      (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 (lt_top_iff_ne_top.mpr htop)
     apply square_power_not_integrable_uniform
     exact hp.integrable_sq.congr (power_clamp_ae.mono fun t ht => congrArg (fun r => r ^ 2) ht)
   have heq : criterion ∘ row 1 = (fun t => power (clamp t)) ∘ Prod.snd := by
@@ -384,7 +384,7 @@ theorem envelope_eventually_eLpNorm_bounded : ∃ C : ℝ, ∀ᶠ n : ℕ in atT
         simpa only [Function.comp_def, Real.norm_eq_abs] using hbound n hn z
     _ = ENNReal.ofReal M := by
         rw [eLpNorm_const' M (by norm_num) (by norm_num)]
-        simp [Real.enorm_eq_ofReal_abs, abs_of_nonneg (by linarith : 0 ≤ M)]
+        simp [Real.eNorm_eq_ofReal_abs, abs_of_nonneg (by linarith : 0 ≤ M)]
 
 private theorem tendsto_scalarRow (t : ℝ) : Tendsto (fun n => scalarRow n t) atTop (𝓝 1) := by
   have hi : Tendsto (fun n : ℕ => (Real.sqrt n)⁻¹) atTop (𝓝 (0 : ℝ)) :=
@@ -587,7 +587,7 @@ theorem remainder_zero (ω : ℕ → Data) : remainder 0 ω = 0 := by
 Concrete example for the observable refinement of van der Vaart and Wellner
 (2023), Lemma 3.13.14, p.575; standing conditions pp.569–570. -/
 theorem measurable_remainder (n : ℕ) : Measurable (remainder n) := by
-  exact measurable_const.mul (Finset.measurable_sum Finset.univ fun i _ =>
+  exact measurable_const.mul (Finset.measurable_sum (Finset.univ : Finset (Fin n)) fun i _ =>
     (((measurable_criterion_row n).sub measurable_criterion_eta0).comp
       (measurable_pi_apply (i : ℕ))).sub measurable_const)
 

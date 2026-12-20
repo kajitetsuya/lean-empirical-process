@@ -31,8 +31,8 @@ private theorem empirical_radius_le_sq_deviation (P : Measure 𝒳) [IsProbabili
       (B ^ (2 : ℝ) + empiricalSup P ((fun f z => f z ^ 2) '' G) n y) ^ (2 : ℝ)⁻¹ := by
   refine iSup₂_le fun f hf => (ENNReal.le_rpow_inv_iff two_pos).2 ?_
   have hfm := hm f (hDG hf)
-  have hf2 : MemLp f 2 P := (eLpNorm_mono_real hfm.aestronglyMeasurable
-    (hGF f (hDG hf))).trans_lt hF2
+  have hf2 : MemLp f 2 P := (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 <|
+    (eLpNorm_mono_real hfm.aestronglyMeasurable (hGF f (hDG hf))).trans_lt hF2.eLpNorm_lt_top
   have hiN := integrable_empiricalMeasure y (hfm.pow_const 2)
   rw [eLpNorm_rpow_two_eq_ofReal_integral hfm hiN,
     integral_empiricalMeasure y (hfm.pow_const 2)]
@@ -54,7 +54,7 @@ private theorem empirical_radius_le_sq_deviation (P : Measure 𝒳) [IsProbabili
         ENNReal.ofReal_add_le
     _ ≤ ‖(n : ℝ)⁻¹ * ∑ i, (f (y i) ^ 2 - m)‖ₑ + B ^ (2 : ℝ) := by
       gcongr
-      rw [Real.enorm_eq_ofReal_abs]
+      rw [Real.eNorm_eq_ofReal_abs]
       exact ENNReal.ofReal_le_ofReal (le_abs_self _)
     _ ≤ _ := by rw [add_comm]; exact add_le_add le_rfl hs
 
@@ -180,7 +180,8 @@ theorem tendsto_outerLIntegral_empProcSup_of_pMeasurable_uniformEntropy
     exact ENNReal.ofReal_le_ofReal (le_add_of_nonneg_right (by positivity))
   have hratio : s n / ENNReal.ofReal (τ n) ≤ 1 :=
     ENNReal.div_le_of_le_mul (by simpa only [one_mul] using hsτ)
-  have hF2n : MemLp (F n) 2 P := (hF2 n).trans_lt ENNReal.ofReal_lt_top
+  have hF2n : MemLp (F n) 2 P := (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2
+    ((hF2 n).trans_lt ENNReal.ofReal_lt_top)
   have hFi := hF2n.integrable one_le_two
   have hi : ∀ f ∈ D n, Integrable f P := fun f hf =>
     hFi.mono' ((hD n).1 f hf).aestronglyMeasurable (Eventually.of_forall fun z => by

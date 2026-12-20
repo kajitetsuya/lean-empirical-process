@@ -251,7 +251,7 @@ theorem measure_lt_sup_resample_le (hN : IsSupNormLike N) (v : Fin n → E) (c :
   convert h using 3
   · ext ω
     simp only [mem_preimage, mem_ofPred_eq, resamplePairs, maxTerm, pairDiffSeq]
-    rw [← sup_fin_add_one_eq_sup_Icc (fun k => N (v (ω k).1 - v (ω k).2))]
+    rw [← sup_fin_add_one_eq_sup_Icc (fun k => N (v (ω k).1 - v (ω k).2))] <;> rfl
   · ext ω
     simp only [mem_preimage, mem_ofPred_eq, resamplePairs, partialSum, pairDiffSeq]
     rw [← sum_fin_add_one_eq_seqSum (fun k => v (ω k).1 - v (ω k).2)]
@@ -280,7 +280,7 @@ theorem nat_mul_unifMeasure_lt_le (hN : IsSupNormLike N) (v : Fin n → E) (c : 
     congr 1
     ext ω
     simp only [mem_preimage, mem_ofPred_eq, resamplePairs, pairDiffSeq]
-    rw [← sup_fin_add_one_eq_sup_Icc (fun k => N (v (ω k).1 - v (ω k).2))]
+    rw [← sup_fin_add_one_eq_sup_Icc (fun k => N (v (ω k).1 - v (ω k).2))] <;> rfl
   have hhalf : 2 * μ' {ω | c < (Finset.Icc 1 n).sup fun i => N (pairDiffSeq v i ω)} ≤ 1 :=
     calc 2 * μ' {ω | c < (Finset.Icc 1 n).sup fun i => N (pairDiffSeq v i ω)} ≤ 2 * (2 * q) := by
           gcongr
@@ -415,12 +415,12 @@ omit [MeasurableSpace 𝒳] in
 theorem envSup_le_ofReal {𝓕 : Set (𝒳 → ℝ)} (h𝓖𝓕 : 𝓖 ⊆ 𝓕) {G : 𝒳 → ℝ}
     (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) (z : 𝒳) : envSup 𝓖 z ≤ ENNReal.ofReal (G z) :=
   iSup₂_le fun g hg => by
-    rw [Real.enorm_eq_ofReal_abs]
+    rw [Real.eNorm_eq_ofReal_abs]
     exact ENNReal.ofReal_le_ofReal (hG g (h𝓖𝓕 hg) z)
 
 theorem measurable_envSup (h𝓖c : 𝓖.Countable) (h𝓖m : ∀ g ∈ 𝓖, Measurable g) :
     Measurable (envSup 𝓖) :=
-  Measurable.biSup _ h𝓖c fun g hg => (h𝓖m g hg).enorm
+  Measurable.biSup _ h𝓖c fun g hg => (h𝓖m g hg).eNorm
 
 /-- The values `(g(x_k))_{g ∈ 𝓖}` of the class at the `k`-th observation. -/
 def classVals (𝓖 : Set (𝒳 → ℝ)) {n : ℕ} (x : Fin n → 𝒳) (k : Fin n) : 𝓖 → ℝ :=
@@ -444,7 +444,7 @@ theorem supNorm_sum_classVals_sub_le {n : ℕ} (x : Fin n → 𝒳) (I J : Fin n
     simp only [Finset.sum_apply, Pi.sub_apply, classVals, ← Finset.sum_sub_distrib]
     exact Finset.sum_congr rfl fun j _ => by ring
   rw [h]
-  refine enorm_sub_le.trans (add_le_add ?_ ?_)
+  refine eNorm_sub_le.trans (add_le_add ?_ ?_)
   · exact le_iSup₂_of_le (f := fun (g : 𝒳 → ℝ) (_ : g ∈ 𝓖) =>
       ‖∑ j, (g (x (I j)) - (n : ℝ)⁻¹ * ∑ i, g (x i))‖ₑ) (g : 𝒳 → ℝ) g.2 le_rfl
   · exact le_iSup₂_of_le (f := fun (g : 𝒳 → ℝ) (_ : g ∈ 𝓖) =>
@@ -1301,13 +1301,13 @@ theorem isGlivenkoCantelli_of_weakConv_bootProcLInf_of_envelope (hpm : IsPointwi
     intro n hn ω
     simp only [canonEmpiricalSup, ofReal_abs_empDev_eq P hn, ENNReal.mul_iSup]
     refine iSup_congr fun g => iSup_congr fun _ => ?_
-    rw [enorm_mul, Real.enorm_of_nonneg (inv_nonneg.2 (Nat.cast_nonneg _))]
+    rw [eNorm_mul, Real.eNorm_of_nonneg (inv_nonneg.2 (Nat.cast_nonneg _))]
     rfl
   have hint : ∀ n, 0 < n → ∫⁻ ω, canonEmpiricalSup P 𝓖 n ω ∂canonLaw P = D n := by
     intro n hn
     have hΦ : Measurable fun x : Fin n → 𝒳 => ⨆ g ∈ 𝓖, ‖∑ i, (g (x i) - ∫ z, g z ∂P)‖ₑ :=
       Measurable.biSup _ h𝓖c fun g hg => (Finset.measurable_sum _ fun i _ =>
-        ((h𝓖m g hg).comp (measurable_pi_apply i)).sub_const _).enorm
+        ((h𝓖m g hg).comp (measurable_pi_apply i)).sub_const _).eNorm
     have hseqm : Measurable (seqTake (𝒳 := 𝒳) n) :=
       measurable_pi_iff.2 fun i => measurable_pi_apply _
     simp only [hsup n hn]

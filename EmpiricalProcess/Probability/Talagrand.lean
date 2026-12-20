@@ -345,8 +345,9 @@ omit [IsProbabilityMeasure P] in
 private theorem measurable_empProc'' {f : 𝒳 → ℝ} (hf : Measurable f) :
     Measurable fun y : Fin n → 𝒳 => empProc P f y := by
   unfold empProc
-  exact measurable_const.mul (Finset.measurable_sum _ fun i _ =>
-    (hf.comp (measurable_pi_apply i)).sub measurable_const)
+  have hsum : Measurable fun y : Fin n → 𝒳 => ∑ i, (f (y i) - ∫ z, f z ∂P) :=
+    Finset.measurable_fun_sum _ fun i _ => (hf.comp (measurable_pi_apply i)).sub_const _
+  exact hsum.const_mul (√(n : ℝ))⁻¹
 
 private theorem integral_empProc' {f : 𝒳 → ℝ} (hf : Integrable f P) :
     ∫ y, empProc P f y ∂(Measure.pi fun _ : Fin n => P) = 0 := by

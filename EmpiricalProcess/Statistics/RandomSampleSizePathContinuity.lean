@@ -184,7 +184,7 @@ theorem continuousAt_randomTimeSliceLInf {M : ℝ} (hM : 0 < M)
     rw [hvdef, Set.coe_projIcc]
     exact lt_max_of_lt_right (lt_min hM hr)
   have ha : ContinuousAt a r :=
-    ((Real.continuous_sqrt.comp (continuous_subtype_val.comp continuous_projIcc)).continuousAt).inv₀
+    ((Real.continuous_sqrt.comp (continuous_subtypeVal.comp continuous_projIcc)).continuousAt).inv₀
       (Real.sqrt_pos.2 hvr).ne'
   have hh : ContinuousAt h (z, r) := by
     rw [Metric.continuousAt_iff]
@@ -452,7 +452,9 @@ theorem IsDonsker.weakConv_empProcLInfOf_randomIndex_natCast {𝓕 : Set (𝒳 �
       exact lt_min hp hm'
     · intro ε hε
       refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds (hN ε hε)
-        (fun _ => bot_le) (fun n => measure_mono fun p (hp : ε < dist _ _) => ?_)
+        (fun _ => bot_le) (fun n => measure_mono ?_)
+      intro p hp
+      simp only [Set.mem_ofPred_eq] at hp
       show ε < dist ((N n p : ℝ) / n) (ν p)
       have e : ((min (N n p) (m * n) : ℕ) : ℝ) / n = min ((N n p : ℝ) / n) m := by
         rcases Nat.eq_zero_or_pos n with rfl | hn

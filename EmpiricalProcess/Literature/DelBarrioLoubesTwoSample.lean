@@ -336,9 +336,9 @@ theorem measurable_remainder₂ (hTm : ∀ n m, Measurable (Function.uncurry (T 
     Measurable (fun z : ℕ → 𝒳 => remainder₂ T a₀ c₀ n m (evenCoords z) (oddCoords z)) := by
   simp only [remainder₂]
   refine (((hTm n m).comp (measurable_evenCoords.prodMk measurable_oddCoords)).sub
-    (measurable_const.mul (Finset.measurable_sum _ fun j _ =>
+    (measurable_const.mul (Finset.measurable_sum (Finset.range n) fun j _ =>
       ha₀m.comp ((measurable_pi_apply j).comp measurable_evenCoords)))).sub
-    (measurable_const.mul (Finset.measurable_sum _ fun k _ =>
+    (measurable_const.mul (Finset.measurable_sum (Finset.range m) fun k _ =>
       hc₀m.comp ((measurable_pi_apply k).comp measurable_oddCoords)))
 
 omit [MeasurableSpace 𝒳] in
@@ -858,10 +858,10 @@ theorem indepFun_normalizedSum (hXm : ∀ j, Measurable (X j)) (hYm : ∀ k, Mea
     (Real.sqrt n)⁻¹ * (∑ j ∈ range n, a₀ (z (2 * j)) - n * eA)
   let Ψ : (ℕ → 𝒳) → ℝ := fun z =>
     (Real.sqrt m)⁻¹ * (∑ l ∈ range m, c₀ (z (2 * l + 1)) - m * eC)
-  have hΦ : Measurable Φ := measurable_const.mul ((Finset.measurable_sum _ fun j _ =>
-    ha₀m.comp (measurable_pi_apply _)).sub measurable_const)
-  have hΨ : Measurable Ψ := measurable_const.mul ((Finset.measurable_sum _ fun l _ =>
-    hc₀m.comp (measurable_pi_apply _)).sub measurable_const)
+  have hΦ : Measurable Φ := measurable_const.mul ((Finset.measurable_sum (Finset.range n) fun j _ =>
+    ha₀m.comp (measurable_pi_apply (2 * j))).sub measurable_const)
+  have hΨ : Measurable Ψ := measurable_const.mul ((Finset.measurable_sum (Finset.range m) fun l _ =>
+    hc₀m.comp (measurable_pi_apply (2 * l + 1))).sub measurable_const)
   have hΦd : DependsOn Φ (((range n).image (2 * ·) : Finset ℕ) : Set ℕ) := by
     intro z z' h
     have hs : ∑ j ∈ range n, a₀ (z (2 * j)) = ∑ j ∈ range n, a₀ (z' (2 * j)) :=
@@ -1159,9 +1159,9 @@ theorem twoSampleMean_hyps (ha₀m : Measurable a₀) {K L : ℝ} (ha₀K : ∀ 
     fun l n m => by simpa [hY0] using tendsto_const_nhds⟩
   · change Measurable fun p : (ℕ → 𝒳) × (ℕ → 𝒳) => twoSampleMean a₀ c₀ n m p.1 p.2
     simp only [twoSampleMean]
-    exact (measurable_const.mul (Finset.measurable_sum _ fun j _ =>
+    exact (measurable_const.mul (Finset.measurable_sum (range n) fun j _ =>
       ha₀m.comp ((measurable_pi_apply j).comp measurable_fst))).add
-      (measurable_const.mul (Finset.measurable_sum _ fun k _ =>
+      (measurable_const.mul (Finset.measurable_sum (range m) fun k _ =>
         hc₀m.comp ((measurable_pi_apply k).comp measurable_snd)))
   · exact (abs_add_le _ _).trans
       (add_le_add (abs_inv_mul_sum_le ha₀K n x) (abs_inv_mul_sum_le hc₀L m y))

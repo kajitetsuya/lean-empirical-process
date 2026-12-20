@@ -687,7 +687,7 @@ theorem exists_mem_lipUnitClass_solution : ∃ S, 0 < S ∧ ∀ g ∈ lipUnitCla
   refine ⟨S, hSpos, fun g hg => ?_⟩
   have hg1 : ∀ z, |g z| ≤ 1 := abs_le_one_of_mem_lipUnitClass hg
   set gZ : Icc (-M) M →ᵇ ℝ := mkOfCompact ⟨fun z => g z, hg.2.continuous.comp
-    continuous_subtype_val⟩ with hgZ
+    continuous_subtypeVal⟩ with hgZ
   have hgZn : ‖gZ‖ ≤ 1 := (norm_le zero_le_one).2 fun z => by
     simpa [Real.norm_eq_abs, hgZ] using hg1 z
   obtain ⟨h, hh, hnorm, hlip⟩ := hsol gZ

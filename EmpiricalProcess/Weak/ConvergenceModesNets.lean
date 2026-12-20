@@ -271,8 +271,9 @@ theorem typewriter_tendstoOuterProb_and_not_tendstoOuterAS :
   intro ε hε
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
     tendsto_volume_typewriterInterval (fun _ => zero_le) fun n => ?_
-  refine (measure_mono fun ω (hω : ε < dist (typewriter n ω) 0) => ?_).trans
-    (Measure.restrict_apply_le _ _)
+  refine le_trans (measure_mono ?_) (Measure.restrict_apply_le _ _)
+  intro ω hω
+  change ε < dist (typewriter n ω) 0 at hω
   by_contra hn
   simp [typewriter, hn] at hω
   linarith
@@ -395,7 +396,7 @@ theorem exists_tendsto_asymptoticallyMeasurable_and_not_tendstoOuterAS :
   set X : ℕ → ℝ → ℝ := fun n => (typewriterInterval n ∩ B n).indicator fun _ => 1 with hXdef
   have hXI : ∀ n ω, X n ω ≠ 0 → ω ∈ typewriterInterval n := fun n ω h => by
     by_contra hω
-    exact h (indicator_of_notMem (fun h' => hω h'.1) _)
+    exact h (indicator_of_notMem (show ω ∉ typewriterInterval n ∩ B n from fun h' => hω h'.1) _)
   have hνI : Tendsto (fun n => ν (typewriterInterval n)) atTop (𝓝 0) :=
     tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds tendsto_volume_typewriterInterval
       (fun _ => zero_le) fun _ => Measure.restrict_apply_le _ _
@@ -408,7 +409,7 @@ theorem exists_tendsto_asymptoticallyMeasurable_and_not_tendstoOuterAS :
       exact this
     obtain ⟨N, hN⟩ := this
     refine tendsto_const_nhds.congr' (eventually_atTop.2 ⟨N, fun n hn => ?_⟩)
-    exact (indicator_of_notMem (fun h => hN (hBanti hn h.2)) _).symm
+    exact (indicator_of_notMem (show ω ∉ typewriterInterval n ∩ B n from fun h => hN (hBanti hn h.2)) _).symm
   · set c := |f 1 - f 0|
     have hbound : ∀ n, outerExp ν (fun ω => f (X n ω)) - innerExp ν (fun ω => f (X n ω)) ≤
         2 * c * ν.real (typewriterInterval n) := fun n => by
@@ -470,7 +471,7 @@ theorem exists_tendstoOuterAS_and_not_asymptoticallyMeasurable :
   refine ⟨X, fun ω => ?_, ?_, fun h => ?_⟩
   · refine tendsto_const_nhds.congr' ?_
     filter_upwards [hev ω] with α hα
-    exact (indicator_of_notMem (fun h => h.1 hα) _).symm
+    exact (indicator_of_notMem (show ω ∉ S α from fun h => h.1 hα) _).symm
   · set g : ℝ → ℝ≥0∞ := B.indicator fun _ => 1
     refine ⟨fun α => (↑α : Set ℝ)ᶜ.indicator (measurableCover ν g), fun α => ⟨?_, ?_⟩, ?_⟩
     · exact (measurable_measurableCover _ _).indicator α.finite_toSet.measurableSet.compl

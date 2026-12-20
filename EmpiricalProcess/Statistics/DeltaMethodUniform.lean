@@ -304,7 +304,7 @@ example : UniformHadamardDirDiff (fun x : ℝ => x ^ 2) univ 1 univ (fun h => 2 
     simp only [smul_eq_mul]
     convert this.hasDerivWithinAt using 1
     simp
-  · exact ((show Continuous fun p : ℝ × ℝ => 2 * p.1 * p.2 by fun_prop).tendsto _).mono_left
+  · exact ((show Continuous fun p : ℝ × ℝ => 2 * p.1 * p.2 by fun_prop).tendsto (1, h)).mono_left
       nhdsWithin_le_nhds
 
 /-- The square map on `ℝ` has Fréchet derivative `h ↦ 2ϑh` at `ϑ`, in the form produced by
@@ -342,7 +342,7 @@ example : UniformHadamardDirDiff (fun x : ℝ => x ^ 2) (Ici 0) 0 univ
     (D₁ := ⊤) (fun _ _ _ _ => Submodule.mem_top)
     (fun ϑ _ => (HasFDerivWithinAt.hadamardDiff (hasFDerivAt_sq_smulRight ϑ).hasFDerivWithinAt
       _).hadamardDirDiff)
-    (fun _ _ => (continuous_sq_smulRight_apply.tendsto _).mono_left nhdsWithin_le_nhds)
+    (fun h _ => (continuous_sq_smulRight_apply.tendsto (0, h)).mono_left nhdsWithin_le_nhds)
 
 end UniformDiff
 

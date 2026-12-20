@@ -265,19 +265,23 @@ theorem negContrastSupMean_le_two_mul_integral_signedRademacherMean {P : Measure
   set M := signedRademacherMean n S m with hM
   -- measurability
   have hT'm : Measurable T' := by
-    refine Measurable.iSup fun θ => measurable_const.mul (Finset.measurable_sum _ fun i _ => ?_)
+    refine Measurable.iSup fun θ => measurable_const.mul (Finset.measurable_sum Finset.univ
+      (f := fun i (x : Fin n → 𝒳) => ∫ z, m θ z ∂P - m θ (x i)) fun i _ => ?_)
     exact measurable_const.sub ((hm θ θ.2).comp (measurable_pi_apply i))
   have hDem : ∀ e, Measurable (De e) := fun e => by
-    refine Measurable.iSup fun θ => measurable_const.mul (Finset.measurable_sum _ fun i _ => ?_)
+    refine Measurable.iSup fun θ => measurable_const.mul (Finset.measurable_sum Finset.univ
+      (f := fun i (p : (Fin n → 𝒳) × (Fin n → 𝒳)) => boolSign (e i) * (m θ (p.2 i) - m θ (p.1 i))) fun i _ => ?_)
     exact measurable_const.mul
       (((hm θ θ.2).comp ((measurable_pi_apply i).comp measurable_snd)).sub
         ((hm θ θ.2).comp ((measurable_pi_apply i).comp measurable_fst)))
   have hDm : Measurable D := by
-    refine Measurable.iSup fun θ => measurable_const.mul (Finset.measurable_sum _ fun i _ => ?_)
+    refine Measurable.iSup fun θ => measurable_const.mul (Finset.measurable_sum Finset.univ
+      (f := fun i (p : (Fin n → 𝒳) × (Fin n → 𝒳)) => m θ (p.2 i) - m θ (p.1 i)) fun i _ => ?_)
     exact ((hm θ θ.2).comp ((measurable_pi_apply i).comp measurable_snd)).sub
       ((hm θ θ.2).comp ((measurable_pi_apply i).comp measurable_fst))
   have hRm : ∀ e, Measurable fun x => R x e := fun e => by
-    refine Measurable.iSup fun θ => measurable_const.mul (Finset.measurable_sum _ fun i _ => ?_)
+    refine Measurable.iSup fun θ => measurable_const.mul (Finset.measurable_sum Finset.univ
+      (f := fun i (x : Fin n → 𝒳) => boolSign (e i) * m θ (x i)) fun i _ => ?_)
     exact measurable_const.mul ((hm θ θ.2).comp (measurable_pi_apply i))
   -- bounds
   have hT'b : ∀ x, |T' x| ≤ √(n : ℝ) * (2 * B) := fun x =>
@@ -489,7 +493,8 @@ theorem signedRademacherMean_indicator_le {S : Set Θ} (hS : S.Nonempty) (A : Θ
       · simp only [h, Set.indicator_of_mem, Pi.one_apply, decide_true, ite_true]; ring
       · simp only [h, not_false_eq_true, Set.indicator_of_notMem, decide_false]; norm_num; ring
     rw [heq]
-    exact Finset.le_sup' (fun v => ∑ i, boolSign (e i) * v i) (hpat θ θ.2)
+    exact Finset.le_sup' (s := V) (b := φ (fun i => decide (y i ∈ A θ)))
+      (fun v => ∑ i, boolSign (e i) * v i) (hpat θ θ.2)
   unfold signedRademacherMean
   calc ((2 : ℝ) ^ n)⁻¹ * ∑ e, signedRademacherSup n S
         (fun θ z => (A θ).indicator 1 z - 1 / 2) y e
@@ -540,9 +545,10 @@ theorem negContrastSupMean_le_sqrt_two_mul_integral_log_patternCount (P : Measur
     nlinarith [Real.sq_sqrt this, sq_nonneg (√(G y) - 1)]
   have hRm : ∀ e, Measurable fun x => signedRademacherSup n S m x e := fun e => by
     have := hSc.to_subtype
-    refine Measurable.iSup fun θ => measurable_const.mul (Finset.measurable_sum _ fun i _ => ?_)
+    refine Measurable.iSup fun θ => measurable_const.mul (Finset.measurable_sum Finset.univ
+      (f := fun i (x : Fin n → 𝒳) => boolSign (e i) * m θ (x i)) fun i _ => ?_)
     exact measurable_const.mul ((hm θ θ.2).comp (measurable_pi_apply i))
-  have hMm : Measurable M := measurable_const.mul (Finset.measurable_sum _ fun e _ => hRm e)
+  have hMm : Measurable M := measurable_const.mul (Finset.measurable_sum Finset.univ fun e _ => hRm e)
   have hpt : ∀ y, M y ≤ 1 / 2 * √(G y) := fun y =>
     signedRademacherMean_indicator_le ⟨_, hS.some_mem⟩ A hn y
   have hMlow : ∀ y, -(√(n : ℝ) * (1 / 2)) ≤ M y := by

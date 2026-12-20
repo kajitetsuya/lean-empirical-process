@@ -244,7 +244,7 @@ theorem tendsto_charFun_stepMartingale_of_condLindeberg
       rw [← sum_range_indicator_lt_mul_eq_sum_range hle, Finset.mul_sum]
       exact Finset.sum_congr rfl fun i' _ => by ring
     show (ε < |∑ i, ∑ j, u i * u j * predictableQuadVar (M n) (ℱ n) (μ n)
-        (N n (min (t i) (t j))) ω - ∑ i, ∑ j, u i * u j * C (min (t i) (t j))|) =
+        (N n (min (t i) (t j))) ω - ∑ i, ∑ j, u i * u j * C (min (t i) (t j))|) ↔
       (ε < |condVarSum (D n) (ℱ n) (μ n) (N n T) ω - q|)
     rw [key]
   -- the conditional Lindeberg condition
@@ -474,11 +474,12 @@ private theorem abs_walkW_le (n k : ℕ) (ω : ℕ → Bool) : |walkW n k ω| �
   simp [stepW, abs_signW]
 
 private theorem measurable_walkW (n k : ℕ) : Measurable (walkW n k) :=
-  measurable_const.mul (Finset.measurable_sum _ fun j _ => measurable_stepW (j + 1))
+  measurable_const.mul (Finset.measurable_sum (Finset.range k) fun j _ => measurable_stepW (j + 1))
 
 private theorem martingale_walkW (n : ℕ) : Martingale (walkW n) filtrationW coinsW := by
   have hadp : StronglyAdapted filtrationW (walkW n) := fun k => by
-    refine (stronglyMeasurable_const.mul (Finset.stronglyMeasurable_fun_sum _ fun j hj => ?_))
+    refine (stronglyMeasurable_const.mul (Finset.stronglyMeasurable_fun_sum
+      (Finset.range k) (f := fun j => stepW (j + 1)) fun j hj => ?_))
     exact (Filtration.stronglyAdapted_natural (u := stepW)
       (fun j => (measurable_stepW j).stronglyMeasurable) (j + 1)).mono
       (filtrationW.mono (Nat.succ_le_of_lt (Finset.mem_range.1 hj)))

@@ -6,6 +6,9 @@ homepage = "https://github.com/kajitetsuya/lean-empirical-process"
 keywords = ["math", "probability", "statistics"]
 defaultTargets = ["EmpiricalProcess"]
 
+# Preserve the current import visibility when using modular Mathlib.
+allowNonModules = true
+
 [leanOptions]
 pp.unicode.fun = true
 relaxedAutoImplicit = false
@@ -15,7 +18,7 @@ maxSynthPendingDepth = 3
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "v4.35.0"
+rev = "v4.37.1"
 
 [[lean_lib]]
 name = "EmpiricalProcess"

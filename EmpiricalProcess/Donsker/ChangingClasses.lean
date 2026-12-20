@@ -109,7 +109,7 @@ theorem coveringIntegral_image_evalVec_le {𝓕 : Set (𝒳 → ℝ)} {F : 𝒳 
   · -- all sample vectors vanish
     have hsub : evalVec y '' 𝓕 ⊆ {0} := by
       rintro _ ⟨f, hf, rfl⟩
-      exact enorm_eq_zero.1 (le_antisymm ((hnorm f hf).trans hN0.le) bot_le)
+      exact eNorm_eq_zero.1 (le_antisymm ((hnorm f hf).trans hN0.le) bot_le)
     have hpk : ∀ ε : ℝ≥0, (Metric.packingNumber ε (evalVec y '' 𝓕) : ℝ≥0∞) ≤ 1 := by
       intro ε
       have h1 : Metric.packingNumber ε (evalVec y '' 𝓕) ≤ 1 :=
@@ -186,7 +186,7 @@ theorem enorm_sqDev_le_of_tendsto (P : Measure 𝒳) [IsProbabilityMeasure P]
       (Eventually.of_forall fun z => ((ha z).sub (hb z)).pow 2)
     rw [Real.norm_of_nonneg (sq_nonneg _)]
     exact sq_sub_le_four_mul_sq (haF k z) (hbF k z)
-  have hlim := (hsum.sub hint).enorm
+  have hlim := (hsum.sub hint).eNorm
   refine le_of_tendsto' hlim fun k => ?_
   exact le_iSup₂_of_le (a k) (ha𝓖 k) (le_iSup₂_of_le (b k) (hb𝓖 k) le_rfl)
 
@@ -233,7 +233,7 @@ theorem lintegral_sqTail_eq (P : Measure 𝒳) {F : 𝒳 → ℝ} (hF2 : MemLp F
 theorem lintegral_ofReal_add_one_sq_le (P : Measure 𝒳) [IsProbabilityMeasure P] {F : 𝒳 → ℝ}
     (hFm : Measurable F) {C : ℝ≥0∞} (hF : eLpNorm F 2 P ≤ C) :
     ∫⁻ z, ENNReal.ofReal ((F z + 1) ^ 2) ∂P ≤ 2 * C ^ 2 + 2 := by
-  have hq : Measurable fun z => ‖F z‖ₑ ^ (2 : ℝ) := hFm.enorm.pow_const _
+  have hq : Measurable fun z => ‖F z‖ₑ ^ (2 : ℝ) := hFm.eNorm.pow_const _
   have hpt : ∀ z, ENNReal.ofReal ((F z + 1) ^ 2) ≤ 2 * ‖F z‖ₑ ^ (2 : ℝ) + 2 := by
     intro z
     rw [← ofReal_norm, ENNReal.ofReal_rpow_of_nonneg (norm_nonneg _) (by norm_num),
@@ -242,7 +242,7 @@ theorem lintegral_ofReal_add_one_sq_le (P : Measure 𝒳) [IsProbabilityMeasure 
       ← ENNReal.ofReal_mul (by norm_num), ← ENNReal.ofReal_add (by positivity) (by norm_num)]
     exact ENNReal.ofReal_le_ofReal (by nlinarith [sq_nonneg (F z - 1)])
   have hL : ∫⁻ z, ‖F z‖ₑ ^ (2 : ℝ) ∂P ≤ C ^ 2 := by
-    have h := eLpNorm_eq_lintegral_rpow_enorm_toReal (μ := P) (p := 2) two_ne_zero
+    have h := eLpNorm_eq_lintegral_rpow_eNorm_toReal (μ := P) (p := 2) two_ne_zero
       ENNReal.ofNat_ne_top hFm.aestronglyMeasurable
     simp only [ENNReal.toReal_ofNat] at h
     have h2 := ENNReal.rpow_le_rpow (h ▸ hF) (by norm_num : (0 : ℝ) ≤ 2)
@@ -278,7 +278,7 @@ theorem tendsto_lintegral_sqDev_of_changingClasses (P : Measure 𝒳) [IsProbabi
     {B : ℝ≥0∞} (hB : B ≠ ⊤) (hJ : ∀ᶠ n in atTop, uniformEntropyIntegral (𝓖 n) (F n) 1 ≤ B) :
     Tendsto (fun n => ∫⁻ y, sqDev P (𝓖 n) y ∂(Measure.pi fun _ : Fin n => P)) atTop (𝓝 0) := by
   have hF2 : ∀ n, MemLp (F n) 2 P := fun n =>
-    lt_of_le_of_lt (hFb n) ENNReal.coe_lt_top
+    (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 (lt_of_le_of_lt (hFb n) ENNReal.coe_lt_top)
   set K : ℝ≥0∞ := (rademacherConst : ℝ≥0∞)
   set D : ℝ≥0∞ := 2 * (C : ℝ≥0∞) ^ 2 + 2
   have hD : D ≠ ⊤ := ENNReal.add_ne_top.2
@@ -507,7 +507,7 @@ theorem tendsto_measure_dist_pathVec_changingClassArray (P : Measure 𝒳)
       (fun k => h𝓖m n _ (hb𝓖 k)) (fun k => h𝓖F n _ (ha𝓖 k)) (fun k => h𝓖F n _ (hb𝓖 k)) ha hb x
     show ENNReal.ofReal (η ^ 2 / 2) ≤ sqDev P (𝓖 n) x
     refine le_trans ?_ h3
-    rw [Real.enorm_eq_ofReal_abs]
+    rw [Real.eNorm_eq_ofReal_abs]
     exact ENNReal.ofReal_le_ofReal (by
       refine le_trans ?_ (le_abs_self _)
       linarith)
@@ -630,7 +630,7 @@ theorem asymptoticallyEquicontinuous_changingClasses_of_uniformEntropy
     simp only [IsEmpty.exists_iff, ofPred_false, measure_empty, limsup_const]
     exact ENNReal.ofReal_pos.2 hη
   obtain ⟨C, hFb⟩ := hFb
-  have hF2 : ∀ n, MemLp (F n) 2 P := fun n => lt_of_le_of_lt (hFb n) ENNReal.coe_lt_top
+  have hF2 : ∀ n, MemLp (F n) 2 P := fun n => (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 (lt_of_le_of_lt (hFb n) ENNReal.coe_lt_top)
   have hF0 : ∀ n z, 0 ≤ F n z := fun n z =>
     (abs_nonneg _).trans (hfF n (Classical.arbitrary T) z)
   choose 𝓖 h𝓖 h𝓖c happrox using hsep
@@ -724,7 +724,7 @@ theorem exists_weakConv_changingClasses_of_uniformEntropy [Nonempty T]
   have heq := asymptoticallyEquicontinuous_changingClasses_of_uniformEntropy P hfm hFm hfF hFb
     hLind hL2 hJ hsep hmeas hX
   obtain ⟨C, hFbC⟩ := hFb
-  have hF2 : ∀ n, MemLp (F n) 2 P := fun n => lt_of_le_of_lt (hFbC n) ENNReal.coe_lt_top
+  have hF2 : ∀ n, MemLp (F n) 2 P := fun n => (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 (lt_of_le_of_lt (hFbC n) ENNReal.coe_lt_top)
   have hX' : ∀ n x t, X n x t = ∑ i, (changingClassArray f n i (x i) t -
       ∫ y, changingClassArray f n i y t ∂P) := fun n x t => by
     rw [hX, sum_changingClassArray_sub]

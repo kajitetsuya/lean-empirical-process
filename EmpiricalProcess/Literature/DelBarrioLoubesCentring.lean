@@ -205,7 +205,8 @@ theorem not_tendstoInMeasure_sqrt_mul_empiricalTransportCost {Ω : Type*} [Measu
   have hone : ∀ n : ℕ, 0 < n → ℙ {ω | ENNReal.ofReal k ≤
       edist (Real.sqrt n * empiricalTransportCost Q n (X ω)) 0} = 1 := by
     intro n hn
-    convert measure_univ (μ := ℙ)
+    rw [← measure_univ (μ := ℙ)]
+    apply congrArg (fun s => ℙ s)
     ext ω
     simp only [Set.mem_ofPred_eq, Set.mem_univ, iff_true]
     rw [edist_dist, Real.dist_eq, sub_zero]

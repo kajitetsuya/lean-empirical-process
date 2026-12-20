@@ -390,7 +390,7 @@ theorem bernExp_link_term_le {σ x X Γ W K Λ : ℝ} (hσ : 0 < σ) (hx : 0 < x
         2 * exp (K * (1 / bernExpRad σ Γ (q + 1)) ^ W + K * (1 / bernExpRad σ Γ q) ^ W + -E) := by
         rw [Real.exp_add, Real.exp_add]; ring
     _ ≤ 2 * exp (-A / 2 + q * -(s * A)) := by gcongr
-    _ = _ := by rw [Real.exp_add, Real.exp_nat_mul, neg_div]; ring
+    _ = _ := by rw [Real.exp_add, Real.exp_natCast_mul, neg_div]; ring
 
 /-- The series of link terms is at most `4 e^{−A/2}` when `ςA ≥ 1`. -/
 theorem bernExp_series_le {σ x X Γ W K Λ : ℝ} (hσ : 0 < σ) (hx : 0 < x) (hX : 4 ≤ X)

@@ -232,6 +232,31 @@ theorem norm_integral_cexp_mul_I_le_one {Z : Ω → ℝ} :
     (ae_of_all _ fun ω => by simp [Complex.norm_exp_ofReal_mul_I])).trans ?_
   simp
 
+private lemma lindeberg_integral_remainder {Z : Ω → ℝ} (h2 : MemLp Z 2 P)
+    (h0 : ∫ ω, Z ω ∂P = 0) :
+    ∫ ω, exp (Z ω * I) ∂P - (1 - ((∫ ω, Z ω ^ 2 ∂P : ℝ) : ℂ) / 2) =
+      ∫ ω, (exp (Z ω * I) - 1 - Z ω * I + (Z ω : ℂ) ^ 2 / 2) ∂P := by
+  have hZ1 := h2.integrable one_le_two
+  have hZ2 : Integrable (fun ω => Z ω ^ 2) P := h2.integrable_sq
+  have hexp := integrable_cexp_mul_I h2.aestronglyMeasurable
+  have hZI : Integrable (fun ω => (Z ω : ℂ) * I) P := (hZ1.ofReal (𝕜 := ℂ)).mul_const I
+  have hZ2c : Integrable (fun ω => (Z ω : ℂ) ^ 2 / 2) P := by
+    have : (fun ω => (Z ω : ℂ) ^ 2 / 2) = fun ω => ((Z ω ^ 2 : ℝ) : ℂ) / 2 := by
+      funext ω; push_cast; ring
+    rw [this]; exact (hZ2.ofReal (𝕜 := ℂ)).div_const (2 : ℂ)
+  rw [integral_add (f := fun ω => exp (Z ω * I) - 1 - Z ω * I)
+      (g := fun ω => (Z ω : ℂ) ^ 2 / 2) ((hexp.sub (integrable_const 1)).sub hZI) hZ2c,
+    integral_sub (f := fun ω => exp (Z ω * I) - 1) (g := fun ω => (Z ω : ℂ) * I)
+      (hexp.sub (integrable_const 1)) hZI,
+    integral_sub (f := fun ω => exp (Z ω * I)) (g := fun _ => (1 : ℂ)) hexp
+      (integrable_const 1), integral_mul_const, integral_div]
+  have h1 : ∫ ω, (Z ω : ℂ) ∂P = 0 := by rw [integral_complex_ofReal, h0]; simp
+  have h3 : ∫ ω, (Z ω : ℂ) ^ 2 ∂P = ((∫ ω, Z ω ^ 2 ∂P : ℝ) : ℂ) := by
+    rw [← integral_complex_ofReal]; push_cast; rfl
+  rw [h1, h3]
+  simp
+  ring
+
 /-- **The Lindeberg estimate for one summand**: for a centred `Z` with `E Z² < ∞` and
 `0 ≤ ε ≤ 1`, `|E e^{iZ} − (1 − E Z²/2)| ≤ ε E Z² + 4 E Z² 1{|Z| > ε}`. -/
 theorem norm_integral_cexp_sub_one_add_le_lindeberg {Z : Ω → ℝ} (h2 : MemLp Z 2 P)
@@ -240,30 +265,10 @@ theorem norm_integral_cexp_sub_one_add_le_lindeberg {Z : Ω → ℝ} (h2 : MemLp
       ε * ∫ ω, Z ω ^ 2 ∂P +
         4 * ∫ ω, {y : ℝ | ε < |y|}.indicator (fun y => y ^ 2) (Z ω) ∂P := by
   have hZm : AEStronglyMeasurable Z P := h2.aestronglyMeasurable
-  have hZ1 : Integrable Z P := h2.integrable one_le_two
   have hZ2 : Integrable (fun ω => Z ω ^ 2) P := h2.integrable_sq
   have hexp := integrable_cexp_mul_I hZm
   have hind := integrable_indicator_abs_lt_sq h2 ε
-  have hZI : Integrable (fun ω => (Z ω : ℂ) * I) P := hZ1.ofReal.mul_const I
-  have hZ2c : Integrable (fun ω => (Z ω : ℂ) ^ 2 / 2) P := by
-    have : (fun ω => (Z ω : ℂ) ^ 2 / 2) = fun ω => ((Z ω ^ 2 : ℝ) : ℂ) / 2 := by
-      funext ω; push_cast; ring
-    rw [this]; exact hZ2.ofReal.div_const 2
-  have key : ∫ ω, exp (Z ω * I) ∂P - (1 - ((∫ ω, Z ω ^ 2 ∂P : ℝ) : ℂ) / 2) =
-      ∫ ω, (exp (Z ω * I) - 1 - Z ω * I + (Z ω : ℂ) ^ 2 / 2) ∂P := by
-    rw [integral_add (f := fun ω => exp (Z ω * I) - 1 - Z ω * I)
-        (g := fun ω => (Z ω : ℂ) ^ 2 / 2) ((hexp.sub (integrable_const 1)).sub hZI) hZ2c,
-      integral_sub (f := fun ω => exp (Z ω * I) - 1) (g := fun ω => (Z ω : ℂ) * I)
-        (hexp.sub (integrable_const 1)) hZI,
-      integral_sub (f := fun ω => exp (Z ω * I)) (g := fun _ => (1 : ℂ)) hexp
-        (integrable_const 1), integral_mul_const, integral_div]
-    have h1 : ∫ ω, (Z ω : ℂ) ∂P = 0 := by rw [integral_complex_ofReal, h0]; simp
-    have h3 : ∫ ω, (Z ω : ℂ) ^ 2 ∂P = ((∫ ω, Z ω ^ 2 ∂P : ℝ) : ℂ) := by
-      rw [← integral_complex_ofReal]; push_cast; rfl
-    rw [h1, h3]
-    simp
-    ring
-  rw [key]
+  rw [lindeberg_integral_remainder h2 h0]
   have hbd : Integrable (fun ω => ε * Z ω ^ 2 +
       4 * {y : ℝ | ε < |y|}.indicator (fun y => y ^ 2) (Z ω)) P :=
     (hZ2.const_mul ε).add (hind.const_mul 4)

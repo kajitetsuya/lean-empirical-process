@@ -118,14 +118,14 @@ theorem IsNormLike.lt_or_lt (hN : IsNormLike N) {a b d : E} (h : a + a = b + d) 
 has the properties `IsNormLike` (van der Vaart and Wellner (2023), §A.1, p. 595). -/
 theorem isNormLike_supNorm {T : Type*} : IsNormLike (supNorm (T := T)) where
   map_zero := by simp [supNorm]
-  add_le x y := iSup_le fun t => (enorm_add_le _ _).trans
+  add_le x y := iSup_le fun t => (eNorm_add_le _ _).trans
     (add_le_add (le_iSup (fun t => ‖x t‖ₑ) t) (le_iSup (fun t => ‖y t‖ₑ) t))
   neg x := by simp [supNorm]
   add_self x := by
     have h2 : ‖(2 : ℝ)‖ₑ = 2 := by
-      rw [Real.enorm_eq_ofReal (by norm_num)]
+      rw [Real.eNorm_eq_ofReal (by norm_num)]
       exact ENNReal.ofReal_ofNat 2
-    simp only [supNorm, Pi.add_apply, ← two_mul, enorm_mul, h2, ENNReal.mul_iSup]
+    simp only [supNorm, Pi.add_apply, ← two_mul, eNorm_mul, h2, ENNReal.mul_iSup]
 
 end Norm
 
@@ -284,7 +284,7 @@ theorem levy_outer_core [IsFiniteMeasure μ] (n : ℕ) (B : ℕ → Set Ω) (D :
     have hAψ := preimage_firstHit_ae_eq (hψ k) (B := B) (mem_Icc.1 hk).1 (hBψ k hk)
     have hflip : μ (A k ∩ ψ k ⁻¹' D') = μ (D' ∩ A k) := by
       calc μ (A k ∩ ψ k ⁻¹' D') = μ (ψ k ⁻¹' A k ∩ ψ k ⁻¹' D') :=
-            measure_congr (hAψ.symm.inter (Filter.EventuallyEq.refl _ _))
+            measure_congr (hAψ.symm.inter (Filter.EventuallyEqSet.refl _ _))
         _ = μ (D' ∩ A k) := by
             rw [← Set.preimage_inter, (hψ k).measure_preimage_equiv, Set.inter_comm]
     have hM : MeasurableSet (D' ∪ ψ k ⁻¹' D') := hD'.union ((ψ k).measurable hD')
@@ -503,8 +503,8 @@ theorem ottaviani_outer (hN : IsNormLike N) (hX : ∀ i, DependsOn (X i) {c | bl
   set m := (Icc 1 n).sup fun k => μ {ω | eta < N (partialSum X n ω - partialSum X k ω)}
   have hBm' : ∀ j, MeasurableSet (B' j) := fun j => MeasurableSet.of_coordSigma (hBm j)
   have hA : ∀ k, MeasurableSet[coordSigma {c | block c ≤ k}] (firstHit B' k) := fun k =>
-    measurableSet_firstHit fun j hj => coordSigma_mono (fun c (hc : block c ≤ j) =>
-      (show block c ≤ k from hc.trans hj)) _ (hBm j)
+    measurableSet_firstHit fun j hj => coordSigma_mono
+      (show {c | block c ≤ j} ⊆ {c | block c ≤ k} from fun _ hc => le_trans hc hj) _ (hBm j)
   have hstep : ∀ k ∈ Icc 1 n, (1 - m) * μ (firstHit B' k) ≤ μ (D' ∩ firstHit B' k) := by
     intro k hk
     have hkn := (mem_Icc.1 hk).2
@@ -589,7 +589,7 @@ theorem exists_firstHit_cover (hX : ∀ i, DependsOn (X i) {c | block c = i}) (n
     (dependsOn_mem_setOf (dependsOn_partialSum hX le_rfl) fun x => lam < N x)
   have hBm' : ∀ j, MeasurableSet (B' j) := fun j => MeasurableSet.of_coordSigma (hBm j)
   refine ⟨B', hBsub, fun k => measurableSet_firstHit fun j hj => coordSigma_mono
-    (fun c (hc : block c ≤ j) => (show block c ≤ k from hc.trans hj)) _ (hBm j), hBm', ?_⟩
+    (show {c | block c ≤ j} ⊆ {c | block c ≤ k} from fun _ hc => le_trans hc hj) _ (hBm j), hBm', ?_⟩
   rw [sum_measure_firstHit _ hBm', setOf_lt_maxSum]
   exact measure_biUnion_cover_le _ hBsub hBμ
 

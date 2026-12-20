@@ -114,7 +114,7 @@ theorem tendstoInDistribution_empiricalVec (hf : ∀ j, Measurable (f j))
     TendstoInDistribution (empiricalVec μ X f) atTop id (fun _ => μ)
       (multivariateGaussian 0 (empiricalCovMatrix μ X f)) := by
   have hS := posSemidef_empiricalCovMatrix h2
-  refine (tendstoInDistribution_iff_tendstoInDistribution_inner aemeasurable_id
+  refine (MeasureTheory.tendstoInDistribution_iff_tendstoInDistribution_inner aemeasurable_id
     (aemeasurable_empiricalVec hident hf)).2 fun t => ?_
   have hg : Measurable fun x => ∑ j, t j * f j x :=
     Finset.measurable_fun_sum _ fun j _ => (hf j).const_mul _

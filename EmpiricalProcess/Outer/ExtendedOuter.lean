@@ -367,9 +367,9 @@ theorem erealIntegral_eq_integral_toReal {U : Ω → EReal}
       rw [EReal.toENNReal_of_ne_top (fun h' => h.2 (EReal.neg_eq_top_iff.1 h')),
         EReal.toReal_neg_eq]
   have hp : ∫⁻ a, ENNReal.ofReal (U a).toReal ∂μ ≠ ∞ :=
-    ((lintegral_ofReal_le_lintegral_enorm _).trans_lt hi.2).ne
+    ((lintegral_ofReal_le_lintegral_eNorm _).trans_lt hi.2).ne
   have hn : ∫⁻ a, ENNReal.ofReal (-(U a).toReal) ∂μ ≠ ∞ :=
-    ((lintegral_ofReal_le_lintegral_enorm _).trans_lt hi.neg.2).ne
+    ((lintegral_ofReal_le_lintegral_eNorm _).trans_lt hi.neg.2).ne
   rw [erealIntegral, lintegral_congr_ae h1, lintegral_congr_ae h2,
     integral_eq_lintegral_pos_part_sub_lintegral_neg_part hi, EReal.coe_sub,
     EReal.coe_ennreal_toReal hp, EReal.coe_ennreal_toReal hn]

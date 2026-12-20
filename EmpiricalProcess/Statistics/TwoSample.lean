@@ -725,7 +725,7 @@ noncomputable def centredProd (H : Measure (𝒳 × 𝒴)) (f : 𝒳 → ℝ) (g
   fun z => (f z.1 - ∫ w, f w.1 ∂H) * (g z.2 - ∫ w, g w.2 ∂H)
 
 /-- The class `{(f − Pf) × (g − Qg) : f ∈ 𝓕, g ∈ 𝓖}`. -/
-def centredProdClass (H : Measure (𝒳 × 𝒴)) (𝓕 : Set (𝒳 → ℝ)) (𝓖 : Set (𝒴 → ℝ)) :
+noncomputable def centredProdClass (H : Measure (𝒳 × 𝒴)) (𝓕 : Set (𝒳 → ℝ)) (𝓖 : Set (𝒴 → ℝ)) :
     Set (𝒳 × 𝒴 → ℝ) :=
   image2 (centredProd H) 𝓕 𝓖
 

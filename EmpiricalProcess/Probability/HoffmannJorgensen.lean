@@ -134,9 +134,9 @@ theorem isSupNormLike_supNorm {T : Type*} [Countable T] :
   neg x := by simp [supNorm]
   add_self x := by
     have h2 : ‖(2 : ℝ)‖ₑ = 2 := by
-      rw [Real.enorm_eq_ofReal (by norm_num)]
+      rw [Real.eNorm_eq_ofReal (by norm_num)]
       exact ENNReal.ofReal_ofNat 2
-    simp only [supNorm, Pi.add_apply, ← two_mul, enorm_mul, h2, ENNReal.mul_iSup]
+    simp only [supNorm, Pi.add_apply, ← two_mul, eNorm_mul, h2, ENNReal.mul_iSup]
 
 end Norm
 

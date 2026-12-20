@@ -186,7 +186,7 @@ theorem poisson_mul_fiberCount_eq (lam : ℝ≥0) (c : W → ℕ) :
   have hprod0 : ∏ w, ((c w)! : ℝ) ≠ 0 := Finset.prod_ne_zero_iff.2 fun w _ => by positivity
   have hm0 : (m ! : ℝ) ≠ 0 := by positivity
   rw [Finset.prod_div_distrib, Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ,
-    ← hd, ← Real.exp_nat_mul, Finset.prod_pow_eq_pow_sum, ← hm, NNReal.coe_div,
+    ← hd, ← Real.exp_natCast_mul, Finset.prod_pow_eq_pow_sum, ← hm, NNReal.coe_div,
     NNReal.coe_natCast]
   have hexp : (d : ℝ) * -((lam : ℝ) / d) = -lam := by field_simp
   rw [hexp, div_pow]
@@ -382,7 +382,7 @@ variable {𝒳 : Type*} {n : ℕ}
 theorem supAbs_eq_iSup_enorm (𝓗 : Set (𝒳 → ℝ)) (F : (𝒳 → ℝ) → ℝ) :
     supAbs 𝓗 F = ⨆ t : 𝓗, ‖F t.1‖ₑ := by
   rw [supAbs, iSup_subtype']
-  simp [Real.enorm_eq_ofReal_abs]
+  simp [Real.eNorm_eq_ofReal_abs]
 
 /-- The signed processes `Z_{(i, b)}(h) = ±h(xᵢ)` of the symmetrized bootstrap sample. -/
 noncomputable def signedPointProc (𝓗 : Set (𝒳 → ℝ)) (x : Fin n → 𝒳) :

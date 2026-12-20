@@ -183,7 +183,8 @@ noncomputable def finitelyDiscreteCoveringEntropyIntegral (𝓕 : Set (𝒳 → 
     (h𝓕m : ∀ f ∈ 𝓕, Measurable f) (F : 𝒳 → ℝ) (_hFm : Measurable F) (δ : ℝ) : ℝ≥0∞ :=
   ⨆ (Q : Measure 𝒳) (hQ : IsFinitelyDiscrete Q) (_ : IsProbabilityMeasure Q)
     (_ : eLpNorm F 2 Q ≠ 0), measureCoveringEntropyIntegral 𝓕 F Q
-      (fun f hf => lt_top_iff_ne_top.2 (hQ.eLpNorm_ne_top (h𝓕m f hf)
+      (fun f hf => (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 <|
+      lt_top_iff_ne_top.2 (hQ.eLpNorm_ne_top (h𝓕m f hf)
         two_ne_zero ENNReal.ofNat_ne_top)) δ
 
 private theorem doubled_half_radius (u a : ℝ) :
@@ -255,7 +256,8 @@ theorem uniformEntropyIntegral_le_covering (𝓕 : Set (𝒳 → ℝ))
   rw [← finitelyDiscreteUniformEntropyIntegral_eq 𝓕 hFm δ]
   refine iSup_le fun Q => iSup_le fun hQ => iSup_le fun hP => iSup_le fun hF0 => ?_
   have hm : ∀ f ∈ 𝓕, MemLp f 2 Q := fun f hf =>
-    lt_top_iff_ne_top.2 (hQ.eLpNorm_ne_top (h𝓕m f hf) two_ne_zero ENNReal.ofNat_ne_top)
+    (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 <|
+      lt_top_iff_ne_top.2 (hQ.eLpNorm_ne_top (h𝓕m f hf) two_ne_zero ENNReal.ofNat_ne_top)
   refine (measureEntropyIntegral_le_covering Q 𝓕 hm F δ).trans ?_
   apply mul_le_mul_right
   exact le_iSup_of_le Q (le_iSup_of_le hQ (le_iSup_of_le hP (le_iSup_of_le hF0 le_rfl)))
@@ -269,7 +271,8 @@ theorem finitelyDiscreteCoveringEntropyIntegral_le (𝓕 : Set (𝒳 → ℝ))
       ENNReal.ofReal δ + 2 * uniformEntropyIntegral 𝓕 F (δ / 2) := by
   refine iSup_le fun Q => iSup_le fun hQ => iSup_le fun hP => iSup_le fun hF0 => ?_
   have hm : ∀ f ∈ 𝓕, MemLp f 2 Q := fun f hf =>
-    lt_top_iff_ne_top.2 (hQ.eLpNorm_ne_top (h𝓕m f hf) two_ne_zero ENNReal.ofNat_ne_top)
+    (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 <|
+      lt_top_iff_ne_top.2 (hQ.eLpNorm_ne_top (h𝓕m f hf) two_ne_zero ENNReal.ofNat_ne_top)
   exact (measureCoveringEntropyIntegral_le Q 𝓕 hm
     (hQ.eLpNorm_ne_top hFm two_ne_zero ENNReal.ofNat_ne_top) hF0 δ).trans
       (add_le_add le_rfl (mul_le_mul_right
@@ -399,7 +402,8 @@ private theorem ofReal_le_covering_unit (P : Measure 𝒳) [IsProbabilityMeasure
     RandomEmpirical.eLpNorm_one_two_eq_one Q
   have hF0 : eLpNorm (fun _ : 𝒳 => (1 : ℝ)) 2 Q ≠ 0 := by rw [hone]; exact one_ne_zero
   have hm : ∀ f ∈ 𝓕, MemLp f 2 Q := fun f hf =>
-    lt_top_iff_ne_top.2 (hQ.eLpNorm_ne_top (h𝓕m f hf) two_ne_zero ENNReal.ofNat_ne_top)
+    (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 <|
+      lt_top_iff_ne_top.2 (hQ.eLpNorm_ne_top (h𝓕m f hf) two_ne_zero ENNReal.ofNat_ne_top)
   have hlower : ENNReal.ofReal δ ≤
       measureCoveringEntropyIntegral 𝓕 (fun _ => 1) Q hm δ := by
     calc ENNReal.ofReal δ = ∫⁻ _u in Ioc (0 : ℝ) δ, 1 := by simp [Real.volume_Ioc]

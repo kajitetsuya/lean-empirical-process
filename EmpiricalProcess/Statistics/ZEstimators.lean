@@ -282,8 +282,9 @@ theorem _root_.EmpiricalProcess.WeakConv.exists_eventually_measure_norm_gt_le {D
   refine ⟨k, ?_⟩
   have hF := h.limsup_measure_le_of_isClosed (hcl k)
   filter_upwards [eventually_lt_of_limsup_lt (hF.trans_lt hk)] with n hn
-  exact (measure_mono fun ω (hω : (k : ℝ) < ‖Z n ω‖) => show (k : ℝ) ≤ ‖Z n ω‖ from
-    hω.le).trans hn.le
+  refine le_trans (measure_mono ?_) hn.le
+  intro ω hω
+  exact (show (k : ℝ) < ‖Z n ω‖ from hω).le
 
 /-- **Asymptotic tightness implies boundedness in outer probability**: if `Vₙ` is
 asymptotically tight (Definition 1.3.7, p. 20), then for every `γ > 0` there is `M` with
@@ -298,7 +299,9 @@ theorem _root_.EmpiricalProcess.AsymptoticallyTight.exists_eventually_measure_no
   have hlt : ENNReal.ofReal (γ / 2) < ENNReal.ofReal γ :=
     (ENNReal.ofReal_lt_ofReal_iff hγ).2 (half_lt_self hγ)
   filter_upwards [eventually_lt_of_limsup_lt ((hKV 1 one_pos).trans_lt hlt)] with n hn
-  refine (measure_mono fun ω (hω : R + 1 < ‖V n ω‖) => ?_).trans hn.le
+  refine le_trans (measure_mono ?_) hn.le
+  intro ω hω
+  change R + 1 < ‖V n ω‖ at hω
   show V n ω ∉ thickening 1 K
   intro hmem
   obtain ⟨k, hk, hdist⟩ := mem_thickening_iff.1 hmem
@@ -685,7 +688,9 @@ theorem exists_eventually_measure_gt_le_of_asymptoticallyTight (hr : ∀ᶠ n in
   obtain ⟨M, hM⟩ := htight.exists_eventually_measure_norm_gt_le hγ
   refine ⟨M, ?_⟩
   filter_upwards [hM, hr] with n hn hrn
-  refine (measure_mono fun ω (hω : M < r n * ‖θh n ω - θ0‖) => ?_).trans hn
+  refine le_trans (measure_mono ?_) hn
+  intro ω hω
+  change M < r n * ‖θh n ω - θ0‖ at hω
   show M < ‖r n • (θh n ω - θ0)‖
   rwa [norm_smul, Real.norm_of_nonneg hrn.le]
 
@@ -717,8 +722,10 @@ theorem tendsto_measure_remainder_of_hadamardDirDiff (hHad : HadamardDirDiff Ψ 
     (ENNReal.ofReal_lt_ofReal_iff hγ).2 (half_lt_self hγ)
   filter_upwards [hev, eventually_lt_of_limsup_lt ((hKV δ hδ).trans_lt hlt),
     hrt.eventually_gt_atTop 0] with n hn hprob hrn
-  refine (measure_mono fun ω (hω : ε < ‖r n • (Ψ (θh n ω) - Ψ θ0) -
-    r n • Ψ' (θh n ω - θ0)‖) => ?_).trans hprob.le
+  refine le_trans (measure_mono ?_) hprob.le
+  intro ω hω
+  change ε < ‖r n • (Ψ (θh n ω) - Ψ θ0) -
+    r n • Ψ' (θh n ω - θ0)‖ at hω
   show r n • (θh n ω - θ0) ∉ thickening δ K
   intro hZ
   have hrep : θ0 + (r n)⁻¹ • (r n • (θh n ω - θ0)) = θh n ω := by
@@ -1278,7 +1285,7 @@ theorem eLpNorm_sub_lt_of_lipschitz {P : Measure 𝒳} {ψ : E → H → 𝒳 �
       exact hlip θ hθ h x
   refine hle.trans_lt ?_
   rw [eLpNorm_const_smul, ← ENNReal.ofReal_toReal hψd.eLpNorm_ne_top, ← hCdef,
-    Real.enorm_eq_ofReal (norm_nonneg _), ← ENNReal.ofReal_mul (norm_nonneg _)]
+    Real.eNorm_eq_ofReal (norm_nonneg _), ← ENNReal.ofReal_mul (norm_nonneg _)]
   refine (ENNReal.ofReal_lt_ofReal_iff hε).2 ?_
   calc ‖θ - θ0‖ * C ≤ ε / (C + 1) * C := mul_le_mul_of_nonneg_right hθρ.le hC
     _ < ε := by

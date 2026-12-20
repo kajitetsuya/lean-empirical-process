@@ -123,7 +123,9 @@ private theorem integral_quadTilt_sq {g : 𝒳 → ℝ} (hg2 : MemLp g 2 P) (hg0
 private theorem memLp_quadTilt {g : 𝒳 → ℝ} (hg2 : MemLp g 2 P) (n : ℕ) :
     MemLp (fun x => 1 + g x / (2 * Real.sqrt n)) 2 P :=
   (memLp_const 1).add ((hg2.const_mul (2 * Real.sqrt n)⁻¹).ae_eq
-    (ae_of_all _ fun x => by simp only [div_eq_inv_mul]))
+    (ae_of_all _ fun x => by
+      change (2 * Real.sqrt n)⁻¹ * g x = g x / (2 * Real.sqrt n)
+      rw [div_eq_inv_mul]))
 
 /-- The quadratic-tilt array consists of probability measures when the slices `h(·, t)`,
 `t ∈ [0, 1]`, are square integrable and `P`-centred. -/

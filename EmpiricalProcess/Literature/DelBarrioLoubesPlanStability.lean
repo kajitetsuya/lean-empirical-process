@@ -92,7 +92,7 @@ noncomputable def quadPlanNorm (π : Measure (E × E)) : ℝ≥0∞ :=
 `quadPlanNorm π = (quadPlanCost π)^{1/2}`. -/
 theorem quadPlanNorm_eq_rpow (π : Measure (E × E)) :
     quadPlanNorm π = quadPlanCost π ^ (1 / 2 : ℝ) := by
-  rw [quadPlanNorm, eLpNorm_eq_lintegral_rpow_enorm_toReal (by norm_num) (by norm_num)
+  rw [quadPlanNorm, eLpNorm_eq_lintegral_rpow_eNorm_toReal (by norm_num) (by norm_num)
     (by fun_prop), quadPlanCost]
   norm_num
 
@@ -235,7 +235,7 @@ theorem measure_le_cthickening_add_quadPlanCost_div {ν μ : Measure E} {γ : Me
       · rw [← h.map_snd, Measure.map_apply measurable_snd isClosed_cthickening.measurableSet]
       · rw [ENNReal.le_div_iff_mul_le (Or.inl hε0) (Or.inl hεt), mul_comm]
         exact mul_meas_ge_le_lintegral₀
-          ((measurable_fst.sub measurable_snd).enorm.pow_const 2).aemeasurable _
+          ((measurable_fst.sub measurable_snd).eNorm.pow_const 2).aemeasurable _
 
 /-- `W₂` convergence implies weak convergence: if couplings `γₙ` of `μₙ` and `μ` have
 `∫ ‖x − y‖² dγₙ → 0`, then `μₙ → μ` weakly. -/

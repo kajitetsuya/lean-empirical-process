@@ -128,7 +128,7 @@ theorem tendsto_measure_sup_empProc_comp_observable
     (hJ : ∀ (A : Set V), IsCompact A →
       finitelyDiscreteCoveringEntropyIntegral
         (range fun t => fun u : A => θ t u)
-        (by rintro _ ⟨t, rfl⟩; exact (hθ t).continuous.measurable.comp measurable_subtype_coe)
+        (by rintro _ ⟨t, rfl⟩; exact (hθ t).continuous.measurable.comp measurable_subtypeVal)
         (fun _ => (1 : ℝ)) measurable_const 1 ≠ ⊤)
     {η₀ : X → V} (hη₀ : ∀ t, Measurable (fun z => θ t (η₀ z)))
     (hη₀b : ∃ R, ∀ z, ‖η₀ z‖ ≤ R)
@@ -195,7 +195,7 @@ theorem tendsto_measure_sup_empProc_comp_observable
   let copy : A → Y := ULift.up
   have hcopy : Measurable copy := measurable_comap_iff.2
     (measurable_pi_iff.2 fun t =>
-      (hθ t).continuous.measurable.comp measurable_subtype_coe)
+      (hθ t).continuous.measurable.comp measurable_subtypeVal)
   have hcopys : Function.Surjective copy := fun u => ⟨u.down, rfl⟩
   let g₀ : X → Y := fun z => copy (a₀ z)
   let g : ℕ → X → Y := fun n z => copy (a n z)
@@ -210,7 +210,7 @@ theorem tendsto_measure_sup_empProc_comp_observable
     exact (measurable_pi_apply t).comp (comap_measurable eval)
   have hΦAm : ∀ f ∈ ΦA, Measurable f := by
     rintro _ ⟨t, rfl⟩
-    exact (hθ t).continuous.measurable.comp measurable_subtype_coe
+    exact (hθ t).continuous.measurable.comp measurable_subtypeVal
   have hJUnit : uniformEntropyIntegral ΦA (fun _ => (1 : ℝ)) 1 ≠ ⊤ :=
     uniformEntropyIntegral_ne_top_of_covering ΦA hΦAm measurable_const (hJ A hA)
   have hJAC : uniformEntropyIntegral ΦA (fun _ => C) 1 ≠ ⊤ :=
@@ -233,7 +233,7 @@ theorem tendsto_measure_sup_empProc_comp_observable
   have hone : ∀ c : ℝ, 0 ≤ c → eLpNorm (fun _ : X => c) 2 P = ENNReal.ofReal c := by
     intro c hc
     rw [eLpNorm_const _ two_ne_zero (IsProbabilityMeasure.ne_zero P)]
-    simp [Real.enorm_eq_ofReal hc]
+    simp [Real.eNorm_eq_ofReal hc]
   have hrate : Tendsto (fun n : ℕ => (K : ℝ) * |R₁| * (Real.sqrt n)⁻¹) atTop (𝓝 0) := by
     simpa using (tendsto_inv_atTop_zero.comp
       (Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop)).const_mul ((K : ℝ) * |R₁|)
@@ -314,7 +314,7 @@ theorem tendsto_measure_sup_empProc_comp_observable_weakConv
     (hJ : ∀ (A : Set V), IsCompact A →
       finitelyDiscreteCoveringEntropyIntegral
         (range fun t => fun u : A => θ t u)
-        (by rintro _ ⟨t, rfl⟩; exact (hθ t).continuous.measurable.comp measurable_subtype_coe)
+        (by rintro _ ⟨t, rfl⟩; exact (hθ t).continuous.measurable.comp measurable_subtypeVal)
         (fun _ => (1 : ℝ)) measurable_const 1 ≠ ⊤)
     {η₀ : X → V} (hη₀ : ∀ t, Measurable (fun z => θ t (η₀ z)))
     (hη₀b : ∃ R, ∀ z, ‖η₀ z‖ ≤ R)

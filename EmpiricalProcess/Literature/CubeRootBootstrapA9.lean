@@ -623,7 +623,8 @@ theorem condWeakConvOuterProb_bootLocProc_coordVec {P : Measure 𝒳} [IsProbabi
     simp only [bootSummand]
     refine (((measurable_const.indicator hΘ).comp (hθm n _)).mul measurable_const).mul ?_
     exact ((hmθ n _ (hθm n _) i).sub (hmθ n _ (hθhat n) i)).sub (measurable_const.mul
-      (Finset.measurable_sum _ fun k _ => (hmθ n _ (hθm n _) k).sub (hmθ n _ (hθhat n) k)))
+      (Finset.measurable_sum (Finset.univ : Finset (Fin n)) fun k _ =>
+        (hmθ n _ (hθm n ((r n)⁻¹ • c j)) k).sub (hmθ n _ (hθhat n) k)))
   have hc : ∀ n ω, ∑ i, y n ω i = 0 := by
     intro n ω
     simp only [hy]

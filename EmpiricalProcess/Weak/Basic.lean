@@ -112,9 +112,9 @@ theorem weakConv_iff_tendstoInDistribution [OpensMeasurableSpace D] (hX : ∀ i,
   · intro h
     refine ⟨fun i => (hX i).aemeasurable, hZ.aemeasurable, ?_⟩
     refine ProbabilityMeasure.tendsto_iff_forall_integral_tendsto.2 fun f => ?_
-    simpa only [ProbabilityMeasure.coe_mk, hint] using h f
+    simpa only [Measure.coe_toProbabilityMeasure, hint] using h f
   · intro h f
     have := ProbabilityMeasure.tendsto_iff_forall_integral_tendsto.1 h.tendsto f
-    simpa only [ProbabilityMeasure.coe_mk, hint] using this
+    simpa only [Measure.coe_toProbabilityMeasure, hint] using this
 
 end EmpiricalProcess

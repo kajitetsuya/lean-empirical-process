@@ -59,7 +59,7 @@ private theorem finite_rad_absSup_le_bernoulliB
     simp only [bernoulliProc, Pi.neg_apply, neg_mul, Finset.sum_neg_distrib] at hp hn
     change (∑ i, (t : Fin n → ℝ) i * boolSign (e i)) ≤ Z e at hp
     change -(∑ i, (t : Fin n → ℝ) i * boolSign (e i)) ≤ Z e at hn
-    rw [Real.enorm_eq_ofReal_abs]
+    rw [Real.eNorm_eq_ofReal_abs]
     exact ENNReal.ofReal_le_ofReal (abs_le.2 ⟨by linarith [hn], hp⟩)
   calc _ ≤ ∫⁻ e, ENNReal.ofReal (Z e) ∂rademacherMeasure n := lintegral_mono hpt
     _ = ENNReal.ofReal (finSupMean (rademacherMeasure n) bernoulliProc F) := by
@@ -99,10 +99,10 @@ private theorem gaussianG_le_literal_gauss_absSup (S : Set (Fin n → ℝ)) :
         (stdGaussianPi n) := integrable_supLin (fun i => integrable_coord i) hFne
     calc ENNReal.ofReal (∫ g, F.sup' hFne (fun t => gaussProc t g) ∂stdGaussianPi n) ≤
         ‖∫ g, F.sup' hFne (fun t => gaussProc t g) ∂stdGaussianPi n‖ₑ := by
-          rw [Real.enorm_eq_ofReal_abs]
+          rw [Real.eNorm_eq_ofReal_abs]
           exact ENNReal.ofReal_le_ofReal (le_abs_self _)
       _ ≤ ∫⁻ g, ‖F.sup' hFne (fun t => gaussProc t g)‖ₑ ∂stdGaussianPi n :=
-        enorm_integral_le_lintegral_enorm _
+        eNorm_integral_le_lintegral_eNorm _
       _ ≤ _ := by
         refine lintegral_mono fun g => ?_
         obtain ⟨t, ht, he⟩ := Finset.exists_mem_eq_sup' hFne (fun t => gaussProc t g)

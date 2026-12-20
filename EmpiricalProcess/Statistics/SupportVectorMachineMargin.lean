@@ -765,7 +765,7 @@ theorem measurable_marginWeight (κ : Kernel 𝒳 Bool) :
 
 omit [MeasurableSpace 𝒳] in
 theorem enorm_rpow_two_eq (r : ℝ) : ‖r‖ₑ ^ (2 : ℝ≥0∞).toReal = ENNReal.ofReal (r ^ 2) := by
-  rw [ENNReal.toReal_ofNat, Real.enorm_eq_ofReal_abs,
+  rw [ENNReal.toReal_ofNat, Real.eNorm_eq_ofReal_abs,
     ENNReal.ofReal_rpow_of_nonneg (abs_nonneg r) (by norm_num), Real.rpow_two, sq_abs]
 
 /-- The second moment of `m_θ − m_θ₀` as a lower integral of the conditional second moment
@@ -807,9 +807,9 @@ theorem eLpNorm_le_eLpNorm_hingeLoss_sub (μ : Measure 𝒳) [IsFiniteMeasure μ
   have hD : Measurable fun x => θ x - bayesRule κ x := hθ.sub (measurable_bayesRule κ)
   have hM : Measurable fun z => hingeLoss θ z - hingeLoss (bayesRule κ) z :=
     (measurable_hingeLoss hθ).sub (measurable_hingeLoss (measurable_bayesRule κ))
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
       hD.aestronglyMeasurable,
-    eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
       hM.aestronglyMeasurable]
   refine ENNReal.rpow_le_rpow ?_ (by norm_num)
   simp only [enorm_rpow_two_eq]

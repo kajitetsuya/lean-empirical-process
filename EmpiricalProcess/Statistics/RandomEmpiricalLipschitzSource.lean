@@ -39,7 +39,7 @@ theorem uniformEntropyIntegral_const_le_one {X : Type*} [MeasurableSpace X]
     isProbabilityMeasure_empiricalMeasure y hn
   have hnorm : eLpNorm (fun _ : X => C) 2 (empiricalMeasure y) = ENNReal.ofReal C := by
     rw [eLpNorm_const _ two_ne_zero (IsProbabilityMeasure.ne_zero _)]
-    simp [Real.enorm_eq_ofReal hC0]
+    simp [Real.eNorm_eq_ofReal hC0]
   have hone : eLpNorm (fun _ : X => (1 : ℝ)) 2 (empiricalMeasure y) = 1 :=
     RandomEmpirical.eLpNorm_one_two_eq_one _
   have hsample : sampleEntropyIntegral Θ (fun _ => C) y δ ≤
@@ -72,7 +72,7 @@ theorem tendsto_measure_sup_empProc_comp_of_lipschitz_coveringEntropy
     (hJ : ∀ (A : Set V), IsCompact A →
       finitelyDiscreteCoveringEntropyIntegral
         (range fun t => fun u : A => θ t u)
-        (by rintro _ ⟨t, rfl⟩; exact (hθ t).continuous.measurable.comp measurable_subtype_coe)
+        (by rintro _ ⟨t, rfl⟩; exact (hθ t).continuous.measurable.comp measurable_subtypeVal)
         (fun _ => (1 : ℝ)) measurable_const 1 ≠ ⊤)
     {η₀ : X → V} (hη₀ : Measurable η₀) (hη₀b : ∃ R, ∀ z, ‖η₀ z‖ ≤ R)
     {ev : H → X → V} (hev : ∀ h h' z, ‖ev h z - ev h' z‖ ≤ dist h h')
@@ -144,7 +144,7 @@ theorem tendsto_measure_sup_empProc_comp_of_lipschitz_coveringEntropy
   have hone : ∀ c : ℝ, 0 ≤ c → eLpNorm (fun _ : X => c) 2 P = ENNReal.ofReal c := by
     intro c hc
     rw [eLpNorm_const _ two_ne_zero (IsProbabilityMeasure.ne_zero P)]
-    simp [Real.enorm_eq_ofReal hc]
+    simp [Real.eNorm_eq_ofReal hc]
   have hrate : Tendsto (fun n : ℕ => (K : ℝ) * |R₁| * (Real.sqrt n)⁻¹) atTop (𝓝 0) := by
     simpa using (tendsto_inv_atTop_zero.comp
       (Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop)).const_mul ((K : ℝ) * |R₁|)

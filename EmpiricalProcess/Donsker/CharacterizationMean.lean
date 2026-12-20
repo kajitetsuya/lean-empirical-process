@@ -63,7 +63,7 @@ noncomputable def centredFun (P : Measure 𝒳) (f : 𝒳 → ℝ) : 𝒳 → �
   fun x => f x - ∫ z, f z ∂P
 
 /-- The centred class `{f − Pf : f ∈ 𝓕}`. -/
-def centredClass (P : Measure 𝒳) (𝓕 : Set (𝒳 → ℝ)) : Set (𝒳 → ℝ) :=
+noncomputable def centredClass (P : Measure 𝒳) (𝓕 : Set (𝒳 → ℝ)) : Set (𝒳 → ℝ) :=
   centredFun P '' 𝓕
 
 theorem integral_centredFun {f : 𝒳 → ℝ} (hf : Integrable f P) :

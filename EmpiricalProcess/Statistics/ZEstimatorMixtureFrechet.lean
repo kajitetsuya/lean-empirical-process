@@ -329,7 +329,8 @@ theorem mixtureModel_frechet {ι : Type*} (S : Set ι) (i₀ : ι) (dev θ : ι 
       (hsqb hB₀m fun x => (hB₀b x).trans (by norm_num)) hdi' zero_le_one
       (mul_nonneg hε₁p.le hd0) hB₀2 hdb
     have hR2 := abs_integral_mul_le_of_sq_div hq₀ (hBm.sub hB₀m) hr0m hq₀m
-      (hsqb (hBm.sub hB₀m) fun x => (abs_sub _ _).trans (by linarith [hBb x, hB₀b x])) hχi
+      (hsqb (hBm.sub hB₀m) fun x => (abs_sub (B x) (B₀ x)).trans
+        (by linarith only [hBb x, hB₀b x])) hχi
       hε₂p.le (mul_nonneg hK hd0) (hB' i hi hdB h hh) hχb
     rw [hid]
     set R1 := ∫ x, B₀ x * (q x - q₁ x - t * d₀ x) ∂μ

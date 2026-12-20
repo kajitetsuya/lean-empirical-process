@@ -132,7 +132,7 @@ theorem iSup_edist_lt_le_of_dense {T : Type*} [PseudoEMetricSpace T] {D : Set T}
       ⨆ s ∈ D, ⨆ t ∈ D, ⨆ (_ : edist s t < δ), ‖f s - f t‖ₑ := by
   set S : ℝ≥0∞ := ⨆ s ∈ D, ⨆ t ∈ D, ⨆ (_ : edist s t < δ), ‖f s - f t‖ₑ with hS
   have hg : Continuous fun p : T × T => ‖f p.1 - f p.2‖ₑ :=
-    continuous_enorm.comp ((hf.comp continuous_fst).sub (hf.comp continuous_snd))
+    continuous_eNorm.comp ((hf.comp continuous_fst).sub (hf.comp continuous_snd))
   have hU : IsOpen {p : T × T | edist p.1 p.2 < δ} := isOpen_lt continuous_edist continuous_const
   have hsub := (hD.prod hD).open_subset_closure_inter hU
   have hcl : closure ({p : T × T | edist p.1 p.2 < δ} ∩ D ×ˢ D) ⊆
@@ -161,7 +161,7 @@ theorem rademacher_separable (A : Set (EuclideanSpace ℝ (Fin n))) :
         ‖∑ i, boolSign (e i) * s.1 i - ∑ i, boolSign (e i) * t.1 i‖ₑ := by
   obtain ⟨D, hDc, hDd⟩ := TopologicalSpace.exists_countable_dense A
   exact ⟨D, hDc, fun δ e => iSup_edist_lt_le_of_dense hDd
-    ((continuous_rademacher e).comp continuous_subtype_val) δ⟩
+    ((continuous_rademacher e).comp continuous_subtypeVal) δ⟩
 
 end Process
 
@@ -265,7 +265,7 @@ theorem integral_sum_boolSign_sq {n : ℕ} (a : EuclideanSpace ℝ (Fin n)) :
 theorem lintegral_enorm_sum_boolSign_le {n : ℕ} (a : EuclideanSpace ℝ (Fin n)) :
     ∫⁻ e, ‖∑ i, boolSign (e i) * a i‖ₑ ∂(rademacherMeasure n) ≤ ‖a‖ₑ := by
   set X : (Fin n → Bool) → ℝ := fun e => ∑ i, boolSign (e i) * a i with hX
-  rw [← ofReal_integral_norm_eq_lintegral_enorm (f := X) Integrable.of_finite, ← ofReal_norm]
+  rw [← ofReal_integral_norm_eq_lintegral_eNorm (f := X) Integrable.of_finite, ← ofReal_norm]
   refine ENNReal.ofReal_le_ofReal ?_
   set c := ‖a‖ with hc
   rcases (norm_nonneg a).lt_or_eq with hc0 | hc0

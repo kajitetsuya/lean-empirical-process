@@ -129,7 +129,7 @@ theorem partRep_injective (c : ℕ → T → ℕ) (j : ℕ) : Function.Injective
 
 /-- The set `Tⱼ` obtained by choosing exactly one point from each set of the `j`th partition
 (p. 159). -/
-def partPoints (c : ℕ → T → ℕ) (j : ℕ) : Set T := range (partRep c j)
+noncomputable def partPoints (c : ℕ → T → ℕ) (j : ℕ) : Set T := range (partRep c j)
 
 omit [PseudoEMetricSpace T] in
 theorem encard_partPoints (c : ℕ → T → ℕ) (j : ℕ) :

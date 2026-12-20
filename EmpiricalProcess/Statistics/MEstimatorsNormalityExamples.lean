@@ -71,7 +71,7 @@ theorem isDonskerL2_of_forall_eq_const {𝓕 : Set (𝒳 → ℝ)} {R : ℝ}
       refine ⟨fun _ => c', Finset.mem_image_of_mem _ (htf.mem_toFinset.2 hc't), ?_⟩
       have hfun : ((fun _ : 𝒳 => c) - fun _ : 𝒳 => c') = fun _ => c - c' := rfl
       rw [hfun, eLpNorm_const _ two_ne_zero (IsProbabilityMeasure.ne_zero P), measure_univ,
-        ENNReal.one_rpow, mul_one, Real.enorm_eq_ofReal_abs]
+        ENNReal.one_rpow, mul_one, Real.eNorm_eq_ofReal_abs]
       exact (ENNReal.ofReal_lt_ofReal_iff hε).2 (by rw [← Real.dist_eq]; exact hcc')
   · refine Eventually.of_forall fun n => le_trans (le_of_eq ?_) bot_le
     refine measure_eq_zero_iff_ae_notMem.2 (Eventually.of_forall fun ω hω => ?_)

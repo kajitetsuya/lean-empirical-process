@@ -134,7 +134,7 @@ def boundedLipschitz : Submodule ℝ (D →ᵇ ℝ) where
   smul_mem' := by
     rintro a f ⟨c, h⟩
     refine ⟨|a| * c, fun x y => ?_⟩
-    simp only [BoundedContinuousFunction.coe_smul, smul_eq_mul]
+    simp only [BoundedContinuousFunction.coe_smul, Pi.smul_apply, smul_eq_mul]
     rw [← mul_sub, abs_mul, mul_assoc]
     exact mul_le_mul_of_nonneg_left (h x y) (abs_nonneg a)
 

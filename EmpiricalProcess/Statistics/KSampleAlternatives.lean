@@ -329,7 +329,8 @@ theorem abs_apply_le_kSamplePairSumNorm {k : ℕ} {T : Type*} (z : LInf (Fin k �
   calc |z p| = |lInfPrecomp (fun t => (p.1, p.2.1, t)) z p.2.2| := by rw [lInfPrecomp_apply]
     _ ≤ ‖lInfPrecomp (fun t => (p.1, p.2.1, t)) z‖ := abs_apply_le_norm _ _
     _ ≤ ∑ q ∈ (Finset.univ : Finset (Fin k)).offDiag, ‖lInfPrecomp (fun t => (q.1, q.2, t)) z‖ :=
-        Finset.single_le_sum (f := fun q => ‖lInfPrecomp (fun t => (q.1, q.2, t)) z‖)
+        Finset.single_le_sum (a := (p.1, p.2.1))
+          (f := fun q : Fin k × Fin k => ‖lInfPrecomp (fun t => (q.1, q.2, t)) z‖)
           (fun _ _ => norm_nonneg _) hmem
 
 /-- The sum statistic is at most `k² ‖z‖`. -/
@@ -1150,7 +1151,7 @@ theorem integral_indicator_Ici_shiftedTwoPointLaw {m : ℕ} (j : Fin m) (c : ℝ
       2⁻¹ * ((Ici c).indicator (fun _ => (1 : ℝ)) ((j : ℕ) : ℝ) +
         (Ici c).indicator (fun _ => (1 : ℝ)) (((j : ℕ) : ℝ) + 1)) := by
   rw [shiftedTwoPointLaw, integral_smul_measure,
-    integral_add_measure (integrable_dirac enorm_lt_top) (integrable_dirac enorm_lt_top),
+    integral_add_measure (integrable_dirac eNorm_lt_top) (integrable_dirac eNorm_lt_top),
     integral_dirac, integral_dirac, ENNReal.toReal_inv, ENNReal.toReal_ofNat, smul_eq_mul]
 
 /-- The half-line indicator `1{x ≥ 2}` separates `P₀ = ½(δ₀ + δ₁)` from `P₁ = ½(δ₁ + δ₂)`:

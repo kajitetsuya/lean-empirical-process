@@ -316,7 +316,7 @@ private theorem stieltjesInt_zeroLInf_integrator (E : Set ℝ) (f : ℝ → ℝ)
     VectorMeasure.integral_zero_vectorMeasure]
 
 /-- The bumps `[1/(2k+3), 1/(2k+2))`. -/
-private def harmBump (k : ℕ) : Set ℝ := Ico (1 / (2 * k + 3)) (1 / (2 * k + 2))
+private noncomputable def harmBump (k : ℕ) : Set ℝ := Ico (1 / (2 * k + 3)) (1 / (2 * k + 2))
 
 /-- The direction `Σ_k (k + 1)⁻¹ 1_{harmBump k}`. -/
 private noncomputable def harmBumpFun (x : ℝ) : ℝ :=

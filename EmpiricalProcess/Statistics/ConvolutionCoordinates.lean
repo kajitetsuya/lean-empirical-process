@@ -469,7 +469,9 @@ theorem exists_measurable_approx_weightedCoordMap [MeasurableSpace B] [OpensMeas
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hφA
     (Eventually.of_forall fun _ => bot_le) ?_
   filter_upwards [hev2] with n hn
-  refine measure_mono fun x (hx : ε < dist _ _) => ?_
+  refine measure_mono ?_
+  intro x hx
+  simp only [Set.mem_ofPred_eq] at hx
   by_contra hxA
   exact absurd ((hclose n x hxA).trans hn.le) (not_le.2 hx)
 

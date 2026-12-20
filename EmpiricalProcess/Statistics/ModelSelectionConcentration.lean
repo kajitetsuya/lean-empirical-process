@@ -92,7 +92,7 @@ theorem boundedDifferenceSupBound_countable (F : Set (𝒳 → ℝ)) (c t : ℝ)
   have hmeas : Measurable fun y : Fin n → 𝒳 => ⨆ g : F, empProc P (g : 𝒳 → ℝ) y :=
     Measurable.iSup fun g => by
       unfold empProc
-      exact measurable_const.mul (Finset.measurable_sum _ fun i _ =>
+      exact measurable_const.mul (Finset.measurable_sum Finset.univ fun i _ =>
         ((hm g g.2).comp (measurable_pi_apply i)).sub measurable_const)
   rw [outerExp_eq_integral hbd hmeas]
   exact BoundedDifference.measure_integral_iSup_empProc_add_lt_le hF hm hc hr ht

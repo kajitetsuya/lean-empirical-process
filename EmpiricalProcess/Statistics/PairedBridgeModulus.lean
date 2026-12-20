@@ -118,9 +118,9 @@ theorem lintegral_paired_rademacher_le_bridge_modulus
       rw [hi]
       simp only [Finset.mul_sum, ← Finset.sum_sub_distrib]
       exact Finset.sum_congr rfl fun j _ => by ring
-    rw [hd, enorm_mul, show ‖(2 : ℝ)‖ₑ = 2 by norm_num [Real.enorm_eq_ofReal_abs]]
+    rw [hd, eNorm_mul, show ‖(2 : ℝ)‖ₑ = 2 by norm_num [Real.eNorm_eq_ofReal_abs]]
     apply mul_le_mul' le_rfl
-    rw [Real.enorm_eq_ofReal_abs]
+    rw [Real.eNorm_eq_ofReal_abs]
     exact le_iSup_of_le (⟨f, hf⟩ : G) (le_iSup_of_le (⟨g, hg⟩ : G)
       (le_iSup_of_le hfg le_rfl))
   have hmap := multCondLaw_empirical_eq_of_tight_gaussian_marginals hm hFm hGF z ν ht hν

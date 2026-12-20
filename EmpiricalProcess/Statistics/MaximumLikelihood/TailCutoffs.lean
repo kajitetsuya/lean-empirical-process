@@ -57,8 +57,8 @@ private noncomputable def cut (L : ℝ≥0∞) (y : ℝ≥0∞) := if y ≤ L th
 private theorem measurable_cut (hp : Measurable p) (hq : Measurable q) (b : ℝ) (L : ℝ≥0∞) :
     Measurable fun x => cut L (logTailAt b p q x) := by
   have ht : Measurable (logTailAt b p q) :=
-    Measurable.ite ((measurableSet_lt measurable_const hp).inter
-      (measurableSet_eq_fun hq measurable_const)) measurable_const
+    Measurable.ite ((measurableSet_lt (measurable_const (a := 0)) hp).inter
+      (measurableSet_eq_fun hq (measurable_const (a := 0)))) measurable_const
       (Measurable.ite (measurableSet_lt (measurable_const.mul
         (measurable_coe_nnreal_real.comp hq)) (measurable_coe_nnreal_real.comp hp))
         (measurable_logRatio hp hq).ennreal_ofReal measurable_const)

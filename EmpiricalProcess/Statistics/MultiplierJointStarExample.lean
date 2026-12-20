@@ -132,7 +132,7 @@ theorem weightLaw_moments :
 
 private theorem lintegral_weight_enorm : ∫⁻ t : ℝ, ‖t‖ₑ ∂weightLaw = ENNReal.ofReal (4 / 5) := by
   obtain ⟨_, _, _, _, hm, _⟩ := weightLaw_moments
-  simp only [Real.enorm_eq_ofReal_abs]
+  simp only [Real.eNorm_eq_ofReal_abs]
   rw [← ofReal_integral_eq_lintegral_ofReal integrable_weight_id.abs
     (ae_of_all _ abs_nonneg), hm]
 
@@ -141,7 +141,7 @@ plus the original singleton spike, with every real label retained. -/
 noncomputable def commonSpike (a x : ℝ) : ℝ := common x + spike a x
 
 /-- The uncountable original common-plus-spike class. -/
-def commonSpikes : Set (ℝ → ℝ) := range commonSpike
+noncomputable def commonSpikes : Set (ℝ → ℝ) := range commonSpike
 
 private theorem common_sum {n : ℕ} (e : Fin n → ℝ) (x : Fin n → ℝ) (a : ℝ) :
     (∑ i, e i * commonSpike a (x i)) =
@@ -194,10 +194,10 @@ private theorem measurable_common_raw (n : ℕ) : Measurable
       ∑ i, q.2 i * common (q.1 i)) :=
     Finset.measurable_sum _ fun i _ ↦ (measurable_pi_apply i |>.comp measurable_snd).mul
       (continuous_common.measurable.comp (measurable_pi_apply i |>.comp measurable_fst))
-  apply hm.enorm.sup
+  apply hm.eNorm.sup
   apply Measurable.iSup
   intro j
-  apply Measurable.enorm
+  apply Measurable.eNorm
   refine hm.add (Finset.measurable_sum _ fun i _ ↦ ?_)
   exact Measurable.ite
     (measurableSet_eq_fun (measurable_pi_apply i |>.comp measurable_fst)
@@ -221,10 +221,10 @@ private theorem common_raw_one (x e : Fin 1 → ℝ) :
     rw [abs_le]
     constructor <;> linarith
   have he : e 0 * common (x 0) + e 0 = e 0 * (common (x 0) + 1) := by ring
-  rw [he, enorm_mul, enorm_mul,
-    Real.enorm_eq_ofReal (by linarith : 0 ≤ common (x 0) + 1)]
+  rw [he, eNorm_mul, eNorm_mul,
+    Real.eNorm_eq_ofReal (by linarith : 0 ≤ common (x 0) + 1)]
   have hnorm : ‖common (x 0)‖ₑ ≤ ENNReal.ofReal (common (x 0) + 1) := by
-    rw [Real.enorm_eq_ofReal_abs]
+    rw [Real.eNorm_eq_ofReal_abs]
     exact ENNReal.ofReal_le_ofReal hdom
   rw [sup_eq_right.mpr (mul_le_mul_of_nonneg_left hnorm zero_le), mul_comm]
 
@@ -247,13 +247,13 @@ theorem pure_joint_star_one :
     ⨆ f ∈ spikes, ‖∑ i, q.2 i * f (q.1 i)‖ₑ
   have hm : Measurable T := by
     simp only [T, pure_raw_one]
-    exact (measurable_pi_apply 0 |>.comp measurable_snd).enorm
+    exact (measurable_pi_apply 0 |>.comp measurable_snd).eNorm
   filter_upwards [jointStarAverage_ae_raw_of_measurable
     (Measure.pi fun _ : Fin 1 ↦ dataLaw) (Measure.pi fun _ : Fin 1 ↦ weightLaw) T hm] with x hx
   change jointStarAverage _ _ T x = _
   rw [hx]
   simp only [T, pure_raw_one]
-  rw [(measurePreserving_eval (fun _ : Fin 1 ↦ weightLaw) 0).lintegral_comp measurable_enorm,
+  rw [(measurePreserving_eval (fun _ : Fin 1 ↦ weightLaw) 0).lintegral_comp measurable_eNorm,
     lintegral_weight_enorm]
 
 /-- The sample-dependent common-plus-spike class has NEW joint-star average
@@ -270,8 +270,8 @@ theorem common_joint_star_one :
   change jointStarAverage _ _ T x = _
   rw [hx]
   simp only [T, common_raw_one]
-  rw [lintegral_const_mul _ (measurable_pi_apply 0).enorm,
-    (measurePreserving_eval (fun _ : Fin 1 ↦ weightLaw) 0).lintegral_comp measurable_enorm,
+  rw [lintegral_const_mul _ (measurable_pi_apply 0).eNorm,
+    (measurePreserving_eval (fun _ : Fin 1 ↦ weightLaw) 0).lintegral_comp measurable_eNorm,
     lintegral_weight_enorm, ← ENNReal.ofReal_mul]
   · congr 1
     ring
@@ -299,12 +299,12 @@ theorem fixed_spike_ae_zero (a : ℝ) : spike a =ᵐ[dataLaw] (0 : ℝ → ℝ) 
 
 private theorem envSup_pure (x : ℝ) : envSup spikes x = 1 := by
   have h := pure_raw_one (fun _ : Fin 1 ↦ x) (fun _ : Fin 1 ↦ (1 : ℝ))
-  simpa only [envSup, Fin.sum_univ_one, one_mul, enorm_one] using h
+  simpa only [envSup, Fin.sum_univ_one, one_mul, eNorm_one] using h
 
 private theorem envSup_common (x : ℝ) :
     envSup commonSpikes x = ENNReal.ofReal (common x + 1) := by
   have h := common_raw_one (fun _ : Fin 1 ↦ x) (fun _ : Fin 1 ↦ (1 : ℝ))
-  simpa only [envSup, Fin.sum_univ_one, one_mul, enorm_one, mul_one] using h
+  simpa only [envSup, Fin.sum_univ_one, one_mul, eNorm_one, mul_one] using h
 
 /-- The source OUTER second envelope moment is finite for both actual raw
 classes. No fourth moment or original-class Pm/countability premise is used. -/
@@ -513,7 +513,7 @@ private theorem lintegral_normalized_common_le {n : ℕ} (x : Fin n → ℝ) :
         _ = _ := by simp; ring
   have hpt : ∀ ξ, ENNReal.ofReal |T ξ| ≤ 1 + ‖T ξ - ∫ ξ, T ξ ∂ρ‖ₑ ^ 2 := by
     intro ξ
-    rw [hmean, sub_zero, Real.enorm_eq_ofReal_abs]
+    rw [hmean, sub_zero, Real.eNorm_eq_ofReal_abs]
     rcases le_total |T ξ| 1 with h | h
     · exact (ENNReal.ofReal_le_one.mpr h).trans le_self_add
     · refine le_add_left ?_
@@ -541,9 +541,9 @@ private theorem raw_common_le_distinct {n : ℕ} (x : Fin n → ℝ) (hx : Funct
     intro j
     simp only [hx.eq_iff, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
   refine sup_le ?_ (iSup_le fun j ↦ ?_)
-  · rw [Real.enorm_eq_ofReal_abs]
+  · rw [Real.eNorm_eq_ofReal_abs]
     exact ENNReal.ofReal_le_ofReal (by linarith [abs_nonneg (∑ i, ξ i * common (x i))])
-  · rw [hc, Real.enorm_eq_ofReal_abs]
+  · rw [hc, Real.eNorm_eq_ofReal_abs]
     apply ENNReal.ofReal_le_ofReal
     exact (abs_add_le _ _).trans (add_le_add le_rfl (hξ j))
 

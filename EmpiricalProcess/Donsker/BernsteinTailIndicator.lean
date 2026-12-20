@@ -105,7 +105,7 @@ theorem lintegral_restrict_enorm_le_of_bernsteinTail {Ω : Type*} [MeasurableSpa
   have hlc : ∫⁻ ω in A, ‖X ω‖ₑ ∂P = ∫⁻ t in Ioi 0, (P.restrict A) {ω | t < |X ω|} := by
     rw [← lintegral_eq_lintegral_meas_lt (P.restrict A) (ae_of_all _ fun ω => abs_nonneg _)
       (continuous_abs.measurable.comp_aemeasurable hX.restrict)]
-    exact lintegral_congr fun ω => Real.enorm_eq_ofReal_abs _
+    exact lintegral_congr fun ω => Real.eNorm_eq_ofReal_abs _
   -- the tail bound above `x₀`
   set g : ℝ → ℝ≥0∞ := fun t => ENNReal.ofReal (2 * exp (-(x₀ / (4 * b)) * t)) +
     ENNReal.ofReal (2 * exp (-(1 / (4 * a)) * t)) with hgdef

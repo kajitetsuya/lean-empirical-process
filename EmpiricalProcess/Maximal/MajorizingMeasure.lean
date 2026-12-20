@@ -128,7 +128,8 @@ end Defs
 
 theorem measurableSet_setOf_pos_ofReal_lt (r : ℝ≥0∞) :
     MeasurableSet {ε : ℝ | 0 < ε ∧ ENNReal.ofReal ε < r} :=
-  measurableSet_Ioi.inter (measurableSet_lt ENNReal.measurable_ofReal measurable_const)
+  (measurableSet_Ioi (a := (0 : ℝ))).inter
+    (measurableSet_lt ENNReal.measurable_ofReal (measurable_const (a := r)))
 
 theorem volume_setOf_pos_ofReal_lt (r : ℝ≥0∞) :
     volume {ε : ℝ | 0 < ε ∧ ENNReal.ofReal ε < r} = r := by

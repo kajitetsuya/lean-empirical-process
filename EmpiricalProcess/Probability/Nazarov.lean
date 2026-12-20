@@ -157,7 +157,7 @@ lemma exp_le_mul_integral_Ioi {m r R : ℝ} (hR : 0 ≤ R) (hrR : r - m ≤ R) :
       zero_div, exp_zero, zero_add, div_one] at h
     have hsub : ∫ s in Ioi m, rexp (-(s - m) ^ 2 / 2) ≤ ∫ s in Ioi r, rexp (-(s - m) ^ 2 / 2) :=
       setIntegral_mono_set (integrable_exp_neg_sq_sub m).integrableOn
-        (ae_of_all _ fun _ => (exp_pos _).le) (Ioi_subset_Ioi hmr.le).eventuallyLE
+        (ae_of_all _ fun _ => (exp_pos _).le) (ae_of_all _ fun _ hx => Ioi_subset_Ioi hmr.le hx)
     have he : rexp (-(r - m) ^ 2 / 2) ≤ 1 :=
       exp_le_one_iff.2 (by nlinarith [sq_nonneg (r - m)])
     nlinarith [hint0 r]

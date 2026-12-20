@@ -300,7 +300,7 @@ theorem memLp_two_of_memLp_two_prod_mul {Q : Measure ℝ} [IsProbabilityMeasure 
   have hne : eLpNorm h 2 P ≠ ⊤ := fun hcon => by
     rw [hcon, ENNReal.mul_top hσ0] at hlt
     exact lt_irrefl _ hlt
-  exact lt_top_iff_ne_top.2 hne
+  exact (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 (lt_top_iff_ne_top.2 hne)
 
 /-- **Theorem 2.9.2, multiplier CLT ⇒ Donsker, with an integrable envelope** (van der Vaart and
 Wellner (2023), p. 269): if the centred multiplier process `n^{-1/2} ∑ ξᵢ (δ_{Xᵢ} − P)`

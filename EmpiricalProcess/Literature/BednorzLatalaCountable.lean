@@ -172,9 +172,9 @@ theorem integral_supLin_restrict_le (F : Finset (Fin n → ℝ)) (hF : F.Nonempt
       (supLin F hF g + supLin F hF (σ g)) / 2 := by
     intro g
     refine Finset.sup'_le hF _ fun t ht ↦ ?_
-    have h1 : ∑ i, t i * g i ≤ supLin F hF g := Finset.le_sup' (fun t ↦ ∑ i, t i * g i) ht
+    have h1 : ∑ i, t i * g i ≤ supLin F hF g := Finset.le_sup' (s := F) (b := t) (fun t ↦ ∑ i, t i * g i) ht
     have h2 : ∑ i, t i * σ g i ≤ supLin F hF (σ g) :=
-      Finset.le_sup' (fun t ↦ ∑ i, t i * σ g i) ht
+      Finset.le_sup' (s := F) (b := t) (fun t ↦ ∑ i, t i * σ g i) ht
     have heq : ∑ i, t i * (if (i : ℕ) < M then g i else 0) =
         (∑ i, t i * g i + ∑ i, t i * σ g i) / 2 := by
       rw [← Finset.sum_add_distrib, Finset.sum_div]
@@ -270,7 +270,7 @@ theorem finSupMean_gauss_le_add {F G : Finset (Fin n → ℝ)} (hF : F.Nonempty)
     intro x
     refine Finset.sup'_le hF _ fun f hf ↦ ?_
     obtain ⟨g, hg, hfg⟩ := h f hf
-    have h1 : ∑ i, g i * x i ≤ supLin G hG x := Finset.le_sup' (fun t ↦ ∑ i, t i * x i) hg
+    have h1 : ∑ i, g i * x i ≤ supLin G hG x := Finset.le_sup' (s := G) (b := g) (fun t ↦ ∑ i, t i * x i) hg
     have h2 : ∑ i, f i * x i ≤ ∑ i, g i * x i + δ * ∑ i, |x i| := by
       rw [Finset.mul_sum, ← Finset.sum_add_distrib]
       refine Finset.sum_le_sum fun i _ ↦ ?_

@@ -287,7 +287,7 @@ theorem tendsto_lindeberg_of_tendstoInDistribution [∀ n, IsProbabilityMeasure 
     (h2 n i).aestronglyMeasurable.aemeasurable
   have hc := (ProbabilityMeasure.tendsto_iff_forall_integral_rclike_tendsto ℂ).1
     hconv.tendsto (BoundedContinuousFunction.innerProbChar t)
-  simp only [ProbabilityMeasure.coe_mk, ← charFun_eq_integral_innerProbChar] at hc
+  simp only [Measure.coe_toProbabilityMeasure, ← charFun_eq_integral_innerProbChar] at hc
   have heq : ∀ n, charFun ((P n).map fun ω => ∑ i, Y n i ω) t =
       ∏ i, ∫ ω, exp ((t * Y n i ω : ℝ) * I) ∂P n := by
     intro n

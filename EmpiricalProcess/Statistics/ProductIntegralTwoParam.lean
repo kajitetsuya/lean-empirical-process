@@ -310,7 +310,7 @@ theorem isFiniteMeasure_variation_withDensity {μ : VectorMeasure ℝ ℝ}
     Measure.restrict_univ]
   calc ∫⁻ x, ‖f x‖ₑ ∂μ.variation ≤ ∫⁻ _, ENNReal.ofReal cf ∂μ.variation :=
         lintegral_mono fun x => by
-          rw [Real.enorm_eq_ofReal_abs]; exact ENNReal.ofReal_le_ofReal (hfc x)
+          rw [Real.eNorm_eq_ofReal_abs]; exact ENNReal.ofReal_le_ofReal (hfc x)
     _ < ∞ := by
         rw [lintegral_const]; exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top (measure_lt_top _ _)
 

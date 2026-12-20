@@ -332,8 +332,8 @@ private theorem measurable_kernel_fixed (s t : E) :
     Measurable (fun v : E ↦ twoSidedBrownianCov 1 ⟪v, s⟫ ⟪v, t⟫) := by
   have hs : Measurable (fun v : E ↦ ⟪v, s⟫) := (continuous_id.inner continuous_const).measurable
   have ht : Measurable (fun v : E ↦ ⟪v, t⟫) := (continuous_id.inner continuous_const).measurable
-  exact measurable_const.mul (((hs.min ht).sub (hs.min measurable_const)).sub
-    (measurable_const.min ht))
+  unfold twoSidedBrownianCov
+  fun_prop
 
 /-- Proper ORIGINAL-Q covariance integrands on the full unit ball follow
 from ONLY integrable w*norm(v). No bounded w or weighted square moment. -/
@@ -728,6 +728,20 @@ section SharedNormalMoments
 
 variable {T Ω : Type*} [MeasurableSpace Ω] {ν : Measure Ω} [IsProbabilityMeasure ν]
 
+private lemma covariance_shared_linear {X Y Z : Ω → ℝ} (hx : MemLp X 2 ν)
+    (hy : MemLp Y 2 ν) (hz : MemLp Z 2 ν) (a b c r : ℝ)
+    (hxy : cov[X, Y; ν] = r) (hxz : cov[X, Z; ν] = 0)
+    (hzy : cov[Z, Y; ν] = 0) (hzz : cov[Z, Z; ν] = 1) :
+    cov[fun p => a * (X p + Z p * b), fun p => a * (Y p + Z p * c); ν] =
+      a ^ 2 * (r + b * c) := by
+  rw [covariance_const_mul_left, covariance_const_mul_right]
+  change a * (a * cov[X + (fun p => Z p * b), Y + (fun p => Z p * c); ν]) = _
+  rw [covariance_add_left hx (hz.mul_const b) (hy.add (hz.mul_const c)),
+    covariance_add_right hx hy (hz.mul_const c),
+    covariance_add_right (hz.mul_const b) hy (hz.mul_const c)]
+  simp only [covariance_mul_const_left, covariance_mul_const_right, hxy, hxz, hzy, hzz]
+  ring
+
 private theorem centeredGaussian_sharedNormal {B : T → Ω → ℝ} {K : T → T → ℝ}
     (hB : IsCenteredGaussianProcess B K ν) (m : T → ℝ) (a : ℝ) :
     IsCenteredGaussianProcess (fun t (p : Ω × ℝ) ↦ a * (B t p.1 + p.2 * m t))
@@ -762,7 +776,8 @@ private theorem centeredGaussian_sharedNormal {B : T → Ω → ℝ} {K : T → 
       rw [measurePreserving_fst.map_eq, hB.covariance_eq] at hh
       exact hh.symm
     have hBZ (s : T) : cov[fun p : Ω × ℝ ↦ B s p.1, fun p ↦ p.2;
-        ν.prod (gaussianReal 0 1)] = 0 := covariance_fst_snd_prod (hB2 s) hZ2
+        ν.prod (gaussianReal 0 1)] = 0 := covariance_fst_snd_prod (X := B s)
+          (Y := fun x : ℝ => x) (μ := ν) (ν := gaussianReal 0 1) (hB2 s) hZ2
     have hZB (t : T) : cov[fun p : Ω × ℝ ↦ p.2, fun p ↦ B t p.1;
         ν.prod (gaussianReal 0 1)] = 0 := by
       rw [covariance_comm]
@@ -777,14 +792,8 @@ private theorem centeredGaussian_sharedNormal {B : T → Ω → ℝ} {K : T → 
       rw [measurePreserving_snd.map_eq, covariance_self measurable_id.aemeasurable,
         variance_id_gaussianReal] at hh
       simpa using hh.symm
-    rw [covariance_const_mul_left, covariance_const_mul_right]
-    change a * (a * cov[(fun p : Ω × ℝ ↦ B s p.1) + (fun p ↦ p.2 * m s),
-      (fun p ↦ B t p.1) + (fun p ↦ p.2 * m t); ν.prod (gaussianReal 0 1)]) = _
-    rw [covariance_add_left (hBp s) (hZp.mul_const _) ((hBp t).add (hZp.mul_const _)),
-      covariance_add_right (hBp s) (hBp t) (hZp.mul_const _),
-      covariance_add_right (hZp.mul_const _) (hBp t) (hZp.mul_const _)]
-    simp only [covariance_mul_const_left, covariance_mul_const_right, hBB, hBZ, hZB, hZZ]
-    ring
+    exact covariance_shared_linear (hBp s) (hBp t) hZp a (m s) (m t) (K s t)
+      hBB (hBZ s) (hZB t) hZZ
 
 end SharedNormalMoments
 
@@ -792,8 +801,8 @@ private theorem memLp_norm_of_lintegral_sq {T : Type*} {ν : Measure (LInf T)}
     (hn : (∫⁻ z, ‖z‖ₑ ^ 2 ∂ν) ≠ ⊤) : MemLp (fun z : LInf T ↦ ‖z‖) 2 ν := by
   apply (memLp_two_iff_integrable_sq continuous_norm.measurable.aestronglyMeasurable).mpr
   refine ⟨(continuous_norm.pow 2).measurable.aestronglyMeasurable, ?_⟩
-  rw [hasFiniteIntegral_iff_enorm]
-  simpa only [enorm_pow, enorm_norm] using hn.lt_top
+  rw [hasFiniteIntegral_iff_eNorm]
+  simpa only [eNorm_pow, enorm_norm] using hn.lt_top
 
 section DenseSkeleton
 

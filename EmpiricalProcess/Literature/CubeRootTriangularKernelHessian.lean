@@ -30,6 +30,27 @@ open scoped ENNReal NNReal RealInnerProductSpace
 variable {Z : Type*} [MeasurableSpace Z] {E : Type*} [NormedAddCommGroup E]
   [InnerProductSpace ℝ E] [MeasurableSpace E] [BorelSpace E]
 
+private theorem measurable_kernel_shift {F : E → ℝ≥0∞} (hF : Measurable F)
+    {G : ℝ → ℝ≥0∞} (hG : Measurable G) (θ : E) (h : ℝ) :
+    Measurable fun p : E × ℝ => F p.1 * G ((p.2 + ⟪p.1, θ⟫) / h) := by
+  have hi : Measurable fun v : E => ⟪v, θ⟫ := (continuous_id.inner continuous_const).measurable
+  have harg : Measurable fun p : E × ℝ => (p.2 + ⟪p.1, θ⟫) / h :=
+    (measurable_snd.add (hi.comp measurable_fst)).div_const h
+  exact (hF.comp measurable_fst).mul (hG.comp harg)
+
+private lemma lintegral_shifted_kernel_bound {G : ℝ → ℝ≥0∞} (hG : Measurable G)
+    {h : ℝ} (hh : 0 < h) (a : ℝ) (C : ℝ≥0∞) {ρ : ℝ → ℝ} {B : ℝ} (hρ : ∀ t, ρ t ≤ B) :
+    (∫⁻ t, C * G ((t + a) / h) * ENNReal.ofReal (ρ t)) ≤
+      C * (ENNReal.ofReal h * ∫⁻ s, G s) * ENNReal.ofReal B := by
+  have hGm : Measurable fun t : ℝ => G ((t + a) / h) :=
+    hG.comp ((measurable_id.add_const a).div_const h)
+  calc
+    _ ≤ ∫⁻ t, C * G ((t + a) / h) * ENNReal.ofReal B :=
+      lintegral_mono fun t => mul_le_mul_of_nonneg_left (ENNReal.ofReal_le_ofReal (hρ t)) zero_le
+    _ = _ := by
+      rw [lintegral_mul_const' _ _ ENNReal.ofReal_ne_top, lintegral_const_mul _ hGm,
+        lintegral_add_right_eq_self (fun t => G (t / h)) a, lintegral_comp_div_eq hG hh]
+
 /-- Kernel moments through a squared weighted conditional density, for arbitrary
 measurable weights. This is the weighted version of the kernel moment step in the
 proof of CJN (2020), Supplemental Material, Lemma MS (i), pp. 17–18. -/
@@ -40,27 +61,15 @@ theorem lintegral_indexWeight_kernel_le {P : Measure Z} {w x1 : Z → ℝ} {x2 :
     (θ : E) {h : ℝ} (hh : 0 < h) :
     ∫⁻ z, ENNReal.ofReal (w z ^ 2) * (F (x2 z) * G ((x1 z + ⟪x2 z, θ⟫) / h)) ∂P ≤
       ENNReal.ofReal (B * h) * (∫⁻ s, G s) * ∫⁻ z, F (x2 z) ∂P := by
-  have hgm : Measurable fun p : E × ℝ => F p.1 * G ((p.2 + ⟪p.1, θ⟫) / h) := by
-    refine (hF.comp measurable_fst).mul (hG.comp ?_)
-    have hi : Measurable fun v : E => ⟪v, θ⟫ :=
-      (continuous_id.inner continuous_const).measurable
-    exact (measurable_snd.add (hi.comp measurable_fst)).div_const h
-  have hsub : ∀ a : ℝ, ∫⁻ t, G ((t + a) / h) = ENNReal.ofReal h * ∫⁻ s, G s := fun a => by
-    rw [lintegral_add_right_eq_self (fun t => G (t / h)) a, lintegral_comp_div_eq hG hh]
+  have hgm := measurable_kernel_shift hF hG θ h
   have hF2 : Measurable fun z : Z => F (x2 z) := hF.comp hx2
   calc
     _ = ∫⁻ z, ∫⁻ t, (F (x2 z) * G ((t + ⟪x2 z, θ⟫) / h)) *
-        ENNReal.ofReal (ψ (x2 z) t) ∂volume ∂P := hψ _ hgm
+        ENNReal.ofReal (ψ (x2 z) t) ∂volume ∂P := hψ (fun p : E × ℝ =>
+          F p.1 * G ((p.2 + ⟪p.1, θ⟫) / h)) hgm
     _ ≤ ∫⁻ z, F (x2 z) * (ENNReal.ofReal h * ∫⁻ s, G s) * ENNReal.ofReal B ∂P := by
-      apply lintegral_mono
-      intro z
-      calc
-        _ ≤ ∫⁻ t, F (x2 z) * G ((t + ⟪x2 z, θ⟫) / h) * ENNReal.ofReal B :=
-          lintegral_mono fun t => by gcongr; exact hψB _ _
-        _ = _ := by
-          have hGm : Measurable fun t : ℝ => G ((t + ⟪x2 z, θ⟫) / h) :=
-            hG.comp ((measurable_id.add_const _).div_const h)
-          rw [lintegral_mul_const' _ _ ENNReal.ofReal_ne_top, lintegral_const_mul _ hGm, hsub]
+      exact lintegral_mono fun z => lintegral_shifted_kernel_bound hG hh
+        ⟪x2 z, θ⟫ (F (x2 z)) (hψB (x2 z))
     _ = _ := by
       rw [lintegral_mul_const _ (hF2.mul_const _),
         lintegral_mul_const _ hF2, ENNReal.ofReal_mul hB]

@@ -137,7 +137,7 @@ theorem measurable_enorm_evalVec {f : 𝒳 → ℝ} (hf : Measurable f) (n : ℕ
     Measurable fun y : Fin n → 𝒳 => ‖evalVec y f‖ₑ := by
   simp_rw [enorm_evalVec_eq_ofReal_sqrt]
   exact ENNReal.measurable_ofReal.comp (Real.continuous_sqrt.measurable.comp
-    (measurable_const.mul (Finset.measurable_sum _ fun i _ =>
+    (measurable_const.mul (Finset.measurable_sum (Finset.univ : Finset (Fin n)) fun i _ =>
       (hf.comp (measurable_pi_apply i)).pow_const 2)))
 
 omit [MeasurableSpace 𝒳] in
@@ -156,9 +156,9 @@ theorem lintegral_enorm_sum_mul_gaussPi {n : ℕ} (y : Fin n → 𝒳) (h : 𝒳
     _ = ∫⁻ z, ‖√((∑ i, h (y i) ^ 2).toNNReal : ℝ) * z‖ₑ ∂gaussianReal 0 1 :=
         lintegral_map (by fun_prop) (by fun_prop)
     _ = _ := by
-        simp_rw [enorm_mul]
+        simp_rw [eNorm_mul]
         rw [lintegral_const_mul _ (by fun_prop), Real.coe_toNNReal _ hS,
-          Real.enorm_of_nonneg (Real.sqrt_nonneg _)]
+          Real.eNorm_of_nonneg (Real.sqrt_nonneg _)]
         rfl
 
 omit [MeasurableSpace 𝒳] in
@@ -239,16 +239,16 @@ theorem normGap_le_of_eq_add_sub {P : Measure 𝒳} {h t d₁ d₂ : 𝒳 → �
   subst hh
   set r := d₁ - d₂ with hrdef
   have her : ‖evalVec y r‖ₑ ≤ ‖evalVec y d₁‖ₑ + ‖evalVec y d₂‖ₑ := by
-    rw [hrdef, evalVec_sub]; exact enorm_sub_le
+    rw [hrdef, evalVec_sub]; exact eNorm_sub_le
   have hpr : eLpNorm r 2 P ≤ eLpNorm d₁ 2 P + eLpNorm d₂ 2 P :=
     eLpNorm_sub_le one_le_two
   have key := tsub_add_tsub_le_of_le (a := ‖evalVec y (t + r)‖ₑ) (b := eLpNorm (t + r) 2 P)
     (a' := ‖evalVec y t‖ₑ) (b' := eLpNorm t 2 P) (r := ‖evalVec y r‖ₑ) (s := eLpNorm r 2 P)
-    (by rw [evalVec_add]; exact enorm_add_le _ _)
+    (by rw [evalVec_add]; exact eNorm_add_le _ _)
     (by
       have : evalVec y t = evalVec y (t + r) - evalVec y r := by
         rw [evalVec_add, add_sub_cancel_right]
-      rw [this]; exact enorm_sub_le)
+      rw [this]; exact eNorm_sub_le)
     (eLpNorm_add_le one_le_two)
     (by
       calc eLpNorm t 2 P = eLpNorm ((t + r) - r) 2 P := by rw [add_sub_cancel_right]
@@ -365,8 +365,8 @@ theorem tendsto_lintegral_enorm_mean_sub {g : 𝒳 → ℝ} (hgm : Measurable g)
     (map_canonSample P) n
   have hFm : Measurable fun y : Fin n → 𝒳 => ‖(n : ℝ)⁻¹ * ∑ i, g (y i) - ∫ x, g x ∂P‖ₑ :=
     ((measurable_const.mul (Finset.measurable_sum _ fun i _ =>
-      hgm.comp (measurable_pi_apply i))).sub_const _).enorm
-  rw [eLpNorm_one_eq_lintegral_enorm, ← hpi,
+      hgm.comp (measurable_pi_apply i))).sub_const _).eNorm
+  rw [eLpNorm_one_eq_lintegral_eNorm, ← hpi,
     lintegral_map hFm (measurable_pi_iff.2 fun i => measurable_canonSample (i : ℕ))]
   congr 1
   funext ω
@@ -404,7 +404,7 @@ theorem ofReal_abs_sqrt_sub_le {u v ε : ℝ} (hu : 0 ≤ u) (hv : 0 ≤ v) (hε
         rw [le_div_iff₀ hε]
         nlinarith [Real.sqrt_nonneg |u - v|]
       linarith
-  rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_inv_of_pos hε,
+  rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_inv_of_pos hε,
     ← ENNReal.ofReal_mul (inv_nonneg.2 hε.le), ← ENNReal.ofReal_add hε.le
       (mul_nonneg (inv_nonneg.2 hε.le) (abs_nonneg _))]
   refine ENNReal.ofReal_le_ofReal (h1.trans (h2.trans (le_of_eq ?_)))
@@ -447,7 +447,7 @@ theorem tendsto_lintegral_normGap {t : 𝒳 → ℝ} (htm : Measurable t) (ht2 :
       (Finset.sum_nonneg fun i _ => sq_nonneg _)) hI0 he
   have hYm : Measurable fun y : Fin n → 𝒳 => ‖(n : ℝ)⁻¹ * ∑ i, t (y i) ^ 2 - ∫ x, t x ^ 2 ∂P‖ₑ :=
     ((measurable_const.mul (Finset.measurable_sum _ fun i _ =>
-      (htm.comp (measurable_pi_apply i)).pow_const 2)).sub_const _).enorm
+      (htm.comp (measurable_pi_apply i)).pow_const 2)).sub_const _).eNorm
   have heinv : (ENNReal.ofReal e)⁻¹ ≠ ⊤ := ENNReal.inv_ne_top.2 (ENNReal.ofReal_pos.2 he).ne'
   calc ∫⁻ y, normGap P t y ∂(Measure.pi fun _ : Fin n => P)
       ≤ ∫⁻ y, ENNReal.ofReal e + (ENNReal.ofReal e)⁻¹ *
@@ -622,7 +622,7 @@ theorem enorm_mean_sq_sub_le_normGap {h : 𝒳 → ℝ} (hh : MemLp h 2 P) {B : 
       have := le_abs_self (p - q)
       linarith
     exact mul_le_mul_of_nonneg_left this (abs_nonneg _)
-  rw [Real.enorm_eq_ofReal_abs]
+  rw [Real.eNorm_eq_ofReal_abs]
   calc ENNReal.ofReal |u - v| ≤ ENNReal.ofReal (|p - q| * (|p - q| + 2 * B)) :=
         ENNReal.ofReal_le_ofReal hreal
     _ = _ := by
@@ -723,7 +723,7 @@ theorem tendsto_measure_exists_abs_mean_sq_sub_of_gaussMult {𝓖 : Set (𝒳 �
   show ENNReal.ofReal ε < _
   refine lt_of_lt_of_le ?_ (le_iSup₂_of_le (f := fun h (_ : h ∈ 𝓖) =>
     ‖(n : ℝ)⁻¹ * ∑ i, h (y i) ^ 2 - ∫ x, h x ^ 2 ∂P‖ₑ) f hf le_rfl)
-  rw [Real.enorm_eq_ofReal_abs]
+  rw [Real.eNorm_eq_ofReal_abs]
   exact (ENNReal.ofReal_lt_ofReal_iff (hε.trans hlt)).2 hlt
 
 /-- **Lemma 2.10.16 for `𝓖 − 𝓖`** (the form used in the proof of Theorem 2.10.8, vdV&W (2023),
@@ -875,7 +875,7 @@ theorem IsDonskerL2.tendsto_lintegral_iSup_abs_mean_sq_sub_of_memLp {𝓖 : Set 
     Measurable.biSup _ hc fun f hf => ENNReal.measurable_ofReal.comp ((hm f hf).pow_const 2)
   have hGsq := hG2.integrable_sq
   have hHle : ∀ z, H z ≤ ‖G z ^ 2‖ₑ := fun z => iSup₂_le fun f hf => by
-    rw [Real.enorm_of_nonneg (sq_nonneg _)]
+    rw [Real.eNorm_of_nonneg (sq_nonneg _)]
     exact ENNReal.ofReal_le_ofReal (hsq f hf z)
   have hH : ∫⁻ z, H z ∂P ≠ ⊤ := ((lintegral_mono hHle).trans_lt hGsq.2).ne
   have hle : ∀ (n : ℕ) (y : Fin n → 𝒳),
@@ -899,13 +899,13 @@ theorem IsDonskerL2.tendsto_lintegral_iSup_abs_mean_sq_sub_of_memLp {𝓖 : Set 
     have hv' : ENNReal.ofReal v ≤ ENNReal.ofReal (∫ z, G z ^ 2 ∂P) :=
       ENNReal.ofReal_le_ofReal (integral_mono (hD.1 f hf).integrable_sq hGsq (hsq f hf))
     calc ‖u - v‖ₑ ≤ ENNReal.ofReal u + ENNReal.ofReal v := by
-          rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_add hu hv]
+          rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_add hu hv]
           exact ENNReal.ofReal_le_ofReal (abs_sub_le_iff.2 ⟨by linarith, by linarith⟩)
       _ ≤ _ := add_le_add hu' hv'
   have hYm : ∀ n : ℕ, Measurable fun y : Fin n → 𝒳 =>
       ⨆ f ∈ 𝓖, ‖(n : ℝ)⁻¹ * ∑ i, f (y i) ^ 2 - ∫ x, f x ^ 2 ∂P‖ₑ := fun n =>
     Measurable.biSup _ hc fun f hf => ((measurable_const.mul (Finset.measurable_sum _ fun i _ =>
-      ((hm f hf).comp (measurable_pi_apply i)).pow_const 2)).sub_const _).enorm
+      ((hm f hf).comp (measurable_pi_apply i)).pow_const 2)).sub_const _).eNorm
   exact tendsto_lintegral_of_tendsto_measure_of_le_mean
     (Y := fun n y => ⨆ f ∈ 𝓖, ‖(n : ℝ)⁻¹ * ∑ i, f (y i) ^ 2 - ∫ x, f x ^ 2 ∂P‖ₑ)
     hYm hHm hH ENNReal.ofReal_ne_top hle hprob
@@ -937,7 +937,7 @@ theorem IsDonskerL2.isGlivenkoCantelli_sq_of_memLp {𝓖 : Set (𝒳 → ℝ)}
   have hEm : Measurable (empiricalSup P 𝓢 n) := by
     refine Measurable.biSup _ (hc.image _) fun h hh => ?_
     exact (measurable_const.mul (Finset.measurable_sum _ fun i _ =>
-      ((hSm h hh).comp (measurable_pi_apply i)).sub measurable_const)).enorm
+      ((hSm h hh).comp (measurable_pi_apply i)).sub measurable_const)).eNorm
   rw [outerLIntegral_canonEmpiricalSup_eq hn, outerLIntegral_of_measurable hEm]
   congr 1
   funext y

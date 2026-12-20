@@ -404,7 +404,7 @@ theorem tendstoInDistribution_sqrt_inv_studentized_of_vecJacobian_expansion (hK 
         fun i l => (measurable_sqrt_matrix.comp hShm).eval_matrix
     refine ((WithLp.measurable_toLp 2 _).comp (measurable_pi_iff.2 fun i => ?_)).aemeasurable
     simp only [Pi.smul_apply, smul_eq_mul, mulVec, dotProduct, Pi.sub_apply]
-    exact measurable_const.mul (Finset.measurable_sum _ fun l _ => (hFm i l).mul
+    exact measurable_const.mul (Finset.measurable_sum Finset.univ fun l _ => (hFm i l).mul
       (((measurable_pi_apply l).comp (hθm n)).sub measurable_const))
 
 /-- **Theorem 3.2, second assertion, matrix form, DML2** (p. C27): under the hypotheses of the
@@ -474,9 +474,9 @@ theorem tendstoInDistribution_sqrt_inv_studentized_signLawPi {d : ℕ}
   have h := tendstoInDistribution_sqrt_inv_studentized_dml2 hK
     (crossFitSample_of_iid hY hind hlaw K) (vecCLTAssumptions_signLawPi d) (fun k => by simp)
     (θh := fun n ω r => (K : ℝ)⁻¹ * ∑ k : Fin K, (n : ℝ)⁻¹ * ∑ i : Fin n, Y (n, k, i) ω r)
-    (fun n => measurable_pi_iff.2 fun r => measurable_const.mul (Finset.measurable_sum _
-      fun k _ => measurable_const.mul (Finset.measurable_sum _ fun i _ =>
-        (measurable_pi_apply r).comp (hY _))))
+    (fun n => measurable_pi_iff.2 fun r => measurable_const.mul (Finset.measurable_sum Finset.univ
+      fun k : Fin K => fun _ => measurable_const.mul (Finset.measurable_sum Finset.univ
+        fun i : Fin n => fun _ => (measurable_pi_apply r).comp (hY (n, k, i)))))
     (ε := fun _ => 0) (by simp) (fun n ω => isDML2EstimateVec_signLawPi_mean hK n ω)
   simpa using h
 

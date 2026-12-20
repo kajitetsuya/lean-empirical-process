@@ -123,7 +123,7 @@ variable (P : Measure ℝ)
 /-- Evaluation at a point is measurable on `B_m(ℝ)`. -/
 theorem measurable_eval_boundedMeasurable (t : ℝ) :
     Measurable fun h : BoundedMeasurable ℝ => boundedMeasurableEval ℝ h t :=
-  (continuous_apply_linf t).measurable.comp measurable_subtype_coe
+  (continuous_apply_linf t).measurable.comp measurable_subtypeVal
 
 /-- **The scaled weighted bridge.** If the coordinate process under `W` is centred Gaussian
 with kernel `weightedBridgeCov P φ` (the law of `φ B_F`), then under `W ∘ (c ·)⁻¹` it is centred
@@ -158,7 +158,9 @@ theorem tight_map_const_smul_boundedMeasurable {W : Measure (BoundedMeasurable �
   have hf : Continuous fun h : BoundedMeasurable ℝ => c • h := continuous_const_smul c
   refine ⟨_, hC.image hf, ?_⟩
   rw [Measure.map_apply hf.measurable (hC.image hf).isClosed.measurableSet.compl]
-  refine le_trans (measure_mono fun h hh hhC => hh ⟨h, hhC, rfl⟩) hWC
+  refine le_trans (measure_mono ?_) hWC
+  intro h hh hhC
+  exact hh ⟨h, hhC, rfl⟩
 
 end Scaled
 section ExchBridge
@@ -754,7 +756,7 @@ theorem avar_empiricalCDF_weightedBridge_twoPoint :
   -- the statistic is `ψ(Zₙ)` almost surely, eventually
   set ψ : BoundedMeasurable ℝ → ℝ := fun h => 2 * min (boundedMeasurableEval ℝ h 0) 0 with hψ
   have hψc : Continuous ψ :=
-    continuous_const.mul (((continuous_apply_linf 0).comp continuous_subtype_val).min
+    continuous_const.mul (((continuous_apply_linf 0).comp continuous_subtypeVal).min
       continuous_const)
   have hdata : ∀ᵐ ω ∂canonLaw P2, ∀ i, ω i = 0 ∨ ω i = 1 := by
     rw [ae_all_iff]

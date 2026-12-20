@@ -805,7 +805,7 @@ private theorem fullCC_apply (t : ℝ≥0) : fullCC t = (inferInstance : Measura
 /-- On the full filtration every process constant in time is a martingale. -/
 private theorem martingale_fullCC (g : Bool → ℝ) :
     Martingale (fun (_ : ℝ≥0) ω => g ω) fullCC coinCC := by
-  refine ⟨fun t => ?_, fun i j _ => ?_⟩
+  refine ⟨fun t => ?_, fun {i j} _ => ?_⟩
   · rw [fullCC_apply]
     exact (measurable_of_countable _).stronglyMeasurable
   · rw [fullCC_apply, condExp_of_stronglyMeasurable le_rfl

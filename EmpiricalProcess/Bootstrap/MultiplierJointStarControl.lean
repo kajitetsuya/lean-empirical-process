@@ -86,7 +86,7 @@ theorem ae_multiplierJointStarAvg_le_mask
       simp_rw [hsum]
       exact (Finset.sum_fiberwise Finset.univ σ (fun i => z.2 i * h (z.1 i))).symm
     rw [heq]
-    refine (enorm_sum_le _ _).trans (Finset.sum_le_sum fun o _ => ?_)
+    refine (eNorm_sum_le _ _).trans (Finset.sum_le_sum fun o _ => ?_)
     have hc := le_measurableCover
       ((Measure.pi fun _ : {i : Fin N // i ∈ J o} => P).prod
         (Measure.pi fun _ : {i : Fin N // i ∈ J o} => R))
@@ -210,13 +210,13 @@ theorem ae_multiplierJointStarAvg_le_sum_envelope
   classical
   let K : (I → X) × (I → ℝ) → ℝ≥0∞ := fun z => ∑ i, ‖z.2 i‖ₑ * E (z.1 i)
   have hK : Measurable K := Finset.measurable_sum _ fun i _ =>
-    (((measurable_pi_apply i).comp measurable_snd).enorm).mul
+    (((measurable_pi_apply i).comp measurable_snd).eNorm).mul
       (hE.comp ((measurable_pi_apply i).comp measurable_fst))
   have hraw (z : (I → X) × (I → ℝ)) :
       (⨆ h ∈ H, ‖∑ i, z.2 i * h (z.1 i)‖ₑ) ≤ K z := by
-    refine iSup₂_le fun h hh => (enorm_sum_le _ _).trans
+    refine iSup₂_le fun h hh => (eNorm_sum_le _ _).trans
       (Finset.sum_le_sum fun i _ => ?_)
-    rw [enorm_mul]
+    rw [eNorm_mul]
     exact mul_le_mul' le_rfl (hdom h hh (z.1 i))
   have hmin := measurableCover_ae_le (μ :=
     (Measure.pi fun _ : I => P).prod (Measure.pi fun _ : I => R))
@@ -227,13 +227,13 @@ theorem ae_multiplierJointStarAvg_le_sum_envelope
       lintegral_mono_ae hx
     _ = ∑ i, (∫⁻ w : I → ℝ, ‖w i‖ₑ * E (x i) ∂Measure.pi (fun _ : I => R)) :=
       lintegral_finsetSum _ fun i _ =>
-        (measurable_pi_apply i).enorm.mul_const (E (x i))
+        (measurable_pi_apply i).eNorm.mul_const (E (x i))
     _ = ∑ i, (∫⁻ t, ‖t‖ₑ ∂R) * E (x i) := by
       apply Finset.sum_congr rfl
       intro i _
-      rw [lintegral_mul_const _ (measurable_pi_apply i).enorm]
+      rw [lintegral_mul_const _ (measurable_pi_apply i).eNorm]
       congr 1
-      exact (measurePreserving_eval (fun _ : I => R) i).lintegral_comp measurable_enorm
+      exact (measurePreserving_eval (fun _ : I => R) i).lintegral_comp measurable_eNorm
     _ = _ := (Finset.mul_sum _ _ _).symm
 
 open Classical in

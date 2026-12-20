@@ -247,8 +247,8 @@ theorem measurable_extTail (hp₀ : Measurable p₀) (hq : Measurable q) :
     Measurable (extTail p₀ q) := by
   have hp₀r := measurable_coe_nnreal_real.comp hp₀
   have hqr := measurable_coe_nnreal_real.comp hq
-  exact Measurable.ite ((measurableSet_lt measurable_const hp₀).inter
-      (measurableSet_eq_fun hq measurable_const)) measurable_const
+  exact Measurable.ite ((measurableSet_lt (measurable_const (a := 0)) hp₀).inter
+      (measurableSet_eq_fun hq (measurable_const (a := 0)))) measurable_const
     (Measurable.ite (measurableSet_lt (measurable_const.mul hqr) hp₀r)
       (measurable_logRatio hp₀ hq).ennreal_ofReal measurable_const)
 
@@ -449,8 +449,8 @@ theorem law_zero_le_of_truncTail (hp₀ : IsProbDensity μ p₀) (hq : Measurabl
   have hT := measurable_extTail hp₀.measurable hq
   have hB : MeasurableSet {x | L < extTail p₀ q x} := measurableSet_lt measurable_const hT
   have hSg : MeasurableSet {x | 0 < p₀ x ∧ q x = 0} :=
-    (measurableSet_lt measurable_const hp₀.measurable).inter
-      (measurableSet_eq_fun hq measurable_const)
+    (measurableSet_lt (measurable_const (a := 0)) hp₀.measurable).inter
+      (measurableSet_eq_fun hq (measurable_const (a := 0)))
   have hz : MeasurableSet {x | p₀ x = 0} := measurableSet_eq_fun hp₀.measurable measurable_const
   have h0 : law μ p₀ {x | p₀ x = 0} = 0 := by
     rw [law_apply _ _ hz]

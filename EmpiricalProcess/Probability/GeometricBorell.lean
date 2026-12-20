@@ -126,9 +126,15 @@ theorem map_seqJoin (n : ℕ) :
   classical
   apply Measure.eq_infinitePi
   intro s t ht
+  have htail : ∀ k ∈ Finset.image (fun j => j - n) (s.filter (n ≤ ·)), MeasurableSet (t (k + n)) := by
+    intro k hk
+    obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp hk
+    obtain ⟨hj, hnj⟩ := Finset.mem_filter.mp hj
+    rw [Nat.sub_add_cancel hnj]
+    exact ht j hj
   rw [Measure.map_apply (measurable_seqJoin n)
-    (MeasurableSet.pi s.countable_toSet fun i _ => ht i), seqJoin_preimage_pi,
-    Measure.prod_prod, Measure.pi_pi, Measure.infinitePi_pi _ (fun k _ => ht _)]
+    (MeasurableSet.pi s.countable_toSet fun i hi => ht i hi), seqJoin_preimage_pi,
+    Measure.prod_prod, Measure.pi_pi, Measure.infinitePi_pi _ htail]
   have h1 : ∏ i : Fin n, gaussianReal 0 1 (if (i : ℕ) ∈ s then t i else univ) =
       ∏ j ∈ s.filter (· < n), gaussianReal 0 1 (t j) := by
     rw [Fin.prod_univ_eq_prod_range (fun j => gaussianReal 0 1 (if j ∈ s then t j else univ))]
@@ -391,7 +397,7 @@ lemma isClosed_setOf_exists_l2Dist2_le {K : Set (ℕ → ℝ)} (hK : IsCompact K
         have h1 : Continuous fun p : (ℕ → ℝ) × K => p.1 j :=
           (continuous_apply j).comp continuous_fst
         have h2 : Continuous fun p : (ℕ → ℝ) × K => (p.2 : ℕ → ℝ) j :=
-          (continuous_apply j).comp (continuous_subtype_val.comp continuous_snd)
+          (continuous_apply j).comp (continuous_subtypeVal.comp continuous_snd)
         exact (ENNReal.continuous_ofReal.comp ((h1.sub h2).pow 2)).lowerSemicontinuous
     exact hf.isClosed_preimage r
   convert isClosedMap_fst_of_compactSpace _ hc using 1
@@ -602,7 +608,7 @@ theorem exists_measurableSet_subset_preimage_add_smul {Ω : Type*} [MeasurableSp
       (ae_map_iff hΨ.aemeasurable hLm).2 (hX.mono fun ω hω => ⟨X ω, hω⟩)
     rwa [hlaw] at this
   have hpre : (X ⁻¹' A : Set Ω) =ᵐ[P] (Ψ ⁻¹' seriesPreimage h A : Set Ω) := by
-    refine hX.mono fun ω hω => propext ⟨fun hxA => ⟨X ω, hxA, hω⟩, ?_⟩
+    refine hX.mono fun ω hω => ⟨fun hxA => ⟨X ω, hxA, hω⟩, ?_⟩
     rintro ⟨y, hy, hyt⟩
     change X ω ∈ A
     rwa [tendsto_nhds_unique hω hyt]

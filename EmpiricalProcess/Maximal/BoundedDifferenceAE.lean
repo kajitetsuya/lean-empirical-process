@@ -288,7 +288,7 @@ theorem aeBoundedDifferences_bound :
     have hmgf := hH.mgf_le t
     simp only [mgf] at hmgf
     have hpar : (((‖L + c 0 - L‖₊ / 2) ^ 2 : ℝ≥0) : ℝ) * t ^ 2 / 2 = t ^ 2 * c 0 ^ 2 / 8 := by
-      simp only [add_sub_cancel_left, NNReal.coe_pow, NNReal.coe_div, coe_nnnorm,
+      simp only [add_sub_cancel_left, NNReal.coe_pow, NNReal.coe_div, coe_nnNorm,
         Real.norm_eq_abs, abs_of_nonneg hc0, NNReal.coe_ofNat]
       ring
     rw [hpar] at hmgf

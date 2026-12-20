@@ -122,7 +122,7 @@ theorem compact_local_taylor {C : (ι → ℝ) → ℝ}
     fun z hz => (hder z (hSO hz)).hasFDerivWithinAt
   have h := hconv'.norm_image_sub_le_of_norm_hasFDerivWithin_le'
     (f := C) (f' := D) (φ := D u) (C := ε)
-    (fun z hz => (hdS z hz.1).mono inter_subset_left)
+    (fun z hz => (hdS z (show z ∈ S ∩ Metric.ball u r from hz).1).mono inter_subset_left)
     (fun z hz => by
       have hd := hur z hz.1 u hu (by simpa [Metric.mem_ball] using hz.2)
       rw [dist_eq_norm] at hd

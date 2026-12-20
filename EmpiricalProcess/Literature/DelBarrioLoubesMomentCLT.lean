@@ -294,7 +294,7 @@ theorem tendsto_avg_measureReal_sandwich_lt (hXm : ∀ i, Measurable (X i))
     ((hXm i hK).inter (hXm (n + i) hK)).inter (measurableSet_lt measurable_const (hDm n i))
   set g : ℕ → Ω → ℝ := fun n ω => (n : ℝ)⁻¹ * ∑ i ∈ range n, (B n i).indicator 1 ω with hg
   have hgm : ∀ n, Measurable (g n) := fun n => measurable_const.mul
-    (Finset.measurable_sum _ fun i _ => measurable_one.indicator (hBm n i))
+    (Finset.measurable_sum (range n) fun i _ => measurable_one.indicator (hBm n i))
   have hind01 : ∀ n i ω, 0 ≤ (B n i).indicator (1 : Ω → ℝ) ω ∧
       (B n i).indicator (1 : Ω → ℝ) ω ≤ 1 := by
     intro n i ω
@@ -891,7 +891,7 @@ theorem remainder_absMean (θ₀ : Bool) (n : ℕ) (x : ℕ → ℝ) :
 
 theorem measurable_empiricalMean_id (n : ℕ) :
     Measurable (empiricalMean id n : (ℕ → ℝ) → ℝ) :=
-  measurable_const.mul (Finset.measurable_sum _ fun j _ => measurable_pi_apply j)
+  measurable_const.mul (Finset.measurable_sum (range n) fun j _ => measurable_pi_apply j)
 
 theorem measurable_absMean (n : ℕ) : Measurable (absMean n) :=
   continuous_abs.measurable.comp (measurable_empiricalMean_id n)

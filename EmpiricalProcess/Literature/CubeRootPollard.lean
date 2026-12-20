@@ -106,7 +106,7 @@ theorem iSup_le_empiricalSup_of_approx (Q : Measure 𝒳) {g : T → 𝒳 → �
     intro k
     refine le_trans (le_of_eq ?_) (le_iSup₂ (f := fun f (_ : f ∈ g '' S) =>
       ‖(n : ℝ)⁻¹ * ∑ i, (f (x i) - ∫ y, f y ∂Q)‖ₑ) (g (u k)) (mem_image_of_mem g (huS k)))
-    rw [Real.enorm_eq_ofReal_abs, inv_mul_sum_sub_const_of_pos hn]
+    rw [Real.eNorm_eq_ofReal_abs, inv_mul_sum_sub_const_of_pos hn]
   have hint : Tendsto (fun k => ∫ z, g (u k) z ∂Q) atTop (𝓝 (∫ z, g t z ∂Q)) :=
     tendsto_integral_of_dominated_convergence F
       (fun k => (hgm (u k) (hSU (huS k))).aestronglyMeasurable) hFi
@@ -171,7 +171,7 @@ theorem outerLIntegral_iSup_le_uniformEntropy_of_approx (P : Measure 𝒳)
       ENNReal.mul_top (ENNReal.inv_ne_zero.2 ENNReal.ofReal_ne_top)]
     exact le_top
   have hFi : Integrable F P :=
-    (show MemLp F 2 P from lt_top_iff_ne_top.2 hFt).integrable one_le_two
+    ((memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 (lt_top_iff_ne_top.2 hFt)).integrable one_le_two
   refine (outerLIntegral_le_lintegral (measurable_empiricalSup_of_countable P hc hm n)
     fun x => iSup_le_empiricalSup_of_approx P hgm hSU happrox hFi hgF hn x).trans ?_
   exact lintegral_empiricalSup_le_inv_sqrt_mul P hc hm hFm hFenv hn
@@ -214,8 +214,10 @@ theorem outerLIntegral_iSup_boot_le_uniformEntropy_of_approx (P : Measure 𝒳)
       rw [integral_empiricalMeasure p.1 (hm f hf)]
     rw [heq]
     refine Measurable.biSup _ hc fun f hf => ?_
-    refine (measurable_const.mul (Finset.measurable_sum _ fun j _ => ?_)).enorm
-    refine ((hm f hf).comp ?_).sub (measurable_const.mul (Finset.measurable_sum _ fun i _ =>
+    refine (measurable_const.mul (Finset.measurable_sum Finset.univ
+      (f := fun j (p : (Fin n → 𝒳) × (Fin n → Fin n)) =>
+        f (p.1 (p.2 j)) - (n : ℝ)⁻¹ * ∑ i, f (p.1 i)) fun j _ => ?_)).eNorm
+    refine ((hm f hf).comp ?_).sub (measurable_const.mul (Finset.measurable_sum Finset.univ fun i _ =>
       (hm f hf).comp ((measurable_pi_apply i).comp measurable_fst)))
     exact measurable_from_prod_countable_left fun w => measurable_pi_apply (w j)
   have hpt : ∀ p : (Fin n → 𝒳) × (Fin n → Fin n), (⨆ t ∈ U, ENNReal.ofReal

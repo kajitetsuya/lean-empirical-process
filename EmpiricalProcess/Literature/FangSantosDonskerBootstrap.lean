@@ -320,7 +320,8 @@ theorem tendsto_measure_dBL_efron_ratHalfLine (P : Measure ℝ) [IsProbabilityMe
     filter_upwards [eventually_ge_atTop 1] with n hn
     have hs : Real.sqrt n ≠ 0 := Real.sqrt_ne_zero'.2 (by exact_mod_cast hn)
     symm
-    convert measure_empty (μ := Measure.pi fun _ : Fin n => P)
+    refine Eq.trans (congrArg (fun s => (Measure.pi fun _ : Fin n => P) s) ?_)
+      (measure_empty (μ := Measure.pi fun _ : Fin n => P))
     refine eq_empty_of_forall_notMem fun y hy => ?_
     simp only [mem_ofPred_eq, add_sub_cancel_left, smul_smul, mul_inv_cancel₀ hs, one_smul,
       id, dist_self, not_lt.2 hε.le, ofPred_false, measure_empty] at hy

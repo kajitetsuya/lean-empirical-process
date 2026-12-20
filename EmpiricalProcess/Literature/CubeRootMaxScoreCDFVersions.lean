@@ -208,8 +208,11 @@ private theorem integrableOn_kernelCDF_window (k : Kernel (E × ℝ) ℝ)
     [IsMarkovKernel k] (v : E) (u a b : ℝ) :
     IntegrableOn (fun s ↦ cdf (k (v, s)) u) (Ioo a b) := by
   have hm : Measurable (fun s : ℝ ↦ cdf (k (v, s)) u) := by
-    exact (MSPrimitive.measurable_kernelCDF k).comp
-      ((measurable_const.prodMk measurable_id).prodMk measurable_const)
+    have hkr : Measurable (fun p : E × ℝ ↦ k p (Iic u)) :=
+      Kernel.measurable_coe k measurableSet_Iic
+    have hv : Measurable (fun s : ℝ => (v, s)) := measurable_prodMk_left
+    simpa only [cdf_eq_real, measureReal_def, Function.comp_def] using
+      hkr.ennreal_toReal.comp hv
   apply Measure.integrableOn_of_bounded (by simp only [Real.volume_Ioo]; finiteness)
     hm.aestronglyMeasurable
   exact Eventually.of_forall fun s ↦ by

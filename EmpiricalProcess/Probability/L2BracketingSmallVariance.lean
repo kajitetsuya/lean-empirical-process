@@ -184,7 +184,7 @@ theorem l2BracketingNumber_indicator_le_of_center_widths
         · simp only [b, a, Pi.sub_apply, indicator_of_notMem hz, Pi.smul_apply,
             smul_eq_mul, sub_self, mul_zero]
       change eLpNorm ((b i).2 - (b i).1) 2 P < η
-      rw [heq, eLpNorm_const_smul, Real.enorm_eq_ofReal (by norm_num : (0 : ℝ) ≤ 2)]
+      rw [heq, eLpNorm_const_smul, Real.eNorm_eq_ofReal (by norm_num : (0 : ℝ) ≤ 2)]
       have hind : eLpNorm (E.indicator (W a)) 2 P ≤ eLpNorm (W a) 2 P :=
         eLpNorm_indicator_le _ hE.nullMeasurableSet
       exact (mul_le_mul_of_nonneg_left hind zero_le).trans_lt (by simpa using hsize a ha)

@@ -151,7 +151,9 @@ theorem measureReal_vmax_mulVec_add_mem_le (A : Matrix (Fin p) κ₁ ℝ) (B : M
     have hm := mul_meas_ge_le_integral_of_nonneg
       (ae_of_all _ fun x => setSmooth_zero_nonneg Bs r _) hintA 1
     rw [one_mul] at hm
-    refine (measureReal_mono fun x (hx : vmax (A *ᵥ x + a) ∈ S) => ?_).trans hm
+    refine le_trans (measureReal_mono ?_) hm
+    intro x hx
+    change vmax (A *ᵥ x + a) ∈ S at hx
     show 1 ≤ h (A *ᵥ x)
     have hB : softMax β (A *ᵥ x + a) ∈ Bs :=
       mem_cthickening_of_dist_le _ _ e S hx (by rw [dist_comm]; exact dist_vmax_softMax_le hβ _)
@@ -560,7 +562,7 @@ section DataLevel
 variable {S T : Type*} [MeasurableSpace S] {μ : Measure S} [IsProbabilityMeasure μ] {n p : ℕ}
 
 lemma coe_nnnorm_sub_neg_div_two_sq (b : ℝ) : (((‖b - -b‖₊ / 2) ^ 2 : ℝ≥0) : ℝ) = b ^ 2 := by
-  rw [NNReal.coe_pow, NNReal.coe_div, coe_nnnorm, Real.norm_eq_abs,
+  rw [NNReal.coe_pow, NNReal.coe_div, coe_nnNorm, Real.norm_eq_abs,
     show b - -b = 2 * b by ring, abs_mul, abs_two, NNReal.coe_ofNat]
   rw [show 2 * |b| / 2 = |b| by ring, sq_abs]
 
@@ -617,7 +619,8 @@ lemma measureReal_abs_empMean_sub_gt_le {h : S → ℝ} (hh : Measurable h) {b :
   have hsub : {y : Fin n → S | u < |(n : ℝ)⁻¹ * ∑ i, h (y i) - ∫ x, h x ∂μ|}
       ⊆ {y | (n : ℝ) * u ≤ ∑ i, (h (y i) - ∫ x, h x ∂μ)}
         ∪ {y | (n : ℝ) * u ≤ ∑ i, ((fun x => -h x) (y i) - ∫ x, (fun x => -h x) x ∂μ)} := by
-    intro y (hy : u < |_|)
+    intro y hy
+    simp only [Set.mem_ofPred_eq] at hy
     rw [hsum, abs_mul, abs_inv, abs_of_pos hn', lt_inv_mul_iff₀ hn'] at hy
     rcases lt_abs.1 hy with hl | hl
     · exact Or.inl hl.le

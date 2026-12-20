@@ -172,7 +172,7 @@ theorem qqTentLInf_apply (x : ℝ) : qqTentLInf x = qqTentFun x :=
   linfOfFun_apply abs_qqTentFun_le x
 
 /-- The single level `1/2`. -/
-abbrev qqHalf : Set ℝ := {1 / 2}
+noncomputable abbrev qqHalf : Set ℝ := {1 / 2}
 
 /-- The point `1/2` of `qqHalf`. -/
 noncomputable def qqHalfPt : qqHalf := ⟨1 / 2, rfl⟩

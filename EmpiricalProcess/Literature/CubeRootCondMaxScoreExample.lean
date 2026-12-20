@@ -59,7 +59,8 @@ theorem tendsto_near_indexEstimator_seq {Z : Type*} [MeasurableSpace Z] {E : Typ
           ε / r n ^ 2 < (n : ℝ)⁻¹ * ∑ i, indexCrit (w n) x1 x2 θ (x i)}) atTop (𝓝 0) := by
   refine tendsto_const_nhds.congr fun n => ?_
   symm
-  convert measure_empty (μ := Measure.pi fun _ : Fin n => P)
+  refine Eq.trans (congrArg (fun s => (Measure.pi fun _ : Fin n => P) s) ?_)
+    (measure_empty (μ := Measure.pi fun _ : Fin n => P))
   ext x
   simp only [mem_ofPred_eq, mem_empty_iff_false, iff_false, not_exists, not_and, not_lt]
   intro θ hθ

@@ -408,8 +408,8 @@ theorem lintegral_symmetrizedSup_sqTruncClass_le_uniformEntropy {𝓖 : Set (�
     simp only [symmetrizedSup, sqTruncClass]
     rw [iSup_image2]
     refine iSup₂_le fun f hf => iSup₂_le fun g hg => ?_
-    rw [mul_sum_boolSign_sqTrunc hn, enorm_mul,
-      Real.enorm_eq_ofReal (inv_nonneg.2 (Real.sqrt_nonneg _))]
+    rw [mul_sum_boolSign_sqTrunc hn, eNorm_mul,
+      Real.eNorm_eq_ofReal (inv_nonneg.2 (Real.sqrt_nonneg _))]
     gcongr
     exact le_iSup₂_of_le (f := fun b (_ : b ∈ B) => ‖∑ i, boolSign (e i) * b i‖ₑ)
       (Φ (evalVec y f) (evalVec y g))
@@ -437,9 +437,9 @@ theorem lintegral_symmetrizedSup_sqTruncClass_le_uniformEntropy {𝓖 : Set (�
       refine le_antisymm (iSup₂_le fun b hb => ?_) bot_le
       obtain ⟨_, ⟨f, hf, rfl⟩, _, ⟨g, hg, rfl⟩, rfl⟩ := hb
       have h1 : evalVec y f = 0 :=
-        enorm_eq_zero.1 (le_antisymm ((hnorm f hf).trans hν0.le) bot_le)
+        eNorm_eq_zero.1 (le_antisymm ((hnorm f hf).trans hν0.le) bot_le)
       have h2 : evalVec y g = 0 :=
-        enorm_eq_zero.1 (le_antisymm ((hnorm g hg).trans hν0.le) bot_le)
+        eNorm_eq_zero.1 (le_antisymm ((hnorm g hg).trans hν0.le) bot_le)
       rw [h1, h2, hΦ, sqTruncVec_self]
       simp
     rw [lintegral_congr hz, lintegral_zero]
@@ -530,7 +530,7 @@ theorem eLpNorm_empiricalMeasure_le_one_add {n : ℕ} (y : Fin n → 𝒳) {F : 
   have hs : s ≤ (n : ℝ≥0∞)⁻¹ * ∑ i, ENNReal.ofReal ((F (y i) + 1) ^ 2) := by
     show (n : ℝ≥0∞)⁻¹ * ∑ i, ‖F (y i)‖ₑ ^ (2 : ℝ) ≤ _
     gcongr with i
-    rw [Real.enorm_eq_ofReal (hF0 _), ENNReal.ofReal_rpow_of_nonneg (hF0 _) (by norm_num)]
+    rw [Real.eNorm_eq_ofReal (hF0 _), ENNReal.ofReal_rpow_of_nonneg (hF0 _) (by norm_num)]
     refine ENNReal.ofReal_le_ofReal ?_
     rw [Real.rpow_two]
     nlinarith [hF0 (y i)]
@@ -745,7 +745,7 @@ theorem eLpNorm_sub_le_edist_evalVec_add {P : Measure 𝒳} [IsProbabilityMeasur
     _ = ENNReal.ofReal (Real.sqrt m) + ‖m - I‖ₑ ^ (1 / 2 : ℝ) := by
         rw [ENNReal.ofReal_add (Real.sqrt_nonneg _) (Real.sqrt_nonneg _), Real.sqrt_eq_rpow,
           Real.sqrt_eq_rpow, ← ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _) (by norm_num),
-          Real.enorm_eq_ofReal_abs]
+          Real.eNorm_eq_ofReal_abs]
 
 /-- A finite net at a fixed sample: if `J(1, 𝓖 | F) < ∞`, then for every `r > 0` there is a
 finite `S ⊆ 𝓖` whose sample vectors form an `r`-net of those of `𝓖` (in `L₂(ℙₙ)`). -/
@@ -768,9 +768,9 @@ theorem exists_finset_edist_evalVec_le {n : ℕ} (y : Fin n → 𝒳) {𝓖 : Se
     · exact ⟨∅, by simp, fun f hf => by simp [h] at hf⟩
     refine ⟨{f₀}, by simpa using hf₀, fun f hf => ⟨f₀, Finset.mem_singleton_self _, ?_⟩⟩
     have h1 : evalVec y f = 0 :=
-      enorm_eq_zero.1 (le_antisymm ((hnorm f hf).trans hν0.le) bot_le)
+      eNorm_eq_zero.1 (le_antisymm ((hnorm f hf).trans hν0.le) bot_le)
     have h2 : evalVec y f₀ = 0 :=
-      enorm_eq_zero.1 (le_antisymm ((hnorm f₀ hf₀).trans hν0.le) bot_le)
+      eNorm_eq_zero.1 (le_antisymm ((hnorm f₀ hf₀).trans hν0.le) bot_le)
     rw [h1, h2, edist_self]
     exact bot_le
   have hJy : sampleEntropyIntegral 𝓖 F y 1 ≠ ⊤ :=
@@ -943,7 +943,7 @@ theorem eventually_measure_empProc_le_of_uniformEntropy {Ω : Type*} [Measurable
   show ENNReal.ofReal x < empModulus P 𝓖 δ (fun i : Fin n => X i ω)
   refine lt_of_lt_of_le ?_ (le_iSup₂_of_le f' hf' (le_iSup₂_of_le g' hg' (le_iSup_of_le hfg'
     le_rfl)))
-  rw [Real.enorm_eq_ofReal_abs]
+  rw [Real.eNorm_eq_ofReal_abs]
   exact (ENNReal.ofReal_lt_ofReal_iff (hx.trans hx')).2 hx'
 
 /-- **Theorem 2.5.2** (van der Vaart and Wellner 2023, p. 192), `L₂(P)` form, in the library's
@@ -1439,13 +1439,13 @@ theorem isPointwiseSeparable_convexHull {P : Measure 𝒳} {𝓕 𝓖 : Set (�
       rw [h0]
       refine tendsto_finsetSum _ fun i _ => ?_
       have h1 : Tendsto (fun m : ℕ => ‖((w m i : ℚ) : ℝ)‖ₑ) atTop (𝓝 ‖a i‖ₑ) :=
-        (continuous_enorm.tendsto _).comp (hw i)
+        (continuous_eNorm.tendsto _).comp (hw i)
       have h2 : Tendsto (fun m : ℕ => ‖((w m i : ℚ) : ℝ) - a i‖ₑ) atTop (𝓝 0) := by
-        have := (continuous_enorm.tendsto _).comp ((hw i).sub_const (a i))
+        have := (continuous_eNorm.tendsto _).comp ((hw i).sub_const (a i))
         rw [sub_self, enorm_zero] at this
         exact this
       have h3 := ENNReal.Tendsto.mul h1 (Or.inr ENNReal.zero_ne_top) (hgL i)
-        (Or.inr enorm_ne_top)
+        (Or.inr eNorm_ne_top)
       have h4 := ENNReal.Tendsto.mul_const h2 (Or.inr (hmem (f i) (hf i)).eLpNorm_ne_top)
       simpa using h3.add h4
     exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hB (fun _ => zero_le)

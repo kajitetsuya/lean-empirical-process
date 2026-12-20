@@ -1073,9 +1073,7 @@ theorem tendsto_charFun_permMeanLaw {ι : Type*} {l : Filter ι} {N k : ι → �
     ⟪m0, t⟫ ^ 2) ?_ ?_
   · refine hmain.congr fun i => ?_
     rw [charFun_unifLaw, Fintype.card_perm, Fintype.card_fin]
-    congr 1
-    refine Finset.sum_congr rfl fun σ _ => ?_
-    rw [hin]
+    simp only [hin]
   · filter_upwards [hN] with i hi
     simp only [hc_def]
     rw [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,

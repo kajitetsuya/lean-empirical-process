@@ -497,7 +497,7 @@ theorem inv_two_mul_le_choose_div_choose {s a b N : ℕ} (hN : s * 2 ^ b = N)
 private theorem clog_facts {n : ℕ} (hn : 2 ≤ n) :
     Nat.clog 2 n ≤ n ∧ 1 ≤ Nat.clog 2 n ∧ 2 ^ (Nat.clog 2 n - 1) < n :=
   ⟨Nat.clog_le_of_le_pow (Nat.lt_two_pow_self).le, Nat.clog_pos (by norm_num) (by omega),
-    by simpa using Nat.pow_pred_clog_lt_self (b := 2) (by norm_num) (x := n) (by omega)⟩
+    by simpa using Nat.pow_pred_clog_lt_self (b := 2) (x := n) (by omega)⟩
 
 /-- **The first-moment quantity is small.** With `t = 4 (n 2ⁿ)²`, the quantity of
 `exists_isUnionCoveringDesign_of_lt_one` is below `1` whenever `n ≥ 3`, `4 n² ≤ 2ⁿ` and
@@ -564,7 +564,7 @@ theorem firstMoment_lt_one {n : ℕ} (hn : 3 ≤ n) (h2 : 4 * n ^ 2 ≤ 2 ^ n)
     have hq : (1 - p) ^ (4 * N ^ 2) ≤ exp (-(2 * N : ℝ)) := by
       calc (1 - p) ^ (4 * N ^ 2) ≤ exp (-p) ^ (4 * N ^ 2) :=
             pow_le_pow_left₀ (by linarith) (one_sub_le_exp_neg p) _
-        _ = exp (-p * (4 * N ^ 2 : ℕ)) := by rw [← exp_nat_mul]; ring_nf
+        _ = exp (-p * (4 * N ^ 2 : ℕ)) := by rw [← exp_natCast_mul]; ring_nf
         _ ≤ exp (-(2 * N : ℝ)) := by
             refine exp_le_exp.2 ?_
             have : (2 * N : ℝ) ≤ p * (4 * N ^ 2 : ℕ) := by
@@ -711,11 +711,16 @@ theorem exists_shatters_kInter_ge_mul_logb :
 
 /-! ### Non-vacuity -/
 
+private lemma exists_design_of_numerical_bounds {n : ℕ} (hn : 3 ≤ n)
+    (h2 : 4 * n ^ 2 ≤ 2 ^ n) (h11 : 122880 * n ^ 11 < 2 ^ n) :
+    ∃ C, IsUnionCoveringDesign n C :=
+  EisenstatAngluin.exists_isUnionCoveringDesign_of_lt_one
+    (EisenstatAngluin.firstMoment_lt_one hn h2 h11)
+
 /-- Non-vacuity at a fixed size: `n = 100` meets the numerical hypotheses of
 `EisenstatAngluin.firstMoment_lt_one`, so a class with Properties 1–3 exists on `100 · 2¹⁰⁰`
 points. -/
 example : ∃ C, IsUnionCoveringDesign 100 C :=
-  EisenstatAngluin.exists_isUnionCoveringDesign_of_lt_one
-    (EisenstatAngluin.firstMoment_lt_one (by norm_num) (by norm_num) (by norm_num))
+  exists_design_of_numerical_bounds (n := 100) (by norm_num) (by norm_num) (by norm_num)
 
 end EmpiricalProcess

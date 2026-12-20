@@ -185,8 +185,10 @@ noncomputable def Minimax.tiltDensity {k : ℕ} (δ a : Fin k → ℝ) : ℝ≥0
 theorem Minimax.measurable_tiltDensity {k : ℕ} (δ : Fin k → ℝ) : Measurable (tiltDensity δ) := by
   unfold tiltDensity
   refine ENNReal.measurable_ofReal.comp (Real.measurable_exp.comp ?_)
-  refine (Finset.measurable_sum _ fun i _ => (measurable_pi_apply i).mul_const _).sub ?_
-  exact (Finset.measurable_sum _ fun i _ => (measurable_pi_apply i).pow_const _).div_const _
+  exact (Finset.measurable_sum Finset.univ (f := fun i (a : Fin k → ℝ) => a i * δ i)
+    fun i _ => (measurable_pi_apply (X := fun _ : Fin k => ℝ) i).mul_const (δ i)).sub
+    ((Finset.measurable_sum Finset.univ (f := fun i (a : Fin k → ℝ) => a i ^ 2)
+      fun i _ => (measurable_pi_apply (X := fun _ : Fin k => ℝ) i).pow_const 2).div_const 2)
 
 /-- **Gaussian posterior** (the computation behind "the average of the right side" with
 `a ~ Nₖ(0, λ⁻¹I)` in step (a) of the proof of Theorem 3.12.5, p. 564). The prior `Nₖ(0, tI)`
@@ -391,7 +393,7 @@ theorem weakConv_tilt_of_weakConv {P : ∀ n, H → Measure (𝒳 n)}
       ← Measure.map_map (by fun_prop) (by fun_prop), ← Measure.map_map (by fun_prop)
       measurable_snd, hsnd, hνlaw, gaussianReal_map_sub_const]
     congr 2
-    simp only [NNReal.coe_pow, coe_nnnorm, zero_sub]
+    simp only [NNReal.coe_pow, coe_nnNorm, zero_sub]
     ring
   have hcontig : Contiguous (fun n => P n h) (fun n => P n 0) l := by
     have h3' : WeakConv (fun n => P n 0) (fun n => likelihoodRatio (P n h) (P n 0)) l

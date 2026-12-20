@@ -505,7 +505,10 @@ theorem derivEstConsistent_projDerivEst {θ₀ : D} (hθ₀ : θ₀ ∈ Λ) {r �
   · refine tendsto_atTop_zero_of_eventually_le_ofReal_aux fun η hη => ?_
     obtain ⟨M, hM⟩ := hO η hη
     filter_upwards [hM, hκ.eventually_gt_atTop M] with n hn hκn
-    exact (measure_mono fun ω (hω : κ n < _) => (hκn.trans hω : M < _)).trans hn
+    refine le_trans (measure_mono ?_) hn
+    intro ω hω
+    simp only [Set.mem_ofPred_eq] at hω ⊢
+    exact hκn.trans hω
   · refine (tendsto_congr' ?_).2 tendsto_const_nhds
     filter_upwards [hr, (tendsto_order.1 hκr).2 δ hδ] with n hrn hn
     have : ¬ δ * r n < κ n := by
@@ -540,7 +543,9 @@ theorem exists_eventually_measure_mul_norm_centre_gt_le {θ₀ : D} {r : ℕ →
     (continuous_norm.tendsto _).comp hlim |>.eventually (gt_mem_nhds (lt_add_one _))
   refine ⟨2 * (M₀ + (‖θ'‖ + 1)), ?_⟩
   filter_upwards [hM₀, hb, hr] with n hn hbn hrn
-  refine (measure_mono fun ω (hω : 2 * (M₀ + (‖θ'‖ + 1)) < r n * ‖θc n ω - θ₀‖) => ?_).trans hn
+  refine le_trans (measure_mono ?_) hn
+  intro ω hω
+  change 2 * (M₀ + (‖θ'‖ + 1)) < r n * ‖θc n ω - θ₀‖ at hω
   show M₀ < ‖r n • (θh n ω - θs n)‖
   have e : r n • (θh n ω - θ₀) = r n • (θh n ω - θs n) + r n • (θs n - θ₀) := by
     rw [← smul_add]; congr 1; abel
@@ -723,8 +728,11 @@ theorem derivEstConsistent_polySelected [Finite ι] (ℓ : ι → StrongDual ℝ
   obtain ⟨M₀, hM₀⟩ := hO (η / 2) (half_pos hη)
   set M := max M₀ 0 with hMdef
   have hM : ∀ᶠ n in atTop, μ n {ω | M < r n * ‖θh n ω - θ₀‖} ≤ ENNReal.ofReal (η / 2) :=
-    hM₀.mono fun n hn => (measure_mono fun ω (hω : M < _) =>
-      (lt_of_le_of_lt (le_max_left _ _) hω : M₀ < _)).trans hn
+    hM₀.mono fun n hn => by
+      refine le_trans (measure_mono ?_) hn
+      intro ω hω
+      simp only [Set.mem_ofPred_eq] at hω ⊢
+      exact lt_of_le_of_lt (le_max_left _ _) hω
   have hση := (ENNReal.tendsto_nhds_zero.1 hσS) _ (ENNReal.ofReal_pos.2 (half_pos hη))
   -- deterministic selection consistency on the good event
   have hsel : ∀ j, ∀ᶠ n in atTop, ∀ x : D, ∀ σ : ℝ, r n * ‖x - θ₀‖ ≤ M → s ≤ σ → σ ≤ S →
@@ -902,7 +910,9 @@ theorem derivEstConsistent_polySelected_finMean {κ : ℕ → ℝ} (hκ : Tendst
   refine derivEstConsistent_polySelected _ _ (fun _ => le_rfl) eventually_sqrt_natCast_pos hκ hκr
     (fun η hη => ?_) ⟨1 / 2, by norm_num, 2, ?_⟩ univ
   · obtain ⟨M, hM⟩ := weakConv_smul_finMean_gaussianReal.exists_eventually_measure_norm_gt_le hη
-    refine ⟨M, hM.mono fun n hn => (measure_mono fun y (hy : M < _) => ?_).trans hn⟩
+    refine ⟨M, hM.mono fun n hn => le_trans (measure_mono ?_) hn⟩
+    intro y hy
+    simp only [Set.mem_ofPred_eq] at hy
     show M < ‖Real.sqrt n • (finMean y - 0)‖
     rwa [norm_smul, Real.norm_of_nonneg (Real.sqrt_nonneg _)]
   · have : ∀ n, {y : Fin n → ℝ | ∃ _ : Unit, (1 : ℝ) < 1 / 2 ∨ (2 : ℝ) < 1} = ∅ := fun n => by

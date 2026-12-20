@@ -305,7 +305,7 @@ theorem exists_trimNormal (hcl : IsClosed {q : 𝕊 × ℝ | 1 - α ≤ F q})
   have hvr : 1 - α ≤ F (v, r) :=
     hcl.mem_of_tendsto hlim (Eventually.of_forall fun n => hqF (φ n))
   have h1 : Tendsto (fun n => ((q (φ n)).1 : E)) atTop (𝓝 (v : E)) :=
-    (continuous_subtype_val.tendsto v).comp ((continuous_fst.tendsto _).comp hlim)
+    (continuous_subtypeVal.tendsto v).comp ((continuous_fst.tendsto _).comp hlim)
   have h2 : Tendsto (fun n => (q (φ n)).2) atTop (𝓝 r) :=
     (continuous_snd.tendsto _).comp hlim
   have h3 : Tendsto (fun n => R + 1 / ((φ n : ℝ) + 1)) atTop (𝓝 (R + 0)) :=
@@ -457,7 +457,7 @@ theorem eventually_halfSpaceProb_le [IsFiniteMeasure μ] {q : ℕ → 𝕊 × �
         exact ⟨n, hn, hx⟩
     have ht : Tendsto (fun n => ⟪((q n).1 : E), x⟫ - (q n).2) atTop
         (𝓝 (⟪(q₀.1 : E), x⟫ - q₀.2)) :=
-      (((continuous_subtype_val.tendsto _).comp ((continuous_fst.tendsto _).comp hq)).inner
+      (((continuous_subtypeVal.tendsto _).comp ((continuous_fst.tendsto _).comp hq)).inner
         tendsto_const_nhds).sub ((continuous_snd.tendsto _).comp hq)
     show ⟪(q₀.1 : E), x⟫ ≤ q₀.2
     by_contra hc
@@ -948,7 +948,7 @@ theorem tendsto_radius_normal (H : TrimmingHyp μ α ε V p) {μn : ℕ → Meas
   have hc₀ := H.inner_pos u₀
   have hin : Tendsto (fun n => ⟪(V u₀ : E), (u n : E)⟫) atTop
       (𝓝 ⟪(V u₀ : E), (u₀ : E)⟫) :=
-    tendsto_const_nhds.inner ((continuous_subtype_val.tendsto _).comp hu)
+    tendsto_const_nhds.inner ((continuous_subtypeVal.tendsto _).comp hu)
   have hup : ∀ η > 0, ∀ᶠ n in atTop, s n < R u₀ + η := by
     intro η hη
     have hδ : 0 < η * ⟪(V u₀ : E), (u₀ : E)⟫ / 2 := by positivity
@@ -994,8 +994,8 @@ theorem tendsto_radius_normal (H : TrimmingHyp μ α ε V p) {μn : ℕ → Meas
     have hq : Tendsto (fun k => (w (ns (ψ k)), s (ns (ψ k)) *
         ⟪(w (ns (ψ k)) : E), (u (ns (ψ k)) : E)⟫)) atTop
         (𝓝 (w', s' * ⟪(w' : E), (u₀ : E)⟫)) :=
-      hw'.prodMk_nhds (hs'.mul (((continuous_subtype_val.tendsto _).comp hw').inner
-        ((continuous_subtype_val.tendsto _).comp hum)))
+      hw'.prodMk_nhds (hs'.mul (((continuous_subtypeVal.tendsto _).comp hw').inner
+        ((continuous_subtypeVal.tendsto _).comp hum)))
     have hF' : 1 - α ≤ halfSpaceProb μ (w', s' * ⟪(w' : E), (u₀ : E)⟫) := by
       refine le_of_forall_pos_le_add fun η hη => ?_
       obtain ⟨k, h1, h2, h3⟩ := ((eventually_halfSpaceProb_le (μ := μ) hq (half_pos hη)).and
@@ -1042,7 +1042,7 @@ theorem continuous_radius_normal (H : TrimmingHyp μ α ε V p) :
 theorem continuous_level (H : TrimmingHyp μ α ε V p) :
     Continuous (trimLevel (trimRadius α (halfSpaceProb μ)) V) :=
   H.continuous_radius_normal.1.mul
-    ((continuous_subtype_val.comp H.continuous_radius_normal.2).inner continuous_subtype_val)
+    ((continuous_subtypeVal.comp H.continuous_radius_normal.2).inner continuous_subtypeVal)
 
 theorem continuous_density (H : TrimmingHyp μ α ε V p) :
     Continuous fun u => p (V u) (trimLevel (trimRadius α (halfSpaceProb μ)) V u) :=
@@ -1054,8 +1054,8 @@ theorem exists_denom_lower (H : TrimmingHyp μ α ε V p) :
       p (V u) (trimLevel (trimRadius α (halfSpaceProb μ)) V u) := by
   have hc : Continuous fun u : 𝕊 => ⟪(V u : E), (u : E)⟫ *
       p (V u) (trimLevel (trimRadius α (halfSpaceProb μ)) V u) :=
-    ((continuous_subtype_val.comp H.continuous_radius_normal.2).inner
-      continuous_subtype_val).mul H.continuous_density
+    ((continuous_subtypeVal.comp H.continuous_radius_normal.2).inner
+      continuous_subtypeVal).mul H.continuous_density
   rcases isEmpty_or_nonempty 𝕊 with hE | hE
   · exact ⟨1, one_pos, fun u => (IsEmpty.false u).elim⟩
   · obtain ⟨u₁, -, hmin⟩ := isCompact_univ.exists_isMinOn univ_nonempty hc.continuousOn
@@ -1109,7 +1109,7 @@ theorem tendsto_quot (H : TrimmingHyp μ α ε V p) {μn : ℕ → Measure E}
   have hVu : Tendsto (fun n => V (u n)) atTop (𝓝 (V u₀)) := (hVc.tendsto _).comp hu
   have hzu : Tendsto (fun n => z (u n)) atTop (𝓝 (z u₀)) := (hzc.tendsto _).comp hu
   have hcu : Tendsto (fun n => ⟪(V (u n) : E), (u n : E)⟫) atTop (𝓝 c₀) :=
-    (((continuous_subtype_val.comp hVc).inner continuous_subtype_val).tendsto u₀).comp hu
+    (((continuous_subtypeVal.comp hVc).inner continuous_subtypeVal).tendsto u₀).comp hu
   have hne_n : ∀ n, {r : ℝ | 0 ≤ r ∧ r • (u n : E) ∉
       trimRegion α (halfSpaceProb (μn n))}.Nonempty := fun n => by
     have := hμn n; exact exists_trimRadius_ne H.alpha_pos (u n)
@@ -1122,8 +1122,8 @@ theorem tendsto_quot (H : TrimmingHyp μ α ε V p) {μn : ℕ → Measure E}
       exact trimNormal_spec (isClosed_halfSpaceProb_superlevel _) h0 (hne_n n)
   obtain ⟨hsR, hwV⟩ := H.tendsto_radius_normal hμn hdt hdF hu hw
   have hwu : Tendsto (fun n => ⟪(w n : E), (u n : E)⟫) atTop (𝓝 c₀) :=
-    ((continuous_subtype_val.tendsto _).comp hwV).inner
-      ((continuous_subtype_val.tendsto _).comp hu)
+    ((continuous_subtypeVal.tendsto _).comp hwV).inner
+      ((continuous_subtypeVal.tendsto _).comp hu)
   -- upper bound, through the half-spaces `H(V(u_n), ·)`
   have hupper : ∀ η > 0, ∀ᶠ n in atTop,
       (t n)⁻¹ * (s n - R (u n)) ≤ (-h₁ / p₀ + η) / ⟪(V (u n) : E), (u n : E)⟫ := by
@@ -1294,7 +1294,7 @@ theorem tendsto_measure_symmDiff (H : TrimmingHyp μ α ε V p) (u : 𝕊) {q : 
   have hx' : ⟪(V u : E), x⟫ ≠ z := hx
   have ht : Tendsto (fun n => ⟪((q n).1 : E), x⟫ - (q n).2) atTop
       (𝓝 (⟪(V u : E), x⟫ - z)) :=
-    (((continuous_subtype_val.tendsto _).comp ((continuous_fst.tendsto _).comp hq)).inner
+    (((continuous_subtypeVal.tendsto _).comp ((continuous_fst.tendsto _).comp hq)).inner
       tendsto_const_nhds).sub ((continuous_snd.tendsto _).comp hq)
   rcases lt_or_gt_of_ne hx' with hlt | hgt
   · filter_upwards [ht.eventually (gt_mem_nhds (sub_neg.2 hlt))] with n hn
@@ -1391,8 +1391,8 @@ theorem hadamardDirDiff_trimMap (H : TrimmingHyp μ α ε V p) :
       (H.continuous_radius_normal.2.prodMk H.continuous_level).continuousAt
     have hden_c : Continuous fun u : 𝕊 => ⟪(V u : E), (u : E)⟫ *
         p (V u) (trimLevel (trimRadius α (halfSpaceProb μ)) V u) :=
-      ((continuous_subtype_val.comp H.continuous_radius_normal.2).inner
-        continuous_subtype_val).mul H.continuous_density
+      ((continuous_subtypeVal.comp H.continuous_radius_normal.2).inner
+        continuous_subtypeVal).mul H.continuous_density
     exact (ContinuousAt.comp (g := ⇑h₀)
       (f := fun u : 𝕊 => (V u, trimLevel (trimRadius α (halfSpaceProb μ)) V u)) (h₀D u₀) hg).neg.div
       hden_c.continuousAt

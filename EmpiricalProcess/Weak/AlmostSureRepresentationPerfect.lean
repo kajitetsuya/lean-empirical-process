@@ -206,7 +206,7 @@ theorem infinitePi_prod_map_piEquivPiSubtypeProd_symm (p : ι → Prop) [Decidab
   classical
   refine Measure.eq_infinitePi μ fun s t ht => ?_
   rw [Measure.map_apply (MeasurableEquiv.measurable _)
-    (MeasurableSet.pi s.countable_toSet fun j _ => ht j)]
+    (MeasurableSet.pi s.countable_toSet fun j hj => ht j hj)]
   have hset : (MeasurableEquiv.piEquivPiSubtypeProd X p).symm ⁻¹' Set.pi ↑s t =
       Set.pi ((s.subtype p : Finset (Subtype p)) : Set (Subtype p)) (fun j => t j) ×ˢ
         Set.pi ((s.subtype fun j => ¬ p j : Finset {j // ¬ p j}) : Set {j // ¬ p j})
@@ -228,9 +228,9 @@ theorem infinitePi_prod_map_piEquivPiSubtypeProd_symm (p : ι → Prop) [Decidab
         simpa [MeasurableEquiv.piEquivPiSubtypeProd, Equiv.piEquivPiSubtypeProd, hp] using this
   rw [hset, Measure.prod_prod,
     Measure.infinitePi_pi (fun j : Subtype p => μ j) (s := s.subtype p) (t := fun j => t j)
-      (fun j _ => ht j),
+      (fun j hj => ht j (Finset.mem_subtype.mp hj)),
     Measure.infinitePi_pi (fun j : {j // ¬ p j} => μ j) (s := s.subtype fun j => ¬ p j)
-      (t := fun j => t j) (fun j _ => ht j),
+      (t := fun j => t j) (fun j hj => ht j (Finset.mem_subtype.mp hj)),
     Finset.prod_subtype_eq_prod_filter (f := fun j => μ j (t j)),
     Finset.prod_subtype_eq_prod_filter (f := fun j => μ j (t j)),
     Finset.prod_filter_mul_prod_filter_not]
@@ -415,8 +415,8 @@ theorem exists_preservesOuterMeasure_almostUniform {ι : Type u} {Ω : ι → Ty
       ν i j (Subtype.val ⁻¹' S) = (μ i)[S | A' i j] := by
     intro i j S hS
     rw [hνdef, Measure.comap_apply _ Subtype.val_injective
-      (fun s hs => (MeasurableEmbedding.subtype_coe (hA'm i j)).measurableSet_image' hs) _
-      (measurable_subtype_coe hS), Subtype.image_preimage_coe, cond_inter_self (hA'm i j)]
+      (fun s hs => (MeasurableEmbedding.subtypeVal (hA'm i j)).measurableSet_image' hs) _
+      (measurable_subtypeVal hS), Subtype.image_preimage_coe, cond_inter_self (hA'm i j)]
   have : ∀ i j, IsProbabilityMeasure (ν i j) := fun i j => by
     have h1 := hνS i j univ MeasurableSet.univ
     rw [preimage_univ] at h1
@@ -435,7 +435,7 @@ theorem exists_preservesOuterMeasure_almostUniform {ι : Type u} {Ω : ι → Ty
     if ω.2.1 ∈ Ioi (1 - εr i) then ω.2.2.1 i else (ω.2.2.2 i (J (M i) (Xinf ω.1))).val
     with hφdef
   have hcoord : ∀ i j, Measurable fun x : (∀ i, ∀ j, A' i j) => (x i j).val := fun i j =>
-    measurable_subtype_coe.comp ((measurable_pi_apply j).comp (measurable_pi_apply i))
+    measurable_subtypeVal.comp ((measurable_pi_apply j).comp (measurable_pi_apply i))
   have hφm : ∀ i, Measurable (φ i) := by
     intro i
     have hF : Measurable fun q : (∀ i, ∀ j, A' i j) × ℕ => (q.1 i q.2).val := by
@@ -498,7 +498,7 @@ theorem exists_preservesOuterMeasure_almostUniform {ι : Type u} {Ω : ι → Ty
       have h1 := (measurePreserving_eval_infinitePi (fun i => Measure.infinitePi (ν i)) i
         ).measure_preimage (((measurable_pi_apply j).subtype_val) hS).nullMeasurableSet
       have h2 := (measurePreserving_eval_infinitePi (ν i) j).measure_preimage
-        (measurable_subtype_coe hS).nullMeasurableSet
+        (measurable_subtypeVal hS).nullMeasurableSet
       rw [hνS i j S hS] at h2
       exact h1.trans h2
     rw [hset, measure_union hdisj (MeasurableSet.iUnion hR₂m), measure_iUnion hdisj₂ hR₂m]
@@ -540,7 +540,7 @@ theorem exists_preservesOuterMeasure_almostUniform {ι : Type u} {Ω : ι → Ty
       have h2 := (preservesOuterMeasure_eval_infinitePi (ν i) j).measure_preimage
         (Subtype.val ⁻¹' S)
       have h3 : ν i j (Subtype.val ⁻¹' S) = (μ i)[S | A' i j] := by
-        rw [hνdef, (MeasurableEmbedding.subtype_coe (hA'm i j)).comap_apply,
+        rw [hνdef, (MeasurableEmbedding.subtypeVal (hA'm i j)).comap_apply,
           Subtype.image_preimage_coe, cond_apply (hA'm i j), cond_apply (hA'm i j),
           ← inter_assoc, inter_self]
       exact h1.trans (h2.trans h3)

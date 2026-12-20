@@ -124,7 +124,7 @@ theorem card_sq_mul_pow_lt_one {m : ℕ} (hm : 1 ≤ m) {ε : ℝ} (hε0 : 0 < �
   have h1 : (1 - ε) ^ n ≤ Real.exp (-ε * n) := by
     calc (1 - ε) ^ n ≤ Real.exp (-ε) ^ n :=
           pow_le_pow_left₀ (by linarith) (by linarith [Real.add_one_le_exp (-ε)]) n
-      _ = Real.exp (-ε * n) := by rw [← Real.exp_nat_mul]; ring_nf
+      _ = Real.exp (-ε * n) := by rw [← Real.exp_natCast_mul]; ring_nf
   have h2 : Real.exp (-ε * n) ≤ (m : ℝ)⁻¹ ^ 3 := by
     have hn : 3 * Real.log m / ε ≤ n := Nat.le_ceil _
     have : -ε * n ≤ -(3 * Real.log m) := by

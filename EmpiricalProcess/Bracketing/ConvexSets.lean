@@ -599,8 +599,8 @@ theorem lpBracketingNumber_convexInter_le {Q : Measure (ℝ × ℝ)} [IsFiniteMe
     (l := fun e => (X ∩ convexHull ℝ (e.1 : Set (ℝ × ℝ))).indicator 1)
     (u := fun e => (X ∩ convexHull ℝ (e.2 : Set (ℝ × ℝ))).indicator 1)
     (fun e _ => ⟨measurable_const.indicator (hX.inter (hhull _)),
-      measurable_const.indicator (hX.inter (hhull _)), hmem (hX.inter (hhull _)),
-      hmem (hX.inter (hhull _))⟩)
+      measurable_const.indicator (hX.inter (hhull _)), (hmem (hX.inter (hhull _))).eLpNorm_lt_top,
+      (hmem (hX.inter (hhull _))).eLpNorm_lt_top⟩)
     (fun e he => hind (inter_subset_inter_right _ (Finset.mem_filter.1 he).2.1))
     (fun e he => ?_) ?_).trans (by exact_mod_cast hcardΦ)
   · -- the bracket sizes
@@ -612,7 +612,7 @@ theorem lpBracketingNumber_convexInter_le {Q : Measure (ℝ × ℝ)} [IsFiniteMe
         ((X ∩ convexHull ℝ (e.2 : Set (ℝ × ℝ))) \ (X ∩ convexHull ℝ (e.1 : Set (ℝ × ℝ)))).indicator
           (fun _ => (1 : ℝ)) := (Set.indicator_sdiff hsub _).symm
     rw [heq, eLpNorm_indicator_const ((hX.inter (hhull _)).diff
-      (hX.inter (hhull _))).nullMeasurableSet hp0 hptop, enorm_one, one_mul]
+      (hX.inter (hhull _))).nullMeasurableSet hp0 hptop, eNorm_one, one_mul]
     refine lt_of_le_of_lt ?_ hη
     refine ENNReal.rpow_le_rpow ?_ (by positivity)
     have hdiff : (X ∩ convexHull ℝ (e.2 : Set (ℝ × ℝ))) \ (X ∩ convexHull ℝ (e.1 : Set (ℝ × ℝ))) =

@@ -76,11 +76,11 @@ theorem psiExpSumConst_pos {α : ℝ} (hα : 0 < α) : 0 < psiExpSumConst α := 
 private theorem lpNorm_eq_eLpNorm {f : Ω → ℝ} (hf : AEStronglyMeasurable f μ) {q : ℝ}
     (hq : 0 < q) :
     (∫⁻ ω, ENNReal.ofReal (|f ω| ^ q) ∂μ) ^ (1 / q) = eLpNorm f (ENNReal.ofReal q) μ := by
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (ENNReal.ofReal_pos.2 hq).ne' ENNReal.ofReal_ne_top
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (ENNReal.ofReal_pos.2 hq).ne' ENNReal.ofReal_ne_top
     hf, ENNReal.toReal_ofReal hq.le]
   congr 1
   refine lintegral_congr fun ω => ?_
-  rw [Real.enorm_eq_ofReal_abs, ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _) hq.le]
+  rw [Real.eNorm_eq_ofReal_abs, ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _) hq.le]
 
 /-- **Linear combinations of sub-Weibull variables**, for every `α > 0` and any number of
 (possibly dependent) summands: `‖∑ᵢ aᵢ Yᵢ‖_{ψ_α} ≤ C_α (∑ᵢ |aᵢ|) K` whenever
@@ -138,7 +138,7 @@ theorem orliczNorm_psiExp_sum_mul_le [IsProbabilityMeasure μ] {α : ℝ} (hα :
           ≤ ‖a i‖ₑ * ENNReal.ofReal (c * K * q ^ (1 / α)) := by
             gcongr
             exact h1.trans h2
-        _ = _ := by rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_mul (abs_nonneg _)]
+        _ = _ := by rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_mul (abs_nonneg _)]
     calc ∑ i ∈ s, eLpNorm (a i • Y i) (ENNReal.ofReal q) μ
         ≤ ∑ i ∈ s, ENNReal.ofReal (|a i| * (c * K * q ^ (1 / α))) := Finset.sum_le_sum hterm
       _ = ENNReal.ofReal (∑ i ∈ s, |a i| * (c * K * q ^ (1 / α))) :=

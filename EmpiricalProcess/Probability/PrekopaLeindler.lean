@@ -397,7 +397,6 @@ theorem lintegral_rpow_mul_rpow_le_pi (n : ℕ) :
       congr 1 with x
       congr 1 with s
       simp [MeasurableEquiv.piFinSuccAbove_symm_apply]
-      rfl
     obtain ⟨hFm, hFi⟩ := hS f hfm
     obtain ⟨hGm, hGi⟩ := hS g hgm
     obtain ⟨hHm, hHi⟩ := hS h hhm

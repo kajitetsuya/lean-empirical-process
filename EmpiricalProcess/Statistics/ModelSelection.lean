@@ -322,7 +322,7 @@ theorem outerLIntegral_ofReal_le_of_tail_exp_half [IsProbabilityMeasure μ] (Y :
       field_simp
     have e2 : c * exp (-(2 * log (t / Kc))) = c * Kc ^ 2 * t ^ (-2 : ℝ) := by
       rw [exp_neg, show 2 * log (t / Kc) = ((2 : ℕ) : ℝ) * log (t / Kc) by norm_num,
-        Real.exp_nat_mul, exp_log (by positivity), Real.rpow_neg ht0.le,
+        Real.exp_natCast_mul, exp_log (by positivity), Real.rpow_neg ht0.le,
         show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
       field_simp
     rw [e1, e2] at this
@@ -436,8 +436,9 @@ private theorem ms_empProc_div (f : 𝒳 → ℝ) (c : ℝ) (y : Fin n → 𝒳)
 private theorem ms_measurable_empProc {f : 𝒳 → ℝ} (hf : Measurable f) :
     Measurable fun y : Fin n → 𝒳 => empProc P f y := by
   unfold empProc
-  exact measurable_const.mul (Finset.measurable_sum _ fun i _ =>
-    (hf.comp (measurable_pi_apply i)).sub measurable_const)
+  have hsum : Measurable fun y : Fin n → 𝒳 => ∑ i, (f (y i) - ∫ z, f z ∂P) :=
+    Finset.measurable_fun_sum _ fun i _ => (hf.comp (measurable_pi_apply i)).sub_const _
+  exact hsum.const_mul (√(n : ℝ))⁻¹
 
 private theorem ms_abs_integral_le [IsProbabilityMeasure P] {f : 𝒳 → ℝ} {B : ℝ}
     (hf : ∀ x, |f x| ≤ B) : |∫ x, f x ∂P| ≤ B := by
@@ -980,7 +981,7 @@ section Oracle
 private theorem ms_log_le_ten : log 9882 ≤ 10 := by
   rw [Real.log_le_iff_le_exp (by norm_num)]
   have h := Real.exp_one_gt_d9
-  have h10 : exp 10 = exp 1 ^ 10 := by rw [← Real.exp_nat_mul]; norm_num
+  have h10 : exp 10 = exp 1 ^ 10 := by rw [← Real.exp_natCast_mul]; norm_num
   rw [h10]
   have : (2.7 : ℝ) ^ 10 ≤ exp 1 ^ 10 := pow_le_pow_left₀ (by norm_num) (by linarith) 10
   norm_num at this ⊢

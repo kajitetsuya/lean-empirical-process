@@ -240,7 +240,8 @@ theorem tendsto_measure_dBL_derivBootstrap_weights {D₀ : Set D} {ψ : D → E}
     have hA : ∀ h ∈ thickening δ K, dist (φh n ω h) (ψ h) ≤ ε₀ / 4 := fun h hh =>
       not_lt.1 fun hlt => hcon (Or.inl ⟨h, hh, hlt⟩)
     have hB : dBL ((ξ n).map (Gs n ω)) L ≤ c' := not_lt.1 fun hlt => hcon (Or.inr hlt)
-    refine absurd (show ε₀ < _ from hω) (not_lt.2 ?_)
+    change ε₀ < dBL ((ξ n).map fun w => φh n ω (Gs n ω w)) (L.map ψ) at hω
+    refine absurd hω (not_lt.2 ?_)
     have hψm : AEMeasurable (fun w => ψ (Gs n ω w)) (ξ n) :=
       hψ.measurable.comp_aemeasurable (hGm' ω)
     have hT1 := dBL_map_le_of_close_on (ξ n) (hφm' ω) hψm (hGm' ω) L hKne hK.isClosed hc0 hc1
@@ -360,6 +361,141 @@ theorem HadamardDiff.standardBootstrap_weights {φ : D → E} {Dφ : Set D} {P :
   hφ.hadamardDirDiff.standardBootstrap_of_additive_weights hφ'
     (fun _ hx _ hy => D₀.add_mem hx hy) hφ.isLinearOn.1 hr hPn hPh hPhm hφm hconv hcpt hboot
 
+private lemma exists_simultaneous_bounds {A : Type*} [MeasurableSpace A]
+    (μ : Measure A) [IsProbabilityMeasure μ] (p : A → Prop) (f g : A → ℝ) {u v : ℝ}
+    {t : ℝ≥0∞} (ht1 : t < 1) (h1 : μ {x | ¬p x} < t)
+    (h23 : μ {x | u < f x} + μ {x | v < g x} < 1 - t) :
+    ∃ x, p x ∧ f x ≤ u ∧ g x ≤ v := by
+  by_contra hcon
+  have hcov : (univ : Set A) ⊆ {x | ¬p x} ∪ ({x | u < f x} ∪ {x | v < g x}) := by
+    intro ω _
+    by_contra hω
+    simp only [mem_union, mem_ofPred_eq, not_or, not_not, not_lt] at hω
+    exact hcon ⟨ω, hω.1, hω.2.1, hω.2.2⟩
+  have hle := (measure_mono (μ := μ) hcov).trans
+    ((measure_union_le _ _).trans (add_le_add le_rfl (measure_union_le _ _)))
+  rw [measure_univ] at hle
+  have hlt := ENNReal.add_lt_add h1 h23
+  rw [add_tsub_cancel_of_le ht1.le] at hlt
+  exact absurd (hle.trans_lt hlt) (lt_irrefl 1)
+
+private lemma eventually_exists_near_of_weakConv {A : ℕ → Type*} [∀ n, MeasurableSpace (A n)]
+    {P : ∀ n, Measure (A n)} [∀ n, IsProbabilityMeasure (P n)]
+    {X : ∀ n, A n → D} {L : Measure D} (hconv : WeakConv P X atTop L)
+    {a : D} {c : ℝ} (ha : 0 < L (ball a c))
+    (f g : ∀ n, A n → ℝ) {u v : ℝ}
+    (hf : Tendsto (fun n => P n {ω | u < f n ω}) atTop (𝓝 0))
+    (hg : Tendsto (fun n => P n {ω | v < g n ω}) atTop (𝓝 0)) :
+    ∀ᶠ n in atTop, ∃ ω, X n ω ∈ ball a c ∧ f n ω ≤ u ∧ g n ω ≤ v := by
+  have := WeakConv.isProbabilityMeasure hconv
+  have hp : L (ball a c)ᶜ < 1 := by
+    rw [prob_compl_eq_one_sub measurableSet_ball]
+    exact ENNReal.sub_lt_self ENNReal.one_ne_top one_ne_zero ha.ne'
+  obtain ⟨t, hqt, ht1⟩ := exists_between hp
+  have hB1 : ∀ᶠ n in atTop, P n {ω | X n ω ∉ ball a c} < t :=
+    eventually_lt_of_limsup_lt (lt_of_le_of_lt
+      (hconv.limsup_measure_le_of_isClosed (F := (ball a c)ᶜ) isOpen_ball.isClosed_compl) hqt)
+  have hB23 := hf.add hg
+  rw [add_zero] at hB23
+  filter_upwards [hB1, (tendsto_order.1 hB23).2 _ (tsub_pos_of_lt ht1)] with n h1 h23
+  exact exists_simultaneous_bounds (P n) (fun ω => X n ω ∈ ball a c) (f n) (g n) ht1 h1 h23
+
+private lemma translate_close_on_thickening (F : D × D → E) {K : Set D}
+    {a x y : D} {c ρ ε : ℝ} (hcρ : c ≤ ρ) (hρ : 0 < ρ)
+    (hUC : ∀ k ∈ K ×ˢ ({a} : Set D), ∀ u, dist k u < ρ → dist (F k) (F u) < ε)
+    (hx : x ∈ thickening c K) (hy : y ∈ ball a c) : dist (F (x, y)) (F (x, a)) ≤ 2 * ε := by
+  obtain ⟨k, hk, hdk⟩ := mem_thickening_iff.1 hx
+  have hka : (k, a) ∈ K ×ˢ ({a} : Set D) := ⟨hk, rfl⟩
+  have u1 := hUC (k, a) hka (x, y) (by
+    rw [Prod.dist_eq, dist_comm k, dist_comm a]
+    exact max_lt (hdk.trans_le hcρ) ((mem_ball.1 hy).trans_le hcρ))
+  have u2 := hUC (k, a) hka (x, a) (by
+    rw [Prod.dist_eq, dist_comm k, dist_self]
+    exact max_lt (hdk.trans_le hcρ) hρ)
+  linarith only [u1, u2, dist_triangle_left (F (x, y)) (F (x, a)) (F (k, a))]
+
+private lemma dBL_four_steps (A B C G H : Measure E)
+    [IsProbabilityMeasure A] [IsProbabilityMeasure B] [IsProbabilityMeasure C]
+    [IsProbabilityMeasure G] [IsProbabilityMeasure H] {ε x y : ℝ}
+    (hx : x ≤ ε / 32) (hy : y ≤ ε / 32)
+    (h1 : dBL G C ≤ 2 * (ε / 8) + 2 * (x + y))
+    (h2 : dBL C B ≤ 2 * (ε / 8) + 2 * (x + y))
+    (h3 : dBL B A < ε / 8) (h4 : dBL G H ≤ ε / 8) : dBL A H ≤ ε := by
+  linarith only [h1, h2, h3, h4, hx, hy, dBL_triangle A B H, dBL_triangle B C H,
+    dBL_triangle C G H, dBL_comm A B, dBL_comm B C, dBL_comm C G]
+
+private lemma bootstrap_translate_bound {W : Type*} [Fintype W] [Nonempty W]
+    (V : W → D) (A B : W → E) (ψ : D → E) (hψ : Continuous ψ)
+    (L : Measure D) [IsProbabilityMeasure L] (H : Measure E) [IsProbabilityMeasure H]
+    {K : Set D} (hKne : K.Nonempty) (hK : IsClosed K)
+    {ε c : ℝ} (hε : 0 < ε) (hc : 0 < c) (hc1 : c ≤ 1)
+    (ht : L Kᶜ ≤ ENNReal.ofReal (ε / 32))
+    (hd : dBL (unifLaw V) L / c ≤ ε / 32)
+    (h1 : ∀ w, V w ∈ thickening c K → dist (A w) (B w) ≤ 2 * (ε / 8))
+    (h2 : ∀ w, V w ∈ thickening c K → dist (B w) (ψ (V w)) ≤ 2 * (ε / 8))
+    (h3 : dBL ((unifLaw V).map ψ) (L.map ψ) < ε / 8)
+    (h4 : dBL (unifLaw A) H ≤ ε / 8) : dBL (L.map ψ) H ≤ ε := by
+  have := isProbabilityMeasure_unifLaw A
+  have := isProbabilityMeasure_unifLaw B
+  have := isProbabilityMeasure_unifLaw fun w => ψ (V w)
+  have := (Measure.isProbabilityMeasure_map_iff (μ := L) hψ.measurable.aemeasurable).2
+    (inferInstance : IsProbabilityMeasure L)
+  rw [map_unifLaw V hψ.measurable] at h3
+  exact dBL_four_steps (L.map ψ) (unifLaw fun w => ψ (V w)) (unifLaw B) (unifLaw A) H
+    (ENNReal.toReal_le_of_le_ofReal (by positivity) ht) hd
+    (dBL_unifLaw_le_of_close_on A B V L hKne hK hc hc1 (ε := 2 * (ε / 8)) (by positivity) h1)
+    (dBL_unifLaw_le_of_close_on B (fun w => ψ (V w)) V L hKne hK hc hc1
+      (ε := 2 * (ε / 8)) (by positivity) h2)
+    h3 h4
+
+private lemma eventually_translate_approx {φ : D → E} {Dφ D₀ : Set D}
+    {P : D} {φ' : D → E} (hφ : HadamardDirDiff φ Dφ P D₀ φ') (hφ' : Continuous φ')
+    (hadd : ∀ x ∈ D₀, ∀ y ∈ D₀, x + y ∈ D₀) {r : ℕ → ℝ} (hr : Tendsto r atTop atTop)
+    {K₀ : Set D} (hK₀ : IsCompact K₀) (hK₀D : K₀ ⊆ D₀) (hzero : (0 : D) ∈ K₀)
+    {a : D} (haK₀ : a ∈ K₀) {ε₁ : ℝ} (hε₁0 : 0 < ε₁) :
+    ∃ c : ℝ, 0 < c ∧ c ≤ 1 ∧ ∀ᶠ n in atTop, ∀ Q ∈ Dφ, ∀ R ∈ Dφ,
+      r n • (Q - P) ∈ ball a c → r n • (R - Q) ∈ thickening c K₀ →
+      dist (r n • (φ R - φ Q)) (φ' (r n • (R - Q) + r n • (Q - P)) - φ' (r n • (Q - P))) ≤
+        2 * ε₁ ∧
+      dist (φ' (r n • (R - Q) + r n • (Q - P)) - φ' (r n • (Q - P)))
+        (φ' (r n • (R - Q) + a) - φ' a) ≤ 2 * ε₁ := by
+  set Kp : Set D := (fun p : D × D => p.1 + p.2) '' (K₀ ×ˢ K₀) with hKpdef
+  have hKp : IsCompact Kp := (hK₀.prod hK₀).image continuous_add
+  have hKpD : Kp ⊆ D₀ := by
+    rintro _ ⟨⟨x, y⟩, ⟨hx, hy⟩, rfl⟩
+    exact hadd _ (hK₀D hx) _ (hK₀D hy)
+  obtain ⟨δ, hδ, hev⟩ := hφ.exists_eventually_dist_lt hφ' hr hKp hKpD continuous_id hε₁0
+  -- uniform continuity of `(h, b) ↦ φ'(h + b) − φ'(b)` at `K₀ × {a}`
+  have hfc : Continuous fun x : D × D => φ' (x.1 + x.2) - φ' x.2 :=
+    (hφ'.comp (continuous_fst.add continuous_snd)).sub (hφ'.comp continuous_snd)
+  obtain ⟨ρ, hρ, hUC⟩ := exists_pos_forall_dist_lt_of_isCompact (hK₀.prod (isCompact_singleton (x := a)))
+    (fun x _ => hfc.continuousAt) (ε := ε₁) hε₁0
+  set c : ℝ := min (min (δ / 2) ρ) 1 with hcdef
+  have hc0 : 0 < c := lt_min (lt_min (by positivity) hρ) one_pos
+  have hc1 : c ≤ 1 := min_le_right _ _
+  have hcδ : 2 * c ≤ δ := by
+    have := min_le_left (min (δ / 2) ρ) 1
+    have := min_le_left (δ / 2) ρ; linarith
+  have hcρ : c ≤ ρ := (min_le_left (min (δ / 2) ρ) 1).trans (min_le_right (δ / 2) ρ)
+  have h0K : (0 : D) ∈ thickening c K₀ := self_subset_thickening hc0 _ hzero
+  refine ⟨c, hc0, hc1, ?_⟩
+  filter_upwards [hev, hr.eventually_gt_atTop 0] with n hn hrn Q hQm R hRm hGa hZ2
+  have hZ1 : r n • (Q - P) ∈ thickening c K₀ :=
+    mem_thickening_iff.2 ⟨a, haK₀, mem_ball.1 hGa⟩
+  constructor
+  · have hQ : r n • (Q - P) ∈ thickening δ Kp := by
+      have := add_mem_thickening_image_add hZ1 h0K
+      rw [add_zero] at this
+      exact thickening_mono hcδ _ this
+    have hR : r n • (R - P) ∈ thickening δ Kp := by
+      have := add_mem_thickening_image_add hZ2 hZ1
+      rw [← smul_add, sub_add_sub_cancel] at this
+      exact thickening_mono hcδ _ this
+    exact dist_smul_sub_sub_le_of_remainder φ' hrn.ne' hQm hRm
+      (fun x hx hxS => hn x hx hxS) hQ hR
+  · exact translate_close_on_thickening (fun x : D × D => φ' (x.1 + x.2) - φ' x.2)
+      hcρ hρ hUC hZ2 hGa
+
 /-- **Theorem 3.1, necessity: the key step** (Fang and Santos (2019), p. 388; Theorem S.3.1,
 (ii) ⇒ (i), Supplementary Appendix p. 13, which the paper relates to Dümbgen (1993), see
 Remark 3.1): if the standard bootstrap `r_n(φ(θ̂*_n) − φ(θ̂_n))` is consistent for the law of
@@ -420,130 +556,28 @@ theorem HadamardDirDiff.map_translate_eq_of_standardBootstrap {φ : D → E} {D�
   have hLK₀ : L K₀ᶜ ≤ ENNReal.ofReal η :=
     (measure_mono (compl_subset_compl.2
       ((subset_insert a K).trans (subset_insert 0 _)))).trans hLK
-  set Kp : Set D := (fun p : D × D => p.1 + p.2) '' (K₀ ×ˢ K₀) with hKpdef
-  have hKp : IsCompact Kp := (hK₀.prod hK₀).image continuous_add
-  have hKpD : Kp ⊆ D₀ := by
-    rintro _ ⟨⟨x, y⟩, ⟨hx, hy⟩, rfl⟩
-    exact hadd _ (hK₀D hx) _ (hK₀D hy)
-  obtain ⟨δ, hδ, hev⟩ := hφ.exists_eventually_dist_lt hφ' hr hKp hKpD continuous_id hε₁0
-  -- uniform continuity of `(h, b) ↦ φ'(h + b) − φ'(b)` at `K₀ × {a}`
-  have hfc : Continuous fun x : D × D => φ' (x.1 + x.2) - φ' x.2 :=
-    (hφ'.comp (continuous_fst.add continuous_snd)).sub (hφ'.comp continuous_snd)
-  obtain ⟨ρ, hρ, hUC⟩ := exists_pos_forall_dist_lt_of_isCompact (hK₀.prod isCompact_singleton)
-    (fun x _ => hfc.continuousAt) (ε := ε₁) hε₁0
+  obtain ⟨c, hc0, hc1, hev⟩ := eventually_translate_approx hφ hφ' hadd hr hK₀ hK₀D
+    (mem_insert _ _) haK₀ hε₁0
   obtain ⟨S, hS, hLS⟩ := exists_isSeparable_measure_compl_eq_zero hcpt
   obtain ⟨δ₂, hδ₂, hCL⟩ := exists_pos_dBL_map_lt hS hLS hΨc hε₁0
-  set c : ℝ := min (min (δ / 2) ρ) 1 with hcdef
-  have hc0 : 0 < c := lt_min (lt_min (by positivity) hρ) one_pos
-  have hc1 : c ≤ 1 := min_le_right _ _
-  have hcδ : 2 * c ≤ δ := by
-    have := min_le_left (min (δ / 2) ρ) 1
-    have := min_le_left (δ / 2) ρ; linarith
-  have hcρ : c ≤ ρ := (min_le_left (min (δ / 2) ρ) 1).trans (min_le_right (δ / 2) ρ)
   set c' : ℝ := min (c * η) (δ₂ / 2) with hc'def
   have hc'0 : 0 < c' := lt_min (by positivity) (by positivity)
-  have h0K : (0 : D) ∈ thickening c K₀ := self_subset_thickening hc0 _ (mem_insert 0 _)
-  -- a data point at which everything is good
-  have hp : L (ball a c)ᶜ < 1 := by
-    rw [prob_compl_eq_one_sub measurableSet_ball]
-    exact ENNReal.sub_lt_self ENNReal.one_ne_top one_ne_zero (haL c hc0).ne'
-  obtain ⟨t, hqt, ht1⟩ := exists_between hp
-  have hB1 : ∀ᶠ n in atTop, μ n {ω | r n • (Pn n ω - P) ∉ ball a c} < t :=
-    eventually_lt_of_limsup_lt (lt_of_le_of_lt
-      (hconv.limsup_measure_le_of_isClosed (F := (ball a c)ᶜ) isOpen_ball.isClosed_compl) hqt)
-  have hB23 := (hboot c' hc'0).add (hstd ε₁ hε₁0)
-  rw [add_zero] at hB23
-  have hB23' := (tendsto_order.1 hB23).2 _ (tsub_pos_of_lt ht1)
-  obtain ⟨n, hn, h1, h23, hrn⟩ :=
-    (hev.and (hB1.and (hB23'.and (hr.eventually_gt_atTop 0)))).exists
-  have hgood : ∃ ω, r n • (Pn n ω - P) ∈ ball a c ∧
-      dBL (unifLaw fun w => r n • (Ph n ω w - Pn n ω)) L ≤ c' ∧
-      dBL (unifLaw fun w => r n • (φ (Ph n ω w) - φ (Pn n ω))) (L.map φ') ≤ ε₁ := by
-    by_contra hcon
-    have hcov : (univ : Set (Ω n)) ⊆ {ω | r n • (Pn n ω - P) ∉ ball a c} ∪
-        ({ω | c' < dBL (unifLaw fun w => r n • (Ph n ω w - Pn n ω)) L} ∪
-          {ω | ε₁ < dBL (unifLaw fun w => r n • (φ (Ph n ω w) - φ (Pn n ω)))
-            (L.map φ')}) := by
-      intro ω _
-      by_contra hω
-      simp only [mem_union, mem_ofPred_eq, not_or, not_not, not_lt] at hω
-      exact hcon ⟨ω, hω.1, hω.2.1, hω.2.2⟩
-    have hle := (measure_mono (μ := μ n) hcov).trans
-      ((measure_union_le _ _).trans (add_le_add le_rfl (measure_union_le _ _)))
-    rw [measure_univ] at hle
-    have hlt := ENNReal.add_lt_add h1 h23
-    rw [add_tsub_cancel_of_le ht1.le] at hlt
-    exact absurd (hle.trans_lt hlt) (lt_irrefl 1)
-  obtain ⟨ω, hGa, hdB, hstdω⟩ := hgood
-  have hZ1 : r n • (Pn n ω - P) ∈ thickening c K₀ :=
-    mem_thickening_iff.2 ⟨a, haK₀, mem_ball.1 hGa⟩
+  have hgood := eventually_exists_near_of_weakConv hconv (haL c hc0)
+    (fun n ω => dBL (unifLaw fun w => r n • (Ph n ω w - Pn n ω)) L)
+    (fun n ω => dBL (unifLaw fun w => r n • (φ (Ph n ω w) - φ (Pn n ω))) (L.map φ'))
+    (hboot c' hc'0) (hstd ε₁ hε₁0)
+  obtain ⟨n, hn, ω, hGa, hdB, hstdω⟩ := (hev.and hgood).exists
   have := isProbabilityMeasure_unifLaw fun w => r n • (Ph n ω w - Pn n ω)
-  have := isProbabilityMeasure_unifLaw fun w => r n • (φ (Ph n ω w) - φ (Pn n ω))
-  have := isProbabilityMeasure_unifLaw fun w =>
-    φ' (r n • (Ph n ω w - Pn n ω) + r n • (Pn n ω - P)) - φ' (r n • (Pn n ω - P))
-  have := isProbabilityMeasure_unifLaw fun w => φ' (r n • (Ph n ω w - Pn n ω) + a) - φ' a
-  -- T1: the expansion (S.63)
-  have hT1 := dBL_unifLaw_le_of_close_on (fun w => r n • (φ (Ph n ω w) - φ (Pn n ω)))
+  refine bootstrap_translate_bound (fun w => r n • (Ph n ω w - Pn n ω))
+    (fun w => r n • (φ (Ph n ω w) - φ (Pn n ω)))
     (fun w => φ' (r n • (Ph n ω w - Pn n ω) + r n • (Pn n ω - P)) - φ' (r n • (Pn n ω - P)))
-    (fun w => r n • (Ph n ω w - Pn n ω)) L ⟨0, mem_insert _ _⟩ hK₀.isClosed hc0 hc1
-    (ε := 2 * ε₁) (by positivity) (fun w hZ2 => by
-      have hQ : r n • (Pn n ω - P) ∈ thickening δ Kp := by
-        have := add_mem_thickening_image_add hZ1 h0K
-        rw [add_zero] at this
-        exact thickening_mono hcδ _ this
-      have hR : r n • (Ph n ω w - P) ∈ thickening δ Kp := by
-        have := add_mem_thickening_image_add hZ2 hZ1
-        rw [← smul_add, sub_add_sub_cancel] at this
-        exact thickening_mono hcδ _ this
-      exact dist_smul_sub_sub_le_of_remainder φ' hrn.ne' (hPn n ω) (hPh n ω w)
-        (fun x hx hxS => hn x hx hxS) hQ hR)
-  -- T2: from the centre `r_n(θ̂_n − θ)` to `a`
-  have hT2 := dBL_unifLaw_le_of_close_on
-    (fun w => φ' (r n • (Ph n ω w - Pn n ω) + r n • (Pn n ω - P)) - φ' (r n • (Pn n ω - P)))
-    (fun w => φ' (r n • (Ph n ω w - Pn n ω) + a) - φ' a)
-    (fun w => r n • (Ph n ω w - Pn n ω)) L ⟨0, mem_insert _ _⟩ hK₀.isClosed hc0 hc1
-    (ε := 2 * ε₁) (by positivity) (fun w hZ2 => by
-      obtain ⟨k, hk, hdk⟩ := mem_thickening_iff.1 hZ2
-      have hka : (k, a) ∈ K₀ ×ˢ ({a} : Set D) := ⟨hk, rfl⟩
-      have u1 := hUC (k, a) hka (r n • (Ph n ω w - Pn n ω), r n • (Pn n ω - P)) (by
-        rw [Prod.dist_eq, dist_comm k, dist_comm a]
-        exact max_lt (hdk.trans_le hcρ) ((mem_ball.1 hGa).trans_le hcρ))
-      have u2 := hUC (k, a) hka (r n • (Ph n ω w - Pn n ω), a) (by
-        rw [Prod.dist_eq, dist_comm k, dist_self]
-        exact max_lt (hdk.trans_le hcρ) hρ)
-      have := dist_triangle_left (φ' (r n • (Ph n ω w - Pn n ω) + r n • (Pn n ω - P)) -
-        φ' (r n • (Pn n ω - P))) (φ' (r n • (Ph n ω w - Pn n ω) + a) - φ' a)
-        (φ' (k + a) - φ' a)
-      simp only at u1 u2
-      linarith)
-  -- T3: the bootstrap law of `G*` is close to `L`
-  have hT3 : dBL (unifLaw fun w => φ' (r n • (Ph n ω w - Pn n ω) + a) - φ' a)
-      (L.map fun h => φ' (h + a) - φ' a) < ε₁ := by
-    rw [show (unifLaw fun w => φ' (r n • (Ph n ω w - Pn n ω) + a) - φ' a) =
-      (unifLaw fun w => r n • (Ph n ω w - Pn n ω)).map (fun h => φ' (h + a) - φ' a) from
-      (map_unifLaw _ hΨc.measurable).symm]
-    exact hCL _ inferInstance (hdB.trans_lt ((min_le_right _ _).trans_lt (by linarith)))
-  have hLr : (L K₀ᶜ).toReal ≤ η := ENNReal.toReal_le_of_le_ofReal hη0.le hLK₀
-  have hdc : dBL (unifLaw fun w => r n • (Ph n ω w - Pn n ω)) L / c ≤ η := by
-    rw [div_le_iff₀ hc0]
-    nlinarith [min_le_left (c * η) (δ₂ / 2)]
-  have t1 := dBL_triangle (L.map fun h => φ' (h + a) - φ' a)
-    (unifLaw fun w => φ' (r n • (Ph n ω w - Pn n ω) + a) - φ' a) (L.map φ')
-  have t2 := dBL_triangle (unifLaw fun w => φ' (r n • (Ph n ω w - Pn n ω) + a) - φ' a)
-    (unifLaw fun w => φ' (r n • (Ph n ω w - Pn n ω) + r n • (Pn n ω - P)) -
-      φ' (r n • (Pn n ω - P))) (L.map φ')
-  have t3 := dBL_triangle (unifLaw fun w => φ' (r n • (Ph n ω w - Pn n ω) +
-      r n • (Pn n ω - P)) - φ' (r n • (Pn n ω - P)))
-    (unifLaw fun w => r n • (φ (Ph n ω w) - φ (Pn n ω))) (L.map φ')
-  have c1 := dBL_comm (L.map fun h => φ' (h + a) - φ' a)
-    (unifLaw fun w => φ' (r n • (Ph n ω w - Pn n ω) + a) - φ' a)
-  have c2 := dBL_comm (unifLaw fun w => φ' (r n • (Ph n ω w - Pn n ω) + a) - φ' a)
-    (unifLaw fun w => φ' (r n • (Ph n ω w - Pn n ω) + r n • (Pn n ω - P)) -
-      φ' (r n • (Pn n ω - P)))
-  have c3 := dBL_comm (unifLaw fun w => φ' (r n • (Ph n ω w - Pn n ω) +
-      r n • (Pn n ω - P)) - φ' (r n • (Pn n ω - P)))
-    (unifLaw fun w => r n • (φ (Ph n ω w) - φ (Pn n ω)))
-  nlinarith
+    (fun h => φ' (h + a) - φ' a) hΨc L (L.map φ') ⟨0, mem_insert _ _⟩ hK₀.isClosed
+    hε₀ hc0 hc1 hLK₀ ?_ ?_ ?_ ?_ hstdω
+  · rw [div_le_iff₀ hc0, mul_comm]
+    exact hdB.trans (min_le_left _ _)
+  · exact fun w hZ2 => (hn _ (hPn n ω) _ (hPh n ω w) hGa hZ2).1
+  · exact fun w hZ2 => (hn _ (hPn n ω) _ (hPh n ω w) hGa hZ2).2
+  · exact hCL _ inferInstance (hdB.trans_lt ((min_le_right _ _).trans_lt (by linarith)))
 
 omit [NormedSpace ℝ D] [BorelSpace D] [NormedSpace ℝ E] [BorelSpace E] in
 /-- Display (S.32) of Fang and Santos (2019) (Supplementary Appendix p. 7): if `φ'` is additive

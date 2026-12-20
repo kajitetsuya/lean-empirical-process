@@ -110,7 +110,7 @@ theorem lintegral_exp_sub_one_sub_eq {Y : Ω → ℝ} (hY : AEMeasurable Y μ) {
     rw [ofReal_exp_sub_one_sub_eq_tsum (mul_nonneg hl (abs_nonneg _))]
     congr 1
     ext k
-    rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _),
+    rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _),
       ← ENNReal.ofReal_mul (by positivity), mul_pow]
     ring_nf
   rw [lintegral_congr hpt, lintegral_tsum fun k => (hY.enorm.pow_const _).const_mul _]
@@ -179,7 +179,7 @@ theorem mgf_sub_integral_le [IsProbabilityMeasure μ] {Y : Ω → ℝ} (hY : AEM
   have hgi : Integrable g μ := by
     refine ⟨hgm, ?_⟩
     have : ∫⁻ ω, ‖g ω‖ₑ ∂μ = ∫⁻ ω, ENNReal.ofReal (g ω) ∂μ :=
-      lintegral_congr fun ω => Real.enorm_of_nonneg (hg0 ω)
+      lintegral_congr fun ω => Real.eNorm_of_nonneg (hg0 ω)
     rw [HasFiniteIntegral, this]
     exact hE.lt_top
   have hint_g : ∫ ω, g ω ∂μ = (∫⁻ ω, ENNReal.ofReal (g ω) ∂μ).toReal :=
@@ -541,9 +541,10 @@ theorem orliczNorm_psiExp_one_iSup_abs_le [IsProbabilityMeasure μ] [Fintype ι]
           have h2 : √t * √t = t := Real.mul_self_sqrt (by linarith)
           nlinarith
         have hx8 : x = 8 * t * C₀ := by rw [htdef]; field_simp
+        change 8 * √(t * a) * √L + 8 * t * b * L ≤ x
         rw [hx8, hC₀, Real.sqrt_mul (by linarith)]
         have : √t * √a * √L ≤ t * √a * √L := by gcongr
-        nlinarith
+        linarith only [this]
       refine (measure_mono hsub).trans ((measure_lt_iSup_abs_le ha hb htail le_rfl
         (by linarith)).trans (ENNReal.ofReal_le_ofReal ?_))
       nlinarith [exp_pos (-t)]

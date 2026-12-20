@@ -28,7 +28,7 @@ open scoped ENNReal NNReal
 noncomputable def spike (a : ℝ) : ℝ → ℝ := ({a} : Set ℝ).indicator 1
 
 /-- The non-pointwise class used for Lemma 3.13.13 (p. 574) nonvacuity. -/
-def spikes : Set (ℝ → ℝ) := range spike
+noncomputable def spikes : Set (ℝ → ℝ) := range spike
 
 private theorem measurable_spike (a : ℝ) : Measurable (spike a) :=
   measurable_const.indicator (measurableSet_singleton a)
@@ -67,7 +67,7 @@ theorem isPMeasurableClass_spikes (P : Measure ℝ) : IsPMeasurableClass P spike
     exact measurable_spike a
   have hm : Measurable fun x : Fin n → ℝ =>
       ⨆ j : Fin n, ‖∑ i, if x i = x j then e i else 0‖ₑ := by
-    refine Measurable.iSup fun j => (Finset.measurable_sum _ fun i _ => ?_).enorm
+    refine Measurable.iSup fun j => (Finset.measurable_sum _ fun i _ => ?_).eNorm
     exact Measurable.ite (measurableSet_eq_fun (measurable_pi_apply i)
       (measurable_pi_apply j)) measurable_const measurable_const
   simpa only [coefficient_sup_eq] using hm.aemeasurable

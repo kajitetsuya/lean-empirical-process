@@ -67,13 +67,13 @@ theorem integrable_empiricalMeasure (x : Fin n → 𝒳) {f : 𝒳 → ℝ} (hf 
   · rw [empiricalMeasure_zero]; exact integrable_zero_measure
   refine Integrable.smul_measure ?_ (ENNReal.inv_ne_top.2 (by exact_mod_cast hn.ne'))
   exact integrable_finsetSum_measure.2 fun i _ =>
-    integrable_dirac' hf.stronglyMeasurable enorm_lt_top
+    integrable_dirac' hf.stronglyMeasurable eNorm_lt_top
 
 /-- `∫ f dℙₙ = n⁻¹ ∑ᵢ f(xᵢ)`. -/
 theorem integral_empiricalMeasure (x : Fin n → 𝒳) {f : 𝒳 → ℝ} (hf : Measurable f) :
     ∫ y, f y ∂(empiricalMeasure x) = (n : ℝ)⁻¹ * ∑ i, f (x i) := by
   rw [empiricalMeasure, integral_smul_measure, integral_finsetSum_measure
-    (fun i _ => integrable_dirac' hf.stronglyMeasurable enorm_lt_top), smul_eq_mul]
+    (fun i _ => integrable_dirac' hf.stronglyMeasurable eNorm_lt_top), smul_eq_mul]
   simp_rw [integral_dirac' _ _ hf.stronglyMeasurable]
   simp [ENNReal.toReal_inv]
 
@@ -81,7 +81,7 @@ theorem integral_empiricalMeasure (x : Fin n → 𝒳) {f : 𝒳 → ℝ} (hf : 
 theorem eLpNorm_two_empiricalMeasure (x : Fin n → 𝒳) {h : 𝒳 → ℝ} (hh : Measurable h) :
     eLpNorm h 2 (empiricalMeasure x) =
       ((n : ℝ≥0∞)⁻¹ * ∑ i, ‖h (x i)‖ₑ ^ (2 : ℝ)) ^ (1 / 2 : ℝ) := by
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
     hh.aestronglyMeasurable]
   rw [lintegral_empiricalMeasure x (hh.enorm.pow_const _)]
   simp

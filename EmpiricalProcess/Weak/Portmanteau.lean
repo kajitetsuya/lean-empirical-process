@@ -39,7 +39,8 @@ theorem outerLIntegral_comp_lt_top {Ω' : Type*} [MeasurableSpace Ω'] (ν : Mea
   refine (outerLIntegral_le_lintegral (U := fun _ => ((nndist g 0 : ℝ≥0) : ℝ≥0∞))
     measurable_const fun ω => ENNReal.coe_le_coe.2
       (BoundedContinuousFunction.NNReal.upper_bound g (Y ω))).trans_lt ?_
-  simpa [lintegral_const] using ENNReal.mul_lt_top (edist_lt_top g 0) (measure_lt_top ν univ)
+  rw [lintegral_const]
+  exact ENNReal.mul_lt_top ENNReal.coe_lt_top (measure_lt_top ν univ)
 
 /-- Weak convergence in `[0, ∞]`-valued form: if `Xα ⇝ L` then `E* g(Xα) → ∫ g dL` for every
 bounded continuous `g ≥ 0`, with `E*` the outer integral of `EmpiricalProcess.Outer.Basic`. -/

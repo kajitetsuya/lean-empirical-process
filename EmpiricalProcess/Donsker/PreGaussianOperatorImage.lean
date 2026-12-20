@@ -130,7 +130,7 @@ theorem not_isPreGaussian_of_ae_eq_mul {h : 𝒳 → ℝ} (hh : MemLp h 2 P)
     have := le_abs_self (c - coef g')
     have := le_abs_self (coef g')
     linarith
-  rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_toReal hσt,
+  rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_toReal hσt,
     ← ENNReal.ofReal_mul (abs_nonneg _)]
   refine ENNReal.ofReal_le_ofReal ?_
   calc (1 : ℝ) = σ.toReal⁻¹ * σ.toReal := (inv_mul_cancel₀ hσr.ne').symm

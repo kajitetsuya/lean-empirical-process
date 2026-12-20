@@ -100,7 +100,7 @@ theorem lpPackingNumber_le_of_isVCMajor_bounded {Q : Measure 𝒳} [IsProbabilit
   · refine lpPackingNumber_le_of_mapsTo φ (mapsTo_image φ 𝓕) fun f _ g _ hfg => ?_
     have hφ : φ f - φ g = c • (f - g) := by
       funext x; simp only [φ, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]; ring
-    rw [hφ, eLpNorm_const_smul, Real.enorm_eq_ofReal hc0.le]
+    rw [hφ, eLpNorm_const_smul, Real.eNorm_eq_ofReal hc0.le]
     have hlt := ENNReal.mul_lt_mul_right (ENNReal.ofReal_pos.2 hc0).ne' ENNReal.ofReal_ne_top hfg
     refine lt_of_eq_of_lt ?_ hlt
     rw [← ENNReal.ofReal_mul hc0.le]
@@ -165,7 +165,7 @@ theorem uniformEntropyIntegral_le_of_isVCMajor_bounded {𝓕 : Set (𝒳 → ℝ
   have := isProbabilityMeasure_empiricalMeasure y hn
   have hctr : (eLpNorm (fun _ : 𝒳 => M) 2 Q).toReal = M := by
     rw [eLpNorm_const _ (by norm_num) (IsProbabilityMeasure.ne_zero Q)]
-    simp [Real.enorm_eq_ofReal hM.le, hM.le]
+    simp [Real.eNorm_eq_ofReal hM.le, hM.le]
   have hpt : ∀ u ∈ Ioc (0 : ℝ) θ, youngInv (psiExp 2) (lpPackingNumber 2 Q
       ((u * (eLpNorm (fun _ : 𝒳 => M) 2 Q).toReal).toNNReal : ℝ≥0∞) 𝓕) ≤
       ENNReal.ofReal (Real.sqrt (Real.log 2)) +

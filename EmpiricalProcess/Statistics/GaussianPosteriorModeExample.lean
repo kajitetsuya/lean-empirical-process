@@ -169,7 +169,7 @@ theorem gaussianPDFReal_eq (a x : ℝ) : gaussianPDFReal a 1 x = stdConst * stdD
 theorem gaussianReal_zero_one_eq :
     gaussianReal 0 1 = volume.withDensity fun x => ENNReal.ofReal (stdConst * stdDens x) := by
   rw [gaussianReal_of_var_ne_zero _ one_ne_zero]
-  congr 1
+  apply congrArg (fun f : ℝ → ℝ≥0∞ => volume.withDensity f)
   funext x
   rw [gaussianPDF, gaussianPDFReal_eq, sub_zero]
 

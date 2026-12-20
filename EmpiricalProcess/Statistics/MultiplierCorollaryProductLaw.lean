@@ -100,14 +100,14 @@ theorem aemeasurable_sumLInf_prod {μ₁ : Measure (LInf S)} [IsProbabilityMeasu
   -- on `K × ℓ^∞(T)` the product σ-field is Borel, so the continuous pairing is measurable
   set h : K × LInf T → LInf (S ⊕ T) := fun q => sumLInf (q.1.1, q.2) with hhdef
   have hh : Measurable h :=
-    (continuous_sumLInf.comp ((continuous_subtype_val.comp continuous_fst).prodMk
+    (continuous_sumLInf.comp ((continuous_subtypeVal.comp continuous_fst).prodMk
       continuous_snd)).measurable
   set s : Set (LInf S × LInf T) := Prod.fst ⁻¹' K with hsdef
   have hs : MeasurableSet s := measurable_fst hKm
   set e : s → K × LInf T := fun q => (⟨q.1.1, q.2⟩, q.1.2) with hedef
   have he : Measurable e :=
-    ((measurable_fst.comp measurable_subtype_coe).subtype_mk).prodMk
-      (measurable_snd.comp measurable_subtype_coe)
+    ((measurable_fst.comp measurable_subtypeVal).subtype_mk).prodMk
+      (measurable_snd.comp measurable_subtypeVal)
   refine ⟨fun p => if hp : p ∈ s then h (e ⟨p, hp⟩) else 0,
     (hh.comp he).dite measurable_const hs, ?_⟩
   have hae : ∀ᵐ p ∂(μ₁.prod μ₂), p.1 ∈ K :=

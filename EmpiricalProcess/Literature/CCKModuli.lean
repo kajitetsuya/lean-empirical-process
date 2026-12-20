@@ -268,7 +268,7 @@ theorem lpPackingNumber_halfDiffClass_le {Q : Measure 𝒳} {𝓕 : Set (𝒳 �
     have h1 : eLpNorm ((f - f') - (g - g')) 2 Q ≤ ρ + ρ :=
       (eLpNorm_sub_le one_le_two).trans (add_le_add hff' hgg')
     have h2 : ‖(1 / 2 : ℝ)‖ₑ * 2 = 1 := by
-      rw [Real.enorm_eq_ofReal (by norm_num), ← ENNReal.ofReal_ofNat 2,
+      rw [Real.eNorm_eq_ofReal (by norm_num), ← ENNReal.ofReal_ofNat 2,
         ← ENNReal.ofReal_mul (by norm_num)]
       norm_num
     rw [heq, eLpNorm_const_smul]
@@ -440,7 +440,7 @@ theorem measureReal_netModulus_gt_le_of_isSubGaussianProcess {Ω' : Type u} [Mea
       subGaussianConst.{u, v} * I / r := by
   set X : Ω' → ℝ≥0∞ := fun ω' => ⨆ t, ‖G ω' t - G ω' (τ (pr t))‖ₑ with hX
   have hXm : AEMeasurable X Q :=
-    AEMeasurable.iSup fun t => ((hGm t).sub (hGm (τ (pr t)))).enorm
+    AEMeasurable.iSup fun t => ((hGm t).sub (hGm (τ (pr t)))).eNorm
   have hsub : {ω' | r < (X ω').toReal} ⊆ {ω' | ENNReal.ofReal r ≤ X ω'} := by
     intro ω' (h : r < (X ω').toReal)
     show ENNReal.ofReal r ≤ X ω'
@@ -485,7 +485,7 @@ variable {S T : Type*} [MeasurableSpace S] {μ : Measure S} {n p : ℕ}
 subclass of (one half of) the class `𝓕_δ = {f − g : e_P(f, g) < δ ‖F‖_{P,2}}` of [CCK14],
 p. 1569, and the discretization modulus `sup_t |𝔾ₙ f_t − 𝔾ₙ f_{τ (pr t)}|` is twice the
 supremum of `|𝔾ₙ|` over it. -/
-def netModulusClass (f : T → S → ℝ) (τ : Fin p → T) (pr : T → Fin p) : Set (S → ℝ) :=
+noncomputable def netModulusClass (f : T → S → ℝ) (τ : Fin p → T) (pr : T → Fin p) : Set (S → ℝ) :=
   range fun t x => (f t x - f (τ (pr t)) x) / 2
 
 omit [MeasurableSpace S] in
@@ -530,7 +530,7 @@ lemma empiricalSup_le_two [IsProbabilityMeasure μ] {𝓗 : Set (S → ℝ)}
     rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at h2
     calc (n : ℝ)⁻¹ * |∑ i, (h (y i) - ∫ x, h x ∂μ)| ≤ (n : ℝ)⁻¹ * (n * 2) := by gcongr
       _ = 2 := by field_simp
-  rw [Real.enorm_eq_ofReal_abs]
+  rw [Real.eNorm_eq_ofReal_abs]
   calc ENNReal.ofReal |(n : ℝ)⁻¹ * ∑ i, (h (y i) - ∫ x, h x ∂μ)| ≤ ENNReal.ofReal 2 :=
         ENNReal.ofReal_le_ofReal hsum
     _ = 2 := by norm_num
@@ -586,7 +586,7 @@ lemma abs_centredEmpProc_sub_le [IsProbabilityMeasure μ] {f : T → S → ℝ}
     ne_top_of_le_ne_top (by norm_num) (empiricalSup_le_two hb1 hn y)
   have habs : |m| ≤ (empiricalSup μ (netModulusClass f τ pr) n y).toReal := by
     have := ENNReal.toReal_mono hne hle
-    rwa [Real.enorm_eq_ofReal_abs, ENNReal.toReal_ofReal (abs_nonneg _)] at this
+    rwa [Real.eNorm_eq_ofReal_abs, ENNReal.toReal_ofReal (abs_nonneg _)] at this
   rw [hid, abs_mul, abs_of_nonneg (by positivity)]
   gcongr
 
@@ -636,7 +636,7 @@ theorem lintegral_netModulus_le_of_uniformEntropy [IsProbabilityMeasure μ] [Cou
     calc ‖(1 / 2 : ℝ)‖ₑ * eLpNorm (f t - f (τ (pr t))) 2 μ ≤
           ‖(1 / 2 : ℝ)‖ₑ * (ENNReal.ofReal δ * eLpNorm F 2 μ) := by gcongr; exact hnet t
       _ = ENNReal.ofReal (δ / 2) * eLpNorm F 2 μ := by
-          rw [Real.enorm_eq_ofReal (by norm_num), ← mul_assoc,
+          rw [Real.eNorm_eq_ofReal (by norm_num), ← mul_assoc,
             ← ENNReal.ofReal_mul (by norm_num)]
           congr 2
           ring
@@ -781,7 +781,7 @@ theorem measureReal_netModulus_gt_le_of_isVCType [IsProbabilityMeasure μ] [Coun
     (measurable_const.mul (Measurable.biSup _ (countable_range _) fun g hg =>
       (measurable_const.mul (Finset.measurable_sum _ fun i _ =>
         ((netModulusClass_measurable hfm g hg).comp (measurable_pi_apply i)).sub
-          measurable_const)).enorm)).aemeasurable
+          measurable_const)).eNorm)).aemeasurable
   have hsub : {y | r < 2 * √(n : ℝ) * (empiricalSup μ (netModulusClass f τ pr) n y).toReal} ⊆
       {y | ENNReal.ofReal (r / 2) ≤ X y} := by
     intro y (h : r < 2 * √(n : ℝ) * (empiricalSup μ (netModulusClass f τ pr) n y).toReal)
@@ -957,7 +957,7 @@ theorem measureReal_shiftedSup_mem_le_of_isVCType {T : Type v} [PseudoEMetricSpa
     intro ω' t
     have := ENNReal.toReal_mono (hGfin ω')
       (le_iSup (fun t => ‖G ω' t - G ω' (τ (pr t))‖ₑ) t)
-    rwa [Real.enorm_eq_ofReal_abs, ENNReal.toReal_ofReal (abs_nonneg _)] at this
+    rwa [Real.eNorm_eq_ofReal_abs, ENNReal.toReal_ofReal (abs_nonneg _)] at this
   have hρ₁ := measureReal_netModulus_gt_le_of_isVCType hfm hFm hfF hF1 hF0 hA hv hVC hδ hδ1
     hnet hn hr₁
   have hI0 : 0 ≤ (η : ℝ) * (Real.sqrt (Real.log (1 + K')) +
@@ -1045,7 +1045,7 @@ theorem exists_shiftedSup_coupled_of_isVCType (hS : StrassenTheorem ℝ) {T : Ty
     intro ω' t
     have := ENNReal.toReal_mono (hGfin ω')
       (le_iSup (fun t => ‖G ω' t - G ω' (τ (pr t))‖ₑ) t)
-    rwa [Real.enorm_eq_ofReal_abs, ENNReal.toReal_ofReal (abs_nonneg _)] at this
+    rwa [Real.eNorm_eq_ofReal_abs, ENNReal.toReal_ofReal (abs_nonneg _)] at this
   have hρ₁ := measureReal_netModulus_gt_le_of_isVCType hfm hFm hfF hF1 hF0 hA hv hVC hδ hδ1
     hnet hn hr₁
   have hI0 : 0 ≤ (η : ℝ) * (Real.sqrt (Real.log (1 + K')) +
@@ -1056,8 +1056,9 @@ theorem exists_shiftedSup_coupled_of_isVCType (hS : StrassenTheorem ℝ) {T : Ty
       centredEmpProc Pn (fun i y => y i) f t y)) := by
     unfold shiftedSup centredEmpProc
     refine Measurable.iSup fun t => measurable_const.add (measurable_const.mul ?_)
-    exact Finset.measurable_sum _ fun i _ =>
-      ((hfm t).comp (measurable_pi_apply i)).sub measurable_const
+    exact Finset.measurable_sum (Finset.univ : Finset (Fin n)) fun i _ =>
+      ((hfm t).comp (measurable_pi_apply i)).sub
+        (measurable_const (a := ∫ y, f t (y i) ∂Pn))
   exact exists_shiftedSup_coupled_of_uniform hS hc hX hY hind hX3 hY3 h1 h2 hGm' hGlaw hD hD'
     hr₁.le hr₂.le hρ₁ hρ₂ hβ hr hZ hZ' hU hUlaw hZU
 
@@ -1147,7 +1148,7 @@ theorem rademacher_netModulus_gt_le (n : ℕ) (A : Set (EuclideanSpace ℝ (Fin 
   have hfin : ∀ e : Fin n → Bool,
       (⨆ a : A, ‖∑ i, boolSign (e i) * a.1 i - ∑ i, boolSign (e i) * a₀.1 i‖ₑ) ≠ ⊤ := by
     intro e
-    refine ne_top_of_le_ne_top (ENNReal.sum_ne_top.2 fun a _ => enorm_ne_top) (iSup_le fun a =>
+    refine ne_top_of_le_ne_top (ENNReal.sum_ne_top.2 fun a _ => eNorm_ne_top) (iSup_le fun a =>
       Finset.single_le_sum (f := fun a : A =>
         ‖∑ i, boolSign (e i) * a.1 i - ∑ i, boolSign (e i) * a₀.1 i‖ₑ)
         (fun _ _ => zero_le) (Finset.mem_univ a))

@@ -145,7 +145,7 @@ theorem lintegral_norm_empirical_gaussian_bridge_le_allLaw
         hGF (fun i => (ξ i, y i))) :=
     (continuous_multProcCentredLInf_weights
       (integrable_empiricalMeasure y hFm) hGF y).measurable
-  rw [lintegral_map measurable_enorm hmL] at hb
+  rw [lintegral_map measurable_eNorm hmL] at hb
   exact hb
 
 end EmpiricalProcess

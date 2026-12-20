@@ -202,7 +202,7 @@ theorem ae_submatrix_castAdd_natAdd_eq_zero
   set E : EuclideanSpace ℝ (Fin (p + q)) → ℝ := fun u => ∫ S, expNegHalfQuad u S ∂π with hE
   have hchar : ∀ u, charFun (covGaussMix π) u = ((E u : ℝ) : ℂ) := fun u => by
     rw [charFun_covGaussMix hπ]
-    congr 1
+    apply congrArg (fun a : ℝ => (a : ℂ))
     exact integral_congr_ae (hπ.mono fun S hS => (expNegHalfQuad_apply_of_posSemidef u hS).symm)
   -- the quadratic form at `(s, 0)` and `(0, t)` only sees the diagonal blocks
   have hq1 : ∀ (s : EuclideanSpace ℝ (Fin p)) (S : Matrix (Fin (p + q)) (Fin (p + q)) ℝ),
@@ -450,6 +450,7 @@ theorem tendsto_measure_offDiagBlock_of_hasCondDistrib
     (ν := ⟨P'.map Y', inferInstance⟩)
     (by
       have h' := h.tendsto
+      simp only [Measure.toProbabilityMeasure] at h'
       simp_rw [probabilityMeasure_map_eq_covGaussMixP hY] at h'
       exact h')
     (indepFun_map_of_indepFun_comp h.aemeasurable_limit continuous_euclidFst.measurable
@@ -639,6 +640,7 @@ example (i j : Fin 1) {ε : ℝ} (hε : 0 < ε) :
       refine Subtype.ext ?_
       show (P'.map fun ω => euclidAppend ω.1 ω.2) = covGaussMix (Measure.dirac 1)
       rw [map_euclidAppend_prod_stdGaussian, covGaussMix_dirac, multivariateGaussian_zero_one]
+    simp only [Measure.toProbabilityMeasure]
     rw [e]
     have e' : ∀ n, (⟨(P n).map (fun ω => ω.2), inferInstance⟩ :
         ProbabilityMeasure (EuclideanSpace ℝ (Fin (1 + 1)))) = covGaussMixP (π n) := fun n => by
@@ -647,10 +649,9 @@ example (i j : Fin 1) {ε : ℝ} (hε : 0 < ε) :
         covGaussMix (π n : Measure (Matrix (Fin (1 + 1)) (Fin (1 + 1)) ℝ))
       rw [map_eq_covGaussMix_of_hasCondDistrib (hY n), hfst]
     simp_rw [e']
-    exact tendsto_covGaussMixP_of_tendsto (fun n => by
-      exact ae_mem_halfDiracPairLaw posSemidef_is_closed
-        (posSemidef_pairCovPlus (hc0 n) (hc1 n)) (posSemidef_pairCovMinus (hc0 n) (hc1 n)))
-      hπlim
+    refine tendsto_covGaussMixP_of_tendsto (π := π) (fun n => ?_) hπlim
+    rw [← hfst]
+    exact (ae_map_iff measurable_fst.aemeasurable posSemidef_is_closed.measurableSet).2 (hC n)
   exact tendsto_measure_offDiagBlock_of_hasCondDistrib (C := fun _ => Prod.fst) hY hC hind hY'
     hlim i j hε
 

@@ -50,7 +50,7 @@ private theorem global_diff_pMeasurable (P : Measure X) [IsProbabilityMeasure P]
           eLpNorm_mono_real ((hm f hf).sub (hm g hg)).aestronglyMeasurable hb
         _ = ENNReal.ofReal (2 * M) := by
           rw [eLpNorm_const _ two_ne_zero (IsProbabilityMeasure.ne_zero _), measure_univ,
-            ENNReal.one_rpow, mul_one, Real.enorm_of_nonneg (by positivity)]
+            ENNReal.one_rpow, mul_one, Real.eNorm_of_nonneg (by positivity)]
         _ < ENNReal.ofReal (2 * M + 1) :=
           (ENNReal.ofReal_lt_ofReal_iff (by positivity)).2 (by linarith)
   rw [← he]
@@ -89,7 +89,7 @@ private theorem signed_globalDiff_mean_le_rate {G : Set (X → ℝ)} {n : ℕ}
       intro i _hi
       rw [hs]
       ring
-    rw [he, enorm_mul, Real.enorm_of_nonneg (inv_nonneg.2 (Real.sqrt_nonneg _))]
+    rw [he, eNorm_mul, Real.eNorm_of_nonneg (inv_nonneg.2 (Real.sqrt_nonneg _))]
     exact mul_le_mul' le_rfl (le_iSup_of_le ((⟨f, hf⟩, ⟨g, hg⟩) : G × G) le_rfl)
   calc _ ≤ ∫⁻ e, ENNReal.ofReal ((Real.sqrt n)⁻¹) * ⨆ p : G × G, ‖∑ i,
         ((Real.sqrt n)⁻¹ * ((p.1 : X → ℝ) (y i) - (p.2 : X → ℝ) (y i))) * boolSign (e i)‖ₑ
@@ -117,7 +117,7 @@ private theorem signed_square_mean_le {H : Set (X → ℝ)} {M : ℝ}
     refine iSup_congr fun h => ?_
     rw [ENNReal.mul_iSup]
     refine iSup_congr fun _hh => ?_
-    rw [enorm_mul, Real.enorm_of_nonneg (inv_nonneg.2 (Nat.cast_nonneg n))]
+    rw [eNorm_mul, Real.eNorm_of_nonneg (inv_nonneg.2 (Nat.cast_nonneg n))]
   have horig : ∀ e, symmetrizedSup H n (y, e) = ENNReal.ofReal (n : ℝ)⁻¹ *
       ⨆ h ∈ H, ‖∑ i, boolSign (e i) * h (y i)‖ₑ := by
     intro e
@@ -126,7 +126,7 @@ private theorem signed_square_mean_le {H : Set (X → ℝ)} {M : ℝ}
     refine iSup_congr fun h => ?_
     rw [ENNReal.mul_iSup]
     refine iSup_congr fun _hh => ?_
-    rw [enorm_mul, Real.enorm_of_nonneg (inv_nonneg.2 (Nat.cast_nonneg n))]
+    rw [eNorm_mul, Real.eNorm_of_nonneg (inv_nonneg.2 (Nat.cast_nonneg n))]
   rw [lintegral_congr hsq, lintegral_congr horig,
     lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
     lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]

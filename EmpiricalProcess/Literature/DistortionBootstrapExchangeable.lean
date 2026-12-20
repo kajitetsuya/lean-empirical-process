@@ -188,15 +188,18 @@ theorem coe_weightedExchProc (hφ : Measurable φ)
     rw [e]
     have hs : Measurable fun t => (n : ℝ)⁻¹ * ∑ i : Fin n,
         centredWeights w i * (Iic t).indicator (fun _ => (1 : ℝ)) (ω i) := by
-      refine measurable_const.mul (Finset.measurable_sum _ fun i _ => measurable_const.mul ?_)
+      refine measurable_const.mul (Finset.measurable_sum Finset.univ
+        (f := fun (i : Fin n) t => centredWeights w i * (Iic t).indicator (fun _ => (1 : ℝ)) (ω i))
+        fun i _ => (measurable_const (a := centredWeights w i)).mul ?_)
+      change Measurable fun t => (Iic t).indicator (fun _ => (1 : ℝ)) (ω i)
       have : (fun t => (Iic t).indicator (fun _ => (1 : ℝ)) (ω i)) =
           (Ici (ω i)).indicator fun _ => (1 : ℝ) := by
         funext t; simp [indicator]
       rw [this]
       exact measurable_const.indicator measurableSet_Ici
-    refine hφ.mul (measurable_const.mul ?_)
-    simp only [exchEmpiricalCDF, add_sub_cancel_left]
-    exact hs
+    unfold weightedExchProcFun exchEmpiricalCDF
+    simp only [add_sub_cancel_left]
+    exact hφ.mul (measurable_const.mul hs)
   unfold weightedExchProc
   simp only [hm, ↓reduceDIte]
   ext t
@@ -266,16 +269,16 @@ theorem dBL_map_weightedExchProc_le {φ G : ℝ → ℝ} (hφ : Measurable φ)
     _ = dBL ((exchCondLaw hG Q (fun i : Fin n => canonSample i ω)).map Ψ)
           ((ν.map fun z => c • z).map Ψ) := by
         congr 1
-        · rw [Measure.map_map measurable_subtype_coe hZ.measurable, exchCondLaw,
+        · rw [Measure.map_map measurable_subtypeVal hZ.measurable, exchCondLaw,
             Measure.map_map hΨ.continuous.measurable (continuous_exchProc hG _).measurable]
           congr 1
           funext w
           exact coe_weightedExchProc hφ hG n ω w
-        · rw [Measure.map_map measurable_subtype_coe hsm.measurable,
+        · rw [Measure.map_map measurable_subtypeVal hsm.measurable,
             Measure.map_map hΨ.continuous.measurable hsm'.measurable]
           have e : (Subtype.val ∘ fun h : BoundedMeasurable ℝ => c • h) =
               (fun z : LInf ℝ => c • z) ∘ Subtype.val := rfl
-          rw [e, ← Measure.map_map (continuous_const_smul c).measurable measurable_subtype_coe,
+          rw [e, ← Measure.map_map (continuous_const_smul c).measurable measurable_subtypeVal,
             hLν, Measure.map_map (continuous_const_smul c).measurable hΨ.continuous.measurable]
           congr 1
     _ ≤ max ((1 : ℝ≥0) : ℝ) 1 * dBL (exchCondLaw hG Q (fun i : Fin n => canonSample i ω))
@@ -328,7 +331,7 @@ theorem weightedIndicatorClass_exch_setting {φ : ℝ → ℝ}
     congr 1
   have h2 : WeakConv (fun _ : ℕ => canonLaw P)
       (fun n ω => (weightedEmpProc P φ n ω : LInf ℝ)) atTop (L.map Subtype.val) :=
-    hconv.map continuous_subtype_val
+    hconv.map continuous_subtypeVal
   have : IsProbabilityMeasure (ν.map Ψ) :=
     (Measure.isProbabilityMeasure_map_iff hΨ.continuous.aemeasurable).2 inferInstance
   exact h2.unique h1
@@ -430,7 +433,9 @@ theorem measurable_exchEmpiricalCDF_uncurry (n : ℕ) (ω : ℕ → ℝ) :
       rw [this]
       exact measurable_const.indicator measurableSet_Ici
   refine ((measurable_empiricalCDF n ω).comp measurable_snd).add
-    (measurable_const.mul (Finset.measurable_sum _ fun i _ => ?_))
+    (measurable_const.mul (Finset.measurable_sum Finset.univ
+      (f := fun (i : Fin n) (p : (Fin n → ℝ) × ℝ) =>
+        centredWeights p.1 i * (Iic p.2).indicator (fun _ => (1 : ℝ)) (ω i)) fun i _ => ?_))
   exact ((measurable_pi_apply i).comp (measurable_centredWeights.comp measurable_fst)).mul
     ((hi i).comp measurable_snd)
 
@@ -552,7 +557,7 @@ theorem UniformQuasiHadamardDirDiff.empiricalCDF_exchBootstrap_ae {φ : ℝ → 
   have hsep : ∃ s' : Set (BoundedMeasurable ℝ), TopologicalSpace.IsSeparable s' ∧
       L ((fun h : BoundedMeasurable ℝ => √τ2 • h) ⁻¹' s'ᶜ) = 0 :=
     ⟨(fun h => √τ2 • h) '' s, hs.image hsm,
-      measure_mono_null (fun h hh hhs => hh ⟨h, hhs, rfl⟩) hLs⟩
+      measure_mono_null (by intro h hh hhs; exact hh ⟨h, hhs, rfl⟩) hLs⟩
   have hr : Tendsto (fun n : ℕ => Real.sqrt ((n + 1 : ℕ) : ℝ)) atTop atTop :=
     tendsto_sqrt_natCast_atTop_atTop.comp (tendsto_add_atTop_nat 1)
   have key := hρ.conditionalDeltaMethod_ae_dBL
@@ -888,15 +893,15 @@ theorem continuousWithinAt_indicator_Iic (x s : ℝ) :
 theorem continuousWithinAt_empiricalCDF (n : ℕ) (ω : ℕ → ℝ) (s : ℝ) :
     ContinuousWithinAt (empiricalCDF n ω) (Ioi s) s := by
   unfold empiricalCDF
-  exact continuousWithinAt_const.mul (tendsto_finsetSum _ fun i _ =>
+  exact continuousWithinAt_const.mul (tendsto_finsetSum (Finset.univ : Finset (Fin n)) fun i _ =>
     continuousWithinAt_indicator_Iic (ω i) s)
 
 /-- `ω ↦ 𝔽ₙ(ω)(t)` is measurable. -/
 theorem measurable_empiricalCDF_apply (n : ℕ) (t : ℝ) :
     Measurable fun ω : ℕ → ℝ => empiricalCDF n ω t := by
   unfold empiricalCDF
-  exact measurable_const.mul (Finset.measurable_sum _ fun i _ =>
-    (measurable_const.indicator measurableSet_Iic).comp (measurable_pi_apply _))
+  exact measurable_const.mul (Finset.measurable_sum (Finset.univ : Finset (Fin n)) fun i _ =>
+    (measurable_const.indicator (measurableSet_Iic (a := t))).comp (measurable_pi_apply (i : ℕ)))
 
 /-- **The sup norm on right-continuous members is a supremum over the rationals.** -/
 theorem norm_eq_iSup_rat {z : BoundedMeasurable ℝ} (hz : z ∈ rightContBoundedMeasurable) :
@@ -1020,8 +1025,9 @@ theorem QuasiHadamardDiff.empiricalCDF_bootstrap_of_ae {φ : ℝ → ℝ} (hφ0 
     simp only [weightedBootProc_apply hφ hG', weightedBootProcFun, bootEmpiricalCDF_apply]
     refine measurable_const.mul (measurable_const.mul (Measurable.sub ?_
       (measurable_empiricalCDF_apply n q)))
-    exact measurable_const.mul (Finset.measurable_sum _ fun j _ =>
-      (measurable_const.indicator measurableSet_Iic).comp (measurable_pi_apply _))
+    exact measurable_const.mul (Finset.measurable_sum (Finset.univ : Finset (Fin n)) fun j _ =>
+      (measurable_const.indicator (measurableSet_Iic (a := (q : ℝ)))).comp
+        (measurable_pi_apply (I j : ℕ)))
   have hcont : Continuous ρ' := continuousOn_univ.1 hρ.continuousOn
   have hcpt' : ∀ η : ℝ, 0 < η → ∃ C, IsCompact C ∧ C ⊆ univ ∧ L Cᶜ ≤ ENNReal.ofReal η :=
     fun η hη => let ⟨C, hC, hLC⟩ := hcpt η hη; ⟨C, hC, subset_univ _, hLC⟩

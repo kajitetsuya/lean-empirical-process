@@ -107,7 +107,7 @@ theorem lpPackingNumber_sqImage_le {Q : Measure 𝒳} {𝓕 : Set (𝒳 → ℝ)
     rw [eLpNorm_const_smul] at h2
     have h3 : ε < 2 * eLpNorm (φ c - φ d) 2 Q := by
       refine h1.trans_le (h2.trans (le_of_eq ?_))
-      rw [Real.enorm_eq_ofReal (by norm_num : (0 : ℝ) ≤ 2), ENNReal.ofReal_ofNat]
+      rw [Real.eNorm_eq_ofReal (by norm_num : (0 : ℝ) ≤ 2), ENNReal.ofReal_ofNat]
     exact ENNReal.div_lt_of_lt_mul' h3
 
 /-- The sample entropy integral of `𝓕²` (envelope `F`) is at most twice that of `𝓕` at half the
@@ -360,13 +360,21 @@ theorem lintegral_empiricalSup_sqImage_le_mul_add_div (P : Measure 𝒳) [IsProb
 theorem eLpNorm_rpow_two_eq_ofReal_integral {μ : Measure 𝒳} {f : 𝒳 → ℝ} (hf : Measurable f)
     (hi : Integrable (fun z => f z ^ 2) μ) :
     eLpNorm f 2 μ ^ (2 : ℝ) = ENNReal.ofReal (∫ z, f z ^ 2 ∂μ) := by
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
       hf.aestronglyMeasurable, ENNReal.toReal_ofNat, ← ENNReal.rpow_mul,
     show (1 / 2 : ℝ) * 2 = 1 by norm_num, ENNReal.rpow_one,
     ofReal_integral_eq_lintegral_ofReal hi (ae_of_all _ fun z => sq_nonneg _)]
   refine lintegral_congr fun z => ?_
-  rw [Real.enorm_eq_ofReal_abs, ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _) (by norm_num),
+  rw [Real.eNorm_eq_ofReal_abs, ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _) (by norm_num),
     Real.rpow_two, sq_abs]
+
+/-- The absolute centered sample mean for one member is bounded by the empirical supremum. -/
+theorem eNorm_centeredMean_le_empiricalSup (P : Measure 𝒳) {F : Set (𝒳 → ℝ)} {g : 𝒳 → ℝ}
+    (hg : g ∈ F) {n : ℕ} (y : Fin n → 𝒳) :
+    ‖(n : ℝ)⁻¹ * ∑ i, (g (y i) - ∫ x, g x ∂P)‖ₑ ≤ empiricalSup P F n y := by
+  unfold empiricalSup
+  exact le_iSup₂ (f := fun h (_ : h ∈ F) =>
+    ‖(n : ℝ)⁻¹ * ∑ i, (h (y i) - ∫ x, h x ∂P)‖ₑ) g hg
 
 /-- Display **(2.14.4)** in the proof of Theorem 2.14.2 (van der Vaart and Wellner 2023, p. 332),
 for a class of measurable functions bounded by `1` with `‖f‖_{P,2} ≤ B` on the class:
@@ -407,8 +415,8 @@ theorem lintegral_sq_supNorm_empirical_le (P : Measure 𝒳) [IsProbabilityMeasu
       exact ENNReal.rpow_le_rpow (hvar f hf) (by norm_num)
     have hsup : ‖(n : ℝ)⁻¹ * ∑ i, (f (y i) ^ 2 - m)‖ₑ ≤
         empiricalSup P ((fun f z => f z ^ 2) '' 𝓕) n y :=
-      le_iSup₂_of_le (f := fun g (_ : g ∈ (fun f z => f z ^ 2) '' 𝓕) =>
-        ‖(n : ℝ)⁻¹ * ∑ i, (g (y i) - ∫ x, g x ∂P)‖ₑ) (fun z => f z ^ 2) ⟨f, hf, rfl⟩ le_rfl
+      eNorm_centeredMean_le_empiricalSup P (F := (fun f z => f z ^ 2) '' 𝓕)
+        (g := fun z => f z ^ 2) ⟨f, hf, rfl⟩ y
     have heq : (n : ℝ)⁻¹ * ∑ i, f (y i) ^ 2 = (n : ℝ)⁻¹ * ∑ i, (f (y i) ^ 2 - m) + m := by
       rw [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
         nsmul_eq_mul, mul_sub, ← mul_assoc, inv_mul_cancel₀ hn', one_mul, sub_add_cancel]
@@ -418,7 +426,7 @@ theorem lintegral_sq_supNorm_empirical_le (P : Measure 𝒳) [IsProbabilityMeasu
           ENNReal.ofReal_add_le
       _ ≤ ‖(n : ℝ)⁻¹ * ∑ i, (f (y i) ^ 2 - m)‖ₑ + B ^ (2 : ℝ) := by
           gcongr
-          rw [Real.enorm_eq_ofReal_abs]
+          rw [Real.eNorm_eq_ofReal_abs]
           exact ENNReal.ofReal_le_ofReal (le_abs_self _)
       _ ≤ X := by rw [add_comm]; exact add_le_add le_rfl hsup
   have hs0 : ENNReal.ofReal (Real.sqrt n) ≠ 0 :=
@@ -663,7 +671,7 @@ theorem uniformEntropy_variance_nonvacuous (P : Measure 𝒳) [IsProbabilityMeas
     simp
   · rintro _ rfl
     rw [eLpNorm_const _ two_ne_zero hP, eLpNorm_const _ two_ne_zero hP]
-    simp [Real.enorm_eq_ofReal hδ0.le]
+    simp [Real.eNorm_eq_ofReal hδ0.le]
   · exact uniformEntropyIntegral_lt_top_of_vcSubgraph 0 measurable_const (fun _ => zero_le_one)
       hm henv (fun s hs => card_le_zero_of_shatters_subgraph_singleton _ s hs) _
 

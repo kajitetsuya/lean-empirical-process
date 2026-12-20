@@ -157,8 +157,8 @@ theorem measurable_sklarQuantile : Measurable (sklarQuantile ν) := by
     ext u
     simp only [mem_preimage, mem_Iic, mem_union, mem_inter_iff, mem_ofPred_eq, mem_compl_iff]
     by_cases hu : u ∈ Ioo (0 : ℝ) 1
-    · rw [sklarQuantile_le_iff ν hu]; tauto
-    · simp only [sklarQuantile, hu, ite_false]; tauto
+    · simp [hu, sklarQuantile_le_iff ν hu]
+    · simp [sklarQuantile, hu]
   rw [h]
   exact (measurableSet_Ioo.inter (measurableSet_le measurable_id measurable_const)).union
     (measurableSet_Ioo.compl.inter (MeasurableSet.const _))
@@ -324,6 +324,9 @@ theorem map_sklarQuantile_sklarRandomizer :
   set T := sklarQuantile ν ⁻¹' (Iic x ∩ atomᶜ) with hTdef
   have hq := measurable_sklarQuantile ν
   have hSm : MeasurableSet S := by
+    change MeasurableSet ({u | sklarQuantile ν u ≤ x} ∩
+      ({u | 0 < ν.real {sklarQuantile ν u}} ∩
+       {u | u ≤ distribTransform ν (sklarQuantile ν u) b}))
     refine (measurableSet_le hq measurable_const).inter
       ((measurableSet_lt measurable_const ((measurable_measureReal_singleton ν).comp hq)).inter
         (measurableSet_le measurable_id ?_))
@@ -358,7 +361,7 @@ theorem map_sklarQuantile_sklarRandomizer :
   have hTval : 𝕌 T = ν (Iic x ∩ atomᶜ) := by
     rw [hTdef, ← Measure.map_apply hq (measurableSet_Iic.inter hatom.compl), map_sklarQuantile]
   rw [hset, measure_union hdisj (hTm.prod measurableSet_Iic), Measure.prod_prod,
-    Measure.prod_prod, measure_univ, mul_one, hSval, hTval, ← add_mul, ← sdiff_eq,
+    Measure.prod_prod, measure_univ, mul_one, hSval, hTval, ← add_mul, ← Set.sdiff_eq,
     measure_inter_add_sdiff _ hatom]
 
 end Reconstruction

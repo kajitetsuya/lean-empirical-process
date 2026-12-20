@@ -40,7 +40,7 @@ to Theorems 3.13.4–3.13.5 (p. 570). -/
 noncomputable def eta (n : ℕ) : ℝ := ((n : ℝ) + 1)⁻¹
 
 /-- The shrinking parameter sets in the counterexample to Theorem 3.13.5 (p. 570). -/
-def Hn (n : ℕ) : Set ℝ := {eta n}
+noncomputable def Hn (n : ℕ) : Set ℝ := {eta n}
 
 /-- The fixed punctured parameter set in the counterexample to Theorem 3.13.4 (p. 570). -/
 def Hfixed : Set ℝ := {η | η ≠ 0}

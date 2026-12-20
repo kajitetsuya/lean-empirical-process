@@ -216,7 +216,7 @@ the constant envelope of a class bounded by `B`). -/
 theorem eLpNorm_two_const_of_nonneg (P : Measure 𝒳) [IsProbabilityMeasure P] {B : ℝ} (hB : 0 ≤ B) :
     eLpNorm (fun _ : 𝒳 => B) 2 P = ENNReal.ofReal B := by
   rw [eLpNorm_const _ two_ne_zero (IsProbabilityMeasure.ne_zero P), measure_univ,
-    ENNReal.one_rpow, mul_one, Real.enorm_eq_ofReal hB]
+    ENNReal.one_rpow, mul_one, Real.eNorm_eq_ofReal hB]
 
 /-- **Example 3.5.13** (p. 484), the mean of the supremum of the empirical process over a model:
 for a countable model `S` with measurable contrasts `|m_θ| ≤ B` whose subgraphs shatter no set

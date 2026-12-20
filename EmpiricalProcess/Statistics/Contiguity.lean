@@ -408,7 +408,7 @@ theorem Contiguous.lintegral_ofReal_eq_one (h : Contiguous Q P l) {l' : Filter �
       (fun k i => (measurableSet_lt measurable_const (measurable_likelihoodRatio _ _)).union
         (hNm i))
       (fun i j k hjk => union_subset_union_left _ fun ω (hω : (k : ℝ) < V i ω) =>
-        lt_of_le_of_lt (by exact_mod_cast hjk) hω)
+        lt_of_le_of_lt (show (j : ℝ) ≤ k by exact_mod_cast hjk) hω)
       (fun k => (k : ℝ≥0∞)⁻¹) ENNReal.tendsto_inv_nat_nhds_zero
       (fun k => Eventually.of_forall fun i => (measure_union_le _ _).trans (by
         rw [hN0 i, add_zero]; exact measure_lt_likelihoodRatio_le _ _ k)) hδ

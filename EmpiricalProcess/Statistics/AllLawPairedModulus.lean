@@ -34,7 +34,9 @@ private theorem raw_close_pooled_intrinsic (P : Measure X) [IsProbabilityMeasure
   let : NeZero n := ⟨hn.ne'⟩
   have hmem (Q : Measure X) [IsProbabilityMeasure Q] (u : X → ℝ) (hu : u ∈ G) :
       MemLp u 2 Q :=
-    (eLpNorm_mono_real (hm u hu).aestronglyMeasurable (hGM u hu)).trans_lt (memLp_const M)
+    (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 <|
+        (eLpNorm_mono_real (hm u hu).aestronglyMeasurable (hGM u hu)).trans_lt
+          (memLp_const M).eLpNorm_lt_top
   have hσP : centredL2Dist P f g < ENNReal.ofReal η := by
     calc centredL2Dist P f g ≤ 2 * eLpNorm (f - g) 2 P :=
         centredL2Dist_le (hmem P f hf) (hmem P g hg)
@@ -59,7 +61,7 @@ private theorem raw_close_pooled_intrinsic (P : Measure X) [IsProbabilityMeasure
   have hv' : Var[f - g; pooledEmpiricalMeasure x y] - Var[f - g; P] ≤ η ^ 2 := by
     apply (le_abs_self _).trans
     exact (ENNReal.ofReal_le_ofReal_iff (sq_nonneg η)).1
-      (by simpa only [Real.enorm_eq_ofReal_abs] using hv)
+      (by simpa only [Real.eNorm_eq_ofReal_abs] using hv)
   have he := centredL2Dist_toReal_sq_eq_variance
     (hmem (pooledEmpiricalMeasure x y) f hf) (hmem (pooledEmpiricalMeasure x y) g hg)
   change (centredL2Dist (pooledEmpiricalMeasure x y) f g).toReal ^ 2 =
@@ -90,7 +92,7 @@ private theorem integral_modulus_le_two_norm {T : Type*} (ν : Measure (LInf T))
     (hC : ∫⁻ z, ‖z‖ₑ ∂ν ≤ C) : ∫⁻ z, lInfModulus ρ r z ∂ν ≤ 2 * C := by
   calc _ ≤ ∫⁻ z, 2 * ‖z‖ₑ ∂ν := lintegral_mono fun z =>
       iSup_le fun f => iSup_le fun g => iSup_le fun _ => by
-        simpa only [Real.enorm_eq_ofReal_abs] using
+        simpa only [Real.eNorm_eq_ofReal_abs] using
           LipschitzDonsker.enorm_apply_sub_le z f g
     _ = 2 * ∫⁻ z, ‖z‖ₑ ∂ν := lintegral_const_mul' _ _ (by norm_num)
     _ ≤ _ := mul_le_mul' le_rfl hC
@@ -145,7 +147,9 @@ theorem outerLIntegral_empModulus_le_allLaw_variance
     let Q : ProbabilityMeasure X := ⟨pooledEmpiricalMeasure q.1 q.2, inferInstance⟩
     let : IsProbabilityMeasure (ν Q) := hprob Q
     have hmem (u : X → ℝ) (hu : u ∈ G) : MemLp u 2 (Q : Measure X) :=
-      (eLpNorm_mono_real (hm u hu).aestronglyMeasurable (hGM u hu)).trans_lt (memLp_const M)
+      (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 <|
+        (eLpNorm_mono_real (hm u hu).aestronglyMeasurable (hGM u hu)).trans_lt
+          (memLp_const M).eLpNorm_lt_top
     have hglobal : R q ≤ B := by
       have hH : ∀ h ∈ H, ∃ f ∈ G, ∃ g ∈ G, h = f - g ∧
           centredL2Dist (pooledEmpiricalMeasure q.1 q.2) f g < ⊤ := by

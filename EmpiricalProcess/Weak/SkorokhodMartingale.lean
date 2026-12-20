@@ -521,7 +521,7 @@ private noncomputable def signMart (a : ℕ → ℝ) (n k : ℕ) (ω : Bool) : �
 
 private theorem signMart_martingale (a : ℕ → ℝ) (n : ℕ) :
     Martingale (signMart a n) revealFiltration coinMeasure := by
-  refine ⟨fun k => ?_, fun i j hij => ?_⟩
+  refine ⟨fun k => ?_, fun {i j} hij => ?_⟩
   · by_cases hk : k = 0
     · have : signMart a n k = fun _ => 0 := funext fun ω => by simp [signMart, hk]
       rw [this]

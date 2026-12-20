@@ -71,7 +71,7 @@ private theorem integrable_of_orliczNorm_psiExp_lt [IsProbabilityMeasure μ] (h�
     (hC : orliczNorm (psiExp β) Y μ < ENNReal.ofReal C) : Integrable Y μ := by
   refine integrable_of_lintegral_enorm_sq_ne_top hY (ne_top_of_le_ne_top ENNReal.ofReal_ne_top
     ((le_of_eq (lintegral_congr fun ω => ?_)).trans (lintegral_rpow_le hβ hC two_pos)))
-  rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), Real.rpow_two]
+  rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), Real.rpow_two]
 
 /-- The `ψ_β` norm of a constant: `‖c‖_{ψ_β} ≤ |c| / (log 2) ^ (1 / β)` on a probability
 space. -/
@@ -118,10 +118,10 @@ theorem orliczNorm_psiExp_sub_integral_le [IsProbabilityMeasure μ] (hβ : 0 < �
   have hmean : ENNReal.ofReal |m| ≤ ENNReal.ofReal c₁ * N := by
     have h1 := lpNorm_le (μ := μ) hβ hfin le_rfl
     simp only [div_one, ENNReal.rpow_one, Real.rpow_one] at h1
-    calc ENNReal.ofReal |m| = ‖m‖ₑ := (Real.enorm_eq_ofReal_abs m).symm
-      _ ≤ ∫⁻ ω, ‖W ω‖ₑ ∂μ := enorm_integral_le_lintegral_enorm _
+    calc ENNReal.ofReal |m| = ‖m‖ₑ := (Real.eNorm_eq_ofReal_abs m).symm
+      _ ≤ ∫⁻ ω, ‖W ω‖ₑ ∂μ := eNorm_integral_le_lintegral_eNorm _
       _ = ∫⁻ ω, ENNReal.ofReal |W ω| ∂μ :=
-          lintegral_congr fun ω => Real.enorm_eq_ofReal_abs _
+          lintegral_congr fun ω => Real.eNorm_eq_ofReal_abs _
       _ ≤ _ := h1
   have hconst : orliczNorm (psiExp β) (fun _ : Ω => -m) μ ≤
       ENNReal.ofReal (c₁ / Real.log 2 ^ (1 / β)) * N := by

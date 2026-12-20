@@ -85,7 +85,7 @@ private theorem integrable_pow_mul_gaussEnv {A : ℝ} (hA : 0 < A) (B : ℝ) {M 
   have h1 : 1 + |x| + M ≤ Real.exp (|x| + M) := by
     have := Real.add_one_le_exp (|x| + M); linarith
   have h2 : (1 + |x| + M) ^ n ≤ Real.exp (n * M) * Real.exp (n * |x|) := by
-    rw [← Real.exp_add, show (n : ℝ) * M + n * |x| = n * (|x| + M) by ring, Real.exp_nat_mul]
+    rw [← Real.exp_add, show (n : ℝ) * M + n * |x| = n * (|x| + M) by ring, Real.exp_natCast_mul]
     exact pow_le_pow_left₀ hQ h1 n
   rw [Real.norm_of_nonneg (mul_nonneg (pow_nonneg hQ n) (gaussEnv_pos A B x).le)]
   calc (1 + |x| + M) ^ n * gaussEnv A B x

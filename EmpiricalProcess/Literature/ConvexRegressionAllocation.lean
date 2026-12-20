@@ -380,12 +380,12 @@ theorem lpBracketingNumber_lpBall_le_of_localBound {μ : Measure X} [IsFiniteMea
       · exact (Finset.measurable_sum _ fun i _ =>
           (hTb i (k i) (σ i) (hσ i)).2.1.indicator (hAm i)).add
           ((hg₀.add measurable_const).indicator hZm)
-      · exact (memLp_finsetSum _ fun i _ => (memLp_indicator_iff_restrict
+      · exact ((memLp_finsetSum Finset.univ fun i _ => (memLp_indicator_iff_restrict
           (hAm i).nullMeasurableSet).2 (hTb i (k i) (σ i) (hσ i)).2.2.1).add
-          (htrivL.1.indicator hZm.nullMeasurableSet)
-      · exact (memLp_finsetSum _ fun i _ => (memLp_indicator_iff_restrict
+          (htrivL.1.indicator hZm.nullMeasurableSet)).eLpNorm_lt_top
+      · exact ((memLp_finsetSum Finset.univ fun i _ => (memLp_indicator_iff_restrict
           (hAm i).nullMeasurableSet).2 (hTb i (k i) (σ i) (hσ i)).2.2.2.1).add
-          (htrivL.2.indicator hZm.nullMeasurableSet)
+          (htrivL.2.indicator hZm.nullMeasurableSet)).eLpNorm_lt_top
     · intro b hb x
       obtain ⟨k, -, σ, hσ, rfl⟩ := hmemS b hb
       by_cases hx : ∃ i, x ∈ A i
@@ -468,11 +468,11 @@ theorem lpBracketingNumber_lpBall_le_of_localBound {μ : Measure X} [IsFiniteMea
             (hTb i (k i) (σ i) (hσ i)).1.indicator (hAm i)).add
             ((hg₀.sub measurable_const).indicator hZm)
       show eLpNorm (fun x => (glue σ).2 x - (glue σ).1 x) (ENNReal.ofReal p) μ < _
-      rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by simp; linarith) ENNReal.ofReal_ne_top
+      rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simp; linarith) ENNReal.ofReal_ne_top
         hmD.aestronglyMeasurable, ENNReal.toReal_ofReal hp0.le]
       have hpt' : ∀ x, ‖(glue σ).2 x - (glue σ).1 x‖ₑ ^ p =
           ENNReal.ofReal (|(glue σ).2 x - (glue σ).1 x| ^ p) := fun x => by
-        rw [Real.enorm_eq_ofReal_abs, ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _) hp0.le]
+        rw [Real.eNorm_eq_ofReal_abs, ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _) hp0.le]
       simp_rw [hpt']
       calc (∫⁻ x, ENNReal.ofReal (|(glue σ).2 x - (glue σ).1 x| ^ p) ∂μ) ^ (1 / p)
           < ENNReal.ofReal (ε ^ p) ^ (1 / p) := ENNReal.rpow_lt_rpow hint (by positivity)
@@ -539,7 +539,7 @@ theorem lpBracketingNumber_lpBall_le_of_localBound {μ : Measure X} [IsFiniteMea
           Finset.sum_le_sum fun k _ => Finset.prod_le_prod₀ (fun i _ => by positivity)
             fun i _ => hTcard i (k i)
       _ = Kset.card * Real.exp (Fintype.card ι * Bnd) := by
-          rw [Finset.sum_const, Finset.prod_const, Real.exp_nat_mul, nsmul_eq_mul,
+          rw [Finset.sum_const, Finset.prod_const, Real.exp_natCast_mul, nsmul_eq_mul,
             Finset.card_univ]
       _ ≤ (L : ℝ) ^ Fintype.card ι * Real.exp (Fintype.card ι * Bnd) :=
           mul_le_mul_of_nonneg_right h2 (Real.exp_pos _).le

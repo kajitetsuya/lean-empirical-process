@@ -206,13 +206,13 @@ theorem indicator_censRiskSet (t : ℝ) (x : ℝ × Bool) :
   simp [censRiskSet, indicator, mem_prod]
 
 /-- The class `{1{z ≤ t, δ = 1} : t ∈ ℝ}`. -/
-def censUncClass : Set (ℝ × Bool → ℝ) := indicatorClass (range censUncSet)
+noncomputable def censUncClass : Set (ℝ × Bool → ℝ) := indicatorClass (range censUncSet)
 
 /-- The class `{1{z ≥ t} : t ∈ ℝ}`. -/
-def censRiskClass : Set (ℝ × Bool → ℝ) := indicatorClass (range censRiskSet)
+noncomputable def censRiskClass : Set (ℝ × Bool → ℝ) := indicatorClass (range censRiskSet)
 
 /-- The class indexing the pair `(H^{uc}, H̄)`: `{1{z ≤ t, δ = 1}} ∪ {1{z ≥ t}}`. -/
-def censClass : Set (ℝ × Bool → ℝ) := censUncClass ∪ censRiskClass
+noncomputable def censClass : Set (ℝ × Bool → ℝ) := censUncClass ∪ censRiskClass
 
 /-- `1{z ≤ t, δ = 1}` as a member of `censClass`. -/
 noncomputable def censUncFn (t : ℝ) : censClass :=
@@ -549,7 +549,8 @@ theorem tendsto_censAtRisk_nhdsLT (s : ℝ) :
     rw [hu_def]
     simpa using (tendsto_one_div_add_atTop_nhds_zero_nat).const_sub s
   have hu : Tendsto u atTop (𝓝[<] s) :=
-    tendsto_nhdsWithin_iff.2 ⟨hu0, Eventually.of_forall fun m => sub_lt_self s (by positivity)⟩
+    tendsto_nhdsWithin_iff.2 ⟨hu0, Eventually.of_forall fun m =>
+      sub_lt_self s (show 0 < 1 / ((m : ℝ) + 1) by positivity)⟩
   have h2 : Tendsto (fun m => P.real (censRiskSet (u m))) atTop
       (𝓝 (P.real (censRiskSet s))) := by
     have hm : Antitone fun m => censRiskSet (u m) := fun a b hab => censRiskSet_anti (by
@@ -829,7 +830,7 @@ theorem isVCClass_range_trimHalfSpace :
 variable [MeasurableSpace E] [BorelSpace E]
 
 /-- The class `{1_H : H a closed half-space}`, indexed by `S^{d−1} × ℝ`. -/
-def halfSpaceClass (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E] :
+noncomputable def halfSpaceClass (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E] :
     Set (E → ℝ) :=
   range fun q : 𝕊 × ℝ => (trimHalfSpace (q.1 : E) q.2).indicator 1
 
@@ -896,7 +897,7 @@ theorem isPointwiseMeasurable_halfSpaceClass : IsPointwiseMeasurable (halfSpaceC
           (hρt.sub_const r).mul tendsto_one_div_add_atTop_nhds_zero_nat
         rw [sub_self, zero_mul] at this
         exact this.congr fun m => mul_one_div _ _
-      exact (continuous_subtype_val.tendsto v).comp h1
+      exact (continuous_subtypeVal.tendsto v).comp h1
     refine ⟨fun m => (trimHalfSpace ((w m : 𝕊) : E) (ρ m)).indicator 1,
       fun m => ⟨(w m, (ρ m : ℝ)), ⟨hwS m, ρ m, rfl⟩, rfl⟩, fun x => ?_⟩
     simp only
@@ -1186,7 +1187,7 @@ section Wilcoxon
 def wilcoxonSets : Set (Set ℝ) := insert ∅ (range Iic)
 
 /-- The class `{1{x ≤ t} : t ∈ ℝ} ∪ {0}`. -/
-def wilcoxonClass : Set (ℝ → ℝ) := indicatorClass wilcoxonSets
+noncomputable def wilcoxonClass : Set (ℝ → ℝ) := indicatorClass wilcoxonSets
 
 /-- `1{x ≤ t}` as a member of `wilcoxonClass`. -/
 noncomputable def wilcoxonFn (t : ℝ) : wilcoxonClass :=

@@ -187,7 +187,7 @@ theorem eventually_measure_exists_empProc_gt_le_of_l2Bracketing_envelope (P : Me
   have hL1 : 1 ≤ L := one_le_entropyLog _
   have hsL : 0 < √L := Real.sqrt_pos.2 (by linarith)
   have hJδ : l2BracketingIntegral P δ Dδ ≤ ENNReal.ofReal β :=
-    (bracketingIntegral_mono_set fun f hf => hf.1).trans hnJ
+    (bracketingIntegral_mono_set (show Dδ ⊆ D n from fun _ hf => hf.1)).trans hnJ
   -- the truncation level is at least `δ²`
   have hδL : δ * √L ≤ 1 := by
     have h := (ofReal_mul_sqrt_entropyLog_le_l2BracketingIntegral P hδ Dδ).trans hJδ

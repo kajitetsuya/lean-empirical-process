@@ -72,7 +72,7 @@ theorem lipschitz_bracket_cover {p : ℝ≥0∞} {f : T → 𝒳 → ℝ} {F : �
   refine ⟨s, hs, mem_bracket_of_lipschitz hlip hst hF0, ?_⟩
   have : ((fun x => f s x + ε * F x) - fun x => f s x - ε * F x) = (2 * ε) • F := by
     funext x; simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul]; ring
-  rw [this, eLpNorm_const_smul, Real.enorm_eq_ofReal (by positivity)]
+  rw [this, eLpNorm_const_smul, Real.eNorm_eq_ofReal (by positivity)]
 
 /-- **Theorem 2.7.17, `L₂(P)` brackets** (p. 246): `N_[](η, {f_t}, L₂(P)) ≤ |S|` for a finite
 `ε`-net `S` of `T` and every `η` with `2ε‖F‖_{P,2} < η`. -/
@@ -102,7 +102,7 @@ theorem l2BracketingNumber_le_of_lipschitz {f : T → 𝒳 → ℝ} (hfm : ∀ t
       have : ((fun x => f (e.symm i) x + ε * F x) - fun x => f (e.symm i) x - ε * F x) =
           (2 * ε) • F := by
         funext x; simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul]; ring
-      rw [this, eLpNorm_const_smul, Real.enorm_eq_ofReal (by positivity)]
+      rw [this, eLpNorm_const_smul, Real.eNorm_eq_ofReal (by positivity)]
     show l2BracketSize P (b i).1 (b i).2 < _
     simp only [l2BracketSize, b]
     rw [hsz]
@@ -142,7 +142,7 @@ theorem l1BracketingNumber_le_of_lipschitz {f : T → 𝒳 → ℝ} (hfm : ∀ t
       have : ((fun x => f (e.symm i) x + ε * F x) - fun x => f (e.symm i) x - ε * F x) =
           (2 * ε) • F := by
         funext x; simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul]; ring
-      rw [this, eLpNorm_const_smul, Real.enorm_eq_ofReal (by positivity)]
+      rw [this, eLpNorm_const_smul, Real.eNorm_eq_ofReal (by positivity)]
     show l1BracketSize P (b i).1 (b i).2 < _
     simp only [l1BracketSize, b]
     rw [hsz]

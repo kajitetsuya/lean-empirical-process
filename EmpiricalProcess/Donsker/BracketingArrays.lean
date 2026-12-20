@@ -121,9 +121,9 @@ theorem eLpNorm_arrayMeasure (P : Fin m → Measure 𝒳) {g : Fin m × 𝒳 →
     (hg : Measurable g) :
     eLpNorm g 2 (arrayMeasure P) =
       (∑ i, ∫⁻ y, ‖g (i, y)‖ₑ ^ (2 : ℝ) ∂P i) ^ (1 / 2 : ℝ) := by
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
     hg.aestronglyMeasurable, ENNReal.toReal_ofNat,
-    lintegral_arrayMeasure P (hg.enorm.pow_const _)]
+    lintegral_arrayMeasure P (hg.eNorm.pow_const _)]
 
 theorem integrable_slice_of_abs_le (Q : Measure 𝒳) [IsFiniteMeasure Q]
     {g : Fin m × 𝒳 → ℝ} (hg : Measurable g) {c : ℝ} (hb : ∀ p, |g p| ≤ c) (i : Fin m) :
@@ -331,8 +331,8 @@ theorem lintegral_exp_arrayProc_le (P : Fin m → Measure 𝒳) [∀ i, IsProbab
 `EmpiricalProcess.Bracketing.Mgf`): for finitely many measurable `g_k` with `|g_k| ≤ K` and
 `∑ᵢ E g_k(i, X_{ni})² ≤ σ²`,
 `E max_k |∑ᵢ (g_k − E g_k)(i, X_{ni})| ≤ 2σ√(1 + log N) + 2K(1 + log N)`. This plays the role
-of Bernstein's inequality combined with Lemma 2.2.10 (p. 103) in the book's proof of
-Theorem 2.11.9. -/
+of Bernstein's inequality (Lemma 2.2.10, p. 152) and Lemma 2.2.13 in the final
+finite maximum estimate in the proof of Theorem 2.11.9 (p. 309). -/
 theorem lintegral_iSup_arrayProc_le {ι : Type*} [Fintype ι] [Nonempty ι]
     (P : Fin m → Measure 𝒳) [∀ i, IsProbabilityMeasure (P i)] (g : ι → Fin m × 𝒳 → ℝ)
     (hg : ∀ k, Measurable (g k)) {σ K : ℝ} (hσ : 0 < σ) (hK : 0 < K)
@@ -1135,8 +1135,8 @@ theorem measure_closePairs_le_of_bracketing {𝒳 : Type*} [MeasurableSpace 𝒳
       exact (ENNReal.ofReal_lt_ofReal_iff (by linarith)).2 (not_le.1 hR2)
   have hRm : Measurable fun x => ENNReal.ofReal (R x) := by
     refine (Measurable.add ?_ measurable_const).ennreal_ofReal
-    exact Finset.measurable_sum _ fun i _ =>
-      hGhm.comp (measurable_const.prodMk (measurable_pi_apply i))
+    exact Finset.measurable_sum Finset.univ fun i _ =>
+      hGhm.comp ((measurable_const (a := i)).prodMk (measurable_pi_apply i))
   have hint : ∀ i, ENNReal.ofReal (∫ y, Gh (i, y) ∂Q i) = ∫⁻ y, ENNReal.ofReal (Gh (i, y)) ∂Q i :=
     fun i => ofReal_integral_eq_lintegral_ofReal (hGhi i) (ae_of_all _ fun y => hGh0 _)
   have heval : ∀ i, ∫⁻ x, ENNReal.ofReal (Gh (i, x i)) ∂Measure.pi Q =
@@ -1504,7 +1504,7 @@ theorem eLpNorm_arrayMeasure_inv_sqrt_mul {n : ℕ} (hn : 0 < n) (P : Measure �
   have hm : Measurable fun p : Fin n × 𝒳 => (√n)⁻¹ * h p.2 :=
     measurable_const.mul (hh.comp measurable_snd)
   rw [eLpNorm_arrayMeasure _ hm,
-    eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
       hh.aestronglyMeasurable, ENNReal.toReal_ofNat]
   congr 1
   simp_rw [enorm_rpow_two_eq_ofReal_sq]
@@ -1531,8 +1531,8 @@ theorem l2BracketingNumber_arrayClass_changingClassArray_le {n : ℕ} (hn : 0 < 
   have hsc : ∀ g : 𝒳 → ℝ, Measurable g → MemLp g 2 P →
       MemLp (fun p : Fin n × 𝒳 => (√n)⁻¹ * g p.2) 2 (arrayMeasure fun _ => P) := by
     intro g hg hgL
-    rw [memLp_iff, eLpNorm_arrayMeasure_inv_sqrt_mul hn P hg]
-    exact hgL
+    rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero, eLpNorm_arrayMeasure_inv_sqrt_mul hn P hg]
+    exact hgL.eLpNorm_lt_top
   refine le_iInf₂ fun N ⟨b, hb⟩ => iInf₂_le_of_le N ⟨fun j =>
     ((fun p => (√n)⁻¹ * (b j).1 p.2), (fun p => (√n)⁻¹ * (b j).2 p.2)), fun j => ?_, ?_⟩ le_rfl
   · obtain ⟨⟨hl, hu, hLl, hLu⟩, hle, hs⟩ := hb.1 j

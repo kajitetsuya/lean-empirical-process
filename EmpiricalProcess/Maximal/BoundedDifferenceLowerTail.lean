@@ -350,7 +350,7 @@ theorem not_countable_compl_lowerTailSet : ¬ lowerTailSetᶜ.Countable := by
     convert this; ext r; exact ⟨fun _ => Bool.false_ne_true, fun _ => trivial⟩)
 
 /-- The class `F = {1_{a} : a ∈ N}` of the counterexample. -/
-def lowerTailClass : Set (LowerTailSpace → ℝ) :=
+noncomputable def lowerTailClass : Set (LowerTailSpace → ℝ) :=
   (fun a => ({a} : Set LowerTailSpace).indicator fun _ => (1 : ℝ)) '' lowerTailSet
 
 theorem empProc_indicator_singleton_lowerTail (a : LowerTailSpace) (y : Fin 1 → LowerTailSpace) :

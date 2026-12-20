@@ -70,7 +70,7 @@ private theorem marginalIndicator_mem_ext (j : ι) (t : ℝ) :
 
 /-- The influence functions indexed by a compact interior set for the original rank
 copula process of van der Vaart and Wellner (2023), §3.13.4.3, p. 582. -/
-def interiorInfluenceClass (D : (ι → ℝ) → (ι → ℝ) →L[ℝ] ℝ)
+noncomputable def interiorInfluenceClass (D : (ι → ℝ) → (ι → ℝ) →L[ℝ] ℝ)
     (K : Set (ι → ℝ)) : Set ((ι → ℝ) → ℝ) :=
   range fun u : K => orthantCopulaInfluence D u
 
@@ -1810,7 +1810,7 @@ private theorem copula_coordinate_cdf_global {ρ : ℝ} (hρ : |ρ| < 1)
   · rw [ite_eq_left ht0]
     apply le_antisymm _ measureReal_nonneg
     calc _ ≤ (copulaVectorLaw ρ).real {v : Vec | v j ≤ 0} :=
-        measureReal_mono (fun v hv => hv.trans ht0)
+        measureReal_mono (show {v : Vec | v j ≤ t} ⊆ {v | v j ≤ 0} from fun _ hv => le_trans hv ht0)
       _ = 0 := copulaVectorLaw_uniform hρ j ⟨le_rfl, zero_le_one⟩
   · rw [ite_eq_right ht0]
     by_cases ht1 : 1 ≤ t
@@ -1961,7 +1961,7 @@ noncomputable def halfLower : Vec := fun _ => 1 / 4
 noncomputable def halfUpper : Vec := fun _ => 3 / 4
 
 /-- The actual fixed compact interior rectangle of the Gaussian client (p. 582). -/
-def halfK : Set Vec := Icc halfLower halfUpper
+noncomputable def halfK : Set Vec := Icc halfLower halfUpper
 
 /-- Its actual midpoint, used for a derived strictly positive limit variance. -/
 noncomputable def halfMid : halfK :=

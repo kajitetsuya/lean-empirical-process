@@ -1033,7 +1033,7 @@ theorem multiplierBootstrap_sparseConvex_E1 {ε₀ : ℝ} (hε₀ : 0 < ε₀) (
       simpa using this)
   -- measurability
   have hSc : Continuous fun e : Fin n → ℝ => multStat x e :=
-    continuous_multStat.comp (continuous_const.prodMk continuous_id)
+    by unfold multStat; fun_prop
   have hcl : IsClosed cube := isClosed_le continuous_norm continuous_const
   have hmS : MeasurableSet {e : Fin n → ℝ | multStat x e ∈ cube} :=
     (hcl.preimage hSc).measurableSet
@@ -1222,7 +1222,7 @@ theorem multiplierBootstrap_sparseConvex_E2_of_two_le {ε₀ : ℝ} (hε₀ : 0 
       simpa using this)
   -- measurability
   have hSc : Continuous fun e : Fin n → ℝ => multStat x e :=
-    continuous_multStat.comp (continuous_const.prodMk continuous_id)
+    by unfold multStat; fun_prop
   have hcl : IsClosed cube := isClosed_le continuous_norm continuous_const
   have hmS : MeasurableSet {e : Fin n → ℝ | multStat x e ∈ cube} :=
     (hcl.preimage hSc).measurableSet

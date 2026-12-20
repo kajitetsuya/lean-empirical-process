@@ -561,7 +561,7 @@ theorem lintegral_iSup_enorm_sum_ite_le (P : Measure 𝒳) [IsProbabilityMeasure
     with hΦdef
   have hΦ : Measurable Φ := Measurable.biSup _ h𝓖c fun g hg =>
     (Finset.measurable_sum _ fun i _ => measurable_const.mul
-      (((h𝓖m g hg).comp (measurable_pi_apply i)).sub_const _)).enorm
+      (((h𝓖m g hg).comp (measurable_pi_apply i)).sub_const _)).eNorm
   set mix : (Fin n → 𝒳) × (Fin n → 𝒳) → Fin n → 𝒳 :=
     fun p i => if i ∈ S then p.1 i else p.2 i with hmix
   have hmp := measurePreserving_mixSample P S
@@ -592,7 +592,7 @@ theorem lintegral_iSup_enorm_sum_ite_le (P : Measure 𝒳) [IsProbabilityMeasure
     rw [hrep]
     calc ‖∫ y, ∑ i, c i * (g (mix (x, y) i) - ∫ z, g z ∂P) ∂Pn‖ₑ
         ≤ ∫⁻ y, ‖∑ i, c i * (g (mix (x, y) i) - ∫ z, g z ∂P)‖ₑ ∂Pn :=
-          enorm_integral_le_lintegral_enorm _
+          eNorm_integral_le_lintegral_eNorm _
       _ ≤ ∫⁻ y, Φ (mix (x, y)) ∂Pn := lintegral_mono fun y => hkey (mix (x, y))
   calc _ ≤ ∫⁻ x, ∫⁻ y, Φ (mix (x, y)) ∂Pn ∂Pn := lintegral_mono hpt
     _ = ∫⁻ p, Φ (mix p) ∂(Pn.prod Pn) :=
@@ -686,7 +686,7 @@ theorem ofReal_one_sub_inv_pow_mul_lintegral_le (P : Measure 𝒳) [IsProbabilit
     ⨆ g ∈ 𝓖, ‖∑ i, (if i ∈ S I then c I i else 0) * (g (x i) - ∫ z, g z ∂P)‖ₑ with hΨ
   have hΨm : ∀ I, Measurable (Ψ I) := fun I => Measurable.biSup _ h𝓖c fun g hg =>
     (Finset.measurable_sum _ fun i _ => measurable_const.mul
-      (((h𝓖m g hg).comp (measurable_pi_apply i)).sub_const _)).enorm
+      (((h𝓖m g hg).comp (measurable_pi_apply i)).sub_const _)).eNorm
   have hcard : (Fintype.card (Fin n → Fin n) : ℝ≥0∞) = ENNReal.ofReal ((n : ℝ) ^ n) := by
     rw [Fintype.card_fun, Fintype.card_fin, ← ENNReal.ofReal_natCast]
     push_cast
@@ -707,22 +707,22 @@ theorem ofReal_one_sub_inv_pow_mul_lintegral_le (P : Measure 𝒳) [IsProbabilit
         ∑ i, (if i ∈ S I then c I i else 0) * (g (x i) - ∫ z, g z ∂P) := fun I =>
       Finset.sum_congr rfl fun i _ => by rw [hcS]; split_ifs <;> simp
     simp only [hB] at hid
-    rw [← Real.enorm_of_nonneg hq, ← enorm_mul, hid, enorm_mul]
+    rw [← Real.eNorm_of_nonneg hq, ← eNorm_mul, hid, eNorm_mul]
     have hpos : 0 < (n : ℝ) ^ n := by
       rcases Nat.eq_zero_or_pos n with rfl | hn
       · simp
       · exact pow_pos (by exact_mod_cast hn) n
     have hnn : (0 : ℝ) ≤ ((n : ℝ) ^ n)⁻¹ := (inv_pos.2 hpos).le
-    rw [Real.enorm_of_nonneg hnn, ENNReal.ofReal_inv_of_pos hpos, ← hcard]
+    rw [Real.eNorm_of_nonneg hnn, ENNReal.ofReal_inv_of_pos hpos, ← hcard]
     gcongr
     have hkey : ∀ I, ‖∑ i, (if i ∈ S I then c I i else 0) * (g (x i) - ∫ z, g z ∂P)‖ₑ ≤
         Ψ I x := fun I => le_iSup₂_of_le g hg le_rfl
-    exact (enorm_sum_le _ _).trans (Finset.sum_le_sum fun I _ => hkey I)
+    exact (eNorm_sum_le _ _).trans (Finset.sum_le_sum fun I _ => hkey I)
   set Ψc : (Fin n → Fin n) → (Fin n → 𝒳) → ℝ≥0∞ := fun I x =>
     ⨆ g ∈ 𝓖, ‖∑ i, c I i * (g (x i) - ∫ z, g z ∂P)‖ₑ with hΨc
   have hΨcm : ∀ I, Measurable (Ψc I) := fun I => Measurable.biSup _ h𝓖c fun g hg =>
     (Finset.measurable_sum _ fun i _ => measurable_const.mul
-      (((h𝓖m g hg).comp (measurable_pi_apply i)).sub_const _)).enorm
+      (((h𝓖m g hg).comp (measurable_pi_apply i)).sub_const _)).eNorm
   have hcardt : (Fintype.card (Fin n → Fin n) : ℝ≥0∞)⁻¹ ≠ ⊤ :=
     ENNReal.inv_ne_top.2 (by simp)
   calc ENNReal.ofReal ((1 - (n : ℝ)⁻¹) ^ n) *
@@ -769,7 +769,7 @@ theorem exp_neg_two_le_one_sub_inv_pow {n : ℕ} (hn : 2 ≤ n) :
           rw [inv_le_iff_one_le_mul₀ (by positivity)]
           nlinarith
   calc Real.exp (-2) = Real.exp (-(2 * t)) ^ n := by
-        rw [← Real.exp_nat_mul]
+        rw [← Real.exp_natCast_mul]
         congr 1
         rw [ht]
         field_simp
@@ -855,7 +855,7 @@ theorem measurable_bootSupSum {𝓖 : Set (𝒳 → ℝ)} (h𝓖c : 𝓖.Countab
   measurable_from_prod_countable_left fun _I => Measurable.biSup _ h𝓖c fun g hg =>
     (Finset.measurable_sum _ fun _j _ => ((h𝓖m g hg).comp (measurable_pi_apply _)).sub
       (measurable_const.mul (Finset.measurable_sum _ fun i _ =>
-        (h𝓖m g hg).comp (measurable_pi_apply i)))).enorm
+        (h𝓖m g hg).comp (measurable_pi_apply i)))).eNorm
 
 omit [MeasurableSpace 𝒳] in
 /-- The envelope bound `√n ‖Ĝₙ‖_𝓖 ≤ ∑ⱼ H(x_{I j}) + ∑ᵢ H(xᵢ)`. -/
@@ -863,7 +863,7 @@ theorem bootSupSum_le {𝓖 : Set (𝒳 → ℝ)} {H : 𝒳 → ℝ} (hH : ∀ g
     {n : ℕ} (x : Fin n → 𝒳) (I : Fin n → Fin n) :
     bootSupSum 𝓖 x I ≤ ENNReal.ofReal (∑ j, H (x (I j)) + ∑ i, H (x i)) := by
   refine iSup₂_le fun g hg => ?_
-  rw [Real.enorm_eq_ofReal_abs]
+  rw [Real.eNorm_eq_ofReal_abs]
   refine ENNReal.ofReal_le_ofReal ?_
   set m := (n : ℝ)⁻¹ * ∑ i, g (x i) with hmdef
   have hm : (n : ℝ) * |m| ≤ ∑ i, H (x i) := by
@@ -989,7 +989,7 @@ theorem bootSupSum_le_ofReal_sqrt_mul_enorm {𝓕 𝓖 : Set (𝒳 → ℝ)} (h�
   have hval := bootProcLInf_apply hG x I ⟨g, h𝓖𝓕 hg⟩
   have hle := abs_apply_le_norm (bootProcLInf hG x I) ⟨g, h𝓖𝓕 hg⟩
   rw [hval] at hle
-  rw [Real.enorm_eq_ofReal_abs, ← ofReal_norm, ← ENNReal.ofReal_mul hs.le]
+  rw [Real.eNorm_eq_ofReal_abs, ← ofReal_norm, ← ENNReal.ofReal_mul hs.le]
   refine ENNReal.ofReal_le_ofReal ?_
   have : |∑ j, (g (x (I j)) - (n : ℝ)⁻¹ * ∑ i, g (x i))| =
       √(n : ℝ) * |(√(n : ℝ))⁻¹ * ∑ j, (g (x (I j)) - (n : ℝ)⁻¹ * ∑ i, g (x i))| := by
@@ -1107,11 +1107,11 @@ theorem tendsto_lintegral_centredSumSup_of_weakConv_bootProcLInf (P : Measure �
   -- a measurable envelope of `𝓖` below `|G|`
   set S : 𝒳 → ℝ≥0∞ := fun z => ⨆ g ∈ 𝓖, ‖g z‖ₑ with hSdef
   have hSG : ∀ z, S z ≤ ENNReal.ofReal (G z) := fun z => iSup₂_le fun g hg => by
-    rw [Real.enorm_eq_ofReal_abs]
+    rw [Real.eNorm_eq_ofReal_abs]
     exact ENNReal.ofReal_le_ofReal (hG g (h𝓖𝓕 hg) z)
   set H : 𝒳 → ℝ := fun z => (S z).toReal with hHdef
   have hHm : Measurable H :=
-    (Measurable.biSup _ h𝓖c fun g hg => (h𝓖m g hg).enorm).ennreal_toReal
+    (Measurable.biSup _ h𝓖c fun g hg => (h𝓖m g hg).eNorm).ennreal_toReal
   have hH : ∀ g ∈ 𝓖, ∀ z, |g z| ≤ H z := fun g hg z => by
     rw [← Real.norm_eq_abs, ← toReal_enorm]
     exact ENNReal.toReal_mono (ne_top_of_le_ne_top ENNReal.ofReal_ne_top (hSG z))
@@ -1220,13 +1220,13 @@ theorem isGlivenkoCantelli_of_weakConv_bootProcLInf {P : Measure 𝒳} [IsProbab
     intro n hn ω
     simp only [canonEmpiricalSup, ofReal_abs_empDev_eq P hn, ENNReal.mul_iSup]
     refine iSup_congr fun g => iSup_congr fun _ => ?_
-    rw [enorm_mul, Real.enorm_of_nonneg (inv_nonneg.2 (Nat.cast_nonneg _))]
+    rw [eNorm_mul, Real.eNorm_of_nonneg (inv_nonneg.2 (Nat.cast_nonneg _))]
     rfl
   have hint : ∀ n, 0 < n → ∫⁻ ω, canonEmpiricalSup P 𝓖 n ω ∂canonLaw P = D n := by
     intro n hn
     have hΦ : Measurable fun x : Fin n → 𝒳 => ⨆ g ∈ 𝓖, ‖∑ i, (g (x i) - ∫ z, g z ∂P)‖ₑ :=
       Measurable.biSup _ h𝓖c fun g hg => (Finset.measurable_sum _ fun i _ =>
-        ((h𝓖m g hg).comp (measurable_pi_apply i)).sub_const _).enorm
+        ((h𝓖m g hg).comp (measurable_pi_apply i)).sub_const _).eNorm
     have hseqm : Measurable (seqTake (𝒳 := 𝒳) n) :=
       measurable_pi_iff.2 fun i => measurable_pi_apply _
     simp only [hsup n hn]

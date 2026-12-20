@@ -204,7 +204,7 @@ theorem mgf_le_of_one_lt (hα : 1 < α) (hXm : Measurable X) (hmean : ∫ ω, X 
     rw [HasFiniteIntegral]
     have : ∫⁻ ω, ‖Real.exp (|t| * |X ω|)‖ₑ ∂μ =
         ∫⁻ ω, ENNReal.ofReal (Real.exp (|t| * |X ω|)) ∂μ :=
-      lintegral_congr fun ω => Real.enorm_of_nonneg (Real.exp_pos _).le
+      lintegral_congr fun ω => Real.eNorm_of_nonneg (Real.exp_pos _).le
     rw [this]
     exact hE1.trans_lt ENNReal.ofReal_lt_top
   have hpt : ∀ ω, Real.exp (t * X ω) ≤ Real.exp (|t| * |X ω|) := fun ω => by

@@ -982,7 +982,7 @@ theorem tendsto_measure_forwardBackwardEvent (hab : a < b)
         have h1 : min (dist (x n ω (τ n ω + 0)) (x n ω (τ n ω)))
             (dist (x n ω (τ n ω)) (x n ω (τ n ω - min (min (w n ω) 0) (τ n ω - a)))) ≤ 0 :=
           (min_le_left _ _).trans (by rw [add_zero, dist_self])
-        have h2 : r / 2 < _ := hω
+        simp only [mem_ofPred_eq] at hω
         linarith
       simp only [Q, this, measure_empty]
     · refine h3 τ hτ δ hδ0 ‹_› hδ (fun n ω => min (min (w n ω) (δ n)) (τ n ω - a))
@@ -1014,7 +1014,7 @@ theorem tendsto_measure_forwardBackwardEvent (hab : a < b)
     min_eq_left ((hvI n ω).2.trans (by simp only [hD]; linarith [hS0 n]))
   by_cases hcase : r / 2 < dist (x n ω (ρ n ω + D n)) (x n ω (ρ n ω))
   · left
-    show r / 2 < min _ _
+    simp only [mem_ofPred_eq]
     rw [hvD]
     refine lt_min hcase ?_
     simp only [hx]
@@ -1031,7 +1031,7 @@ theorem tendsto_measure_forwardBackwardEvent (hab : a < b)
     have e2 : x n ω (ρh n ω) = x n ω (ρ n ω + s n) := by
       simpa [hx, hρh] using IccExtend_min_add hab.le (X n ω) (t := ρ n ω + s n) le_rfl
     have e3 : ρh n ω - vh n ω = ρ n ω := by simp only [hvh]; ring
-    show r / 2 < min _ _
+    simp only [mem_ofPred_eq]
     rw [hvmin, e1, e2, e3]
     have h1' : r < dist (x n ω (ρ n ω + s n)) (x n ω (ρ n ω)) := h1
     have htri := dist_triangle (x n ω (ρ n ω + s n)) (x n ω (ρ n ω + D n)) (x n ω (ρ n ω))

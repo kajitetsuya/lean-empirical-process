@@ -360,7 +360,7 @@ theorem integrable_sq_of_orliczNorm_psiExp_lt [IsProbabilityMeasure μ] (hα : 0
   refine ⟨(hX.pow_const 2).aestronglyMeasurable, ?_⟩
   rw [HasFiniteIntegral]
   have : ∫⁻ ω, ‖X ω ^ 2‖ₑ ∂μ = ∫⁻ ω, ENNReal.ofReal (X ω ^ 2) ∂μ :=
-    lintegral_congr fun ω => Real.enorm_of_nonneg (sq_nonneg _)
+    lintegral_congr fun ω => Real.eNorm_of_nonneg (sq_nonneg _)
   rw [this]
   exact (lintegral_sq_le_of_orliczNorm_lt hα hk).trans_lt ENNReal.ofReal_lt_top
 
@@ -520,6 +520,56 @@ section Tail
 variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ] {n : ℕ}
   {X : Fin n → Ω → ℝ} {α : ℝ} {a k : Fin n → ℝ}
 
+private lemma truncation_exp_bound {α x B cα σ2 : ℝ}
+    (hx : 0 < x) (hB : 0 < B) (hcα : 0 < cα) (hσ : 0 < σ2) :
+    let l := min (1 / (2 * x ^ (1 - α) * B ^ α)) (x / (4 * cα * σ2))
+    2 * Real.exp (-l * (x / 2) + l ^ 2 * cα * σ2) ≤
+      2 * Real.exp (-(1 / (8 * B ^ α)) * x ^ α) +
+      2 * Real.exp (-(1 / (16 * cα * σ2)) * x ^ (2 : ℝ)) := by
+  dsimp only
+  have hx2 : x ^ (2 : ℝ) = x ^ 2 := by norm_cast
+  set l₀ : ℝ := 1 / (2 * x ^ (1 - α) * B ^ α) with hl₀
+  have hxα : 0 < x ^ (1 - α) := Real.rpow_pos_of_pos hx _
+  have hBα : 0 < B ^ α := Real.rpow_pos_of_pos hB _
+  set l : ℝ := min l₀ (x / (4 * cα * σ2)) with hldef
+  have hl0 : 0 ≤ l := le_min (by positivity) (by positivity)
+  -- the exponent
+  have hlx : l ≤ x / (4 * cα * σ2) := min_le_right _ _
+  have hexp : -l * (x / 2) + l ^ 2 * cα * σ2 ≤ -(l * x / 4) := by
+    have : l ^ 2 * cα * σ2 ≤ l * x / 4 := by
+      have h4 : l * (4 * cα * σ2) ≤ x := by
+        rw [le_div_iff₀ (by positivity)] at hlx
+        exact hlx
+      nlinarith
+    linarith
+  have hmin : l * x / 4 = min (x ^ α / (8 * B ^ α)) (x ^ 2 / (16 * cα * σ2)) := by
+    have e1 : l₀ * x / 4 = x ^ α / (8 * B ^ α) := by
+      have hxa : x ^ α = x / x ^ (1 - α) := by
+        rw [eq_div_iff hxα.ne', ← Real.rpow_add hx]
+        simp
+      rw [hxa, hl₀]
+      field_simp
+      norm_num
+    have e2 : x / (4 * cα * σ2) * x / 4 = x ^ 2 / (16 * cα * σ2) := by
+      field_simp
+      ring
+    rw [← e1, ← e2, hldef]
+    rcases le_total l₀ (x / (4 * cα * σ2)) with h | h
+    · rw [min_eq_left h, min_eq_left (by gcongr)]
+    · rw [min_eq_right h, min_eq_right (by gcongr)]
+  have hA : -(1 / (8 * B ^ α)) * x ^ α = -(x ^ α / (8 * B ^ α)) := by ring
+  have hBq : -(1 / (16 * cα * σ2)) * x ^ (2 : ℝ) = -(x ^ 2 / (16 * cα * σ2)) := by
+    rw [hx2]
+    ring
+  rw [hA, hBq]
+  calc 2 * Real.exp (-l * (x / 2) + l ^ 2 * cα * σ2) ≤ 2 * Real.exp (-(l * x / 4)) := by
+        gcongr
+    _ = 2 * Real.exp (-min (x ^ α / (8 * B ^ α)) (x ^ 2 / (16 * cα * σ2))) := by rw [hmin]
+    _ ≤ _ := by
+        rcases min_choice (x ^ α / (8 * B ^ α)) (x ^ 2 / (16 * cα * σ2)) with h | h <;>
+          rw [h] <;> linarith [Real.exp_pos (-(x ^ α / (8 * B ^ α))),
+            Real.exp_pos (-(x ^ 2 / (16 * cα * σ2)))]
+
 /-- **Tail bound for weighted sums of independent centered sub-Weibull variables**,
 `0 < α ≤ 1`. Let `k i > ‖Xᵢ‖_{ψ_α}`, `B ≥ |aᵢ| kᵢ` for all `i` and `σ² ≥ ∑ aᵢ² kᵢ²`, with
 `B, σ² > 0`, and write `c_α = (4 / (α e)) ^ (2 / α)`. Then for every `x > 0`,
@@ -627,42 +677,7 @@ theorem meas_lt_abs_sum_le_of_truncation (hα : 0 < α) (hα1 : α ≤ 1)
     have hch := measure_le_abs_sum_sub_integral_le_exp hindZ (fun i => (hZm i).aemeasurable)
       hZ1 hl0 (by positivity) hV (x / 2)
     refine (measure_mono hsub2).trans (hch.trans (ENNReal.ofReal_le_ofReal ?_))
-    -- the exponent
-    have hlx : l ≤ x / (4 * cα * σ2) := min_le_right _ _
-    have hexp : -l * (x / 2) + l ^ 2 * cα * σ2 ≤ -(l * x / 4) := by
-      have : l ^ 2 * cα * σ2 ≤ l * x / 4 := by
-        have h4 : l * (4 * cα * σ2) ≤ x := by
-          rw [le_div_iff₀ (by positivity)] at hlx
-          exact hlx
-        nlinarith
-      linarith
-    have hmin : l * x / 4 = min (x ^ α / (8 * B ^ α)) (x ^ 2 / (16 * cα * σ2)) := by
-      have e1 : l₀ * x / 4 = x ^ α / (8 * B ^ α) := by
-        have hxa : x ^ α = x / x ^ (1 - α) := by
-          rw [eq_div_iff hxα.ne', ← Real.rpow_add hx]
-          simp
-        rw [hxa, hl₀]
-        field_simp
-        norm_num
-      have e2 : x / (4 * cα * σ2) * x / 4 = x ^ 2 / (16 * cα * σ2) := by
-        field_simp
-        ring
-      rw [← e1, ← e2, hldef]
-      rcases le_total l₀ (x / (4 * cα * σ2)) with h | h
-      · rw [min_eq_left h, min_eq_left (by gcongr)]
-      · rw [min_eq_right h, min_eq_right (by gcongr)]
-    have hA : -(1 / (8 * B ^ α)) * x ^ α = -(x ^ α / (8 * B ^ α)) := by ring
-    have hBq : -(1 / (16 * cα * σ2)) * x ^ (2 : ℝ) = -(x ^ 2 / (16 * cα * σ2)) := by
-      rw [hx2]
-      ring
-    rw [hGdef, hA, hBq]
-    calc 2 * Real.exp (-l * (x / 2) + l ^ 2 * cα * σ2) ≤ 2 * Real.exp (-(l * x / 4)) := by
-          gcongr
-      _ = 2 * Real.exp (-min (x ^ α / (8 * B ^ α)) (x ^ 2 / (16 * cα * σ2))) := by rw [hmin]
-      _ ≤ _ := by
-          rcases min_choice (x ^ α / (8 * B ^ α)) (x ^ 2 / (16 * cα * σ2)) with h | h <;>
-            rw [h] <;> linarith [Real.exp_pos (-(x ^ α / (8 * B ^ α))),
-              Real.exp_pos (-(x ^ 2 / (16 * cα * σ2)))]
+    exact truncation_exp_bound (α := α) hx hB hcα hσ
   calc μ {ω | x < |∑ i, a i * X i ω|}
       ≤ μ (⋃ i, {ω | x < |a i * X i ω|}) + μ {ω | x ≤ |∑ i, Z i ω|} :=
         (measure_mono hsub).trans (measure_union_le _ _)
@@ -1080,7 +1095,7 @@ theorem lintegral_rpow_rpow_inv_mono {Ω : Type*} [MeasurableSpace Ω] {μ : Mea
     rw [eLpNorm']
     congr 1
     refine lintegral_congr fun ω => ?_
-    rw [Real.enorm_eq_ofReal_abs, ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _) hr.le]
+    rw [Real.eNorm_eq_ofReal_abs, ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _) hr.le]
   rwa [e p hp, e q (hp.trans_le hpq)] at h
 
 /-- **The moment inequality for weighted sums of independent centered sub-Weibull variables**,

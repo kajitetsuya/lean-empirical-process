@@ -751,7 +751,7 @@ instance : IsProbabilityMeasure twoAtomLaw := ⟨by
 theorem integral_twoAtomLaw (f : ℝ × Bool → ℝ) :
     ∫ x, f x ∂twoAtomLaw = 2⁻¹ * (f (0, true) + f (1, true)) := by
   rw [twoAtomLaw, integral_smul_measure,
-    integral_add_measure (integrable_dirac enorm_lt_top) (integrable_dirac enorm_lt_top),
+    integral_add_measure (integrable_dirac eNorm_lt_top) (integrable_dirac eNorm_lt_top),
     integral_dirac, integral_dirac, smul_eq_mul]
   simp [ENNReal.toReal_inv]
 

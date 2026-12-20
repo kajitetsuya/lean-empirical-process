@@ -167,8 +167,8 @@ theorem measureReal_netModulus_gt_le_sharp [Countable T] [Nonempty T] {G : Ω �
   rw [he] at hB
   have hsub : {ω | φ + r * δ < ⨆ t, |G ω t - G ω (g t)|}
       ⊆ {ω | r * δ ≤ (⨆ t, |G ω t - G ω (g t)|) - ∫ ω', ⨆ t, |G ω' t - G ω' (g t)| ∂Q} := by
-    intro ω (hω : φ + r * δ < _)
-    show r * δ ≤ _
+    intro ω hω
+    simp only [Set.mem_ofPred_eq] at hω ⊢
     linarith
   exact ENNReal.toReal_le_of_le_ofReal (Real.exp_nonneg _) ((measure_mono hsub).trans hB)
 

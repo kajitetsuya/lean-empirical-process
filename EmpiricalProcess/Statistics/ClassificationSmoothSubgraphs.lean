@@ -257,6 +257,7 @@ theorem exists_log_l2BracketingNumber_subgraph_holderBall_le
       _ = ε := Real.sqrt_sq hε.le
   obtain ⟨hne, hlog⟩ := hbound u hu 2 two_ne_zero ENNReal.ofNat_ne_top
     (ENNReal.ofReal ε) hη
+  rw [l2BracketingNumber_eq_lpBracketingNumber]
   refine ⟨hne, hlog.trans (le_of_eq ?_)⟩
   have hp : u ^ ((d : ℝ) / α) =
       A ^ ((d : ℝ) / α) * ε ^ (-(2 * ((d : ℝ) / α))) := by

@@ -1572,12 +1572,12 @@ instance : IsProbabilityMeasure signLaw :=
     rw [one_add_one_eq_two, ENNReal.inv_mul_cancel two_ne_zero ENNReal.ofNat_ne_top]⟩
 
 theorem integrable_signLaw (f : ℝ → ℝ) : Integrable f signLaw :=
-  ((integrable_dirac enorm_lt_top).add_measure (integrable_dirac enorm_lt_top)).smul_measure
+  ((integrable_dirac eNorm_lt_top).add_measure (integrable_dirac eNorm_lt_top)).smul_measure
     (by simp)
 
 theorem integral_signLaw (f : ℝ → ℝ) : ∫ x, f x ∂signLaw = (f 1 + f (-1)) / 2 := by
-  rw [signLaw, integral_smul_measure, integral_add_measure (integrable_dirac enorm_lt_top)
-    (integrable_dirac enorm_lt_top), integral_dirac, integral_dirac]
+  rw [signLaw, integral_smul_measure, integral_add_measure (integrable_dirac eNorm_lt_top)
+    (integrable_dirac eNorm_lt_top), integral_dirac, integral_dirac]
   simp
   ring
 
@@ -1671,8 +1671,8 @@ theorem tendstoInDistribution_sqrt_mul_mean_signLaw {Y : ℕ × ℕ × ℕ → �
   have h := tendstoInDistribution_dml2 hK hS hA
     (fun k => by simp) (θh := fun n ω => (K : ℝ)⁻¹ * ∑ k : Fin K, (n : ℝ)⁻¹ *
       ∑ i : Fin n, Y (n, k, i) ω)
-    (fun n => measurable_const.mul (Finset.measurable_sum _ fun k _ =>
-      measurable_const.mul (Finset.measurable_sum _ fun i _ => hY _)))
+    (fun n => measurable_const.mul (Finset.measurable_sum Finset.univ fun k : Fin K => fun _ =>
+      measurable_const.mul (Finset.measurable_sum Finset.univ fun i : Fin n => fun _ => hY (n, k, i))))
     (ε := fun _ => 0) (by simp) hθ
   have hfun : (fun (n : ℕ) ω => Real.sqrt (K * n) * (dmlSigma (fun _ => signLaw)
       (fun (_ : Unit) _ => -1) (fun _ w => w) (fun _ => 0) (fun _ => ()) n)⁻¹ *

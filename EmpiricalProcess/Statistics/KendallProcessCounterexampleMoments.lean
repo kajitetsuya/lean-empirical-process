@@ -139,7 +139,7 @@ theorem integral_sq_influenceJump : ∫ x, influenceJump x ^ 2 ∂law = 49 / 484
 /-- The limiting influence jump has strictly positive variance. -/
 theorem variance_influenceJump : Var[influenceJump; law] = 49 / 484 := by
   rw [variance_eq_sub memLp_influenceJump]
-  change (∫ x, influenceJump x ^ 2 ∂law) - (∫ x, influenceJump x ∂law) ^ 2 = _
+  rw [show influenceJump ^ 2 = fun x => influenceJump x ^ 2 from by funext x; rw [Pi.pow_apply]]
   rw [integral_sq_influenceJump, integral_influenceJump]
   norm_num
 

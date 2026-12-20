@@ -230,8 +230,9 @@ theorem eLpNorm_two_empiricalMeasure_eq_ofReal {n : ℕ} (x : Fin n → 𝒳) {g
     · simp
     refine ENNReal.rpow_ne_top_of_nonneg (by norm_num) (ENNReal.mul_ne_top
       (ENNReal.inv_ne_top.2 (by exact_mod_cast hn.ne')) ?_)
-    exact ENNReal.sum_ne_top.2 fun i _ => ENNReal.rpow_ne_top_of_nonneg (by norm_num) enorm_ne_top
-  have hmem : MemLp g 2 (empiricalMeasure x) := hfin.lt_top
+    exact ENNReal.sum_ne_top.2 fun i _ => ENNReal.rpow_ne_top_of_nonneg (by norm_num) eNorm_ne_top
+  have hmem : MemLp g 2 (empiricalMeasure x) :=
+    (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 hfin.lt_top
   rw [eLpNorm_two_eq_ofReal_sqrt hmem, integral_empiricalMeasure x (hg.pow_const 2)]
 
 /-- The bootstrap empirical process of the class `{f t : t ∈ T}` for the data `z : Fin n → 𝒳`
@@ -314,7 +315,7 @@ theorem tendsto_dBL_efronProc_of_rows (P : Measure 𝒳) [IsProbabilityMeasure P
       exact isProbabilityMeasure_empiricalMeasure _ (hN0 k)
     · rw [hP'off n h]; infer_instance
   obtain ⟨CP, hCP⟩ := hFb
-  have hF2P : ∀ n, MemLp (F n) 2 P := fun n => lt_of_le_of_lt (hCP n) ENNReal.coe_lt_top
+  have hF2P : ∀ n, MemLp (F n) 2 P := fun n => (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 (lt_of_le_of_lt (hCP n) ENNReal.coe_lt_top)
   have hPF2 : ∀ n, ∫ y, F n y ^ 2 ∂P ≤ (CP : ℝ) ^ 2 := by
     intro n
     have h1 := hCP n
@@ -492,7 +493,8 @@ theorem tendsto_dBL_efronProc_of_rows (P : Measure 𝒳) [IsProbabilityMeasure P
   -- the empirical processes of the rows under `P'`
   have hFint : ∀ n, Integrable (F n) (P' n) := fun n => by
     obtain ⟨C, hC⟩ := hFb'
-    exact MemLp.integrable one_le_two (lt_of_le_of_lt (hC n) ENNReal.coe_lt_top)
+    exact MemLp.integrable one_le_two ((memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2
+      (lt_of_le_of_lt (hC n) ENNReal.coe_lt_top))
   set X : ∀ n, (Fin n → 𝒳) → LInf T := fun n y => CubeRoot.toLInf fun t =>
     (√(n : ℝ))⁻¹ * ∑ i, (f n t (y i) - ∫ z, f n t z ∂P' n) with hXdef
   have hX : ∀ n y t, X n y t = (√(n : ℝ))⁻¹ * ∑ i, (f n t (y i) - ∫ z, f n t z ∂P' n) := by
@@ -1079,7 +1081,7 @@ theorem condWeakConvOuterProb_efronProc_cubeRootClass (P : Measure 𝒳) [IsProb
     simp
   have hF0 : ∀ n z, 0 ≤ F n z := fun n z => (abs_nonneg _).trans (hfF n ⟨0, h0K⟩ z)
   obtain ⟨CF, hCF⟩ := hFb
-  have hF2 : ∀ n, MemLp (F n) 2 P := fun n => lt_of_le_of_lt (hCF n) ENNReal.coe_lt_top
+  have hF2 : ∀ n, MemLp (F n) 2 P := fun n => (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 (lt_of_le_of_lt (hCF n) ENNReal.coe_lt_top)
   have hlindP : ∀ η' : ℝ, 0 < η' → ∀ e : ℝ, 0 < e → Tendsto (fun n : ℕ => μ {ω |
       e < CubeRoot.rowLind (F n) (fun i : Fin n => X i ω) η'}) atTop (𝓝 0) :=
     fun η' hη' e he => tendsto_measure_rowLind hX hlawn hFm hF2 hLind hη' he
@@ -1232,7 +1234,7 @@ theorem condWeakConvOuterProb_efronProc_cubeRootClass (P : Measure 𝒳) [IsProb
     have hmean' : (⨆ t : K, ‖(n : ℝ)⁻¹ * ∑ i : Fin n, f n t (X i ω)‖ₑ) ≤
         ENNReal.ofReal (e / 2) := by
       refine iSup_le fun t => ?_
-      rw [mean_cubeRootClass_eq, Real.enorm_eq_ofReal_abs]
+      rw [mean_cubeRootClass_eq, Real.eNorm_eq_ofReal_abs]
       refine ENNReal.ofReal_le_ofReal ?_
       have := h2' t (hR t t.2)
       rw [abs_mul, abs_of_pos (inv_pos.2 (Real.sqrt_pos.2 hn')), inv_mul_le_iff₀

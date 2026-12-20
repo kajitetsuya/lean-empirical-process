@@ -924,9 +924,9 @@ private lemma sqrt_four : √(4 : ℝ) = 2 := by
 
 /-- `φ` is `1`-Lipschitz: `|φ'(x)| = |x| φ(x) ≤ |x| e^{−x²/2} ≤ 1`. -/
 lemma lipschitzWith_gaussianPDFReal_zero_one : LipschitzWith 1 φ := by
-  refine lipschitzWith_of_nnnorm_deriv_le
+  refine lipschitzWith_of_nnNorm_deriv_le
     (fun x => (GaussianComparison.hasDerivAt_gaussianPDFReal_std x).differentiableAt) fun x => ?_
-  rw [(GaussianComparison.hasDerivAt_gaussianPDFReal_std x).deriv, ← NNReal.coe_le_coe, coe_nnnorm,
+  rw [(GaussianComparison.hasDerivAt_gaussianPDFReal_std x).deriv, ← NNReal.coe_le_coe, coe_nnNorm,
     Real.norm_eq_abs, NNReal.coe_one, abs_neg, abs_mul,
     abs_of_pos (gaussianPDFReal_zero_one_pos x)]
   have h1 : |x| ≤ rexp (x ^ 2 / 2) := by

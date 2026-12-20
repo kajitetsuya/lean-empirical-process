@@ -157,7 +157,7 @@ theorem measure_lt_enorm_mul_centredSup_le (hHi : Integrable H P)
     measurableSet_lt measurable_const measurable_norm
   have hev : MeasurableSet {s : ℝ | ENNReal.ofReal (2 * t * √((n : ℝ) + 1)) <
       ‖s‖ₑ * centredSup P 𝓕 (x n)} :=
-    measurableSet_lt measurable_const (measurable_enorm.mul_const _)
+    measurableSet_lt measurable_const (measurable_eNorm.mul_const _)
   -- the multiplier law as the law of the last coordinate
   have hlast : R {s | ENNReal.ofReal (2 * t * √((n : ℝ) + 1)) <
       ‖s‖ₑ * centredSup P 𝓕 (x n)} = ρ {ξ | ENNReal.ofReal (2 * t * √((n : ℝ) + 1)) <
@@ -195,7 +195,7 @@ theorem measure_lt_enorm_mul_centredSup_le (hHi : Integrable H P)
   obtain ⟨f, hξ⟩ := lt_iSup_iff.1 hξ
   rw [ENNReal.mul_iSup] at hξ
   obtain ⟨hf, hξ⟩ := lt_iSup_iff.1 hξ
-  rw [← enorm_mul, Real.enorm_eq_ofReal_abs, ENNReal.ofReal_lt_ofReal_iff'] at hξ
+  rw [← eNorm_mul, Real.eNorm_eq_ofReal_abs, ENNReal.ofReal_lt_ofReal_iff'] at hξ
   have hid : ξ (Fin.last n) * (f (x n) - ∫ y, f y ∂P) =
       √((n : ℝ) + 1) * G1 ξ ⟨f, hf⟩ - √(n : ℝ) * G0 (Fin.init ξ) ⟨f, hf⟩ := by
     rw [hG1, hG0, sqrt_mul_multProcCentredLInf_apply, ← Nat.cast_succ,
@@ -297,7 +297,7 @@ theorem centredSup_le_ofReal_of_envelope {H : 𝒳 → ℝ} (hHi : Integrable H 
     (hH : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ H z) {𝓗 : Set (𝒳 → ℝ)} (h𝓗 : 𝓗 ⊆ 𝓕) (z : 𝒳) :
     centredSup P 𝓗 z ≤ ENNReal.ofReal (H z + ∫ y, H y ∂P) := by
   refine iSup₂_le fun f hf => ?_
-  rw [Real.enorm_eq_ofReal_abs]
+  rw [Real.eNorm_eq_ofReal_abs]
   refine ENNReal.ofReal_le_ofReal ?_
   calc |f z - ∫ y, f y ∂P| ≤ |f z| + |∫ y, f y ∂P| := abs_sub _ _
     _ ≤ H z + ∫ y, H y ∂P :=
@@ -429,7 +429,7 @@ theorem lintegral_centredSup_sq_ne_top_of_ae_tendsto_dBL_multCondLaw
             field_simp
         _ < ‖s‖ₑ * ENNReal.ofReal (M * √((n : ℝ) + 1)) := by
             rw [ENNReal.mul_lt_mul_iff_left (ENNReal.ofReal_pos.2 hpos).ne'
-              ENNReal.ofReal_ne_top, Real.enorm_eq_ofReal_abs]
+              ENNReal.ofReal_ne_top, Real.eNorm_eq_ofReal_abs]
             exact (ENNReal.ofReal_lt_ofReal_iff (hs0.trans hs)).2 hs
         _ ≤ ‖s‖ₑ * c (ω n) := by gcongr
     have hc2 : c (ω n) ^ 2 < ENNReal.ofReal (M ^ 2) * (n + 1) := by

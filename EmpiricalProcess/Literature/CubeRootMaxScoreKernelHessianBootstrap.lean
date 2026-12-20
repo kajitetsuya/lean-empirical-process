@@ -466,7 +466,8 @@ theorem integral_mul_biweightDeriv : ∫ s, s * biweightDeriv s = -1 := by
 
 theorem continuous_biweightLip : Continuous biweightLip := by
   unfold biweightLip
-  exact continuous_const.div (continuous_const.add continuous_abs) fun u => by positivity
+  exact continuous_const.div (continuous_const.add continuous_abs)
+    fun u => (show 0 < 1 + |u| by positivity).ne'
 
 theorem integrable_biweightLip_sq : Integrable fun s => biweightLip s ^ 2 := by
   have h := (integrable_one_add_norm (E := ℝ) (μ := volume) (r := 2) (by simp)).const_mul
@@ -583,6 +584,37 @@ theorem abs_quadDrift_le {E : Type*} [NormedAddCommGroup E] [InnerProductSpace �
     nlinarith [norm_nonneg H]
   linarith
 
+private lemma measurable_biweight_drift
+    (θhat : ℕ → (ℕ → Bool × ℝ × E2) → E2) (hθhatm : ∀ n, Measurable (θhat n))
+    (d : ℕ → E2) (n k : ℕ) :
+    Measurable fun p : (ℕ → Bool × ℝ × E2) × (Fin n → Fin n) =>
+      quadDrift (θhat n p.1)
+        (msKernelHess biweightDeriv (msExampleBandwidth n) (θhat n p.1)
+          (fun i : Fin n => p.1 i)) (d k) := by
+  let Z := Bool × ℝ × E2
+  have hKdm : Measurable biweightDeriv := continuous_biweightDeriv.measurable
+  have hθm : Measurable fun p : (ℕ → Z) × (Fin n → Fin n) => θhat n p.1 :=
+    (hθhatm n).comp measurable_fst
+  have hWm : ∀ i : Fin n, Measurable fun p : (ℕ → Z) × (Fin n → Fin n) =>
+      msKernelWeight biweightDeriv (msExampleBandwidth n) (θhat n p.1) (p.1 i) :=
+    fun i => by
+      have hpair : Measurable (fun p : (ℕ → Z) × (Fin n → Fin n) =>
+          (θhat n p.1, p.1 i)) :=
+        hθm.prodMk ((measurable_pi_apply (i : ℕ)).comp measurable_fst)
+      have h := (measurable_msKernelWeight_uncurry hKdm (msExampleBandwidth n)).comp hpair
+      exact h
+  have hIm : ∀ i : Fin n, Measurable fun p : (ℕ → Z) × (Fin n → Fin n) =>
+      ⟪(p.1 i).2.2, d k - θhat n p.1⟫ := fun i => by
+    have h1 : Measurable fun p : (ℕ → Z) × (Fin n → Fin n) => (p.1 i).2.2 :=
+      (measurable_snd.comp measurable_snd).comp
+        ((measurable_pi_apply (i : ℕ)).comp measurable_fst)
+    have h2 : Measurable fun p : (ℕ → Z) × (Fin n → Fin n) => d k - θhat n p.1 :=
+      measurable_const.sub hθm
+    exact h1.inner h2
+  simp only [quadDrift, msKernelHess_apply]
+  exact measurable_const.mul (measurable_const.mul (Finset.measurable_sum (Finset.univ : Finset (Fin n)) fun i _ =>
+    (hWm i).mul ((hIm i).mul (hIm i)))).neg
+
 /-- **Non-vacuity of display (10) with the feasible kernel Hessian estimator**
 (`condWeakConvOuterProb_msVecBootstrap_argmax_msKernelHess`): for the law `msVecExample`
 (`d = 2`; see `tendstoOuterProb_msKernelHess_msVecExample`), `Θ = {‖θ − θ₀‖ ≤ 1/2}`, the
@@ -650,8 +682,8 @@ theorem condWeakConvOuterProb_msVecExample_bootstrap_argmax_msKernelHess :
       (f := fun (ω : ℕ → Z) θ => (n : ℝ)⁻¹ * ∑ i : Fin n, msTiltCrit θ0 θ (ω i))
       (fun k => measurable_const) (fun k _ => hdΘ k) (fun k => ?_) (fun ω θ hθ τ hτ => ?_)
       (fun ω => ⟨1, ?_⟩) (ermBootTol_pos n)
-    · exact measurable_const.mul (Finset.measurable_sum _ fun i _ =>
-        (measurable_msTiltCrit θ0 (d k)).comp (measurable_pi_apply _))
+    · exact measurable_const.mul (Finset.measurable_sum (Finset.univ : Finset (Fin n)) fun i _ =>
+        (measurable_msTiltCrit θ0 (d k)).comp (measurable_pi_apply (i : ℕ)))
     · obtain ⟨u, -, hu⟩ := hdapprox θ hθ
       obtain ⟨j, hj⟩ := (eventually_all.2 fun i : Fin n => hu (ω i)).exists
       refine ⟨u j, ?_⟩
@@ -665,28 +697,9 @@ theorem condWeakConvOuterProb_msVecExample_bootstrap_argmax_msKernelHess :
   have hboot : ∀ n (j : Fin n), Measurable fun p : (ℕ → Z) × (Fin n → Fin n) => p.1 (p.2 j) :=
     fun n j => measurable_from_prod_countable_left fun w => by
       exact measurable_pi_apply ((w j : Fin n) : ℕ)
-  have hKdm : Measurable biweightDeriv := continuous_biweightDeriv.measurable
   have hqm : ∀ n k, Measurable fun p : (ℕ → Z) × (Fin n → Fin n) =>
-      quadDrift (θhat n p.1) (Ht n p.1 (θhat n p.1)) (d k) := by
-    intro n k
-    have hθm : Measurable fun p : (ℕ → Z) × (Fin n → Fin n) => θhat n p.1 :=
-      (hθhatm n).comp measurable_fst
-    have hWm : ∀ i : Fin n, Measurable fun p : (ℕ → Z) × (Fin n → Fin n) =>
-        msKernelWeight biweightDeriv (msExampleBandwidth n) (θhat n p.1) (p.1 i) :=
-      fun i => (measurable_msKernelWeight_uncurry hKdm _).comp
-        (hθm.prodMk ((measurable_pi_apply (i : ℕ)).comp measurable_fst))
-    have hIm : ∀ i : Fin n, Measurable fun p : (ℕ → Z) × (Fin n → Fin n) =>
-        ⟪(p.1 i).2.2, d k - θhat n p.1⟫ := fun i => by
-      have h1 : Measurable fun p : (ℕ → Z) × (Fin n → Fin n) => (p.1 i).2.2 :=
-        (measurable_snd.comp measurable_snd).comp
-          ((measurable_pi_apply (i : ℕ)).comp measurable_fst)
-      have h2 : Measurable fun p : (ℕ → Z) × (Fin n → Fin n) => d k - θhat n p.1 :=
-        measurable_const.sub hθm
-      exact (continuous_inner : Continuous fun q : E2 × E2 => ⟪q.1, q.2⟫).measurable.comp
-        (h1.prodMk h2)
-    simp only [quadDrift, hHt, msKernelHess_apply]
-    exact measurable_const.mul (measurable_const.mul (Finset.measurable_sum _ fun i _ =>
-      (hWm i).mul ((hIm i).mul (hIm i)))).neg
+      quadDrift (θhat n p.1) (Ht n p.1 (θhat n p.1)) (d k) :=
+    measurable_biweight_drift θhat hθhatm d
   have hsel2 : ∀ n : ℕ, ∃ g : (ℕ → Z) × (Fin n → Fin n) → E2, Measurable g ∧ (∀ p, g p ∈ Θ) ∧
       ∀ p, ∀ θ ∈ Θ,
         reshape (sampleMean (fun z θ => msTiltCrit θ0 θ z) (fun j => p.1 (p.2 j)))
@@ -704,10 +717,10 @@ theorem condWeakConvOuterProb_msVecExample_bootstrap_argmax_msKernelHess :
       (fun k => measurable_const) (fun k _ => hdΘ k) (fun k => ?_) (fun p θ hθ τ hτ => ?_)
       (fun p => ⟨2 + ‖Ht n p.1 (θhat n p.1)‖ / 2, ?_⟩) (ermBootTol_pos n)
     · simp only [reshape, sampleMean]
-      exact ((measurable_const.mul (Finset.measurable_sum _ fun j _ =>
+      exact ((measurable_const.mul (Finset.measurable_sum Finset.univ fun j _ =>
         (measurable_msTiltCrit θ0 (d k)).comp (hboot n j))).sub
-        (measurable_const.mul (Finset.measurable_sum _ fun i _ =>
-          (measurable_msTiltCrit θ0 (d k)).comp ((measurable_pi_apply _).comp
+        (measurable_const.mul (Finset.measurable_sum (Finset.univ : Finset (Fin n)) fun i _ =>
+          (measurable_msTiltCrit θ0 (d k)).comp ((measurable_pi_apply (i : ℕ)).comp
             measurable_fst)))).add (hqm n k)
     · obtain ⟨u, hut, hu⟩ := hdapprox θ hθ
       have hev : ∀ᶠ j in atTop, (∀ i : Fin n, msTiltCrit θ0 (d (u j)) (p.1 (p.2 i)) =

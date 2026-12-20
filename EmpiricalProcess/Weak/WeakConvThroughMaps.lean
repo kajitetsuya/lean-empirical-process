@@ -312,7 +312,7 @@ theorem weakConv_of_forall_finset_comp_of_ae_mem {g : ∀ j, D → E j}
     WeakConv μ X l L :=
   weakConv_of_forall_finset_comp_of_mem hg (A := univ) (fun x y _ hy hxy => hG x y hy hxy)
     (fun _ _ => mem_univ _) (fun _ _ hB => measure_mono_null
-      (fun _ hxB hx0 => Set.disjoint_left.1 hB hxB hx0) (ae_iff.1 hL)) h
+      (by intro x hxB hx0; exact Set.disjoint_left.1 hB hxB hx0) (ae_iff.1 hL)) h
 
 end CharacterizationThroughMaps
 
@@ -370,8 +370,10 @@ theorem asymptoticallyTight_of_forall_comp {g : ∀ j, D → E j}
   have hK'l : ∀ j, ∀ η : ℝ, 0 < η → limsup (fun i => μ i {ω | g j (X i ω) ∉
       thickening η (K' j)}) l ≤ ENNReal.ofReal (ε * w j / 4) := fun j η hη =>
     (limsup_mono_ennreal fun i => measure_mono
-      fun ω (hω : ω ∈ {ω | g j (X i ω) ∉ thickening η (K' j)}) h' =>
-        hω (thickening_subset_of_subset η (subset_insert _ _) h')).trans (hKl j η hη)
+      (show {ω | g j (X i ω) ∉ thickening η (K' j)} ⊆
+        {ω | g j (X i ω) ∉ thickening η (K j)} from
+        fun _ hω => fun h' => hω (thickening_subset_of_subset η (subset_insert _ _) h'))).trans
+      (hKl j η hη)
   set Φ : D → ∀ j, E j := fun x j => g j x with hΦdef
   set Q : Set (∀ j, E j) := Set.pi univ K' with hQdef
   have hQ : IsCompact Q := isCompact_univ_pi hK'
@@ -504,7 +506,7 @@ theorem not_asymptoticallyTight_inv_succ_Ioc :
     exact absurd hlim (not_le.2 this)
   rcases K.eq_empty_or_nonempty with rfl | hne
   · exact ⟨1, one_pos, Eventually.of_forall fun n => by simp⟩
-  obtain ⟨k, hkK, hkmin⟩ := hK.exists_isMinOn hne continuous_subtype_val.continuousOn
+  obtain ⟨k, hkK, hkmin⟩ := hK.exists_isMinOn hne continuous_subtypeVal.continuousOn
   have hk : (0 : ℝ) < k := k.2.1
   refine ⟨k / 2, half_pos hk, ?_⟩
   have hlim := tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)

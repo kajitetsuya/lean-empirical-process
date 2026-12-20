@@ -268,7 +268,7 @@ theorem exp_link_term_le {t W κ K : ℝ} (ht : 2 ≤ t) (hW : W < 2) (hK : 0 �
         2 * exp (K * (LW * (4 * s ^ 2) ^ (q + 1)) + K * (LW * (4 * s ^ 2) ^ q) + -E) := by
         rw [Real.exp_add, Real.exp_add]; ring
     _ ≤ 2 * exp (-A / 2 + q * -(s * A)) := by gcongr
-    _ = _ := by rw [Real.exp_add, Real.exp_nat_mul, neg_div]; ring
+    _ = _ := by rw [Real.exp_add, Real.exp_natCast_mul, neg_div]; ring
 
 /-- The series of link terms is at most `4 e^{−2t²}` when `A ≥ 4t²` and `sA ≥ 1`. -/
 theorem exp_series_le {t W κ K : ℝ} (ht : 2 ≤ t) (hW : W < 2) (hK : 0 ≤ K) {n : ℕ}

@@ -356,7 +356,7 @@ theorem supersol_var_of_nonneg {l : ℝ} (hl0 : 0 ≤ l) :
 theorem tendsto_div_self_of_hasDerivAt_zero {f : ℝ → ℝ} (hf0 : f 0 = 0) (hf : HasDerivAt f 0 0) :
     Tendsto (fun s => f s / s) (𝓝[>] 0) (𝓝 0) := by
   have := (hasDerivAt_iff_tendsto_slope.1 hf).mono_left
-    (nhdsWithin_mono _ fun x (hx : 0 < x) => ne_of_gt hx)
+    (nhdsWithin_mono _ (show Ioi (0 : ℝ) ⊆ {0}ᶜ from fun _ hx => ne_of_gt hx))
   refine this.congr fun s => ?_
   simp [slope, hf0, div_eq_inv_mul]
 

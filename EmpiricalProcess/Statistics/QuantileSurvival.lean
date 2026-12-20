@@ -380,7 +380,7 @@ theorem monotone_nelsonAalenMap_censPair (hτ : 0 < P.real (censRiskSet τ)) :
         rw [Real.norm_eq_abs]; exact abs_inv_censPair_snd_le hτ u)
   exact setIntegral_mono_set hint.integrableOn
     (Eventually.of_forall fun u => inv_nonneg.2 (censPair_snd_pos hτ u).le)
-    (Iic_subset_Iic.2 hst).eventuallyLE
+    (Eventually.of_forall fun _ hu => (Iic_subset_Iic.2 hst) hu)
 
 /-- Continuity of `Λ` at `ξ` rules out a hazard jump at `ξ`. -/
 theorem naJump_eq_zero_of_continuousAt_nelsonAalenMap (hτ : 0 < P.real (censRiskSet τ))

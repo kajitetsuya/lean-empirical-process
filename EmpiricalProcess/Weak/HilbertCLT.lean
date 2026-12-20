@@ -362,8 +362,7 @@ theorem norm_clampSeriesL2Term_le (j : ℕ) (ξ : ℕ → ℝ) :
   exact mul_le_of_le_one_right (by positivity) (abs_clampOne_le _)
 
 theorem continuous_clampSeriesL2 : Continuous clampSeriesL2 :=
-  continuous_tsum (fun j => (continuous_const.mul ((continuous_const.max
-    ((continuous_apply j).min continuous_const)))).smul continuous_const)
+  continuous_tsum (fun j => by unfold clampSeriesL2Term clampOne; fun_prop)
     hasSum_geometric_two.summable norm_clampSeriesL2Term_le
 
 theorem norm_clampSeriesL2_le (ξ : ℕ → ℝ) : ‖clampSeriesL2 ξ‖ ≤ 2 :=

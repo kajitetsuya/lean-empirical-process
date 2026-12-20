@@ -264,7 +264,7 @@ section ExpMoment
 /-- `e^{1/4} ≤ 4/3`. -/
 private lemma exp_quarter_le : rexp (1 / 4) ≤ 4 / 3 := by
   have h4 : rexp (1 / 4) ^ 4 = rexp 1 := by
-    rw [← Real.exp_nat_mul]; norm_num
+    rw [← Real.exp_natCast_mul]; norm_num
   have he : rexp 1 ≤ (4 / 3) ^ 4 := by
     have := Real.exp_one_lt_d9; norm_num at this ⊢; linarith
   rw [← h4] at he
@@ -324,7 +324,7 @@ private theorem integrable_exp_abs_div_of_tail {α : Type*} [MeasurableSpace α]
     rw [← ENNReal.ofReal_toReal (measure_ne_top ν _), ← ENNReal.ofReal_mul (Real.exp_pos _).le]
     refine ENNReal.ofReal_le_ofReal ?_
     have he : rexp (((k : ℝ) + 2) / 4) = rexp (1 / 4) ^ (k + 2) := by
-      rw [← Real.exp_nat_mul]; congr 1; push_cast; ring
+      rw [← Real.exp_natCast_mul]; congr 1; push_cast; ring
     rw [he]
     calc rexp (1 / 4) ^ (k + 2) * (ν {x | ((k : ℝ) + 1) * a < |g x|}).toReal
         ≤ rexp (1 / 4) ^ (k + 2) * (1 / 4) ^ (k + 2) :=

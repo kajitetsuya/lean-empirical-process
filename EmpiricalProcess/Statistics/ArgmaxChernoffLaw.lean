@@ -96,6 +96,8 @@ theorem measurableSet_ratMaxRightSet (q : ℝ → ℝ) (x : ℝ) :
   rw [h]
   refine MeasurableSet.iUnion fun r => MeasurableSet.iUnion fun n => MeasurableSet.iInter
     fun r' => ?_
+  change MeasurableSet ({_f : ℚ → ℝ | x < r} ∩
+    {f | (r' : ℝ) ≤ x → f r' + q r' + 1 / ((n : ℝ) + 1) ≤ f r + q r})
   refine (MeasurableSet.const (x < (r : ℝ))).inter ?_
   by_cases hr' : (r' : ℝ) ≤ x
   · simp only [hr', true_implies]

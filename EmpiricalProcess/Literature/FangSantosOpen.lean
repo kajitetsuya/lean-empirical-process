@@ -139,7 +139,7 @@ by the inclusion is `L`. -/
 theorem map_comap_subtype_val_eq {L : Measure D} {S : Submodule ℝ D} (hS : IsClosed (S : Set D))
     (hL : L (S : Set D)ᶜ = 0) : (L.comap (Subtype.val : S → D)).map Subtype.val = L := by
   have hme : MeasurableEmbedding (Subtype.val : S → D) :=
-    MeasurableEmbedding.subtype_coe hS.measurableSet
+    MeasurableEmbedding.subtypeVal hS.measurableSet
   rw [hme.map_comap]
   exact Measure.restrict_eq_self_of_ae_mem
     ((ae_iff.2 hL : ∀ᵐ x ∂L, x ∈ (S : Set D)).mono fun x hx => ⟨⟨x, hx⟩, rfl⟩)
@@ -151,7 +151,7 @@ theorem isGaussian_comap_subtype {L : Measure D} [IsGaussian L] {S : Submodule �
     (hS : IsClosed (S : Set D)) (hL : L (S : Set D)ᶜ = 0) :
     IsGaussian (L.comap (Subtype.val : S → D)) := by
   have hme : MeasurableEmbedding (Subtype.val : S → D) :=
-    MeasurableEmbedding.subtype_coe hS.measurableSet
+    MeasurableEmbedding.subtypeVal hS.measurableSet
   have hmap := map_comap_subtype_val_eq hS hL
   refine ⟨fun ℓ => ?_⟩
   obtain ⟨g, hg, -⟩ := exists_extension_norm_eq S ℓ
@@ -191,7 +191,7 @@ theorem isLinearOn_of_map_translate_eq_of_isSeparable [CompleteSpace D] {L : Mea
   have : CompleteSpace D₀ := hD₀.completeSpace_coe
   have : TopologicalSpace.SeparableSpace D₀ := hsep.separableSpace
   have hme : MeasurableEmbedding (Subtype.val : D₀ → D) :=
-    MeasurableEmbedding.subtype_coe hD₀.measurableSet
+    MeasurableEmbedding.subtypeVal hD₀.measurableSet
   have hmap := map_comap_subtype_val_eq hD₀ hL
   have : IsGaussian (L.comap (Subtype.val : D₀ → D)) := isGaussian_comap_subtype hD₀ hL
   have hball : ∀ (a : D₀) (ρ : ℝ),
@@ -209,7 +209,7 @@ theorem isLinearOn_of_map_translate_eq_of_isSeparable [CompleteSpace D] {L : Mea
   have hlin := isLinearOn_of_map_translate_eq (L := L.comap (Subtype.val : D₀ → D)) (D₀ := ⊤)
     (by simp) (by simp)
     (fun a _ ρ hρ => by rw [hball]; exact hsupp a a.2 ρ hρ) (φ' := fun x => φ' x)
-    (hφ'.comp continuous_subtype_val) (fun x _ r hr => hhom x x.2 r hr) (fun a _ _ => ?_)
+    (hφ'.comp continuous_subtypeVal) (fun x _ r hr => hhom x x.2 r hr) (fun a _ _ => ?_)
   · exact ⟨fun x hx y hy => hlin.1 ⟨x, hx⟩ trivial ⟨y, hy⟩ trivial,
       fun c x hx => hlin.2 c ⟨x, hx⟩ trivial⟩
   · have h := hpre a a.2 (hsupp a a.2)
@@ -892,7 +892,7 @@ theorem binaryCritDir_mem_evalCont :
   rw [mem_evalContSubmodule_linfEval_iff hmem]
   have hc : Continuous fun b : EuclideanSpace ℝ (Fin 2) => (max (b 0 + b 1) 0 - max (b 0) 0) / 2 :=
     by fun_prop
-  exact (hc.comp continuous_subtype_val).continuousAt
+  exact (hc.comp continuous_subtypeVal).continuousAt
 
 variable {Ωn : ℕ → Type*} [∀ n, MeasurableSpace (Ωn n)] {μ : ∀ n, Measure (Ωn n)}
   [∀ n, IsProbabilityMeasure (μ n)] {r : ℕ → ℝ} {W : ℕ → Type*} [∀ n, Fintype (W n)]

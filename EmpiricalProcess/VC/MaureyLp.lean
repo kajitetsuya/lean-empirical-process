@@ -535,10 +535,10 @@ variable {α : Type*} [MeasurableSpace α] {Q : Measure α}
 theorem eLpNorm_ofReal_rpow_eq_lintegral {r : ℝ} (hr : 0 < r) {u : α → ℝ}
     (hu : AEStronglyMeasurable u Q) :
     eLpNorm u (ENNReal.ofReal r) Q ^ r = ∫⁻ x, ENNReal.ofReal (|u x| ^ r) ∂Q := by
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by simp [hr]) ENNReal.ofReal_ne_top hu,
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simp [hr]) ENNReal.ofReal_ne_top hu,
     ENNReal.toReal_ofReal hr.le, ← ENNReal.rpow_mul, one_div_mul_cancel hr.ne', ENNReal.rpow_one]
   refine lintegral_congr fun x => ?_
-  rw [Real.enorm_eq_ofReal_abs, ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _) hr.le]
+  rw [Real.eNorm_eq_ofReal_abs, ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _) hr.le]
 
 /-- **Maurey's lemma in `L_r(Q)`, `r ≥ 1`, lower-integral form (library's form of the core of
 Lemma 2.6.11, pp. 209–210).** Let `g = ∑ᵢ wᵢ fᵢ` be a convex combination of finitely many
@@ -749,7 +749,7 @@ theorem exists_net_convexHull_card_le_multichoose_rpow (𝓕 : Finset (α → �
           eLpNorm_sum_le hp1
       _ ≤ ∑ l : 𝓕, ENNReal.ofReal (w l) * R := by
           refine Finset.sum_le_sum fun l _ => ?_
-          rw [eLpNorm_const_smul, Real.enorm_eq_ofReal (hw0 l l.2)]
+          rw [eLpNorm_const_smul, Real.eNorm_eq_ofReal (hw0 l l.2)]
           exact mul_le_mul_right (hR i i.2 l l.2) _
       _ = R := by
           rw [← Finset.sum_mul, ← ENNReal.ofReal_sum_of_nonneg fun (l : 𝓕) _ => hw0 l l.2, hw1',

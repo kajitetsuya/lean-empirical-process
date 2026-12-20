@@ -396,7 +396,7 @@ theorem orliczNorm_psiGBO_mono_ae (hα : 0 < α) (hL : 0 ≤ L) {Y : Ω → ℝ}
   refine le_iInf fun C => le_iInf fun hC => le_iInf fun hY => orliczNormENN_le hC ?_
   refine le_trans (lintegral_mono_ae (h.mono fun ω hω => ?_)) hY
   refine monotone_youngExt_psiGBO hα hL (ENNReal.div_le_div_right ?_ _)
-  simp only [Real.enorm_eq_ofReal_abs]
+  simp only [Real.eNorm_eq_ofReal_abs]
   exact ENNReal.ofReal_le_ofReal hω
 
 /-- **Proposition A.2 (b)** (p. 1427), corrected: for `0 ≤ L ≤ K`,

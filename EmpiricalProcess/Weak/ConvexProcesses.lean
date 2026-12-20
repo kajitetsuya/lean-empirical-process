@@ -340,7 +340,8 @@ theorem tendsto_exists_abs_sub_of_convexOn (hX : ∀ i ω, ConvexOn ℝ U (X i �
     intro η hη
     refine ⟨m t₀ - 1, ?_⟩
     calc _ ≤ limsup (fun i => μ i {ω | 1 < |X i ω t₀ - m t₀|}) l :=
-          limsup_mono_ennreal fun i => measure_mono fun ω (hω : X i ω t₀ < m t₀ - 1) => by
+          limsup_mono_ennreal fun i => measure_mono fun ω hω => by
+            change X i ω t₀ < m t₀ - 1 at hω
             change 1 < |X i ω t₀ - m t₀|
             rw [abs_sub_comm]
             exact lt_abs.2 (Or.inl (by linarith))
@@ -639,7 +640,8 @@ theorem asymptoticallyTight_toLInfOn_of_convexOn (hX : ∀ i ω, ConvexOn ℝ U 
     refine ⟨{0}, isCompact_singleton, fun δ hδ => ?_⟩
     have h0 : ∀ i, μ i {ω | toLInfOn K (X i ω) (hb i ω) ∉ thickening δ {(0 : LInf K)}} = 0 :=
       fun i => by
-        convert measure_empty (μ := μ i)
+        refine Eq.trans ?_ (measure_empty (μ := μ i))
+        apply congrArg (fun s => μ i s)
         ext ω
         simp only [mem_ofPred_eq, mem_empty_iff_false, iff_false, not_not]
         rw [hz (toLInfOn K (X i ω) (hb i ω))]

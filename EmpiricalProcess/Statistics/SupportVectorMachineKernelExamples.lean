@@ -276,7 +276,7 @@ theorem rbf_rate_case_one {α kap d n u σ lam δ γ J : ℝ} (hα : 0 < α) (hk
   have hsqrt : ∀ a : ℝ, √(Real.exp a) = Real.exp (a / 2) := fun a => by
     rw [Real.sqrt_eq_rpow, hpow]; ring_nf
   have hsq : ∀ a : ℝ, Real.exp a ^ 2 = Real.exp (2 * a) := fun a => by
-    rw [← Real.exp_nat_mul]; norm_num
+    rw [← Real.exp_natCast_mul]; norm_num
   have hsn : √n = Real.exp (L / 2) := by rw [← hsqrt, hL, Real.exp_log hn0]
   have hnu : n ^ u = Real.exp (L * u) := hE u
   rw [hE] at hσ hlam hδ
@@ -322,7 +322,7 @@ theorem rbf_rate_case_one {α kap d n u σ lam δ γ J : ℝ} (hα : 0 < α) (hk
       have e1 : γ * Real.exp (L * u) * Real.exp (L * u) / (γ ^ 2 * Real.exp (L / 2)) *
           (γ * Real.exp (L * u)) = Real.exp (L * u) ^ 3 / Real.exp (L / 2) := by
         field_simp
-      rw [e1, ← Real.exp_nat_mul, ← Real.exp_sub]
+      rw [e1, ← Real.exp_natCast_mul, ← Real.exp_sub]
       congr 1; simp only [g]; push_cast; linear_combination (-L) * hhalf
     have h1 : J ≤ 3 * (√n * Real.exp (L * (-α * u)) ^ 2) := by
       rw [hJ, hrate, Real.exp_add, ← mul_assoc]

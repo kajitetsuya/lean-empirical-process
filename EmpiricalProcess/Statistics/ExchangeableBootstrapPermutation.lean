@@ -577,9 +577,9 @@ theorem supAbs_sum_mul_le_lintegral {ι : Type*} [Fintype ι] (w : ι → ℝ) (
       ∫⁻ t in Ioi 0, supAbs 𝓗 fun h => ∑ i, if t < w i then u h i else 0 := by
   refine iSup₂_le fun h hh => ?_
   show ENNReal.ofReal |∑ i, w i * u h i| ≤ _
-  rw [sum_mul_eq_setIntegral w (u h) hw, ← Real.enorm_eq_ofReal_abs]
-  refine (enorm_integral_le_lintegral_enorm _).trans (lintegral_mono fun t => ?_)
-  rw [Real.enorm_eq_ofReal_abs]
+  rw [sum_mul_eq_setIntegral w (u h) hw, ← Real.eNorm_eq_ofReal_abs]
+  refine (eNorm_integral_le_lintegral_eNorm _).trans (lintegral_mono fun t => ?_)
+  rw [Real.eNorm_eq_ofReal_abs]
   exact le_iSup₂_of_le (f := fun (h : 𝒳 → ℝ) (_ : h ∈ 𝓗) =>
     ENNReal.ofReal |∑ i, if t < w i then u h i else 0|) h hh le_rfl
 
@@ -607,7 +607,7 @@ theorem lintegral_levelCount_le {n : ℕ} (v : Fin n → ℝ) (C R : ℝ≥0∞)
             omega
           have hiM : |v i| ≤ (M : ℝ) := by
             have := Finset.le_sup (f := fun i => ‖v i‖₊) (Finset.mem_univ i)
-            rw [← NNReal.coe_le_coe, coe_nnnorm, Real.norm_eq_abs] at this
+            rw [← NNReal.coe_le_coe, coe_nnNorm, Real.norm_eq_abs] at this
             exact this
           rw [Set.indicator_of_mem (show t ∈ Iio (M : ℝ) from hi.trans_le hiM)]
         · exact bot_le
@@ -820,7 +820,7 @@ theorem exchSupMean_le {n : ℕ} {Q : Measure (Fin n → ℝ)} (hQ : IsExchangea
     refine Finset.sum_congr rfl fun i _ => ?_
     simp
   have hmaxm : Measurable fun w : Fin n → ℝ => ⨆ i, ‖centredWeights w i‖ₑ :=
-    Measurable.iSup fun i => ((measurable_pi_apply i).comp measurable_centredWeights).enorm
+    Measurable.iSup fun i => ((measurable_pi_apply i).comp measurable_centredWeights).eNorm
   have hlaym : Measurable fun w : Fin n → ℝ => layerWeight (centredWeights w) :=
     measurable_layerWeight.comp measurable_centredWeights
   have hGle : ∫⁻ w, G w ∂Q ≤ ∫⁻ w, 2 * (C * (⨆ i, ‖centredWeights w i‖ₑ) +

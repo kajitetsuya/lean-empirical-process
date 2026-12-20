@@ -138,7 +138,7 @@ private theorem uniform_nets_of_centred_and_means {I A : Type*}
     calc d i a (rep i b u) ≤ ρ i a (rep i b u) + ‖m i a - m i (rep i b u)‖ₑ :=
         hdom i a _
       _ ≤ ENNReal.ofReal (r / 4) + ENNReal.ofReal (r / 4) := by
-        rw [Real.enorm_eq_ofReal_abs]
+        rw [Real.eNorm_eq_ofReal_abs]
         exact add_le_add hρ (ENNReal.ofReal_le_ofReal hm)
       _ = ENNReal.ofReal (r / 2) := by
         rw [← ENNReal.ofReal_add (by positivity) (by positivity)]
@@ -164,7 +164,9 @@ theorem exists_raw_l2_nets_of_allLaw {G : Set (X → ℝ)}
         eLpNorm (f - g) 2 (P i) < ENNReal.ofReal r := by
   classical
   have hmem : ∀ i, ∀ f ∈ G, MemLp f 2 (P i) := fun i f hf =>
-    (eLpNorm_mono_real (hm f hf).aestronglyMeasurable (hGM f hf)).trans_lt (memLp_const M)
+    (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 <|
+      (eLpNorm_mono_real (hm f hf).aestronglyMeasurable (hGM f hf)).trans_lt
+        (memLp_const M).eLpNorm_lt_top
   choose d hd using fun i => exists_intrinsic_pseudoMetric (P i)
     (fun f : G => (f : X → ℝ)) (fun f => hmem i f.1 f.2)
   let Γ : I → G → G → ℝ := fun i f g => cov[(f : X → ℝ), (g : X → ℝ); P i]

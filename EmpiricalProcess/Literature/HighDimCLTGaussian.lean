@@ -89,7 +89,7 @@ lemma pow_three_le_add_mul_exp {x T lam : ℝ} (hx : 0 ≤ x) (hT : 0 < T) (hl :
   · have h1 : x / T ≤ rexp (x / T - 1) := by
       have := Real.add_one_le_exp (x / T - 1); linarith
     have h2 : (x / T) ^ 3 ≤ rexp (x / T - 1) ^ 3 := pow_le_pow_left₀ (by positivity) h1 3
-    rw [← Real.exp_nat_mul] at h2
+    rw [← Real.exp_natCast_mul] at h2
     have h3 : ((3 : ℕ) : ℝ) * (x / T - 1) ≤ lam * (x - T) := by
       have hxT : 0 ≤ x - T := by linarith
       have e : ((3 : ℕ) : ℝ) * (x / T - 1) = 3 / T * (x - T) := by
@@ -164,7 +164,8 @@ theorem integral_norm_pow_three_le_of_subgaussian [NeZero p] {Z : Ω → Fin p �
   have hint : ∀ j, Integrable (fun ω => rexp (lam * Z ω j) + rexp (-lam * Z ω j)) P :=
     fun j => ((hsub j).integrable_exp_mul lam).add ((hsub j).integrable_exp_mul (-lam))
   have hGi : Integrable G P :=
-    (integrable_const _).add ((integrable_finsetSum _ fun j _ => hint j).const_mul _)
+    (integrable_const (T ^ 3)).add ((integrable_finsetSum Finset.univ fun j _ => hint j).const_mul
+      (T ^ 3 * rexp (-(lam * T))))
   have hm : AEStronglyMeasurable (fun ω => ‖Z ω‖ ^ 3) P :=
     (hZ.norm.pow_const 3).aestronglyMeasurable
   have hZi : Integrable (fun ω => ‖Z ω‖ ^ 3) P :=

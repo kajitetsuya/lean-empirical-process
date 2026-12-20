@@ -549,7 +549,8 @@ theorem ratHalfLine_gaussShift_hpd_hlin (c : ℝ)
     rfl
   · refine tendsto_const_nhds.congr fun n => ?_
     symm
-    convert measure_empty (μ := Measure.pi fun _ : Fin n => gaussianReal 0 1)
+    refine Eq.trans ?_ (measure_empty (μ := Measure.pi fun _ : Fin n => gaussianReal 0 1))
+    apply congrArg (fun s => (Measure.pi fun _ : Fin n => gaussianReal 0 1) s)
     refine eq_empty_of_forall_notMem fun y hy => ?_
     simp only [mem_ofPred_eq, ContinuousLinearMap.id_apply,
       sqrt_smul_add_inv_sqrt_smul_empProcLInfOf_sub, sub_self, norm_zero] at hy

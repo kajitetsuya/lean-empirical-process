@@ -644,7 +644,7 @@ theorem quadMean_Icc_hyps {α : ℝ} (hα : 0 ≤ α) (β γ : ℝ)
           linarith
       _ = ε := mul_one ε
   · exact (continuous_const.sub (continuous_const.mul
-      (continuous_subtype_val.pow 2))).upperSemicontinuous
+      (continuous_subtypeVal.pow 2))).upperSemicontinuous
   · intro θ
     simp only [integral_const_mul]
     rw [← hpdef]

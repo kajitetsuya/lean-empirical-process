@@ -260,8 +260,6 @@ private theorem exists_noAtomBallLin_limit [Nonempty T]
     congr 1
     ext a
     simp [coordVec, kSampleSqSum, lp.infty_coeFn_mul, sq]
-    exact (Finset.sum_apply (c a) Finset.univ
-      (fun i => (⇑(ω i) * ⇑(ω i) : T → ℝ))).symm
   set Lm : ∀ d, (Fin d → T × NoAtomBall k) → Measure (EuclideanSpace ℝ (Fin d)) := fun d c =>
     (Measure.pi fun _ : Fin k => multivariateGaussian 0 (S d (Prod.fst ∘ c))).map
       fun y => (WithLp.toLp 2 fun a => ∑ j, ((c a).2 : EuclideanSpace ℝ (Fin k)) j * y j a :

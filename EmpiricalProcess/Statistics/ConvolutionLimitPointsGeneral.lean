@@ -228,8 +228,9 @@ theorem isTightMeasureSet_singleton_map {μ : Measure B} (hμ : IsTightMeasureSe
   refine ⟨f '' K, hK.image hf, ?_⟩
   rintro _ rfl
   rw [Measure.map_apply hf.measurable (hK.image hf).isClosed.measurableSet.compl]
-  exact (measure_mono fun x hx hxK => (show f x ∉ f '' K from hx) ⟨x, hxK, rfl⟩).trans
-    (hle μ rfl)
+  refine le_trans (measure_mono ?_) (hle μ rfl)
+  intro x hx hxK
+  exact (show f x ∉ f '' K from hx) ⟨x, hxK, rfl⟩
 
 /-- **Tight laws on a Banach space are determined by their characteristic functionals.** Both
 laws are concentrated on a separable closed subspace `S`; functionals on `S` extend to `B`
@@ -252,7 +253,7 @@ theorem ext_of_charFunDual_of_isTight [CompleteSpace B] {μ ν : Measure B} [IsF
   have : SecondCountableTopology S := hSs.secondCountableTopology
   have : CompleteSpace S := hSc.completeSpace_coe
   have hme : MeasurableEmbedding (Subtype.val : S → B) :=
-    MeasurableEmbedding.subtype_coe hSc.measurableSet
+    MeasurableEmbedding.subtypeVal hSc.measurableSet
   have hfin : ∀ ρ : Measure B, IsFiniteMeasure ρ →
       IsFiniteMeasure (ρ.comap (Subtype.val : S → B)) := fun ρ _ =>
     ⟨by rw [hme.comap_apply]; exact measure_lt_top _ _⟩

@@ -200,9 +200,9 @@ theorem measurable_remainder₂_comp
     Measurable fun a => remainder₂ T a₀ c₀ n m (x a) (y a) := by
   simp only [remainder₂]
   refine ((measurable_comp_two_sample hTm hTd hx hy n m).sub (measurable_const.mul
-    (Finset.measurable_sum _ fun j _ => ha₀m.comp ((measurable_pi_apply j).comp hx)))).sub
+    (Finset.measurable_sum (range n) fun j _ => ha₀m.comp ((measurable_pi_apply j).comp hx)))).sub
     (measurable_const.mul
-      (Finset.measurable_sum _ fun k _ => hc₀m.comp ((measurable_pi_apply k).comp hy)))
+      (Finset.measurable_sum (range m) fun k _ => hc₀m.comp ((measurable_pi_apply k).comp hy)))
 
 end Remainder
 
@@ -464,7 +464,7 @@ theorem tendsto_avg_measureReal_lt_of_sandwich {X : ℕ → Ω → 𝒳} (hXm : 
   set g : ℕ → Ω → ℝ := fun k ω => (N k : ℝ)⁻¹ * ∑ i ∈ range (N k), (B k i).indicator 1 ω
     with hg
   have hgm : ∀ k, Measurable (g k) := fun k => measurable_const.mul
-    (Finset.measurable_sum _ fun i _ => measurable_one.indicator (hBm k i))
+    (Finset.measurable_sum (range (N k)) fun i _ => measurable_one.indicator (hBm k i))
   have hind01 : ∀ k i ω, 0 ≤ (B k i).indicator (1 : Ω → ℝ) ω ∧
       (B k i).indicator (1 : Ω → ℝ) ω ≤ 1 := by
     intro k i ω

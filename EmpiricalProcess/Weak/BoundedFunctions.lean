@@ -557,7 +557,7 @@ theorem exists_delta_of_isCompact {K : Set (LInf T)} (hK : IsCompact K)
     ∃ δ : ℝ, 0 < δ ∧ ∀ z ∈ K, ∀ s t, dist s t < δ → |z s - z t| < ε := by
   obtain ⟨u, huK, hu, hcov⟩ := finite_cover_balls_of_compact hK (show 0 < ε / 3 by positivity)
   have hmem : (⋂ c ∈ u, {p : T × T | dist (c p.1) (c p.2) < ε / 3}) ∈ uniformity T :=
-    (biInter_mem hu).2 fun c hc => hU c (huK hc) (dist_mem_uniformity (by positivity))
+    (biInter_mem hu).2 fun c hc => hU c (huK hc) (dist_mem_uniformity (show 0 < ε / 3 by positivity))
   obtain ⟨δ, hδ, hδu⟩ := Metric.mem_uniformity_dist.1 hmem
   refine ⟨δ, hδ, fun z hz s t hst => ?_⟩
   obtain ⟨c, hc, hzc⟩ := mem_iUnion₂.1 (hcov hz)

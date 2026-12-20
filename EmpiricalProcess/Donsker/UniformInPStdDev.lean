@@ -261,7 +261,7 @@ theorem exists_weakConv_seqLaws_of_uniformEntropy_sd [Nonempty T]
   obtain ⟨C, hC⟩ := hFb
   have hf2 : ∀ n t, MemLp (f t) 2 (P n) := fun n t =>
     memLp_two_of_abs_le_envelope (W := fun z t => f t z) hfm
-      (lt_of_le_of_lt (hC n) ENNReal.coe_lt_top) (fun z t => hfF t z) t
+      ((memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 (lt_of_le_of_lt (hC n) ENNReal.coe_lt_top)) (fun z t => hfF t z) t
   exact exists_weakConv_changingLaws_of_uniformEntropy (f := fun _ => f) (F := fun _ => F) hT
     (fun _ => hfm) (fun _ => hFm) (fun _ => hfF) ⟨C, hC⟩ hLind
     (fun δ _ _ hδ0 => tendsto_iSup_integral_sq_of_tendsto_sd P₀ hf2 hρ hconv hmean δ hδ0)
@@ -313,7 +313,7 @@ theorem exists_weakConv_seqLaws_of_uniformEntropy_sd_of_const [Nonempty T]
   have hmem : ∀ g ∈ range f, (∀ n, MemLp g 2 (P n)) ∧ MemLp g 2 P₀ := by
     rintro _ ⟨t, rfl⟩
     exact ⟨fun n => memLp_two_of_abs_le_envelope (W := fun z t => f t z) hfm
-      (lt_of_le_of_lt (hC n) ENNReal.coe_lt_top) (fun z t => hfF t z) t,
+      ((memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 (lt_of_le_of_lt (hC n) ENNReal.coe_lt_top)) (fun z t => hfF t z) t,
       memLp_two_of_abs_le_envelope (W := fun z t => f t z) hfm hF₀ (fun z t => hfF t z) t⟩
   have hd : ∀ g ∈ range f, ∀ h ∈ range f,
       Tendsto (fun n => √Var[g - h; P n]) atTop (𝓝 √Var[g - h; P₀]) := by
@@ -469,7 +469,7 @@ instance (a b : ℝ) : IsProbabilityMeasure (uniformPairLaw a b) :=
 theorem integral_uniformPairLaw (a b : ℝ) (g : ℝ → ℝ) :
     ∫ z, g z ∂uniformPairLaw a b = (g a + g b) / 2 := by
   rw [uniformPairLaw, integral_smul_measure,
-    integral_add_measure (integrable_dirac enorm_lt_top) (integrable_dirac enorm_lt_top),
+    integral_add_measure (integrable_dirac eNorm_lt_top) (integrable_dirac eNorm_lt_top),
     integral_dirac, integral_dirac]
   simp only [ENNReal.toReal_inv, ENNReal.toReal_ofNat, smul_eq_mul]
   ring
@@ -491,7 +491,7 @@ theorem clampZeroFour_of_mem {a : ℝ} (h0 : 0 ≤ a) (h4 : a ≤ 4) : clampZero
 noncomputable def scaledClamp (t : ({0, 1} : Set ℝ)) (x : ℝ) : ℝ := (t : ℝ) * clampZeroFour x
 
 theorem measurable_scaledClamp (t : ({0, 1} : Set ℝ)) : Measurable (scaledClamp t) :=
-  measurable_const.mul (measurable_const.max (measurable_id.min measurable_const))
+  by unfold scaledClamp clampZeroFour; fun_prop
 
 theorem coe_mem_zero_one_eq (t : ({0, 1} : Set ℝ)) : (t : ℝ) = 0 ∨ (t : ℝ) = 1 := by
   obtain ⟨x, hx⟩ := t
@@ -611,7 +611,7 @@ theorem scaledClamp_hypotheses {m : ℕ → ℝ} (hm : ∀ n, |m n| ≤ 1) :
     exact Measurable.iSup fun p => (Finset.measurable_sum _ fun i _ =>
       ((((measurable_scaledClamp p.1.1).const_mul _).sub
         ((measurable_scaledClamp p.1.2).const_mul _)).comp
-          (measurable_pi_apply i)).const_mul _).enorm
+          (measurable_pi_apply i)).const_mul _).eNorm
 
 theorem eLpNorm_const_four_le (μ : Measure ℝ) [IsProbabilityMeasure μ] :
     eLpNorm (fun _ : ℝ => (4 : ℝ)) 2 μ ≤ ((4 : ℝ≥0) : ℝ≥0∞) := by

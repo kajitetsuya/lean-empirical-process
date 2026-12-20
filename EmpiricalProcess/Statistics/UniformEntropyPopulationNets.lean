@@ -210,7 +210,8 @@ theorem exists_card_le_net_of_uniformEntropy_uniform
   obtain ⟨N, hN⟩ := exists_empirical_packing_bound hFm hJ hε hε1
   refine ⟨max N 1, fun i => ?_⟩
   have hmem : ∀ f ∈ G, MemLp f 2 (P i) := fun f hf =>
-    (eLpNorm_mono_real (hm f hf).aestronglyMeasurable (hGF f hf)).trans_lt (hB i).1
+    (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 <|
+      (eLpNorm_mono_real (hm f hf).aestronglyMeasurable (hGF f hf)).trans_lt (hB i).1.eLpNorm_lt_top
   by_cases hF : eLpNorm F 2 (P i) = 0
   · obtain ⟨f₀, hf₀⟩ := hG
     refine ⟨{f₀}, (by simp), by simpa, fun f hf => ?_⟩

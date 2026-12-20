@@ -199,10 +199,11 @@ theorem measurable_diffSup {𝓕 : Set (𝒳 → ℝ)} (hc : 𝓕.Countable)
     (hm : ∀ f ∈ 𝓕, Measurable f) (n : ℕ) (e : Fin n → Bool) :
     Measurable (diffSup 𝓕 n e) := by
   refine Measurable.biSup _ hc fun f hf => ?_
-  refine Measurable.enorm (measurable_const.mul (Finset.measurable_sum _ fun i _ =>
-    measurable_const.mul ?_))
-  exact ((hm f hf).comp ((measurable_pi_apply i).comp measurable_fst)).sub
-    ((hm f hf).comp ((measurable_pi_apply i).comp measurable_snd))
+  have hsum : Measurable fun p : (Fin n → 𝒳) × (Fin n → 𝒳) =>
+      ∑ i, boolSign (e i) * (f (p.1 i) - f (p.2 i)) := by
+    have := hm f hf
+    fun_prop
+  exact (hsum.const_mul (n : ℝ)⁻¹).eNorm
 
 /-- The symmetrization step of the proof of Lemma 2.14.22 (p. 343), without the factor `2` of
 Lemma 2.3.1: for a countable class of measurable `P`-integrable functions,
@@ -285,7 +286,7 @@ theorem lintegral_diffSup_le_of_encard_le {𝓕 : Set (𝒳 → ℝ)}
     simp only [hm]
     refine iSup₂_le fun f hf => ?_
     have hvV : (fun i => f (x i) - f (y i)) ∈ V := (hmemV _).2 ⟨f, hf, rfl⟩
-    rw [Real.enorm_eq_ofReal_abs]
+    rw [Real.eNorm_eq_ofReal_abs]
     refine ENNReal.ofReal_le_ofReal ?_
     rw [abs_mul, abs_of_pos (inv_pos.2 hn')]
     exact mul_le_mul_of_nonneg_left
@@ -438,7 +439,7 @@ theorem empiricalSup_le_one_of_unit (P : Measure 𝒳) [IsProbabilityMeasure P]
     calc ∫ z, f z ∂P ≤ ∫ _z, (1 : ℝ) ∂P :=
           integral_mono hi (integrable_const 1) fun z => (hb f hf z).2
       _ = 1 := by simp
-  rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_one]
+  rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_one]
   refine ENNReal.ofReal_le_ofReal ?_
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · simp

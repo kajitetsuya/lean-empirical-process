@@ -79,7 +79,7 @@ theorem mul_one_add_log_div_three_le_bennettH {u : ℝ} (hu : 1 ≤ u) :
   -- `exp 2 ≤ 8`
   have he2 : exp 2 ≤ 8 := by
     have h := Real.exp_one_lt_d9
-    have : exp 2 = exp 1 ^ 2 := by rw [← Real.exp_nat_mul]; norm_num
+    have : exp 2 = exp 1 ^ 2 := by rw [← Real.exp_natCast_mul]; norm_num
     rw [this]; nlinarith [Real.exp_pos 1]
   have hk'nn : ∀ x : ℝ, 1 ≤ x → 0 ≤ k' x := fun x hx => by
     rw [hk'eq x (by linarith)]

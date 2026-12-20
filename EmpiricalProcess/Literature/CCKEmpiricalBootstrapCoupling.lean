@@ -129,7 +129,7 @@ theorem measureReal_efronModulus_gt_le (y : Fin n → S) [Countable T] [Nonempty
       ≤ Real.exp (-s) := by
   have := isProbabilityMeasure_empiricalMeasure y hn
   have hnorm : eLpNorm (fun _ : S => b) 2 (empiricalMeasure y) = ENNReal.ofReal b := by
-    rw [eLpNorm_const_two_of_isProbabilityMeasure, Real.enorm_eq_ofReal hb0.le]
+    rw [eLpNorm_const_two_of_isProbabilityMeasure, Real.eNorm_eq_ofReal hb0.le]
   have h := measureReal_empNetModulus_gt_le_of_isVCType_of_abs_le (μ := empiricalMeasure y)
     hfm measurable_const (F := fun _ => b) hb hb0 (fun _ => (abs_of_pos hb0).le)
     (by rw [hnorm]; exact (ENNReal.ofReal_pos.2 hb0).ne') hA hv hVC hη hη1
@@ -312,8 +312,8 @@ lemma measurable_efronSupMap {T : Type*} [Countable T] {f : T → S → ℝ}
     fun i => measurable_from_prod_countable_left fun J => measurable_pi_apply (J i)
   unfold efronSupMap shiftedSup efronBootProc
   refine Measurable.iSup fun t => measurable_const.add (measurable_const.mul ?_)
-  refine Finset.measurable_sum _ fun i _ => ((hfm t).comp (hq i)).sub
-    (measurable_const.mul (Finset.measurable_sum _ fun k _ =>
+  exact Finset.measurable_sum (Finset.univ : Finset (Fin n)) fun i _ => ((hfm t).comp (hq i)).sub
+    ((measurable_const (a := (n : ℝ)⁻¹)).mul (Finset.measurable_sum (Finset.univ : Finset (Fin n)) fun k _ =>
       (hfm t).comp ((measurable_pi_apply k).comp measurable_fst)))
 
 lemma measurable_efronSup {T : Type*} [Countable T] (y : Fin n → S) {f : T → S → ℝ}

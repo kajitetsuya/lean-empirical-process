@@ -117,8 +117,11 @@ theorem dyadicUp_le (hab : a ≤ b) (m : ℕ) (t : Icc a b) :
 
 theorem measurable_dyadicUp (hab : a ≤ b) (m : ℕ) : Measurable (dyadicUp hab m) :=
   (continuous_projIcc (h := hab)).measurable.comp
-    (measurable_const.add ((measurable_from_nat.comp ((Nat.measurable_ceil (R := ℝ)).comp
-      ((measurable_subtype_coe.sub_const a).mul_const _))).div_const _))
+    ((measurable_const (a := a)).add
+      (((show Measurable fun n : ℕ => (n : ℝ) from measurable_from_nat).comp
+        ((Nat.measurable_ceil (R := ℝ)).comp
+          ((measurable_subtypeVal.sub_const a).mul_const ((2 : ℝ) ^ m)))).div_const
+        ((2 : ℝ) ^ m)))
 
 /-- Rounding up to the dyadic grid converges to the point from the right. -/
 theorem tendsto_dyadicUp (hab : a ≤ b) (t : Icc a b) :
@@ -651,7 +654,9 @@ example :
       ⨆ I : Finset ℝ, liminf (fun _n : ℕ => ⨆ h ∈ I, ∫⁻ x, ENNReal.ofReal
         (max ‖(LinearMap.id : cadlagLInf (Icc (0 : ℝ) 1) →ₗ[ℝ] cadlagLInf (Icc (0 : ℝ) 1))
           (x • cadlagOne - h • cadlagOne)‖ 0) ∂gaussianReal h 1) atTop :=
-  minimax_skorokhod_supNorm (P := fun (_ : ℕ) (h : ℝ) => gaussianReal h 1)
+  minimax_skorokhod_supNorm (a := 0) (b := 1) (𝒳 := fun _ => ℝ)
+    (ℓ₀ := fun t => max t 0) (μ := gaussianReal 0 1)
+    (P := fun (_ : ℕ) (h : ℝ) => gaussianReal h 1)
     (κ := fun _ h => h • cadlagOne) (r := fun _ => LinearMap.id)
     (T := fun _ x => x • cadlagOne) (G := fun ω : ℝ => ω • cadlagOne)
     (fun _ _ => inferInstance) asymptoticallyNormal_gaussianShift

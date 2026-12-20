@@ -50,7 +50,7 @@ namespace EmpiricalProcess
 noncomputable def squareIndex : ℕ ≃ ℤ × ℤ := (Denumerable.eqv (ℤ × ℤ)).symm
 
 /-- The half-open square `[s i, s(i + 1)) × [s j, s(j + 1))` with `(i, j) = squareIndex k`. -/
-def squareCell (s : ℝ) (k : ℕ) : Set (ℝ × ℝ) :=
+noncomputable def squareCell (s : ℝ) (k : ℕ) : Set (ℝ × ℝ) :=
   Ico (s * (squareIndex k).1) (s * ((squareIndex k).1 + 1)) ×ˢ
     Ico (s * (squareIndex k).2) (s * ((squareIndex k).2 + 1))
 
@@ -90,7 +90,7 @@ theorem volume_squareCell {s : ℝ} (hs : 0 < s) (k : ℕ) :
 /-! ### Example 2.10.29 -/
 
 /-- The class of indicators of closed convex subsets of `ℝ²`. -/
-def closedConvexClass : Set (ℝ × ℝ → ℝ) :=
+noncomputable def closedConvexClass : Set (ℝ × ℝ → ℝ) :=
   (fun C => C.indicator (1 : ℝ × ℝ → ℝ)) '' {C | IsClosed C ∧ Convex ℝ C}
 
 /-- **Example 2.10.29** (p. 294), measure form. Let `𝒳ₖ` be the squares of side `s > 0`
@@ -124,7 +124,7 @@ theorem isDonskerL2_closedConvex (P : Measure (ℝ × ℝ)) [IsProbabilityMeasur
     by_cases hz : z ∈ C <;> simp [hz]
   · -- the envelope on a cell
     rw [eLpNorm_indicator_const (measurableSet_squareCell s k).nullMeasurableSet two_ne_zero
-      ENNReal.ofNat_ne_top, enorm_one, one_mul]
+      ENNReal.ofNat_ne_top, eNorm_one, one_mul]
     have hPk : P (squareCell s k) ≤ ENNReal.ofReal (M k * s ^ 2) := by
       have := hP k (squareCell s k) (measurableSet_squareCell s k)
       rwa [inter_self, volume_squareCell hs, ← ENNReal.ofReal_mul (hM0 k)] at this

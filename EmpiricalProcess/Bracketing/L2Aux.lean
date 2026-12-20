@@ -101,7 +101,7 @@ theorem exists_finite_net_of_l2BracketingNumber_ne_top {F : Set (𝒳 → ℝ)}
   · intro f hf
     obtain ⟨i, hl, hu⟩ := hb.2 f hf
     have hi : ∃ f ∈ F, (b i).1 ≤ f ∧ f ≤ (b i).2 := ⟨f, hf, hl, hu⟩
-    have hgi : rep i = hi.choose := by simp only [rep, dif_pos hi]
+    have hgi : rep i = hi.choose := by simp only [rep, dite_eq_left hi]
     obtain ⟨-, hgl, hgu⟩ := hi.choose_spec
     refine ⟨rep i, Finset.mem_image_of_mem _ (Finset.mem_univ i), ?_⟩
     refine lt_of_le_of_lt (eLpNorm_mono_real

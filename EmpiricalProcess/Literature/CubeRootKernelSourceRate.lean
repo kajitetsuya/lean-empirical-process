@@ -144,7 +144,7 @@ theorem eLpNorm_normalized_kernelSecantWidth_le
     have hl : 0 ≤ (h * Real.sqrt h) * Real.sqrt (C * δ ^ 2 / h ^ 5) := by positivity
     have hr : 0 ≤ δ / h * Real.sqrt C := by positivity
     nlinarith only [he, hl, hr]
-  rw [eLpNorm_const_smul, Real.enorm_eq_ofReal (by positivity : 0 ≤ h * Real.sqrt h)]
+  rw [eLpNorm_const_smul, Real.eNorm_eq_ofReal (by positivity : 0 ≤ h * Real.sqrt h)]
   refine (mul_le_mul_of_nonneg_left hb zero_le).trans ?_
   rw [← ENNReal.ofReal_mul (by positivity : 0 ≤ h * Real.sqrt h)]
   exact ENNReal.ofReal_le_ofReal hs
@@ -651,8 +651,9 @@ theorem tendsto_measure_sample_kernelEntry_of_source_rate
       (hh n) θ0 u w hX hlawn hε hn
     change μ {ω | ε ≤ |V n ω θ0 - M n θ0|} ≤
       ENNReal.ofReal (Cv / ((n : ℝ) * h n ^ 3 * ε ^ 2)) at hm
-    refine (measure_mono (fun ω (hω : ε < |V n ω θ0 - M n θ0|) ↦
-      show ε ≤ |V n ω θ0 - M n θ0| from hω.le)).trans (hm.trans ?_)
+    refine le_trans (measure_mono ?_) (hm.trans ?_)
+    · intro ω hω
+      exact (show ε < |V n ω θ0 - M n θ0| from hω).le
     apply ENNReal.ofReal_le_ofReal
     have hhn := hh n
     have hnR : (0 : ℝ) < n := Nat.cast_pos.mpr hn

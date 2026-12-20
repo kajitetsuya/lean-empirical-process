@@ -592,7 +592,7 @@ theorem orliczNormENN_iSup_chain_le (hφ : IsYoung φ) (hψ : IsYoung ψ) {c : �
           · gcongr
             have hm0 : m j (p t (j + 1)) ≠ 0 := fun h => hw0 (by simp [hw, h])
             have hmt : m j (p t (j + 1)) ≠ ⊤ := fun h => hwtop j hj (by simp [hw, h])
-            exact hc.youngExt_le hψ hφ hm0 hmt enorm_ne_top j
+            exact hc.youngExt_le hψ hφ hm0 hmt eNorm_ne_top j
       _ ≤ R ω := by
           refine Finset.sum_le_sum fun j hj => ?_
           have hjk : j ≤ k := by have := Finset.mem_range.1 hj; omega
@@ -898,7 +898,7 @@ theorem psiExp_div_psiExp_le {p : ℝ} (hp : 1 ≤ p) {x : ℝ} (hx : 0 ≤ x) (
     linarith
   have hpow : Real.exp (-((j : ℝ) + 1)) ≤ (1 / 2) ^ (j + 1) := by
     have : Real.exp (-((j : ℝ) + 1)) = Real.exp (-1) ^ (j + 1) := by
-      rw [← Real.exp_nat_mul]
+      rw [← Real.exp_natCast_mul]
       push_cast
       ring_nf
     rw [this]
@@ -1091,7 +1091,7 @@ theorem one_add_exp_two_rpow_le {p : ℝ} (hp : 1 ≤ p) :
     ((1 + Real.exp 2) / 1) ^ (1 / p) ≤ 9 := by
   have he : Real.exp 2 < 8 := by
     have h1 := Real.exp_one_lt_d9
-    have : Real.exp 2 = Real.exp 1 ^ 2 := by rw [← Real.exp_nat_mul]; norm_num
+    have : Real.exp 2 = Real.exp 1 ^ 2 := by rw [← Real.exp_natCast_mul]; norm_num
     rw [this]
     nlinarith [Real.exp_pos 1]
   have h1 : 1 ≤ (1 + Real.exp 2) / 1 := by rw [div_one]; linarith [Real.exp_pos 2]
@@ -1121,7 +1121,7 @@ theorem orliczNormENN_iSup_sub_le_finset_psiExp [IsProbabilityMeasure μ] {p : �
   have hWt : ∀ ω, W ω ≠ ⊤ := by
     intro ω
     refine ne_top_of_le_ne_top (b := ∑ t ∈ F, ‖X t ω - X t₀ ω‖ₑ)
-      (ENNReal.sum_ne_top.2 fun t _ => enorm_ne_top) (iSup₂_le fun t ht => ?_)
+      (ENNReal.sum_ne_top.2 fun t _ => eNorm_ne_top) (iSup₂_le fun t ht => ?_)
     exact Finset.single_le_sum (f := fun t => ‖X t ω - X t₀ ω‖ₑ) (fun _ _ => zero_le) ht
   -- the tail bound
   have htail : ∀ r : ℝ≥0∞, Λ ≤ r → ∀ x : ℝ, 0 < x → 2 ≤ x ^ p →
@@ -1199,7 +1199,7 @@ theorem orliczNormENN_iSup_sub_le_finset_psiExp [IsProbabilityMeasure μ] {p : �
     have hZn := orliczNorm_psiExp_le_of_tail hp (Real.exp_pos 2).le one_pos hZm hZtail
     have hWZ : ∀ ω, W ω = r * ‖Z ω‖ₑ := by
       intro ω
-      rw [hZ, Real.enorm_eq_ofReal_abs, abs_of_nonneg ENNReal.toReal_nonneg,
+      rw [hZ, Real.eNorm_eq_ofReal_abs, abs_of_nonneg ENNReal.toReal_nonneg,
         ENNReal.ofReal_toReal (ENNReal.div_ne_top (hWt ω) hr0),
         ENNReal.mul_div_cancel hr0 ENNReal.coe_ne_top]
     calc orliczNormENN (psiExp p) W μ = orliczNormENN (psiExp p) (fun ω => r * ‖Z ω‖ₑ) μ := by

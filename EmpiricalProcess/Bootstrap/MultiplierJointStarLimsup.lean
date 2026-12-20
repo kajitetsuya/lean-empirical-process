@@ -740,7 +740,7 @@ theorem multiplierJointStarSourceNorm_scaling_ae
       ⨆ h ∈ H, ‖(Real.sqrt N)⁻¹ * ∑ i : Fin N, ξ i q.2 * h (q.1 i)‖ₑ) =
       (fun q => (s : ℝ≥0∞) * T q) := by
     funext q
-    simp_rw [enorm_mul, Real.enorm_eq_ofReal (inv_nonneg.2 (Real.sqrt_nonneg _))]
+    simp_rw [eNorm_mul, Real.eNorm_eq_ofReal (inv_nonneg.2 (Real.sqrt_nonneg _))]
     simp only [T, ENNReal.mul_iSup]
     rfl
   have hs := jointStarAverage_const_mul_ae (canonLaw P) Q s T
@@ -792,8 +792,8 @@ private theorem sourceAvg_zero_moment_ae
     (hm0 : ∫⁻ t, ‖t‖ₑ ∂R = 0) (N : ℕ) :
     multiplierJointStarSourceAvg P Q H ξ N =ᵐ[canonLaw P] 0 := by
   have hR0 : ∀ᵐ t ∂R, t = 0 := by
-    filter_upwards [(lintegral_eq_zero_iff measurable_enorm).1 hm0] with t ht
-    exact enorm_eq_zero.1 ht
+    filter_upwards [(lintegral_eq_zero_iff measurable_eNorm).1 hm0] with t ht
+    exact eNorm_eq_zero.1 ht
   have hsingle (i : Fin N) : ∀ᵐ z ∂Q, ξ i z = 0 :=
     (show MeasurePreserving (ξ i) Q R from ⟨hξm i, hξR i⟩).quasiMeasurePreserving.ae hR0
   have hN : ∀ᵐ z ∂Q, ∀ i : Fin N, ξ i z = 0 := ae_all_iff.2 hsingle

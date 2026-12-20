@@ -48,9 +48,9 @@ theorem absolutelyContinuousOnInterval_exp_comp {g : ℝ → ℝ} {a b : ℝ}
     AbsolutelyContinuousOnInterval (fun x => exp (g x)) a b := by
   obtain ⟨C, hC⟩ := hg.exists_bound
   have hL : LipschitzOnWith (Real.toNNReal (exp C)) exp (Icc (-C) C) := by
-    refine Convex.lipschitzOnWith_of_nnnorm_deriv_le (fun x _ => Real.differentiableAt_exp)
+    refine Convex.lipschitzOnWith_of_nnNorm_deriv_le (fun x _ => Real.differentiableAt_exp)
       (fun x hx => ?_) (convex_Icc _ _)
-    rw [Real.deriv_exp, ← NNReal.coe_le_coe, coe_nnnorm, Real.coe_toNNReal _ (exp_pos C).le,
+    rw [Real.deriv_exp, ← NNReal.coe_le_coe, coe_nnNorm, Real.coe_toNNReal _ (exp_pos C).le,
       Real.norm_eq_abs, abs_of_pos (exp_pos x)]
     exact exp_le_exp.2 hx.2
   have hmaps : MapsTo g (uIcc a b) (Icc (-C) C) := fun x hx => by

@@ -725,10 +725,7 @@ theorem combStat_const_mul (κ : ℝ) (c : Fin N → Fin N → ℝ) (σ : Equiv.
 
 theorem combCharFun_const_mul (κ : ℝ) (c : Fin N → Fin N → ℝ) (t : ℝ) :
     combCharFun (fun i k => κ * c i k) t = combCharFun c (t * κ) := by
-  unfold combCharFun
-  congr 1
-  refine Finset.sum_congr rfl fun σ _ => ?_
-  rw [combStat_const_mul, mul_assoc]
+  simp only [combCharFun, combStat_const_mul, mul_assoc]
 
 theorem combCross_const_mul (κ : ℝ) (c : Fin N → Fin N → ℝ) (σ : Equiv.Perm (Fin N)) :
     combCross (fun i k => κ * c i k) σ = κ ^ 2 * combCross c σ := by

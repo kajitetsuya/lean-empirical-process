@@ -22,7 +22,7 @@ namespace EmpiricalProcess
 open MeasureTheory ProbabilityTheory Set Filter Topology
 open scoped RealInnerProductSpace
 
-private def uniformTrimSupport (u : Metric.sphere (0 : ℝ) 1) : Set ℝ :=
+private noncomputable def uniformTrimSupport (u : Metric.sphere (0 : ℝ) 1) : Set ℝ :=
   trimHalfSpace (u : ℝ) (1 / 4)
 
 private theorem uniformTrimSupport_pos :

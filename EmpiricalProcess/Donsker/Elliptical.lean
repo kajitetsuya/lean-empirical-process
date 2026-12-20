@@ -552,7 +552,7 @@ theorem eLpNorm_sum_mul_le {ι : Type*} (s : Finset ι) (a : ι → ℝ) {f : ι
   refine (eLpNorm_sum_le one_le_two).trans ?_
   rw [ENNReal.ofReal_sum_of_nonneg fun i _ => by positivity]
   refine Finset.sum_le_sum fun i hi => ?_
-  rw [eLpNorm_const_smul, eLpNorm_two_eq_ofReal_sqrt (h2 i hi), Real.enorm_eq_ofReal_abs,
+  rw [eLpNorm_const_smul, eLpNorm_two_eq_ofReal_sqrt (h2 i hi), Real.eNorm_eq_ofReal_abs,
     ← ENNReal.ofReal_mul (abs_nonneg _)]
 
 /-- Cauchy–Schwarz: `∑ |aᵢ| √bᵢ ≤ √(∑ aᵢ²) √(∑ bᵢ)` for `bᵢ ≥ 0`. -/
@@ -615,7 +615,7 @@ theorem memLp_and_eLpNorm_sub_partialSum_le {f : ℕ → 𝒳 → ℝ} (h2 : ∀
     have := hbound 0
     rw [h0] at this
     exact this.trans_lt ENNReal.ofReal_lt_top
-  have hmem : MemLp u 2 P := hlt
+  have hmem : MemLp u 2 P := (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 hlt
   exact ⟨hmem, hbound⟩
 
 omit [IsProbabilityMeasure P] in

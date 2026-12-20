@@ -176,7 +176,8 @@ theorem uniform_intrinsic_conditions_of_uniformDonsker {𝓕 : Set (X → ℝ)}
   classical
   obtain ⟨B, -, hB⟩ := hSI.exists_integral_sq_le hFm hF0
   have hmem : ∀ i, ∀ f ∈ 𝓕, MemLp f 2 (P i) := fun i f hf =>
-    (eLpNorm_mono_real (h𝓕m f hf).aestronglyMeasurable (hF f hf)).trans_lt (hB i).1
+    (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 <|
+      (eLpNorm_mono_real (h𝓕m f hf).aestronglyMeasurable (hF f hf)).trans_lt (hB i).1.eLpNorm_lt_top
   choose d hd using fun i => exists_intrinsic_pseudoMetric (P i)
     (fun f : 𝓕 => (f : X → ℝ)) (fun f => hmem i f.1 f.2)
   let Γ : I → 𝓕 → 𝓕 → ℝ := fun i f g => cov[(f : X → ℝ), (g : X → ℝ); P i]

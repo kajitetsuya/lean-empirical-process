@@ -362,7 +362,7 @@ theorem mul_sqrt_log_coveringNumber_le_gaussSup_example (A : Set (Icc (0 : ℝ) 
   · rw [Subtype.dist_eq, Real.dist_eq, sq_abs]
     ring_nf
     exact le_rfl
-  · rw [lintegral_map measurable_enorm hm]
+  · rw [lintegral_map measurable_eNorm hm]
     have hI : Integrable (fun ξ : Fin 1 → ℝ => ‖linPath ξ‖) (gaussPi (Fin 1)) :=
       (integrable_coord 0).abs.mono' continuous_linPath.norm.aestronglyMeasurable
         (Eventually.of_forall fun ξ => by

@@ -301,6 +301,8 @@ def tailRegion (j : ℕ) : Set (ℝ × ℝ) :=
   {z | 0 < z.1 ∧ z.1 ≤ 2 * width j ∧ z.2 ≤ 0}
 
 theorem measurableSet_tailRegion (j : ℕ) : MeasurableSet (tailRegion j) := by
+  change MeasurableSet ({z : ℝ × ℝ | 0 < z.1} ∩
+    ({z | z.1 ≤ 2 * width j} ∩ {z | z.2 ≤ 0}))
   exact (measurableSet_lt measurable_const measurable_fst).inter
     ((measurableSet_le measurable_fst measurable_const).inter
       (measurableSet_le measurable_snd measurable_const))

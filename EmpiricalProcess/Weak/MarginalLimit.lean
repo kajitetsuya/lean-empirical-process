@@ -216,7 +216,7 @@ theorem exists_tendsto_of_forall_eventually_near {ι : Type*} {l : Filter ι} [l
     rw [Real.dist_eq]
     have := abs_sub_le x a y
     rw [abs_sub_comm a y] at this
-    simp only [mem_setOf_eq] at hx hy
+    simp only [mem_ofPred_eq] at hx hy
     linarith
   obtain ⟨L, hL⟩ := CompleteSpace.complete hc
   exact ⟨L, hL⟩

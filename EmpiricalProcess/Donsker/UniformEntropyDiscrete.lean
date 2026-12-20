@@ -116,13 +116,13 @@ theorem IsFinitelyDiscrete.eLpNorm_ne_top {Q : Measure 𝒳} (hQ : IsFinitelyDis
     {F : 𝒳 → ℝ} (hF : Measurable F) {r : ℝ≥0∞} (hr0 : r ≠ 0) (hr : r ≠ ⊤) :
     eLpNorm F r Q ≠ ⊤ := by
   obtain ⟨m, x, w, rfl⟩ := hQ
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hr0 hr hF.aestronglyMeasurable]
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hr0 hr hF.aestronglyMeasurable]
   refine ENNReal.rpow_ne_top_of_nonneg (by positivity) ?_
   rw [lintegral_finsetSum_measure]
   refine ENNReal.sum_ne_top.2 fun j _ => ?_
-  rw [lintegral_smul_measure, lintegral_dirac' _ (hF.enorm.pow_const _), smul_eq_mul]
+  rw [lintegral_smul_measure, lintegral_dirac' _ (hF.eNorm.pow_const _), smul_eq_mul]
   exact ENNReal.mul_ne_top ENNReal.coe_ne_top
-    (ENNReal.rpow_ne_top_of_nonneg ENNReal.toReal_nonneg enorm_ne_top)
+    (ENNReal.rpow_ne_top_of_nonneg ENNReal.toReal_nonneg eNorm_ne_top)
 
 /-! ### Comparison of standardized packing numbers -/
 

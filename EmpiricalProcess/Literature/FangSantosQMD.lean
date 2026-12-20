@@ -685,7 +685,7 @@ theorem gaussShift_zero : gaussShift 0 = gaussianReal 0 1 := by
 theorem sqrt_gaussShiftDensity (t x : ℝ) :
     Real.sqrt (gaussShiftDensity t x) = Real.exp (-(t ^ 2 / 4)) * Real.exp (t / 2 * x) := by
   have : gaussShiftDensity t x = Real.exp (-(t ^ 2 / 4) + t / 2 * x) ^ 2 := by
-    rw [gaussShiftDensity, ← Real.exp_nat_mul]; congr 1; push_cast; ring
+    rw [gaussShiftDensity, ← Real.exp_natCast_mul]; congr 1; push_cast; ring
   rw [this, Real.sqrt_sq (Real.exp_pos _).le, Real.exp_add]
 
 /-- `∫ exp(ux) dN(0, 1)(x) = exp(u²/2)`. -/
@@ -726,9 +726,9 @@ theorem integrable_integral_gaussShift_dqm {t : ℝ} (ht : t ≠ 0) :
         t ^ 2 / 4 * x ^ 2) := by
     intro x
     have h1 : Real.exp (-(t ^ 2 / 2)) = Real.exp (-(t ^ 2 / 4)) ^ 2 := by
-      rw [← Real.exp_nat_mul]; congr 1; push_cast; ring
+      rw [← Real.exp_natCast_mul]; congr 1; push_cast; ring
     have h2 : Real.exp (t * x) = Real.exp (t / 2 * x) ^ 2 := by
-      rw [← Real.exp_nat_mul]; congr 1; push_cast; ring
+      rw [← Real.exp_natCast_mul]; congr 1; push_cast; ring
     rw [sqrt_gaussShiftDensity, h1, h2]
     field_simp
     ring

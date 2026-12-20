@@ -932,6 +932,10 @@ theorem continuous_polyMixDistortion : Continuous fun p : ℝ × ℝ => polyMixD
   unfold polyMixDistortion quadDistortion cubicDistortion
   fun_prop
 
+private lemma continuous_polyMixDistortion_right (c : ℝ) : Continuous (polyMixDistortion c) := by
+  unfold polyMixDistortion quadDistortion cubicDistortion
+  fun_prop
+
 theorem polyMixDistortion_zero (c : ℝ) : polyMixDistortion c 0 = 0 := by
   simp [polyMixDistortion, quadDistortion, cubicDistortion]
 
@@ -1057,7 +1061,7 @@ theorem distortionOfCDF_polyMixDistortion_uniformCDF (c : ℝ) :
   set f : ℝ → ℝ → ℝ := fun c t =>
     polyMixDistortion c (uniformCDF t) - (Ici (0 : ℝ)).indicator (fun _ => 1) t with hf
   have hcont : ∀ c, Continuous (polyMixDistortion c) := fun c =>
-    continuous_polyMixDistortion.comp (continuous_const.prodMk continuous_id)
+    continuous_polyMixDistortion_right c
   have hI : ∀ c, Integrable (f c) := fun c =>
     integrable_comp_uniformCDF_sub (hcont c) (polyMixDistortion_zero c) (polyMixDistortion_one c)
   have hsplit : ∀ t, f c t = f 0 t + c * (f 1 t - f 0 t) := by
@@ -1125,14 +1129,14 @@ theorem measurable_unitIntervalWeight : Measurable unitIntervalWeight :=
 
 theorem continuous_polyMixDistortion_left (u : ℝ) :
     Continuous fun c : unitInterval => polyMixDistortion c u :=
-  continuous_polyMixDistortion.comp (continuous_subtype_val.prodMk continuous_const)
+  by unfold polyMixDistortion; fun_prop
 
 theorem integrable_abs_unitIntervalWeight_mul_distortionSlope_polyMix {c : ℝ}
     (hc : c ∈ Icc (0 : ℝ) 1) :
     Integrable fun x => |unitIntervalWeight x| *
       distortionSlope (polyMixDistortion c) (1 / 2) (uniformCDF x) := by
   have hcont : Continuous (polyMixDistortion c) :=
-    continuous_polyMixDistortion.comp (continuous_const.prodMk continuous_id)
+    continuous_polyMixDistortion_right c
   have hmeas : Measurable fun x =>
       distortionSlope (polyMixDistortion c) (1 / 2) (uniformCDF x) := by
     unfold distortionSlope
@@ -1230,7 +1234,7 @@ theorem quasiHadamardDirDiff_iSup_polyMixDistortion_uniformCDF :
         distortionLeftDeriv_polyMixDistortion _ hx'.1]
       constructor <;> · unfold polyMixDeriv; fun_prop)
     (fun c => integrable_comp_uniformCDF_sub
-      (continuous_polyMixDistortion.comp (continuous_const.prodMk continuous_id))
+      (continuous_polyMixDistortion_right c)
       (polyMixDistortion_zero c) (polyMixDistortion_one c))
     ((integrableOn_const (C := (1 : ℝ)) (by simp)).integrable_indicator measurableSet_Icc)
     (fun c => Eventually.of_forall fun x => by

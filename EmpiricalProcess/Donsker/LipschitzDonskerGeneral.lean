@@ -309,13 +309,13 @@ theorem isCompEquicontinuous_of_gaussMult {K : ℝ} {φ : (ι → ℝ) → ℝ} 
       rw [← div_eq_mul_inv, Real.sqrt_div_self', one_div]
     refine lt_of_lt_of_le ((ENNReal.ofReal_lt_ofReal_iff (hx.trans hlt)).2 hlt) ?_
     rw [heq, abs_mul, abs_of_nonneg (Real.sqrt_nonneg _),
-      ENNReal.ofReal_mul (Real.sqrt_nonneg _), ← Real.enorm_eq_ofReal_abs]
+      ENNReal.ofReal_mul (Real.sqrt_nonneg _), ← Real.eNorm_eq_ofReal_abs]
     exact mul_le_mul_of_nonneg_left (le_iSup₂_of_le h hh le_rfl) zero_le
   -- Step 2: Markov's inequality
   have hEm : Measurable (empiricalSup P 𝓗 n) := by
     refine Measurable.biSup _ h𝓗c fun h hh => ?_
     exact (measurable_const.mul (Finset.measurable_sum _ fun i _ =>
-      ((h𝓗m h hh).comp (measurable_pi_apply i)).sub measurable_const)).enorm
+      ((h𝓗m h hh).comp (measurable_pi_apply i)).sub measurable_const)).eNorm
   have hstep2 : Pn A ≤ (ENNReal.ofReal x)⁻¹ *
       (ENNReal.ofReal √n * ∫⁻ y, empiricalSup P 𝓗 n y ∂Pn) := by
     calc Pn A ≤ Pn {y | ENNReal.ofReal x ≤ ENNReal.ofReal √n * empiricalSup P 𝓗 n y} :=

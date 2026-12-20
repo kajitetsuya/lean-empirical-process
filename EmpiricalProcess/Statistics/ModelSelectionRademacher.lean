@@ -110,7 +110,9 @@ theorem measurable_iSup_abs_mul_sum (hSc : S.Countable) (hm : ∀ θ ∈ S, Meas
       ⨆ θ : S, |c * ∑ i, boolSign (ω.2 i) * m θ (ω.1 i)| := by
   have := hSc.to_subtype
   refine Measurable.iSup fun θ => continuous_abs.measurable.comp ?_
-  refine measurable_const.mul (Finset.measurable_sum _ fun i _ => ?_)
+  refine (measurable_const (a := c)).mul (Finset.measurable_sum Finset.univ
+    (f := fun i (ω : (Fin n → 𝒳) × (Fin n → Bool)) => boolSign (ω.2 i) * m θ (ω.1 i))
+    fun i _ => ?_)
   exact ((measurable_of_countable boolSign).comp ((measurable_pi_apply i).comp measurable_snd)).mul
     ((hm θ θ.2).comp ((measurable_pi_apply i).comp measurable_fst))
 
@@ -202,7 +204,7 @@ theorem negContrastSupMean_le_two_mul_integral (hn : 0 < n) {S : Set Θ} (hSc : 
     fun ω => by
       refine iSup₂_le fun f hf => ?_
       obtain ⟨θ, hθ, rfl⟩ := hf
-      rw [Real.enorm_eq_ofReal_abs]
+      rw [Real.eNorm_eq_ofReal_abs]
       refine ENNReal.ofReal_le_ofReal ?_
       have hinv : (n : ℝ)⁻¹ = (√(n : ℝ))⁻¹ * (√(n : ℝ))⁻¹ := by
         rw [← mul_inv, Real.mul_self_sqrt hn'.le]

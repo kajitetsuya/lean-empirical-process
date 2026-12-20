@@ -610,7 +610,7 @@ theorem powerEnvelope_beta_zero_nonvacuous {𝒳 : Type*} [MeasurableSpace 𝒳]
     norm_num
   rw [hval]
   refine (hBracketingIntegral_le_of_subset_singleton μ hp₀.measurable ?_
-    (fun _ hp ↦ hp.1) r).trans (ENNReal.ofReal_le_ofReal hr2)
+    (by exact fun _ hp ↦ hp.1) r).trans (ENNReal.ofReal_le_ofReal hr2)
   rw [hp₀.lintegral_eq_one]
   exact ENNReal.one_lt_top
 

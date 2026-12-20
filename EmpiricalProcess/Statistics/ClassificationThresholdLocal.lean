@@ -30,7 +30,7 @@ private theorem lintegral_enorm_sq_eq {X : Type*} [MeasurableSpace X] {P : Measu
     (∫⁻ x, ‖f x‖ₑ ^ (2 : ℝ) ∂P) = ∫⁻ x, ENNReal.ofReal (f x ^ 2) ∂P := by
       apply lintegral_congr
       intro x
-      rw [ENNReal.rpow_two, Real.enorm_eq_ofReal_abs,
+      rw [ENNReal.rpow_two, Real.eNorm_eq_ofReal_abs,
         ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs]
     _ = _ := (ofReal_integral_eq_lintegral_ofReal hf.integrable_sq
       (Eventually.of_forall fun x => sq_nonneg _)).symm

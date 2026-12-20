@@ -227,7 +227,7 @@ theorem stieltjesInt_sum_indicator_Iic {ι : Type*} (s : Finset ι) (z : ι → 
   have := isFiniteMeasure_sum_dirac s z
   rw [eq_measureReal_sum_dirac s z c hD, stieltjesInt_measureReal_Iic _ c hE,
     ← integral_indicator hE,
-    integral_finsetSum_measure fun i _ => integrable_dirac enorm_lt_top]
+    integral_finsetSum_measure fun i _ => integrable_dirac eNorm_lt_top]
   simp only [integral_dirac]
 
 /-- **The stopped Nelson–Aalen estimator** (Example 3.10.20, p. 529): the Nelson–Aalen map of
@@ -963,8 +963,8 @@ theorem isProbabilityMeasure_twoPointLaw (x y : ℝ) :
 theorem integral_twoPointLaw (x y : ℝ) (f : ℝ → ℝ) :
     ∫ z, f z ∂twoPointLaw p x y = p * f x + (1 - p) * f y := by
   rw [twoPointLaw,
-    integral_add_measure ((integrable_dirac enorm_lt_top).smul_measure ENNReal.ofReal_ne_top)
-      ((integrable_dirac enorm_lt_top).smul_measure ENNReal.ofReal_ne_top),
+    integral_add_measure ((integrable_dirac eNorm_lt_top).smul_measure ENNReal.ofReal_ne_top)
+      ((integrable_dirac eNorm_lt_top).smul_measure ENNReal.ofReal_ne_top),
     integral_smul_measure, integral_smul_measure, integral_dirac, integral_dirac,
     ENNReal.toReal_ofReal hp0, ENNReal.toReal_ofReal (sub_nonneg.2 hp1), smul_eq_mul,
     smul_eq_mul]

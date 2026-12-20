@@ -107,13 +107,13 @@ theorem discreteUniformEntropyIntegral_lt_top_of_vcSubgraph (V : ℕ) {𝓕 : Se
     rw [Measure.measure_univ_eq_zero] at h
     exact hy (by rw [h, eLpNorm_measure_zero])
   have hFt : eLpNorm F 2 Q₀ ≠ ⊤ := by
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
       hF.aestronglyMeasurable, hQ₀, lintegral_withDensity_eq_lintegral_mul _
         hw.coe_nnreal_ennreal (by fun_prop),
       lintegral_empiricalMeasure y (by fun_prop)]
     refine ENNReal.rpow_ne_top_of_nonneg (by norm_num) (ENNReal.mul_ne_top hnt
       (ENNReal.sum_ne_top.2 fun i _ => ENNReal.mul_ne_top ENNReal.coe_ne_top ?_))
-    exact ENNReal.rpow_ne_top_of_nonneg (by norm_num) enorm_ne_top
+    exact ENNReal.rpow_ne_top_of_nonneg (by norm_num) eNorm_ne_top
   -- the normalized probability measure
   set Q := (Q₀ univ)⁻¹ • Q₀ with hQdef
   have hci0 : (Q₀ univ)⁻¹ ≠ 0 := ENNReal.inv_ne_zero.2 hQt
@@ -128,7 +128,8 @@ theorem discreteUniformEntropyIntegral_lt_top_of_vcSubgraph (V : ℕ) {𝓕 : Se
     rw [hQdef, eLpNorm_smul_measure_of_ne_zero hci0, smul_eq_mul]
     exact ENNReal.mul_ne_top (ENNReal.rpow_ne_top_of_nonneg (by positivity) hcit) hFt
   -- the bound for a probability measure, as in `uniformEntropyIntegral_lt_top_of_vcSubgraph`
-  have hmem : MemLp F 2 Q := lt_top_iff_ne_top.2 hQFt
+  have hmem : MemLp F 2 Q := (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2
+    (lt_top_iff_ne_top.2 hQFt)
   have hint : Integrable (fun x => F x ^ (2 : ℝ)) Q := by
     simpa [Real.rpow_two] using hmem.integrable_sq
   have hceq : eLpNorm F 2 Q = ENNReal.ofReal ((∫ x, F x ^ (2 : ℝ) ∂Q) ^ (1 / 2 : ℝ)) := by
@@ -201,7 +202,7 @@ theorem unitLevelClass_moment_hypotheses (P : Measure ℝ) [IsProbabilityMeasure
       fun z => by rw [Real.norm_eq_abs]; exact abs_le_one_of_mem_unitLevelClass hf z
 
 /-- The subclass of `unitLevelClass` of functions bounded by `1/2` (the levels `q ≤ 1/2`). -/
-def halfUnitLevelClass : Set (ℝ → ℝ) :=
+noncomputable def halfUnitLevelClass : Set (ℝ → ℝ) :=
   unitLevelClass ∩ {f | ∀ z, |f z| ≤ 1 / 2}
 
 /-- **Non-vacuity of Theorem 2.14.9 under exponential moments** for an infinite class: for every

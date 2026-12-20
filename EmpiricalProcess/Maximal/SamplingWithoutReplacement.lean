@@ -147,7 +147,7 @@ theorem sum_exp_le_of_mem_Icc (x : Fin m → ℝ) (hm : 0 < m) {a b : ℝ}
   simp only [mgf] at h
   rw [hint, hint] at h
   have hpar : (((‖b - a‖₊ / 2) ^ 2 : ℝ≥0) : ℝ) * l ^ 2 / 2 = l ^ 2 * (b - a) ^ 2 / 8 := by
-    simp only [NNReal.coe_pow, NNReal.coe_div, coe_nnnorm, Real.norm_eq_abs,
+    simp only [NNReal.coe_pow, NNReal.coe_div, coe_nnNorm, Real.norm_eq_abs,
       abs_of_nonneg (sub_nonneg.2 hab), NNReal.coe_ofNat]
     ring
   rw [hpar, div_le_iff₀ hm'] at h

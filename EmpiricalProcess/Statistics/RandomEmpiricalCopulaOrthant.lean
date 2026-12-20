@@ -104,7 +104,7 @@ closed lower orthants (`extOrthant_coe`) and the half-spaces `{u : uⱼ ≤ t}`
 def extOrthant (s : ι → WithTop ℝ) : Set (ι → ℝ) := {u | ∀ j, (u j : WithTop ℝ) ≤ s j}
 
 /-- The indicators of the orthants `extOrthant s`, `s ∈ (ℝ ∪ {∞})^ι`. -/
-def extOrthantClass (ι : Type*) : Set ((ι → ℝ) → ℝ) :=
+noncomputable def extOrthantClass (ι : Type*) : Set ((ι → ℝ) → ℝ) :=
   range fun s : ι → WithTop ℝ => (extOrthant s).indicator 1
 
 theorem extOrthant_coe (θ : ι → ℝ) : extOrthant (fun j => (θ j : WithTop ℝ)) = Iic θ := by
@@ -176,7 +176,7 @@ theorem isVCSubgraph_extOrthantClass : IsVCSubgraph (extOrthantClass ι) :=
     exact ⟨extOrthant s, ⟨s, rfl⟩, rfl⟩)
 
 /-- The countable subclass with thresholds in `(ℚ ∪ {∞})^ι`. -/
-def extOrthantRatClass (ι : Type*) : Set ((ι → ℝ) → ℝ) :=
+noncomputable def extOrthantRatClass (ι : Type*) : Set ((ι → ℝ) → ℝ) :=
   range fun q : ι → WithTop ℚ =>
     (extOrthant fun j => (q j).map (fun r : ℚ => (r : ℝ))).indicator 1
 
@@ -699,7 +699,8 @@ theorem exists_abs_sub_sub_fderiv_le_piUnitCube {C₀ : (ι → ℝ) → ℝ}
   have hθs : θ ∈ piUnitCube ι ∩ Metric.ball θ ρ := ⟨hθ, Metric.mem_ball_self hρ⟩
   have hcs : c ∈ piUnitCube ι ∩ Metric.ball θ ρ := ⟨hc, by rwa [Metric.mem_ball, dist_eq_norm]⟩
   have := hconv.norm_image_sub_le_of_norm_hasFDerivWithin_le' (f := C₀) (f' := DC)
-    (φ := DC θ) (C := ε) (fun z hz => (hd z hz.1).mono inter_subset_left)
+    (φ := DC θ) (C := ε) (fun z hz => (hd z (show z ∈ piUnitCube ι ∩ Metric.ball θ ρ from hz).1).mono
+      inter_subset_left)
     (fun z hz => by
       have h := hρc z hz.1 θ hθ (by simpa [Metric.mem_ball] using hz.2)
       rw [dist_eq_norm] at h
@@ -1463,11 +1464,11 @@ section Comp
 variable {ι : Type*} [Fintype ι] {𝒳 : Type*} [MeasurableSpace 𝒳]
 
 /-- The orthant indicators composed with a map `g : 𝒳 → ℝ^ι`: `{1{g(x) ∈ extOrthant s}}`. -/
-def extOrthantCompClass (g : 𝒳 → ι → ℝ) : Set (𝒳 → ℝ) :=
+noncomputable def extOrthantCompClass (g : 𝒳 → ι → ℝ) : Set (𝒳 → ℝ) :=
   range fun s : ι → WithTop ℝ => (g ⁻¹' extOrthant s).indicator 1
 
 /-- The countable subclass of `extOrthantCompClass g` with thresholds in `(ℚ ∪ {∞})^ι`. -/
-def extOrthantRatCompClass (g : 𝒳 → ι → ℝ) : Set (𝒳 → ℝ) :=
+noncomputable def extOrthantRatCompClass (g : 𝒳 → ι → ℝ) : Set (𝒳 → ℝ) :=
   range fun q : ι → WithTop ℚ =>
     (g ⁻¹' extOrthant fun j => (q j).map (fun r : ℚ => (r : ℝ))).indicator 1
 
@@ -1543,7 +1544,7 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- The influence functions `{f_θ ∘ η₀ : θ ∈ [0, 1]^ι}` of the copula process on the original
 scale, `η₀ = margCdf P`. -/
-def copulaOrthantInfluenceClass (P : Measure (ι → ℝ)) (DC : (ι → ℝ) → (ι → ℝ) →L[ℝ] ℝ) :
+noncomputable def copulaOrthantInfluenceClass (P : Measure (ι → ℝ)) (DC : (ι → ℝ) → (ι → ℝ) →L[ℝ] ℝ) :
     Set ((ι → ℝ) → ℝ) :=
   range fun θ : piUnitCube ι => fun z => orthantCopulaInfluence DC θ (margCdf P z)
 
@@ -1718,7 +1719,9 @@ theorem exists_weakConv_copulaOrthant_gaussian (P : Measure (ι → ℝ)) [IsPro
     (by rw [map_canonSample]; exact hC₀) hd hDC hε
   rw [map_canonSample] at hX
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hX (fun _ => bot_le)
-    fun n => measure_mono fun ω (hω : ε < dist _ _) => ?_
+    fun n => measure_mono ?_
+  intro ω hω
+  simp only [Set.mem_ofPred_eq] at hω
   by_contra hcon
   simp only [mem_ofPred_eq, not_exists, not_and, not_lt] at hcon
   refine absurd hω (not_lt.2 ?_)
@@ -1838,7 +1841,8 @@ noncomputable def copulaSquareMid : piUnitCube (Fin 2) :=
 
 private theorem restrict_unitInterval_ne_zero {a b : ℝ} (hab : a < b) (h0 : 0 ≤ a)
     (h1 : b ≤ 1) : (volume : Measure ℝ).restrict (Icc 0 1) (Ioc a b) ≠ 0 := by
-  rw [restrict_unitInterval_apply (fun t ht => ⟨h0.trans ht.1.le, ht.2.trans h1⟩),
+  rw [restrict_unitInterval_apply (show Ioc a b ⊆ Icc 0 1 from
+    fun t ht => ⟨h0.trans ht.1.le, ht.2.trans h1⟩),
     Real.volume_Ioc]
   exact (ENNReal.ofReal_pos.2 (by linarith)).ne'
 

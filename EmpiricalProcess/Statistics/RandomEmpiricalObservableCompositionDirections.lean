@@ -29,10 +29,10 @@ theorem eLpNorm_two_le_of_lintegral_sq_le {P : Measure 𝒳} {f : 𝒳 → ℝ}
     (hf : AEStronglyMeasurable f P) {C : ℝ}
     (h : ∫⁻ z, ENNReal.ofReal (f z ^ 2) ∂P ≤ ENNReal.ofReal C) :
     eLpNorm f 2 P ≤ ENNReal.ofReal (Real.sqrt C) := by
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by norm_num) (by simp) hf]
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by norm_num) (by simp) hf]
   have hsq : ∀ z, ‖f z‖ₑ ^ ((2 : ℝ≥0∞).toReal) = ENNReal.ofReal (f z ^ 2) := by
     intro z
-    rw [Real.enorm_eq_ofReal_abs, ENNReal.toReal_ofNat, ENNReal.ofReal_rpow_of_nonneg
+    rw [Real.eNorm_eq_ofReal_abs, ENNReal.toReal_ofNat, ENNReal.ofReal_rpow_of_nonneg
       (abs_nonneg _) (by norm_num)]
     congr 1
     rw [show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast, sq_abs]

@@ -69,7 +69,7 @@ private theorem option_spike_exists {n : ℕ} (x : Fin n → ℝ) (j : Option (F
     have hi : x i ≠ a := fun h => ha ⟨i, h⟩
     simp [optionSpike, spike, hi]
 
-private def twoSpikeClass (q : ℝ × ℝ → ℝ) : Set (ℝ → ℝ) :=
+private noncomputable def twoSpikeClass (q : ℝ × ℝ → ℝ) : Set (ℝ → ℝ) :=
   range fun p : ℝ × ℝ => fun x => q (spike p.1 x, spike p.2 x)
 
 private theorem coefficient_sup_twoSpike (q : ℝ × ℝ → ℝ) (n : ℕ)
@@ -98,7 +98,7 @@ private theorem isPMeasurableClass_twoSpike (P : Measure ℝ) {q : ℝ × ℝ �
       ‖∑ i, e i * q (optionSpike j x i, optionSpike k x i)‖ₑ := by
     intro j k
     exact (Finset.measurable_sum _ fun i _ => (hq.comp
-      ((measurable_optionSpike j i).prodMk (measurable_optionSpike k i))).const_mul _).enorm
+      ((measurable_optionSpike j i).prodMk (measurable_optionSpike k i))).const_mul _).eNorm
   simp_rw [coefficient_sup_twoSpike]
   exact (Measurable.iSup fun j => Measurable.iSup fun k => hm j k).aemeasurable
 

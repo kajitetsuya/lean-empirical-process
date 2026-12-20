@@ -153,10 +153,10 @@ theorem supNorm_centredEval_le {𝓗 : Set (𝒳 → ℝ)} {F : 𝒳 → ℝ}
   refine iSup_le fun h => ?_
   simp only [centredEval]
   refine (enorm_sub_le).trans (add_le_add ?_ ?_)
-  · rw [Real.enorm_eq_ofReal_abs, Real.enorm_eq_ofReal_abs]
+  · rw [Real.eNorm_eq_ofReal_abs, Real.eNorm_eq_ofReal_abs]
     exact ENNReal.ofReal_le_ofReal ((hFenv h h.2 _).trans (le_abs_self _))
-  · refine (enorm_integral_le_lintegral_enorm _).trans (lintegral_mono fun x => ?_)
-    rw [Real.enorm_eq_ofReal_abs, Real.enorm_eq_ofReal_abs]
+  · refine (eNorm_integral_le_lintegral_eNorm _).trans (lintegral_mono fun x => ?_)
+    rw [Real.eNorm_eq_ofReal_abs, Real.eNorm_eq_ofReal_abs]
     exact ENNReal.ofReal_le_ofReal ((hFenv h h.2 _).trans (le_abs_self _))
 
 end CentredEval

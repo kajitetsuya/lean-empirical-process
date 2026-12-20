@@ -145,7 +145,7 @@ theorem isVCType_const_of_le {𝓕 : Set (S → ℝ)} {F : S → ℝ} {A v b : �
   have := isProbabilityMeasure_empiricalMeasure y hn
   set Q := empiricalMeasure y with hQ
   have hbn : eLpNorm (fun _ : S => b) 2 Q = ENNReal.ofReal b := by
-    rw [eLpNorm_const_two_of_isProbabilityMeasure, Real.enorm_eq_ofReal hb.le]
+    rw [eLpNorm_const_two_of_isProbabilityMeasure, Real.eNorm_eq_ofReal hb.le]
   rw [hbn, ENNReal.toReal_ofReal hb.le]
   have hA0 : 0 ≤ A := zero_le_one.trans hA
   have hAε : A ≤ A / ε := le_div_self hA0 hε0 hε1

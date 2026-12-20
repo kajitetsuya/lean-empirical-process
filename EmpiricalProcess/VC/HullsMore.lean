@@ -49,7 +49,7 @@ both in `L₂(Q)`.
 namespace EmpiricalProcess
 
 open MeasureTheory Set Filter Topology Real
-open scoped ENNReal NNReal
+open scoped ENNReal NNReal Pointwise
 
 variable {α : Type*} [MeasurableSpace α] {Q : Measure α}
 
@@ -259,7 +259,7 @@ theorem tendsto_eLpNorm_two_sub_of_abs_le {H : α → ℝ} (hH : MemLp H 2 Q) {a
   have h2 : (2 : ℝ≥0∞).toReal = 2 := by norm_num
   have he : ∀ m, eLpNorm (a m - f) 2 Q = (∫⁻ x, ‖(a m - f) x‖ₑ ^ (2 : ℝ) ∂Q) ^ (1 / (2 : ℝ)) :=
     fun m => by
-      rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top
+      rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
         ((ham m).sub hfm).aestronglyMeasurable, h2]
   simp_rw [he]
   have hlint : Tendsto (fun m => ∫⁻ x, ‖(a m - f) x‖ₑ ^ (2 : ℝ) ∂Q) atTop (𝓝 0) := by
@@ -269,10 +269,10 @@ theorem tendsto_eLpNorm_two_sub_of_abs_le {H : α → ℝ} (hH : MemLp H 2 Q) {a
       (fun m => (((ham m).sub hfm).enorm.pow_const _).aemeasurable)
       (fun m => Eventually.of_forall fun x => by
         refine ENNReal.rpow_le_rpow ?_ (by norm_num)
-        rw [Pi.sub_apply, Real.enorm_eq_ofReal_abs, Real.enorm_eq_ofReal_abs]
+        rw [Pi.sub_apply, Real.eNorm_eq_ofReal_abs, Real.eNorm_eq_ofReal_abs]
         exact ENNReal.ofReal_le_ofReal ((hb m x).trans (le_abs_self _)))
       (by
-        have := lintegral_rpow_enorm_lt_top_of_eLpNorm'_lt_top (q := 2) (by norm_num)
+        have := lintegral_rpow_eNorm_lt_top_of_eLpNorm'_lt_top (q := 2) (by norm_num)
           (f := H) (μ := Q) (by
             have h := hH.eLpNorm_lt_top
             rwa [eLpNorm_eq_eLpNorm' two_ne_zero ENNReal.ofNat_ne_top hH.aestronglyMeasurable,
@@ -282,7 +282,7 @@ theorem tendsto_eLpNorm_two_sub_of_abs_le {H : α → ℝ} (hH : MemLp H 2 Q) {a
         have h1 : Tendsto (fun m => a m x - f x) atTop (𝓝 0) := by
           simpa using (hlim x).sub_const (f x)
         have h3 := ((ENNReal.continuous_rpow_const (y := 2)).tendsto _).comp
-          ((continuous_enorm.tendsto _).comp h1)
+          ((continuous_eNorm.tendsto _).comp h1)
         simpa [Function.comp_def, ENNReal.zero_rpow_of_pos] using h3)
     simpa using this
   have h3 := ((ENNReal.continuous_rpow_const (y := 1 / 2)).tendsto _).comp hlint

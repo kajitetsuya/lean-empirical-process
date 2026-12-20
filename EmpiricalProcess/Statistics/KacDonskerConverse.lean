@@ -623,7 +623,7 @@ theorem exists_eventually_measure_lt_supNorm_kacSum_le (hB : IsPointwiseCentredB
       ring
     rw [hcast]
     refine iSup_le fun g => ?_
-    rw [Real.enorm_eq_ofReal_abs]
+    rw [Real.eNorm_eq_ofReal_abs]
     refine ENNReal.ofReal_le_ofReal ?_
     have hB0 : 0 ≤ B' := le_max_right _ _
     have hcoord : |kacProcLInf P hB hP n p.2 p.1 ⟨g, h𝓖 g.2⟩| ≤ M₁ :=
@@ -683,7 +683,7 @@ theorem exists_piSumOuterMean_centred_le_of_kac (hpm : IsPointwiseMeasurable �
   have hfin : ∀ x, supNorm (fun g : 𝓖 => (g : 𝒳 → ℝ) x - ∫ z, (g : 𝒳 → ℝ) z ∂P) ≠ ⊤ := by
     intro x
     refine ne_top_of_le_ne_top (ENNReal.ofReal_ne_top (r := (hB x).choose)) (iSup_le fun g => ?_)
-    rw [Real.enorm_eq_ofReal_abs]
+    rw [Real.eNorm_eq_ofReal_abs]
     exact ENNReal.ofReal_le_ofReal ((hB x).choose_spec (mem_range_self (⟨g, h𝓖𝓕 g.2⟩ : 𝓕)))
   obtain ⟨C, hC0, hC⟩ := exists_piSumOuterMean_le_of_kacSum_stochBounded (P := P)
     (Z := fun x (g : 𝓖) => (g : 𝒳 → ℝ) x - ∫ z, (g : 𝒳 → ℝ) z ∂P)
@@ -760,7 +760,7 @@ theorem IsKac.isDonsker (hK : IsKac P 𝓕) (hpm : IsPointwiseMeasurable 𝓕) {
     have h1 := (le_iSup (fun f : 𝓕 => ‖∑ i ∈ range p.2, ((f : 𝒳 → ℝ) (p.1 i) -
         ∫ z, (f : 𝒳 → ℝ) z ∂P) - ∑ i ∈ range n, ((f : 𝒳 → ℝ) (p.1 i) -
           ∫ z, (f : 𝒳 → ℝ) z ∂P)‖ₑ) f).trans hcon
-    rw [Real.enorm_eq_ofReal_abs, ENNReal.ofReal_le_ofReal_iff (by positivity)] at h1
+    rw [Real.eNorm_eq_ofReal_abs, ENNReal.ofReal_le_ofReal_iff (by positivity)] at h1
     calc (Real.sqrt n)⁻¹ * |∑ i ∈ range p.2, ((f : 𝒳 → ℝ) (p.1 i) - ∫ z, (f : 𝒳 → ℝ) z ∂P) -
           ∑ i ∈ range n, ((f : 𝒳 → ℝ) (p.1 i) - ∫ z, (f : 𝒳 → ℝ) z ∂P)|
         ≤ (Real.sqrt n)⁻¹ * (ε * Real.sqrt n) :=
@@ -902,7 +902,7 @@ example (P : Measure ℝ) [IsProbabilityMeasure P] :
     exact (measurable_const.indicator measurableSet_Ici).sub_const _
   · refine ne_top_of_le_ne_top (ENNReal.ofReal_ne_top (r := 2)) (iSup_le fun g => ?_)
     obtain ⟨_, ⟨q, rfl⟩⟩ := g
-    rw [Real.enorm_eq_ofReal_abs]
+    rw [Real.eNorm_eq_ofReal_abs]
     refine ENNReal.ofReal_le_ofReal ((abs_sub _ _).trans ?_)
     have h1 : |(Set.Ici (q : ℝ)).indicator (fun _ => (1 : ℝ)) x| ≤ 1 := by
       by_cases h : x ∈ Set.Ici (q : ℝ) <;> simp [Set.indicator, h]

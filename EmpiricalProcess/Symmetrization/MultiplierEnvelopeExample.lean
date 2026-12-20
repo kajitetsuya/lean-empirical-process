@@ -259,8 +259,10 @@ theorem measure_lt_abs_mul_centredCount_le {A : Set 𝒳} (hA : MeasurableSet A)
   have ht4 : 0 < t ^ 4 := by positivity
   calc canonLaw P {ω | t < |s * centredCount P A n ω|}
       ≤ canonLaw P {ω | t ^ 4 ≤ (s * centredCount P A n ω) ^ 4} := by
-        refine measure_mono fun ω (hω : t < |_|) => ?_
-        show t ^ 4 ≤ _
+        refine measure_mono ?_
+        intro ω hω
+        change t < |s * centredCount P A n ω| at hω
+        change t ^ 4 ≤ (s * centredCount P A n ω) ^ 4
         exact (pow_le_pow_left₀ ht.le hω.le 4).trans_eq
           (by rw [pow_abs, abs_of_nonneg (by positivity)])
     _ = ENNReal.ofReal ((canonLaw P).real {ω | t ^ 4 ≤ (s * centredCount P A n ω) ^ 4}) :=
@@ -356,7 +358,7 @@ noncomputable def spikeIndicator (k : ℕ) : ℕ → ℝ :=
   ({k} : Set ℕ).indicator fun _ => spikeWeight k
 
 /-- The class of spikes `{c_k 1_{{k}} : k ∈ ℕ}`. -/
-def spikeClass : Set (ℕ → ℝ) := range spikeIndicator
+noncomputable def spikeClass : Set (ℕ → ℝ) := range spikeIndicator
 
 theorem spikeIndicator_apply (k j : ℕ) :
     spikeIndicator k j = if j = k then spikeWeight k else 0 := by

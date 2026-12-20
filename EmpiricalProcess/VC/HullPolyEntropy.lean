@@ -47,7 +47,7 @@ packing conclusion is the stronger one (packing numbers bound covering numbers).
 namespace EmpiricalProcess
 
 open MeasureTheory Set Filter Topology Real
-open scoped ENNReal NNReal
+open scoped ENNReal NNReal Pointwise
 
 variable {α : Type*} [MeasurableSpace α] {Q : Measure α}
 

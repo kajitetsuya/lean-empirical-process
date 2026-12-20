@@ -249,7 +249,7 @@ theorem gammaFunctional_le_iSup_finset (p : ℝ) :
 theorem gammaFunctional_eq_iSup_finset (p : ℝ) :
     gammaFunctional T p = ⨆ F : Finset T, gammaFunctional F p :=
   le_antisymm (gammaFunctional_le_iSup_finset p) (iSup_le fun _ =>
-    MajorizingMeasureLower.gammaFunctional_le_of_isometry isometry_subtype_coe p)
+    MajorizingMeasureLower.gammaFunctional_le_of_isometry isometry_subtypeVal p)
 
 end Finite
 
@@ -313,7 +313,7 @@ theorem exists_map_eq_map_gaussPi {ι : Type*} [Fintype ι] {X : ι → Ω → �
   have hXv : AEMeasurable (fun ω i => X i ω) P := AEMeasurable.of_eval hX.aemeasurable
   set ψ : (ι → ℝ) → (ι → ℝ) := fun x i => m i + ∑ k, A i k * x k with hψ
   have hψc : Continuous ψ := continuous_pi fun i => continuous_const.add
-    (continuous_finsetSum _ fun k _ => continuous_const.mul (continuous_apply k))
+    (continuous_finsetSum Finset.univ fun k _ => continuous_const.mul (continuous_apply k))
   have hlaw' : P.map (fun ω i => X i ω) = (gaussPi ι).map ψ := by
     have h1 : (fun ω i => X i ω) = ofLp ∘ (fun ω => toLp 2 (fun i => X i ω)) := rfl
     have h2 : ψ = ofLp ∘ (fun x => m + Matrix.toEuclideanCLM (𝕜 := ℝ) A x) ∘ toLp 2 := by
@@ -423,7 +423,7 @@ theorem gammaFunctional_le_lintegral_iSup_enorm_sub_of_finite {T : Type*} [Pseud
   -- the law of `Y` and the symmetrization removing the means
   set ψ : (Fin d → ℝ) → (Fin d → ℝ) := fun x i => μY i + ∑ k, a i k * x k with hψ
   have hψc : Continuous ψ := continuous_pi fun i => continuous_const.add
-    (continuous_finsetSum _ fun k _ => continuous_const.mul (continuous_apply k))
+    (continuous_finsetSum Finset.univ fun k _ => continuous_const.mul (continuous_apply k))
   set H : (Fin d → ℝ) → ℝ := fun y => ⨆ s, ⨆ t, |y (e s) - y (e t)| with hH
   have hHm : Measurable H := Measurable.iSup fun s => Measurable.iSup fun t =>
     ((continuous_apply (e s)).sub (continuous_apply (e t))).abs.measurable
@@ -475,7 +475,7 @@ theorem gammaFunctional_le_lintegral_iSup_enorm_sub_of_finite {T : Type*} [Pseud
   have hψeq : (fun x i => (∫ ω, Y i ω ∂P) + ∑ k, a i k * x k) = ψ := rfl
   rw [← lintegral_map hHm' hψc.measurable, ← hψeq, ← hlaw, lintegral_map' hHm'.aemeasurable hYv]
   refine lintegral_mono fun ω => ofReal_iSup_iSup_le fun s t => ?_
-  simp only [Y, Equiv.symm_apply_apply, ← Real.enorm_eq_ofReal_abs]
+  simp only [Y, Equiv.symm_apply_apply, ← Real.eNorm_eq_ofReal_abs]
   exact le_iSup₂ (f := fun s t => ‖X s ω - X t ω‖ₑ) s t
 
 /-- **Proposition 2.2.18, lower inequality, for general Gaussian processes** (van der Vaart and
@@ -546,9 +546,9 @@ theorem gammaFunctional_le_integral_iSup_abs_sub_of_isGaussianProcess {T : Type*
     intro ω
     refine le_antisymm (iSup_le fun s => iSup_le fun t => ?_)
       (ofReal_iSup_iSup_le fun s t => ?_)
-    · rw [Real.enorm_eq_ofReal_abs]
+    · rw [Real.eNorm_eq_ofReal_abs]
       exact ENNReal.ofReal_le_ofReal (le_sup ω s t)
-    · rw [← Real.enorm_eq_ofReal_abs]
+    · rw [← Real.eNorm_eq_ofReal_abs]
       exact le_iSup₂ (f := fun s t => ‖X s ω - X t ω‖ₑ) s t
   refine (gammaFunctional_le_lintegral_iSup_enorm_sub hX hd).trans (le_of_eq ?_)
   simp_rw [heq]

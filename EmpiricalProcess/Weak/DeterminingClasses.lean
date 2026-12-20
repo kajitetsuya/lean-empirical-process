@@ -54,7 +54,7 @@ finite type `ι`.
 namespace EmpiricalProcess
 
 open MeasureTheory Filter Topology Set
-open scoped BoundedContinuousFunction
+open scoped BoundedContinuousFunction Pointwise
 
 /-! ### Weak convergence from tightness and identification of the limit points -/
 
@@ -603,7 +603,7 @@ theorem ext_of_integral_expNegPos {ρ L : Measure (EuclideanSpace ℝ ι)} [IsFi
   have hOc : IsClosed O := isClosed_nonnegOrthant
   have : CompleteSpace O := hOc.completeSpace_coe
   have hemb : MeasurableEmbedding (Subtype.val : O → EuclideanSpace ℝ ι) :=
-    MeasurableEmbedding.subtype_coe hOc.measurableSet
+    MeasurableEmbedding.subtypeVal hOc.measurableSet
   have hmap : ∀ (π : Measure (EuclideanSpace ℝ ι)), π Oᶜ = 0 →
       (π.comap Subtype.val).map Subtype.val = π := fun π hπ => by
     rw [hemb.map_comap, Subtype.range_coe]
@@ -614,7 +614,7 @@ theorem ext_of_integral_expNegPos {ρ L : Measure (EuclideanSpace ℝ ι)} [IsFi
   -- the multiplicative family `m ↦ exp(−⟨m, ·⟩)` restricted to the orthant
   let e : Multiplicative (ι → ℕ) →* (O →ᵇ ℝ) :=
     { toFun := fun m => (expNegPos (Multiplicative.toAdd m)).compContinuous
-        ⟨Subtype.val, continuous_subtype_val⟩
+        ⟨Subtype.val, continuous_subtypeVal⟩
       map_one' := by ext x; simp [expNegPos_apply]
       map_mul' := fun m m' => by
         ext x
@@ -668,7 +668,7 @@ theorem ext_of_integral_expNegPos {ρ L : Measure (EuclideanSpace ℝ ι)} [IsFi
       rw [integral_add (f.integrable _) (g.integrable _),
         integral_add (f.integrable _) (g.integrable _), hf, hg]
     · intro c f _ hf
-      simp only [BoundedContinuousFunction.coe_smul, smul_eq_mul]
+      simp only [BoundedContinuousFunction.coe_smul, Pi.smul_apply, smul_eq_mul]
       rw [integral_const_mul, integral_const_mul, hf]
 
 theorem expNegPos_nsmul (m : ι → ℕ) (i : ℕ) : expNegPos (i • m) = expNegPos m ^ i := by
@@ -848,7 +848,8 @@ theorem tendsto_of_tendsto_integral_expNegPos {ν : ℕ → ProbabilityMeasure (
     Tendsto ν atTop (𝓝 L) := by
   refine tendsto_of_isTightMeasureSet_of_forall_ultrafilter ?_ fun U ρ hU hρ => ?_
   · have := isTightMeasureSet_of_tendsto_integral_expNegPos
-      (ν := fun n => (ν n : Measure (EuclideanSpace ℝ ι))) (L := (L : Measure _)) hν h
+      (ι := ι) (ν := fun n => (ν n : Measure (EuclideanSpace ℝ ι)))
+      (L := (L : Measure (EuclideanSpace ℝ ι))) hν h
     simpa [range] using this
   · have hρO : (ρ : Measure (EuclideanSpace ℝ ι)) nonnegOrthantᶜ = 0 := by
       refine le_antisymm ?_ zero_le

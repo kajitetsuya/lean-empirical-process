@@ -114,12 +114,11 @@ theorem tendsto_leInd_of_ge {u : ℕ → ℝ} {s : ℝ} (hge : ∀ k, s ≤ u k)
 theorem indicator_Ioc_eq_leInd_sub {a b : ℝ} (hab : a ≤ b) (x : ℝ) :
     (Ioc a b).indicator 1 x = leInd b x - leInd a x := by
   rcases le_or_gt x a with h1 | h1
-  · rw [leInd_of_le h1, leInd_of_le (h1.trans hab), indicator_of_notMem (fun h => (not_lt.2 h1)
-      h.1)]; ring
+  · rw [leInd_of_le h1, leInd_of_le (h1.trans hab), indicator_of_notMem (show x ∉ Ioc a b from fun h => (not_lt.2 h1) h.1)]; ring
   rcases le_or_gt x b with h2 | h2
   · rw [leInd_of_lt h1, leInd_of_le h2, indicator_of_mem (show x ∈ Ioc a b from ⟨h1, h2⟩)]
     simp
-  · rw [leInd_of_lt h1, leInd_of_lt h2, indicator_of_notMem (fun h => (not_le.2 h2) h.2)]; ring
+  · rw [leInd_of_lt h1, leInd_of_lt h2, indicator_of_notMem (show x ∉ Ioc a b from fun h => (not_le.2 h2) h.2)]; ring
 
 end Indicator
 

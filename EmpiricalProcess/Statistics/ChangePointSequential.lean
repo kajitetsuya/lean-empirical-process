@@ -795,7 +795,7 @@ theorem integral_prod_natCeil_eq_of_integrable {n : ℕ} (hn : 0 < n) {G : 𝒳 
   have hci : Integrable (fun z : 𝒳 × ℝ => G z.1 (⌈(n : ℝ) * z.2⌉₊ / n)) ν₂ := by
     refine ⟨hcm.aestronglyMeasurable, ?_⟩
     rw [hasFiniteIntegral_def]
-    have := lintegral_prod_natCeil_eq (P := P) hn (F := fun x t => ‖G x t‖ₑ) hG.enorm
+    have := lintegral_prod_natCeil_eq (P := P) hn (F := fun x t => ‖G x t‖ₑ) hG.eNorm
     exact (le_of_eq this).trans_lt (ENNReal.mul_lt_top (ENNReal.inv_lt_top.2
       (by exact_mod_cast hn)) (ENNReal.sum_lt_top.2 fun i _ => (hGi i).2))
   have hp := integral_prod_natCeil_eq (P := P) hn (G := fun x t => max (G x t) 0)

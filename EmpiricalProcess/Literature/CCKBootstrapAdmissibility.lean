@@ -343,8 +343,10 @@ private theorem exists_efron_gaussian_source_cube [NeZero n] [NeZero p] {f : T �
   have hB : ∀ j k, (B * B.transpose) j k =
       ∫ x, f (τ j) x * f (τ k) x ∂μ - (∫ x, f (τ j) x ∂μ) * ∫ x, f (τ k) x ∂μ :=
     fun j k => (hBC j k).trans (hGcov j k)
-  have hρs : Q.real {ω' | r₂ < Ds ω'} ≤ ρ₂ :=
-    (measureReal_congr (hDeq.fun_comp (fun x => r₂ < x))).trans_le hρ₂
+  have hρs : Q.real {ω' | r₂ < Ds ω'} ≤ ρ₂ := by
+    refine le_trans (measureReal_congr ?_).le hρ₂
+    filter_upwards [hDeq] with ω hω
+    simp only [Set.mem_ofPred_eq, hω]
   obtain ⟨W, hW, hlaw, hbad⟩ :=
     exists_efron_fixedNet_source_cube hfm hFm hF0 hfF hF2
       hq hb hFq hmq hsig hsigb hf2 hf3 hf4i hf4 hA hv hVC hc B hB hGsm hGslaw
@@ -394,13 +396,13 @@ private lemma toReal_eLpNorm_two_le_of_integral_rpow_le {S : Type*} [MeasurableS
   have h1 : eLpNorm F 2 μ ≤ eLpNorm F (ENNReal.ofReal q) μ :=
     eLpNorm_le_eLpNorm_of_exponent_le h2q
   have h2 : eLpNorm F (ENNReal.ofReal q) μ ≤ ENNReal.ofReal b := by
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by simpa using hq0) ENNReal.ofReal_ne_top
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simpa using hq0) ENNReal.ofReal_ne_top
       hFm.aestronglyMeasurable,
       ENNReal.toReal_ofReal hq0.le]
     have hl : ∫⁻ x, ‖F x‖ₑ ^ q ∂μ = ENNReal.ofReal (∫ x, |F x| ^ q ∂μ) := by
       rw [ofReal_integral_eq_lintegral_ofReal hFq (Eventually.of_forall fun x => by positivity)]
       refine lintegral_congr fun x => ?_
-      rw [Real.enorm_eq_ofReal_abs, ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _) hq0.le]
+      rw [Real.eNorm_eq_ofReal_abs, ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _) hq0.le]
     rw [hl]
     calc ENNReal.ofReal (∫ x, |F x| ^ q ∂μ) ^ (1 / q) ≤ ENNReal.ofReal (b ^ q) ^ (1 / q) :=
           ENNReal.rpow_le_rpow (ENNReal.ofReal_le_ofReal hmq) (by positivity)

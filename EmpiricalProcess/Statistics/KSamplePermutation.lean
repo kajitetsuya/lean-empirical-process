@@ -616,7 +616,7 @@ theorem tendsto_charFun_unifLaw_kSamplePermVec (c : Fin d → 𝒳 → ℝ) {n :
   refine hcf.congr' ?_
   filter_upwards [hN2] with m hm
   rw [charFun_unifLaw, combCharFun, Fintype.card_perm, Fintype.card_fin]
-  congr 1
+  apply congrArg (fun z : ℂ => ((∑ l, n m l : ℕ).factorial : ℂ)⁻¹ * z)
   refine Finset.sum_congr rfl fun σ _ => ?_
   rw [inner_kSamplePermVec c (n m) (z m) σ t (by omega)]
 
@@ -810,8 +810,8 @@ private theorem charFun_map_permProj {S : Matrix (Fin d) (Fin d) ℝ} (hS : S.Po
         (WithLp.toLp 2 (permProj r t.ofLp)) := by
     rw [charFun_apply, charFun_apply, integral_map (by fun_prop) (by fun_prop),
       integral_map hm.aemeasurable (by fun_prop), integral_map (by fun_prop) (by fun_prop)]
-    congr 1
-    funext y
+    apply integral_congr_ae
+    filter_upwards with y
     rw [← inner_toLp_permProj r y t.ofLp]
   have hq : ∀ j, charFun (multivariateGaussian 0 S)
       ((WithLp.toLp 2 (permProj r t.ofLp) :
@@ -900,7 +900,7 @@ private theorem weakConv_coordVec_kSamplePermProc (hG : ∀ f ∈ 𝓕, ∀ z, |
         (show Continuous fun y => h (Φ (WithLp.toLp 2 y)) from
           (h.continuous.comp hΦ).comp (PiLp.continuous_toLp 2 _)).aestronglyMeasurable,
       integral_map (show Continuous (kSampleQuad (d := d) fun j => √(r j)) from
-        continuous_kSampleQuad.comp (continuous_const.prodMk continuous_id)).measurable.aemeasurable
+        by unfold kSampleQuad; fun_prop).measurable.aemeasurable
         h.continuous.aestronglyMeasurable]
     rfl
   -- the empirical covariances are bounded
@@ -975,7 +975,7 @@ private theorem weakConv_coordVec_kSamplePermProc (hG : ∀ f ∈ 𝓕, ∀ z, |
       intro i
       rw [kSampleBlockLaw, map_unifLaw _ (continuous_coordVec c).measurable, charFun_unifLaw,
         charFun_unifLaw]
-      congr 1
+      apply congrArg (fun z : ℂ => (Fintype.card (Equiv.Perm (Fin (∑ l, n (ns (ψ i)) l))) : ℂ)⁻¹ * z)
       refine Finset.sum_congr rfl fun σ _ => ?_
       rw [inner_toLp_single, hc', kSamplePermVec_ofLp hG _ _ σ c j]
       rfl

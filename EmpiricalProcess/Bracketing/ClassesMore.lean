@@ -196,9 +196,10 @@ theorem lpBracketingNumber_le_of_partition_weights {Q : Measure 𝒳} [IsFiniteM
       (by positivity), Real.mul_rpow (by positivity) hSsum0, ← Real.rpow_mul hε.le,
       mul_one_div_cancel hr0.ne', Real.rpow_one]
   have hwL : MemLp (fun x => ε * a (κ x)) (ENNReal.ofReal r) Q := by
-    rw [memLp_iff, hsize]; exact ENNReal.ofReal_lt_top
+    rw [memLp_iff_eLpNorm_of_ne_zero (ENNReal.ofReal_pos.2 hr0).ne', hsize]; exact ENNReal.ofReal_lt_top
   have hN := lpBracketingNumber_le_of_partition (Q := Q) (p := ENNReal.ofReal r) (F := F) hκ J₀
-    S hSm hSL (fun j => ε * a j) (fun j => (mul_pos hε (ha j)).le) hwL hnet hout (η := η) (by
+    S hSm (fun j hj g hg => (hSL j hj g hg).eLpNorm_lt_top) (fun j => ε * a j)
+    (fun j => (mul_pos hε (ha j)).le) hwL.eLpNorm_lt_top hnet hout (η := η) (by
       rw [hsize, show (2 : ℝ≥0∞) = ENNReal.ofReal 2 by simp, ← ENNReal.ofReal_mul (by norm_num),
         ← mul_assoc]
       exact hη)

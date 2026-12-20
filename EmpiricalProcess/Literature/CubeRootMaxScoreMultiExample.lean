@@ -102,7 +102,8 @@ theorem tendsto_near_msVecEstimator [MeasurableSpace E] (P : Measure (Bool × �
         (n : ℝ)⁻¹ * ∑ i, msCritVec θ (x i)}) atTop (𝓝 0) := by
   refine tendsto_const_nhds.congr fun n => ?_
   symm
-  convert measure_empty (μ := Measure.pi fun _ : Fin n => P)
+  refine Eq.trans (congrArg (fun s => (Measure.pi fun _ : Fin n => P) s) ?_)
+    (measure_empty (μ := Measure.pi fun _ : Fin n => P))
   ext x
   simp only [mem_ofPred_eq, mem_empty_iff_false, iff_false, not_exists, not_and, not_lt]
   intro θ hθ
@@ -401,8 +402,8 @@ theorem msCov_msVecExample (s t : E2) :
       (continuous_id.inner continuous_const).measurable.comp hv
     refine (measurable_msVecDensity.comp (hv.prodMk (hi msVecTheta0).neg)).mul ?_
     unfold twoSidedBrownianCov
-    exact measurable_const.mul ((((hi s).min (hi t)).sub ((hi s).min measurable_const)).sub
-      (measurable_const.min (hi t)))
+    exact measurable_const.mul ((((hi s).min (hi t)).sub ((hi s).min (measurable_const (a := 0)))).sub
+      ((measurable_const (a := 0)).min (hi t)))
   rw [msCov, integral_msVecExample hm (fun j => by
     simp only [msVecEmbed]; exact integrable_const _)]
   have hu : ermExample.real (univ : Set (Bool × ℝ)) = 1 := by simp [Measure.real]

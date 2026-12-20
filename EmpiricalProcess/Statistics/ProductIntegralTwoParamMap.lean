@@ -296,7 +296,6 @@ theorem prodIntFromDeriv_apply (hA : BoundedVariationOn (⇑A) univ) {α : LInf 
     (boundedVariationOn_cutLeft hα s), stieltjesInt_cutLeft hα s _ measurableSet_Iic,
     Iic_inter_Ioi]
   refine stieltjesInt_congr_fun fun u hu => ?_
-  simp only
   rw [prodIntFrom_cutLeft hA hu.1.le]
   rfl
 

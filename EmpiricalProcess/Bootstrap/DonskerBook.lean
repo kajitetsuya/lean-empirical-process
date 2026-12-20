@@ -143,7 +143,7 @@ theorem tendsto_sq_mul_measure_lt_supNorm_centredEval_of_empProcLInfOf
   have hfin : ∀ᵐ ω ∂canonLaw P, supNorm (Z 0 ω) ≠ ⊤ := ae_of_all _ fun ω => by
     refine ne_top_of_le_ne_top (ENNReal.ofReal_ne_top (r := (hB (canonSample 0 ω)).choose))
       (iSup_le fun h => ?_)
-    rw [Real.enorm_eq_ofReal_abs]
+    rw [Real.eNorm_eq_ofReal_abs]
     exact ENNReal.ofReal_le_ofReal
       ((hB (canonSample 0 ω)).choose_spec (mem_range_self (⟨h, h𝓖𝓕 h.2⟩ : 𝓕)))
   refine tendsto_sq_mul_measure_lt_supNorm hZm hZind hZid hfin ?_
@@ -220,9 +220,9 @@ theorem IsDonsker.exists_integrable_envelope (hD : IsDonsker P 𝓕)
   set V : 𝒳 → ℝ≥0∞ := fun z => supNorm fun g : 𝓖 => (g : 𝒳 → ℝ) z - ∫ y, (g : 𝒳 → ℝ) y ∂P
     with hVdef
   have hVm : Measurable V :=
-    Measurable.iSup fun g => ((hFm g (h𝓖𝓕 g.2)).sub_const _).enorm
+    Measurable.iSup fun g => ((hFm g (h𝓖𝓕 g.2)).sub_const _).eNorm
   have hVle : ∀ z, V z ≤ ENNReal.ofReal (hB z).choose := fun z => iSup_le fun g => by
-    rw [Real.enorm_eq_ofReal_abs]
+    rw [Real.eNorm_eq_ofReal_abs]
     exact ENNReal.ofReal_le_ofReal ((hB z).choose_spec (mem_range_self (⟨g, h𝓖𝓕 g.2⟩ : 𝓕)))
   have hVne : ∀ z, V z ≠ ⊤ := fun z => ne_top_of_le_ne_top ENNReal.ofReal_ne_top (hVle z)
   have hwmP : Tendsto (fun t : ℝ≥0 => (t : ℝ≥0∞) ^ 2 * P {z | (t : ℝ≥0∞) < V z}) atTop

@@ -313,7 +313,7 @@ theorem lintegral_ofReal_abs_sum_boolSign_le (k : ℕ) :
       = ∫⁻ e, ENNReal.ofReal (√(k : ℝ))⁻¹ * ‖∑ i, boolSign (e i) * a i‖ₑ
           ∂(rademacherMeasure k) := lintegral_congr fun e => by
         simp only [hai, mul_one]
-        rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_mul hc, abs_mul, abs_of_nonneg hc]
+        rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_mul hc, abs_mul, abs_of_nonneg hc]
     _ = ENNReal.ofReal (√(k : ℝ))⁻¹ * ∫⁻ e, ‖∑ i, boolSign (e i) * a i‖ₑ
           ∂(rademacherMeasure k) := lintegral_const_mul' _ _ ENNReal.ofReal_ne_top
     _ ≤ ENNReal.ofReal (√(k : ℝ))⁻¹ * ‖a‖ₑ := by gcongr; exact lintegral_enorm_sum_boolSign_le a
@@ -372,7 +372,7 @@ theorem radSupMean_le_symmetrizedSupCentered (P : Measure 𝒳) (𝓗 : Set (�
             ENNReal.ofReal |m| * R e := by
           rw [ENNReal.ofReal_add (by positivity) (by positivity),
             ENNReal.ofReal_mul (Real.sqrt_nonneg _), ENNReal.ofReal_mul (abs_nonneg _),
-            Real.enorm_eq_ofReal_abs]
+            Real.eNorm_eq_ofReal_abs]
       _ ≤ ENNReal.ofReal (√(k : ℝ)) * S e + c * R e := by
           gcongr
           exact hc h hh
@@ -398,7 +398,7 @@ theorem empProcSup_eq_ofReal_sqrt_mul_empiricalSup (P : Measure 𝒳) (𝓗 : Se
   refine iSup_congr fun h => iSup_congr fun _ => ?_
   have h2 : √(k : ℝ) * (k : ℝ)⁻¹ = (√(k : ℝ))⁻¹ := by
     rw [← div_eq_mul_inv, Real.sqrt_div_self', one_div]
-  rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_mul (Real.sqrt_nonneg _), ←
+  rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_mul (Real.sqrt_nonneg _), ←
     abs_of_nonneg (Real.sqrt_nonneg (k : ℝ)), ← abs_mul, ← mul_assoc, h2, empProc]
 
 /-- `pairDiff 𝓕 P δ` is the class `𝓕_δ = closeDiffs P 𝓕 δ`. -/
@@ -415,9 +415,9 @@ theorem pairDiff_eq_closeDiffs (𝓕 : Set (𝒳 → ℝ)) (P : Measure 𝒳) (�
 theorem ofReal_abs_integral_le_eLpNorm_two (P : Measure 𝒳) [IsProbabilityMeasure P]
     {h : 𝒳 → ℝ} (hh : AEStronglyMeasurable h P) :
     ENNReal.ofReal |∫ z, h z ∂P| ≤ eLpNorm h 2 P := by
-  rw [← Real.enorm_eq_ofReal_abs]
-  calc ‖∫ z, h z ∂P‖ₑ ≤ ∫⁻ z, ‖h z‖ₑ ∂P := enorm_integral_le_lintegral_enorm _
-    _ = eLpNorm h 1 P := (eLpNorm_one_eq_lintegral_enorm hh).symm
+  rw [← Real.eNorm_eq_ofReal_abs]
+  calc ‖∫ z, h z ∂P‖ₑ ≤ ∫⁻ z, ‖h z‖ₑ ∂P := eNorm_integral_le_lintegral_eNorm _
+    _ = eLpNorm h 1 P := (eLpNorm_one_eq_lintegral_eNorm hh).symm
     _ ≤ eLpNorm h 2 P := eLpNorm_le_eLpNorm_of_exponent_le one_le_two
 
 /-- **The Rademacher average of `𝓕_δ` in mean is controlled by the empirical process**

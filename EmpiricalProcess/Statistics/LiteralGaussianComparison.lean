@@ -62,7 +62,7 @@ private theorem finite_gaussian_absSup_le {J : Type*}
       simp [A, c, negP, Matrix.mulVec, dotProduct, Finset.sum_neg_distrib]
     rw [hep] at hp
     rw [hen] at hn
-    rw [Real.enorm_eq_ofReal_abs]
+    rw [Real.eNorm_eq_ofReal_abs]
     exact ENNReal.ofReal_le_ofReal (abs_le.2 ⟨by linarith, hp⟩)
   have hAB : ∫ g, vmax (A *ᵥ g) ∂gaussPi (Fin n) ≤
       ∫ g, vmax (B *ᵥ g) ∂gaussPi (Fin m) :=
@@ -74,9 +74,9 @@ private theorem finite_gaussian_absSup_le {J : Type*}
     _ ≤ ENNReal.ofReal (∫ g, vmax (B *ᵥ g) ∂gaussPi (Fin m)) :=
       ENNReal.ofReal_le_ofReal hAB
     _ ≤ ‖∫ g, vmax (B *ᵥ g) ∂gaussPi (Fin m)‖ₑ := by
-      rw [Real.enorm_eq_ofReal_abs]
+      rw [Real.eNorm_eq_ofReal_abs]
       exact ENNReal.ofReal_le_ofReal (le_abs_self _)
-    _ ≤ ∫⁻ g, ‖vmax (B *ᵥ g)‖ₑ ∂gaussPi (Fin m) := enorm_integral_le_lintegral_enorm _
+    _ ≤ ∫⁻ g, ‖vmax (B *ᵥ g)‖ₑ ∂gaussPi (Fin m) := eNorm_integral_le_lintegral_eNorm _
     _ ≤ _ := by
       refine lintegral_mono fun g => ?_
       obtain ⟨j, _hj, he⟩ := Finset.exists_mem_eq_sup' Finset.univ_nonempty (B *ᵥ g)
@@ -133,7 +133,7 @@ theorem lintegral_literal_gaussian_absSup_le
       fun g => biSup_mono fun p hp => Finset.mem_union_right _ hp⟩
   have hpoint : ∀ g, (⨆ p : S, ‖∑ i, p.1.1 i * g i‖ₑ) = ⨆ T : Finset D, f T g := by
     intro g
-    simp only [f, Real.enorm_eq_ofReal_abs]
+    simp only [f, Real.eNorm_eq_ofReal_abs]
     rw [hnorm]
     exact iSup_eq_iSup_finset _
   calc _ = ∫⁻ g, ⨆ T : Finset D, f T g ∂gaussPi (Fin n) := lintegral_congr hpoint

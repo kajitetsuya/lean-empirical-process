@@ -455,7 +455,6 @@ theorem prekopaLeindler_midpoint_stdGaussianProd (n : ℕ) :
         rw [hofReal]
         congr 1 with s
         simp [MeasurableEquiv.piFinSuccAbove_symm_apply]
-        rfl
     obtain ⟨hFm, hF0, hF1, hFe, hFi⟩ := hS f hfm hf1
     obtain ⟨hGm, hG0, hG1, hGe, hGi⟩ := hS g hgm hg1
     obtain ⟨hHm, hH0, hH1, hHe, hHi⟩ := hS h hhm hh1

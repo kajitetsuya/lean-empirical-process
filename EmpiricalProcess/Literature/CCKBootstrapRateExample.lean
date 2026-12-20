@@ -65,7 +65,7 @@ instance : IsProbabilityMeasure ratePointLaw := by
 
 lemma integral_ratePointLaw (h : ℝ → ℝ) : ∫ x, h x ∂ratePointLaw = (h 1 + h (-1)) / 2 := by
   rw [ratePointLaw, integral_smul_measure,
-    integral_add_measure (integrable_dirac enorm_lt_top) (integrable_dirac enorm_lt_top),
+    integral_add_measure (integrable_dirac eNorm_lt_top) (integrable_dirac eNorm_lt_top),
     integral_dirac, integral_dirac]
   simp only [ENNReal.toReal_inv, ENNReal.toReal_ofNat, smul_eq_mul]
   ring

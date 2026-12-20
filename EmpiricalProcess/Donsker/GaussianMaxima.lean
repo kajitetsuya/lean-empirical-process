@@ -58,7 +58,10 @@ theorem measure_lt_abs_iSup_abs_sub_integral_le_subGaussianTail {Ω : Type*} [Me
   have hne : ENNReal.ofReal σ ≠ 0 := by simpa using hσ
   rw [subGaussianTail, ENNReal.toReal_ofReal hσ.le, neg_div]
   simp only [hne, ↓reduceIte]
-  exact (measure_mono fun ω (hω : x < _) => le_of_lt hω).trans h
+  refine le_trans (measure_mono ?_) h
+  intro ω hω
+  simp only [Set.mem_ofPred_eq] at hω ⊢
+  exact hω.le
 
 /-- **Lemma 2.10.18, general form** (p. 287) for suprema of Gaussian processes: there are
 universal constants `C₁, C₂` such that for Gaussian processes `Z₁, …, Zₘ` on countable index

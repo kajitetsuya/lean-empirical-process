@@ -250,7 +250,7 @@ theorem wSup_mul_le_lintegral {ι : Type*} [Fintype ι] (𝓗 : Set (𝒳 → �
     Finset.sum_congr rfl fun i _ => mul_assoc _ _ _
   simp only [h2] at h1
   rw [h3, h1]
-  refine (enorm_integral_le_lintegral_enorm _).trans (lintegral_mono fun t => ?_)
+  refine (eNorm_integral_le_lintegral_eNorm _).trans (lintegral_mono fun t => ?_)
   exact le_iSup₂_of_le h hh le_rfl
 
 /-- `#{i : |wᵢ| > t}`. -/
@@ -317,7 +317,7 @@ theorem radMean_le (hc : 𝓗.Countable) (hm : ∀ h ∈ 𝓗, Measurable h) (k 
   calc _ ≤ ∫⁻ z, ∑ j, (fun x : 𝒳 => ⨆ h ∈ 𝓗, ‖h x‖ₑ) (z j).1
           ∂Measure.pi fun _ : Fin k => P.prod boolUniform := by
         refine lintegral_mono fun z => iSup₂_le fun h hh => ?_
-        refine (enorm_sum_le _ _).trans (Finset.sum_le_sum fun j _ => ?_)
+        refine (eNorm_sum_le _ _).trans (Finset.sum_le_sum fun j _ => ?_)
         rw [enorm_boolSign_mul]
         exact le_iSup₂_of_le (f := fun h _ => ‖h (z j).1‖ₑ) h hh le_rfl
     _ = ∑ j : Fin k, envMean P 𝓗 := by
@@ -398,7 +398,7 @@ theorem radMean_card_le (hc : 𝓗.Countable) (hm : ∀ h ∈ 𝓗, Measurable h
       ring
     calc 2 * ‖∑ i ∈ S, boolSign (z i).2 * h (z i).1‖ₑ
         = ‖2 * ∑ i ∈ S, boolSign (z i).2 * h (z i).1‖ₑ := by
-          rw [enorm_mul, Real.enorm_eq_ofReal (by norm_num : (0 : ℝ) ≤ 2), ENNReal.ofReal_ofNat]
+          rw [eNorm_mul, Real.eNorm_eq_ofReal (by norm_num : (0 : ℝ) ≤ 2), ENNReal.ofReal_ofNat]
       _ = ‖(∑ i, boolSign (z i).2 * h (z i).1) + ∑ i, boolSign (T z i).2 * h (T z i).1‖ₑ := by
           rw [hsplit]
       _ ≤ _ := enorm_add_le _ _
@@ -516,7 +516,7 @@ theorem signedMean_le (hc : 𝓗.Countable) (hm : ∀ h ∈ 𝓗, Measurable h) 
                   omega
                 have hiM : |w i| ≤ (M : ℝ) := by
                   have := Finset.le_sup (f := fun i => ‖w i‖₊) (Finset.mem_univ i)
-                  rw [← NNReal.coe_le_coe, coe_nnnorm, Real.norm_eq_abs] at this
+                  rw [← NNReal.coe_le_coe, coe_nnNorm, Real.norm_eq_abs] at this
                   exact this
                 rw [Set.indicator_of_mem (show t ∈ Iio (M : ℝ) from hi.trans_le hiM)]
               · exact bot_le
@@ -669,6 +669,18 @@ theorem measurable_signedIntegrand (hc : 𝓗.Countable) (hm : ∀ h ∈ 𝓗, M
         measurable_snd))))
     (fun i => measurable_fst.comp ((measurable_pi_apply i).comp measurable_snd))
 
+private theorem integral_abs_of_map {α : Type*} [MeasurableSpace α] {μ : Measure α}
+    {Q : Measure ℝ} {f : α → ℝ} (hf : MeasurePreserving f μ Q) :
+    ∫ x, |f x| ∂μ = ∫ x, |x| ∂Q := by
+  have h := integral_map (μ := μ) (f := fun x : ℝ => |x|) hf.measurable.aemeasurable
+    continuous_abs.aestronglyMeasurable
+  rw [hf.map_eq] at h
+  exact h.symm
+
+private theorem integral_abs_eval (Q : Measure ℝ) [IsProbabilityMeasure Q] {n : ℕ}
+    (i : Fin n) : ∫ ξ : Fin n → ℝ, |ξ i| ∂(Measure.pi fun _ => Q) = ∫ x, |x| ∂Q := by
+  exact integral_abs_of_map (measurePreserving_eval (fun _ : Fin n => Q) i)
+
 /-- **Lemma 2.9.1, left inequality, for Rademacher-signed multipliers** (p. 267, first display
 of the proof): for arbitrary integrable i.i.d. multipliers `ξᵢ ∼ Q` independent of the data,
 `‖ξ‖₁ E‖∑ᵢ εᵢ Zᵢ‖_𝓗 ≤ E‖∑ᵢ εᵢ ξᵢ Zᵢ‖_𝓗` (Jensen's inequality over `ξ` given the data and
@@ -681,7 +693,7 @@ theorem lintegral_enorm_mul_radMean_le (hc : 𝓗.Countable) (hm : ∀ h ∈ �
   set c := ∫ x, |x| ∂Q with hcdef
   have hc0 : 0 ≤ c := integral_nonneg fun _ => abs_nonneg _
   have hm1 : ∫⁻ x, ‖x‖ₑ ∂Q = ENNReal.ofReal c := by
-    have := ofReal_integral_norm_eq_lintegral_enorm hQ
+    have := ofReal_integral_norm_eq_lintegral_eNorm hQ
     simp only [id, Real.norm_eq_abs] at this
     rw [hcdef, this]
   have hGa : Measurable fun p : (Fin n → 𝒳 × Bool) × (Fin n → ℝ) =>
@@ -699,10 +711,7 @@ theorem lintegral_enorm_mul_radMean_le (hc : 𝓗.Countable) (hm : ∀ h ∈ �
       (measurable_pi_apply i))) (fun i => measurable_fst.comp (measurable_pi_apply i))
   have hint : ∀ i : Fin n, ∫ ξ, |ξ i| ∂Qn = c := by
     intro i
-    have := integral_map (μ := Qn) (measurable_pi_apply i).aemeasurable
-      (continuous_abs.aestronglyMeasurable (μ := Qn.map fun ξ => ξ i))
-    rw [(measurePreserving_eval (fun _ : Fin n => Q) i).map_eq] at this
-    exact this.symm
+    exact integral_abs_eval Q i
   have hpt : ∀ z : Fin n → 𝒳 × Bool, ENNReal.ofReal c *
       wSup 𝓗 (fun j => boolSign (z j).2) (fun j => (z j).1) ≤
       ∫⁻ ξ, wSup 𝓗 (fun i => |ξ i| * boolSign (z i).2) (fun i => (z i).1) ∂Qn := by
@@ -721,10 +730,10 @@ theorem lintegral_enorm_mul_radMean_le (hc : 𝓗.Countable) (hm : ∀ h ∈ �
       rw [integral_mul_const, integral_mul_const, hint i, mul_assoc]
     calc ENNReal.ofReal c * ‖∑ i, boolSign (z i).2 * h (z i).1‖ₑ
         = ‖c * ∑ i, boolSign (z i).2 * h (z i).1‖ₑ := by
-          rw [enorm_mul, Real.enorm_eq_ofReal hc0]
+          rw [eNorm_mul, Real.eNorm_eq_ofReal hc0]
       _ ≤ ∫⁻ ξ, ‖∑ i, |ξ i| * boolSign (z i).2 * h (z i).1‖ₑ ∂Qn := by
           rw [heq]
-          exact enorm_integral_le_lintegral_enorm _
+          exact eNorm_integral_le_lintegral_eNorm _
       _ ≤ _ := by
           refine lintegral_mono fun ξ => ?_
           exact le_iSup₂_of_le h hh le_rfl
@@ -810,7 +819,7 @@ theorem lintegral_enorm_le_lorentzNorm (Q : Measure ℝ) [IsProbabilityMeasure Q
     ∫⁻ x, ‖x‖ₑ ∂Q ≤ lorentzNorm Q 2 := by
   have h := lintegral_eq_lintegral_meas_lt Q (f := fun x => |x|)
     (Eventually.of_forall fun x => abs_nonneg x) continuous_abs.measurable.aemeasurable
-  simp_rw [Real.enorm_eq_ofReal_abs]
+  simp_rw [Real.eNorm_eq_ofReal_abs]
   rw [h, lorentzNorm]
   refine lintegral_mono fun t => ?_
   calc Q {x | t < |x|} = Q {x | t < |x|} ^ (1 : ℝ) := (ENNReal.rpow_one _).symm
@@ -826,8 +835,11 @@ theorem integrable_of_lorentzNorm_ne_top (Q : Measure ℝ) [IsProbabilityMeasure
 /-- `E‖Z₁‖_𝓗 < ∞` makes every member of `𝓗` integrable. -/
 theorem integrable_of_envMean_ne_top {P : Measure 𝒳} {𝓗 : Set (𝒳 → ℝ)}
     (hm : ∀ h ∈ 𝓗, Measurable h) (hE : envMean P 𝓗 ≠ ∞) : ∀ h ∈ 𝓗, Integrable h P :=
-  fun h hh => ⟨(hm h hh).aestronglyMeasurable, (lintegral_mono fun x =>
-    le_iSup₂_of_le (f := fun h _ => ‖h x‖ₑ) h hh le_rfl).trans_lt hE.lt_top⟩
+  fun h hh => by
+    refine ⟨(hm h hh).aestronglyMeasurable, ?_⟩
+    change (∫⁻ x, ‖h x‖ₑ ∂P) < ⊤
+    refine lt_of_le_of_lt ?_ hE.lt_top
+    exact lintegral_mono fun x => le_iSup₂_of_le h hh le_rfl
 
 theorem min_one_le_rpow_inv_two (x : ℝ≥0∞) : min 1 x ≤ x ^ (2⁻¹ : ℝ) := by
   rcases le_total x 1 with hx | hx
@@ -853,7 +865,7 @@ theorem lintegral_iSup_enorm_le (Q : Measure ℝ) [IsProbabilityMeasure Q] (n : 
     have : ∫⁻ t in Ioi 0, A.indicator 1 (ξ, t) = volume ({t : ℝ | (ξ, t) ∈ A} ∩ Ioi 0) := by
       rw [← Measure.restrict_apply hmeas, ← lintegral_indicator_one hmeas]
       rfl
-    rw [this, Real.enorm_eq_ofReal_abs, ← sub_zero |ξ i|, ← Real.volume_Ioo]
+    rw [this, Real.eNorm_eq_ofReal_abs, ← sub_zero |ξ i|, ← Real.volume_Ioo]
     refine measure_mono fun t ht => ⟨?_, ht.1⟩
     exact Set.mem_iUnion.2 ⟨i, ht.2⟩
   calc ∫⁻ ξ, ⨆ i, ‖ξ i‖ₑ ∂Qn ≤ ∫⁻ ξ, (∫⁻ t in Ioi 0, A.indicator 1 (ξ, t)) ∂Qn :=
@@ -1135,8 +1147,8 @@ theorem lintegral_weightedMean_le_two_mul (hc : 𝓗.Countable) (hm : ∀ h ∈ 
     refine iSup_congr fun g => ?_
     rw [ENNReal.mul_iSup]
     refine iSup_congr fun hg => ?_
-    rw [integral_multClass_eq_zero hQ0 ⟨g, hg, rfl⟩, enorm_mul,
-      Real.enorm_eq_ofReal (inv_nonneg.2 (Nat.cast_nonneg n))]
+    rw [integral_multClass_eq_zero hQ0 ⟨g, hg, rfl⟩, eNorm_mul,
+      Real.eNorm_eq_ofReal (inv_nonneg.2 (Nat.cast_nonneg n))]
     simp
     rfl
   have hS : symmetrizedSup (multClass 𝓗) n =
@@ -1146,7 +1158,7 @@ theorem lintegral_weightedMean_le_two_mul (hc : 𝓗.Countable) (hm : ∀ h ∈ 
     refine iSup_congr fun g => ?_
     rw [ENNReal.mul_iSup]
     refine iSup_congr fun hg => ?_
-    rw [enorm_mul, Real.enorm_eq_ofReal (inv_nonneg.2 (Nat.cast_nonneg n))]
+    rw [eNorm_mul, Real.eNorm_eq_ofReal (inv_nonneg.2 (Nat.cast_nonneg n))]
     simp [mul_assoc]
     rfl
   have hWm : Measurable fun y : Fin n → ℝ × 𝒳 =>
@@ -1192,8 +1204,8 @@ theorem lintegral_signedMean_le_two_mul (hc : 𝓗.Countable) (hm : ∀ h ∈ �
     refine iSup_congr fun g => ?_
     rw [ENNReal.mul_iSup]
     refine iSup_congr fun hg => ?_
-    rw [integral_multClass_eq_zero hQ0 ⟨g, hg, rfl⟩, enorm_mul,
-      Real.enorm_eq_ofReal (inv_nonneg.2 (Nat.cast_nonneg n))]
+    rw [integral_multClass_eq_zero hQ0 ⟨g, hg, rfl⟩, eNorm_mul,
+      Real.eNorm_eq_ofReal (inv_nonneg.2 (Nat.cast_nonneg n))]
     simp
     rfl
   have hS : symmetrizedSupCentered (multClass 𝓗) n (fun _ f => ∫ y, f y ∂Q.prod P) =
@@ -1203,8 +1215,8 @@ theorem lintegral_signedMean_le_two_mul (hc : 𝓗.Countable) (hm : ∀ h ∈ �
     refine iSup_congr fun g => ?_
     rw [ENNReal.mul_iSup]
     refine iSup_congr fun hg => ?_
-    rw [integral_multClass_eq_zero hQ0 ⟨g, hg, rfl⟩, enorm_mul,
-      Real.enorm_eq_ofReal (inv_nonneg.2 (Nat.cast_nonneg n))]
+    rw [integral_multClass_eq_zero hQ0 ⟨g, hg, rfl⟩, eNorm_mul,
+      Real.eNorm_eq_ofReal (inv_nonneg.2 (Nat.cast_nonneg n))]
     simp [mul_assoc]
     rfl
   have hWm : Measurable fun y : Fin n → ℝ × 𝒳 =>
@@ -1345,7 +1357,7 @@ theorem integrable_radLaw : Integrable id radLaw :=
 
 theorem lintegral_enorm_radLaw : ∫⁻ x, ‖x‖ₑ ∂radLaw = 1 := by
   rw [lintegral_congr_ae (radLaw_abs_eq_one.mono fun x hx => by
-    rw [Real.enorm_eq_ofReal_abs, hx, ENNReal.ofReal_one])]
+    rw [Real.eNorm_eq_ofReal_abs, hx, ENNReal.ofReal_one])]
   simp
 
 theorem integral_radLaw : ∫ x, x ∂radLaw = 0 := by

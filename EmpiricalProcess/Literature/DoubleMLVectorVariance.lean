@@ -845,10 +845,10 @@ theorem tendsto_measure_abs_le_of_studentized (hK : 0 < K) {E V : ℕ → Ω →
     have : NullSingletonClass (gaussianReal 0 1) := nullSingletonClass_gaussianReal one_ne_zero
     have h := ProbabilityMeasure.tendsto_measure_of_null_frontier_of_tendsto' hT.tendsto
       (E := Set.Icc (-z) z) (by
-        simp only [ProbabilityMeasure.coe_mk, Measure.map_id]
+        simp only [Measure.coe_toProbabilityMeasure, Measure.map_id]
         rw [frontier_Icc (by linarith)]
         exact (Set.toFinite _).measure_zero _)
-    simp only [ProbabilityMeasure.coe_mk, Measure.map_id] at h
+    simp only [Measure.coe_toProbabilityMeasure, Measure.map_id] at h
     refine h.congr fun n => ?_
     rw [Measure.map_apply (hTm n) measurableSet_Icc]
   set Ev : ℕ → Set Ω := fun n => {ω | V n ω ≤ 0} with hEdef
@@ -1039,7 +1039,7 @@ theorem tendstoInDistribution_studentized_dotProduct_of_expansion (hK : 0 < K)
       (Real.continuous_sqrt.measurable.comp ?_)).aemeasurable
     simp only [dotProduct, mulVec]
     exact Finset.measurable_sum _ fun a _ => measurable_const.mul
-      (Finset.measurable_sum _ fun b _ => (measurable_dmlVarianceEstVec_apply hA'.measurable_ψa
+      (Finset.measurable_sum Finset.univ fun b _ => (measurable_dmlVarianceEstVec_apply hA'.measurable_ψa
         hA'.measurable_ψb (hS.measurable_sample n) (hS.measurable_nuisance n) (hθm n) a b).mul
           measurable_const)
 
@@ -1109,7 +1109,7 @@ theorem tendsto_measure_abs_dotProduct_sub_le_of_expansion (hK : 0 < K)
       (Real.continuous_sqrt.measurable.comp ?_)
     simp only [hS2def, dotProduct, mulVec]
     exact Finset.measurable_sum _ fun a _ => measurable_const.mul
-      (Finset.measurable_sum _ fun b _ => (measurable_dmlVarianceEstVec_apply hA'.measurable_ψa
+      (Finset.measurable_sum Finset.univ fun b _ => (measurable_dmlVarianceEstVec_apply hA'.measurable_ψa
         hA'.measurable_ψb (hS.measurable_sample n) (hS.measurable_nuisance n) (hθm n) a b).mul
           measurable_const)
   have h := tendsto_measure_abs_le_of_studentized hK (E := fun n ω => ℓ ⬝ᵥ (θh n ω - θ₀ n))
@@ -1208,9 +1208,9 @@ theorem tendsto_measure_abs_dotProduct_mean_le_signLawPi {Y : ℕ × ℕ × ℕ 
     (crossFitSample_of_iid hY hind hlaw K) (vecCLTAssumptions_signLawPi d)
     (fun k => by simp)
     (θh := fun n ω r => (K : ℝ)⁻¹ * ∑ k : Fin K, (n : ℝ)⁻¹ * ∑ i : Fin n, Y (n, k, i) ω r)
-    (fun n => measurable_pi_iff.2 fun r => measurable_const.mul (Finset.measurable_sum _
-      fun k _ => measurable_const.mul (Finset.measurable_sum _ fun i _ =>
-        (measurable_pi_apply r).comp (hY _))))
+    (fun n => measurable_pi_iff.2 fun r => measurable_const.mul (Finset.measurable_sum Finset.univ
+      fun k : Fin K => fun _ => measurable_const.mul (Finset.measurable_sum Finset.univ
+        fun i : Fin n => fun _ => (measurable_pi_apply r).comp (hY (n, k, i)))))
     (ε := fun _ => 0) (by simp) (fun n ω => isDML2EstimateVec_signLawPi_mean hK n ω) hℓ hz
   simpa only [dotProduct_zero, sub_zero] using h
 

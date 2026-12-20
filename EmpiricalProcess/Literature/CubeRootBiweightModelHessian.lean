@@ -175,7 +175,7 @@ private theorem integral_biweightCategoryLaw (j : Fin 2) (b : Bool) (h a : ℝ) 
       (3 / 4 : ℝ) * (biweightDeriv ((2 + a) / h) / h ^ 2) := by
   have hi := integrable_biweightKernel_affine (unitWithDensity (biweightCategoryWeight b)) h a
   have hd : Integrable (fun x : ℝ => biweightDeriv ((x + a) / h) / h ^ 2)
-      (Measure.dirac 2) := integrable_dirac enorm_lt_top
+      (Measure.dirac 2) := integrable_dirac eNorm_lt_top
   rw [biweightCategoryLaw_eq, integral_add_measure
     (hi.smul_measure (by finiteness : (1 / 2 : ℝ≥0∞) ≠ ⊤))
     (hd.smul_measure (by finiteness : (3 / 4 : ℝ≥0∞) ≠ ⊤)),
@@ -408,8 +408,10 @@ theorem integral_msKernelWeight_biweight_basis_entries {θ : E2} {h : ℝ}
         (⟪z.2.2, msVecBasis j⟫ * ⟪z.2.2, msVecBasis k⟫) ∂msVecExample) =
           -(if j = k then (1 : ℝ) else 0) := by
   have hmW : Measurable (fun z : Z2 => msKernelWeight biweightDeriv h θ z) :=
-    (measurable_msKernelWeight_uncurry continuous_biweightDeriv.measurable h).comp
-      (measurable_const.prodMk measurable_id)
+    by
+      have hw := (measurable_msKernelWeight_uncurry continuous_biweightDeriv.measurable h).comp
+        (show Measurable (fun z : Z2 => (θ, z)) from measurable_prodMk_left)
+      exact hw
   have hmI (l : Fin 2) : Measurable (fun z : Z2 => ⟪z.2.2, msVecBasis l⟫) :=
     (show Continuous (fun v : E2 => ⟪v, msVecBasis l⟫) by fun_prop).measurable.comp
       (measurable_snd.comp measurable_snd)

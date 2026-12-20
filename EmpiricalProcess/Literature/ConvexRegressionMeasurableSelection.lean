@@ -820,8 +820,13 @@ theorem IsFitExtension.exists_isLSESelection (hU : IsFitExtension Ω F U) (hFc :
         (continuous_snd.comp continuous_snd)).measurableSet
     have hpm : Measurable fun p : (Fin n → E) × (Fin n → ℝ) × E => pointMean p.1 p.2.1 p.2.2 := by
       unfold pointMean
-      refine Measurable.div (Finset.measurable_sum _ fun j _ => ?_)
-        (Finset.measurable_sum _ fun j _ => ?_)
+      refine Measurable.div
+        (f := fun p : (Fin n → E) × (Fin n → ℝ) × E =>
+          ∑ j, if p.1 j = p.2.2 then p.2.1 j else 0)
+        (g := fun p : (Fin n → E) × (Fin n → ℝ) × E =>
+          ∑ j, if p.1 j = p.2.2 then (1 : ℝ) else 0)
+        (Finset.measurable_fun_sum _ fun j _ => ?_)
+        (Finset.measurable_fun_sum _ fun j _ => ?_)
       · exact Measurable.ite (heq j)
           ((measurable_pi_apply j).comp (measurable_fst.comp measurable_snd)) measurable_const
       · exact Measurable.ite (heq j) measurable_const measurable_const
@@ -869,19 +874,31 @@ noncomputable def envelopeExt (Ω : Set E) (B : ℝ) (G : Set (E →L[ℝ] ℝ))
   maskedEnvelope Ω B G (fun j => decide (x j ∈ Ω)) x θ
 
 open Classical in
+private theorem measurable_design_mask [MeasurableSpace E] [BorelSpace E]
+    (hΩm : MeasurableSet Ω) (n : ℕ) :
+    Measurable fun x : Fin n → E => fun j => decide (x j ∈ Ω) := by
+  refine measurable_pi_iff.2 fun j => measurable_to_bool ?_
+  have : (fun x : Fin n → E => decide (x j ∈ Ω)) ⁻¹' {true} = (fun x => x j) ⁻¹' Ω := by
+    ext; simp
+  rw [this]
+  exact hΩm.preimage (measurable_pi_apply j)
+
+private lemma measurable_select_mask {X I : Type*} [MeasurableSpace X] [MeasurableSpace I]
+    [Countable I] [MeasurableSingletonClass I] (f : I → X → ℝ) (h : ∀ b, Measurable (f b))
+    {g : X → I} (hg : Measurable g) : Measurable fun x => f (g x) x := by
+  have hf : Measurable fun p : I × X => f p.1 p.2 :=
+    measurable_from_prod_countable_right h
+  exact hf.comp (hg.prodMk measurable_id)
+
+open Classical in
 theorem measurable_envelopeExt [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E]
     (hΩm : MeasurableSet Ω) {G : Set (E →L[ℝ] ℝ)} (hG : G.Nonempty) :
     Measurable fun p : (Fin n → E) × (Fin n → ℝ) × E => envelopeExt Ω B G p.1 p.2.1 p.2.2 := by
-  have hmask : Measurable fun x : Fin n → E => fun j => decide (x j ∈ Ω) := by
-    refine measurable_pi_iff.2 fun j => measurable_to_bool ?_
-    have : (fun x : Fin n → E => decide (x j ∈ Ω)) ⁻¹' {true} = (fun x => x j) ⁻¹' Ω := by
-      ext; simp
-    rw [this]
-    exact hΩm.preimage (measurable_pi_apply j)
-  have hF : Measurable fun q : (Fin n → Bool) × ((Fin n → E) × (Fin n → ℝ) × E) =>
-      maskedEnvelope Ω B G q.1 q.2.1 q.2.2.1 q.2.2.2 :=
-    measurable_from_prod_countable_right fun b => measurable_maskedEnvelope hG b
-  exact hF.comp ((hmask.comp measurable_fst).prodMk measurable_id)
+  have hmask := measurable_design_mask hΩm n
+  exact measurable_select_mask
+    (fun b (p : (Fin n → E) × (Fin n → ℝ) × E) => maskedEnvelope Ω B G b p.1 p.2.1 p.2.2)
+    (fun b => measurable_maskedEnvelope hG b)
+    (g := fun p => fun j => decide (p.1 j ∈ Ω)) (hmask.comp measurable_fst)
 
 open Classical in
 theorem envelopeExt_congr {G : Set (E →L[ℝ] ℝ)} (x : Fin n → E) (θ θ' : Fin n → ℝ)

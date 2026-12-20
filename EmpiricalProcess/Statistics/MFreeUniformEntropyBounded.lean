@@ -334,7 +334,7 @@ theorem weakConv_boundedDriftEmpProc :
       (F := fun _ => 5) measurable_const (fun _ => by norm_num) abs_stepSlopeFunction_le
       ⟨5, fun n => by
         rw [eLpNorm_const _ two_ne_zero (IsProbabilityMeasure.ne_zero _), measure_univ,
-          ENNReal.one_rpow, mul_one, Real.enorm_eq_ofReal (by norm_num : (0 : ℝ) ≤ 5)]
+          ENNReal.one_rpow, mul_one, Real.eNorm_eq_ofReal (by norm_num : (0 : ℝ) ≤ 5)]
         norm_num⟩
       hL (fun s t => (href s t).le)
       (fun ε hε => Eventually.of_forall fun n s t => by

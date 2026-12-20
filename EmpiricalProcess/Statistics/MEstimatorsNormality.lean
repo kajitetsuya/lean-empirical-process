@@ -219,7 +219,7 @@ noncomputable def linQuot (m : E → 𝒳 → ℝ) (mdot : 𝒳 → E) (θ0 θ :
 /-- The class `{(m_θ − m_θ₀ − (θ − θ₀)'ṁ)/‖θ − θ₀‖ : 0 < ‖θ − θ₀‖ < δ}` of Theorem 3.2.20
 (p. 410). The book writes `‖θ − θ₀‖ < δ`; its quotient is undefined at `θ = θ₀`, which is
 excluded here. -/
-def linQuotClass (m : E → 𝒳 → ℝ) (mdot : 𝒳 → E) (θ0 : E) (δ : ℝ) : Set (𝒳 → ℝ) :=
+noncomputable def linQuotClass (m : E → 𝒳 → ℝ) (mdot : 𝒳 → E) (θ0 : E) (δ : ℝ) : Set (𝒳 → ℝ) :=
   linQuot m mdot θ0 '' {θ | 0 < ‖θ - θ0‖ ∧ ‖θ - θ0‖ < δ}
 
 omit [MeasurableSpace 𝒳] in

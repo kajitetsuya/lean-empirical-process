@@ -332,8 +332,8 @@ theorem mul_fintypeAvg_sup'_tail_le_log {V : Finset (Fin n → ℝ)} (hV : V.Non
       simp only [bernoulliProc, mul_sum]
       exact sum_congr rfl fun i _ ↦ by ring
     rw [this]
-    exact single_le_sum
-      (f := fun v ↦ exp (bernoulliProc (fun i ↦ l * v i * tailPart C (g i)) e))
+    exact single_le_sum (s := V) (a := w)
+      (f := fun v : Fin n → ℝ ↦ exp (bernoulliProc (fun i ↦ l * v i * tailPart C (g i)) e))
       (fun _ _ ↦ (exp_pos _).le) hw
   refine (fintypeAvg_mono hpt).trans_eq ?_
   rw [fintypeAvg_sum]
@@ -364,6 +364,16 @@ theorem mul_fintypeAvg_supLin_le {V : Finset (Fin n → ℝ)} (hV : V.Nonempty) 
   have h5 := mul_le_mul_of_nonneg_left h1 hl.le
   rw [mul_add] at h4
   linarith
+
+private lemma integrable_avg_sign_sup {V : Finset (Fin n → ℝ)} (hV : V.Nonempty) :
+    Integrable (fun g ↦ fintypeAvg (fun e : Fin n → Bool ↦
+      supLin V hV (fun i ↦ boolSign (e i) * g i))) (stdGaussianPi n) := by
+  have hi : ∀ e : Fin n → Bool, Integrable (fun g ↦
+      supLin V hV (fun i ↦ boolSign (e i) * g i)) (stdGaussianPi n) := fun e =>
+    (measurePreserving_signMul e).integrable_comp_of_integrable (g := supLin V hV)
+      (integrable_supLin (Y := id) integrable_coord hV)
+  exact (integrable_finsetSum univ fun e _ ↦ hi e).const_mul
+    (Fintype.card (Fin n → Bool) : ℝ)⁻¹
 
 /-- The key estimate behind the main step of Talagrand's proof: truncating the Gaussian
 variables at level `C`, the bounded part is controlled by the contraction principle and the
@@ -400,11 +410,7 @@ theorem mul_finSupMean_gauss_le {V : Finset (Fin n → ℝ)} (hV : V.Nonempty) {
     (integrable_const _).add (hYint.div_const _)
   have hL : Integrable (fun g ↦ l * fintypeAvg (fun e : Fin n → Bool ↦
       supLin V hV (fun i ↦ boolSign (e i) * g i))) (stdGaussianPi n) := by
-    refine Integrable.const_mul ?_ l
-    simp only [fintypeAvg]
-    refine Integrable.const_mul (integrable_finsetSum _ fun e _ ↦ ?_) _
-    exact (measurePreserving_signMul e).integrable_comp_of_integrable
-      (integrable_supLin (Y := id) integrable_coord hV)
+    exact (integrable_avg_sign_sup hV).const_mul l
   have hmono := integral_mono hL hint hpt
   rw [integral_const_mul, ← finSupMean_gauss_eq_integral_fintypeAvg hV,
     integral_add (integrable_const _) (hYint.div_const _), integral_const,
@@ -517,7 +523,7 @@ theorem lTwoDist_le_finSupMean {F : Finset (Fin n → ℝ)} {v w : Fin n → ℝ
 theorem two_mul_exp_neg_eleven_le : 2 * exp (2 - 13) ≤ 1 / 1024 := by
   have h2 : (2 : ℝ) ≤ exp 1 := by linarith [add_one_le_exp (1 : ℝ)]
   have h11 : (2 : ℝ) ^ 11 ≤ exp 11 := by
-    have : exp 11 = exp 1 ^ 11 := by rw [← Real.exp_nat_mul]; norm_num
+    have : exp 11 = exp 1 ^ 11 := by rw [← Real.exp_natCast_mul]; norm_num
     rw [this]
     exact pow_le_pow_left₀ (by norm_num) h2 11
   have : exp (2 - 13) = (exp 11)⁻¹ := by rw [← Real.exp_neg]; norm_num

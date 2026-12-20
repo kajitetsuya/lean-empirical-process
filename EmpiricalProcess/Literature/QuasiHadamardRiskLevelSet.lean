@@ -238,8 +238,8 @@ theorem exists_eventually_slope_near_of_tendsto (hG : ∀ n, ConcaveOn ℝ (Icc 
   have hη4 : η ≤ (1 - a) / 2 := (min_le_right _ _).trans (min_le_right _ _)
   have hp : a + η ∈ Icc (0 : ℝ) 1 := ⟨by linarith, by linarith⟩
   have hn : a - η ∈ Icc (0 : ℝ) 1 := ⟨by linarith, by linarith⟩
-  have hsR : d - ε / 2 < slope g a (a + η) := hRu ⟨by linarith, by linarith⟩
-  have hsL : slope g a (a - η) < d + ε / 2 := hLl ⟨by linarith, by linarith⟩
+  have hsR : d - ε / 2 < slope g a (a + η) := hRu (show a + η ∈ Ioo a u from ⟨by linarith, by linarith⟩)
+  have hsL : slope g a (a - η) < d + ε / 2 := hLl (show a - η ∈ Ioo l a from ⟨by linarith, by linarith⟩)
   have hcs : ∀ y ∈ Icc (0 : ℝ) 1, Tendsto (fun n => slope (G n) a y) atTop (𝓝 (slope g a y)) := by
     intro y hy
     simp only [slope_def_field]
@@ -982,9 +982,9 @@ theorem continuous_tentDistortion_index (u : ℝ) :
   have h0 : ∀ c : TentIndex, 4 * (c : ℝ) ≠ 0 := fun c => by linarith [tentIndex_pos c]
   have h1 : ∀ c : TentIndex, 4 * (1 - (c : ℝ)) ≠ 0 := fun c => by linarith [tentIndex_lt_one c]
   have hA : Continuous fun c : TentIndex => 1 / (4 * (c : ℝ)) :=
-    continuous_const.div (continuous_const.mul continuous_subtype_val) h0
+    continuous_const.div (continuous_const.mul continuous_subtypeVal) h0
   have hB : Continuous fun c : TentIndex => 1 / (4 * (1 - (c : ℝ))) :=
-    continuous_const.div (continuous_const.mul (continuous_const.sub continuous_subtype_val)) h1
+    continuous_const.div (continuous_const.mul (continuous_const.sub continuous_subtypeVal)) h1
   unfold tentDistortion
   exact ((continuous_const.add hA).mul continuous_const).min
     (((continuous_const.sub hB).mul continuous_const).add hB)

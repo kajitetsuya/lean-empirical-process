@@ -83,7 +83,7 @@ theorem rbf_rate_case_two {α kap d n v σ lam δ γ J : ℝ} (hα : 0 < α) (hk
   have hsqrt : ∀ a : ℝ, √(Real.exp a) = Real.exp (a / 2) := fun a => by
     rw [Real.sqrt_eq_rpow, hpow]; ring_nf
   have hsq : ∀ a : ℝ, Real.exp a ^ 2 = Real.exp (2 * a) := fun a => by
-    rw [← Real.exp_nat_mul]; norm_num
+    rw [← Real.exp_natCast_mul]; norm_num
   have hsn : √n = Real.exp (L / 2) := by rw [← hsqrt, hL, Real.exp_log hn0]
   have hnw : n ^ ((kap + 1) * v / 2) = Real.exp (L * ((kap + 1) * v / 2)) := hE _
   rw [hE] at hσ hlam hδ
@@ -137,7 +137,7 @@ theorem rbf_rate_case_two {α kap d n v σ lam δ γ J : ℝ} (hα : 0 < α) (hk
           (γ ^ 2 * Real.exp (L / 2)) * (γ * Real.exp (L * ((kap + 1) * v / 2))) =
           Real.exp (L * ((kap + 1) * v / 2)) ^ 3 / Real.exp (L / 2) := by
         field_simp
-      rw [e1, ← Real.exp_nat_mul, ← Real.exp_sub, hsq, ← Real.exp_add, Real.exp_le_exp]
+      rw [e1, ← Real.exp_natCast_mul, ← Real.exp_sub, hsq, ← Real.exp_add, Real.exp_le_exp]
       push_cast
       nlinarith [mul_nonneg (mul_nonneg hL0 hv0.le) (show 0 ≤ 2 * α - kap - 1 by linarith),
         mul_nonneg hL0 hv0.le]

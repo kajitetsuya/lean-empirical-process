@@ -333,7 +333,7 @@ theorem asymptoticallyTight_of_asymptoticallyFiniteDim [CompleteSpace E]
   obtain ⟨V, hV, hVl⟩ := hfd (ε / 2) (δ / 2) (half_pos hε) (half_pos hδ)
   have := hV
   set C : Set E := Subtype.val '' closedBall (0 : V) (M + 1 + δ) with hCdef
-  refine ⟨C, (isCompact_closedBall _ _).image continuous_subtype_val, ?_⟩
+  refine ⟨C, (isCompact_closedBall _ _).image continuous_subtypeVal, ?_⟩
   have hsub : ∀ i, {ω | X i ω ∉ thickening δ C} ⊆
       {ω | ‖X i ω‖ ∉ thickening 1 K₀} ∪ {ω | δ / 2 < infDist (X i ω) (V : Set E)} := by
     intro i ω hω
@@ -448,7 +448,7 @@ theorem eq_of_map_inner_eq {ν₁ ν₂ : Measure H} [IsProbabilityMeasure ν₁
   have : CompleteSpace V.1 := FiniteDimensional.complete ℝ V.1
   set π := V.1.orthogonalProjectionOnto
   have hπ : Measurable π := π.continuous.measurable
-  have hval : Measurable (Subtype.val : V.1 → H) := continuous_subtype_val.measurable
+  have hval : Measurable (Subtype.val : V.1 → H) := continuous_subtypeVal.measurable
   have hfin : finProj V = Subtype.val ∘ π := rfl
   have hπeq : ν₁.map π = ν₂.map π := by
     refine Measure.ext_of_charFun (funext fun t => ?_)

@@ -760,7 +760,7 @@ theorem exists_varshamovGilbert (n : ℕ) :
     field_simp
     rw [← mul_pow]
     norm_num
-  rw [hrw, show (n : ℝ) / 8 = n * (1 / 8) by ring, Real.exp_nat_mul]
+  rw [hrw, show (n : ℝ) / 8 = n * (1 / 8) by ring, Real.exp_natCast_mul]
   refine pow_le_pow_left₀ (Real.exp_pos _).le ?_ n
   -- `exp(1/8) ≤ c` iff `exp(1/2) ≤ c⁴ = 27/16`
   have hc4 : c ^ 4 = 27 / 16 := by
@@ -769,12 +769,12 @@ theorem exists_varshamovGilbert (n : ℕ) :
     norm_num [lam]
   have he : Real.exp (1 / 2) ≤ 27 / 16 := by
     have h1 : Real.exp (1 / 2) ^ 2 = Real.exp 1 := by
-      rw [← Real.exp_nat_mul]
+      rw [← Real.exp_natCast_mul]
       norm_num
     have h2 : Real.exp 1 < 2.7182818286 := Real.exp_one_lt_d9
     nlinarith [Real.exp_pos (1 / 2)]
   have h8 : Real.exp (1 / 8) ^ 4 = Real.exp (1 / 2) := by
-    rw [← Real.exp_nat_mul]
+    rw [← Real.exp_natCast_mul]
     norm_num
   exact (pow_le_pow_iff_left₀ (Real.exp_pos _).le hc0.le (by norm_num : (4 : ℕ) ≠ 0)).1
     (by rw [h8, hc4]; exact he)

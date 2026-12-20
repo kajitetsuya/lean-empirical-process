@@ -138,7 +138,7 @@ private theorem hasJointApproximation_slopeClass :
   refine ⟨D, hD, fun t => ?_⟩
   obtain ⟨a, haD, ha⟩ := mem_closure_iff_seq_limit.1 (hdense.closure_eq ▸ mem_univ t)
   have ht : Tendsto (fun k => (a k).1) atTop (𝓝 t.1) :=
-    (continuous_subtype_val.tendsto t).comp ha
+    (continuous_subtypeVal.tendsto t).comp ha
   exact ⟨fun k => ⟨a k, haD k⟩, fun x => ht.mul_const (rateClip x), ht⟩
 
 private theorem isGaussianProcess_slope :

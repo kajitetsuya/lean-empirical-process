@@ -389,7 +389,7 @@ theorem timeChangeInverse_spec (hT : 0 ≤ T) (hFc : ContinuousOn F (Icc 0 T))
     fun v => rfl
   refine ⟨fun v => by rw [hdef]; exact (o.symm _).2, ?_, ?_, fun v => ?_, fun t ht => ?_⟩
   · have : Continuous fun v => (o.symm (projIcc (F 0) (F T) hle v) : ℝ) :=
-      continuous_subtype_val.comp (o.symm.continuous.comp continuous_projIcc)
+      continuous_subtypeVal.comp (o.symm.continuous.comp continuous_projIcc)
     exact this
   · intro v w hvw
     rw [hdef, hdef]

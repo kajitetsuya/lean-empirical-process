@@ -177,7 +177,7 @@ theorem leftLim_taperRestrict (z : SkorokhodHalfLine B) {m : ℕ} (hm : (0 : ℝ
     refine leftLim_eq_of_tendsto (tendsto_const_nhds.congr' ?_)
     have hmem : {t : Icc (0 : ℝ) m | (m : ℝ) - 1 < t} ∈
         𝓝[<] (⟨m, hm.le, le_rfl⟩ : Icc (0 : ℝ) m) :=
-      mem_nhdsWithin_of_mem_nhds ((isOpen_lt continuous_const continuous_subtype_val).mem_nhds
+      mem_nhdsWithin_of_mem_nhds ((isOpen_lt continuous_const continuous_subtypeVal).mem_nhds
         (show (m : ℝ) - 1 < m by linarith))
     filter_upwards [hmem] with t ht
     exact (hzero t ht.le).symm

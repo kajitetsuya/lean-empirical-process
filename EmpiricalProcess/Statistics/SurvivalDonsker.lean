@@ -260,7 +260,7 @@ def survivalClass : Set ((ι → ℝ) → ℝ) :=
 
 variable (ι) in
 /-- The indicators `x ↦ 1{x ≤ z}` of the lower orthants of `ℝ^ι`. -/
-def orthantClass : Set ((ι → ℝ) → ℝ) :=
+noncomputable def orthantClass : Set ((ι → ℝ) → ℝ) :=
   range fun z : ι → ℝ => (Iic z).indicator (1 : (ι → ℝ) → ℝ)
 
 theorem indicator_Iic_eq_measureReal_dirac (z : ι → ℝ) :
@@ -324,7 +324,7 @@ theorem rat_floor_div_bounds {c : ℝ} (hc : 0 ≤ c) {N : ℕ} (hN : 0 < N) :
 
 /-- The countable subclass of `survivalClass`: survival functions of measures with finitely
 many atoms at grid points and rational masses. -/
-def survivalClassDense (ι : Type*) [Fintype ι] [DecidableEq ι] : Set ((ι → ℝ) → ℝ) :=
+noncomputable def survivalClassDense (ι : Type*) [Fintype ι] [DecidableEq ι] : Set ((ι → ℝ) → ℝ) :=
   survivalClass ι ∩ ⋃ m : ℕ, range fun q : orthantGridBox ι m → ℚ =>
     fun x => ∑ k : orthantGridBox ι m, (q k : ℝ) *
       (Iic (orthantGridPoint m (k : ι → ℤ))).indicator (1 : (ι → ℝ) → ℝ) x

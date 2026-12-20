@@ -136,8 +136,8 @@ theorem empDistFun_eq_sum_indicator {n : ℕ} (y : Fin n → ℝ) :
 
 theorem measurable_empDistFun {n : ℕ} (y : Fin n → ℝ) : Measurable (empDistFun y) := by
   rw [empDistFun_eq_sum_indicator]
-  exact measurable_const.mul (Finset.measurable_sum _ fun i _ =>
-    measurable_const.indicator measurableSet_Ici)
+  exact measurable_const.mul (Finset.measurable_sum Finset.univ fun i _ =>
+    measurable_const.indicator (measurableSet_Ici (a := y i)))
 
 /-- Under the uniform law on `[0, 1]`, `P(1{· < t}) = t` for `t ∈ [0, 1]`. -/
 theorem integral_lowerHalfLine_unitInterval {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) :

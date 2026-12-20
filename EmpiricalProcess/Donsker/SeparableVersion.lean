@@ -223,7 +223,7 @@ theorem IsConsistentLifting.exists_countable_forall_mem_open (hρ : IsConsistent
       ∃ 𝓓 ⊆ 𝓕 ∩ U c, 𝓓.Countable ∧ ∀ᵐ x ∂(Measure.pi fun _ : Fin n => P), ∀ i ∈ 𝓕 ∩ U c,
         (fun k => ρ (u i) (x k)) ∈ (b : Set (Fin n → ℝ)) →
           ∃ j ∈ 𝓓, (fun k => ρ (u j) (x k)) ∈ (b : Set (Fin n → ℝ)) := fun n c b =>
-    hρ.exists_countable_ae_mem_open (fun i hi => hu i hi.1) n
+    hρ.exists_countable_ae_mem_open (𝓗 := 𝓕 ∩ U c) (fun i hi => hu i hi.1) n
       (TopologicalSpace.isOpen_of_mem_countableBasis b.2)
   choose 𝓓 h𝓓sub h𝓓c h𝓓ae using key
   have hbc : ∀ n : ℕ, Countable (TopologicalSpace.countableBasis (Fin n → ℝ)) := fun n =>

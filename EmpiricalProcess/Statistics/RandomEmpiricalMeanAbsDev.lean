@@ -147,7 +147,7 @@ theorem tendsto_normRemainder_smul_div {y : E}
   have hder : HasDerivAt (fun t : ℝ => ‖y + t • (-w)‖) (fderiv ℝ (fun u : E => ‖u‖) y (-w)) 0 :=
     hy.hasFDerivAt.comp_hasDerivAt_of_eq 0 hline (by simp)
   have hsl := (hasDerivAt_iff_tendsto_slope_zero.1 hder).mono_left
-    (nhdsWithin_mono _ (fun t (ht : (0 : ℝ) < t) => ne_of_gt ht))
+    (nhdsWithin_mono _ (show Ioi (0 : ℝ) ⊆ {0}ᶜ from fun _ ht => ne_of_gt ht))
   have hsum := hsl.add (tendsto_const_nhds (x := fderiv ℝ (fun u : E => ‖u‖) y w))
   rw [map_neg, neg_add_cancel] at hsum
   refine hsum.congr' ?_
@@ -293,7 +293,7 @@ theorem measure_le_sqrt_mul_abs_le {X : ℕ → Ω → E} (hX2 : MemLp (X 0) 2 �
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · refine le_of_eq_of_le ?_ zero_le
     convert measure_empty (μ := μ)
-    ext ω
+    change _ ↔ False
     simp only [Nat.cast_zero, Real.sqrt_zero, zero_mul, mem_ofPred_eq, mem_empty_iff_false,
       iff_false, not_le]
     exact ht
@@ -524,9 +524,9 @@ theorem tendsto_measure_le_abs_meanAbsDev_remainder {X : ℕ → Ω → E}
     have hIm : ∀ i, Measurable fun ω => N.indicator (1 : E → ℝ) (X i ω - m) := fun i =>
       (measurable_one.indicator hNm).comp ((hX i).sub_const m)
     refine Measurable.aestronglyMeasurable ?_
-    refine (((hLm.sub_const c).norm.add (measurable_const.mul (Finset.measurable_sum _
-      fun w _ => measurable_const.mul (Finset.measurable_sum _ fun i _ => hrm w i)))).add
-      measurable_const).add (measurable_const.mul (Finset.measurable_sum _ fun i _ => hIm i))
+    refine (((hLm.sub_const c).norm.add (measurable_const.mul (Finset.measurable_sum W
+      fun w _ => measurable_const.mul (Finset.measurable_sum (Finset.range n) fun i _ => hrm w i)))).add
+      measurable_const).add (measurable_const.mul (Finset.measurable_sum (Finset.range n) fun i _ => hIm i))
   · -- almost sure convergence of `A`
     have hDm : Measurable fun z : E => D (z - m) :=
       (measurable_fderiv ℝ (fun u : E => ‖u‖)).comp (measurable_id.sub_const m)
@@ -693,8 +693,8 @@ theorem tendstoInDistribution_sqrt_mul_meanAbsDev_sub {X : ℕ → Ω → E}
     simpa [Real.norm_eq_abs, hY, hg] using
       tendsto_measure_le_abs_meanAbsDev_remainder hX hX2 hind hid hdiff hκ
   · refine Measurable.aemeasurable ?_
-    refine measurable_const.mul ((measurable_const.mul (Finset.measurable_sum _ fun i _ =>
-      ((hX i).sub ((Finset.measurable_sum _ fun k _ => hX k).const_smul _)).norm)).sub
+    refine measurable_const.mul ((measurable_const.mul (Finset.measurable_sum (Finset.range n) fun i _ =>
+      ((hX i).sub ((Finset.measurable_sum (Finset.range n) fun k _ => hX k).const_smul (n : ℝ)⁻¹)).norm)).sub
       measurable_const)
 
 end Normal

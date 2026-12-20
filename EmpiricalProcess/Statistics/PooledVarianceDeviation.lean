@@ -65,7 +65,7 @@ private theorem pooled_mean_error_le (P : Measure X) {H : Set (X → ℝ)}
     linarith [abs_nonneg (a - c), abs_nonneg (b - c)]
   calc _ ≤ ‖(∫ z, v z ∂empiricalMeasure x) - ∫ z, v z ∂P‖ₑ +
         ‖(∫ z, v z ∂empiricalMeasure y) - ∫ z, v z ∂P‖ₑ := by
-          simpa only [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_add
+          simpa only [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_add
             (abs_nonneg _) (abs_nonneg _)] using ENNReal.ofReal_le_ofReal (hr _ _ _)
     _ ≤ _ := add_le_add (empirical_mean_error_le P hv hvH hn x)
       (empirical_mean_error_le P hv hvH hn y)
@@ -77,7 +77,8 @@ private theorem variance_error_le (P Q : Measure X) [IsProbabilityMeasure P]
       ‖(∫ x, v x ^ 2 ∂Q) - ∫ x, v x ^ 2 ∂P‖ₑ +
         ENNReal.ofReal (4 * M) * ‖(∫ x, v x ∂Q) - ∫ x, v x ∂P‖ₑ := by
   have h2 (R : Measure X) [IsProbabilityMeasure R] : MemLp v 2 R :=
-    (eLpNorm_mono_real hv.aestronglyMeasurable hb).trans_lt (memLp_const (2 * M))
+    (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 <|
+      (eLpNorm_mono_real hv.aestronglyMeasurable hb).trans_lt (memLp_const (2 * M)).eLpNorm_lt_top
   have hi (R : Measure X) [IsProbabilityMeasure R] : |∫ x, v x ∂R| ≤ 2 * M := by
     simpa only [Real.norm_eq_abs, Measure.real, measure_univ, ENNReal.toReal_one, mul_one]
       using norm_integral_le_of_norm_le_const (μ := R) (f := v) (C := 2 * M)
@@ -98,7 +99,7 @@ private theorem variance_error_le (P Q : Measure X) [IsProbabilityMeasure P]
         ((∫ x, v x ^ 2 ∂Q) - ∫ x, v x ^ 2 ∂P) -
           ((∫ x, v x ∂Q) ^ 2 - (∫ x, v x ∂P) ^ 2) := by ring
   rw [hr]
-  simp only [Real.enorm_eq_ofReal_abs]
+  simp only [Real.eNorm_eq_ofReal_abs]
   calc _ ≤ ENNReal.ofReal (|(∫ x, v x ^ 2 ∂Q) - ∫ x, v x ^ 2 ∂P| +
         (4 * M) * |(∫ x, v x ∂Q) - ∫ x, v x ∂P|) := ENNReal.ofReal_le_ofReal he
     _ ≤ ENNReal.ofReal |(∫ x, v x ^ 2 ∂Q) - ∫ x, v x ^ 2 ∂P| +

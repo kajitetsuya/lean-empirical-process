@@ -547,7 +547,10 @@ omit [IsProbabilityMeasure μ] in
 private theorem measurable_blockProdFn (hg : Measurable g) (hh : Measurable h) (ℓ : ℕ) :
     Measurable (blockProdFn μ ℓ g h) := by
   unfold blockProdFn
-  refine (Finset.measurable_sum _ fun r _ => ?_).mul (Finset.measurable_sum _ fun r _ => ?_)
+  refine (Finset.measurable_sum Finset.univ
+    (f := fun r (v : Fin ℓ → ℝ) => g (v r) - ∫ ω', g (ω' 0) ∂μ) fun r _ => ?_).mul
+      (Finset.measurable_sum Finset.univ
+        (f := fun r (v : Fin ℓ → ℝ) => h (v r) - ∫ ω', h (ω' 0) ∂μ) fun r _ => ?_)
   · exact (hg.comp (measurable_pi_apply r)).sub_const _
   · exact (hh.comp (measurable_pi_apply r)).sub_const _
 

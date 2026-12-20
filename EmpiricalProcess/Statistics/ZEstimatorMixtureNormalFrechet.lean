@@ -236,7 +236,7 @@ private theorem nKer_mul_pow_le {a b s M x z : ℝ} (ha : 0 < a) (has : a ≤ s)
   have e : gEnv (1 / (2 * b ^ 2)) (M / b ^ 2) x * Real.exp (|x| + M) ^ 4 =
       Real.exp (4 * M) * gEnv (1 / (2 * b ^ 2)) (M / b ^ 2 + 4) x := by
     unfold gEnv
-    rw [← Real.exp_nat_mul, ← Real.exp_add, ← Real.exp_add]
+    rw [← Real.exp_natCast_mul, ← Real.exp_add, ← Real.exp_add]
     congr 1
     push_cast
     ring
@@ -699,7 +699,7 @@ private theorem abs_gaussianScaleScore_le_gEnv {v : ℝ≥0} (hv : v ≠ 0) {M :
   set E := Real.exp (2 * M) * gEnv 0 2 x
   have hE : E = Real.exp (|x| + M) ^ 2 := by
     simp only [E, gEnv]
-    rw [← Real.exp_nat_mul, ← Real.exp_add]
+    rw [← Real.exp_natCast_mul, ← Real.exp_add]
     congr 1; push_cast; ring
   have h1 : (|x| + M) ^ 2 ≤ E := by
     rw [hE]

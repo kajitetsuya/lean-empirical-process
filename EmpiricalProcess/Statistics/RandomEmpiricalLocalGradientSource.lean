@@ -49,11 +49,12 @@ theorem exists_memLp_root_majorant {X : Type*} [MeasurableSpace X]
   have hGpow : (∫⁻ x, ‖G x‖ₑ ^ q ∂P) = ∫⁻ x, C x ∂P := by
     apply lintegral_congr_ae
     filter_upwards [hCfin] with x hx
-    rw [Real.enorm_eq_ofReal (hG0 x),
+    rw [Real.eNorm_eq_ofReal (hG0 x),
       ENNReal.ofReal_rpow_of_nonneg (hG0 x) hq.le, hroot,
       ENNReal.ofReal_toReal hx.ne]
   have hG : MemLp G (ENNReal.ofReal q) P := by
-    apply (eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top
+    rw [memLp_iff_eLpNorm_of_pos (ENNReal.ofReal_pos.mpr hq)]
+    apply (eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top
       (ENNReal.ofReal_ne_zero_iff.2 hq) ENNReal.ofReal_ne_top
       hGm.aestronglyMeasurable).2
     rw [ENNReal.toReal_ofReal hq.le, hGpow]
@@ -70,7 +71,7 @@ part of this raw class exactly when they are actual measurable functions. -/
 def measurableProfileBall {X V : Type*} [MeasurableSpace X] [NormedAddCommGroup V]
     [MeasurableSpace V] (P : Measure X) (p : ℝ≥0∞) (η₀ : X → V) (ρ : ℝ) :
     Set (X → V) :=
-  {η | Measurable η ∧ MemLp η p P ∧ eLpNorm (η - η₀) p P < ENNReal.ofReal ρ}
+  {η | Measurable η ∧ eLpNorm η p P < ∞ ∧ eLpNorm (η - η₀) p P < ENNReal.ofReal ρ}
 
 /-- The literal local-gradient source quantity of Problem 3.13.5 (p. 584): the
 power is INSIDE the raw supremum over actual measurable function-Lp profiles.
@@ -104,7 +105,7 @@ theorem exists_localGradientEnvelope_of_rawMoment {X V : Type*} [MeasurableSpace
       ENNReal.ofReal (dist η η₀) := by
     rw [Lp.dist_def, ENNReal.ofReal_toReal hfinite]
   have hmem : (η : X → V) ∈ measurableProfileBall P p η₀ ρ := by
-    refine ⟨(Lp.stronglyMeasurable η).measurable, Lp.memLp η, ?_⟩
+    refine ⟨(Lp.stronglyMeasurable η).measurable, (Lp.memLp η).eLpNorm_lt_top, ?_⟩
     rw [hdist]
     exact (ENNReal.ofReal_lt_ofReal_iff hρ).2 hη
   have hNae : ∀ᵐ x ∂P, x ∉ N := measure_eq_zero_iff_ae_notMem.1 hN0
@@ -264,8 +265,8 @@ theorem measurableProfileBall_congr_ae_center {X V : Type*} [MeasurableSpace X]
     apply eLpNorm_congr_ae
     filter_upwards [hη] with x hx
     simp only [Pi.sub_apply, hx]
-  change (Measurable η ∧ MemLp η p P ∧ eLpNorm (η - η₀) p P < ENNReal.ofReal ρ) ↔
-    (Measurable η ∧ MemLp η p P ∧ eLpNorm (η - η₁) p P < ENNReal.ofReal ρ)
+  change (Measurable η ∧ eLpNorm η p P < ∞ ∧ eLpNorm (η - η₀) p P < ENNReal.ofReal ρ) ↔
+    (Measurable η ∧ eLpNorm η p P < ∞ ∧ eLpNorm (η - η₁) p P < ENNReal.ofReal ρ)
   rw [he]
 
 /-- The literal raw moment is pointwise unchanged by an AE change of its CENTER,

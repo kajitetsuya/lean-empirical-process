@@ -250,10 +250,10 @@ omit [SecondCountableTopology E] [MeasurableSpace E] [BorelSpace E] in
 theorem continuous_samplePot_uncurry :
     Continuous fun p : potSet L R y₀ × A => samplePot p.1 p.2 := by
   have h := (continuous_conjPot_uncurry (L := L)).comp
-    ((continuous_subtype_val.comp continuous_fst).prodMk
-      (continuous_subtype_val.comp continuous_snd) :
+    ((continuous_subtypeVal.comp continuous_fst).prodMk
+      (continuous_subtypeVal.comp continuous_snd) :
       Continuous fun p : potSet L R y₀ × A => (((p.1 : L →ᵇ ℝ)), (p.2 : E)))
-  exact ((continuous_subtype_val.comp continuous_snd).norm.pow 2).sub (continuous_const.mul h)
+  exact ((continuous_subtypeVal.comp continuous_snd).norm.pow 2).sub (continuous_const.mul h)
 
 omit [SecondCountableTopology E] [MeasurableSpace E] [BorelSpace E] in
 theorem abs_samplePot_sub_le (θ θ' : potSet L R y₀) (y : A) :
@@ -285,15 +285,17 @@ theorem exists_measurable_dualObj_argmax [IsProbabilityMeasure Q] (hL : IsClosed
       Continuous fun θ : potSet L R y₀ => dualObj samplePot (targetConst Q) n θ x := by
     intro n x
     have h : ∀ j, Continuous fun θ : potSet L R y₀ => samplePot θ (x j) := fun j =>
-      continuous_samplePot_uncurry.comp (continuous_id.prodMk continuous_const)
-    exact (continuous_const.mul (continuous_finsetSum _ fun j _ => h j)).add
+      (continuous_samplePot_uncurry (L := L) (R := R) (y₀ := y₀) (A := A)).comp
+        (continuous_id.prodMk (continuous_const (y := x j)))
+    exact (continuous_const.mul (continuous_finsetSum (Finset.range n) fun j _ => h j)).add
       (continuous_targetConst hL)
   have hm : ∀ (n : ℕ) (θ : potSet L R y₀),
       Measurable fun x : ℕ → A => dualObj samplePot (targetConst Q) n θ x := by
     intro n θ
     have h : Measurable (samplePot θ : A → ℝ) :=
-      (continuous_samplePot_uncurry.comp (continuous_const.prodMk continuous_id)).measurable
-    exact (measurable_const.mul (Finset.measurable_sum _ fun j _ =>
+      ((continuous_samplePot_uncurry (L := L) (R := R) (y₀ := y₀) (A := A)).comp
+        ((continuous_const (y := θ)).prodMk continuous_id)).measurable
+    exact (measurable_const.mul (Finset.measurable_sum (Finset.range n) fun j _ =>
       h.comp (measurable_pi_apply j))).add measurable_const
   choose θhat hθm hθ using fun n => exists_measurable_forall_le_of_compactSpace (hc n) (hm n)
   exact ⟨θhat, hθm, hθ⟩
@@ -419,7 +421,7 @@ theorem empiricalQuadCost_hyps [IsProbabilityMeasure P] [IsProbabilityMeasure Q]
   have hrep := isDualRep_empiricalQuadCost hQL hL hA hθ
   obtain ⟨θ₀', h₀', hmin₀⟩ := exists_isMinOn_potDualValue (Q := Q) hPR hL y₀
   set θ₀ : potSet L R y₀ := ⟨θ₀', h₀'⟩ with hθ₀
-  have hX0m : Measurable fun ω => (X 0 ω : E) := continuous_subtype_val.measurable.comp (hXm 0)
+  have hX0m : Measurable fun ω => (X 0 ω : E) := continuous_subtypeVal.measurable.comp (hXm 0)
   have hPR' : ∀ᵐ x ∂P, ‖x‖ ≤ (R : ℝ) := hPR
   have hDeq : ∀ θ : potSet L R y₀, ∫ ω, samplePot θ (X 0 ω) ∂μ + targetConst Q θ =
       secondMoments P Q - 2 * potDualValue P Q θ.1 := by
@@ -695,7 +697,7 @@ theorem isQuadDualMinimizer_splitAtHalfPot :
     nlinarith [abs_nonneg x, abs_nonneg (splitAtHalf x), hsplit x]
   have hφi : Integrable splitAtHalfPot uniformIcc01 := by
     refine Integrable.of_bound (C := 1)
-      ((continuous_const.max (continuous_id.sub continuous_const)).aestronglyMeasurable) ?_
+      (((continuous_const (y := (0 : ℝ))).max (continuous_id.sub (continuous_const (y := 1 / 2)))).aestronglyMeasurable) ?_
     filter_upwards [hae] with x hx
     simp only [splitAtHalfPot, Real.norm_eq_abs]
     rw [abs_le]
@@ -731,7 +733,7 @@ noncomputable def uniformIooLaw : Measure (interior (Icc (0 : ℝ) 1)) :=
   uniformIcc01.comap Subtype.val
 
 theorem map_val_uniformIooLaw : uniformIooLaw.map Subtype.val = uniformIcc01 := by
-  rw [uniformIooLaw, map_comap_subtype_coe isOpen_interior.measurableSet]
+  rw [uniformIooLaw, map_comap_subtypeVal isOpen_interior.measurableSet]
   refine Measure.restrict_eq_self_of_ae_mem ?_
   rw [interior_Icc, ae_iff]
   have : {x : ℝ | x ∉ Set.Ioo 0 1} ∩ Icc 0 1 ⊆ {0, 1} := by
@@ -746,7 +748,7 @@ theorem map_val_uniformIooLaw : uniformIooLaw.map Subtype.val = uniformIcc01 := 
 instance : IsProbabilityMeasure uniformIooLaw := by
   constructor
   have h := congrArg (fun ν : Measure ℝ => ν univ) map_val_uniformIooLaw
-  simp only [Measure.map_apply measurable_subtype_coe MeasurableSet.univ, preimage_univ,
+  simp only [Measure.map_apply measurable_subtypeVal MeasurableSet.univ, preimage_univ,
     measure_univ] at h
   exact h
 
@@ -771,7 +773,7 @@ theorem iidUniformIooLaw_hyps :
   · rw [iidUniformIooLaw, Measure.infinitePi_map_eval, Measure.infinitePi_map_eval]
   · rw [show (fun ω : ℕ → interior (Icc (0 : ℝ) 1) => ((ω 0 : interior (Icc (0 : ℝ) 1)) : ℝ)) =
         Subtype.val ∘ fun ω => ω 0 from rfl,
-      ← Measure.map_map measurable_subtype_coe (measurable_pi_apply 0), iidUniformIooLaw,
+      ← Measure.map_map measurable_subtypeVal (measurable_pi_apply 0), iidUniformIooLaw,
       Measure.infinitePi_map_eval, map_val_uniformIooLaw]
 
 /-- **Non-degeneracy of the example**: `σ² = Var(X₀² − 2 max(0, X₀ − 1/2)) > 0` for uniform
@@ -782,11 +784,10 @@ theorem variance_splitAtHalf_pos :
         iidUniformIooLaw] := by
   set g : ℝ → ℝ := fun x => ‖x‖ ^ 2 - 2 * splitAtHalfPot x with hg
   have hgc : Continuous g :=
-    (continuous_norm.pow 2).sub (continuous_const.mul
-      (continuous_const.max (continuous_id.sub continuous_const)))
+    by unfold g splitAtHalfPot; fun_prop
   have hX0 : Measurable fun ω : ℕ → interior (Icc (0 : ℝ) 1) =>
       ((ω 0 : interior (Icc (0 : ℝ) 1)) : ℝ) :=
-    measurable_subtype_coe.comp (measurable_pi_apply 0)
+    measurable_subtypeVal.comp (measurable_pi_apply 0)
   set f := fun ω : ℕ → interior (Icc (0 : ℝ) 1) => g ((ω 0 : interior (Icc (0 : ℝ) 1)) : ℝ)
     with hfdef
   have hfm : Measurable f := hgc.measurable.comp hX0

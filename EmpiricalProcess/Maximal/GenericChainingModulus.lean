@@ -467,7 +467,7 @@ theorem orliczNormENN_iSup_chain_le_of_ends (hφ : IsYoung φ) (hψ : IsYoung ψ
           · gcongr
             have hm0 : m j (p t (j + 1)) ≠ 0 := fun h => hw0 (by simp [hw, h])
             have hmt : m j (p t (j + 1)) ≠ ⊤ := fun h => hwtop j hj (by simp [hw, h])
-            exact hc.youngExt_le hψ hφ hm0 hmt enorm_ne_top j
+            exact hc.youngExt_le hψ hφ hm0 hmt eNorm_ne_top j
       _ ≤ R ω := by
           refine Finset.sum_le_sum fun j hj => ?_
           have hjk : j ≤ k := by have := Finset.mem_range.1 hj; omega
@@ -1046,7 +1046,7 @@ theorem orliczNormENN_psiExp_le_of_tail_three [IsProbabilityMeasure μ] {p : ℝ
   have hZn := orliczNorm_psiExp_le_of_tail hp (Real.exp_pos 2).le one_pos hZm hZtail
   have hWZ : ∀ ω, W ω = r * ‖Z ω‖ₑ := by
     intro ω
-    rw [hZ, Real.enorm_eq_ofReal_abs, abs_of_nonneg ENNReal.toReal_nonneg,
+    rw [hZ, Real.eNorm_eq_ofReal_abs, abs_of_nonneg ENNReal.toReal_nonneg,
       ENNReal.ofReal_toReal (ENNReal.div_ne_top (hWt ω) hr0),
       ENNReal.mul_div_cancel hr0 ENNReal.coe_ne_top]
   calc orliczNormENN (psiExp p) W μ = orliczNormENN (psiExp p) (fun ω => r * ‖Z ω‖ₑ) μ := by
@@ -1136,7 +1136,7 @@ theorem orliczNormENN_iSup_lt_sub_le_finset_psiExp [IsProbabilityMeasure μ] {p 
   have hWt : ∀ ω, W ω ≠ ⊤ := by
     intro ω
     refine ne_top_of_le_ne_top (b := ∑ t ∈ F, ‖X t ω - X (chainPt π k t 0) ω‖ₑ)
-      (ENNReal.sum_ne_top.2 fun t _ => enorm_ne_top) (iSup₂_le fun t ht => ?_)
+      (ENNReal.sum_ne_top.2 fun t _ => eNorm_ne_top) (iSup₂_le fun t ht => ?_)
     exact Finset.single_le_sum (f := fun t => ‖X t ω - X (chainPt π k t 0) ω‖ₑ)
       (fun _ _ => zero_le) ht
   -- one link

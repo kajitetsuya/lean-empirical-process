@@ -322,7 +322,7 @@ theorem lintegral_exp_empProc_le {f : 𝒳 → ℝ} {n : ℕ} (hn : 0 < n) {s c 
     (ae_of_all _ fun x ↦ Finset.prod_nonneg fun j _ ↦ (Real.exp_pos _).le),
     integral_fintype_prod_eq_pow (ι := Fin n) (μ := P)
       (fun y ↦ Real.exp (s / Real.sqrt n * (f y - ∫ z, f z ∂P))), Fintype.card_fin,
-    Real.exp_nat_mul]
+    Real.exp_natCast_mul]
   exact ENNReal.ofReal_le_ofReal (pow_le_pow_left₀ (integral_nonneg fun _ ↦ (Real.exp_pos _).le)
     hb n)
 

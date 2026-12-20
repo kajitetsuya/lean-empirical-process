@@ -82,7 +82,7 @@ theorem exists_near_of_vectorLattice (F : Submodule ℝ (D →ᵇ ℝ)) (hone : 
       · rw [min_eq_right hle, max_eq_left (by linarith)]; ring
     rw [e]
     exact F.sub_mem hf (hpos _ (F.sub_mem hf hh))
-  let R : (D →ᵇ ℝ) → C(K, ℝ) := fun f => (f : C(D, ℝ)).restrict K
+  let R : (D →ᵇ ℝ) → C(K, ℝ) := fun f => f.toContinuousMap.restrict K
   set L : Set C(K, ℝ) := R '' F
   have hL : closure L = ⊤ := by
     refine ContinuousMap.sublattice_closure_eq_top L ⟨R 0, 0, F.zero_mem, rfl⟩ ?_ ?_ ?_
@@ -120,7 +120,7 @@ theorem exists_near_of_subalgebra (F : NonUnitalSubalgebra ℝ (D →ᵇ ℝ))
     (f : D →ᵇ ℝ) {ε : ℝ} (hε : 0 < ε) :
     ∃ g ∈ F, ∃ c : ℝ, ∀ x ∈ K, |f x - (g x + c)| < ε := by
   have : CompactSpace K := isCompact_iff_compactSpace.mp hK
-  let R : (D →ᵇ ℝ) → C(K, ℝ) := fun f => (f : C(D, ℝ)).restrict K
+  let R : (D →ᵇ ℝ) → C(K, ℝ) := fun f => f.toContinuousMap.restrict K
   let A : Subalgebra ℝ C(K, ℝ) :=
     { carrier := {h | ∃ g ∈ F, ∃ c : ℝ, ∀ x : K, h x = g x + c}
       mul_mem' := by
@@ -129,7 +129,7 @@ theorem exists_near_of_subalgebra (F : NonUnitalSubalgebra ℝ (D →ᵇ ℝ))
           (F.smul_mem c' hg)) (F.smul_mem c hg'), c * c', fun x => ?_⟩
         simp only [ContinuousMap.mul_apply, hgc, hgc', BoundedContinuousFunction.coe_add,
           BoundedContinuousFunction.coe_mul, BoundedContinuousFunction.coe_smul, Pi.add_apply,
-          Pi.mul_apply, smul_eq_mul]
+          Pi.mul_apply, Pi.smul_apply, smul_eq_mul]
         ring
       add_mem' := by
         rintro _ _ ⟨g, hg, c, hgc⟩ ⟨g', hg', c', hgc'⟩

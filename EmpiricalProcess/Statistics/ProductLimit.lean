@@ -245,7 +245,7 @@ theorem stieltjesInt_pureJump {D : ℝ → ℝ} (hDe : ∀ t, D t = c + ∑ s �
   · intro s _
     change MeasureTheory.Integrable _ (VectorMeasure.dirac s (j s)).variation
     rw [VectorMeasure.variation_dirac]
-    exact (integrable_dirac enorm_lt_top).smul_measure enorm_ne_top
+    exact (integrable_dirac eNorm_lt_top).smul_measure eNorm_ne_top
 
 /-- **The product-limit formula for pure-jump integrators** (van der Vaart and Wellner (2023),
 §3.10.5.5, p. 538, the product `∏_{0<s≤t} (1 + ΔA(s))` when `A` has no continuous part): if

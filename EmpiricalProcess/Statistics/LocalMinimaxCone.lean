@@ -381,7 +381,6 @@ theorem gaussian_risk_le_of_tilted_risk_le_on {ι : Type*} [Fintype ι] {k : ℕ
     _ = m + W * normalPi k t ((fun a => a + c) ⁻¹' Uᶜ) := by
         rw [lintegral_add_left measurable_const, lintegral_const, measure_univ, mul_one,
           lintegral_const_mul _ hUm]
-        congr 2
         have hpre : MeasurableSet ((fun a : Fin k → ℝ => a + c) ⁻¹' Uᶜ) :=
           (measurable_add_const c) hU.compl
         rw [← lintegral_indicator_one hpre]
@@ -569,7 +568,7 @@ theorem lintegral_le_minimaxRisk_cylinder_on {P : ∀ n, H → Measure (𝒳 n)}
     rw [hfun, hνlaw, hcoef]
     congr 1
     ext
-    rw [NNReal.coe_pow, coe_nnnorm, norm_sum_smul_sq_of_orthonormal he,
+    rw [NNReal.coe_pow, coe_nnNorm, norm_sum_smul_sq_of_orthonormal he,
       Real.coe_toNNReal _ (Finset.sum_nonneg fun j _ => sq_nonneg _)]
   have h1 : ∀ a, ∫⁻ p, tiltDensity p.2 a ∂M = 1 := fun a =>
     lintegral_tiltDensity_eq_one a (hsnda a)

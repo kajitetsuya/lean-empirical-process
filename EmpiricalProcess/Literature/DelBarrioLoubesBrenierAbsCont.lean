@@ -98,8 +98,9 @@ theorem exists_convexOn_ae_eq_gradient_of_isQuadOptimalPlan_of_absolutelyContinu
   have hD : Convex ℝ D := hψ.2.1.1
   have hcl : P (closure D)ᶜ = 0 := by
     rw [← hπ.1.map_fst, Measure.map_apply measurable_fst isClosed_closure.measurableSet.compl]
-    refine measure_mono_null (fun z hz hzs => hz (subset_closure (hsub z hzs).1)) ?_
-    exact mem_ae_iff.1 (Measure.support_mem_ae (μ := π))
+    refine measure_mono_null ?_ (mem_ae_iff.1 (Measure.support_mem_ae (μ := π)))
+    intro z hz hzs
+    exact hz (subset_closure (hsub z hzs).1)
   have hU : P (interior D)ᶜ = 0 := by
     refine measure_mono_null (t := (closure D)ᶜ ∪ frontier D) (fun x hx => ?_)
       (measure_union_null hcl (hP (hD.addHaar_frontier μH)))

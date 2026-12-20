@@ -143,7 +143,7 @@ theorem abs_sub_le_of_ordQuantile {B ψ : X → ℝ} (hψ : Continuous ψ) {e u 
     rcases eq_or_lt_of_le (bot_le : ⊥ ≤ ξ) with h | h
     · rw [← h] at hlt; linarith
     · have hmem : {x | u + e < ψ x} ∈ 𝓝 ξ :=
-        hψ.continuousAt.preimage_mem_nhds (Ioi_mem_nhds (by linarith))
+        hψ.continuousAt.preimage_mem_nhds (Ioi_mem_nhds (show u + e < ψ ξ by linarith))
       obtain ⟨z, hz, hsub⟩ := exists_Ioc_subset_of_mem_nhds hmem ⟨⊥, h⟩
       obtain ⟨x, hzx, hxξ⟩ := exists_between hz
       have h1 : u + e < ψ x := hsub ⟨hzx, hxξ.le⟩
@@ -775,7 +775,6 @@ theorem isClosed_copulaTangent (hFc : Continuous F) (hGc : Continuous G)
     exact (abs_apply_sub_le h₀ (h n) _).trans_lt (by rw [← dist_eq_norm, dist_comm]; exact hn)
   · obtain ⟨k, hk, hkh⟩ := hmem n
     refine hk.congr fun z hz => ?_
-    simp only
     rw [hkh, hFξ _ hz.1, hGη _ hz.2]
 
 /-- **The book's tangent set is contained in `copulaTangent F G`** (Lemma 3.10.30, p. 535): a

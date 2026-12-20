@@ -676,7 +676,7 @@ theorem exists_tendsto_sub_of_tendsto_quadTransportCost_shift_gaussian (v : ℝ)
     have h := quadTransportCost_map_add_le (gaussianReal 1 1) (1 / ((n : ℝ) + 1)) 0
     rwa [map_add_zero, gaussianReal_map_add_const] at h
   have hc : Continuous fun t : ℝ => ‖t - 0‖ₑ ^ 2 :=
-    (ENNReal.continuous_pow 2).comp (continuous_enorm.comp (continuous_sub_right 0))
+    (ENNReal.continuous_pow 2).comp (continuous_eNorm.comp (continuous_sub_right 0))
   have hlim : Tendsto (fun n : ℕ => ‖1 / ((n : ℝ) + 1) - 0‖ₑ ^ 2) atTop (𝓝 0) := by
     have h := (hc.tendsto 0).comp tendsto_one_div_add_atTop_nhds_zero_nat
     simpa [Function.comp_def] using h

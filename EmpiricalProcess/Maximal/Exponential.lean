@@ -151,7 +151,7 @@ theorem orliczNorm_psiExp_le_of_tail {Ω : Type*} [MeasurableSpace Ω] {μ : Mea
       ENNReal.ofReal (∫ s in (0 : ℝ)..|X ω| ^ p, D * Real.exp (D * s)) := by
     intro ω
     have h1 : ‖X ω‖ₑ / (r.toNNReal : ℝ≥0∞) = ENNReal.ofReal (|X ω| / r) := by
-      rw [Real.enorm_eq_ofReal_abs, ENNReal.ofReal_div_of_pos hr]
+      rw [Real.eNorm_eq_ofReal_abs, ENNReal.ofReal_div_of_pos hr]
       rfl
     rw [h1, youngExt_of_ne_top _ ENNReal.ofReal_ne_top,
       ENNReal.toReal_ofReal (div_nonneg (abs_nonneg _) hr.le), integral_mul_exp_mul, psiExp,

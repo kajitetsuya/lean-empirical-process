@@ -245,6 +245,11 @@ private theorem map_pi_unifLaw_id {κ : Type*} [Fintype κ] {T : κ → Type*}
   rw [map_unifLaw _ (measurable_of_finite _)]
   rfl
 
+private lemma continuous_kSampleQuad_fixed {k d : ℕ} (u : Fin k → ℝ) :
+    Continuous (kSampleQuad (d := d) u) := by
+  unfold kSampleQuad
+  fun_prop
+
 /-- **The marginals of the deterministic core**: the finite-dimensional marginals of
 `∑ⱼ (Ĝⱼ − uⱼ ∑ₗ uₗ Ĝₗ)²` converge to those of `∑_{j<k} 𝔾ⱼ²`, by passing to ultrafilters (along
 which the unit vectors `u` converge) and the rotation invariance of i.i.d. Gaussian vectors. -/
@@ -296,14 +301,14 @@ private theorem weakConv_coordVec_kSampleChiSqMap {T : ℕ → Fin (k + 1) → T
     have hY : Measurable fun (ω : ∀ j, T i j) (j : Fin (k + 1)) => coordVec c (a i j (ω j)) :=
       measurable_of_finite _
     have hc : Continuous (kSampleQuad (d := d) (u i)) :=
-      continuous_kSampleQuad.comp (continuous_const.prodMk continuous_id)
+      continuous_kSampleQuad_fixed (u i)
     have h1 := outerExp_comp_eq_integral_map
       (μ' := Measure.pi fun j => unifLaw (id : T i j → T i j)) hY (f.compContinuous ⟨_, hc⟩)
     simp only [BoundedContinuousFunction.compContinuous_apply, ContinuousMap.coe_mk] at h1
     rw [h1, map_pi_unifLaw_id (fun j x => coordVec c (a i j x))]
     rfl
   have hc₀ : Continuous (kSampleQuad (d := d) u₀) :=
-    continuous_kSampleQuad.comp (continuous_const.prodMk continuous_id)
+    continuous_kSampleQuad_fixed u₀
   have hlim : ∫ x, f x ∂((Measure.pi fun _ : Fin k => multivariateGaussian 0 S).map
       kSampleSqSum) = ∫ y, f (kSampleQuad u₀ y) ∂Measure.pi fun j => (p₀ j : Measure _) := by
     rw [← map_kSampleQuad_pi_multivariateGaussian hS hsum,

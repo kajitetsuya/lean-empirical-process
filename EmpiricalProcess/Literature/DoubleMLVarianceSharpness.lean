@@ -308,8 +308,8 @@ theorem not_tendstoInMeasure_dmlVarianceEst_sub_div_varrho {Y : ℕ × ℕ × �
   have hX := tendstoInDistribution_sqrt_mul_mean_signLaw hY hind hlaw hK
   -- the sample mean tends to `0` in probability
   have hmeas : ∀ n, Measurable (m n) := fun n =>
-    measurable_const.mul (Finset.measurable_sum _ fun k _ =>
-      measurable_const.mul (Finset.measurable_sum _ fun i _ => hY _))
+    measurable_const.mul (Finset.measurable_sum Finset.univ fun k : Fin K => fun _ =>
+      measurable_const.mul (Finset.measurable_sum Finset.univ fun i : Fin n => fun _ => hY (n, k, i)))
   have hm0 : TendstoInMeasure μ m atTop 0 := by
     refine tendstoInMeasure_of_isBoundedInProbability_sqrt_mul hK ?_
     have hS := crossFitSample_of_iid hY hind hlaw K

@@ -274,7 +274,7 @@ theorem sum_exp_permSampleMean_sub_popMean_le_of_mem_Icc (c : Fin N → ℝ) (ι
         ≤ (N * exp ((s / n) ^ 2 * (b - a) ^ 2 / 8)) ^ n :=
           pow_le_pow_left₀ (Finset.sum_nonneg fun _ _ => (exp_pos _).le) hone' n
       _ = _ := by
-          rw [mul_pow, ← Real.exp_nat_mul]
+          rw [mul_pow, ← Real.exp_natCast_mul]
           congr 2
           field_simp
   have hpos : (0 : ℝ) < (N : ℝ) ^ n := by positivity
@@ -553,7 +553,7 @@ theorem card_permSampleMean_sub_popMean_gt_le_bernstein (c : Fin N → ℝ) (ι 
     calc (∑ i, exp (l * (c i - popMean c))) ^ n
         ≤ (N * exp (l ^ 2 * v / (2 * (1 - l * D / 3)))) ^ n :=
           pow_le_pow_left₀ (Finset.sum_nonneg fun _ _ => (exp_pos _).le) hone n
-      _ = _ := by rw [mul_pow, ← Real.exp_nat_mul]
+      _ = _ := by rw [mul_pow, ← Real.exp_natCast_mul]
   have hpos : (0 : ℝ) < (N : ℝ) ^ n := by positivity
   have hf : (0 : ℝ) ≤ N.factorial := by positivity
   have hL : ∑ σ : Equiv.Perm (Fin N), exp (s * (permSampleMean c ι σ - popMean c)) ≤

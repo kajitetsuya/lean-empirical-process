@@ -419,7 +419,7 @@ theorem thirdMaj_add_le (hβ : 0 < β) {M₁ M₂ M₃ : ℝ} (hM₁ : 0 ≤ M�
     (c := rexp 2) (Real.one_le_exp (by norm_num))
     (softMaxWeight_nonneg β x) (softMaxWeight_nonneg β _)
     (fun j => softMaxWeight_add_le hβ x y hy j) hM₁ hM₂ hM₃ hβ.le j k l
-  rwa [← Real.exp_nat_mul, show ((3 : ℕ) : ℝ) * 2 = 6 by norm_num] at h
+  rwa [← Real.exp_natCast_mul, show ((3 : ℕ) : ℝ) * 2 = 6 by norm_num] at h
 
 /-- [CCK17], (24), p. 2326, lower half: if `maxₖ |yₖ| ≤ β⁻¹` then
 `Uⱼₖₗ(π(x)) ≤ e⁶ Uⱼₖₗ(π(x + y))`. -/

@@ -75,7 +75,7 @@ theorem exists_ae_abs_le_of_memLp_top {f : α → ℝ} (hf : MemLp f ∞ μ) :
     ∃ C : ℝ, ∀ᵐ z ∂μ, |f z| ≤ C := by
   refine ⟨(eLpNormEssSup f μ).toReal, ?_⟩
   have hfin : eLpNormEssSup f μ ≠ ∞ := by
-    have : eLpNorm f ∞ μ < ∞ := hf
+    have : eLpNorm f ∞ μ < ∞ := hf.eLpNorm_lt_top
     rw [eLpNorm_exponent_top hf.aestronglyMeasurable] at this
     exact this.ne
   filter_upwards [ae_le_eLpNormEssSup (f := f) (μ := μ)] with z hz
@@ -208,7 +208,6 @@ theorem map_indicator (hρ : IsLifting μ ρ) {s : Set α} (hs : NullMeasurableS
     · rw [h, indicator_of_notMem (by simp [h])]
     · rw [h, indicator_of_mem (by simpa using h)]; rfl
   · filter_upwards [hρ.ae_eq (memLp_top_indicator_one hs)] with x hx
-    apply propext
     simp only [hx]
     by_cases hxs : x ∈ s <;> simp [hxs]
 

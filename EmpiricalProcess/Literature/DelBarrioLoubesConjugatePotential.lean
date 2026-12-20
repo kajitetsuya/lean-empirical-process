@@ -78,7 +78,7 @@ noncomputable def conjPot (ψ : L →ᵇ ℝ) (x : E) : ℝ := ⨆ y : L, (⟪x,
 omit [CompactSpace L] [Nonempty L] in
 theorem continuous_conjTerm (ψ : L →ᵇ ℝ) (x : E) :
     Continuous fun y : L => ⟪x, (y : E)⟫ - ψ y :=
-  (continuous_const.inner continuous_subtype_val).sub ψ.continuous
+  (continuous_const.inner continuous_subtypeVal).sub ψ.continuous
 
 omit [Nonempty L] in
 theorem bddAbove_conjTerm (ψ : L →ᵇ ℝ) (x : E) :
@@ -144,7 +144,7 @@ theorem abs_conjPot_sub_le_mul {ρ : ℝ} (hρ : ∀ y : L, ‖(y : E)‖ ≤ ρ
 
 omit [InnerProductSpace ℝ E] in
 theorem exists_norm_le_of_compactSpace : ∃ ρ : ℝ, 0 ≤ ρ ∧ ∀ y : L, ‖(y : E)‖ ≤ ρ := by
-  obtain ⟨ρ, hρ⟩ := (isCompact_range (continuous_norm.comp continuous_subtype_val :
+  obtain ⟨ρ, hρ⟩ := (isCompact_range (continuous_norm.comp continuous_subtypeVal :
     Continuous fun y : L => ‖(y : E)‖)).bddAbove
   obtain ⟨y⟩ := (inferInstance : Nonempty L)
   exact ⟨ρ, (norm_nonneg _).trans (hρ ⟨y, rfl⟩), fun z => hρ ⟨z, rfl⟩⟩
@@ -426,7 +426,7 @@ theorem exists_mem_potSet_quadDualValue_le [IsProbabilityMeasure P] [IsProbabili
     rw [norm_sub_rev] at h2
     constructor <;> linarith
   let θ : L →ᵇ ℝ := BoundedContinuousFunction.mkOfCompact
-    ⟨fun y : L => g y - g y₀, (hglip.continuous.comp continuous_subtype_val).sub continuous_const⟩
+    ⟨fun y : L => g y - g y₀, (hglip.continuous.comp continuous_subtypeVal).sub continuous_const⟩
   have hθ : ∀ y : L, θ y = g y - g y₀ := fun y => rfl
   have hθmem : θ ∈ potSet L R y₀ := by
     refine ⟨LipschitzWith.of_dist_le_mul fun y y' => ?_, by rw [hθ, sub_self]⟩

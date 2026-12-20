@@ -657,8 +657,8 @@ theorem variance_indicator_Ici_one_twoPoint_pos :
       split_ifs <;> norm_num)
       (measurable_const.indicator measurableSet_Ici).aestronglyMeasurable 2
   have hint : ∀ g : ℝ → ℝ, ∫ x, g x ∂ρ = 2⁻¹ * (g 0 + g 1) := fun g => by
-    rw [hρ, integral_smul_measure, integral_add_measure (integrable_dirac enorm_lt_top)
-      (integrable_dirac enorm_lt_top), integral_dirac, integral_dirac]
+    rw [hρ, integral_smul_measure, integral_add_measure (integrable_dirac eNorm_lt_top)
+      (integrable_dirac eNorm_lt_top), integral_dirac, integral_dirac]
     simp [ENNReal.toReal_inv]
   rw [variance_eq_sub hf, hint, hint]
   simp only [Pi.pow_apply, h0, h1]

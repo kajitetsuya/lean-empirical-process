@@ -321,7 +321,7 @@ omit [Fintype Ω] in
 /-- The empirical sum `h ↦ N⁻¹ ∑_{i ≤ N} h(w_i)` is continuous on `Ω → ℝ≥0`. -/
 lemma continuous_empSum {N : ℕ} (w : Fin N → Ω) :
     Continuous fun h : Ω → ℝ≥0 => (N : ℝ)⁻¹ * ∑ i, (h (w i) : ℝ) :=
-  continuous_const.mul (continuous_finsetSum _ fun i _ =>
+  continuous_const.mul (continuous_finsetSum Finset.univ fun i _ =>
     NNReal.continuous_coe.comp (continuous_apply (w i)))
 
 /-- **Exact finite reduction for a class through a finite partition.** Let `π : T → Ω` be

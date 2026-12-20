@@ -152,7 +152,7 @@ variable [MeasurableSpace 𝒳] {Ω : Type*} [MeasurableSpace Ω] {μ : Measure 
 omit [IsProbabilityMeasure μ] in
 theorem measurable_empiricalMean {h : 𝒳 → ℝ} (hm : Measurable h) (n : ℕ) :
     Measurable (empiricalMean h n) :=
-  measurable_const.mul (Finset.measurable_sum _ fun j _ => hm.comp (measurable_pi_apply j))
+  measurable_const.mul (Finset.measurable_sum (Finset.range n) fun j _ => hm.comp (measurable_pi_apply j))
 
 /-- `E(m̂ₙ − p)² = Var h(X₀)/n` for i.i.d. `X₀, X₁, …`, `p = E h(X₀)` and `n ≥ 1`. -/
 theorem integral_sq_empiricalMean_sub (hXm : ∀ i, Measurable (X i)) (hX : iIndepFun X μ)

@@ -222,7 +222,7 @@ theorem choose_le_exp_mul_div_pow {m r : ℕ} (hr : 0 < r) :
     _ = (m : ℝ) ^ r * (1 / (Nat.factorial r)) := by ring
     _ ≤ (m : ℝ) ^ r * (exp r / (r : ℝ) ^ r) := mul_le_mul_of_nonneg_left h3 (by positivity)
     _ = (exp 1 * m / r) ^ r := by
-        rw [div_pow, mul_pow, ← Real.exp_nat_mul, mul_one]
+        rw [div_pow, mul_pow, ← Real.exp_natCast_mul, mul_one]
         ring
 
 /-- `log C(m, r) ≤ (1 + 1/δ) r^{1-δ} m^δ` for `1 ≤ r ≤ m`, `δ > 0`. -/

@@ -185,13 +185,13 @@ omit [IsProbabilityMeasure P] in
 theorem measurable_centredEnvSup {𝓖 : Set (𝒳 → ℝ)} (h𝓖c : 𝓖.Countable)
     (h𝓖m : ∀ g ∈ 𝓖, Measurable g) : Measurable (centredEnvSup P 𝓖) := by
   have : Countable 𝓖 := h𝓖c.to_subtype
-  exact Measurable.iSup fun g => ((h𝓖m g g.2).sub_const _).enorm
+  exact Measurable.iSup fun g => ((h𝓖m g g.2).sub_const _).eNorm
 
 omit [IsProbabilityMeasure P] in
 theorem centredEnvSup_le_ofReal (hB : IsPointwiseCentredBounded P 𝓕) {𝓖 : Set (𝒳 → ℝ)}
     (h𝓖𝓕 : 𝓖 ⊆ 𝓕) (x : 𝒳) : centredEnvSup P 𝓖 x ≤ ENNReal.ofReal (hB x).choose :=
   iSup_le fun g => by
-    rw [Real.enorm_eq_ofReal_abs]
+    rw [Real.eNorm_eq_ofReal_abs]
     exact ENNReal.ofReal_le_ofReal ((hB x).choose_spec (mem_range_self (⟨g, h𝓖𝓕 g.2⟩ : 𝓕)))
 
 /-- **`P*(|ξ F| > x) = o(x⁻²)` from the multiplier convergence** (van der Vaart and Wellner
@@ -240,14 +240,16 @@ theorem tendsto_sq_mul_measure_lt_enorm_mul_centredEnvSup_of_weakConv_multProcCe
   refine mul_le_mul' le_rfl ?_
   have hVm := measurable_centredEnvSup (P := P) h𝓖c fun g hg => hFm g (h𝓖𝓕 hg)
   have hSm : MeasurableSet {y : ℝ × 𝒳 | (t : ℝ≥0∞) < ‖y.1‖ₑ * centredEnvSup P 𝓖 y.2} :=
-    measurableSet_lt measurable_const (measurable_fst.enorm.mul (hVm.comp measurable_snd))
+    measurableSet_lt measurable_const (measurable_fst.eNorm.mul (hVm.comp measurable_snd))
   calc (Q.prod P) {y : ℝ × 𝒳 | (t : ℝ≥0∞) < ‖y.1‖ₑ * centredEnvSup P 𝓖 y.2}
       = ((canonLaw (Q.prod P)).map (canonSample 0))
           {y : ℝ × 𝒳 | (t : ℝ≥0∞) < ‖y.1‖ₑ * centredEnvSup P 𝓖 y.2} := by
         rw [map_canonSample]
     _ = _ := Measure.map_apply (measurable_canonSample 0) hSm
     _ ≤ _ := ?_
-  refine measure_mono fun ω (hω : (t : ℝ≥0∞) < _) => ?_
+  refine measure_mono ?_
+  intro ω hω
+  change (t : ℝ≥0∞) < _ at hω
   show (t : ℝ≥0∞) < supNorm (centredEval (Q.prod P) 𝓖' canonSample 0 ω)
   refine hω.trans_le ?_
   rw [centredEnvSup, supNorm, ENNReal.mul_iSup]
@@ -255,7 +257,7 @@ theorem tendsto_sq_mul_measure_lt_enorm_mul_centredEnvSup_of_weakConv_multProcCe
   refine le_trans ?_ (le_iSup _ (⟨φ g, mem_image_of_mem φ g.2⟩ : 𝓖'))
   have hint : ∫ y, y.1 * ((g : 𝒳 → ℝ) y.2 - ∫ x, (g : 𝒳 → ℝ) x ∂P) ∂(Q.prod P) = 0 :=
     integral_prod_mul_sub_integral Q (g : 𝒳 → ℝ)
-  simp only [centredEval, hφ, hint, sub_zero, enorm_mul]
+  simp only [centredEval, hφ, hint, sub_zero, eNorm_mul]
   exact le_rfl
 
 /-- **`P F < ∞` from the multiplier convergence** (proof of Theorem 2.9.2, p. 269: "In
@@ -277,9 +279,9 @@ theorem lintegral_centredEnvSup_ne_top_of_weakConv_multProcCentredLInfOf
     hFm hB h𝓖𝓕 h𝓖c Q htight hw
   have hWi : ∫⁻ y, ‖y.1‖ₑ * centredEnvSup P 𝓖 y.2 ∂(Q.prod P) ≠ ⊤ :=
     lintegral_ne_top_of_tendsto_sq_mul_measure_lt (P := Q.prod P)
-      (measurable_fst.enorm.mul (hVm.comp measurable_snd)) hW
+      (measurable_fst.eNorm.mul (hVm.comp measurable_snd)) hW
   rw [show ∫⁻ y, ‖y.1‖ₑ * centredEnvSup P 𝓖 y.2 ∂(Q.prod P) = _ from
-    lintegral_prod_mul (f := fun t : ℝ => ‖t‖ₑ) measurable_enorm.aemeasurable
+    lintegral_prod_mul (f := fun t : ℝ => ‖t‖ₑ) measurable_eNorm.aemeasurable
       hVm.aemeasurable] at hWi
   intro htop
   rw [htop, ENNReal.mul_top hQ1] at hWi

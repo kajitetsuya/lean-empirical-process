@@ -201,7 +201,8 @@ theorem tendsto_outerLIntegral_empiricalSup_sqImage_of_uniformEntropy_lindeberg 
     eventually_gt_atTop 0] with n hnT hnJ hn
   have hsn : 0 < Real.sqrt n := Real.sqrt_pos.2 (by exact_mod_cast hn)
   have hM : 0 < e * Real.sqrt n := mul_pos he hsn
-  have hF2n : MemLp (F n) 2 P := (hF2 n).trans_lt ENNReal.ofReal_lt_top
+  have hF2n : MemLp (F n) 2 P := (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2
+    ((hF2 n).trans_lt ENNReal.ofReal_lt_top)
   have hbound := outerLIntegral_empiricalSup_sqImage_le_uniformEntropy P (h𝓖m n) (hSq n)
     (hFm n) (hF0 n) hF2n (h𝓖F n) hM hn
   have hmul : ENNReal.ofReal (Real.sqrt n)⁻¹ * ENNReal.ofReal (16 * (e * Real.sqrt n)) =

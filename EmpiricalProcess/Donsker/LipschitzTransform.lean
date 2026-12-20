@@ -355,7 +355,7 @@ theorem IsLipschitzComp.eLpNorm_sub_le {K : ℝ} {φ : (ι → ℝ) → ℝ} {�
             √K • ∑ i, fun x => ‖(f i - g i) x‖ := by
           funext x
           simp only [Pi.smul_apply, Finset.sum_apply, smul_eq_mul]
-        rw [hsum, eLpNorm_const_smul, Real.enorm_eq_ofReal (Real.sqrt_nonneg _)]
+        rw [hsum, eLpNorm_const_smul, Real.eNorm_eq_ofReal (Real.sqrt_nonneg _)]
     _ ≤ ENNReal.ofReal √K * ∑ i, eLpNorm (f i - g i) p Q := by
         gcongr
         refine (eLpNorm_sum_le hp).trans_eq ?_

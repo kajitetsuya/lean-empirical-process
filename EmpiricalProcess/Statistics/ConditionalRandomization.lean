@@ -265,7 +265,7 @@ theorem condIndep_randomization {β'' : Type*} [MeasurableSpace β''] (hm : m �
     (ht : MeasurableSet t) :
     μ⟦X ⁻¹' s ∩ (fun ω => h (Y ω, U ω)) ⁻¹' t | m⟧ =ᵐ[μ]
       fun ω => (μ⟦X ⁻¹' s | m⟧) ω * (μ⟦(fun ω => h (Y ω, U ω)) ⁻¹' t | m⟧) ω :=
-  condIndep_prodMk_of_indep hm hX hY hU hCI hUind hs (hh ht)
+  condIndep_prodMk_of_indep (μ := μ) (C := h ⁻¹' t) hm hX hY hU hCI hUind hs (hh ht)
 
 /-- **Independence passes to a randomization**: if `X ⊥ Y` and `U` is independent of `(X, Y)`,
 then `X ⊥ (Y, U)`. (The case `m = ⊥` of `condIndep_prodMk_of_indep`.) -/

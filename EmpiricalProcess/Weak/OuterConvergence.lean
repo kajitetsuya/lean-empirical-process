@@ -208,8 +208,8 @@ theorem TendstoAlmostUniformly.tendstoOuterProb (h : TendstoAlmostUniformly μ X
   obtain ⟨A, -, hA, hu⟩ := h δ.toReal (ENNReal.toReal_pos hδ.ne' hδt)
   rw [ENNReal.ofReal_toReal hδt] at hA
   filter_upwards [Metric.tendstoUniformlyOn_iff.1 hu ε hε] with i hi
-  refine (measure_mono fun ω (hω : ε < dist (X i ω) (X₀ ω)) => ?_).trans hA
-  intro hωA
+  refine (measure_mono ?_).trans hA
+  intro ω hω hωA
   have := hi ω hωA
   rw [dist_comm] at this
   exact lt_asymm this hω
@@ -729,7 +729,7 @@ theorem exists_addSubgroup_seq : ∃ C : ℕ → AddSubgroup ℝ, Monotone C ∧
   have hf : ∀ n, f (e n) = n := Function.leftInverse_invFun e.injective
   let C : ℕ → AddSubgroup ℝ := fun n => (Submodule.span ℚ (b '' {i | f i ≤ n})).toAddSubgroup
   have hmono : Monotone C := fun n m hnm x hx =>
-    Submodule.span_mono (image_mono fun i (hi : f i ≤ n) => hi.trans hnm) hx
+    Submodule.span_mono (image_mono (show {i | f i ≤ n} ⊆ {i | f i ≤ m} from fun _ hi => Nat.le_trans hi hnm)) hx
   refine ⟨C, hmono, fun n hn => ?_, fun x => ?_⟩
   · have hnot : b (e (n + 1)) ∉ Submodule.span ℚ (b '' {i | f i ≤ n}) :=
       b.linearIndependent.notMem_span_image fun h => by
@@ -745,7 +745,7 @@ theorem exists_addSubgroup_seq : ∃ C : ℕ → AddSubgroup ℝ, Monotone C ∧
       rw [this, image_univ, b.span_eq]
       exact Submodule.mem_top
     exact (Submodule.mem_iSup_of_directed _ (Monotone.directed_le fun n m hnm =>
-      Submodule.span_mono (image_mono fun i (hi : f i ≤ n) => hi.trans hnm))).1 hx
+      Submodule.span_mono (image_mono (show {i | f i ≤ n} ⊆ {i | f i ≤ m} from fun _ hi => Nat.le_trans hi hnm)))).1 hx
 
 /-- If `G` is a proper additive subgroup of `ℝ`, then `[0, 1] − G` has outer Lebesgue measure
 one (p. 54: `λ_*(Cₙ) = 0`, hence `λ*(Bₙ) = 1`). -/

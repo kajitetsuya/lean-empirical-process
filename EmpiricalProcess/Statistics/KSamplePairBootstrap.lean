@@ -358,11 +358,10 @@ theorem tendsto_dBL_unifLaw_kSamplePairMap [NeZero k] [Nonempty I] {T : ℕ → 
   have hpair := asymptoticallyTight_prod_iff.1 ⟨hw, hvec⟩
   have htight := hpair.comp_continuous (g := fun p => kSamplePairMap p.1 p.2)
     continuous_kSamplePairMap
-  obtain ⟨ν', hν', htν', hwν', hint⟩ := exists_weakConv_of_asymptoticallyTight
-    (Lm := fun d c => (Measure.pi fun _ : Fin k =>
-      multivariateGaussian 0 (S d fun a => (c a).2.2)).map
-        (kSamplePairVec u₀ (fun a => (c a).1) (fun a => (c a).2.1))) htight
-    fun d c => weakConv_coordVec_kSamplePairMap a hu hW c (hmP d fun a => (c a).2.2)
+  have hcoords := fun (d : ℕ) (c : Fin d → Fin k × Fin k × I) =>
+    weakConv_coordVec_kSamplePairMap a hu hW c (hmP d fun a => (c a).2.2)
+  obtain ⟨ν', hν', htν', hwν', hint⟩ :=
+    exists_weakConv_of_asymptoticallyTight (T := Fin k × Fin k × I) _ htight hcoords
   have : IsProbabilityMeasure ν' := hν'
   have heq : ν' = ν := measure_eq_of_map_coordVec_eq_of_isTight htν' htν fun d c => by
     rw [map_coordVec_eq (hint d c), hmν]

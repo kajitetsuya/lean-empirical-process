@@ -192,7 +192,7 @@ theorem biweight_extended_secant :
   have hp : ∀ s, 0 ≤ biweightLip s := fun s ↦ by dsimp only [biweightLip]; positivity
   refine ⟨continuous_biweightLip.measurable.ennreal_ofReal, ?_, ?_⟩
   · have hi := integrable_biweightLip_sq.hasFiniteIntegral.ne
-    simpa only [Real.enorm_eq_ofReal (sq_nonneg _), ENNReal.ofReal_pow (hp _)] using hi
+    simpa only [Real.eNorm_eq_ofReal (sq_nonneg _), ENNReal.ofReal_pow (hp _)] using hi
   · intro s t
     rw [← ENNReal.ofReal_mul (hp s)]
     exact ENNReal.ofReal_le_ofReal (abs_biweightDeriv_sub_le s t)

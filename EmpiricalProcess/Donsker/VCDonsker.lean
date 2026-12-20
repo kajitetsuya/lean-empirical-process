@@ -84,7 +84,7 @@ theorem eventually_measure_empProc_le_of_vc {Ω : Type*} [MeasurableSpace Ω] (�
   show ENNReal.ofReal x < empModulus P 𝓖 δ (fun i : Fin n => X i ω)
   refine lt_of_lt_of_le ?_ (le_iSup₂_of_le f' hf' (le_iSup₂_of_le g' hg' (le_iSup_of_le hfg'
     le_rfl)))
-  rw [Real.enorm_eq_ofReal_abs]
+  rw [Real.eNorm_eq_ofReal_abs]
   exact (ENNReal.ofReal_lt_ofReal_iff (hx.trans hx')).2 hx'
 
 /-- The special case of `eventually_measure_empProc_le_of_vc` in which each `f ∈ 𝓕` is the

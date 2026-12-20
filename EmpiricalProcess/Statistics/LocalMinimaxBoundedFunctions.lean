@@ -246,7 +246,9 @@ example :
     rw [measure_compl (measurableSet_singleton 0) (by simp), Real.volume_singleton,
       Real.volume_univ] at this
     simp at this
-  · exact minimax_of_measurable_eval (P := fun (_ : ℕ) (h : ℝ) => gaussianReal h 1)
+  · exact minimax_of_measurable_eval (𝒳 := fun _ => ℝ) (μ := gaussianReal 0 1)
+      (q := fun _ : ℕ => (1 : ℝ)) (ℓ₀ := fun t => max t 0)
+      (P := fun (_ : ℕ) (h : ℝ) => gaussianReal h 1)
       (κ := fun _ h => h • (1 : LInf ℕ)) (r := fun _ => LinearMap.id)
       (T := fun _ x => x • (1 : LInf ℕ)) (G := fun ω : ℝ => ω • (1 : LInf ℕ))
       (fun _ _ => inferInstance) asymptoticallyNormal_gaussianShift

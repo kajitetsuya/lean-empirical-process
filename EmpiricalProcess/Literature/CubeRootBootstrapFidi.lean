@@ -142,7 +142,7 @@ theorem uniformEntropyIntegral_image_const_mul_le {𝓕 : Set (𝒳 → ℝ)} {F
   have hnorm : ∀ g : 𝒳 → ℝ, eLpNorm (fun z => c * g z) 2 Q = ENNReal.ofReal c * eLpNorm g 2 Q := by
     intro g
     have h := eLpNorm_const_smul c g 2 Q
-    rw [Real.enorm_eq_ofReal hc.le] at h
+    rw [Real.eNorm_eq_ofReal hc.le] at h
     exact h
   have hy' : eLpNorm F 2 Q ≠ 0 := by
     rw [hnorm] at hy

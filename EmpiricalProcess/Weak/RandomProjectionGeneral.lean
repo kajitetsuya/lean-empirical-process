@@ -270,7 +270,7 @@ theorem charFun_eq_pairMul (J : Measure (WithLp 2 (V × V))) [IsProbabilityMeasu
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
 theorem lipschitzWith_cos_inner (s : V) : LipschitzWith ‖s‖₊ fun a : V => Real.cos ⟪a, s⟫ :=
   LipschitzWith.of_dist_le_mul fun a b => by
-    simp only [coe_nnnorm, dist_eq_norm]
+    simp only [coe_nnNorm, dist_eq_norm]
     calc |Real.cos ⟪a, s⟫ - Real.cos ⟪b, s⟫| ≤ |⟪a, s⟫ - ⟪b, s⟫| := Real.abs_cos_sub_cos_le _ _
       _ = |⟪a - b, s⟫| := by rw [inner_sub_left]
       _ ≤ ‖a - b‖ * ‖s‖ := abs_real_inner_le_norm _ _
@@ -279,7 +279,7 @@ theorem lipschitzWith_cos_inner (s : V) : LipschitzWith ‖s‖₊ fun a : V => 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
 theorem lipschitzWith_sin_inner (s : V) : LipschitzWith ‖s‖₊ fun a : V => Real.sin ⟪a, s⟫ :=
   LipschitzWith.of_dist_le_mul fun a b => by
-    simp only [coe_nnnorm, dist_eq_norm]
+    simp only [coe_nnNorm, dist_eq_norm]
     calc |Real.sin ⟪a, s⟫ - Real.sin ⟪b, s⟫| ≤ |⟪a, s⟫ - ⟪b, s⟫| := Real.abs_sin_sub_sin_le _ _
       _ = |⟪a - b, s⟫| := by rw [inner_sub_left]
       _ ≤ ‖a - b‖ * ‖s‖ := abs_real_inner_le_norm _ _

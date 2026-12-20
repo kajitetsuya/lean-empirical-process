@@ -563,7 +563,8 @@ theorem tendsto_near_msEstimator (P : Measure (Bool × ℝ × ℝ)) {Θ : Set �
         (n : ℝ)⁻¹ * ∑ i, msCrit θ (x i)}) atTop (𝓝 0) := by
   refine tendsto_const_nhds.congr fun n => ?_
   symm
-  convert measure_empty (μ := Measure.pi fun _ : Fin n => P)
+  refine Eq.trans (congrArg (fun s => (Measure.pi fun _ : Fin n => P) s) ?_)
+    (measure_empty (μ := Measure.pi fun _ : Fin n => P))
   ext x
   simp only [mem_ofPred_eq, mem_empty_iff_false, iff_false, not_exists, not_and, not_lt]
   intro θ hθ

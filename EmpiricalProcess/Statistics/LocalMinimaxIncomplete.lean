@@ -247,7 +247,7 @@ theorem weakConv_linComb_of_tendsto_sum_sq {k : ℕ → ℕ} (V : ∀ n, Fin (k 
     simp_rw [hlin, map_stdNormalPi_sum_mul, hYlaw b, charFun_gaussianReal]
     have hc : Continuous fun s : ℝ => Complex.exp (((1 : ℝ) : ℂ) * ((0 : ℝ) : ℂ) * Complex.I -
         (s : ℂ) * ((1 : ℝ) : ℂ) ^ 2 / 2) := by
-      fun_prop
+      exact (continuous_const.sub ((Complex.continuous_ofReal.mul continuous_const).div_const 2)).cexp
     have hs : Tendsto (fun n => (((∑ j, b (V n j) ^ 2).toNNReal : ℝ≥0) : ℝ)) atTop
         (𝓝 (v b : ℝ)) := by
       simp_rw [Real.coe_toNNReal _ (Finset.sum_nonneg fun j _ => sq_nonneg _)]

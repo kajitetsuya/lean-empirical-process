@@ -133,7 +133,8 @@ theorem ae_exists_tendsto_of_reverse_submartingale (hℱ : Antitone ℱ) (hle : 
     intro a b hab
     exact ae_not_frequently_of_reverse_submartingale hℱ hle hY hint hsub (Rat.cast_lt.2 hab)
   have hbdd' : ∀ n, eLpNorm (f n) 1 μ ≤ R := fun n => hbdd _ (le_max_right _ _)
-  filter_upwards [hrat, ae_bdd_liminf_atTop_of_eLpNorm_bdd one_ne_zero hbdd'] with ω h₁ h₂
+  filter_upwards [hrat, ae_bdd_liminf_atTop_of_eLpNorm_bdd one_ne_zero
+    ((iSup_le hbdd').trans_lt ENNReal.coe_lt_top)] with ω h₁ h₂
   have hfY : (fun k => f k ω) =ᶠ[atTop] fun k => Y k ω :=
     eventually_atTop.2 ⟨n₀, fun k hk => by simp only [hf_def, max_eq_left hk]⟩
   suffices ∃ c, Tendsto (fun n => f n ω) atTop (𝓝 c) by
@@ -168,10 +169,10 @@ theorem ae_exists_tendsto_of_reverse_submartingale_of_nonneg (hℱ : Antitone �
   refine ae_exists_tendsto_of_reverse_submartingale hℱ hle hY hint hsub
     (R := (∫ ω, Y n₀ ω ∂μ).toNNReal) fun k hk => ?_
   obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le hk
-  rw [eLpNorm_one_eq_lintegral_enorm (hint _).1]
+  rw [eLpNorm_one_eq_lintegral_eNorm (hint _).1]
   have heq : ∫⁻ ω, ‖Y (n₀ + j) ω‖ₑ ∂μ = ENNReal.ofReal (∫ ω, Y (n₀ + j) ω ∂μ) := by
     rw [ofReal_integral_eq_lintegral_ofReal (hint _) (Eventually.of_forall fun ω => hnn _ ω)]
-    exact lintegral_congr fun ω => Real.enorm_of_nonneg (hnn _ ω)
+    exact lintegral_congr fun ω => Real.eNorm_of_nonneg (hnn _ ω)
   rw [heq]
   exact ENNReal.ofReal_le_ofReal (hmean j)
 

@@ -187,7 +187,7 @@ def asymptoticallyMeasurableSubalgebra : NonUnitalSubalgebra ℝ (D →ᵇ ℝ) 
   smul_mem' := by
     intro c f hf
     simp only [mem_ofPred_eq, BoundedContinuousFunction.coe_smul,
-      smul_eq_mul] at hf ⊢
+      Pi.smul_apply, smul_eq_mul] at hf ⊢
     have := hf.const_mul |c|
     rw [mul_zero] at this
     refine this.congr fun i => ?_

@@ -324,7 +324,9 @@ theorem tendsto_measure_of_weakConv_dirac_zero {Y : ∀ n, Ω n → E}
   rw [ENNReal.tendsto_nhds_zero]
   intro η hη
   filter_upwards [eventually_lt_of_limsup_lt (lt_of_le_of_lt h hη)] with n hn
-  exact (measure_mono fun ω (hω : ε < ‖Y n ω‖) => (le_of_lt hω : ε ≤ ‖Y n ω‖)).trans hn.le
+  refine le_trans (measure_mono ?_) hn.le
+  intro ω hω
+  exact (show ε < ‖Y n ω‖ from hω).le
 
 /-- **Consistency from a rate**: if `r_n → ∞` and `r_n (X_n − θ) ⇝ L` for a finite Borel `L`,
 then `μ_n*(‖X_n − θ‖ ≥ c) → 0` for every `c > 0` (outer probabilities; the portmanteau
@@ -352,7 +354,9 @@ theorem tendsto_measure_le_norm_sub_of_weakConv {r : ℕ → ℝ} (hr : Tendsto 
   have hlim := h.limsup_measure_le_of_isClosed hF
   have hev := eventually_lt_of_limsup_lt (hlim.trans_lt hk)
   filter_upwards [hev, hr.eventually_ge_atTop (k / c), hr.eventually_ge_atTop 0] with n hn hrn hr0
-  refine (measure_mono fun ω (hω : c ≤ ‖X n ω - θ‖) => ?_).trans hn.le
+  refine le_trans (measure_mono ?_) hn.le
+  intro ω hω
+  change c ≤ ‖X n ω - θ‖ at hω
   show (k : ℝ) ≤ ‖r n • (X n ω - θ)‖
   rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg hr0]
   calc (k : ℝ) = k / c * c := by field_simp
@@ -1035,7 +1039,8 @@ theorem HadamardDirDiff.standardBootstrap_of_additive_weights {φ : D → E} {D�
       not_not.1 fun h => hcon (Or.inl h)
     have hdB : dBL ((ξ n).map fun w => r n • (Ph n ω w - Pn n ω)) L ≤ c' :=
       not_lt.1 fun h => hcon (Or.inr h)
-    refine absurd (show ε₀ < _ from hω) (not_lt.2 ?_)
+    change ε₀ < dBL ((ξ n).map fun w => r n • (φ (Ph n ω w) - φ (Pn n ω))) (L.map φ') at hω
+    refine absurd hω (not_lt.2 ?_)
     have hV : AEMeasurable (fun w => r n • (Ph n ω w - Pn n ω)) (ξ n) :=
       (show Continuous fun x : D => r n • (x - Pn n ω) by fun_prop).measurable.comp_aemeasurable
         (hPhm' ω)
@@ -1474,9 +1479,7 @@ theorem HadamardDirDiff.standardBootstrap_of_additive_efron {𝒳 : Type*} {Ω :
     hPn hPh hconv hcpt fun ε hε => (hboot ε hε).congr' ?_
   filter_upwards [eventually_ge_atTop 1] with n hn
   have hs : √(n : ℝ) ≠ 0 := Real.sqrt_ne_zero'.2 (by exact_mod_cast hn)
-  congr 1
-  ext ω
-  simp only [mem_ofPred_eq, add_sub_cancel_left, smul_inv_smul₀ hs]
+  simp only [add_sub_cancel_left, smul_inv_smul₀ hs]
   rfl
 
 /-- **Theorem 3.10.11 for Efron's bootstrap** (pp. 523–524; the bootstrap of §3.7.1): for data

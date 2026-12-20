@@ -36,11 +36,11 @@ theorem eLpNorm_crossFit_indicator_le {Ω T Z : Type*}
   have hf : Measurable f := (measurable_empProc_uncurry P hg).indicator (measurable_fst ha)
   let Q := Measure.pi fun _ : Fin n => P
   have h : eLpNorm f 2 ((μ.map U).prod Q) ≤ ENNReal.ofReal v := by
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
       hf.aestronglyMeasurable]
     norm_num only [ENNReal.toReal_ofNat]
     have h2 : (∫⁻ x, ‖f x‖ₑ ^ (2 : ℝ) ∂(μ.map U).prod Q) ≤ ENNReal.ofReal (v ^ 2) := by
-      rw [lintegral_prod _ (hf.enorm.pow_const _).aemeasurable]
+      rw [lintegral_prod _ (hf.eNorm.pow_const _).aemeasurable]
       have : IsProbabilityMeasure (μ.map U) := ⟨by rw [Measure.map_apply hU MeasurableSet.univ]; simp⟩
       refine (lintegral_mono (g := fun _ => ENNReal.ofReal (v ^ 2)) ?_).trans_eq (by simp)
       intro u
@@ -94,7 +94,7 @@ theorem measure_weighted_folds_le {Ω ι : Type*} [MeasurableSpace Ω] [Fintype 
       exact Or.inl (mem_iUnion.mpr h)
   refine (measure_mono hE).trans ((measure_union_le _ _).trans
     (add_le_add (measure_iUnion_fintype_le _ _) ?_))
-  have h := meas_ge_le_mul_pow_eLpNorm_enorm μ (p := 2) (f := Y) two_ne_zero
+  have h := meas_ge_le_mul_pow_eLpNorm_eNorm μ (p := 2) (f := Y) two_ne_zero
     ENNReal.ofNat_ne_top (ENNReal.ofReal_pos.mpr hε).ne' (fun h => (ENNReal.ofReal_ne_top h).elim)
   norm_num only [ENNReal.toReal_ofNat, ENNReal.rpow_two] at h
   exact h.trans (mul_le_mul_right (pow_le_pow_left₀ zero_le hY 2) _)

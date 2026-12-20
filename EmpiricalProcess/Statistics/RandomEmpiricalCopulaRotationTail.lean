@@ -249,8 +249,8 @@ theorem not_weakConv_copulaRotationProc {Ω : Type*} [MeasurableSpace Ω] {μ : 
         |Real.sqrt n * (copulaAtomFrac (fun i : Fin n => B i ω) - 1 / 2)| :=
       continuous_abs.measurable.comp
         (measurable_const.mul ((measurable_copulaAtomFrac hBm n).sub_const (1 / 2)))
-    exact ((measurableSet_lt measurable_const hf).inter
-      (measurableSet_lt hf measurable_const)).inter hΩm
+    exact ((measurableSet_lt (measurable_const (a := (1 / 4 : ℝ))) hf).inter
+      (measurableSet_lt hf (measurable_const (a := (1 : ℝ))))).inter hΩm
   have hPos : ∃ η : ℝ≥0∞, 0 < η ∧ ∀ᶠ n in atTop, η < μ (E n) := by
     obtain ⟨η, hη, hev⟩ := copulaAtom_eventually_lt_measure hBm hBind hBid hBP
     refine ⟨η, hη, hev.mono fun n hn => ?_⟩

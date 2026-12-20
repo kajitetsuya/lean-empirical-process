@@ -57,7 +57,7 @@ theorem bernsteinFunSq_le_two_mul_eLpNorm_sq (P : Measure 𝒳) {d : 𝒳 → �
   simp only [ENNReal.coe_ofNat, NNReal.coe_ofNat, ENNReal.rpow_two] at h2
   rw [h2, ← lintegral_const_mul' _ _ (by norm_num : (2 : ℝ≥0∞) ≠ ⊤)]
   refine lintegral_mono fun x ↦ ?_
-  rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs,
+  rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs,
     ← ENNReal.ofReal_ofNat 2, ← ENNReal.ofReal_mul (by norm_num)]
   exact ENNReal.ofReal_le_ofReal (bernsteinKernel_one_le_two_mul_sq (hd x))
 

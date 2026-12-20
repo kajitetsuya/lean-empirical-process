@@ -165,7 +165,7 @@ theorem uniformLocalBracketing_of_lipschitz (b : OrthonormalBasis (Fin d) ℝ E)
       linarith
     obtain ⟨S, hSc, hS⟩ := exists_net_of_subset_box_le (A := A) zero_le_one hA hε hε1
     have hη : ENNReal.ofReal (2 * ε) * eLpNorm F 2 P < ENNReal.ofReal (u * δ) := by
-      rw [hFdef, eLpNorm_const_smul, Real.enorm_eq_ofReal (by positivity),
+      rw [hFdef, eLpNorm_const_smul, Real.eNorm_eq_ofReal (by positivity),
         ← ENNReal.ofReal_toReal hct, ← hcdef, ← ENNReal.ofReal_mul (by positivity),
         ← ENNReal.ofReal_mul (by positivity)]
       refine (ENNReal.ofReal_lt_ofReal_iff (by positivity)).2 ?_
@@ -257,7 +257,7 @@ theorem abs_sub_le_smul_of_lipschitz {m : E → 𝒳 → ℝ} {θ0 : E} {δL : �
 theorem eLpNorm_smul_envelope_le (mdot : 𝒳 → ℝ) (hmd2 : MemLp mdot 2 P) {δ : ℝ} (hδ : 0 ≤ δ) :
     eLpNorm (δ • mdot) 2 P ≤ ENNReal.ofReal ((eLpNorm mdot 2 P).toReal * δ) := by
   have h := ENNReal.ofReal_toReal hmd2.eLpNorm_ne_top
-  rw [eLpNorm_const_smul, Real.enorm_eq_ofReal hδ]
+  rw [eLpNorm_const_smul, Real.eNorm_eq_ofReal hδ]
   refine le_of_eq ?_
   calc ENNReal.ofReal δ * eLpNorm mdot 2 P =
         ENNReal.ofReal δ * ENNReal.ofReal (eLpNorm mdot 2 P).toReal := by rw [h]

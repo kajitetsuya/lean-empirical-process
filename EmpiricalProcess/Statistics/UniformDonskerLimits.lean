@@ -179,7 +179,7 @@ theorem exists_uniformPreGaussian_uniformDonsker {𝓕 : Set (𝒳 → ℝ)} (h�
             show ENNReal.ofReal x < empModulus (P i) 𝓕 δ (seqTake n ω)
             refine lt_of_lt_of_le ?_
               (le_iSup₂_of_le f hf (le_iSup₂_of_le g hg (le_iSup_of_le hfg le_rfl)))
-            rw [Real.enorm_eq_ofReal_abs]
+            rw [Real.eNorm_eq_ofReal_abs]
             exact (ENNReal.ofReal_lt_ofReal_iff (hx.trans hlt)).2 hlt
         _ ≤ (canonLaw (P i)).map (seqTake n)
               {y | ENNReal.ofReal x < empModulus (P i) 𝓕 δ y} :=

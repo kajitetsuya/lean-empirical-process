@@ -754,7 +754,7 @@ section Cube
 
 /-- The cube `∏ₖ [eₖ/n, (eₖ + 1)/n)` of side `1/n`, where `e = finFunctionFinEquiv.symm i`
 (`i < n^d`): the cells of the partition of `[0, 1)^d` in Example 2.12.9 (p. 321). -/
-def cubeCell (d n : ℕ) (i : Fin (n ^ d)) : Set (Fin d → ℝ) :=
+noncomputable def cubeCell (d n : ℕ) (i : Fin (n ^ d)) : Set (Fin d → ℝ) :=
   Set.pi univ fun k => Ico (((finFunctionFinEquiv.symm i k : ℕ) : ℝ) / n)
     ((((finFunctionFinEquiv.symm i k : ℕ) : ℝ) + 1) / n)
 

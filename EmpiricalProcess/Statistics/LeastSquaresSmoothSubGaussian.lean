@@ -201,7 +201,7 @@ theorem boundedOuterProb_leastSquares_subGaussian_rpow {Ω : ℕ → Type*}
   · filter_upwards [hent] with n hn δ' hδ'
     have hδ'0 : 0 ≤ δ' :=
       (Real.rpow_nonneg (Nat.cast_nonneg n) _).trans hδ'.le
-    refine (coveringIntegral_mono_set (image_mono fun θ hθ => hθ.1) _).trans
+    refine (coveringIntegral_mono_set (image_mono (by exact fun θ hθ => hθ.1)) _).trans
       ((coveringIntegral_psiExp_two_le_rpow hK hV hn _).trans (le_of_eq ?_))
     rw [Real.coe_toNNReal _ hδ'0]
   · filter_upwards [eventually_ge_atTop 1] with n hn t ht

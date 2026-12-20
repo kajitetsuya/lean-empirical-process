@@ -501,7 +501,7 @@ theorem measurable_apply_of_isFiniteStoppingTime {A : ℝ≥0 → Ω → ℝ}
     rw [Finset.sum_eq_single (σ ω)]
     · rw [indicator_of_mem (show ω ∈ {ω' | σ ω' = σ ω} from rfl)]
     · intro b _ hb
-      exact indicator_of_notMem (fun h => hb h.symm) _
+      exact indicator_of_notMem (show ω ∉ {ω | σ ω = b} from fun h => hb (Eq.symm h)) _
     · intro h
       exact absurd (by simp) h
   rw [this]

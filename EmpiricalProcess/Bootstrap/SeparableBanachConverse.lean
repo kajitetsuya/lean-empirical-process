@@ -271,7 +271,7 @@ theorem envSup_dualClass {b : ℕ → StrongDual ℝ E} (hb : ∀ k, ‖b k‖ �
     envSup (dualClass b) z = ‖z‖ₑ := by
   refine le_antisymm (iSup₂_le fun g hg => ?_)
     (ENNReal.le_of_forall_pos_le_add fun ε hε _ => ?_)
-  · rw [Real.enorm_eq_ofReal_abs, ← ofReal_norm]
+  · rw [Real.eNorm_eq_ofReal_abs, ← ofReal_norm]
     exact ENNReal.ofReal_le_ofReal (abs_le_norm_of_mem_dualClass hb g hg z)
   · obtain ⟨k, hk⟩ := hn z ε hε
     have h1 : ‖z‖ ≤ |b k z| + ε := by linarith [le_abs_self (b k z)]
@@ -279,7 +279,7 @@ theorem envSup_dualClass {b : ℕ → StrongDual ℝ E} (hb : ∀ k, ‖b k‖ �
       _ ≤ ENNReal.ofReal (|b k z| + ε) := ENNReal.ofReal_le_ofReal h1
       _ = ‖b k z‖ₑ + ε := by
         rw [ENNReal.ofReal_add (abs_nonneg _) ε.coe_nonneg, ENNReal.ofReal_coe_nnreal,
-          Real.enorm_eq_ofReal_abs]
+          Real.eNorm_eq_ofReal_abs]
       _ ≤ envSup (dualClass b) z + ε := by
         gcongr
         exact le_iSup₂ (f := fun (g : E → ℝ) (_ : g ∈ dualClass b) => ‖g z‖ₑ) (⇑(b k)) ⟨k, rfl⟩
@@ -642,7 +642,7 @@ theorem memLp_two_of_ae_tendsto_dBL_banachBootLaw (hY : ∀ i, Measurable (Y i))
       exact (b k).continuous.measurable) hG h2
   simp only [envSup_dualClass hb hn] at hfin
   have hP2 : MemLp (fun z : E => z) 2 (μ.map (Y 0)) := by
-    rw [memLp_iff, eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top (f := fun z : E => z)
+    rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero, eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top (f := fun z : E => z)
       two_ne_zero ENNReal.ofNat_ne_top aestronglyMeasurable_id]
     simpa only [ENNReal.toReal_ofNat, ENNReal.rpow_two] using hfin.lt_top
   exact (memLp_map_measure_iff aestronglyMeasurable_id (hY 0).aemeasurable).1 hP2

@@ -190,7 +190,9 @@ theorem mul_gaussianPDFReal_le_one_sub_cdf (c : ℝ) :
     ring
   have hcont : Continuous F' := by
     refine GaussianIsoperimetry.continuous_gaussianPDFReal_zero_one.mul
-      (continuous_const.sub (continuous_const.div (by fun_prop) fun x => by positivity))
+      (continuous_const.sub (continuous_const.div
+        (show Continuous (fun s : ℝ => (1 + s ^ 2) ^ 2) by fun_prop)
+          fun x => (show 0 < (1 + x ^ 2) ^ 2 by positivity).ne'))
   have hbound : ∀ x, ‖F' x‖ ≤ φ x := by
     intro x
     have hφ : 0 ≤ φ x := gaussianPDFReal_nonneg 0 1 x
@@ -269,7 +271,7 @@ lemma log_two_le_exp_mul_one_sub_cdf {c : ℝ} (hc : 0 < c) (hc2 : 3 / π ≤ c 
   have hax₀ : exp (a * x₀) = 8 * exp (-(3 / (2 * π))) := by
     have : a * x₀ = 3 * log 2 + -(3 / (2 * π)) := by
       rw [ha, hx₀]; field_simp; ring
-    rw [this, exp_add, show (3 : ℝ) * log 2 = ((3 : ℕ) : ℝ) * log 2 by norm_num, exp_nat_mul,
+    rw [this, exp_add, show (3 : ℝ) * log 2 = ((3 : ℕ) : ℝ) * log 2 by norm_num, exp_natCast_mul,
       exp_log two_pos]
     norm_num
   have he3 : 0.5222 ≤ exp (-(3 / (2 * π))) := by
@@ -359,7 +361,7 @@ theorem cdf_sqrt_log_pow_le_half {N : ℕ} (hN : 3 ≤ N) :
   have h1 : Φ c ≤ exp (-(1 - Φ c)) := by
     have := Real.add_one_le_exp (-(1 - Φ c)); linarith
   calc Φ c ^ N ≤ exp (-(1 - Φ c)) ^ N := pow_le_pow_left₀ hΦ0 h1 N
-    _ = exp (-(N * (1 - Φ c))) := by rw [← exp_nat_mul]; ring_nf
+    _ = exp (-(N * (1 - Φ c))) := by rw [← exp_natCast_mul]; ring_nf
     _ ≤ exp (-log 2) := exp_le_exp.2 (by linarith)
     _ = 1 / 2 := by rw [exp_neg, exp_log two_pos, one_div]
 

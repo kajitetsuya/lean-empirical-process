@@ -72,8 +72,10 @@ theorem measure_lt_abs_vmax_sub_le_subGaussianTail [NeZero p] (A : Matrix (Fin p
   have hne : ENNReal.ofReal (π / 2 * σ) ≠ 0 := by
     rw [Ne, ENNReal.ofReal_eq_zero, not_le]; exact hpos
   simp only [subGaussianTail, hne, ↓reduceIte, ENNReal.toReal_ofReal hpos.le]
-  refine (measure_mono fun ω (hω : x < _) => (show x ≤ _ from hω.le)).trans
-    ((measure_le_abs_vmax_sub_le A hA hx.le).trans (le_of_eq ?_))
+  refine le_trans (measure_mono ?_) ((measure_le_abs_vmax_sub_le A hA hx.le).trans (le_of_eq ?_))
+  · intro ω hω
+    simp only [Set.mem_ofPred_eq] at hω ⊢
+    exact hω.le
   congr 3
   field_simp
 

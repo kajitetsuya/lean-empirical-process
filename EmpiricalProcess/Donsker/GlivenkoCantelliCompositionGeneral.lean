@@ -276,20 +276,20 @@ theorem tendsto_eLpNorm_indicator_comp_sub {P : Measure 𝒳} [IsProbabilityMeas
       ((aestronglyMeasurable_comp_pi hφ (hgm m)).indicator hAm).sub
         ((aestronglyMeasurable_comp_pi hφ hfm).indicator hAm)
     have hdm : ∀ j, AEMeasurable (fun z => ‖(g m j - f j) z‖ₑ) P := fun j =>
-      ((hgm m j).sub (hfm j)).enorm
-    rw [eLpNorm_one_eq_lintegral_enorm hmeas]
+      ((hgm m j).sub (hfm j)).eNorm
+    rw [eLpNorm_one_eq_lintegral_eNorm hmeas]
     calc ∫⁻ z, ‖(A.indicator (fun z => φ fun j => g m j z) -
           A.indicator (fun z => φ fun j => f j z)) z‖ₑ ∂P
         ≤ ∫⁻ z, (ENNReal.ofReal (r / 2) + ENNReal.ofReal C * ∑ j, ‖(g m j - f j) z‖ₑ) ∂P := by
           refine lintegral_mono fun z => ?_
           by_cases hz : z ∈ A
           · simp only [Pi.sub_apply, indicator_of_mem hz]
-            rw [Real.enorm_eq_ofReal_abs]
+            rw [Real.eNorm_eq_ofReal_abs]
             refine (ENNReal.ofReal_le_ofReal
               (hC _ _ (fun j => hg m z hz j) (fun j => hf z hz j))).trans_eq ?_
             rw [ENNReal.ofReal_add (by positivity) (by positivity), ENNReal.ofReal_mul hC0,
               ENNReal.ofReal_sum_of_nonneg (fun j _ => abs_nonneg _)]
-            simp only [Real.enorm_eq_ofReal_abs]
+            simp only [Real.eNorm_eq_ofReal_abs]
           · simp only [Pi.sub_apply, indicator_of_notMem hz, sub_zero, enorm_zero]
             exact zero_le
       _ = ENNReal.ofReal (r / 2) + ENNReal.ofReal C * ∑ j, eLpNorm (g m j - f j) 1 P := by
@@ -298,7 +298,7 @@ theorem tendsto_eLpNorm_indicator_comp_sub {P : Measure 𝒳} [IsProbabilityMeas
             lintegral_finsetSum' _ fun j _ => hdm j]
           congr 2
           refine Finset.sum_congr rfl fun j _ => ?_
-          rw [eLpNorm_one_eq_lintegral_enorm ((hgm m j).sub (hfm j))]
+          rw [eLpNorm_one_eq_lintegral_eNorm ((hgm m j).sub (hfm j))]
   have hlim : Tendsto (fun m => ENNReal.ofReal (r / 2) + ENNReal.ofReal C *
       ∑ j, eLpNorm (g m j - f j) 1 P) atTop (𝓝 (ENNReal.ofReal (r / 2))) := by
     have h := tendsto_finsetSum (Finset.univ : Finset ι) fun j _ => hL j
@@ -341,14 +341,14 @@ theorem enorm_mean_le_empiricalSup_add {𝓒 : Set (𝒳 → ℝ)} {n : ℕ} (y 
     congr 1
     exact Finset.sum_congr rfl fun i _ => by ring
   rw [hsplit]
-  refine (enorm_add_le _ _).trans (add_le_add ?_ ?_)
+  refine (eNorm_add_le _ _).trans (add_le_add ?_ ?_)
   · have ht : Tendsto (fun m => ‖(n : ℝ)⁻¹ * ∑ i, (c m (y i) - ∫ z, c m z ∂P)‖ₑ) atTop
         (𝓝 ‖(n : ℝ)⁻¹ * ∑ i, (h' (y i) - ∫ z, h' z ∂P)‖ₑ) :=
-      (continuous_enorm.tendsto _).comp (tendsto_const_nhds.mul
+      (continuous_eNorm.tendsto _).comp (tendsto_const_nhds.mul
         (tendsto_finsetSum _ fun i _ => (hcy i).sub hcint))
     exact le_of_tendsto' ht fun m => le_iSup₂_of_le (f := fun g (_ : g ∈ 𝓒) =>
       ‖(n : ℝ)⁻¹ * ∑ i, (g (y i) - ∫ z, g z ∂P)‖ₑ) (c m) (hc m) le_rfl
-  · rw [Real.enorm_eq_ofReal_abs]
+  · rw [Real.eNorm_eq_ofReal_abs]
     refine ENNReal.ofReal_le_ofReal ?_
     rw [abs_mul, abs_of_nonneg (by positivity)]
     exact mul_le_mul_of_nonneg_left (Finset.abs_sum_le_sum_abs _ _) (by positivity)

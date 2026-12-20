@@ -582,7 +582,7 @@ theorem lintegral_ofReal_abs_inv_sqrt_sum_le (Q : Measure ℝ) [IsProbabilityMea
     · rw [← mul_assoc, inv_mul_cancel₀ (by exact_mod_cast hn.ne'), one_mul]
   have hpt : ∀ ξ, ENNReal.ofReal |T ξ| ≤ 1 + ‖T ξ - ρ[T]‖ₑ ^ 2 := by
     intro ξ
-    rw [hmean, sub_zero, Real.enorm_eq_ofReal_abs]
+    rw [hmean, sub_zero, Real.eNorm_eq_ofReal_abs]
     rcases le_total |T ξ| 1 with h | h
     · exact (ENNReal.ofReal_le_one.2 h).trans le_self_add
     · refine le_add_left ?_
@@ -663,7 +663,7 @@ theorem exists_eventually_measure_multSupMean_le_of_integrable (hX : ∀ i, Meas
       (hGi.const_mul 2).lintegral_lt_top.ne ?_
     refine lintegral_mono fun z => iSup₂_le fun h hh => ?_
     obtain ⟨f, hf, g, hg, -, rfl⟩ := hh
-    rw [Real.enorm_eq_ofReal_abs]
+    rw [Real.eNorm_eq_ofReal_abs]
     refine ENNReal.ofReal_le_ofReal ?_
     have h1 := hG f (h𝓖𝓕 hf) z
     have h2 := hG g (h𝓖𝓕 hg) z
@@ -1283,7 +1283,7 @@ theorem tendsto_measure_dBL_multCondLaw_of_integrable (hX : ∀ i, Measurable (X
         linarith
       exact (ENNReal.ofReal_lt_iff_lt_toReal hε₃.le hne).2 hA
     · right
-      show ε / 3 < _
+      change ε / 3 < dBL ((L ω).map (coordVec (φ N))) (ν.map (coordVec (φ N)))
       have hA' := not_lt.1 hA
       linarith
   calc μ {ω | ε < dBL (L ω) ν} ≤ _ := measure_mono hsub

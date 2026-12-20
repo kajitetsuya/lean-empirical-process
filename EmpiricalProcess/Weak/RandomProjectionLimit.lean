@@ -474,13 +474,13 @@ theorem integral_coordMul_map_prod {L : Measure ℝ} [IsProbabilityMeasure L] {f
 
 theorem lipschitzWith_cos_mul (s : ℝ) : LipschitzWith ‖s‖₊ fun a : ℝ => Real.cos (a * s) :=
   LipschitzWith.of_dist_le_mul fun a b => by
-    simp only [Real.dist_eq, coe_nnnorm, Real.norm_eq_abs]
+    simp only [Real.dist_eq, coe_nnNorm, Real.norm_eq_abs]
     calc |Real.cos (a * s) - Real.cos (b * s)| ≤ |a * s - b * s| := Real.abs_cos_sub_cos_le _ _
       _ = |s| * |a - b| := by rw [← sub_mul, abs_mul, mul_comm]
 
 theorem lipschitzWith_sin_mul (s : ℝ) : LipschitzWith ‖s‖₊ fun a : ℝ => Real.sin (a * s) :=
   LipschitzWith.of_dist_le_mul fun a b => by
-    simp only [Real.dist_eq, coe_nnnorm, Real.norm_eq_abs]
+    simp only [Real.dist_eq, coe_nnNorm, Real.norm_eq_abs]
     calc |Real.sin (a * s) - Real.sin (b * s)| ≤ |a * s - b * s| := Real.abs_sin_sub_sin_le _ _
       _ = |s| * |a - b| := by rw [← sub_mul, abs_mul, mul_comm]
 

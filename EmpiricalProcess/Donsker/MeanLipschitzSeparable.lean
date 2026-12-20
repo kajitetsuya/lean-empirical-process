@@ -94,7 +94,7 @@ theorem exists_chain_majorant (Z : ℝ → Ω → ℝ) {a K : ℝ} (hK : 0 ≤ K
     refine ⟨fun ω => V ω + ‖Z x ω - Z m ω‖ₑ, fun ω u hu v hv => ?_, ?_⟩
     · have key : ∀ v ∈ s, ‖Z x ω - Z v ω‖ₑ ≤ V ω + ‖Z x ω - Z m ω‖ₑ := fun v hv => by
         calc ‖Z x ω - Z v ω‖ₑ = ‖(Z x ω - Z m ω) + (Z m ω - Z v ω)‖ₑ := by ring_nf
-          _ ≤ ‖Z x ω - Z m ω‖ₑ + ‖Z m ω - Z v ω‖ₑ := enorm_add_le _ _
+          _ ≤ ‖Z x ω - Z m ω‖ₑ + ‖Z m ω - Z v ω‖ₑ := eNorm_add_le _ _
           _ ≤ ‖Z x ω - Z m ω‖ₑ + V ω := add_le_add le_rfl (hV ω m hms v hv)
           _ = V ω + ‖Z x ω - Z m ω‖ₑ := add_comm _ _
       rcases Finset.mem_insert.1 hu with hux | hus <;>
@@ -107,7 +107,7 @@ theorem exists_chain_majorant (Z : ℝ → Ω → ℝ) {a K : ℝ} (hK : 0 ≤ K
       have ham : a ≤ m := (hab m (Finset.mem_insert_of_mem hms)).1
       have hxb : x ≤ b := (hab x (Finset.mem_insert_self _ _)).2
       have hme : Measurable fun ω => ‖Z x ω - Z m ω‖ₑ :=
-        ((hm x (Finset.mem_insert_self _ _)).sub (hm m (Finset.mem_insert_of_mem hms))).enorm
+        ((hm x (Finset.mem_insert_self _ _)).sub (hm m (Finset.mem_insert_of_mem hms))).eNorm
       show ∫⁻ ω, (V ω + ‖Z x ω - Z m ω‖ₑ) ∂μ ≤ _
       rw [lintegral_add_right _ hme]
       calc ∫⁻ ω, V ω ∂μ + ∫⁻ ω, ‖Z x ω - Z m ω‖ₑ ∂μ
@@ -153,7 +153,7 @@ theorem lintegral_iSup_enorm_sub_le (Z : ℝ → Ω → ℝ) {S : Set ℝ} (hS :
     exact hV ω u (Finset.mem_map_of_mem _ hu) v (Finset.mem_map_of_mem _ hv)
   · intro F
     exact Measurable.iSup fun u => Measurable.iSup fun _ => Measurable.iSup fun v =>
-      Measurable.iSup fun _ => ((hm u u.2).sub (hm v v.2)).enorm
+      Measurable.iSup fun _ => ((hm u u.2).sub (hm v v.2)).eNorm
   · intro F G
     refine ⟨F ∪ G, fun ω => ?_, fun ω => ?_⟩
     · exact iSup₂_le fun u hu => iSup₂_le fun v hv => le_iSup₂_of_le u
@@ -218,7 +218,7 @@ theorem isDonsker_of_meanLipschitz_separable (hcrit : GaussianContinuityMajorizi
     linarith
   have hlin : ∀ f ∈ Icc (0 : ℝ) 1, ∀ g ∈ Icc (0 : ℝ) 1,
       ∫⁻ y, ‖Z f y - Z g y‖ₑ ∂P ≤ ENNReal.ofReal (K * |f - g|) := fun f hf g hg => by
-    rw [← ofReal_integral_norm_eq_lintegral_enorm (hint f hf g hg)]
+    rw [← ofReal_integral_norm_eq_lintegral_eNorm (hint f hf g hg)]
     simp only [Real.norm_eq_abs]
     exact ENNReal.ofReal_le_ofReal (hK f hf g hg)
   -- the semimetric `ρ(f, g) = c |f − g|^{1/2}`
@@ -283,7 +283,7 @@ theorem isDonsker_of_meanLipschitz_separable (hcrit : GaussianContinuityMajorizi
   set W : 𝒳 → ℝ≥0∞ := fun y => ⨆ (u : S) (v : S), ‖Z u y - Z v y‖ₑ with hWdef
   have : Countable S := (hD.mono hSD).to_subtype
   have hWm : Measurable W := Measurable.iSup fun u => Measurable.iSup fun v =>
-    ((hZm u (hDI (hSD u.2))).sub (hZm v (hDI (hSD v.2)))).enorm
+    ((hZm u (hDI (hSD u.2))).sub (hZm v (hDI (hSD v.2)))).eNorm
   have hW2 : ∀ y, W y ≤ ENNReal.ofReal (2 * M) := fun y => iSup₂_le fun u v => by
     rw [← ofReal_norm, Real.norm_eq_abs]
     refine ENNReal.ofReal_le_ofReal ?_

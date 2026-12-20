@@ -112,7 +112,7 @@ theorem exists_seq_mem_tendsto_nhdsGT {S : Set (Icc a b)} (hS : Dense S) {t : Ic
   have hne : ∀ n : ℕ,
       ({u : Icc a b | (u : ℝ) ∈ Ioo (t : ℝ) (t + 1 / ((n : ℝ) + 1))} ∩ S).Nonempty := by
     intro n
-    refine hS.inter_open_nonempty _ (isOpen_Ioo.preimage continuous_subtype_val) ?_
+    refine hS.inter_open_nonempty _ (isOpen_Ioo.preimage continuous_subtypeVal) ?_
     have hn : (0 : ℝ) < 1 / ((n : ℝ) + 1) := by positivity
     set c := min ((b : ℝ) - t) (1 / ((n : ℝ) + 1)) / 2 with hc
     have hc0 : 0 < c := by
@@ -254,7 +254,7 @@ theorem exists_grid_mem_dense (hab : a < b) {S : Set (Icc a b)} (hS : Dense S)
           _ = b - a := hnh
       obtain ⟨s, hs1, hs2⟩ := hS.inter_open_nonempty
         {s : Icc a b | (s : ℝ) ∈ Ioo (a + j * h) (a + j * h + h / 2)}
-        (isOpen_Ioo.preimage continuous_subtype_val)
+        (isOpen_Ioo.preimage continuous_subtypeVal)
         ⟨⟨a + j * h + h / 4, by nlinarith, by nlinarith⟩, by
           simp only [mem_ofPred_eq, mem_Ioo]; constructor <;> linarith⟩
       exact ⟨s, fun _ => ⟨hs2, hs1.1, hs1.2⟩⟩
@@ -624,7 +624,7 @@ def continuityTimes (L : Measure (SkorokhodSpace (Icc a b) E)) : Set (Icc a b) :
 times of a finite Borel law on `D[a, b]`. -/
 theorem countable_compl_continuityTimes (L : Measure (SkorokhodSpace (Icc a b) E))
     [IsFiniteMeasure L] : (continuityTimes L)ᶜ.Countable :=
-  (countable_setOf_measure_ne_leftLim_skorokhodSpace L).mono fun _ ht h => ht (Or.inr h)
+  (countable_setOf_measure_ne_leftLim_skorokhodSpace L).mono (by intro t ht h; exact ht (Or.inr h))
 
 /-- Weak limits of the marginals at continuity times of a limit law are its marginals. -/
 private theorem map_eq_of_weakConv_of_marginal {l' : Filter ι} [l'.NeBot]

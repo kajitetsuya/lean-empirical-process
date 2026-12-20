@@ -120,13 +120,13 @@ theorem condCoverGap_multProcCentredLInf_ae_le_of_net (hX : ∀ i, Measurable (X
     (fun g => (√(n : ℝ))⁻¹ * ∑ i, p.2 i * g (X i p.1)) with hS0
   have hS0m : Measurable S0 :=
     Measurable.biSup _ hc fun g hg => ENNReal.measurable_ofReal.comp
-      (continuous_abs.measurable.comp (measurable_const.mul (Finset.measurable_sum _ fun i _ =>
+      (continuous_abs.measurable.comp (measurable_const.mul (Finset.measurable_sum (Finset.univ : Finset (Fin n)) fun i _ =>
         ((measurable_pi_apply i).comp measurable_snd).mul
           ((hm g hg).comp ((hX i).comp measurable_fst)))))
   set C : Ω × (Fin n → ℝ) → ℝ≥0∞ := fun p =>
     ENNReal.ofReal (δ * |(√(n : ℝ))⁻¹ * ∑ i : Fin n, p.2 i|) with hC
   have hCm : Measurable C := ENNReal.measurable_ofReal.comp (measurable_const.mul
-    (continuous_abs.measurable.comp (measurable_const.mul (Finset.measurable_sum _ fun i _ =>
+    (continuous_abs.measurable.comp (measurable_const.mul (Finset.measurable_sum (Finset.univ : Finset (Fin n)) fun i _ =>
       (measurable_pi_apply i).comp measurable_snd))))
   have hSeq : ∀ p : Ω × (Fin n → ℝ), supAbs (pairDiff 𝓕 P δ)
       (fun g => (√(n : ℝ))⁻¹ * ∑ i, p.2 i * g (X i p.1)) = S0 p := fun p =>
@@ -144,7 +144,7 @@ theorem condCoverGap_multProcCentredLInf_ae_le_of_net (hX : ∀ i, Measurable (X
       simp only [coordVec, hY, multProcCentredLInf_apply]
     rw [heq]
     exact (WithLp.measurable_toLp 2 _).comp (measurable_pi_iff.2 fun j =>
-      measurable_const.mul (Finset.measurable_sum _ fun i _ =>
+      measurable_const.mul (Finset.measurable_sum (Finset.univ : Finset (Fin n)) fun i _ =>
         ((measurable_pi_apply i).comp measurable_snd).mul
           (((hFm _ (φ j).2).comp ((hX i).comp measurable_fst)).sub_const _)))
   have hhc : Continuous h := hh.2.continuous
@@ -326,7 +326,7 @@ theorem integrable_abs_sub_one_pow_three_poisson :
       _ ≤ Real.exp ((n : ℝ) + 1) * 6 := by gcongr
       _ = 6 * Real.exp ((n : ℝ) + 1) := by ring
   have hexp : Real.exp ((n : ℝ) + 1) = Real.exp 1 * Real.exp 1 ^ n := by
-    rw [Real.exp_add, ← Real.exp_nat_mul, mul_one, mul_comm]
+    rw [Real.exp_add, ← Real.exp_natCast_mul, mul_one, mul_comm]
   rw [Real.norm_of_nonneg (by positivity)]
   simp only [NNReal.coe_one, one_pow, mul_one]
   calc Real.exp (-1) / (n.factorial : ℝ) * |(n : ℝ) - 1| ^ 3

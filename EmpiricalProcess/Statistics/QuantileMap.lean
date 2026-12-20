@@ -793,7 +793,6 @@ theorem hadamardDirDiff_genInvAt {A : LInf ℝ} {p ξ a : ℝ} (ha : 0 < a)
   refine Metric.tendsto_nhds.2 fun ε hε => (key (ε / 2) (by positivity)).mono fun n hn => ?_
   have htn := ht n
   have e1 := hn p rfl
-  simp only at e1
   have hfun : (⇑(A + t n • h n) : ℝ → ℝ) = fun x => A x + t n * h n x :=
     funext fun x => linf_add_smul_apply A (h n) (t n) x
   rw [Real.dist_eq, smul_eq_mul, hAp, genInvAt, hfun]
@@ -950,7 +949,7 @@ section EmpiricalQuantile
 open ProbabilityTheory
 
 /-- The class `{1_{(−∞, t]} : t ∈ ℝ}` indexing the empirical distribution function. -/
-def iicIndicatorClass : Set (ℝ → ℝ) := range fun t : ℝ => (Iic t).indicator fun _ => (1 : ℝ)
+noncomputable def iicIndicatorClass : Set (ℝ → ℝ) := range fun t : ℝ => (Iic t).indicator fun _ => (1 : ℝ)
 
 /-- Half-line indicators are monotone with values in `[0, 1]`. -/
 theorem iicIndicatorClass_subset : iicIndicatorClass ⊆ monotoneUnitClass := by
@@ -1084,6 +1083,89 @@ theorem integral_sq_iic_sub (x y : ℝ) :
     simp_rw [e]
     rw [integral_sq_iic_sub_of_le P h, abs_of_nonneg (sub_nonneg.2 (monotone_cdf P h))]
 
+private lemma integral_sq_empProc_iic_diff_le
+    (hG : ∀ f ∈ iicIndicatorClass, ∀ z, |f z| ≤ (fun _ : ℝ => (1 : ℝ)) z)
+    (n : ℕ) (x y : ℝ) :
+    (∫ z : Fin n → ℝ, (empProc P (iicFn x : ℝ → ℝ) z - empProc P (iicFn y : ℝ → ℝ) z) ^ 2
+      ∂(Measure.pi fun _ => P)) ≤ |cdf P x - cdf P y| := by
+  set s := iicFn x
+  set t := iicFn y
+  set D : (Fin n → ℝ) → ℝ := fun y => empProc P (s : ℝ → ℝ) y - empProc P (t : ℝ → ℝ) y
+    with hD
+  have hsm : Measurable (s : ℝ → ℝ) := measurable_of_mem_iicIndicatorClass s.2
+  have htm : Measurable (t : ℝ → ℝ) := measurable_of_mem_iicIndicatorClass t.2
+  have hsi : Integrable (s : ℝ → ℝ) P :=
+    (integrable_const (1 : ℝ)).mono' hsm.aestronglyMeasurable
+      (Eventually.of_forall fun z => by rw [Real.norm_eq_abs]; exact hG s s.2 z)
+  have hti : Integrable (t : ℝ → ℝ) P :=
+    (integrable_const (1 : ℝ)).mono' htm.aestronglyMeasurable
+      (Eventually.of_forall fun z => by rw [Real.norm_eq_abs]; exact hG t t.2 z)
+  have hDeq : D = fun y => empProc P (fun z => (s : ℝ → ℝ) z - (t : ℝ → ℝ) z) y := by
+    funext y
+    simp only [hD, empProc]
+    rw [integral_sub hsi hti, ← mul_sub, ← Finset.sum_sub_distrib]
+    congr 1
+    exact Finset.sum_congr rfl fun i _ => by ring
+  have hmem : MemLp (fun z => (s : ℝ → ℝ) z - (t : ℝ → ℝ) z) 2 P :=
+    MemLp.of_bound (hsm.sub htm).aestronglyMeasurable 2 (Eventually.of_forall fun z => by
+      rw [Real.norm_eq_abs]
+      exact (abs_sub _ _).trans (by linarith [hG s s.2 z, hG t t.2 z]))
+  change (∫ z, D z ^ 2 ∂(Measure.pi fun _ => P)) ≤ _
+  rw [hDeq]
+  exact (integral_empProc_sq_le hmem n).trans_eq (integral_sq_iic_sub P x y)
+
+private lemma integral_min_abs_le_second_moment {Y : Type*} [MeasurableSpace Y]
+    {Pn : Measure Y} [IsProbabilityMeasure Pn] {D : Y → ℝ} {v c : ℝ} (hc : 0 < c)
+    (hφm : Measurable fun y => min |D y| 1) (hDi2 : Integrable (fun y => D y ^ 2) Pn)
+    (h2 : ∫ y, D y ^ 2 ∂Pn ≤ v) : ∫ y, min |D y| 1 ∂Pn ≤ v / (2 * c) + c / 2 := by
+  have hφi : Integrable (fun y => min |D y| 1) Pn :=
+    (integrable_const (1 : ℝ)).mono' hφm.aestronglyMeasurable (Eventually.of_forall fun y => by
+      rw [Real.norm_eq_abs, abs_of_nonneg (le_min (abs_nonneg _) zero_le_one)]
+      exact min_le_right _ _)
+  have hpt : ∀ y, min |D y| 1 ≤ D y ^ 2 / (2 * c) + c / 2 := fun y => by
+    refine (min_le_left _ _).trans ?_
+    rw [div_add_div _ _ (by positivity) (by positivity), le_div_iff₀ (by positivity)]
+    nlinarith [sq_nonneg (|D y| - c), sq_abs (D y), abs_nonneg (D y)]
+  calc ∫ y, min |D y| 1 ∂Pn ≤ ∫ y, (D y ^ 2 / (2 * c) + c / 2) ∂Pn :=
+        integral_mono hφi ((hDi2.div_const (2 * c)).add (integrable_const (c / 2))) hpt
+    _ = (∫ y, D y ^ 2 ∂Pn) / (2 * c) + c / 2 := by
+        rw [integral_add (hDi2.div_const (2 * c)) (integrable_const (c / 2)), integral_div,
+          integral_const, probReal_univ, one_smul]
+    _ ≤ v / (2 * c) + c / 2 := by gcongr
+
+private lemma integral_min_abs_empProc_diff_le
+    (hGi : Integrable (fun _ : ℝ => (1 : ℝ)) P)
+    (hG : ∀ f ∈ iicIndicatorClass, ∀ z, |f z| ≤ (fun _ : ℝ => (1 : ℝ)) z)
+    (n : ℕ) (x y c : ℝ) (hc : 0 < c) :
+    (∫ z : Fin n → ℝ, min |empProc P (iicFn x : ℝ → ℝ) z - empProc P (iicFn y : ℝ → ℝ) z| 1
+      ∂(Measure.pi fun _ => P)) ≤ |cdf P x - cdf P y| / (2 * c) + c / 2 := by
+  set s := iicFn x
+  set t := iicFn y
+  set D : (Fin n → ℝ) → ℝ := fun y => empProc P (s : ℝ → ℝ) y - empProc P (t : ℝ → ℝ) y
+    with hD
+  have hsm : Measurable (s : ℝ → ℝ) := measurable_of_mem_iicIndicatorClass s.2
+  have htm : Measurable (t : ℝ → ℝ) := measurable_of_mem_iicIndicatorClass t.2
+  have hDm : Measurable D :=
+    (measurable_empProc (P := P) hsm n).sub (measurable_empProc (P := P) htm n)
+  have hφm : Measurable fun y => min |D y| 1 :=
+    (continuous_abs.measurable.comp hDm).min measurable_const
+  -- bounds
+  set K : ℝ := 2 * ((Real.sqrt n)⁻¹ * ∑ _i : Fin n, (1 + ∫ z, (1 : ℝ) ∂P)) with hK
+  have hDb : ∀ y, |D y| ≤ K := fun y => by
+    have h1 := abs_empProc_le_envelope hGi (hG s s.2) y
+    have h2 := abs_empProc_le_envelope hGi (hG t t.2) y
+    calc |D y| ≤ |empProc P (s : ℝ → ℝ) y| + |empProc P (t : ℝ → ℝ) y| := abs_sub _ _
+      _ ≤ K := by rw [hK]; linarith
+  set Pn := Measure.pi fun _ : Fin n => P
+  have hDi2 : Integrable (fun y => D y ^ 2) Pn :=
+    (integrable_const (K ^ 2)).mono' (hDm.pow_const 2).aestronglyMeasurable
+      (Eventually.of_forall fun y => by
+        rw [Real.norm_eq_abs, abs_pow]
+        exact pow_le_pow_left₀ (abs_nonneg _) (hDb y) 2)
+  have h2 : ∫ y, D y ^ 2 ∂Pn ≤ |cdf P x - cdf P y| :=
+    integral_sq_empProc_iic_diff_le P hG n x y
+  exact integral_min_abs_le_second_moment hc hφm hDi2 h2
+
 /-- The truncated `L₁` semimetric of the limit of the empirical process at two half-lines is
 controlled by the distribution function: `ρ₀(1_{(−∞,x]}, 1_{(−∞,y]}) ≤ |F(x) − F(y)|/(2c) + c/2`
 for every `c > 0`. -/
@@ -1126,54 +1208,7 @@ theorem truncDist_iicFn_le (hGi : Integrable (fun _ : ℝ => (1 : ℝ)) P)
     ⟨1, fun ω => by
       rw [abs_of_nonneg (le_min (abs_nonneg _) zero_le_one)]; exact min_le_right _ _⟩
     (hφm.comp hsample), ← integral_map hsample.aemeasurable hφm.aestronglyMeasurable, hmap]
-  -- bounds
-  set K : ℝ := 2 * ((Real.sqrt n)⁻¹ * ∑ _i : Fin n, (1 + ∫ z, (1 : ℝ) ∂P)) with hK
-  have hDb : ∀ y, |D y| ≤ K := fun y => by
-    have h1 := abs_empProc_le_envelope hGi (hG s s.2) y
-    have h2 := abs_empProc_le_envelope hGi (hG t t.2) y
-    calc |D y| ≤ |empProc P (s : ℝ → ℝ) y| + |empProc P (t : ℝ → ℝ) y| := abs_sub _ _
-      _ ≤ K := by rw [hK]; linarith
-  set Pn := Measure.pi fun _ : Fin n => P
-  have hDi2 : Integrable (fun y => D y ^ 2) Pn :=
-    (integrable_const (K ^ 2)).mono' (hDm.pow_const 2).aestronglyMeasurable
-      (Eventually.of_forall fun y => by
-        rw [Real.norm_eq_abs, abs_pow]
-        exact pow_le_pow_left₀ (abs_nonneg _) (hDb y) 2)
-  have hφi : Integrable (fun y => min |D y| 1) Pn :=
-    (integrable_const (1 : ℝ)).mono' hφm.aestronglyMeasurable (Eventually.of_forall fun y => by
-      rw [Real.norm_eq_abs, abs_of_nonneg (le_min (abs_nonneg _) zero_le_one)]
-      exact min_le_right _ _)
-  have hpt : ∀ y, min |D y| 1 ≤ D y ^ 2 / (2 * c) + c / 2 := fun y => by
-    refine (min_le_left _ _).trans ?_
-    rw [div_add_div _ _ (by positivity) (by positivity), le_div_iff₀ (by positivity)]
-    nlinarith [sq_nonneg (|D y| - c), sq_abs (D y), abs_nonneg (D y)]
-  -- the second moment
-  have hsi : Integrable (s : ℝ → ℝ) P :=
-    (integrable_const (1 : ℝ)).mono' hsm.aestronglyMeasurable
-      (Eventually.of_forall fun z => by rw [Real.norm_eq_abs]; exact hG s s.2 z)
-  have hti : Integrable (t : ℝ → ℝ) P :=
-    (integrable_const (1 : ℝ)).mono' htm.aestronglyMeasurable
-      (Eventually.of_forall fun z => by rw [Real.norm_eq_abs]; exact hG t t.2 z)
-  have hDeq : D = fun y => empProc P (fun z => (s : ℝ → ℝ) z - (t : ℝ → ℝ) z) y := by
-    funext y
-    simp only [hD, empProc]
-    rw [integral_sub hsi hti, ← mul_sub, ← Finset.sum_sub_distrib]
-    congr 1
-    exact Finset.sum_congr rfl fun i _ => by ring
-  have hmem : MemLp (fun z => (s : ℝ → ℝ) z - (t : ℝ → ℝ) z) 2 P :=
-    MemLp.of_bound (hsm.sub htm).aestronglyMeasurable 2 (Eventually.of_forall fun z => by
-      rw [Real.norm_eq_abs]
-      exact (abs_sub _ _).trans (by linarith [hG s s.2 z, hG t t.2 z]))
-  have h2 : ∫ y, D y ^ 2 ∂Pn ≤ |cdf P x - cdf P y| := by
-    rw [hDeq]
-    refine (integral_empProc_sq_le hmem n).trans (le_of_eq ?_)
-    exact integral_sq_iic_sub P x y
-  calc ∫ y, min |D y| 1 ∂Pn ≤ ∫ y, (D y ^ 2 / (2 * c) + c / 2) ∂Pn :=
-        integral_mono hφi ((hDi2.div_const _).add (integrable_const _)) hpt
-    _ = (∫ y, D y ^ 2 ∂Pn) / (2 * c) + c / 2 := by
-        rw [integral_add (hDi2.div_const _) (integrable_const _), integral_div,
-          integral_const, probReal_univ, one_smul]
-    _ ≤ |cdf P x - cdf P y| / (2 * c) + c / 2 := by gcongr
+  exact integral_min_abs_empProc_diff_le P hGi hG n x y c hc
 
 end EmpiricalQuantileProcess
 

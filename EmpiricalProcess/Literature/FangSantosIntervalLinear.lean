@@ -157,7 +157,9 @@ theorem tendsto_measure_lt_of_le_mul_sq_div {X R : ∀ n, Ω n → ℝ} {s : ℕ
   have hM'0 : 0 ≤ M' := le_max_right _ _
   filter_upwards [hM, hs.eventually_gt_atTop (M' / δ),
     hs.eventually_gt_atTop (|C| * M' ^ 2 / ε), hs.eventually_gt_atTop 0] with n hn h1 h2 h3
-  refine (measure_mono fun ω (hω : ε < R n ω) => ?_).trans hn
+  refine le_trans (measure_mono ?_) hn
+  intro ω hω
+  change ε < R n ω at hω
   show M < X n ω
   by_contra hle
   push Not at hle
@@ -280,7 +282,9 @@ theorem exists_tendsto_measure_cond_norm_gt_of_dBL {ν : Measure D} [IsProbabili
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds (hboot (η / 2)
     (half_pos hη)) (Eventually.of_forall fun _ => bot_le) ?_
   filter_upwards [hGm] with n hn
-  refine measure_mono fun ω (hω : ENNReal.ofReal η < _) => ?_
+  refine measure_mono ?_
+  intro ω hω
+  change ENNReal.ofReal η < _ at hω
   show η / 2 < dBL ((ξ n).map (G n ω)) ν
   have : IsProbabilityMeasure ((ξ n).map (G n ω)) :=
     (Measure.isProbabilityMeasure_map_iff (hn ω)).2 inferInstance
@@ -361,7 +365,7 @@ variable {𝒳 : Type*} [MeasurableSpace 𝒳] {d : ℕ}
 
 /-- The class `𝓕 = {z ↦ z_j z_k} ∪ {(y_l, y_u, z) ↦ b'z y_l + max{b'z, 0}(y_u − y_l) : b ∈ B}`
 of Example 2.2 (`isDonsker_intervalRegClass`). -/
-def intervalRegClass (zf : 𝒳 → EuclideanSpace ℝ (Fin d)) (ylf yuf : 𝒳 → ℝ)
+noncomputable def intervalRegClass (zf : 𝒳 → EuclideanSpace ℝ (Fin d)) (ylf yuf : 𝒳 → ℝ)
     (B : Set (EuclideanSpace ℝ (Fin d))) : Set (𝒳 → ℝ) :=
   regProductClass zf ∪ (fun b => intervalRegIntegrand zf ylf yuf b) '' B
 
@@ -958,7 +962,7 @@ theorem isPointwiseMeasurable_intervalRegClass (hzf : Measurable zf) (hylf : Mea
       refine ⟨fun m => intervalRegIntegrand zf ylf yuf (u m) , fun m => Or.inr ⟨u m, huS m, rfl⟩,
         fun x => ?_⟩
       exact ((continuous_intervalRegIntegrand_param x).tendsto b).comp
-        ((continuous_subtype_val.tendsto _).comp hu)
+        ((continuous_subtypeVal.tendsto _).comp hu)
 
 end ClassProperties
 
@@ -1299,7 +1303,9 @@ theorem intervalRegression_rejection_local_efron [NeZero d]
         ‖intervalRegCoef (regSampleGram zf y) p - b₀‖} ≤ ENNReal.ofReal η := by
     intro η hη
     obtain ⟨M, hM⟩ := EmpiricalProcess.WeakConv.exists_eventually_measure_norm_gt_le hconv hη
-    refine ⟨M, hM.mono fun n hn => (measure_mono fun y (hy : M < _) => ?_).trans hn⟩
+    refine ⟨M, hM.mono fun n hn => le_trans (measure_mono ?_) hn⟩
+    intro y hy
+    simp only [Set.mem_ofPred_eq] at hy
     show M < ‖Real.sqrt n • (intervalRegEstimator zf ylf yuf B hB p y -
       (b₀, intervalRegCritLInf P zf ylf yuf B hB hw))‖
     refine hy.trans_le (le_of_eq_of_le ?_ (norm_fst_le _))

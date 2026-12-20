@@ -374,7 +374,7 @@ theorem dominatesL2_l2 (P : Measure 𝒳) : DominatesL2 P (L2Admissible P) (l2Br
   simp only [ENNReal.coe_ofNat, NNReal.coe_ofNat, ENNReal.rpow_two] at h2
   rw [l2BracketSize, h2]
   refine lintegral_congr fun x ↦ ?_
-  rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs]
+  rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs]
   rfl
 
 end Domination

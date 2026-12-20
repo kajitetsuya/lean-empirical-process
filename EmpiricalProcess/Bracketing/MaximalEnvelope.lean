@@ -278,7 +278,7 @@ theorem outerLIntegral_empProcSup_le_l2Bracketing_entropy (P : Measure 𝒳)
     obtain ⟨hm, -, h2⟩ := h𝓗 f hf
     refine ⟨hm.const_smul _, (bernsteinFun_le_sqrt_two_mul_eLpNorm P fun x =>
       (hHhalf _ ⟨f, hf, rfl⟩ x).trans (by norm_num)).trans ?_⟩
-    rw [eLpNorm_const_smul, Real.enorm_eq_ofReal (inv_nonneg.2 hc.le), hδBdef,
+    rw [eLpNorm_const_smul, Real.eNorm_eq_ofReal (inv_nonneg.2 hc.le), hδBdef,
       ENNReal.ofReal_mul hs2.le, div_eq_inv_mul, ENNReal.ofReal_mul (inv_nonneg.2 hc.le)]
     gcongr
   set J := l2BracketingIntegral P δ 𝓗 with hJdef
@@ -738,7 +738,7 @@ theorem outerLIntegral_empProcSup_le_l2Bracketing_envelope (P : Measure 𝒳)
     refine iSup₂_le fun f hf => ?_
     obtain ⟨hm, hb, h2⟩ := h𝓕 f hf
     have hlt : eLpNorm f 2 P < ⊤ := h2.trans_lt ENNReal.ofReal_lt_top
-    have hfL : MemLp f 2 P := hlt
+    have hfL : MemLp f 2 P := (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 hlt
     have hfI : Integrable f P := hfL.integrable one_le_two
     set t := {z | K < G z}.indicator f with htdef
     have htI : Integrable t P := hfI.indicator hsetm
@@ -866,7 +866,7 @@ theorem outerLIntegral_empProcSup_le_l2Bracketing_envelope_one (P : Measure 𝒳
       ENNReal.ofReal K⁻¹ * ‖G z‖ₑ ^ (2 : ℝ) := by
     intro z
     by_cases hz : K < G z
-    · rw [indicator_of_mem (show z ∈ {z | K < G z} from hz), Real.enorm_eq_ofReal_abs,
+    · rw [indicator_of_mem (show z ∈ {z | K < G z} from hz), Real.eNorm_eq_ofReal_abs,
         ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _) (by norm_num), ← ENNReal.ofReal_mul
           (inv_nonneg.2 hK.le)]
       refine ENNReal.ofReal_le_ofReal ?_
@@ -876,7 +876,7 @@ theorem outerLIntegral_empProcSup_le_l2Bracketing_envelope_one (P : Measure 𝒳
     · rw [indicator_of_notMem (show z ∉ {z | K < G z} from hz)]
       exact zero_le
   have hint : ∫⁻ z, ‖G z‖ₑ ^ (2 : ℝ) ∂P ≤ ENNReal.ofReal (δ ^ 2) := by
-    have h := eLpNorm_eq_lintegral_rpow_enorm_toReal (μ := P) (f := G) two_ne_zero
+    have h := eLpNorm_eq_lintegral_rpow_eNorm_toReal (μ := P) (f := G) two_ne_zero
       ENNReal.ofNat_ne_top hGm.aestronglyMeasurable
     simp only [ENNReal.toReal_ofNat] at h
     have h2 : (∫⁻ z, ‖G z‖ₑ ^ (2 : ℝ) ∂P) = eLpNorm G 2 P ^ (2 : ℝ) := by

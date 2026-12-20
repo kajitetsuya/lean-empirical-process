@@ -166,7 +166,7 @@ theorem setIntegral_eq_integral_sphere_Ioc {K : Set E} (hK : MeasurableSet K) {R
   unfold Measure.volumeIoiPow
   dsimp only [G2]
   rw [integral_withDensity_eq_integral_toReal_smul
-      (measurable_subtype_coe.pow_const n).ennreal_ofReal
+      (measurable_subtypeVal.pow_const n).ennreal_ofReal
       (Eventually.of_forall fun _ => ENNReal.ofReal_lt_top),
     integral_subtype_comap measurableSet_Ioi
       (fun r => (ENNReal.ofReal (r ^ n)).toReal • g (r • (u : E))),
@@ -426,7 +426,7 @@ theorem measurable_trimRadius (hα : 0 < α) : Measurable (trimRadius α (halfSp
         exact (smul_mem_trimRegion_iff h0 (hne u) hc.le).symm
       rw [this]
       exact (isClosed_trimRegion.preimage
-        (continuous_const.smul continuous_subtype_val)).measurableSet
+        (continuous_const.smul continuous_subtypeVal)).measurableSet
     · have : trimRadius α (halfSpaceProb μ) ⁻¹' Ici c = univ := by
         ext u
         simp only [mem_preimage, mem_Ici, mem_univ, iff_true]
@@ -543,7 +543,7 @@ theorem abs_linf_pow_le {T : Type*} (R : LInf T) (n : ℕ) (u : T) : |R u ^ n| �
 
 omit [lam.IsAddHaarMeasure] in
 theorem stronglyMeasurable_coe_sphere : StronglyMeasurable (fun u : 𝕊 => (u : E)) :=
-  continuous_subtype_val.stronglyMeasurable
+  continuous_subtypeVal.stronglyMeasurable
 
 omit [lam.IsAddHaarMeasure] in
 theorem stronglyMeasurable_trimMeanWeight {R : LInf 𝕊} (hR : Measurable ⇑R) :
@@ -716,8 +716,8 @@ theorem TrimmingHyp.trimMeanDeriv_trimDeriv_apply (H : TrimmingHyp μ α ε V p)
       (H.continuous_radius_normal.2.prodMk H.continuous_level).continuousAt
     have hden_c : Continuous fun u : 𝕊 => ⟪(V u : E), (u : E)⟫ *
         p (V u) (trimLevel (trimRadius α (halfSpaceProb μ)) V u) :=
-      ((continuous_subtype_val.comp H.continuous_radius_normal.2).inner
-        continuous_subtype_val).mul H.continuous_density
+      ((continuous_subtypeVal.comp H.continuous_radius_normal.2).inner
+        continuous_subtypeVal).mul H.continuous_density
     exact (ContinuousAt.comp (g := ⇑h)
       (f := fun u : 𝕊 => (V u, trimLevel (trimRadius α (halfSpaceProb μ)) V u)) (hh u₀)
       hg).neg.div hden_c.continuousAt (lt_of_lt_of_le hm (hden u₀)).ne'

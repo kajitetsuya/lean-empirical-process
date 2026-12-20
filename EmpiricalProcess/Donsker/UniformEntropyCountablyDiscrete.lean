@@ -104,8 +104,8 @@ theorem tendsto_eLpNorm_truncation (x : ℕ → 𝒳) (w : ℕ → ℝ≥0) {r :
   by_cases hg : AEStronglyMeasurable g (Measure.sum μ)
   · have hgN : ∀ N, AEStronglyMeasurable g (discreteTruncation x w N) := fun N =>
       hg.mono_measure (discreteTruncation_le x w N)
-    simp_rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hr0 hr (hgN _),
-      eLpNorm_eq_lintegral_rpow_enorm_toReal hr0 hr hg, discreteTruncation,
+    simp_rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hr0 hr (hgN _),
+      eLpNorm_eq_lintegral_rpow_eNorm_toReal hr0 hr hg, discreteTruncation,
       lintegral_finsetSum_measure, lintegral_sum_measure]
     have hc : Continuous fun t : ℝ≥0∞ => t ^ (1 / r.toReal) :=
       ENNReal.continuous_rpow_const

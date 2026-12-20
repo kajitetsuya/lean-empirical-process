@@ -243,7 +243,9 @@ theorem tendsto_measure_lt_of_weakConv_of_tendsto_crit {T C : ∀ i, Ω i → �
       (hT.limsup_measure_le_of_isClosed (isClosed_Ici (a := c - δ k))))
     show μ i {ω | C i ω < T i ω} ≤
       μ i {ω | T i ω ∈ Ici (c - δ k)} + μ i {ω | δ k < |C i ω - c|}
-    refine (measure_mono fun ω (hω : C i ω < T i ω) => ?_).trans (measure_union_le _ _)
+    refine le_trans (measure_mono ?_) (measure_union_le _ _)
+    intro ω hω
+    change C i ω < T i ω at hω
     by_cases h2 : δ k < |C i ω - c|
     · exact Or.inr h2
     · refine Or.inl ?_
@@ -492,7 +494,6 @@ theorem tendsto_measure_lt_cvmMeanStat_of_differentiableInQuadraticMean {Pn : �
     rw [ae_iff]
     simpa using h0
   filter_upwards [hall] with y hy
-  simp only [eq_iff_iff]
   show c < empProcLInfOf P hB y g₀ ↔ c < cvmMeanStat y
   rw [cvmMeanStat_eq_empProc hy, empProcLInfOf_apply]
 

@@ -219,9 +219,9 @@ theorem isClosed_setOf_forall_mem_block_skorokhodHalfLine {t : ℝ≥0} {h : ℝ
     have hsu' : (s : ℝ) < u' := hsh
     have hu'0 : 0 ≤ u' := s.2.trans hsu'.le
     obtain ⟨u, hsu, hsub⟩ := (mem_nhdsGT_iff_exists_Ioo_subset' (a := s)
-      (u' := ⟨u', hu'0⟩) (Subtype.coe_lt_coe.1 hsu')).1 hU
+      (u' := ⟨u', hu'0⟩) (NNReal.coe_lt_coe.1 hsu')).1 hU
     obtain ⟨r, hr, hrN⟩ := exists_mem_Ioo_notMem_of_countable hN
-      (lt_min hsu (show s < ⟨u', hu'0⟩ from Subtype.coe_lt_coe.1 hsu'))
+      (lt_min hsu (show s < ⟨u', hu'0⟩ from NNReal.coe_lt_coe.1 hsu'))
     have hr2 : r < u := lt_of_lt_of_le hr.2 (min_le_left _ _)
     have hr3 : (r : ℝ) < u' := NNReal.coe_lt_coe.2 (lt_of_lt_of_le hr.2 (min_le_right _ _))
     refine ⟨r, hsub ⟨hr.1, hr2⟩, hcont r (hts.trans hr.1.le) hr3 ?_⟩

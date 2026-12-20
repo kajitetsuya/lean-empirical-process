@@ -123,7 +123,7 @@ theorem infDist_smul_of_cone (hsmul : ∀ a : ℝ, 0 ≤ a → ∀ x ∈ Λ, a �
     · intro hx
       exact ⟨a⁻¹ • x, hsmul _ (inv_nonneg.2 ha.le) x hx, by simp [smul_inv_smul₀ ha.ne']⟩
   conv_lhs => rw [← hΛ]
-  rw [infDist_smul₀ ha.ne', Real.norm_of_nonneg ha.le]
+  rw [infDist_smul₀ a Λ v, Real.norm_of_nonneg ha.le]
 
 end Cone
 
@@ -412,7 +412,7 @@ theorem WeakConv.map_linfToLp [l.NeBot] {X : ∀ i, Ω i → LInf T}
   set M := measurableLInf T
   have hMm : MeasurableSet M := isClosed_measurableLInf.measurableSet
   have hL0 : L Mᶜ = 0 := h.measure_compl_measurableLInf hX
-  have emb := MeasurableEmbedding.subtype_coe hMm
+  have emb := MeasurableEmbedding.subtypeVal hMm
   set LM : Measure M := L.comap Subtype.val
   have hmap : LM.map Subtype.val = L := by
     rw [emb.map_comap, Subtype.range_coe]
@@ -429,7 +429,7 @@ theorem WeakConv.map_linfToLp [l.NeBot] {X : ∀ i, Ω i → LInf T}
   have hlaw : LM.map (fun z : M => linfToLp ν (z : LInf T)) = L.map (linfToLp ν) := by
     have hgm : AEMeasurable (linfToLp ν) (LM.map Subtype.val) := by
       rw [hmap]; exact measurable_linfToLp.aemeasurable
-    rw [← hmap, AEMeasurable.map_map_of_aemeasurable hgm measurable_subtype_coe.aemeasurable]
+    rw [← hmap, AEMeasurable.map_map_of_aemeasurable hgm measurable_subtypeVal.aemeasurable]
     rfl
   rw [hlaw] at hYm
   exact hYm
@@ -587,7 +587,7 @@ section Lebesgue
 instance isFiniteMeasure_comap_val_Icc (a b : ℝ) :
     IsFiniteMeasure (Measure.comap (Subtype.val : Icc a b → ℝ) volume) :=
   ⟨by
-    rw [(MeasurableEmbedding.subtype_coe measurableSet_Icc).comap_apply, image_univ,
+    rw [(MeasurableEmbedding.subtypeVal measurableSet_Icc).comap_apply, image_univ,
       Subtype.range_coe]
     exact measure_Icc_lt_top⟩
 
@@ -599,7 +599,7 @@ noncomputable abbrev lebesgueIcc (ε : ℝ) : Measure (Icc ε (1 - ε)) :=
 def lowerHalfIcc (ε : ℝ) : Set (Icc ε (1 - ε)) := {τ | (τ : ℝ) ≤ 1 / 2}
 
 theorem measurableSet_lowerHalfIcc (ε : ℝ) : MeasurableSet (lowerHalfIcc ε) :=
-  measurable_subtype_coe measurableSet_Iic
+  measurable_subtypeVal measurableSet_Iic
 
 theorem isLowerSet_lowerHalfIcc (ε : ℝ) : IsLowerSet (lowerHalfIcc ε) :=
   fun a b hba (ha : (a : ℝ) ≤ 1 / 2) => show (b : ℝ) ≤ 1 / 2 from le_trans hba ha
@@ -608,7 +608,7 @@ theorem isLowerSet_lowerHalfIcc (ε : ℝ) : IsLowerSet (lowerHalfIcc ε) :=
 theorem comap_val_lowerHalfIcc_ne_zero {ε : ℝ} (hε : ε < 1 / 2) :
     lebesgueIcc ε (lowerHalfIcc ε) ≠ 0 ∧
       lebesgueIcc ε (lowerHalfIcc ε)ᶜ ≠ 0 := by
-  have emb := MeasurableEmbedding.subtype_coe (measurableSet_Icc (a := ε) (b := 1 - ε))
+  have emb := MeasurableEmbedding.subtypeVal (measurableSet_Icc (a := ε) (b := 1 - ε))
   constructor
   · rw [emb.comap_apply]
     refine ne_of_gt (lt_of_lt_of_le ?_ (measure_mono (s := Ioo ε (1 / 2)) fun t ht =>

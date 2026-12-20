@@ -231,7 +231,7 @@ variable {T : Type*} [MeasurableSpace T] [Preorder T] {d : ℕ}
 variable (ν : Measure T) in
 /-- The classes in `L²(T, ν; ℝ^d)` whose coordinates in `J` are nondecreasing (in the setting of
 Example 4.3 of Fang and Santos (2019); the remaining coordinates are unrestricted). -/
-def coordMonotoneLp (J : Set (Fin d)) : Set (Lp (EuclideanSpace ℝ (Fin d)) 2 ν) :=
+noncomputable def coordMonotoneLp (J : Set (Fin d)) : Set (Lp (EuclideanSpace ℝ (Fin d)) 2 ν) :=
   monotoneLpAlong ν ((fun j => (EuclideanSpace.proj j : StrongDual ℝ (EuclideanSpace ℝ (Fin d))))
     '' J)
 

@@ -330,10 +330,10 @@ theorem norm_innerRankOne (v : E) : ‖innerRankOne v‖ = ‖v‖ ^ 2 := by
 
 theorem continuous_innerRankOne : Continuous (innerRankOne (E := E)) := by
   have h : innerRankOne (E := E) = fun v =>
-      ContinuousLinearMap.smulRightL ℝ E (E →L[ℝ] ℝ) (innerSL ℝ v) (innerSL ℝ v) := by
+      StrongDual.smulRightL ℝ E (E →L[ℝ] ℝ) (innerSL ℝ v) (innerSL ℝ v) := by
     funext v; rfl
   rw [h]
-  exact (ContinuousLinearMap.smulRightL ℝ E (E →L[ℝ] ℝ)).continuous₂.comp
+  exact (StrongDual.smulRightL ℝ E (E →L[ℝ] ℝ)).continuous₂.comp
     ((innerSL ℝ : E →L⋆[ℝ] E →L[ℝ] ℝ).continuous.prodMk
       (innerSL ℝ : E →L⋆[ℝ] E →L[ℝ] ℝ).continuous)
 

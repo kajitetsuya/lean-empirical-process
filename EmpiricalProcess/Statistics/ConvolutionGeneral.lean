@@ -626,7 +626,7 @@ theorem convolutionConclusion_of_regularEstimator {P : ∀ n, H → Measure (�
     have hb0 : b.comp κdot = 0 := ContinuousLinearMap.ext hb
     have := hGlaw b
     have e : ((0 : ℝ≥0) ^ 2) = 0 := by norm_num
-    rw [hb0, nnnorm_zero, e, gaussianReal_zero_var] at this
+    rw [hb0, nnNorm_zero, e, gaussianReal_zero_var] at this
     have hm : Measurable fun ω => b (G ω) := b.continuous.measurable.comp hGm
     refine ae_of_ae_map hm.aemeasurable (p := fun t : ℝ => t = 0) ?_
     rw [this, ae_dirac_eq]
@@ -743,7 +743,9 @@ theorem Minimax.regularEstimator_coarseEstimator :
       tendsto_natCast_atTop_atTop)).eventually (gt_mem_nhds hε)
   refine tendsto_const_nhds.congr' ?_
   filter_upwards [hN] with n hn
-  refine (measure_mono_null (fun p (hp : ε < dist _ _) => ?_) measure_empty).symm
+  refine (measure_mono_null ?_ measure_empty).symm
+  intro p hp
+  simp only [Set.mem_ofPred_eq] at hp
   have hd : dist (FirstCoordSample.fst p - h)
       ((LinearMap.id : ℝ →ₗ[ℝ] ℝ) (coarseEstimator n p - h)) ≤ ((n : ℝ) + 1)⁻¹ := by
     rw [LinearMap.id_apply, coarseEstimator, Real.dist_eq]

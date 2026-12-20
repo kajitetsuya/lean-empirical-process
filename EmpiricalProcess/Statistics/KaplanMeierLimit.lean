@@ -494,7 +494,6 @@ theorem prodIntDeriv_eq_mul_stieltjesInt (hA : BoundedVariationOn (⇑A) univ)
       (c₀ := 1) (prodInt_apply hA) measurableSet_Iic hGbv.leftLim.measurable
       (abs_leftLim_le hGb)]
     refine stieltjesInt_congr_fun fun x _ => ?_
-    simp only
     rw [leftLim_eq_of_tendsto ((hSbv.tendsto_leftLim x).mul (hGbv.tendsto_leftLim x))]
     ring
   change S u * G u = stieltjesInt (Iic u) (leftLim ⇑S) β + _

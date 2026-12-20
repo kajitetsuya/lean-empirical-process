@@ -344,9 +344,8 @@ private theorem measurable_selfEmpCdf (n : ℕ) (i : Fin n) :
   classical
   change Measurable (fun x : Fin n → ℝ ↦
     (n : ℝ)⁻¹ * ∑ j : Fin n, if x j ≤ x i then (1 : ℝ) else 0)
-  apply measurable_const.mul
-  apply Finset.measurable_sum
-  intro j _hj
+  refine measurable_const.mul (Finset.measurable_sum Finset.univ
+    (f := fun j (x : Fin n → ℝ) => if x j ≤ x i then (1 : ℝ) else 0) fun j _ => ?_)
   exact Measurable.ite
     (measurableSet_le (measurable_pi_apply j) (measurable_pi_apply i))
     measurable_const measurable_const
@@ -358,9 +357,8 @@ theorem measurable_sineRankMean (n : ℕ) :
   classical
   change Measurable (fun x : Fin n → ℝ ↦
     (n : ℝ)⁻¹ * ∑ i : Fin n, Real.sin (rowEmpCdf x (x i)))
-  apply measurable_const.mul
-  exact Finset.measurable_sum _ fun i _hi ↦
-    Real.measurable_sin.comp (measurable_selfEmpCdf n i)
+  exact measurable_const.mul (Finset.measurable_sum Finset.univ fun i _hi ↦
+    Real.measurable_sin.comp (measurable_selfEmpCdf n i))
 
 /-- Measurability of every ORIGINAL canonical uniform/sine statistic,
 vdV--Wellner (2023), p. 582, including `n = 0`. -/

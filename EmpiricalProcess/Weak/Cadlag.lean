@@ -254,7 +254,7 @@ theorem IsCadlag.of_tendstoUniformly [CompleteSpace E] {ι : Type*} {l : Filter 
     obtain ⟨i, hi⟩ := (Metric.tendstoUniformly_iff.1 h (ε / 4) (by linarith)).exists
     obtain ⟨L, hL⟩ := (hF i).tendsto_nhdsLT t
     refine ⟨z '' {x | dist (F i x) L < ε / 4}, image_mem_map (hL (ball_mem_nhds L
-      (by linarith))), ?_⟩
+      (div_pos hε (by norm_num : (0:ℝ) < 4)))), ?_⟩
     rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
     have h1 := hi x
     have h2 := hi y

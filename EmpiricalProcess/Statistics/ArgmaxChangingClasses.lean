@@ -161,7 +161,7 @@ theorem weakConv_localCrit_of_changingClass (P : Measure 𝒳) [IsProbabilityMea
   obtain ⟨F, -, hfF, ⟨C, hFb⟩, -, -⟩ := hcond.exists_envelope
   have hint : ∀ n (h : K), Integrable (localCritClass Θ a r θc m K n h) P := fun n h =>
     (memLp_two_of_abs_le_envelope (fun t => hcond.measurable n t)
-      (lt_of_le_of_lt (hFb n) ENNReal.coe_lt_top) (fun y t => hfF n t y) h).integrable one_le_two
+      ((memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 (lt_of_le_of_lt (hFb n) ENNReal.coe_lt_top)) (fun y t => hfF n t y) h).integrable one_le_two
   set X' : ∀ n, (Fin n → 𝒳) → LInf K := fun n x => if n = 0 then 0 else GK n x with hX'def
   have hX' : ∀ n x (h : K), X' n x h = (Real.sqrt n)⁻¹ *
       ∑ i, (localCritClass Θ a r θc m K n h (x i) -

@@ -451,7 +451,7 @@ theorem sum_two_exp_le {y : ℝ} (hy : 2 ≤ y) (j₀ n : ℕ) :
   have hterm : ∀ i : ℕ, 2 * Real.exp (-(y * 2 ^ (j₀ + i))) ≤
       2 * Real.exp (-(y * 2 ^ j₀)) * r ^ i := by
     intro i
-    rw [mul_assoc, ← Real.exp_nat_mul, ← Real.exp_add]
+    rw [mul_assoc, ← Real.exp_natCast_mul, ← Real.exp_add]
     gcongr
     have h := two_pow_add_ge j₀ i
     have hi : (0 : ℝ) ≤ i := Nat.cast_nonneg i
@@ -668,7 +668,7 @@ theorem lintegral_biSup_sub_le_finset [IsProbabilityMeasure μ] (hX : ∀ t, AEM
   have hπ0 : ∀ t, partProj (jointLabel c₁ c₂) 0 t = t₀ := fun t => partProj_zero_eq h01 h02 t t₁
   set Z : Ω → ℝ≥0∞ := fun ω => ⨆ t ∈ F, ‖X t ω - X t₀ ω‖ₑ with hZdef
   have hZfin : ∀ ω, Z ω ≠ ⊤ := fun ω =>
-    ne_top_of_le_ne_top (ENNReal.sum_ne_top.2 fun t _ => enorm_ne_top)
+    ne_top_of_le_ne_top (ENNReal.sum_ne_top.2 fun t _ => eNorm_ne_top)
       (iSup₂_le fun t ht => Finset.single_le_sum (f := fun t => ‖X t ω - X t₀ ω‖ₑ)
         (fun _ _ => zero_le) ht)
   have hZm : AEMeasurable Z μ :=
@@ -1034,9 +1034,9 @@ theorem genericChaining_twoMetrics [IsProbabilityMeasure μ] (m₁ m₂ : Pseudo
     simp_rw [ENNReal.iInf_add, ENNReal.add_iInf, ENNReal.mul_iInf_of_ne h38 h38'] at hb
     simp only [iInf_lt_iff] at hb
     obtain ⟨c₁, hn₁, hc₁, c₂, hn₂, hc₂, hlt⟩ := hb
-    refine (measure_mono fun ω (hω : b < _) => (hlt.trans hω : _)).trans ?_
-    exact measure_iSup_sub_gt_le_gammaSeries m₁.toEDist m₂.toEDist X c₁ c₂ htail hn₁ hn₂ hc₁ hc₂
-      hD hsep hx
+    refine le_trans (measure_mono ?_) (measure_iSup_sub_gt_le_gammaSeries m₁.toEDist
+      m₂.toEDist X c₁ c₂ htail hn₁ hn₂ hc₁ hc₂ hD hsep hx)
+    exact fun _ hω => hlt.trans hω
 
 /-- **Theorem 2.2.19** (Maximal inequality, p. 161), first display: there is a universal
 constant `K` such that, under the hypotheses of `genericChaining_twoMetrics`, for all

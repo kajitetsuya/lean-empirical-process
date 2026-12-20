@@ -143,7 +143,7 @@ theorem edist_sqTruncVec_le {n : ℕ} (hn : 0 < n) (y : Fin n → 𝒳) {F : �
         exact abs_sqTrunc_sub_le M (hf z) (hg z) (hf' z) (hg' z) hM
     _ = ENNReal.ofReal (4 * M) *
           eLpNorm ((fun z => ‖(f - f') z‖) + fun z => ‖(g - g') z‖) 2 μ := by
-        rw [eLpNorm_const_smul, Real.enorm_eq_ofReal (by positivity)]
+        rw [eLpNorm_const_smul, Real.eNorm_eq_ofReal (by positivity)]
     _ ≤ ENNReal.ofReal (4 * M) * (eLpNorm (f - f') 2 μ + eLpNorm (g - g') 2 μ) := by
         gcongr
         refine (eLpNorm_add_le one_le_two).trans_eq ?_
@@ -233,8 +233,8 @@ theorem exists_lintegral_symmetrizedSup_sqTruncClass_le (V : ℕ) {M : ℝ} (hM 
     simp only [symmetrizedSup, sqTruncClass]
     rw [iSup_image2]
     refine iSup₂_le fun f hf => iSup₂_le fun g hg => ?_
-    rw [mul_sum_boolSign_sqTrunc hn, enorm_mul,
-      Real.enorm_eq_ofReal (inv_nonneg.2 (Real.sqrt_nonneg _))]
+    rw [mul_sum_boolSign_sqTrunc hn, eNorm_mul,
+      Real.eNorm_eq_ofReal (inv_nonneg.2 (Real.sqrt_nonneg _))]
     gcongr
     exact le_iSup₂_of_le (f := fun b (_ : b ∈ B) => ‖∑ i, boolSign (e i) * b i‖ₑ)
       (Φ (evalVec y f) (evalVec y g))
@@ -416,7 +416,7 @@ theorem enorm_mean_sq_sub_le (P : Measure 𝒳) [IsProbabilityMeasure P] {F : �
   refine (enorm_add_le _ _).trans (add_le_add le_rfl ((enorm_sub_le).trans (add_le_add ?_ ?_)))
   · have hmean0 : 0 ≤ (n : ℝ)⁻¹ * ∑ i, r (y i) :=
       mul_nonneg (inv_nonneg.2 (Nat.cast_nonneg n)) (Finset.sum_nonneg fun i _ => hr0 _)
-    rw [Real.enorm_eq_ofReal hmean0]
+    rw [Real.eNorm_eq_ofReal hmean0]
     calc ENNReal.ofReal ((n : ℝ)⁻¹ * ∑ i, r (y i))
         ≤ ENNReal.ofReal ((n : ℝ)⁻¹ * ∑ i, sqTail F M (y i)) := by
           gcongr with i
@@ -425,7 +425,7 @@ theorem enorm_mean_sq_sub_le (P : Measure 𝒳) [IsProbabilityMeasure P] {F : �
           rw [ENNReal.ofReal_mul (inv_nonneg.2 (Nat.cast_nonneg n)),
             ENNReal.ofReal_inv_of_pos (by exact_mod_cast hn), ENNReal.ofReal_natCast,
             ENNReal.ofReal_sum_of_nonneg fun i _ => sqTail_nonneg F M _]
-  · rw [Real.enorm_eq_ofReal (integral_nonneg hr0),
+  · rw [Real.eNorm_eq_ofReal (integral_nonneg hr0),
       ← ofReal_integral_eq_lintegral_ofReal hti (Eventually.of_forall (sqTail_nonneg F M))]
     exact ENNReal.ofReal_le_ofReal (integral_mono hri hti hrt)
 

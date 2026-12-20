@@ -80,7 +80,7 @@ def sconv (𝓕 : Set (α → ℝ)) : Set (α → ℝ) :=
     h = ∑ i, a i • f i}
 
 /-- The indicators `1_C`, `C ∈ 𝒞`, of a class of sets. -/
-def indicatorClass (𝒞 : Set (Set α)) : Set (α → ℝ) := (fun C => C.indicator 1) '' 𝒞
+noncomputable def indicatorClass (𝒞 : Set (Set α)) : Set (α → ℝ) := (fun C => C.indicator 1) '' 𝒞
 
 /-- **VC-hull class** (p. 207): there is a VC-subgraph class `𝓖` such that every `f ∈ 𝓕` is the
 pointwise limit of a sequence in `sconv 𝓖`. Unlike the book, measurability is not required. -/
@@ -391,7 +391,7 @@ theorem exists_mem_convexHull_eLpNorm_sub_le {p : ℝ≥0∞} (hp : 1 ≤ p) {�
         eLpNorm_sum_le hp
     _ ≤ ∑ i, ENNReal.ofReal (w i) * ε := by
         refine Finset.sum_le_sum fun i _ => ?_
-        rw [eLpNorm_const_smul, Real.enorm_eq_ofReal (hw0 i)]
+        rw [eLpNorm_const_smul, Real.eNorm_eq_ofReal (hw0 i)]
         exact mul_le_mul_right (hπ i) _
     _ = ε := by
         rw [← Finset.sum_mul, ← ENNReal.ofReal_sum_of_nonneg fun i _ => hw0 i, hw1,
@@ -402,12 +402,12 @@ theorem exists_mem_convexHull_eLpNorm_sub_le {p : ℝ≥0∞} (hp : 1 ≤ p) {�
 /-- `‖u‖²_{Q,2}` as a lower integral (no integrability needed). -/
 theorem eLpNorm_two_sq_eq_lintegral {u : α → ℝ} (hu : AEStronglyMeasurable u Q) :
     eLpNorm u 2 Q ^ 2 = ∫⁻ x, ENNReal.ofReal (u x ^ 2) ∂Q := by
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top hu]
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top hu]
   simp only [ENNReal.toReal_ofNat]
   rw [← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]
   norm_num
   refine lintegral_congr fun x => ?_
-  rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs]
+  rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs]
 
 /-- The pointwise variance identity: if `∑ wᵢ = 1` and `∑ wᵢ aᵢ = 0`, then
 `∑ wᵢ (b + aᵢ)² = b² + ∑ wᵢ aᵢ²`. -/
@@ -584,7 +584,7 @@ theorem aestronglyMeasurable_of_mem_convexHull {𝓕 : Set (α → ℝ)}
     AEStronglyMeasurable h Q := by
   have hconv : Convex ℝ {f : α → ℝ | AEStronglyMeasurable f Q} :=
     fun f hf g hg a b _ _ _ => (hf.const_smul a).add (hg.const_smul b)
-  exact convexHull_min h𝓕 hconv hh
+  exact convexHull_min (show 𝓕 ⊆ {f | AEStronglyMeasurable f Q} from fun _ hf => h𝓕 _ hf) hconv hh
 
 /-- Covering numbers bound packing numbers at twice the radius: if every member of `T` is within
 `ε` of the finite set `N` in `L_p(Q)`, `p ≥ 1`, then `D(2ε, T, L_p(Q)) ≤ #N` (p. 147). -/
@@ -641,7 +641,7 @@ theorem exists_net_convexHull_card_le_multichoose (𝓕 : Finset (α → ℝ))
         ≤ ∑ l : 𝓕, eLpNorm (w l • ((i : α → ℝ) - (l : α → ℝ))) 2 Q := eLpNorm_sum_le (by norm_num)
       _ ≤ ∑ l : 𝓕, ENNReal.ofReal (w l) * R := by
           refine Finset.sum_le_sum fun l _ => ?_
-          rw [eLpNorm_const_smul, Real.enorm_eq_ofReal (hw0 l l.2)]
+          rw [eLpNorm_const_smul, Real.eNorm_eq_ofReal (hw0 l l.2)]
           exact mul_le_mul_right (hR i i.2 l l.2) _
       _ = R := by
           rw [← Finset.sum_mul, ← ENNReal.ofReal_sum_of_nonneg fun (l : 𝓕) _ => hw0 l l.2, hw1',

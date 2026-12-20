@@ -1039,7 +1039,7 @@ theorem exists_pos_eventually_measure_sqIncrSup_le {B : ℝ}
           ((Q n i (c s)).toReal - (Q n i (c t)).toReal) ^ 2) ≤ U x := by
       refine le_trans ?_ (le_iSup (fun k => ‖∑ i, (closePairIncr Z' δ i (x i) k -
         ∫ y, closePairIncr Z' δ i y k ∂P n i)‖ₑ) ⟨((s, t), (s, s)), hk⟩)
-      rw [Real.enorm_eq_ofReal_abs]
+      rw [Real.eNorm_eq_ofReal_abs]
       refine ENNReal.ofReal_le_ofReal (le_trans (le_of_eq ?_) (le_abs_self _))
       refine Finset.sum_congr rfl fun i _ => ?_
       simp only [hZ', closePairIncr, truncSqIncrTerm, sub_self, ne_eq, OfNat.ofNat_ne_zero,

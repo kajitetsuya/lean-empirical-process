@@ -448,7 +448,7 @@ theorem orliczNorm_psiGBO_finsetSum_le (hα : 1 ≤ α) (hL : 0 ≤ L) {ι : Typ
   have hY := isYoung_psiGBO hα hL
   calc orliczNorm (psiGBO α L) (fun ω => ∑ i ∈ s, X i ω) μ
       ≤ orliczNormENN (psiGBO α L) (fun ω => ∑ i ∈ s, ‖X i ω‖ₑ) μ :=
-        hY.orliczNormENN_mono fun ω => enorm_sum_le s fun i => X i ω
+        hY.orliczNormENN_mono fun ω => eNorm_sum_le s fun i => X i ω
     _ ≤ ∑ i ∈ s, orliczNormENN (psiGBO α L) (fun ω => ‖X i ω‖ₑ) μ :=
         hY.orliczNormENN_sum_le s fun i hi => (hX i hi).enorm
     _ = ∑ i ∈ s, orliczNorm (psiGBO α L) (X i) μ := rfl

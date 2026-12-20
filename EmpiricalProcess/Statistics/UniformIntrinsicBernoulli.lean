@@ -52,14 +52,15 @@ private theorem finite_bernoulliSlopeLaw (p : Icc (1 / 4 : ℝ) (3 / 4)) :
 
 private theorem bool_memLp (p : Icc (1 / 4 : ℝ) (3 / 4)) (f : Bool → ℝ) :
     MemLp f 2 (bernoulliSlopeLaw p) :=
+  (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 <|
   lt_top_iff_ne_top.2 ((finite_bernoulliSlopeLaw p).eLpNorm_ne_top
     (measurable_of_countable f) two_ne_zero ENNReal.ofNat_ne_top)
 
 private theorem integral_coin (p : Icc (1 / 4 : ℝ) (3 / 4)) (f : Bool → ℝ) :
     ∫ x, f x ∂bernoulliSlopeLaw p = (p : ℝ) * f true + (1 - (p : ℝ)) * f false := by
   rw [bernoulliSlopeLaw, integral_add_measure
-    ((integrable_dirac enorm_lt_top).smul_measure ENNReal.ofReal_ne_top)
-    ((integrable_dirac enorm_lt_top).smul_measure ENNReal.ofReal_ne_top),
+    ((integrable_dirac eNorm_lt_top).smul_measure ENNReal.ofReal_ne_top)
+    ((integrable_dirac eNorm_lt_top).smul_measure ENNReal.ofReal_ne_top),
     integral_smul_measure, integral_smul_measure, integral_dirac, integral_dirac]
   rw [ENNReal.toReal_ofReal (p_nonneg p), ENNReal.toReal_ofReal (one_sub_p_nonneg p)]
   rfl
@@ -81,7 +82,7 @@ noncomputable def slope (t : Icc (0 : ℝ) 1) (x : Bool) : ℝ := if x then (t :
 
 /-- All slopes in [0,1], retaining an infinite actual function class in the
 Theorem 2.8.2 (pp. 259–261) model. -/
-def slopeClass : Set (Bool → ℝ) := range slope
+noncomputable def slopeClass : Set (Bool → ℝ) := range slope
 
 private theorem slope_bound (t : Icc (0 : ℝ) 1) (x : Bool) : |slope t x| ≤ 1 := by
   cases x <;> simp [slope, abs_of_nonneg t.2.1, t.2.2]

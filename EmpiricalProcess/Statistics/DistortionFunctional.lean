@@ -376,7 +376,7 @@ theorem quasiHadamardDiff_distortionFunctional (hg : LipschitzWith K g) (hw : In
     ring
   · rw [smul_eq_mul, ← integral_const_mul]
     refine integral_congr_ae (Eventually.of_forall fun x => ?_)
-    simp only [BoundedContinuousFunction.coe_smul, smul_eq_mul]
+    simp only [BoundedContinuousFunction.coe_smul, Pi.smul_apply, smul_eq_mul]
     ring
 
 /-- `QuasiHadamardDiff` with the derivative `h ↦ ∫ g′(F(x)) w(x) h(x) dν(x)` when `g` is

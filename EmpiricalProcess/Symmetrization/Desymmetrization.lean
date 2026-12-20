@@ -336,7 +336,7 @@ theorem map_symmetrizedSupCentered_le {Φ : ℝ≥0∞ → ℝ≥0∞} (hΦ : Is
   rw [hkey]
   calc Φ ‖∫ y, (n : ℝ)⁻¹ * ∑ i, boolSign (e i) * (f (x i) - f (y i)) ∂Pn‖ₑ
       ≤ Φ (∫⁻ y, ‖(n : ℝ)⁻¹ * ∑ i, boolSign (e i) * (f (x i) - f (y i))‖ₑ ∂Pn) :=
-        hΦ.mono (enorm_integral_le_lintegral_enorm _)
+        hΦ.mono (eNorm_integral_le_lintegral_eNorm _)
     _ ≤ ∫⁻ y, Φ ‖(n : ℝ)⁻¹ * ∑ i, boolSign (e i) * (f (x i) - f (y i))‖ₑ ∂Pn :=
         hΦ.map_lintegral_le hmeas
     _ ≤ ∫⁻ y, Φ (diffSup 𝓕 n e (x, y)) ∂Pn :=
@@ -760,7 +760,7 @@ theorem one_sub_le_measure_two_mul_lt {f : 𝒳 → ℝ} (hf : MemLp f 2 P) {n :
       {y | t / 2 ≤ |g y - 0|} := by
     intro y hy
     simp only [mem_compl_iff, mem_ofPred_eq, not_lt, sub_zero] at hy ⊢
-    rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_ofNat 2,
+    rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_ofNat 2,
       ← ENNReal.ofReal_mul zero_le_two, ENNReal.ofReal_le_ofReal_iff
         (mul_nonneg zero_le_two (abs_nonneg _))] at hy
     show t / 2 ≤ |(n : ℝ)⁻¹ * ∑ i, (f (y i) - c)|

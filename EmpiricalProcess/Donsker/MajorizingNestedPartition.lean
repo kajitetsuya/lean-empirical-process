@@ -524,7 +524,7 @@ theorem tail_sum_half_pow_sqrt_log_le (μ : Measure T) [IsProbabilityMeasure μ]
   -- the choice of `P`
   have hδ : Tendsto (fun P : ℕ => (1 / 2 : ℝ) ^ (P + 2)) atTop (𝓝[>] 0) := by
     refine tendsto_nhdsWithin_iff.2 ⟨?_, Eventually.of_forall fun P => by
-      show (0 : ℝ) < _; positivity⟩
+      show (0 : ℝ) < (1 / 2 : ℝ) ^ (P + 2); positivity⟩
     exact (tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num : (0 : ℝ) ≤ 1 / 2)
       (by norm_num)).comp (tendsto_add_atTop_nat 2)
   have h1 := (hμ.comp hδ).eventually (ge_mem_nhds (ENNReal.ofReal_pos.2

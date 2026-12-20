@@ -92,7 +92,7 @@ theorem AsymptoticallyNormal.contiguous {P : ∀ n, H → Measure (𝒳 n)}
     rw [hcomp, ← Measure.map_map Real.measurable_exp (by fun_prop),
       ← Measure.map_map (by fun_prop) (by fun_prop), hl, gaussianReal_map_sub_const]
     congr 2
-    simp only [NNReal.coe_pow, coe_nnnorm, zero_sub]
+    simp only [NNReal.coe_pow, coe_nnNorm, zero_sub]
     ring
   have h2 : WeakConv (fun n => P n 0) (fun n => likelihoodRatio (P n h) (P n 0)) atTop
       ((gaussianReal (-((‖h‖₊ ^ 2 : ℝ≥0) : ℝ) / 2) (‖h‖₊ ^ 2)).map Real.exp) := by

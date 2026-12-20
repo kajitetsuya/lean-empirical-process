@@ -1,10 +1,45 @@
 # Upgrading to 0.2.0
 
-The public entry point is still `import EmpiricalProcess`. The Lean and Mathlib pins
-are unchanged. This release makes breaking changes to theorem names, arguments and
-conclusions. The generic names describe the strongest supported statements in the
-families below. Proofs that use an old constant in a rewrite can require changes
-even if the theorem name is the same.
+The public entry point is still `import EmpiricalProcess`. The package now uses
+Lean and Mathlib 4.37.1. Update both pins together in projects that import this
+release. The generic theorem names below describe the strongest supported statements.
+Check the arguments and conclusions even when a name is unchanged.
+
+## Integrability and exponent zero
+
+For positive exponents, or on finite measure spaces, `MemLp f p μ` is still
+equivalent to `eLpNorm f p μ < ∞`. To convert between them, use
+`memLp_iff_eLpNorm_of_ne_zero hp` or `memLp_iff_eLpNorm_of_isFiniteMeasure`.
+In Mathlib 4.37.1 the equivalence no longer holds by definition.
+
+At exponent zero, Mathlib now requires the support of the norm to have finite
+measure for `MemLp`. For example, the constant one on the natural numbers with
+counting measure has zero homogeneous seminorm at this exponent, yet fails the
+new membership test. Results about `MemLp` itself and maps on Mathlib's `Lp`
+use the new convention. The probability-measure applications are unaffected.
+
+* `LpAdmissible` and `measurableProfileBall` retain the homogeneous condition
+  `eLpNorm f p μ < ∞`. In `lpBracketingNumber_le_of_net` and
+  `lpBracketingNumber_le_of_partition`, pass `hf.eLpNorm_lt_top` when starting
+  from a proof `hf` of membership.
+* `eLpNorm_lt_top_of_tendsto_eLpNorm_sub` gives the former convergence result
+  for every exponent and measure. For a nonzero exponent, apply
+  `(memLp_iff_eLpNorm_of_ne_zero hp).2` to its conclusion.
+* `memLp_of_tendsto_eLpNorm_sub` works on finite measure spaces.
+  `memLp_of_tendsto_inhmgELpNorm_sub` uses Mathlib's inhomogeneous seminorm
+  and gives `MemLp` for every measure and exponent.
+
+## Additional entry points
+
+* `EmpiricalProcess.exists_kSamplePairMap_limit_of_isTight` constructs the tight
+  law of the pairwise process for any fixed weight vector from the law of one
+  tight Gaussian process. Both resampling arguments use this theorem.
+* `EmpiricalProcess.eNorm_centeredMean_le_empiricalSup` bounds the absolute
+  centered sample mean for a single class member by the empirical supremum.
+
+Some set and function class definitions are now explicitly `noncomputable`.
+Their mathematical definitions are unchanged. Code that wraps such a definition
+in another data-valued definition may need the same modifier.
 
 ## Conditional convergence
 
@@ -30,10 +65,6 @@ arbitrary nontrivial filters and require a nonzero measure.
 `condWeakConvOuterProb_of_expNegPos` takes bounded transforms at integer frequencies.
 It requires exact orthant support outside events of vanishing outer measure and
 orthant support of the limiting law.
-
-The module overview in `Weak.ConditionalWeakConvergence` uses the 0.1.0
-names for the reductions. Use `condWeakConvOuterProb_of_tests` and
-`condWeakConvOuterProb_of_laplace_of_integrable` for the corresponding results.
 
 For instance, with `h` giving CDF convergence at continuity points, a call becomes
 

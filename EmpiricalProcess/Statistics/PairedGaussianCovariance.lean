@@ -52,6 +52,7 @@ theorem paired_empirical_sq_le_four_variance [NeZero n] (x y : Fin n → X)
     (n : ℝ)⁻¹ * ∑ i, (v (x i) - v (y i)) ^ 2 ≤
       4 * Var[v; pooledEmpiricalMeasure x y] := by
   have _hv2 : MemLp v 2 (pooledEmpiricalMeasure x y) :=
+    (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 <|
     lt_top_iff_ne_top.2 ((isFinitelyDiscrete_empiricalMeasure (Fin.append x y)).eLpNorm_ne_top
       hv two_ne_zero ENNReal.ofNat_ne_top)
   let m := ∫ z, v z ∂pooledEmpiricalMeasure x y

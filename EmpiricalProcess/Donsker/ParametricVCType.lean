@@ -69,7 +69,7 @@ theorem eLpNorm_sub_le_of_lipschitz_param {p : ℝ≥0∞} (Q : Measure 𝒳)
           rw [Pi.sub_apply, Real.norm_eq_abs, Pi.smul_apply, smul_eq_mul]
           exact h x
     _ = ENNReal.ofReal ‖θ - θ'‖ * eLpNorm F p Q := by
-        rw [eLpNorm_const_smul, Real.enorm_eq_ofReal (norm_nonneg _)]
+        rw [eLpNorm_const_smul, Real.eNorm_eq_ofReal (norm_nonneg _)]
 
 /-- **Packing numbers of a class Lipschitz in a parameter** (the argument of Theorem 2.7.17,
 p. 246, for the seminorm of `L₂(Q)`): if `‖θ − θ₀‖ ≤ R` on `Θ ⊆ ℝ^d` (sup norm) and
@@ -148,7 +148,7 @@ theorem isVCType_of_lipschitz_param {Θ : Set (Fin d → ℝ)} {θ₀ : Fin d �
         rw [Pi.smul_apply, smul_eq_mul, Real.norm_eq_abs, Real.norm_eq_abs, abs_mul,
           abs_of_pos hR]
         exact hG x
-      rwa [eLpNorm_const_smul, Real.enorm_eq_ofReal hR.le] at h
+      rwa [eLpNorm_const_smul, Real.eNorm_eq_ofReal hR.le] at h
     have hrad : 2 * (ENNReal.ofReal (ε * R / 2) * eLpNorm F 2 Q) ≤
         ((ε * (eLpNorm G 2 Q).toReal).toNNReal : ℝ≥0∞) := by
       change _ ≤ ENNReal.ofReal (ε * (eLpNorm G 2 Q).toReal)

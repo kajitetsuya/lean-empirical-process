@@ -80,13 +80,19 @@ open scoped MatrixOrder RealInnerProductSpace ENNReal BoundedContinuousFunction
 
 variable {p : ℕ}
 
+private lemma measurable_section_of_uncurry {A B C : Type*}
+    [MeasurableSpace A] [MeasurableSpace B] [MeasurableSpace C] {f : A → B → C}
+    (hf : Measurable f.uncurry) (a : A) : Measurable (f a) :=
+  hf.comp measurable_prodMk_left
+
 /-- The Markov kernel `S ↦ N_p(0, S)` from covariance matrices to `ℝᵖ` (Problem 1.13.2,
 p. 81): Mathlib's `multivariateGaussian 0 S`, the point mass at `0` when `S` is not
 nonnegative definite. -/
 noncomputable def covGaussianKernel (p : ℕ) :
     Kernel (Matrix (Fin p) (Fin p) ℝ) (EuclideanSpace ℝ (Fin p)) where
   toFun S := multivariateGaussian 0 S
-  measurable' := measurable_multivariateGaussian.comp (measurable_const.prodMk measurable_id)
+  measurable' := measurable_section_of_uncurry (f := multivariateGaussian (ι := Fin p))
+    measurable_multivariateGaussian 0
 
 theorem covGaussianKernel_apply (S : Matrix (Fin p) (Fin p) ℝ) :
     covGaussianKernel p S = multivariateGaussian 0 S := rfl
@@ -426,6 +432,7 @@ theorem tendstoInDistribution_of_hasCondDistrib_covGaussianKernel
     have e' : (⟨P'.map Y', inferInstance⟩ : ProbabilityMeasure (EuclideanSpace ℝ (Fin p))) =
         covGaussMixP ⟨P'.map C', inferInstance⟩ :=
       Subtype.ext (map_eq_covGaussMix_of_hasCondDistrib hY')
+    simp only [Measure.toProbabilityMeasure]
     rw [e']
     simp_rw [probabilityMeasure_map_eq_covGaussMixP hY]
     exact tendsto_covGaussMixP_of_tendsto (ae_posSemidef_map_of_hasCondDistrib hY hC) h.tendsto
@@ -443,6 +450,7 @@ theorem isTightMeasureSet_and_tendstoInDistribution_quad_of_hasCondDistrib
       ∀ s : EuclideanSpace ℝ (Fin p), ∃ ρ : ProbabilityMeasure ℝ,
         TendstoInDistribution (fun n ω => s ⬝ᵥ C n ω *ᵥ s) atTop id P (ρ : Measure ℝ) := by
   have h' := h.tendsto
+  simp only [Measure.toProbabilityMeasure] at h'
   simp_rw [probabilityMeasure_map_eq_covGaussMixP hY] at h'
   have hT :=
     isTightMeasureSet_of_tendsto_covGaussMixP (ae_posSemidef_map_of_hasCondDistrib hY hC) h'
@@ -463,6 +471,7 @@ theorem isTightMeasureSet_and_tendstoInDistribution_quad_of_hasCondDistrib
       (hY n).aemeasurable_fst]
     rfl
   refine ⟨ρ, ⟨hm, measurable_id.aemeasurable, ?_⟩⟩
+  simp only [Measure.toProbabilityMeasure]
   rw [hid]
   simp_rw [hlaw]
   exact hlim
@@ -611,6 +620,7 @@ example : TendstoInDistribution (fun (_ : ℕ) (ω : Matrix (Fin 2) (Fin 2) ℝ 
         (⟨((ρ : Measure (Matrix (Fin 2) (Fin 2) ℝ)) ⊗ₘ covGaussianKernel 2).map Prod.fst,
           inferInstance⟩ : ProbabilityMeasure (Matrix (Fin 2) (Fin 2) ℝ)) = ρ := fun ρ =>
       Subtype.ext (hfst ρ)
+    simp only [Measure.toProbabilityMeasure]
     simp_rw [e]
     exact tendsto_halfDiracPairLaw tendsto_smul_one_example (diagonal ![1, 0])
   have hYn := tendstoInDistribution_of_hasCondDistrib_covGaussianKernel (C := fun _ => Prod.fst)

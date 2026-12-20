@@ -93,7 +93,7 @@ theorem lintegral_enorm_sub_eq_prod_symmDiff (Q : Measure α) {f g : α → ℝ}
   rw [Measure.prod_apply ((measurableSet_subgraph hf).symmDiff (measurableSet_subgraph hg))]
   refine lintegral_congr fun x => ?_
   have : Prod.mk x ⁻¹' (subgraph f ∆ subgraph g) = Iio (f x) ∆ Iio (g x) := rfl
-  rw [this, volume_Iio_symmDiff_Iio, Real.enorm_eq_ofReal_abs]
+  rw [this, volume_Iio_symmDiff_Iio, Real.eNorm_eq_ofReal_abs]
 
 omit [MeasurableSpace α] in
 /-- `C_f △ C_g ⊆ {(x, t) : |t| ≤ F x}` when `|f|, |g| ≤ F` (p. 206). -/
@@ -146,7 +146,7 @@ theorem eLpNorm_indicator_subgraph_sub (Q : Measure α) {F f g : α → ℝ} (hf
     one_ne_zero ENNReal.one_ne_top, subgraphMeasure, Measure.smul_apply,
     Measure.restrict_apply ((measurableSet_subgraph hf).symmDiff (measurableSet_subgraph hg)),
     inter_eq_left.2 (subgraph_symmDiff_subset hfF hgF),
-    eLpNorm_one_eq_lintegral_enorm (hf.sub hg).aestronglyMeasurable,
+    eLpNorm_one_eq_lintegral_eNorm (hf.sub hg).aestronglyMeasurable,
     ← lintegral_enorm_sub_eq_prod_symmDiff Q hf hg]
   simp
 
@@ -252,11 +252,11 @@ theorem eLpNorm_one_envelopeDensityMeasure (Q : Measure α) {F f : α → ℝ} (
     eLpNorm f 1 (envelopeDensityMeasure Q F r) =
       ∫⁻ x, ENNReal.ofReal (F x ^ (r - 1) / (∫ y, F y ^ (r - 1) ∂Q) * |f x|) ∂Q := by
   have hm0 : 0 ≤ ∫ y, F y ^ (r - 1) ∂Q := integral_nonneg fun x => Real.rpow_nonneg (hF0 x) _
-  rw [eLpNorm_one_eq_lintegral_enorm hf.aestronglyMeasurable, envelopeDensityMeasure,
+  rw [eLpNorm_one_eq_lintegral_eNorm hf.aestronglyMeasurable, envelopeDensityMeasure,
     lintegral_withDensity_eq_lintegral_mul _ ((hF.pow_const _).div_const _).ennreal_ofReal
       hf.enorm]
   refine lintegral_congr fun x => ?_
-  rw [Pi.mul_apply, Real.enorm_eq_ofReal_abs,
+  rw [Pi.mul_apply, Real.eNorm_eq_ofReal_abs,
     ← ENNReal.ofReal_mul (div_nonneg (Real.rpow_nonneg (hF0 x) _) hm0)]
 
 /-- **Proof of Theorem 2.6.7, case `r ≥ 1`** (van der Vaart and Wellner 2023, p. 206), for
@@ -291,7 +291,7 @@ theorem lpPackingNumber_le_lpPackingNumber_one_envelopeDensityMeasure (Q : Measu
         ≤ ∫⁻ x, ENNReal.ofReal (2 ^ (r - 1) * m) *
             ENNReal.ofReal (F x ^ (r - 1) / m * |(f - g) x|) ∂Q := by
           refine lintegral_mono fun x => ?_
-          rw [Real.enorm_eq_ofReal_abs, ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _) hr0.le,
+          rw [Real.eNorm_eq_ofReal_abs, ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _) hr0.le,
             ← ENNReal.ofReal_mul hc]
           refine ENNReal.ofReal_le_ofReal ?_
           have hfx := abs_le.1 (h𝓕F f hf x)
@@ -322,7 +322,7 @@ theorem lpPackingNumber_le_lpPackingNumber_one_envelopeDensityMeasure (Q : Measu
             Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
           exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right h2 (by positivity))
             hpos.le
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by simpa using hr0) ENNReal.ofReal_ne_top
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simpa using hr0) ENNReal.ofReal_ne_top
     hfgm.aestronglyMeasurable, ENNReal.toReal_ofReal hr0.le]
   calc (∫⁻ x, ‖(f - g) x‖ₑ ^ r ∂Q) ^ (1 / r)
       ≤ ENNReal.ofReal ((2 * ε * S ^ (1 / r)) ^ r) ^ (1 / r) :=

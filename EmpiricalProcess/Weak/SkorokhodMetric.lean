@@ -240,7 +240,9 @@ theorem eq_of_skorokhodEDist_eq_zero {E : Type*} [EMetricSpace E] {z w : T → E
   push Not at htop
   obtain ⟨u, hu⟩ := htop
   have hU : {s | edist (z s) (z t) < η ∧ edist (w s) (w t) < η} ∈ 𝓝[>] t :=
-    inter_mem (hz t (Metric.eball_mem_nhds _ hη0)) (hw t (Metric.eball_mem_nhds _ hη0))
+    Filter.Eventually.and (p := fun s => edist (z s) (z t) < η)
+      (q := fun s => edist (w s) (w t) < η)
+      (hz t (Metric.eball_mem_nhds _ hη0)) (hw t (Metric.eball_mem_nhds _ hη0))
   obtain ⟨u', hu', hsub⟩ := (mem_nhdsGT_iff_exists_Ioo_subset' hu).1 hU
   rcases (Ioo t u').eq_empty_or_nonempty with hgap | ⟨s, hs⟩
   · exact hfix (exists_pos_forall_timeChangeEDist_lt_eq_of_succ hu' hgap)
@@ -436,7 +438,7 @@ noncomputable def piecewiseLinear (s t : ℕ → ℝ) (k : ℕ) (x : ℝ) : ℝ 
 variable {s t : ℕ → ℝ} {k : ℕ}
 
 theorem continuous_piecewiseLinear : Continuous (piecewiseLinear s t k) :=
-  continuous_const.add (continuous_finsetSum _ fun _ _ => continuous_const.mul
+  continuous_const.add (continuous_finsetSum (Finset.range k) fun _ _ => continuous_const.mul
     ((continuous_const.max (continuous_id.min continuous_const)).sub continuous_const))
 
 private theorem le_of_le_of_succ_lt {u : ℕ → ℝ} (hu : ∀ i < k, u i < u (i + 1)) {i j : ℕ}
@@ -651,7 +653,7 @@ noncomputable def unitJump (c : ℝ) : Icc (0 : ℝ) 1 → ℝ :=
 theorem isCadlag_unitJump (c : ℝ) : IsCadlag (unitJump c) :=
   isCadlag_indicator_of_isUpperSet (U := {x : Icc (0 : ℝ) 1 | c ≤ (x : ℝ)})
     (fun _ _ hxy hx => le_trans (show c ≤ _ from hx) (Subtype.coe_le_coe.2 hxy))
-    (isClosed_le continuous_const (continuous_subtype_val (p := fun x : ℝ => x ∈ Icc 0 1))) 1
+    (isClosed_le continuous_const (continuous_subtypeVal (p := fun x : ℝ => x ∈ Icc 0 1))) 1
 
 /-- **Non-vacuity of the Skorokhod metric** (p. 83): for `0 < u, v < 1` the jump functions
 `1{u ≤ ·}` and `1{v ≤ ·}` on `[0, 1]` are at Skorokhod distance at most `|u − v|`; the time
@@ -1045,7 +1047,7 @@ theorem isCadlag_gridStep {F : Type*} [TopologicalSpace F] {g : ℕ → ℝ} {l 
       have hlt := lt_grid_gridIndex_succ hx0 (show (x : ℝ) < g l by rw [hgl]; exact hxb)
       refine tendsto_const_nhds.congr' ?_
       have hU : {y : Icc a b | (y : ℝ) < g (gridIndex g l x + 1)} ∈ 𝓝 x :=
-        (isOpen_lt continuous_subtype_val continuous_const).mem_nhds hlt
+        (isOpen_lt continuous_subtypeVal continuous_const).mem_nhds hlt
       filter_upwards [self_mem_nhdsWithin, nhdsWithin_le_nhds hU] with y hy hyU
       unfold gridStep
       congr 1

@@ -1004,8 +1004,12 @@ theorem measure_pi_comp_mem (ν : Measure T) [IsProbabilityMeasure ν] {φ : T �
     fun x => by
       rw [setOf_comp_eq_pi]
       exact MeasurableSet.univ_pi fun j => hφ (measurableSet_singleton _)
-  rw [hset, measure_biUnion_finset (fun x _ x' _ hne => Set.disjoint_left.2 fun y h h' =>
-    hne (h.symm.trans h')) fun x _ => hmeas x]
+  have hd : (↑(univ.filter (· ∈ S)) : Set (Fin N → Ω)).PairwiseDisjoint
+      (fun x => {y : Fin N → T | (fun j => φ (y j)) = x}) := by
+    intro x _ x' _ hne
+    exact Set.disjoint_left.2 fun y h h' =>
+      hne ((show (fun j => φ (y j)) = x from h).symm.trans h')
+  rw [hset, measure_biUnion_finset hd fun x _ => hmeas x]
   rw [show (∑ x : Fin N → Ω, (∏ j, (ν (φ ⁻¹' {x j})).toReal) * if x ∈ S then 1 else 0) =
       ∑ x ∈ univ.filter (· ∈ S), ∏ j, (ν (φ ⁻¹' {x j})).toReal by
     rw [sum_filter]; exact sum_congr rfl fun x _ => by split_ifs <;> simp]

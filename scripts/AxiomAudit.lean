@@ -64,7 +64,7 @@ def run (isLibraryModule : Name → Bool) : CommandElabM Unit := do
   let modules := env.header.moduleNames
   let mut roots : Array Name := #[]
   let mut declared : Array Name := #[]
-  for (c, info) in kernel.constants.map₁.toList do
+  for (c, info) in kernel.constants.map₁ do
     let some idx := env.getModuleIdxFor? c | continue
     if isLibraryModule modules[idx.toNat]! then
       roots := roots.push c

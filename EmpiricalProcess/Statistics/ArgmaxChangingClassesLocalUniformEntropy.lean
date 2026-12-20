@@ -143,7 +143,7 @@ private theorem uniformEntropyIntegral_const_mul_image_le {𝓕 : Set (𝒳 → 
       ENNReal.ofReal c * eLpNorm g 2 Q := by
     intro g
     have h := eLpNorm_const_smul c g 2 Q
-    rw [Real.enorm_eq_ofReal hc.le] at h
+    rw [Real.eNorm_eq_ofReal hc.le] at h
     exact h
   have hy' : eLpNorm F 2 Q ≠ 0 := by
     rw [hnorm] at hy
@@ -333,7 +333,8 @@ theorem exists_changingClassUniformEntropy_localCritClass (P : Measure 𝒳)
   have hf0 : ∀ n, n < N → ∀ h : K, f n h = 0 := fun n hn h =>
     localCritClass_of_scale_eq_zero K (by simp [ha'def, hn]) h
   have hM2 : ∀ δ, 0 < δ → δ < δ0 → MemLp (M δ) 2 P := fun δ h1 h2 =>
-    lt_of_le_of_lt (hMφ δ h1 h2) ENNReal.ofReal_lt_top
+    (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2
+      (lt_of_le_of_lt (hMφ δ h1 h2) ENNReal.ofReal_lt_top)
   set F : ℕ → 𝒳 → ℝ := fun n => if n < N then 0 else fun z => c n * M (R * (r n)⁻¹) z
     with hFdef
   have hFeq : ∀ n, N ≤ n → F n = fun z => c n * M (R * (r n)⁻¹) z := fun n hn => by
@@ -371,7 +372,7 @@ theorem exists_changingClassUniformEntropy_localCritClass (P : Measure 𝒳)
       calc eLpNorm (fun z => c n * M (R * (r n)⁻¹) z) 2 P
           = ENNReal.ofReal (c n) * eLpNorm (M (R * (r n)⁻¹)) 2 P := by
             rw [show (fun z => c n * M (R * (r n)⁻¹) z) = c n • M (R * (r n)⁻¹) from rfl,
-              eLpNorm_const_smul, Real.enorm_eq_ofReal (hc n hn').le]
+              eLpNorm_const_smul, Real.eNorm_eq_ofReal (hc n hn').le]
         _ ≤ ENNReal.ofReal (c n) * ENNReal.ofReal (φ (R * (r n)⁻¹)) :=
             by gcongr; exact hMφ _ (hρ n hn') (hρδ n hn')
         _ = ENNReal.ofReal (c n * φ (R * (r n)⁻¹)) := (ENNReal.ofReal_mul (hc n hn').le).symm
@@ -420,10 +421,10 @@ theorem exists_changingClassUniformEntropy_localCritClass (P : Measure 𝒳)
           refine key.trans_lt ?_
           rw [div_lt_iff₀ hc0]
           linarith [mul_comm (c n) (M ρ z)]
-        rw [indicator_of_mem (s := {x : ℝ | η * Real.sqrt n < x}) hz,
-          indicator_of_mem (s := {x : ℝ | η' * φ ρ ^ 2 / ρ ^ 2 < x}) hz', mul_pow]
-      · rw [indicator_of_notMem (s := {x : ℝ | η * Real.sqrt n < x}) hz]
-        exact mul_nonneg (sq_nonneg _) (indicator_nonneg (fun _ _ => sq_nonneg _) _)
+        simp only [Set.indicator, Set.mem_ofPred_eq, hz, hz', ite_true, mul_pow]
+        exact le_rfl
+      · simp only [Set.indicator, Set.mem_ofPred_eq, hz, ite_false]
+        split_ifs <;> positivity
     have hMρ := hMm ρ hρ0 (hρδ n hn)
     have hind : Integrable (fun z => {x : ℝ | η' * φ ρ ^ 2 / ρ ^ 2 < x}.indicator
         (fun x => x ^ 2) (M ρ z)) P := by
@@ -709,7 +710,8 @@ theorem weakConv_localCrit_argmax_of_normalizedLocalUniformEntropy [MeasurableSp
         rw [Real.dist_eq]
         exact (hn h rfl).trans_lt (half_lt_self hε)
   have hM2 : ∀ δ, 0 < δ → δ < δ0 → MemLp (M δ) 2 P := fun δ h1 h2 =>
-    lt_of_le_of_lt (hMφ δ h1 h2) ENNReal.ofReal_lt_top
+    (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2
+      (lt_of_le_of_lt (hMφ δ h1 h2) ENNReal.ofReal_lt_top)
   refine ArgmaxLimits.weakConv_localCrit_argmax_add_drift (Ω := fun n => Fin n → 𝒳)
     (μ := fun n => Measure.pi fun _ : Fin n => P) (θc := fun _ => θ0)
     (Eventually.of_forall fun _ => mem_of_mem_nhds hΘ)

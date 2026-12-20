@@ -487,6 +487,7 @@ theorem condWeakConvOuterProb_thrBootstrap_argmax (P : Measure 𝒳) [IsProbabil
     rw [add_zero] at h
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h
       (fun _ => zero_le) fun n => (measure_mono fun ω hω => ?_).trans (measure_union_le _ _)
+    simp only [Set.mem_ofPred_eq] at hω
     have h1 : ε < |Ht n ω - -d' θ0| :=
       lt_of_lt_of_le hω (by rw [dist_eq_norm]; exact norm_smul_clmMul_sub_le _ _)
     by_contra hcon

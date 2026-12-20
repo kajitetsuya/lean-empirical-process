@@ -294,9 +294,11 @@ theorem integral_sq_statusWeight_mul_sub [IsFiniteMeasure Q] (hA : MeasurableSet
   simp_rw [sq_statusWeight_mul_sub_eq b h]
   have m1 : MeasurableSet (T ⁻¹' Ioc a a') := hT measurableSet_Ioc
   have m2 : MeasurableSet (A ∩ T ⁻¹' Ioc a a') := hA.inter m1
-  rw [integral_add
-    ((integrable_indicator_iff m1).2 (integrable_const _).integrableOn |>.const_mul _)
-    ((integrable_indicator_iff m2).2 (integrable_const _).integrableOn |>.const_mul _),
+  have h1 : Integrable ((T ⁻¹' Ioc a a').indicator (1 : 𝒳 → ℝ)) Q :=
+    (integrable_const (1 : ℝ)).indicator m1
+  have h2 : Integrable ((A ∩ T ⁻¹' Ioc a a').indicator (1 : 𝒳 → ℝ)) Q :=
+    (integrable_const (1 : ℝ)).indicator m2
+  rw [integral_add (h1.const_mul (b ^ 2)) (h2.const_mul (1 - 2 * b)),
     integral_const_mul, integral_const_mul, integral_indicator_one m1, integral_indicator_one m2,
     timeCdf_sub hT h, eventCdf_sub hA hT h]
 

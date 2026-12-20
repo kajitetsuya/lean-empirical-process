@@ -191,7 +191,7 @@ theorem edist_evalVec_le_of_eLpNorm_lt {P : Measure 𝒳} [IsProbabilityMeasure 
     _ = ENNReal.ofReal δ + ‖m - I‖ₑ ^ (1 / 2 : ℝ) := by
         rw [ENNReal.ofReal_add hδ.le (Real.sqrt_nonneg _), Real.sqrt_eq_rpow,
           ← ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _) (by norm_num),
-          Real.enorm_eq_ofReal_abs]
+          Real.eNorm_eq_ofReal_abs]
 
 /-! ### The bound at a fixed sample -/
 
@@ -219,7 +219,7 @@ theorem ofReal_sqrt_mul_symmetrizedSup_le {n : ℕ} (hn : 0 < n) (S : Set ((𝒳
   refine iSup_le fun hh => ?_
   obtain ⟨p, hp, rfl⟩ := hh
   refine le_iSup₂_of_le p hp (le_of_eq ?_)
-  rw [← Real.enorm_eq_ofReal (Real.sqrt_nonneg _), ← enorm_mul]
+  rw [← Real.eNorm_eq_ofReal (Real.sqrt_nonneg _), ← eNorm_mul]
   congr 1
   have hsq : Real.sqrt n * Real.sqrt n = n := Real.mul_self_sqrt (Nat.cast_nonneg n)
   have hs0 : Real.sqrt n ≠ 0 := (Real.sqrt_pos.2 (by exact_mod_cast hn)).ne'
@@ -386,7 +386,7 @@ theorem empModulus_le (P : Measure 𝒳) (𝓖 : Set (𝒳 → ℝ)) (δ : ℝ) 
         simp only [closePairs, Set.mem_ofPred_eq]; exact ⟨hf, hg, hfg⟩)
   refine le_trans (le_of_eq ?_) (mul_le_mul_of_nonneg_left
     (le_iSup₂_of_le (f - g) hmem le_rfl) zero_le)
-  rw [← Real.enorm_eq_ofReal (Real.sqrt_nonneg _), ← enorm_mul, empProc]
+  rw [← Real.eNorm_eq_ofReal (Real.sqrt_nonneg _), ← eNorm_mul, empProc]
   congr 1
   rcases Nat.eq_zero_or_pos n with h0 | hn
   · subst h0

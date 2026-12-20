@@ -167,7 +167,7 @@ theorem uniformLaw_real_bin (n : ℕ) (j : Fin (binCount n)) :
   have he : {z : ℝ | binLabel n z = j} =ᵐ[SingletonSpikes.uniformLaw] Ico a b := by
     filter_upwards [hsupport, hne] with z hz hz1
     have hu : z ∈ Ico (0 : ℝ) 1 := ⟨hz.1, lt_of_le_of_ne hz.2 hz1⟩
-    exact propext (binLabel_iff_on_unit n j hu)
+    exact binLabel_iff_on_unit n j hu
   change (SingletonSpikes.uniformLaw {z : ℝ | binLabel n z = j}).toReal = _
   rw [measure_congr he, SingletonSpikes.uniformLaw,
     Measure.restrict_apply measurableSet_Ico,
@@ -194,7 +194,9 @@ theorem measurableSet_eligible (n : ℕ) : MeasurableSet (eligible n) := by
   unfold eligible
   split_ifs
   · exact MeasurableSet.empty
-  · exact (measurableSet_lt measurable_const (measurable_fst.comp measurable_fst)).inter
+  · change MeasurableSet ({x : Data | 0 < x.1.1} ∩
+      ({x | x.1.1 ≤ 2 / (n : ℝ) ^ 2} ∩ {x | x.1.2 ≤ 0}))
+    exact (measurableSet_lt measurable_const (measurable_fst.comp measurable_fst)).inter
       ((measurableSet_le (measurable_fst.comp measurable_fst) measurable_const).inter
         (measurableSet_le (measurable_snd.comp measurable_fst) measurable_const))
 
@@ -705,7 +707,7 @@ theorem tight_dirac_limit : IsTightMeasureSet {Measure.dirac (0 : perturbations)
   rw [Measure.dirac_apply' _ (measurableSet_singleton _).compl, indicator_of_notMem hn]
   exact zero_le
 
-def limitCarrier : Set perturbations := {0}
+noncomputable def limitCarrier : Set perturbations := {0}
 
 theorem isCompact_limitCarrier : IsCompact limitCarrier := isCompact_singleton
 
@@ -731,7 +733,7 @@ theorem measurable_normalizedRawProfiles (n : ℕ) :
   let : MeasurableSpace (LInf Data × LInf Data) := borel _
   let : BorelSpace (LInf Data × LInf Data) := ⟨rfl⟩
   have hm : Measurable (fun ω : Sample ↦ (normalizedPerturbation n ω).1) :=
-    measurable_subtype_coe.comp (measurable_normalizedPerturbation n)
+    measurable_subtypeVal.comp (measurable_normalizedPerturbation n)
   exact (continuous_id.prodMk continuous_const).measurable.comp hm
 
 theorem normalizedRawProfiles_eval (n : ℕ) (ω : Sample) (x : Data) :
@@ -770,10 +772,8 @@ private noncomputable def firstCoordinateLinear :
     intro f g
     apply lp.ext
     funext x
-    have h := PreLp.add_apply
-      (x := (fun y : Data ↦ (f y, 0) : PreLp (fun _ : Data ↦ ℝ × ℝ)))
-      (y := (fun y : Data ↦ (g y, 0) : PreLp (fun _ : Data ↦ ℝ × ℝ))) (i := x)
-    simpa [firstCoordinateProfile] using! h.symm
+    change (f x + g x, (0 : ℝ)) = (f x + g x, 0 + 0)
+    simp
   map_smul' := by
     intro c f
     ext x <;> simp [firstCoordinateProfile, lp.coeFn_smul, Pi.smul_apply]
@@ -797,7 +797,7 @@ theorem measurable_normalizedRawVectorProfile (n : ℕ) :
   let : MeasurableSpace (lp (fun _ : Data ↦ ℝ × ℝ) ∞) := borel _
   let : BorelSpace (lp (fun _ : Data ↦ ℝ × ℝ) ∞) := ⟨rfl⟩
   exact firstCoordinateCLM.continuous.measurable.comp
-    (measurable_subtype_coe.comp (measurable_normalizedPerturbation n))
+    (measurable_subtypeVal.comp (measurable_normalizedPerturbation n))
 
 theorem actual_uniform_product_vector_norm (n : ℕ) (ω : Sample) :
     ‖normalizedRawVectorProfile n ω‖ = ‖normalizedPerturbation n ω‖ := by

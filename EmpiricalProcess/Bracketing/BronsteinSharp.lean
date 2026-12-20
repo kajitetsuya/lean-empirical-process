@@ -142,7 +142,7 @@ theorem SharpHausdorffEntropyConvex.exists_net {A : ℝ} (hB : SharpHausdorffEnt
     rw [ENNReal.smul_def, smul_eq_mul]
     have hnn : ((‖R‖₊ : ℝ≥0) : ℝ≥0∞) = ENNReal.ofReal R := by
       rw [ENNReal.ofReal]; congr 1; ext
-      rw [coe_nnnorm, Real.norm_of_nonneg hR.le, Real.coe_toNNReal _ hR.le]
+      rw [coe_nnNorm, Real.norm_of_nonneg hR.le, Real.coe_toNNReal _ hR.le]
     rw [hnn]
     calc ENNReal.ofReal R * hausdorffEDist (R⁻¹ • K) C
         < ENNReal.ofReal R * ENNReal.ofReal (ε / R) :=

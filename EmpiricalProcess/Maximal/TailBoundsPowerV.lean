@@ -102,7 +102,7 @@ theorem measure_lt_iSup_abs_empProc_singleton_eq_one (P : Measure 𝒳) [IsProba
         {y | t < ⨆ g : ({f} : Set (𝒳 → ℝ)), |empProc P (g : 𝒳 → ℝ) y|} = 1 := by
   have : {y : Fin 1 → 𝒳 | t < ⨆ g : ({f} : Set (𝒳 → ℝ)), |empProc P (g : 𝒳 → ℝ) y|} =
       Set.univ := Set.eq_univ_of_forall fun y => by
-    show t < _
+    simp only [Set.mem_ofPred_eq]
     rw [iSup_abs_empProc_singleton_eq_half P h01 hmean y]
     exact ht
   rw [this, measure_univ]
@@ -429,7 +429,7 @@ theorem hasPolyUniformPacking_smulClass {g : 𝒳 → ℝ} (hgm : Measurable g)
 
 /-- The multiples `c g` with `c = min 1 (k/(m+1))`, `k, m ∈ ℕ`: a countable subclass of
 `smulClass g`. -/
-def smulClassRat (g : 𝒳 → ℝ) : Set (𝒳 → ℝ) :=
+noncomputable def smulClassRat (g : 𝒳 → ℝ) : Set (𝒳 → ℝ) :=
   Set.range fun p : ℕ × ℕ => min 1 ((p.1 : ℝ) / (p.2 + 1)) • g
 
 /-- **Non-vacuity of pointwise separability** for `smulClass g`, through the countable subclass

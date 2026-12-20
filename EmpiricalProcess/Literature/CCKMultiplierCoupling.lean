@@ -213,10 +213,12 @@ lemma measurable_multiplierSup {f : T → S → ℝ} (hfm : ∀ t, Measurable (f
       shiftedSup c (fun t => multiplierProc q.1 f t q.2)) := by
   unfold shiftedSup multiplierProc
   refine Measurable.iSup fun t => measurable_const.add (measurable_const.mul ?_)
-  refine Finset.measurable_sum _ fun i _ => ?_
+  refine Finset.measurable_sum Finset.univ
+    (f := fun i (q : (Fin n → S) × (Fin n → ℝ)) =>
+      q.2 i * (f t (q.1 i) - (n : ℝ)⁻¹ * ∑ k, f t (q.1 k))) fun i _ => ?_
   refine ((measurable_pi_apply i).comp measurable_snd).mul
     (((hfm t).comp ((measurable_pi_apply i).comp measurable_fst)).sub
-      (measurable_const.mul (Finset.measurable_sum _ fun k _ =>
+      (measurable_const.mul (Finset.measurable_sum (Finset.univ : Finset (Fin n)) fun k _ =>
         (hfm t).comp ((measurable_pi_apply k).comp measurable_fst))))
 
 variable {μ : Measure S} [IsProbabilityMeasure μ] {Ω' : Type*} [MeasurableSpace Ω']

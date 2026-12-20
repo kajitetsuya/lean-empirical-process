@@ -2,6 +2,7 @@
 Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
+import Mathlib.Data.NNRat.Encodable
 import EmpiricalProcess.Weak.Metrization
 import Mathlib.MeasureTheory.VectorMeasure.Decomposition.Jordan
 
@@ -322,7 +323,6 @@ theorem exists_countable_dense_dBL [TopologicalSpace.SeparableSpace D] :
     rw [univ_eq_empty_iff.2 hD, measure_empty] at h1
     exact absurd h1 zero_ne_one
   obtain ⟨s, hs⟩ := TopologicalSpace.exists_dense_seq D
-  have : Countable ℚ≥0 := inferInstanceAs (Countable {q : ℚ // 0 ≤ q})
   refine ⟨{ν | ∃ p : Σ N : ℕ, Fin N → ℚ≥0, ∑ k, (p.2 k : ℝ≥0) ≤ 1 ∧ ν = ratDiscrete s p.2},
     ?_, ?_, ?_⟩
   · refine (countable_range fun p : Σ N : ℕ, Fin N → ℚ≥0 => ratDiscrete s p.2).mono ?_

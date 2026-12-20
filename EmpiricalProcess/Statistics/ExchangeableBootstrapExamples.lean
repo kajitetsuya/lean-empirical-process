@@ -145,7 +145,7 @@ theorem ofReal_abs_mean_le (v : Fin n → ℝ) :
         ENNReal.ofReal_le_ofReal (Finset.abs_sum_le_sum_abs _ _)
     _ = ∑ j, ‖v j‖ₑ := by
         rw [ENNReal.ofReal_sum_of_nonneg fun j _ => abs_nonneg _]
-        simp_rw [Real.enorm_eq_ofReal_abs]
+        simp_rw [Real.eNorm_eq_ofReal_abs]
 
 /-- `ofReal (n⁻¹) * n ≤ 1`. -/
 theorem ofReal_inv_natCast_mul_le_one (n : ℕ) : ENNReal.ofReal (n : ℝ)⁻¹ * n ≤ 1 := by
@@ -165,7 +165,7 @@ theorem lintegral_enorm_sub_le_of_tail_le {i : Fin n}
     continuous_abs.measurable.comp (by fun_prop)
   have h := lintegral_eq_lintegral_meas_lt Q (f := fun w => |w i - a|)
     (Eventually.of_forall fun w => abs_nonneg _) hf.aemeasurable
-  simp_rw [Real.enorm_eq_ofReal_abs]
+  simp_rw [Real.eNorm_eq_ofReal_abs]
   rw [h]
   refine setLIntegral_mono' measurableSet_Ioi fun t ht => ?_
   exact (le_min prob_le_one (hq t ht)).trans (min_one_le_rpow_inv_two _)
@@ -280,7 +280,7 @@ theorem lintegral_iSup_enorm_centredWeights_le_of_tail_le
     have : ∫⁻ t in Ioi 0, A.indicator 1 (w, t) = volume ({t : ℝ | (w, t) ∈ A} ∩ Ioi 0) := by
       rw [← Measure.restrict_apply hmeas, ← lintegral_indicator_one hmeas]
       rfl
-    rw [this, Real.enorm_eq_ofReal_abs, ← sub_zero |w i - a|, ← Real.volume_Ioo]
+    rw [this, Real.eNorm_eq_ofReal_abs, ← sub_zero |w i - a|, ← Real.volume_Ioo]
     refine measure_mono fun t ht => ⟨?_, ht.1⟩
     exact Set.mem_iUnion.2 ⟨i, ht.2⟩
   have hmax : ∫⁻ w, ⨆ i, ‖w i - a‖ₑ ∂Q ≤ ∫⁻ t in Ioi 0, min 1 (n * q t) := by
@@ -311,9 +311,9 @@ theorem lintegral_iSup_enorm_centredWeights_le_of_tail_le
     refine iSup_le fun i => ?_
     rw [centredWeights_eq_sub w a]
     calc ‖(w i - a) - (n : ℝ)⁻¹ * ∑ j, (w j - a)‖ₑ
-        ≤ ‖w i - a‖ₑ + ‖(n : ℝ)⁻¹ * ∑ j, (w j - a)‖ₑ := enorm_sub_le
+        ≤ ‖w i - a‖ₑ + ‖(n : ℝ)⁻¹ * ∑ j, (w j - a)‖ₑ := eNorm_sub_le
       _ ≤ _ := by
-          rw [Real.enorm_eq_ofReal_abs ((n : ℝ)⁻¹ * _)]
+          rw [Real.eNorm_eq_ofReal_abs ((n : ℝ)⁻¹ * _)]
           gcongr
           exact le_iSup (fun i => ‖w i - a‖ₑ) i
   calc ∫⁻ w, ⨆ i, ‖centredWeights w i‖ₑ ∂Q
@@ -675,7 +675,7 @@ theorem efronWeightLaw_tail_le (i : Fin n) (t : ℝ) :
           pow_le_pow_left₀ (by positivity)
             (by linarith [Real.add_one_le_exp ((Real.exp 1 - 1) / n)]) n
       _ = Real.exp (Real.exp 1 - 1) := by
-          rw [← Real.exp_nat_mul]
+          rw [← Real.exp_natCast_mul]
           congr 1
           field_simp
   calc ((n : ℝ≥0∞) ^ n)⁻¹ * ∑ I : Fin n → Fin n,

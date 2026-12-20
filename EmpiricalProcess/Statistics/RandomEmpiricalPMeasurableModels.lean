@@ -83,7 +83,7 @@ private theorem isPMeasurableClass_offset (P : Measure ℝ) {b c : ℝ → ℝ}
     exact Measurable.ite (measurableSet_eq_fun (measurable_pi_apply i)
       (measurable_pi_apply j)) ((hc.comp (measurable_pi_apply i)).const_mul _)
       measurable_const
-  have h := hB.enorm.sup (Measurable.iSup fun j => (hB.add (hC j)).enorm)
+  have h := hB.eNorm.sup (Measurable.iSup fun j => (hB.add (hC j)).eNorm)
   simp_rw [coefficient_sup_offset]
   convert h.aemeasurable using 1
 
@@ -114,7 +114,7 @@ component plus a singleton perturbation, each with coefficient one half. -/
 noncomputable def positiveSpike (a : ℝ) (x : ℝ) : ℝ := (common x + spike a x) / 2
 
 /-- The uncountable positive-radius class in the Theorem 2.14.2 (pp. 331–332) model. -/
-def positiveSpikes : Set (ℝ → ℝ) := range positiveSpike
+noncomputable def positiveSpikes : Set (ℝ → ℝ) := range positiveSpike
 
 private theorem positiveSpikes_eq_offset : positiveSpikes =
     range (offsetSpike (fun x => common x / 2) (fun _ => 1 / 2)) := by
@@ -353,7 +353,7 @@ private theorem uniformEntropyIntegral_scalar_radius_le {G : Set (ℝ → ℝ)}
         simp only [Pi.sub_apply]
         field_simp
       simp only at hlt ⊢
-      rw [hfg, eLpNorm_const_smul, Real.enorm_eq_ofReal hc.le] at hlt
+      rw [hfg, eLpNorm_const_smul, Real.eNorm_eq_ofReal hc.le] at hlt
       rw [hφ]
       have he : ((c * u).toNNReal : ℝ≥0∞) =
           ENNReal.ofReal c * (u.toNNReal : ℝ≥0∞) := ENNReal.ofReal_mul hc.le
@@ -366,7 +366,7 @@ private theorem uniformEntropyIntegral_scalar_radius_le {G : Set (ℝ → ℝ)}
   simpa only [sampleEntropyIntegral, hone, ENNReal.toReal_one, mul_one] using
     sampleEntropyIntegral_le_uniform G (fun _ => 1) y (by rw [hone]; exact one_ne_zero) δ
 
-private def rateBase : Set (ℝ → ℝ) := scaledClass (1 / 2) ∪ scaledClass 1
+private noncomputable def rateBase : Set (ℝ → ℝ) := scaledClass (1 / 2) ∪ scaledClass 1
 
 private theorem vc_union_classes {α : Type*} {A B : Set (Set α)}
     (hA : IsVCClass A) (hB : IsVCClass B) : IsVCClass (A ∪ B) := by
@@ -488,7 +488,7 @@ theorem measure_spikeNuisance_half (n : ℕ) :
   norm_num [uniformLaw, Measure.restrict_apply measurableSet_Iic, hI, Real.volume_Icc,
     ENNReal.ofReal_div_of_pos]
 
-private def rateClass (n : ℕ) : Set (ℝ → ℝ) :=
+private noncomputable def rateClass (n : ℕ) : Set (ℝ → ℝ) :=
   scaledClass (spikeNuisanceRate n / 2) ∪ scaledClass (spikeNuisanceRate n)
 
 private theorem rateClass_scaled (n : ℕ) : rateClass n =
@@ -626,7 +626,7 @@ private theorem nuisance_norm_le (n : ℕ) (ω : ℕ → ℝ) (a : ℝ) :
               (by simpa only [mul_one] using hη.2)
     _ = ENNReal.ofReal (spikeNuisanceRate n) := by
       rw [eLpNorm_const _ two_ne_zero (IsProbabilityMeasure.ne_zero uniformLaw)]
-      simp [Real.enorm_eq_ofReal (nuisanceRate_pos n).le]
+      simp [Real.eNorm_eq_ofReal (nuisanceRate_pos n).le]
 
 private theorem zero_positiveSpike (a : ℝ) :
     (fun z => (0 : ℝ) * positiveSpike a z) = (0 : ℝ → ℝ) := by

@@ -195,7 +195,7 @@ theorem tendsto_measure_sup_empProc_comp_source_ae
     empProc_congr_of_ae_of_sample
       (hR.mono fun z hz => by simp only [Pi.sub_apply, Function.comp_apply, hz]) _
       fun i => by simp only [Pi.sub_apply, Function.comp_apply, hr_out _ _ (hω i)]
-  exact propext (exists_congr fun φ => and_congr_right fun hφ => by rw [hEq φ hφ])
+  exact exists_congr fun φ => and_congr_right fun hφ => by rw [hEq φ hφ]
 
 /-- Every fixed direction of a source path family gives condition (i) when the
 composed envelopes along the path are only almost everywhere measurable under

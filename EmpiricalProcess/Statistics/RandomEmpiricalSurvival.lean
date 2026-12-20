@@ -893,7 +893,7 @@ theorem abs_mul_clamp_le (h z : ℝ) : |h * max 0 (min 1 z)| ≤ |h| := by
 
 /-- `z ↦ h c(z)` is continuous for the clamp `c(z) = max 0 (min 1 z)`. -/
 theorem continuous_mul_clamp (h : ℝ) : Continuous fun z : ℝ => h * max 0 (min 1 z) :=
-  continuous_const.mul (continuous_const.max (continuous_const.min continuous_id))
+  by fun_prop
 
 /-- **Non-vacuity of Lemma 3.13.17** (`tendsto_measure_sup_empProc_survival_of_iid`): for an
 i.i.d. sample from the uniform law on `[0, 1]`, `η₀ = id`, the random local shift

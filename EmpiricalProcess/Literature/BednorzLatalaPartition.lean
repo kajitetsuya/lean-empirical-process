@@ -631,7 +631,7 @@ theorem netPt_congr {k : ℕ} {s t : Fin n → ℝ} (hs : s ∈ T) (ht : t ∈ T
   exact P.cell_eq_of_le (Nat.succ_le_of_lt (mem_range.1 hl)) hs ht h
 
 /-- The nets `Uₖ = {π_{m(t,·) ∧ k}(t) : t ∈ T}` of [BL14], p. 1182. -/
-def netSet (k : ℕ) : Set (Fin n → ℝ) := netPt (P := P) k '' T
+noncomputable def netSet (k : ℕ) : Set (Fin n → ℝ) := netPt (P := P) k '' T
 
 theorem encard_netSet_le (k : ℕ) : (netSet (P := P) k).encard ≤ 2 ^ 2 ^ k := by
   classical
@@ -932,7 +932,7 @@ theorem gaussianG_le_of_nets {T₂ : Set (Fin n → ℝ)} {U : ℕ → Set (Fin 
     refine le_trans ?_ (le_iSup_of_le ⟨_, hmemA t₁ ht₁⟩ (le_iSup_of_le ⟨_, hmemA t₀ ht₀⟩ le_rfl))
     have hXe : ∀ t (ht : WithLp.toLp 2 t ∈ A), X ⟨_, ht⟩ g = gaussProc t g := fun t ht ↦ by
       simp [X, eucGaussProc, gaussProc]
-    rw [hXe, hXe, Real.enorm_eq_ofReal_abs]
+    rw [hXe, hXe, Real.eNorm_eq_ofReal_abs]
     refine ENNReal.ofReal_le_ofReal (le_trans (le_of_eq ?_) (le_abs_self _))
     show F.sup' _ (fun t ↦ ∑ i, t i * g i) - gaussProc t₀ g = gaussProc t₁ g - gaussProc t₀ g
     rw [hmax]

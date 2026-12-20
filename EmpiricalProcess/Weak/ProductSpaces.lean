@@ -195,7 +195,8 @@ theorem weakConv_of_dist_le {D P : Type*} [PseudoMetricSpace D] [MeasurableSpace
         have h2 : 0 ≤ min ((K : ℝ) * |y|) M := le_min (by positivity) hM
         have h3 := min_le_right ((K : ℝ) * |x|) M
         have h4 := min_le_right ((K : ℝ) * |y|) M
-        simp only [ContinuousMap.coe_mk, Real.dist_eq, abs_le]
+        change dist (min ((K : ℝ) * |x|) M) (min ((K : ℝ) * |y|) M) ≤ M
+        rw [Real.dist_eq, abs_le]
         constructor <;> linarith) with hhdef
   have hh : ∀ r, h r = min ((K : ℝ) * |r|) M := fun r => rfl
   set g : D →ᵇ ℝ := f.compContinuous ⟨φ, hφ⟩

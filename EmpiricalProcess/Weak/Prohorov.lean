@@ -228,7 +228,7 @@ theorem exists_countable_dense_restrict {K : Set D} (hK : IsCompact K) {r : ℝ}
     ∃ c : ℕ → D →ᵇ ℝ, (∀ k, ‖c k‖ ≤ r) ∧ ∀ f : D →ᵇ ℝ, ‖f‖ ≤ r → ∀ ε : ℝ, 0 < ε →
       ∃ k, ∀ x ∈ K, |f x - c k x| < ε := by
   have : CompactSpace K := isCompact_iff_compactSpace.mp hK
-  let R : (D →ᵇ ℝ) → C(K, ℝ) := fun f => (f : C(D, ℝ)).restrict K
+  let R : (D →ᵇ ℝ) → C(K, ℝ) := fun f => f.toContinuousMap.restrict K
   set S : Set C(K, ℝ) := R '' closedBall 0 r
   have : TopologicalSpace.SeparableSpace S :=
     (TopologicalSpace.IsSeparable.of_separableSpace S).separableSpace

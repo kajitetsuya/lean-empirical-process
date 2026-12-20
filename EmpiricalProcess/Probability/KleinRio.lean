@@ -338,7 +338,7 @@ theorem integral_exp_supSum_le_trivial {z : ℝ} (hz : 0 ≤ z) :
         integral_mono hb.integrable hb0.integrable hpt
     _ = laplaceNeg P g z 0 ^ n := hprod
     _ ≤ exp (s2 * kleinRioPsi z) ^ n := pow_le_pow_left₀ (hg.lap_pos z 0).le hM n
-    _ = exp (n * s2 * kleinRioPsi z) := by rw [← Real.exp_nat_mul]; ring_nf
+    _ = exp (n * s2 * kleinRioPsi z) := by rw [← Real.exp_natCast_mul]; ring_nf
 
 omit hg [IsProbabilityMeasure P] in
 /-- `E e^{λ(ET − T)} = e^{λET} E e^{−λT}`. -/

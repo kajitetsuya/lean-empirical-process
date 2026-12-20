@@ -165,7 +165,8 @@ theorem majorizingIntegral_truncEMetric_le (μ : Measure T) {δ : ℝ} (hδ : 0 
     · exact fun h => (min_le_left _ _).trans h
   have hmeas : MeasurableSet {ε : ℝ | 0 < ε ∧
       ENNReal.ofReal ε < @eccDist T (truncEMetric (T := T) (ENNReal.ofReal δ) h0) t} :=
-    measurableSet_Ioi.inter (measurableSet_lt ENNReal.measurable_ofReal measurable_const)
+    (measurableSet_Ioi (a := (0 : ℝ))).inter (measurableSet_lt ENNReal.measurable_ofReal
+      (measurable_const (a := @eccDist T (truncEMetric (T := T) (ENNReal.ofReal δ) h0) t)))
   unfold majorizingIntegral
   exact (setLIntegral_mono' hmeas fun ε hε => le_of_eq (hball ε (hsub hε))).trans
     (lintegral_mono_set hsub)

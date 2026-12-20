@@ -88,7 +88,7 @@ noncomputable def mixLog (p₀ f : 𝒳 → ℝ≥0) (x : 𝒳) : ℝ :=
   if p₀ x = 0 then 0 else Real.log (((p₀ x : ℝ) + f x) / (2 * p₀ x))
 
 /-- The transformed class `{m_p : p ∈ F}`. -/
-def mixLogClass (p₀ : 𝒳 → ℝ≥0) (F : Set (𝒳 → ℝ≥0)) : Set (𝒳 → ℝ) := mixLog p₀ '' F
+noncomputable def mixLogClass (p₀ : 𝒳 → ℝ≥0) (F : Set (𝒳 → ℝ≥0)) : Set (𝒳 → ℝ) := mixLog p₀ '' F
 
 /-- The mixture `(p₀ + f)/2`. -/
 noncomputable def mixDensity (p₀ f : 𝒳 → ℝ≥0) : 𝒳 → ℝ≥0 := fun x ↦ (p₀ x + f x) / 2

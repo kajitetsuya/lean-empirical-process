@@ -555,6 +555,7 @@ theorem not_hadamardDirDiff_meanOfCDF_bcf {F : ℝ → ℝ}
       (fun v : ℝ →ᵇ ℝ => meanOfCDF (F + v)) 0) = -((n : ℝ) + 1) := fun n => by
     simp only [zero_add, BoundedContinuousFunction.coe_zero, add_zero,
       BoundedContinuousFunction.coe_smul]
+    change (a n)⁻¹ • (meanOfCDF (F + fun x => a n • h n x) - meanOfCDF F) = _
     rw [meanOfCDF_add hF (v := fun x => a n • h n x) ((hint n).smul (a n))]
     simp only [smul_eq_mul]
     rw [integral_const_mul, hval, sub_sub_cancel_left, mul_neg, ← mul_assoc,

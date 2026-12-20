@@ -1186,14 +1186,14 @@ left mixture component.
 
 Local compact-density application of van der Vaart and Wellner (2023), Lemma 3.13.17, pp.
 577–578, and Theorem 3.13.9, pp. 572–573. -/
-def leftRectangle : Set (ℝ × ℝ) :=
+noncomputable def leftRectangle : Set (ℝ × ℝ) :=
   Icc (-3 / 4 : ℝ) (-1 / 4) ×ˢ Icc (-5 / 4 : ℝ) (-3 / 4)
 /-- The closed positive-quadrant rectangle [1/4,3/4] times [3/4,5/4] lies strictly inside the right
 mixture component.
 
 Local compact-density application of van der Vaart and Wellner (2023), Lemma 3.13.17, pp.
 577–578, and Theorem 3.13.9, pp. 572–573. -/
-def rightRectangle : Set (ℝ × ℝ) :=
+noncomputable def rightRectangle : Set (ℝ × ℝ) :=
   Icc (1 / 4 : ℝ) (3 / 4) ×ˢ Icc (3 / 4 : ℝ) (5 / 4)
 
 /-- The ACTUAL pair mixture density is at least9/128 throughout the negative inner rectangle.
@@ -1272,13 +1272,13 @@ explicit measurable recoding.
 
 Local compact-density application of van der Vaart and Wellner (2023), Lemma 3.13.17, pp.
 577–578, and Theorem 3.13.9, pp. 572–573. -/
-def leftEvent : Set Vec := e ⁻¹' leftRectangle
+noncomputable def leftEvent : Set Vec := e ⁻¹' leftRectangle
 /-- The ACTUAL vector-data event corresponding to the positive inner pair rectangle through the
 explicit measurable recoding.
 
 Local compact-density application of van der Vaart and Wellner (2023), Lemma 3.13.17, pp.
 577–578, and Theorem 3.13.9, pp. 572–573. -/
-def rightEvent : Set Vec := e ⁻¹' rightRectangle
+noncomputable def rightEvent : Set Vec := e ⁻¹' rightRectangle
 
 /-- Recoding the ACTUAL vector law back to pair coordinates recovers the same proper pair mixture
 law.

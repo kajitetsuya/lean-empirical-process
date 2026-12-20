@@ -363,7 +363,7 @@ theorem measure_norm_eq_eq_zero_of_isTight {ν : Measure (LInf T)} [IsProbabilit
   have : CompleteSpace V := hVc.completeSpace_coe
   have : BorelSpace V := Subtype.borelSpace _
   have hemb : MeasurableEmbedding (Subtype.val : V → LInf T) :=
-    MeasurableEmbedding.subtype_coe hVc.measurableSet
+    MeasurableEmbedding.subtypeVal hVc.measurableSet
   set μV : Measure V := ν.comap Subtype.val with hμVdef
   have hmapV : μV.map Subtype.val = ν := by
     rw [hμVdef, hemb.map_comap, Subtype.range_coe]

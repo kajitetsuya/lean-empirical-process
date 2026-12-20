@@ -106,7 +106,7 @@ variable {𝒳 : Type*} [MeasurableSpace 𝒳] [CountablyGenerated 𝒳]
 
 /-- **The class of Example 3.8.5** (p. 510): `{cᵢ 1_{Aᵢ}}` for the countable
 intersection-stable generator `Aᵢ = piGeneratingSequence 𝒳 i` and `cᵢ = 2^{-i}`. -/
-def separatingIndicatorClass (𝒳 : Type*) [MeasurableSpace 𝒳] [CountablyGenerated 𝒳] :
+noncomputable def separatingIndicatorClass (𝒳 : Type*) [MeasurableSpace 𝒳] [CountablyGenerated 𝒳] :
     Set (𝒳 → ℝ) :=
   range fun i : ℕ => (piGeneratingSequence 𝒳 i).indicator fun _ => ((1 : ℝ) / 2) ^ i
 

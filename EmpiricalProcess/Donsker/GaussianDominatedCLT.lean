@@ -788,7 +788,7 @@ theorem partitionCondition_bool_example :
             refine Finset.sum_le_sum fun i _ => ?_
             refine (lintegral_mono fun y => ?_).trans (by rw [lintegral_const, measure_univ,
               mul_one])
-            rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _)]
+            rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _)]
             exact ENNReal.ofReal_le_ofReal
               (pow_le_pow_left₀ (abs_nonneg _) (abs_boolProc_sub_le n y s t) 2)
         _ = ENNReal.ofReal (n * (1 / (n : ℝ)) ^ 2) := by

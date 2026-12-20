@@ -185,7 +185,8 @@ private theorem envelopeMaximum_sourceMoments {F : S → ℝ} (hFm : Measurable 
       b * (n : ℝ) ^ (1 / q) := by
   have hq0 : 0 < q := by linarith
   have hp0 : ENNReal.ofReal q ≠ 0 := by positivity
-  have hnorm : MemLp F (ENNReal.ofReal q) μ := hFb.trans_lt ENNReal.ofReal_lt_top
+  have hnorm : MemLp F (ENNReal.ofReal q) μ :=
+    (memLp_iff_eLpNorm_of_ne_zero hp0).2 (hFb.trans_lt ENNReal.ofReal_lt_top)
   have hFi : Integrable (fun x => F x ^ q) μ := by
     simpa only [Real.norm_of_nonneg (hF0 _), ENNReal.toReal_ofReal hq0.le] using
       hnorm.integrable_norm_rpow hp0 ENNReal.ofReal_ne_top
@@ -873,7 +874,7 @@ private theorem measureReal_halfClass_gt_firstRate {U : Type*} [Countable U] [No
     show (2 : ℝ) + 2 / 3 = 8 / 3 by norm_num] at htail
   rw [Real.exp_neg, Real.exp_log hn0] at htail
   refine (measureReal_mono (fun y hy => ?_)).trans htail
-  change _ < empProcNorm μ g y at hy ⊢
+  simp only [Set.mem_ofPred_eq] at hy ⊢
   have hh := ht.trans_lt hy
   dsimp [E, nu, Pn] at hh
   convert hh using 1; ring
@@ -1403,7 +1404,7 @@ private theorem halfClass_properties {S T : Type*} [MeasurableSpace S]
     simp only [g, Pi.smul_apply, Pi.sub_apply, smul_eq_mul]
     ring
   change eLpNorm (g t) 2 μ ≤ ENNReal.ofReal (sig / (2 * √(n : ℝ)))
-  rw [heq, eLpNorm_const_smul, Real.enorm_eq_ofReal (by norm_num : (0 : ℝ) ≤ 1 / 2)]
+  rw [heq, eLpNorm_const_smul, Real.eNorm_eq_ofReal (by norm_num : (0 : ℝ) ≤ 1 / 2)]
   refine (mul_le_mul_of_nonneg_left (hnet t) bot_le).trans_eq ?_
   rw [← ENNReal.ofReal_mul (by norm_num : (0 : ℝ) ≤ 1 / 2)]
   congr 1
@@ -1458,7 +1459,8 @@ private theorem prepare_gaussian_modulus {S : Type*} {T : Type w} {Omega : Type 
   have heq := (hEq.fun_comp Prod.snd).fun_comp (fun z =>
     (5 * (subGaussianConst.{u, w} : ℝ) + 2) * (sig * (√(n : ℝ))⁻¹) *
       √(cckKn m n A b sig v) < z)
-  exact (measureReal_congr heq).trans_le htail
+  refine le_trans (measureReal_congr ?_).le htail
+  filter_upwards [heq] with ω hω using Iff.of_eq hω
 
 
 private theorem steinGaussian_tailMoment_le [NeZero p] {Y : Fin n → Ω → Fin p → ℝ}

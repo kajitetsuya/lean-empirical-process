@@ -172,6 +172,7 @@ theorem copula_partial_bound_pi {C Cj : (ι → ℝ) → ℝ} {j : ι} {a : ℝ 
       rwa [Real.dist_eq, ha1, sub_zero] at this
   set S := {w | w ∈ piUnitCube ι ∧ w j ∈ Icc (ρ / 2) (1 - ρ / 2)} with hS
   have hSc : IsCompact S := by
+    change IsCompact (piUnitCube ι ∩ {w | w j ∈ Icc (ρ / 2) (1 - ρ / 2)})
     refine isCompact_piUnitCube.inter_right ?_
     exact isClosed_Icc.preimage (continuous_apply j)
   have hSsub : S ⊆ {w | w ∈ piUnitCube ι ∧ w j ∈ Ioo (0 : ℝ) 1} := fun x hx =>

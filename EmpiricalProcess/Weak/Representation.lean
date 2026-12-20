@@ -131,9 +131,9 @@ theorem exists_probabilityMeasure_of_tight_functional {D : Type*} [MetricSpace D
       intro n
       have := isCompact_iff_compactSpace.mp (hKc n)
       have hemb : MeasurableEmbedding (ι ∘ ((↑) : K n → D)) :=
-        (Continuous.isClosedEmbedding (hιc.comp continuous_subtype_val)
+        (Continuous.isClosedEmbedding (hιc.comp continuous_subtypeVal)
           (hιi.comp Subtype.val_injective)).measurableEmbedding
-      have := hemb.measurableSet_image' (measurable_subtype_coe hs)
+      have := hemb.measurableSet_image' (measurable_subtypeVal hs)
       rwa [image_comp, Subtype.image_preimage_coe] at this
     have heq : ι '' s = (⋃ n, ι '' (K n ∩ s)) ∪ (ι '' s ∩ N) := by
       ext y
@@ -168,7 +168,7 @@ theorem exists_probabilityMeasure_of_tight_functional {D : Type*} [MetricSpace D
     have hg : Continuous g := f.continuous.subtype_mk _
     let F : C(StoneCech D, ℝ) :=
       ⟨fun y => (stoneCechExtend hg y).1,
-        continuous_subtype_val.comp (continuous_stoneCechExtend hg)⟩
+        continuous_subtypeVal.comp (continuous_stoneCechExtend hg)⟩
     have hF : ∀ x, F (ι x) = f x := fun x => by
       simp only [F, ι, ContinuousMap.coe_mk, stoneCechExtend_stoneCechUnit, g]
     have hTF : T F = f := by ext x; exact hF x

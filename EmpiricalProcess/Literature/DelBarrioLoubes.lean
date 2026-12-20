@@ -271,8 +271,8 @@ variable [MeasurableSpace 𝒳] {Ω : Type*} [MeasurableSpace Ω] {μ : Measure 
 
 theorem measurable_remainder (hTm : ∀ n, Measurable (T n)) (ha₀m : Measurable a₀) (n : ℕ) :
     Measurable (remainder T a₀ n) :=
-  (hTm n).sub (measurable_const.mul
-    (Finset.measurable_sum _ fun j _ => ha₀m.comp (measurable_pi_apply j)))
+  (hTm n).sub ((Finset.measurable_fun_sum (Finset.range n) fun j _ =>
+    ha₀m.comp (measurable_pi_apply j : Measurable fun x : ℕ → 𝒳 => x j)).const_mul (n : ℝ)⁻¹)
 
 /-! ### The Efron–Stein variance bound -/
 

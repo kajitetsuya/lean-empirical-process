@@ -285,7 +285,9 @@ theorem measureReal_vmax_sum_add_mem_le_stein {a b : Fin n → Ω → Fin p → 
     have hm := mul_meas_ge_le_integral_of_nonneg
       (ae_of_all _ fun ω => setSmooth_zero_nonneg B r _) (hint hSa) 1
     rw [one_mul] at hm
-    refine (measureReal_mono fun ω (hω : vmax (∑ i, a i ω + c) ∈ A) => ?_).trans hm
+    refine le_trans (measureReal_mono ?_) hm
+    intro ω hω
+    change vmax (∑ i, a i ω + c) ∈ A at hω
     show 1 ≤ h (∑ i, a i ω)
     have hB : softMax β (∑ i, a i ω + c) ∈ B :=
       mem_cthickening_of_dist_le _ _ e A hω (by rw [dist_comm]; exact dist_vmax_softMax_le hβ _)
@@ -1004,6 +1006,48 @@ private lemma add_rpow_le_two_rpow_mul {a b q : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ 
     _ = 2 ^ q * (max a b) ^ q := Real.mul_rpow (by norm_num) (le_max_of_le_left ha)
     _ ≤ 2 ^ q * (a ^ q + b ^ q) := mul_le_mul_of_nonneg_left hmax (by positivity)
 
+private lemma abs_integral_pow_three_le [IsProbabilityMeasure μ] {g : S → ℝ} (hg1 : Integrable g μ)
+    (hg3 : Integrable (fun x => |g x| ^ 3) μ) :
+    |∫ x, g x ∂μ| ^ 3 ≤ ∫ x, |g x| ^ 3 ∂μ := by
+  have h1 : |∫ x, g x ∂μ| ≤ ∫ x, |g x| ∂μ := by
+    have := norm_integral_le_integral_norm (μ := μ) g
+    simpa [Real.norm_eq_abs] using this
+  have h2 : (∫ x, |g x| ∂μ) ^ 3 ≤ ∫ x, |g x| ^ 3 ∂μ :=
+    (convexOn_pow 3).map_integral_le (continuous_pow 3).continuousOn isClosed_Ici
+      (ae_of_all _ fun x => abs_nonneg (g x)) hg1.abs hg3
+  exact (pow_le_pow_left₀ (abs_nonneg _) h1 3).trans h2
+
+private lemma centered_third_moment_le [IsProbabilityMeasure μ] {g : S → ℝ}
+    {a m₃ : ℝ} (hg : Integrable (fun x => |g x| ^ 3) μ)
+    (ha : |a| ^ 3 ≤ m₃) (h3 : (∫ x, |g x| ^ 3 ∂μ) ≤ m₃) :
+    (∫ y, |g y - a| ^ 3 ∂μ) ≤ 8 * m₃ := by
+  have hpt : ∀ y : S, |g y - a| ^ 3 ≤ 4 * (|g y| ^ 3 + |a| ^ 3) := fun y =>
+    (pow_le_pow_left₀ (abs_nonneg _) (abs_sub _ _) 3).trans
+      (add_pow_three_le (abs_nonneg _) (abs_nonneg _))
+  calc ∫ y, |g y - a| ^ 3 ∂μ
+    ≤ ∫ y, 4 * (|g y| ^ 3 + |a| ^ 3) ∂μ :=
+        integral_mono_of_nonneg (ae_of_all _ fun y => by positivity)
+          ((hg.add (integrable_const (|a| ^ 3))).const_mul 4) (ae_of_all _ hpt)
+    _ = 4 * (∫ x, |g x| ^ 3 ∂μ + |a| ^ 3) := by
+        rw [integral_const_mul, integral_add hg (integrable_const (|a| ^ 3)), integral_const,
+          probReal_univ, one_smul]
+    _ ≤ 4 * (m₃ + m₃) := by
+        exact mul_le_mul_of_nonneg_left (add_le_add h3 ha) (by norm_num)
+    _ = 8 * m₃ := by ring
+
+private lemma centered_third_moment_eval [IsProbabilityMeasure μ] {g : S → ℝ}
+    (i : Fin n) {a m₃ : ℝ} (hg3 : Integrable (fun x => |g x| ^ 3) μ)
+    (hJ : |a| ^ 3 ≤ ∫ x, |g x| ^ 3 ∂μ) (h3 : (∫ x, |g x| ^ 3 ∂μ) ≤ m₃) :
+    (∫ y : Fin n → S, |g (y i) - a| ^ 3 ∂(Measure.pi fun _ => μ)) ≤ 8 * m₃ := by
+  set Pn := Measure.pi fun _ : Fin n => μ
+  have hgi : Integrable (fun y : Fin n → S => |g (y i)| ^ 3) Pn :=
+    integrable_comp_eval (μ := fun _ : Fin n => μ) (f := fun x => |g x| ^ 3) hg3
+  have hgm : ∫ y, |g (y i)| ^ 3 ∂Pn = ∫ x, |g x| ^ 3 ∂μ :=
+    integral_comp_eval (μ := fun _ : Fin n => μ) (f := fun x => |g x| ^ 3) (i := i)
+      hg3.aestronglyMeasurable
+  exact centered_third_moment_le (μ := Pn) (g := fun y => g (y i)) hgi
+    (hJ.trans h3) (hgm.le.trans h3)
+
 /-- **Coordinatewise third moments of the centred net evaluations** (the bound
 `Lₙ ≤ 8 sup_f P|f|³` of [CCK16], proof of Theorem 2.1, Step 4, p. 3640): if
 `P|f_t|³ ≤ m₃` for all `t` and `|f_t| ≤ F ∈ L³`, then `E|f_{τ j}(Xᵢ) − P f_{τ j}|³ ≤ 8 m₃`. -/
@@ -1030,35 +1074,9 @@ lemma integral_abs_netEvalVec_pow_three_le [IsProbabilityMeasure μ] {T : Type*}
     integral_comp_eval (μ := fun _ : Fin n => μ) (f := g) (i := i) (hfm _).aestronglyMeasurable
   have hX : ∀ y, netEvalVec Pn (fun i y => y i) f τ i y j = g (y i) - a := fun y => by
     simp only [netEvalVec, hmean, g]
-  have hJ : |a| ^ 3 ≤ ∫ x, |g x| ^ 3 ∂μ := by
-    have h1 : |a| ≤ ∫ x, |g x| ∂μ := by
-      have := norm_integral_le_integral_norm (μ := μ) g
-      simpa [Real.norm_eq_abs] using this
-    have h2 : (∫ x, |g x| ∂μ) ^ 3 ≤ ∫ x, |g x| ^ 3 ∂μ :=
-      (convexOn_pow 3).map_integral_le (continuous_pow 3).continuousOn isClosed_Ici
-        (ae_of_all _ fun x => abs_nonneg (g x)) hg1.abs hg3
-    exact (pow_le_pow_left₀ (abs_nonneg _) h1 3).trans h2
-  have hgi : Integrable (fun y : Fin n → S => |g (y i)| ^ 3) Pn :=
-    integrable_comp_eval (μ := fun _ : Fin n => μ) (f := fun x => |g x| ^ 3) hg3
-  have hgm : ∫ y, |g (y i)| ^ 3 ∂Pn = ∫ x, |g x| ^ 3 ∂μ :=
-    integral_comp_eval (μ := fun _ : Fin n => μ) (f := fun x => |g x| ^ 3) (i := i)
-      hg3.aestronglyMeasurable
-  have hpt : ∀ y : Fin n → S, |g (y i) - a| ^ 3 ≤ 4 * (|g (y i)| ^ 3 + |a| ^ 3) := fun y =>
-    (pow_le_pow_left₀ (abs_nonneg _) (abs_sub _ _) 3).trans
-      (add_pow_three_le (abs_nonneg _) (abs_nonneg _))
-  calc ∫ y, |netEvalVec Pn (fun i y => y i) f τ i y j| ^ 3 ∂Pn
-      = ∫ y, |g (y i) - a| ^ 3 ∂Pn := by simp only [hX]
-    _ ≤ ∫ y, 4 * (|g (y i)| ^ 3 + |a| ^ 3) ∂Pn :=
-        integral_mono_of_nonneg (ae_of_all _ fun y => by positivity)
-          ((hgi.add (integrable_const _)).const_mul 4) (ae_of_all _ hpt)
-    _ = 4 * (∫ x, |g x| ^ 3 ∂μ + |a| ^ 3) := by
-        rw [integral_const_mul, integral_add hgi (integrable_const _), hgm, integral_const,
-          probReal_univ, one_smul]
-    _ ≤ 4 * (m₃ + m₃) := by
-        have := hm₃ (τ j)
-        gcongr
-        · exact hJ.trans this
-    _ = 8 * m₃ := by ring
+  have hJ : |a| ^ 3 ≤ ∫ x, |g x| ^ 3 ∂μ := abs_integral_pow_three_le hg1 hg3
+  simp_rw [hX]
+  exact centered_third_moment_eval i hg3 hJ (hm₃ (τ j))
 
 /-- **`q`-th moments of the sup norm of the centred net evaluations**: for `q ≥ 1`, `F ≥ |f_t|`
 with `P|F|^q ≤ m_q`, `E‖Xᵢ‖^q ≤ 2^{q+1} m_q` (from `‖Xᵢ‖ ≤ F(ξᵢ) + P F` and Jensen). -/
@@ -1258,8 +1276,8 @@ theorem exists_shiftedSup_coupled_of_isVCType_stein (hS : StrassenTheorem ℝ)
       centredEmpProc Pn (fun i y => y i) f s y)) := by
     unfold shiftedSup centredEmpProc
     refine Measurable.iSup fun s => measurable_const.add (measurable_const.mul ?_)
-    exact Finset.measurable_sum _ fun i _ =>
-      ((hfm s).comp (measurable_pi_apply i)).sub measurable_const
+    exact Finset.measurable_sum (Finset.univ : Finset (Fin n)) fun i _ =>
+      ((hfm s).comp (measurable_pi_apply i)).sub (measurable_const (a := ∫ y, f s (y i) ∂Pn))
   -- the moment term `L`
   have hLX : ∀ j, (n : ℝ)⁻¹ * ∑ i, ∫ y, |netEvalVec Pn (fun i y => y i) f τ i y j| ^ 3 ∂Pn
       ≤ 8 * m₃ := fun j => by

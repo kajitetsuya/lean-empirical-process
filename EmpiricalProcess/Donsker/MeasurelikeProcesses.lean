@@ -109,11 +109,11 @@ theorem edist_pathVec_rpow_two (Z : Fin m → 𝒴 → T → ℝ) (x : Fin m →
 /-- `‖g‖²_{ν,2} = ∫ g² dν`. -/
 theorem eLpNorm_two_rpow_two_eq {ν : Measure 𝒳} {g : 𝒳 → ℝ} (hg : AEStronglyMeasurable g ν) :
     eLpNorm g 2 ν ^ (2 : ℝ) = ∫⁻ z, ENNReal.ofReal (g z ^ 2) ∂ν := by
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top hg,
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top hg,
     ← ENNReal.rpow_mul]
   norm_num
   refine lintegral_congr fun z => ?_
-  rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs]
+  rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs]
 
 variable {Z : Fin m → 𝒴 → T → ℝ} {μ : Fin m → 𝒴 → Measure 𝒳} {f : T → 𝒳 → ℝ}
 

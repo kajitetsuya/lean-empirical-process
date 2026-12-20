@@ -135,7 +135,7 @@ theorem lintegral_levelSet_eq_sum (w : Fin n → ℝ) (G : Finset (Fin n) → �
     rw [Finset.sum_eq_single (levelSet w t)]
     · simp
     · intro S _ hS
-      exact indicator_of_notMem (fun h => hS h.symm) _
+      exact indicator_of_notMem (show t ∉ {t | levelSet w t = S} from fun h => hS (Eq.symm h)) _
     · simp
   simp_rw [h]
   rw [lintegral_finsetSum _ fun S _ =>
@@ -151,7 +151,7 @@ theorem iSup_enorm_sum_mul_le_layer {T : Type*} (w : Fin n → ℝ) (hw : ∀ i,
   rw [← lintegral_levelSet_eq_sum w (fun S => ⨆ t, ‖∑ i ∈ S, Y i t‖ₑ)]
   refine iSup_le fun t => ?_
   rw [sum_mul_eq_setIntegral w (fun i => Y i t) hw]
-  refine (enorm_integral_le_lintegral_enorm _).trans (lintegral_mono fun s => ?_)
+  refine (eNorm_integral_le_lintegral_eNorm _).trans (lintegral_mono fun s => ?_)
   refine le_iSup_of_le t (le_of_eq ?_)
   rw [levelSet, Finset.sum_filter]
 
@@ -178,7 +178,7 @@ theorem iSup_enorm_sum_mul_le_layer_parts {T : Type*} (ξ : Fin n → ℝ) (Y : 
       ⨆ t, ‖∑ i, negWeights ξ i * Y i t‖ₑ := by
     refine iSup_le fun t => ?_
     rw [hsplit t]
-    exact (enorm_sub_le).trans (add_le_add (le_iSup (fun t => ‖∑ i, posWeights ξ i * Y i t‖ₑ) t)
+    exact (eNorm_sub_le).trans (add_le_add (le_iSup (fun t => ‖∑ i, posWeights ξ i * Y i t‖ₑ) t)
       (le_iSup (fun t => ‖∑ i, negWeights ξ i * Y i t‖ₑ) t))
   refine h1.trans ?_
   simp_rw [add_mul, Finset.sum_add_distrib]
@@ -435,7 +435,7 @@ theorem sum_meanLayerMass_mul_le {Q : Measure (Fin n → ℝ)} (hQ : IsExchangea
     refine le_trans (lintegral_mono fun t => hBmono (card_filter_lt_le_levelCount v t))
       (lintegral_levelCount_le v C M)
   have hmax : Measurable fun ξ : Fin n → ℝ => ⨆ i, ‖ψ (ξ i)‖ₑ :=
-    Measurable.iSup fun i => (hψ.comp (measurable_pi_apply i)).enorm
+    Measurable.iSup fun i => (hψ.comp (measurable_pi_apply i)).eNorm
   have hlay : Measurable fun ξ : Fin n → ℝ => layerWeight (fun i => ψ (ξ i)) :=
     measurable_layerWeight.comp hφ
   calc ∑ S, meanLayerMass Q ψ S * β S
@@ -453,7 +453,7 @@ theorem integrated_bound_mono {Q : Measure (Fin n → ℝ)} {ψ : ℝ → ℝ}
       C * ∫⁻ ξ, ⨆ i, ‖ξ i‖ₑ ∂Q + (∫⁻ ξ, layerWeight ξ ∂Q) * M := by
   refine add_le_add (mul_le_mul_right (lintegral_mono fun ξ => iSup_mono fun i => ?_) _)
     (mul_le_mul_left (lintegral_mono fun ξ => layerWeight_mono fun i => hψ _) _)
-  rw [Real.enorm_eq_ofReal_abs, Real.enorm_eq_ofReal_abs]
+  rw [Real.eNorm_eq_ofReal_abs, Real.eNorm_eq_ofReal_abs]
   exact ENNReal.ofReal_le_ofReal (hψ _)
 
 theorem abs_max_zero_le (x : ℝ) : |max x 0| ≤ |x| := by
@@ -590,7 +590,7 @@ theorem subsetSupMean_union_le (μ : Measure Ω) [IsFiniteMeasure μ] (Z : Ω �
   refine (outerLIntegral_mono fun ω => ?_).trans (outerLIntegral_add_le _ _)
   refine iSup_le fun t => ?_
   rw [Finset.sum_union h]
-  exact (enorm_add_le _ _).trans (add_le_add (le_iSup (fun t => ‖∑ i ∈ A, Z ω i t‖ₑ) t)
+  exact (eNorm_add_le _ _).trans (add_le_add (le_iSup (fun t => ‖∑ i ∈ A, Z ω i t‖ₑ) t)
     (le_iSup (fun t => ‖∑ i ∈ B, Z ω i t‖ₑ) t))
 
 theorem measurable_layerMass_pos (S : Finset (Fin n)) :
@@ -668,7 +668,7 @@ theorem iSup_enorm_inv_sqrt_mul {f : T → ℝ} (hn : 0 < n) :
   have hs : 0 < √(n : ℝ) := Real.sqrt_pos.2 (by exact_mod_cast hn)
   rw [ENNReal.mul_iSup]
   refine iSup_congr fun t => ?_
-  rw [enorm_mul, Real.enorm_eq_ofReal_abs, abs_of_pos (inv_pos.2 hs),
+  rw [eNorm_mul, Real.eNorm_eq_ofReal_abs, abs_of_pos (inv_pos.2 hs),
     ENNReal.ofReal_inv_of_pos hs]
 
 theorem firstTermConst_subsetSupMean (μ : Measure Ω) (Z : Ω → Fin n → T → ℝ) (n₀ : ℕ) :
@@ -734,7 +734,7 @@ theorem iSup_enorm_sum_union_le (Z : Fin n → T → ℝ) {A B : Finset (Fin n)}
     (⨆ t, ‖∑ i ∈ A ∪ B, Z i t‖ₑ) ≤ (⨆ t, ‖∑ i ∈ A, Z i t‖ₑ) + ⨆ t, ‖∑ i ∈ B, Z i t‖ₑ := by
   refine iSup_le fun t => ?_
   rw [Finset.sum_union h]
-  exact (enorm_add_le _ _).trans (add_le_add (le_iSup (fun t => ‖∑ i ∈ A, Z i t‖ₑ) t)
+  exact (eNorm_add_le _ _).trans (add_le_add (le_iSup (fun t => ‖∑ i ∈ A, Z i t‖ₑ) t)
     (le_iSup (fun t => ‖∑ i ∈ B, Z i t‖ₑ) t))
 
 /-- **Lemma 3.7.7, first inequality** (van der Vaart and Wellner (2023), p. 499): for fixed

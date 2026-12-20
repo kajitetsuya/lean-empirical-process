@@ -274,7 +274,7 @@ private theorem block_count_le {q δ M A L : ℝ} {n r : ℕ} (hq0 : 0 < q) (hq1
   have hlog13 : Real.log 13 ≤ 3 := by
     rw [Real.log_le_iff_le_exp (by norm_num)]
     have := Real.exp_one_gt_d9
-    have h3 : Real.exp 3 = Real.exp 1 ^ 3 := by rw [← Real.exp_nat_mul]; norm_num
+    have h3 : Real.exp 3 = Real.exp 1 ^ 3 := by rw [← Real.exp_natCast_mul]; norm_num
     rw [h3]
     have h27 : (2.7 : ℝ) ^ 3 ≤ Real.exp 1 ^ 3 := pow_le_pow_left₀ (by norm_num) (by linarith) 3
     norm_num at h27
@@ -343,7 +343,7 @@ private theorem block_prob_lower {N m : ℕ} (hm : 1 ≤ m) (hN : 13 * (4 * m : 
             gcongr
             linarith [Real.add_one_le_exp (1 / ((N : ℝ) - 1))]
         _ = Real.exp 1 := by
-            rw [← Real.exp_nat_mul, hk]
+            rw [← Real.exp_natCast_mul, hk]
             congr 1
             field_simp
     have hrecip : ((N : ℝ) - 1) / N = (1 + 1 / ((N : ℝ) - 1))⁻¹ := by
@@ -383,13 +383,13 @@ private theorem one_sub_pow_le {q : ℝ} {N : ℕ} (hNq : 2 ≤ N * q) (hq1 : q 
     (1 - q) ^ N ≤ Real.exp (-2) := by
   calc (1 - q) ^ N ≤ Real.exp (-q) ^ N :=
         pow_le_pow_left₀ (by linarith) (Real.one_sub_le_exp_neg q) N
-    _ = Real.exp (-(N * q)) := by rw [← Real.exp_nat_mul]; ring_nf
+    _ = Real.exp (-(N * q)) := by rw [← Real.exp_natCast_mul]; ring_nf
     _ ≤ Real.exp (-2) := Real.exp_le_exp.2 (by linarith)
 
 /-- `e⁻² < 7/50`. -/
 private theorem exp_neg_two_lt : Real.exp (-2) < 7 / 50 := by
   have h := Real.exp_one_gt_d9
-  have h2 : Real.exp 2 = Real.exp 1 ^ 2 := by rw [← Real.exp_nat_mul]; norm_num
+  have h2 : Real.exp 2 = Real.exp 1 ^ 2 := by rw [← Real.exp_natCast_mul]; norm_num
   rw [Real.exp_neg, inv_lt_comm₀ (Real.exp_pos 2) (by norm_num), h2]
   nlinarith
 
@@ -776,7 +776,7 @@ private theorem exp_half_lt : Real.exp (1 / 2) < 33 / 20 := by
   have h := Real.exp_one_lt_d9
   have hz : 0 < Real.exp (1 / 2) := Real.exp_pos _
   have h2 : Real.exp (1 / 2) ^ 2 = Real.exp 1 := by
-    rw [← Real.exp_nat_mul]; norm_num
+    rw [← Real.exp_natCast_mul]; norm_num
   nlinarith [sq_nonneg (Real.exp (1 / 2) - 33 / 20)]
 
 /-- `‖Xᵢ(j)‖_{ψ_α} ≤ 2` for `c = (log N) ^ (1/α)`, `α ≥ 1`, `N ≥ 16`. -/
@@ -810,7 +810,7 @@ private theorem orliczNorm_blockX_le {α : ℝ} (hα : 1 ≤ α) (hN : 16 ≤ N)
         exact div_le_div_of_nonneg_left hlog (by norm_num) h2
       set y := Real.exp (Real.log N / 2) with hy
       have hy2 : y ^ 2 = N := by
-        rw [hy, ← Real.exp_nat_mul]; norm_num
+        rw [hy, ← Real.exp_natCast_mul]; norm_num
         rw [mul_div_cancel₀ _ (by norm_num : (2 : ℝ) ≠ 0), Real.exp_log hN0]
       have hy0 : 0 < y := Real.exp_pos _
       have hy4 : 4 ≤ y := by nlinarith

@@ -100,7 +100,7 @@ private theorem duality_on_closed_separable_carrier (P Q : Measure E)
   have : SecondCountableTopology K := inferInstance
   let r : E →L[ℝ] K := K.orthogonalProjectionOnto
   let j : K → E := Subtype.val
-  have hj : MeasurableEmbedding j := MeasurableEmbedding.subtype_coe hK.measurableSet
+  have hj : MeasurableEmbedding j := MeasurableEmbedding.subtypeVal hK.measurableSet
   let PK := ProbabilityMeasure.map (⟨P, inferInstance⟩ : ProbabilityMeasure E) r
   let QK := ProbabilityMeasure.map (⟨Q, inferInstance⟩ : ProbabilityMeasure E) r
   have hinv : ∀ R : Measure E, (∀ᵐ x ∂R, x ∈ K) → (R.map r).map j = R := by

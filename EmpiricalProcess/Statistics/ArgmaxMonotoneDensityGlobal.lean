@@ -267,7 +267,7 @@ theorem exists_pos_densityPrimitive_sub_le_of_antitoneOn (hpm : Measurable p)
   have hle1 : ∀ a b, a ≤ b → Φ b - Φ a ≤ 1 := by
     intro a b hab
     rw [hΦdef, ← measureReal_eq_densityPrimitive_sub hpm hp0 hP hab measurableSet_Ioc
-      (ae_eq_refl _)]
+      (Filter.EventuallyEqSet.refl _ _)]
     exact measureReal_le_one
   set G0 := 2 / p t + 1 with hG0
   have hG0pos : 0 < G0 := by positivity

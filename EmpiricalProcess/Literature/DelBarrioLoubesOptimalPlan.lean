@@ -265,7 +265,8 @@ theorem tendsto_measureReal_pos_lt_one_div [IsFiniteMeasure Q] {f : 𝒴 → ℝ
     Tendsto (fun n : ℕ => Q.real {y | 0 < f y ∧ f y < 1 / ((n : ℝ) + 1)}) atTop (𝓝 0) := by
   set s : ℕ → Set 𝒴 := fun n => {y | 0 < f y ∧ f y < 1 / ((n : ℝ) + 1)}
   have hs : ∀ n, MeasurableSet (s n) := fun n =>
-    (measurableSet_lt measurable_const hf).inter (measurableSet_lt hf measurable_const)
+    (measurableSet_lt (measurable_const (a := 0)) hf).inter
+      (measurableSet_lt hf (measurable_const (a := 1 / ((n : ℝ) + 1))))
   have hanti : Antitone s := by
     intro m n hmn y hy
     refine ⟨hy.1, hy.2.trans_le ?_⟩

@@ -105,7 +105,7 @@ section Arith
 private theorem log_le_ten' : log 9882 ≤ 10 := by
   rw [Real.log_le_iff_le_exp (by norm_num)]
   have h := Real.exp_one_gt_d9
-  have h10 : exp 10 = exp 1 ^ 10 := by rw [← Real.exp_nat_mul]; norm_num
+  have h10 : exp 10 = exp 1 ^ 10 := by rw [← Real.exp_natCast_mul]; norm_num
   rw [h10]
   have : (2.7 : ℝ) ^ 10 ≤ exp 1 ^ 10 := pow_le_pow_left₀ (by norm_num) (by linarith) 10
   norm_num at this ⊢

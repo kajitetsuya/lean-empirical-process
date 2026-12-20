@@ -404,7 +404,8 @@ theorem tendsto_measure_abs_mean_div_sub_one_gt (R : Measure ℝ) [IsProbability
     intro n hn
     have hsq : 0 < √(n : ℝ) := Real.sqrt_pos.2 (by exact_mod_cast hn)
     have hpi : (Measure.pi fun _ : Fin n => R).map (fun y i => y i / m - 1) =
-        Measure.pi fun _ : Fin n => Q := Measure.pi_map_pi (fun _ => hmeas.aemeasurable)
+        Measure.pi fun _ : Fin n => Q := Measure.pi_map_pi
+          (μ := fun _ : Fin n => R) (f := fun _ y => y / m - 1) (fun _ => hmeas.aemeasurable)
     set T : (Fin n → ℝ) → ℝ := fun ξ => (√(n : ℝ))⁻¹ * ∑ i, ξ i with hT
     have hTm : Measurable T := by fun_prop
     set S := {ξ : Fin n → ℝ | ENNReal.ofReal (η * √(n : ℝ)) ≤ ENNReal.ofReal |T ξ|} with hS

@@ -179,6 +179,7 @@ theorem log_l2BracketingNumber_convex_le {Q : Measure (EuclideanSpace ℝ (Fin 2
         _ = η := by rw [← Real.sqrt_eq_rpow, Real.sqrt_sq hη.le]
     obtain ⟨hne, hlog⟩ := lpBracketingNumber_convexBodies_le_sharp (d := 2) le_rfl hε0 hεR hQ
       (p := 2) two_ne_zero ENNReal.ofNat_ne_top hcond
+    rw [l2BracketingNumber_eq_lpBracketingNumber]
     refine ⟨hne, hlog.trans (le_of_eq ?_)⟩
     rw [show (2 : ℕ) - 1 = 1 from rfl, pow_one, mul_div_assoc (bronsteinConst 1)]
     congr 1

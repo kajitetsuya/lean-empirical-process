@@ -67,7 +67,8 @@ private theorem sourceInside_eq_zero_of_one_lt (A : Set (X → ℝ))
   refine le_antisymm (iSup_le fun Q => iSup_le fun hQ => iSup_le fun _hP =>
     iSup_le fun hF0 => ?_) bot_le
   let hmem : ∀ f ∈ A, MemLp f 2 Q := fun f hf =>
-    lt_top_iff_ne_top.2 (hQ.eLpNorm_ne_top (hm f hf) two_ne_zero ENNReal.ofNat_ne_top)
+    (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 <|
+      lt_top_iff_ne_top.2 (hQ.eLpNorm_ne_top (hm f hf) two_ne_zero ENNReal.ofNat_ne_top)
   change logEntropy (lpOpenCoveringNumber Q A hmem _) ≤ 0
   exact (logEntropy_eq_zero_of_le_one (openCovering_le_one Q hm hmem hGF
     (hQ.eLpNorm_ne_top hFm two_ne_zero ENNReal.ofNat_ne_top) hF0 hu)).le
@@ -87,7 +88,8 @@ private theorem sourceInside_le_lpIntegrand (A : Set (X → ℝ))
       lpUniformEntropyIntegrand 2 A F (u / 2) := by
   refine iSup_le fun Q => iSup_le fun hQ => iSup_le fun _hP => iSup_le fun hF0 => ?_
   let hmem : ∀ f ∈ A, MemLp f 2 Q := fun f hf =>
-    lt_top_iff_ne_top.2 (hQ.eLpNorm_ne_top (hm f hf) two_ne_zero ENNReal.ofNat_ne_top)
+    (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 <|
+      lt_top_iff_ne_top.2 (hQ.eLpNorm_ne_top (hm f hf) two_ne_zero ENNReal.ofNat_ne_top)
   have hFt : eLpNorm F 2 Q ≠ ⊤ := hQ.eLpNorm_ne_top hFm two_ne_zero ENNReal.ofNat_ne_top
   have htr : 0 < (eLpNorm F 2 Q).toReal := ENNReal.toReal_pos hF0 hFt
   have hp := lpOpenCoveringNumber_two_mul_le_lpPackingNumber Q A hmem
@@ -125,7 +127,7 @@ theorem sourceInsideCoveringEntropyIntegral_ne_top_of_isVCClass
             exact bot_le
       _ = ∫⁻ u in Ioc (0 : ℝ) 2, lpUniformEntropyIntegrand 2 A F (u / 2) := by
         rw [lintegral_indicator measurableSet_Ioc, Measure.restrict_restrict measurableSet_Ioc,
-          inter_eq_left.2 (fun _ h => h.1)]
+          inter_eq_left.2 (show Ioc (0 : ℝ) 2 ⊆ Ioi 0 from fun _ h => h.1)]
       _ = _ := by
         nth_rw 1 [show (2 : ℝ) = 2 * 1 by norm_num]
         rw [setLIntegral_Ioc_mul_left two_pos]
