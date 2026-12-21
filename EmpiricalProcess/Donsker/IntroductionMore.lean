@@ -539,7 +539,7 @@ theorem eLpNorm_net_of_variance_net {𝓕 : Set (𝒳 → ℝ)} (hf2 : ∀ f ∈
       ring
     have hc : eLpNorm (fun _ : 𝒳 => c) 2 P < ENNReal.ofReal δ := by
       rw [eLpNorm_const _ two_ne_zero (IsProbabilityMeasure.ne_zero P), measure_univ,
-        ENNReal.one_rpow, mul_one, Real.enorm_eq_ofReal_abs]
+        ENNReal.one_rpow, mul_one, Real.eNorm_eq_ofReal_abs]
       exact (ENNReal.ofReal_lt_ofReal_iff hδ).2 hfm
     rw [hdec]
     calc eLpNorm (A - B + fun _ => c) 2 P
@@ -614,7 +614,7 @@ theorem eLpNorm_sub_midpoint_lt_of_isBracketCover
     _ < ‖(2 : ℝ)⁻¹‖ₑ * (2 * ε) := by
         refine ENNReal.mul_lt_mul_right (by simp) (by simp) ((hsize l u hadm hlu).trans_lt hsz)
     _ = ε := by
-        rw [Real.enorm_eq_ofReal (by norm_num), ENNReal.ofReal_inv_of_pos two_pos,
+        rw [Real.eNorm_eq_ofReal (by norm_num), ENNReal.ofReal_inv_of_pos two_pos,
           ENNReal.ofReal_ofNat, ← mul_assoc,
           ENNReal.inv_mul_cancel two_ne_zero ENNReal.ofNat_ne_top, one_mul]
 

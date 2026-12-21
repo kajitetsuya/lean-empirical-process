@@ -561,7 +561,7 @@ theorem integral_sq_windowCrit_sub_of_le (hpm : Measurable p) (hp0 : âˆ€ x, 0 â‰
     ((memLp_indicator_one P measurableSet_Ico).integrable one_le_two),
     integral_indicator_one measurableSet_Ioc, integral_indicator_one measurableSet_Ico,
     measureReal_eq_densityPrimitive_sub hpm hp0 hP (by linarith) measurableSet_Ioc
-      (ae_eq_refl _),
+      (Filter.EventuallyEqSet.refl _ _),
     measureReal_eq_densityPrimitive_sub hpm hp0 hP (by linarith) measurableSet_Ico
       Ico_ae_eq_Ioc]
 

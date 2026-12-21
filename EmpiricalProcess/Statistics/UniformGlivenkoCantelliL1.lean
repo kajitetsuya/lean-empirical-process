@@ -294,7 +294,7 @@ theorem eventually_lintegral_empiricalSup_le_of_l1Entropy {ι : Type*} (P : ι �
       ENNReal.ofReal c + ENNReal.ofReal (M / K) * ENNReal.ofReal Cr := by
     have hmF : Measurable fun x : Fin n → 𝒳 => ENNReal.ofReal ((n : ℝ)⁻¹ * ∑ j, F (x j)) :=
       ENNReal.measurable_ofReal.comp (measurable_const.mul
-        (Finset.measurable_sum _ fun j _ => hFm.comp (measurable_pi_apply j)))
+        (Finset.measurable_sum Finset.univ fun j _ => hFm.comp (measurable_pi_apply j)))
     calc ∫⁻ x, ∫⁻ e, symmetrizedSup 𝓑 n (x, e) ∂(rademacherMeasure n)
           ∂(Measure.pi fun _ : Fin n => P i)
         ≤ ∫⁻ x, (ENNReal.ofReal c + ENNReal.ofReal (M / K) *
@@ -321,7 +321,7 @@ theorem eventually_lintegral_empiricalSup_le_of_l1Entropy {ι : Type*} (P : ι �
     exact htail i
   have hmg : Measurable fun y : Fin n → 𝒳 => ENNReal.ofReal ((n : ℝ)⁻¹ * ∑ j, g (y j)) :=
     ENNReal.measurable_ofReal.comp (measurable_const.mul
-      (Finset.measurable_sum _ fun j _ => hgm.comp (measurable_pi_apply j)))
+      (Finset.measurable_sum Finset.univ fun j _ => hgm.comp (measurable_pi_apply j)))
   calc ∫⁻ y, empiricalSup (P i) 𝓕 n y ∂(Measure.pi fun _ : Fin n => P i)
       ≤ ∫⁻ y, (empiricalSup (P i) 𝓑 n y +
           (ENNReal.ofReal ((n : ℝ)⁻¹ * ∑ j, g (y j)) + ENNReal.ofReal (∫ z, g z ∂P i)))
@@ -465,7 +465,9 @@ theorem eventually_measure_le_iSup_canonEmpiricalSup_of_l1Entropy {ι : Type*}
     eventually_lintegral_empiricalSup_le_of_l1Entropy P h𝓖c h𝓖m hFm hF0 hF𝓖 hUI hent𝓖 hη'
   filter_upwards [eventually_measure_exists_le_canonEmpiricalSup_of_lintegral P h𝓖c h𝓖m hFi
     hF𝓖 hmean (half_pos hε) hη] with n hn i
-  refine (measure_mono fun ω (hω : ENNReal.ofReal ε ≤ _) => ?_).trans (hn i)
+  refine le_trans (measure_mono ?_) (hn i)
+  intro ω hω
+  change ENNReal.ofReal ε ≤ _ at hω
   rw [canonEmpiricalSup_eq_of_pointwise (P i) h𝓖 h𝓖m happrox (hFi i) hF] at hω
   have hlt : ENNReal.ofReal (ε / 2) < ⨆ m ≥ n, canonEmpiricalSup (P i) 𝓖 m ω :=
     lt_of_lt_of_le ((ENNReal.ofReal_lt_ofReal_iff hε).2 (half_lt_self hε)) hω

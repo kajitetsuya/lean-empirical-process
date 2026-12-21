@@ -132,7 +132,7 @@ theorem limsup_outerLIntegral_le_of_forall_isClosed [OpensMeasurableSpace D]
     limsup (fun i => outerLIntegral (μ i) fun ω => (g (X i ω) : ℝ≥0∞)) l ≤ ∫⁻ x, g x ∂L := by
   rcases l.eq_or_neBot with rfl | hne
   · simp
-  set C : ℝ≥0 := nndist g 0 + 1 with hCdef
+  set C : ℝ≥0 := NNDist.nnDist g 0 + 1 with hCdef
   have hC : ∀ x, g x ≤ C := fun x =>
     (BoundedContinuousFunction.NNReal.upper_bound g x).trans le_self_add
   have hCpos : 0 < C := add_pos_of_nonneg_of_pos (zero_le) one_pos
@@ -258,7 +258,7 @@ theorem weakConv_of_forall_isClosed [OpensMeasurableSpace D] [IsProbabilityMeasu
     filter_upwards [key (-f) (∫ x, f x ∂L - a) (by linarith)] with i hi
     have hb := isBoundedMap_comp f (X i)
     have h1 := innerExp_le_outerExp (μ := μ i) hb
-    simp only [BoundedContinuousFunction.coe_neg, Pi.neg_apply, integral_neg] at hi
+    simp only [FunLike.coe_neg, Pi.neg_apply, integral_neg] at hi
     rw [innerExp] at h1
     linarith
   · filter_upwards [key f (a - ∫ x, f x ∂L) (by linarith)] with i hi
@@ -453,7 +453,7 @@ theorem weakConv_argmax {H : Type*} [TopologicalSpace H] [MeasurableSpace H]
     _ ≤ P {ω | hl ω ∈ F ∪ Kᶜ} + ENNReal.ofReal (ε / 2) := add_le_add hlem hout
     _ ≤ P (hl ⁻¹' F) + P {ω | hl ω ∉ K} + ENNReal.ofReal (ε / 2) := by
         gcongr
-        exact (measure_mono fun ω hω => hω).trans (measure_union_le _ _)
+        exact measure_union_le (hl ⁻¹' F) {ω | hl ω ∉ K}
     _ ≤ P (hl ⁻¹' F) + ENNReal.ofReal (ε / 2) + ENNReal.ofReal (ε / 2) := by gcongr
     _ = P (hl ⁻¹' F) + ε := by
         rw [add_assoc, ← ENNReal.ofReal_add hε2.le hε2.le, add_halves, ENNReal.ofReal_coe_nnreal]

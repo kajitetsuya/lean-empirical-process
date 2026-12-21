@@ -168,7 +168,7 @@ theorem integral_lsmul_eq_integral_mul_of_density {g : X → ℝ} (hg : μ.Integ
     induction φ using SimpleFunc.induction with
     | @const a s hs =>
       simp only [SimpleFunc.coe_piecewise, SimpleFunc.coe_const, SimpleFunc.const_zero,
-        SimpleFunc.coe_zero, piecewise_eq_indicator]
+        FunLike.coe_zero, piecewise_eq_indicator]
       rw [show s.indicator (Function.const X a) = s.indicator (fun _ => a) from rfl,
         VectorMeasure.integral_indicator_const _ hs, ContinuousLinearMap.lsmul_apply,
         smul_eq_mul, hν _ hs]
@@ -187,7 +187,7 @@ theorem integral_lsmul_eq_integral_mul_of_density {g : X → ℝ} (hg : μ.Integ
       obtain ⟨Cψ, hCψ⟩ : ∃ C, ∀ x, |ψ x| ≤ C := by
         obtain ⟨C, hC⟩ := ψ.exists_forall_norm_le
         exact ⟨C, fun x => by rw [← Real.norm_eq_abs]; exact hC x⟩
-      simp only [SimpleFunc.coe_add, Pi.add_apply, add_mul]
+      simp only [FunLike.coe_add, Pi.add_apply, add_mul]
       rw [VectorMeasure.integral_fun_add (vIntegrable_of_abs_le hφ hCφ)
           (vIntegrable_of_abs_le hψ hCψ),
         VectorMeasure.integral_fun_add (hmul hφ hCφ) (hmul hψ hCψ), h1, h2]
@@ -494,7 +494,6 @@ theorem prodIntDeriv_eq_mul_stieltjesInt (hA : BoundedVariationOn (⇑A) univ)
       (c₀ := 1) (prodInt_apply hA) measurableSet_Iic hGbv.leftLim.measurable
       (abs_leftLim_le hGb)]
     refine stieltjesInt_congr_fun fun x _ => ?_
-    simp only
     rw [leftLim_eq_of_tendsto ((hSbv.tendsto_leftLim x).mul (hGbv.tendsto_leftLim x))]
     ring
   change S u * G u = stieltjesInt (Iic u) (leftLim ⇑S) β + _
@@ -572,7 +571,7 @@ private theorem abs_neg_inv_censPair_snd_le (x : ℝ) :
 theorem neg_nelsonAalenMap_censPair_apply (t : ℝ) :
     (-nelsonAalenMap (censPair P τ)) t =
       0 + stieltjesInt (Iic t) (fun x => -((censPair P τ).2 x)⁻¹) (censPair P τ).1 := by
-  rw [lp.coeFn_neg, Pi.neg_apply, coe_nelsonAalenMap_of_inv hτ censPair_hB, zero_add]
+  rw [FunLike.coe_neg, Pi.neg_apply, coe_nelsonAalenMap_of_inv hτ censPair_hB, zero_add]
   have e : (fun x => -((censPair P τ).2 x)⁻¹) = (-1 : ℝ) • fun x => ((censPair P τ).2 x)⁻¹ :=
     funext fun x => by simp
   rw [e, stieltjesInt_smul]
@@ -625,7 +624,7 @@ private theorem ae_kaplanMeierMap_mul_kmWeight {β : ℝ → ℝ} (hβ : Bounded
         · exact he
         · rw [naJump_eq_zero_of_lt hg] at h; exact absurd h zero_ne_one)))
     · rw [BoundedVariationOn.variation_vectorMeasure_singleton, ← hβ.vectorMeasure_singleton,
-        hβτ hJ, enorm_zero]
+        hβτ hJ, eNorm_zero]
   · exact ae_of_all _ fun s => kaplanMeierMap_mul_kmWeight hτ (naJump_ne_one hτ hJ s)
 
 /-- **The Kaplan–Meier derivative in closed form** (Example 3.10.33, p. 540, the formula
@@ -666,7 +665,7 @@ theorem prodIntDeriv_neg_nelsonAalenDeriv_censPair {h : LInf ℝ × LInf ℝ}
     boundedVariationOn_stieltjesInt_Iic boundedVariationOn_censPair_fst hk hkb
   have hβ : ⇑(-nelsonAalenDeriv true (censPair P τ).1 (censPair P τ).2 h) = D1 + D2 :=
     funext fun t => by
-      rw [lp.coeFn_neg, Pi.neg_apply, nelsonAalenDeriv_censPair_apply hτ h1 h2 t, Pi.add_apply,
+      rw [FunLike.coe_neg, Pi.neg_apply, nelsonAalenDeriv_censPair_apply hτ h1 h2 t, Pi.add_apply,
         hD1def, hD2def]
       dsimp only
       rw [coe_censPair_fst_eq, stieltjesInt_measureReal_Iic _ 1 measurableSet_Iic, one_mul]
@@ -768,7 +767,7 @@ theorem stieltjesInt_kmWeight_censEmpPair (n : ℕ) (ω : ℕ → ℝ × Bool) (
   simp only [naInflW]
   by_cases hd : (ω i).2 = true <;> by_cases hτ' : (ω i).1 ≤ τ <;>
     by_cases ht : (ω i).1 ≤ t <;> simp [indicator, hd, hτ', ht]
-  all_goals ring
+  ring
 
 /-- **The Kaplan–Meier derivative at the empirical pair is an average of influence functions**:
 `φ'_{−Λ}(−Λ'(H_n^{uc}, H̄_n))(t) = n⁻¹ Σ_i κ_t(Z_i, Δ_i)` (both pairs stopped at `τ`), with
@@ -980,7 +979,7 @@ theorem weakConv_kaplanMeier_censored_marginals [MeasurableSpace (LInf ℝ × LI
   congr 1
   funext j
   rw [hψ]
-  simp only [lp.coeFn_smul, lp.coeFn_sub, Pi.smul_apply, Pi.sub_apply, smul_eq_mul,
+  simp only [FunLike.coe_smul, FunLike.coe_sub, Pi.smul_apply, Pi.sub_apply, smul_eq_mul,
     prodIntDeriv_neg_nelsonAalenDeriv_censEmpPair hτ n ω hω,
     prodIntDeriv_neg_nelsonAalenDeriv_censPair_self hτ, hmean, sub_zero, mul_zero]
   rw [← Fin.sum_univ_eq_sum_range (fun i => kmInfl P τ (t j) (canonSample i ω))]

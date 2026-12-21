@@ -152,11 +152,11 @@ theorem supNorm_centredEval_le {𝓗 : Set (𝒳 → ℝ)} {F : 𝒳 → ℝ}
     supNorm (centredEval P 𝓗 X k ω) ≤ ‖F (X k ω)‖ₑ + ∫⁻ x, ‖F x‖ₑ ∂P := by
   refine iSup_le fun h => ?_
   simp only [centredEval]
-  refine (enorm_sub_le).trans (add_le_add ?_ ?_)
-  · rw [Real.enorm_eq_ofReal_abs, Real.enorm_eq_ofReal_abs]
+  refine (eNorm_sub_le).trans (add_le_add ?_ ?_)
+  · rw [Real.eNorm_eq_ofReal_abs, Real.eNorm_eq_ofReal_abs]
     exact ENNReal.ofReal_le_ofReal ((hFenv h h.2 _).trans (le_abs_self _))
-  · refine (enorm_integral_le_lintegral_enorm _).trans (lintegral_mono fun x => ?_)
-    rw [Real.enorm_eq_ofReal_abs, Real.enorm_eq_ofReal_abs]
+  · refine (eNorm_integral_le_lintegral_eNorm _).trans (lintegral_mono fun x => ?_)
+    rw [Real.eNorm_eq_ofReal_abs, Real.eNorm_eq_ofReal_abs]
     exact ENNReal.ofReal_le_ofReal ((hFenv h h.2 _).trans (le_abs_self _))
 
 end CentredEval
@@ -180,7 +180,7 @@ theorem exists_orliczNormENN_supNorm_centredEval_le : ∃ L : ℝ≥0, ∀ {𝒳
   obtain ⟨κ, hκ⟩ := hψ.exists_lintegral_le
   refine ⟨1 + ℓ * κ, fun {𝒳} _ {Ω} _ μ _ X P _ hX hlaw 𝓗 F hFm hFenv k => ?_⟩
   set N := orliczNormENN ψ (fun x => ‖F x‖ₑ) P
-  have hFe : Measurable fun x => ‖F x‖ₑ := hFm.enorm
+  have hFe : Measurable fun x => ‖F x‖ₑ := hFm.eNorm
   have ha : ∫⁻ x, ‖F x‖ₑ ∂P ≤ κ * N := hκ P _ hFe.aemeasurable
   calc orliczNormENN ψ (fun ω => supNorm (centredEval P 𝓗 X k ω)) μ
       ≤ orliczNormENN ψ (fun ω => ‖F (X k ω)‖ₑ + ∫⁻ x, ‖F x‖ₑ ∂P) μ :=
@@ -361,7 +361,7 @@ theorem exists_orliczNormENN_empProcSup_le_of_max (hg : GrowthCondition ψ) :
   set N := orliczNormENN ψ (fun x => ‖F x‖ₑ) P
   set c := ENNReal.ofReal (√(n : ℝ))⁻¹
   set a := ∫⁻ x, ‖F x‖ₑ ∂P
-  have hFe : Measurable fun x => ‖F x‖ₑ := hFm.enorm
+  have hFe : Measurable fun x => ‖F x‖ₑ := hFm.eNorm
   -- the maximal term
   have hmaxm : Measurable fun ω => (Finset.Icc 1 n).sup fun k => ‖F (X k ω)‖ₑ :=
     measurable_finset_sup_ennreal _ fun k _ => hFe.comp (hX k)

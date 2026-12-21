@@ -115,7 +115,7 @@ theorem memLp_two_of_tsum_eLpNorm_indicator_ne_top {X : ℕ → Set 𝒳}
     (hsum : ∑' j, eLpNorm ((X j).indicator F) 2 P ≠ ⊤) : MemLp F 2 P := by
   have hsq : ∀ g : 𝒳 → ℝ, Measurable g →
       eLpNorm g 2 P ^ (2 : ℝ) = ∫⁻ z, ‖g z‖ₑ ^ (2 : ℝ) ∂P := fun g hg => by
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
       hg.aestronglyMeasurable, ← ENNReal.rpow_mul]
     norm_num
   have hcell : ∀ j, ∫⁻ z in X j, ‖F z‖ₑ ^ (2 : ℝ) ∂P =
@@ -134,11 +134,12 @@ theorem memLp_two_of_tsum_eLpNorm_indicator_ne_top {X : ℕ → Set 𝒳}
       _ = ∑' j, eLpNorm ((X j).indicator F) 2 P * eLpNorm ((X j).indicator F) 2 P := by
           refine tsum_congr fun j => ?_
           rw [hcell j, ENNReal.rpow_two, sq]
-      _ ≤ ∑' j, eLpNorm ((X j).indicator F) 2 P * S := ENNReal.tsum_le_tsum fun j => by
+      _ ≤ ∑' j, eLpNorm ((X j).indicator F) 2 P * S := tsum_le_tsum fun j => by
           gcongr
-          exact ENNReal.le_tsum (f := fun j => eLpNorm ((X j).indicator F) 2 P) j
+          exact le_tsum (f := fun j => eLpNorm ((X j).indicator F) 2 P) j
       _ = S * S := ENNReal.tsum_mul_right
-  refine (eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top two_ne_zero ENNReal.ofNat_ne_top
+  rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero]
+  refine (eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top two_ne_zero ENNReal.ofNat_ne_top
     hFm.aestronglyMeasurable).2 ?_
   simp only [ENNReal.toReal_ofNat]
   exact htot.trans_lt (ENNReal.mul_lt_top hsum.lt_top hsum.lt_top)
@@ -165,9 +166,9 @@ theorem isDonskerL2_of_partition_l2Bracketing {𝓕 : Set (𝒳 → ℝ)} {X : �
     IsDonskerL2 P 𝓕 := by
   set 𝓕j : ℕ → Set (𝒳 → ℝ) := fun j => (fun f => (X j).indicator f) '' 𝓕 with h𝓕j
   have hJj : ∀ j, l2BracketingIntegral P (r j) (𝓕j j) ≠ ⊤ := fun j =>
-    ENNReal.ne_top_of_tsum_ne_top hJ j
+    ne_top_of_tsum_ne_top hJ j
   have hF2 : MemLp F 2 P := memLp_two_of_tsum_eLpNorm_indicator_ne_top hXm hdisj hcov hFm
-    (ne_top_of_le_ne_top hJ (ENNReal.tsum_le_tsum fun j => (hFr j).trans
+    (ne_top_of_le_ne_top hJ (tsum_le_tsum fun j => (hFr j).trans
       (ofReal_le_bracketingIntegral (adm := L2Admissible P) (size := l2BracketSize P) (r j) _)))
   have hmj : ∀ j, ∀ g ∈ 𝓕j j, Measurable g := by
     rintro j _ ⟨f, hf, rfl⟩
@@ -226,12 +227,12 @@ theorem isDonskerL2_of_partition_uniformBracketing {𝓕 : Set (𝒳 → ℝ)} {
     (hsum : Summable r) :
     IsDonskerL2 P 𝓕 := by
   refine isDonskerL2_of_partition_l2Bracketing hXm hdisj hcov hm hFm hF hr hFr ?_
-  refine ne_top_of_le_ne_top ?_ (ENNReal.tsum_le_tsum hJ)
+  refine ne_top_of_le_ne_top ?_ (tsum_le_tsum hJ)
   have hC : ∀ j, ENNReal.ofReal (C * r j) ≤ ENNReal.ofReal |C| * ENNReal.ofReal (r j) :=
     fun j => by
       rw [← ENNReal.ofReal_mul (abs_nonneg C)]
       exact ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right (le_abs_self C) (hr j).le)
-  refine ne_top_of_le_ne_top ?_ (ENNReal.tsum_le_tsum hC)
+  refine ne_top_of_le_ne_top ?_ (tsum_le_tsum hC)
   rw [ENNReal.tsum_mul_left, ← ENNReal.ofReal_tsum_of_nonneg (fun j => (hr j).le) hsum]
   exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top ENNReal.ofReal_ne_top
 
@@ -285,7 +286,7 @@ theorem l2BracketingNumber_indicator_monotone_le (P : Measure ℝ) [IsProbabilit
   refine ⟨fun i => (S.indicator (fun y => M * (b i).1 y), S.indicator (fun y => M * (b i).2 y)),
     fun i => ?_, ?_⟩
   · obtain ⟨⟨hl, hu, hl2, hu2⟩, hlu, hsize⟩ := hb.1 i
-    rw [h2] at hl2 hu2
+    rw [h2, ← memLp_iff_eLpNorm_of_ne_zero two_ne_zero] at hl2 hu2
     refine ⟨⟨(hl.const_mul M).indicator hS, (hu.const_mul M).indicator hS, hmem _ hl2,
       hmem _ hu2⟩, fun y => ?_, ?_⟩
     · by_cases hy : y ∈ S
@@ -304,7 +305,7 @@ theorem l2BracketingNumber_indicator_monotone_le (P : Measure ℝ) [IsProbabilit
         exact this
       rw [he, eLpNorm_indicator_eq_rpow_mul_cond hS hPS hPSt
           ((hu.sub hl).const_smul M).aestronglyMeasurable,
-        eLpNorm_const_smul, Real.enorm_eq_ofReal hM.le, rpow_half_eq_ofReal_sqrt hPSt,
+        eLpNorm_const_smul, Real.eNorm_eq_ofReal hM.le, rpow_half_eq_ofReal_sqrt hPSt,
         show M * √(P S).toReal * ε = √(P S).toReal * (M * ε) by ring,
         ENNReal.ofReal_mul (Real.sqrt_nonneg _), ENNReal.ofReal_mul hM.le]
       have hpos : ENNReal.ofReal √(P S).toReal ≠ 0 :=
@@ -371,7 +372,7 @@ theorem l2BracketingIntegral_indicator_monotone_le (P : Measure ℝ) [IsProbabil
             · simp [hy, hM]
         have hsize : l2BracketSize P 0 (S.indicator fun _ : ℝ => M) < ENNReal.ofReal ε := by
           rw [l2BracketSize, sub_zero, eLpNorm_indicator_const hS.nullMeasurableSet two_ne_zero
-            ENNReal.ofNat_ne_top, Real.enorm_eq_ofReal hM]
+            ENNReal.ofNat_ne_top, Real.eNorm_eq_ofReal hM]
           have : P S ^ (1 / (2 : ℝ≥0∞).toReal) = P S ^ (1 / 2 : ℝ) := by norm_num
           rw [this, rpow_half_eq_ofReal_sqrt hPSt, ← ENNReal.ofReal_mul hM]
           exact (ENNReal.ofReal_lt_ofReal_iff hε).2 hmε
@@ -575,7 +576,7 @@ theorem isDonskerL2_monotoneEnvelopeClass (P : Measure ℝ) [IsProbabilityMeasur
         exact hFX j y hy
       · simp [hy]
     · rw [eLpNorm_indicator_const (hXm j).nullMeasurableSet two_ne_zero ENNReal.ofNat_ne_top,
-        Real.enorm_eq_ofReal (hF0 _)]
+        Real.eNorm_eq_ofReal (hF0 _)]
       have : P (rightClosedCell x j) ^ (1 / (2 : ℝ≥0∞).toReal) =
           P (rightClosedCell x j) ^ (1 / 2 : ℝ) := by norm_num
       rw [this, rpow_half_eq_ofReal_sqrt hPSt, ← ENNReal.ofReal_mul (hF0 _)]
@@ -585,7 +586,7 @@ theorem isDonskerL2_monotoneEnvelopeClass (P : Measure ℝ) [IsProbabilityMeasur
       linarith
   · -- the bracketing integral on a cell
     refine l2BracketingIntegral_indicator_monotone_le P (hXm j) (hF0 (x j))
-      (fun f hf => ⟨hf.1, fun y => (hf.2 y).1, fun y hy => (hf.2 y).2.trans (hFX j y hy)⟩)
+      (by exact fun f hf => ⟨hf.1, fun y => (hf.2 y).1, fun y hy => (hf.2 y).2.trans (hFX j y hy)⟩)
       (le_max_right _ _) hK (hr j) ?_
     have : (0 : ℝ) ≤ (1 / 2) ^ j := by positivity
     simp only [hrdef]
@@ -651,7 +652,7 @@ noncomputable def geometricPointMasses : Measure ℝ :=
 instance : IsProbabilityMeasure geometricPointMasses := by
   constructor
   rw [geometricPointMasses, Measure.sum_apply _ MeasurableSet.univ]
-  simp only [Measure.smul_apply, measure_univ, smul_eq_mul, mul_one]
+  simp only [_root_.smul_apply, measure_univ, smul_eq_mul, mul_one]
   rw [ENNReal.tsum_geometric_add_one, ENNReal.one_sub_inv_two, inv_inv]
   exact ENNReal.inv_mul_cancel (by norm_num) (by norm_num)
 
@@ -669,12 +670,12 @@ theorem isDonskerL2_monotoneEnvelopeClass_geometric :
     intro i
     have hS := measurableSet_rightClosedCell (fun j => (j : ℝ)) (i + 1)
     rw [geometricPointMasses, Measure.sum_apply _ hS, tsum_eq_single (i + 1)]
-    · rw [Measure.smul_apply, smul_eq_mul]
+    · rw [_root_.smul_apply, smul_eq_mul]
       calc (2⁻¹ : ℝ≥0∞) ^ (i + 1 + 1) * Measure.dirac ((i + 1 : ℕ) : ℝ) _
           ≤ (2⁻¹ : ℝ≥0∞) ^ (i + 1 + 1) * 1 := by gcongr; exact prob_le_one
         _ = (2⁻¹ : ℝ≥0∞) ^ (i + 2) := by rw [mul_one]
     · intro k hk
-      rw [Measure.smul_apply, smul_eq_mul, Measure.dirac_apply' _ hS,
+      rw [_root_.smul_apply, smul_eq_mul, Measure.dirac_apply' _ hS,
         indicator_of_notMem, mul_zero]
       intro hmem
       have h1 : (i : ℝ) < k := hmem.1

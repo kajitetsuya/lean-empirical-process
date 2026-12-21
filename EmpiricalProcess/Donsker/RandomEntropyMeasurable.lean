@@ -146,8 +146,8 @@ theorem finsetSumSup_mono {g : Fin m → 𝒳 → κ → ℝ} (hg0 : ∀ i y k, 
     {A B : Finset (Fin m)} (hAB : A ⊆ B) (x : Fin m → 𝒳) :
     finsetSumSup g A x ≤ finsetSumSup g B x :=
   iSup_le fun k => le_iSup_of_le k (by
-    rw [Real.enorm_eq_ofReal (Finset.sum_nonneg fun i _ => hg0 i (x i) k),
-      Real.enorm_eq_ofReal (Finset.sum_nonneg fun i _ => hg0 i (x i) k)]
+    rw [Real.eNorm_eq_ofReal (Finset.sum_nonneg fun i _ => hg0 i (x i) k),
+      Real.eNorm_eq_ofReal (Finset.sum_nonneg fun i _ => hg0 i (x i) k)]
     exact ENNReal.ofReal_le_ofReal
       (Finset.sum_le_sum_of_subset_of_nonneg hAB fun i _ _ => hg0 i (x i) k))
 
@@ -157,7 +157,7 @@ theorem finsetSumSup_union_le (g : Fin m → 𝒳 → κ → ℝ) {A B : Finset 
     finsetSumSup g (A ∪ B) x ≤ finsetSumSup g A x + finsetSumSup g B x :=
   iSup_le fun k => by
     rw [Finset.sum_union hAB]
-    exact (enorm_add_le _ _).trans (add_le_add (le_iSup (fun k => ‖∑ i ∈ A, g i (x i) k‖ₑ) k)
+    exact (eNorm_add_le _ _).trans (add_le_add (le_iSup (fun k => ‖∑ i ∈ A, g i (x i) k‖ₑ) k)
       (le_iSup (fun k => ‖∑ i ∈ B, g i (x i) k‖ₑ) k))
 
 omit [MeasurableSpace 𝒳] in
@@ -174,7 +174,7 @@ omit [MeasurableSpace 𝒳] in
 theorem finsetSumSup_univ_le_mul (g : Fin m → 𝒳 → κ → ℝ) (x : Fin m → 𝒳) :
     finsetSumSup g Finset.univ x ≤ m * ⨆ i, finsetSumSup g {i} x :=
   iSup_le fun k => by
-    refine (enorm_sum_le _ _).trans ?_
+    refine (eNorm_sum_le _ _).trans ?_
     calc ∑ i, ‖g i (x i) k‖ₑ ≤ ∑ _i : Fin m, ⨆ i, finsetSumSup g {i} x :=
           Finset.sum_le_sum fun i _ => le_iSup_of_le i (le_iSup_of_le k (by simp))
       _ = m * ⨆ i, finsetSumSup g {i} x := by simp
@@ -436,7 +436,7 @@ theorem measurable_coefClosePairSqSup_truncProc {Z : Fin m → 𝒳 → T → �
   have hS : MeasurableSet {x : Fin m → 𝒳 | G i (x i) ≤ h} :=
     measurableSet_le ((hGm i).comp (measurable_pi_apply i)) measurable_const
   by_cases h1 : e i = j i <;> by_cases h2 : (0 : SignType) = j i
-  · convert MeasurableSet.univ
+  · convert MeasurableSet.univ using 1
     ext x
     simp only [mem_ofPred_eq, mem_univ, iff_true]
     split_ifs <;> assumption
@@ -448,7 +448,7 @@ theorem measurable_coefClosePairSqSup_truncProc {Z : Fin m → 𝒳 → T → �
     ext x
     simp only [mem_ofPred_eq, mem_compl_iff]
     split_ifs with hx <;> simp [hx, h1, h2]
-  · convert MeasurableSet.empty
+  · convert MeasurableSet.empty using 1
     ext x
     simp only [mem_ofPred_eq, mem_empty_iff_false, iff_false]
     split_ifs <;> assumption
@@ -488,7 +488,7 @@ theorem measurable_coefClosePairSqSup_of_countable [Countable T] {Z : Fin m → 
     (hZm : ∀ i t, Measurable fun y => Z i y t) (δ : ℝ) (e : Fin m → ℝ) :
     Measurable (coefClosePairSqSup Z δ e) :=
   Measurable.iSup fun p => (Finset.measurable_sum _ fun i _ =>
-    ((measurable_closePairSq hZm δ i p).comp (measurable_pi_apply i)).const_mul _).enorm
+    ((measurable_closePairSq hZm δ i p).comp (measurable_pi_apply i)).const_mul _).eNorm
 
 omit [MeasurableSpace 𝒳] in
 theorem closePairSqSup_eq_coef (Z : Fin m → 𝒳 → T → ℝ) (δ : ℝ) :
@@ -697,11 +697,11 @@ theorem lintegral_closePairSqSup_le_of_measurable (P : Fin m → Measure 𝒳)
         rw [← Finset.sum_add_distrib]; exact Finset.sum_congr rfl fun i _ => by ring
       rw [h2]
       exact add_le_add (hc₀ p) (le_abs_self _)
-    rw [Real.enorm_eq_ofReal_abs,
+    rw [Real.eNorm_eq_ofReal_abs,
       abs_of_nonneg (Finset.sum_nonneg fun i _ => closePairSq_nonneg W δ i (x i) p)]
     refine (ENNReal.ofReal_le_ofReal h1).trans (ENNReal.ofReal_add_le.trans ?_)
     refine add_le_add le_rfl ?_
-    rw [← Real.enorm_eq_ofReal_abs]
+    rw [← Real.eNorm_eq_ofReal_abs]
     exact le_iSup (fun k => ‖∑ i, (closePairSq W δ i (x i) k -
       ∫ z, closePairSq W δ i z k ∂P i)‖ₑ) p
   -- the quantile condition for the nonnegative Hoffmann-Jørgensen inequality
@@ -732,7 +732,7 @@ theorem lintegral_closePairSqSup_le_of_measurable (P : Fin m → Measure 𝒳)
     calc ∫⁻ x, ⨆ i, finsetSumSup (closePairSq W δ) {i} x ∂(Measure.pi P)
         ≤ ∫⁻ _x, ENNReal.ofReal (4 * h ^ 2) ∂(Measure.pi P) :=
           lintegral_mono fun x => iSup_le fun i => iSup_le fun p => by
-            rw [Finset.sum_singleton, Real.enorm_eq_ofReal_abs,
+            rw [Finset.sum_singleton, Real.eNorm_eq_ofReal_abs,
               abs_of_nonneg (closePairSq_nonneg W δ i (x i) p)]
             exact ENNReal.ofReal_le_ofReal (closePairSq_le hW δ i (x i) p)
       _ = _ := by rw [lintegral_const, measure_univ, mul_one]
@@ -872,8 +872,11 @@ theorem tendsto_measure_dist_pathVec_of_randomEntropy_of_measurable
       Metric.packingNumber (r / 2).toNNReal (range (pathVec W x))} ≤ 1 := by
     have h1 : Measure.pi (P n) {x | (M : ℕ∞) <
         Metric.packingNumber (r / 2).toNNReal (range (pathVec W x))} ≤ 384⁻¹ :=
-      (measure_mono fun x (hx : (M : ℕ∞) < _) => show (M : ℕ∞) < _ from
-        hx.trans_le (packingNumber_range_pathVec_truncProc_le _ _ _ _ _)).trans hnM
+      by
+        refine le_trans (measure_mono ?_) hnM
+        intro x hx
+        simp only [mem_ofPred_eq] at hx ⊢
+        exact hx.trans_le (packingNumber_range_pathVec_truncProc_le _ _ _ _ _)
     calc 384 * _ ≤ 384 * (384 : ℝ≥0∞)⁻¹ := by gcongr
       _ = 1 := ENNReal.mul_inv_cancel (by norm_num) (by norm_num)
   have hθ := lintegral_closePairSqSup_le_of_measurable (P n) hWm hh0 hr0 hc₀0.le hWb hWsq hc hq
@@ -1037,7 +1040,7 @@ theorem coefClosePairSqSup_mul_eq (u : Fin m → 𝒳 → ℝ) (v : T → ℝ) (
   unfold coefClosePairSqSup
   congr 1
   funext p
-  rw [← enorm_mul, Finset.sum_mul]
+  rw [← eNorm_mul, Finset.sum_mul]
   congr 1
   refine Finset.sum_congr rfl fun i _ => ?_
   simp only [closePairSq]
@@ -1053,7 +1056,7 @@ theorem indepSignedSup_closePairIncr_mul_eq (u : Fin m → 𝒳 → ℝ) (v : T 
   unfold indepSignedSup
   congr 1
   funext p
-  rw [← enorm_mul, Finset.sum_mul]
+  rw [← eNorm_mul, Finset.sum_mul]
   congr 1
   refine Finset.sum_congr rfl fun i _ => ?_
   simp only [closePairIncr]
@@ -1067,7 +1070,7 @@ theorem measurable_coefClosePairSqSup_of_mul {u : Fin m → 𝒳 → ℝ} (hu : 
     Measurable (coefClosePairSqSup (fun i y t => u i y * v t) δ e) := by
   simp_rw [funext (coefClosePairSqSup_mul_eq u v δ e)]
   exact (Finset.measurable_sum _ fun i _ =>
-    (((hu i).comp (measurable_pi_apply i)).pow_const 2).const_mul _).enorm.mul_const _
+    (((hu i).comp (measurable_pi_apply i)).pow_const 2).const_mul _).eNorm.mul_const _
 
 /-- The first measurability hypothesis of p. 296 for product-form processes. -/
 theorem measurable_indepSignedSup_closePairIncr_of_mul {u : Fin m → 𝒳 → ℝ}
@@ -1075,7 +1078,7 @@ theorem measurable_indepSignedSup_closePairIncr_of_mul {u : Fin m → 𝒳 → �
     Measurable fun x => indepSignedSup (closePairIncr (fun i y t => u i y * v t) δ) (x, e) := by
   simp_rw [indepSignedSup_closePairIncr_mul_eq u v δ e]
   exact (Finset.measurable_sum _ fun i _ =>
-    ((hu i).comp (measurable_pi_apply i)).const_mul _).enorm.mul_const _
+    ((hu i).comp (measurable_pi_apply i)).const_mul _).eNorm.mul_const _
 
 end ProductForm
 
@@ -1172,10 +1175,10 @@ theorem exists_weakConv_unitInterval_randomEntropy_measurable_example (Q : Measu
     refine integral_congr_ae (ae_of_all _ fun y => ?_)
     simp only [hcdef]
     by_cases h : ε < |(√(n : ℝ))⁻¹ * y|
-    · rw [indicator_of_mem (show _ ∈ {y : ℝ | ε < |y|} from h),
-        indicator_of_mem (show _ ∈ {x : ℝ | ε < x} from h), sq_abs]
-    · rw [indicator_of_notMem (show _ ∉ {y : ℝ | ε < |y|} from h),
-        indicator_of_notMem (show _ ∉ {x : ℝ | ε < x} from h)]
+    · rw [indicator_of_mem (show (√(n : ℝ))⁻¹ * y ∈ {y : ℝ | ε < |y|} from h),
+        indicator_of_mem (show |(√(n : ℝ))⁻¹ * y| ∈ {x : ℝ | ε < x} from h), sq_abs]
+    · rw [indicator_of_notMem (show (√(n : ℝ))⁻¹ * y ∉ {y : ℝ | ε < |y|} from h),
+        indicator_of_notMem (show |(√(n : ℝ))⁻¹ * y| ∉ {x : ℝ | ε < x} from h)]
   · intro s t
     refine tendsto_const_nhds.congr' ?_
     filter_upwards [eventually_ge_atTop 1] with n hn

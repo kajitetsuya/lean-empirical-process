@@ -100,7 +100,7 @@ private theorem duality_on_closed_separable_carrier (P Q : Measure E)
   have : SecondCountableTopology K := inferInstance
   let r : E →L[ℝ] K := K.orthogonalProjectionOnto
   let j : K → E := Subtype.val
-  have hj : MeasurableEmbedding j := MeasurableEmbedding.subtype_coe hK.measurableSet
+  have hj : MeasurableEmbedding j := MeasurableEmbedding.subtypeVal hK.measurableSet
   let PK := ProbabilityMeasure.map (⟨P, inferInstance⟩ : ProbabilityMeasure E) r
   let QK := ProbabilityMeasure.map (⟨Q, inferInstance⟩ : ProbabilityMeasure E) r
   have hinv : ∀ R : Measure E, (∀ᵐ x ∂R, x ∈ K) → (R.map r).map j = R := by
@@ -231,7 +231,7 @@ private theorem not_separableSpace_l2_real : ¬ TopologicalSpace.SeparableSpace 
     apply ball_disjoint_ball
     have h := lp.norm_apply_le_norm (by norm_num : (2 : ℝ≥0∞) ≠ 0) (e i - e j) i
     have h1 : (1 : ℝ) ≤ ‖e i - e j‖ := by
-      simpa [e, lp.coeFn_sub, lp.single_apply, Pi.single_apply, hij, Ne.symm hij] using h
+      simpa [e, FunLike.coe_sub, lp.single_apply, Pi.single_apply, hij, Ne.symm hij] using h
     rw [dist_eq_norm]
     linarith
   have hc : Countable ℝ := hd.countable_of_isOpen_disjoint (fun _ => isOpen_ball)
@@ -271,7 +271,7 @@ theorem quadTransportCost_nonseparable_l2_atomic_example :
   have h2z : (2 : ℝ) • z ≠ z := by
     intro he
     have h := congrArg (fun w : HReal => w (0 : ℝ)) he
-    norm_num [z, lp.coeFn_smul, lp.single_apply] at h
+    norm_num [z, FunLike.coe_smul, lp.single_apply] at h
   have hmass : ∀ w : HReal, w ≠ 0 →
       (boolUniform.map fun b : Bool => if b then w else 0) {0} = (2 : ℝ≥0∞)⁻¹ := by
     intro w hw
@@ -299,7 +299,7 @@ theorem quadTransportCost_nonseparable_l2_atomic_example :
     rw [Measure.map_apply hPm (measurableSet_singleton _)]
     have he : (fun b : Bool => if b then z else 0) ⁻¹' {z} = {true} := by
       ext b
-      cases b <;> simp [hz, Ne.symm hz]
+      cases b <;> simp [Ne.symm hz]
     rw [he]
     simp [boolUniform]
   have hQz : Q {z} = 0 := by
@@ -307,7 +307,7 @@ theorem quadTransportCost_nonseparable_l2_atomic_example :
     rw [Measure.map_apply hQm (measurableSet_singleton _)]
     have he : (fun b : Bool => if b then (2 : ℝ) • z else 0) ⁻¹' {z} = ∅ := by
       ext b
-      cases b <;> simp [hz, Ne.symm hz, h2z]
+      cases b <;> simp [Ne.symm hz, h2z]
     rw [he, measure_empty]
   have hne : P ≠ Q := by
     intro he

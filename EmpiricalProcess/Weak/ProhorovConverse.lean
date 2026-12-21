@@ -76,7 +76,7 @@ theorem exists_limsup_le_of_forall_ultrafilter {S : Set D}
   have hA : Antitone A := by
     intro N M hNM i hi
     rw [hA_def, hf] at hi ⊢
-    exact lt_of_lt_of_le hi (measure_mono fun ω hω h' => hω (hGm hNM h'))
+    exact lt_of_lt_of_le hi (measure_mono (by intro ω hω h'; exact hω (hGm hNM h')))
   have hdir : Directed (· ≥ ·) fun N => l ⊓ 𝓟 (A N) := by
     intro N M
     refine ⟨max N M, ?_, ?_⟩

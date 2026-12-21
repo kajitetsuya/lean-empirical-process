@@ -102,7 +102,7 @@ theorem integral_comp_nat_eq_sum {Ω : Type*} [MeasurableSpace Ω] (μ : Measure
     rw [Finset.sum_eq_single (N ω)]
     · simp
     · intro k _ hk
-      exact Set.indicator_of_notMem (fun h => hk h.symm) _
+      exact Set.indicator_of_notMem (show ω ∉ {ω | N ω = k} from fun h => hk (Eq.symm h)) _
     · intro h
       exact absurd (Finset.mem_range.2 (Nat.lt_succ_of_le (hNn ω))) h
   simp_rw [hpt]

@@ -111,7 +111,8 @@ theorem tendsto_near_indexEstimator [MeasurableSpace Z] (P : Measure Z) (w x1 : 
         (n : ℝ)⁻¹ * ∑ i, indexCrit w x1 x2 θ (x i)}) atTop (𝓝 0) := by
   refine tendsto_const_nhds.congr fun n => ?_
   symm
-  convert measure_empty (μ := Measure.pi fun _ : Fin n => P)
+  refine Eq.trans (congrArg (fun s => (Measure.pi fun _ : Fin n => P) s) ?_)
+    (measure_empty (μ := Measure.pi fun _ : Fin n => P))
   ext x
   simp only [mem_ofPred_eq, mem_empty_iff_false, iff_false, not_exists, not_and, not_lt]
   intro θ hθ
@@ -160,7 +161,7 @@ noncomputable def pmsExample : Measure (Bool × Bool × ℝ × E2) :=
 
 instance : IsProbabilityMeasure pmsExample := by
   constructor
-  rw [pmsExample, Measure.add_apply, Measure.smul_apply, Measure.smul_apply,
+  rw [pmsExample, _root_.add_apply, _root_.smul_apply, _root_.smul_apply,
     Measure.map_apply measurable_pmsSwitch MeasurableSet.univ,
     Measure.map_apply measurable_pmsStay MeasurableSet.univ, preimage_univ,
     preimage_univ, measure_univ, ← add_smul, show (2⁻¹ : ℝ≥0) + 2⁻¹ = 1 by norm_num, one_smul]
@@ -322,8 +323,8 @@ theorem indexCov_pmsExample (s t : E2) :
   have hFm : Measurable F := by
     refine (measurable_pmsExampleWeightDensity.comp (hv.prodMk (hi msVecTheta0).neg)).mul ?_
     unfold twoSidedBrownianCov
-    exact measurable_const.mul ((((hi s).min (hi t)).sub ((hi s).min measurable_const)).sub
-      (measurable_const.min (hi t)))
+    exact measurable_const.mul ((((hi s).min (hi t)).sub ((hi s).min (measurable_const (a := 0)))).sub
+      ((measurable_const (a := 0)).min (hi t)))
   have h1 : indexCov pmsExample pmsX2 pmsExampleWeightDensity msVecTheta0 s t =
       ∫ p, F p ∂(pmsExample.map (indexPt pmsX1 pmsX2)) :=
     (integral_map_indexPt measurable_pmsX1 measurable_pmsX2 hFm).symm
@@ -497,7 +498,7 @@ theorem pmsExample_conditions :
       ((measurableSet_insert.2 (measurableSet_singleton _)).compl).preimage measurable_pmsX2
     have hnull' : pmsExample {z : Bool × Bool × ℝ × E2 | pmsX2 z ∉
         ({msVecBasis 0, msVecBasis 1} : Set E2)} = 0 := by
-      rw [pmsExample, Measure.add_apply, Measure.smul_apply, Measure.smul_apply,
+      rw [pmsExample, _root_.add_apply, _root_.smul_apply, _root_.smul_apply,
         Measure.map_apply measurable_pmsSwitch hS, Measure.map_apply measurable_pmsStay hS]
       have hS' : MeasurableSet {z : Bool × ℝ × E2 | z.2.2 ∉
           ({msVecBasis 0, msVecBasis 1} : Set E2)} :=
@@ -505,7 +506,7 @@ theorem pmsExample_conditions :
           (measurable_snd.comp measurable_snd)
       have h0 : msVecExample {z : Bool × ℝ × E2 | z.2.2 ∉
           ({msVecBasis 0, msVecBasis 1} : Set E2)} = 0 := by
-        rw [msVecExample, Measure.add_apply, Measure.smul_apply, Measure.smul_apply,
+        rw [msVecExample, _root_.add_apply, _root_.smul_apply, _root_.smul_apply,
           Measure.map_apply (measurable_msVecEmbed _) hS',
           Measure.map_apply (measurable_msVecEmbed _) hS']
         have e : ∀ j : Fin 2, msVecEmbed (msVecBasis j) ⁻¹' {z : Bool × ℝ × E2 |
@@ -665,8 +666,8 @@ theorem condWeakConvOuterProb_pmsExample_bootstrap_argmax :
       (f := fun (ω : ℕ → Z) θ => (n : ℝ)⁻¹ * ∑ i : Fin n, m θ (ω i))
       (fun k => measurable_const) (fun k _ => hdΘ k) (fun k => ?_) (fun ω θ hθ τ hτ => ?_)
       (fun ω => ⟨1, ?_⟩) (ermBootTol_pos n)
-    · exact measurable_const.mul (Finset.measurable_sum _ fun i _ =>
-        (hm (d k)).comp (measurable_pi_apply _))
+    · exact measurable_const.mul (Finset.measurable_sum (Finset.univ : Finset (Fin n)) fun i _ =>
+        (hm (d k)).comp (measurable_pi_apply (i : ℕ)))
     · obtain ⟨u, -, hu⟩ := hdapprox θ hθ
       obtain ⟨j, hj⟩ := (eventually_all.2 fun i : Fin n => hu (ω i)).exists
       refine ⟨u j, ?_⟩

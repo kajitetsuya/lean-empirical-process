@@ -67,14 +67,14 @@ private theorem inv_smul_mem_globalBall (r : ℝ) (hr : 0 < r)
 noncomputable def globalBallNormalize (r : ℝ) (hr : 0 < r) :
     C(Metric.closedBall (0 : E) r, Metric.closedBall (0 : E) 1) :=
   ⟨fun s ↦ ⟨r⁻¹ • s.1, inv_smul_mem_globalBall r hr s⟩,
-    (continuous_const.smul continuous_subtype_val).subtype_mk _⟩
+    (continuous_const.smul continuous_subtypeVal).subtype_mk _⟩
 
 /-- Restriction along the actual closed-ball inclusion. -/
 def globalBallRestriction {r R : ℝ} (h : r ≤ R) :
     C(Metric.closedBall (0 : E) R, ℝ) →L[ℝ] C(Metric.closedBall (0 : E) r, ℝ) :=
   ContinuousMap.compCLM ℝ ℝ
     ⟨fun s ↦ ⟨s.1, Metric.closedBall_subset_closedBall h s.2⟩,
-      continuous_subtype_val.subtype_mk _⟩
+      continuous_subtypeVal.subtype_mk _⟩
 
 /-- Common-radius scaling of an actual continuous unit-ball path. -/
 noncomputable def scaledGlobalBallPath (r : ℝ) (hr : 0 < r) :
@@ -421,7 +421,7 @@ theorem norm_scaledGlobalBallPath (r : ℝ) (hr : 0 < r)
     apply ((Real.sqrt r • f).norm_le (norm_nonneg (scaledGlobalBallPath r hr f))).2
     intro b
     obtain ⟨s, hs⟩ := surjective_globalBallNormalize r hr b
-    simpa only [ContinuousMap.smul_apply, smul_eq_mul, scaledGlobalBallPath_apply, hs] using
+    simpa only [_root_.smul_apply, smul_eq_mul, scaledGlobalBallPath_apply, hs] using
       (scaledGlobalBallPath r hr f).norm_coe_le_norm s
   simpa only [norm_smul, Real.norm_eq_abs, abs_of_nonneg (Real.sqrt_nonneg r)] using hl
 
@@ -879,7 +879,7 @@ theorem weightedGlobalGlue_zero (x : Π n, weightedGlobalState (E := E) n) :
 /-- Continuous restriction of a global compact-open path to a compact ball.
 No global sup norm or globally bounded function space is introduced. -/
 def globalProfileRestriction (r : ℝ) : C(E, ℝ) →L[ℝ] C(Metric.closedBall (0 : E) r, ℝ) :=
-  ContinuousMap.compCLM ℝ ℝ ⟨Subtype.val, continuous_subtype_val⟩
+  ContinuousMap.compCLM ℝ ℝ ⟨Subtype.val, continuous_subtypeVal⟩
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 private theorem weightedGlobalGlue_restrict (x : Π n, weightedGlobalState (E := E) n) (n : ℕ) :
@@ -1219,7 +1219,7 @@ theorem integrable_weightedGlobalGlue_compactSup_sq (hUm : Measurable U)
   let : CompactSpace K := isCompact_iff_compactSpace.mp hK
   obtain ⟨r, hr, hKr⟩ := hK.isBounded.subset_closedBall_lt 0 (0 : E)
   let V : C(E, ℝ) →L[ℝ] C(K, ℝ) :=
-    ContinuousMap.compCLM ℝ ℝ ⟨Subtype.val, continuous_subtype_val⟩
+    ContinuousMap.compCLM ℝ ℝ ⟨Subtype.val, continuous_subtypeVal⟩
   have hVm : Measurable (fun x : Π n, weightedGlobalState (E := E) n ↦
       V (weightedGlobalGlue x)) := V.continuous.measurable.comp measurable_weightedGlobalGlue
   have hBall := integrable_weightedGlobalGlue_ballSup_sq P U hUm hU0 hU2 hG r hr

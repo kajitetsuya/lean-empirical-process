@@ -395,7 +395,7 @@ private theorem dist_le_of_forall_abs_eval_sub_le {x y : BoundedMeasurable ℝ} 
   change ‖((x - y : BoundedMeasurable ℝ) : LInf ℝ)‖ ≤ c
   rw [Submodule.coe_sub]
   refine lp.norm_le_of_forall_le hc fun t => ?_
-  rw [lp.coeFn_sub, Pi.sub_apply, ← boundedMeasurableEval_apply,
+  rw [FunLike.coe_sub, Pi.sub_apply, ← boundedMeasurableEval_apply,
     ← boundedMeasurableEval_apply, Real.norm_eq_abs]
   exact h t
 

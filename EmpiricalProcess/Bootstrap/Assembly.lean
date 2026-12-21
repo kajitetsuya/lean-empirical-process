@@ -87,7 +87,7 @@ theorem norm_sub_realStep_coordVec_le_oscSup {ρ : T → T → ℝ} {δ : ℝ} {
     {jf : T → Fin m} (hjf : ∀ t, ρ t (φ (jf t)) < δ) (z : LInf T) :
     ‖z - realStep jf (coordVec φ z)‖ ≤ oscSup ρ δ z := by
   refine lp.norm_le_of_forall_le (oscSup_nonneg _ _ _) fun t => ?_
-  rw [lp.coeFn_sub, Pi.sub_apply, realStep_apply, Real.norm_eq_abs]
+  rw [FunLike.coe_sub, Pi.sub_apply, realStep_apply, Real.norm_eq_abs]
   exact abs_sub_le_oscSup z (hjf t)
 
 theorem continuous_min_two_norm_sub_proj (φ : Fin m → T) (jf : T → Fin m) :
@@ -220,7 +220,7 @@ theorem tendsto_integral_min_norm_sub_proj (ν : Measure (LInf T)) [IsProbabilit
     refine ⟨N, fun n hn => ?_⟩
     have hnorm : ‖z - realStep (jf n) (coordVec (φ n) z)‖ ≤ ε / 2 := by
       refine lp.norm_le_of_forall_le (half_pos hε).le fun t => ?_
-      rw [lp.coeFn_sub, Pi.sub_apply, realStep_apply, Real.norm_eq_abs]
+      rw [FunLike.coe_sub, Pi.sub_apply, realStep_apply, Real.norm_eq_abs]
       exact hzδ _ _ ((hjf n t).trans (hN n hn))
     have hmn : 0 ≤ min 2 ‖z - realStep (jf n) (coordVec (φ n) z)‖ :=
       le_min zero_le_two (norm_nonneg _)

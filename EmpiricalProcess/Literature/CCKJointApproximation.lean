@@ -58,20 +58,20 @@ private theorem tendsto_eLpNorm_sub_of_dominated {μ : Measure S} {H : S → ℝ
   have h2 : (2 : ℝ≥0∞).toReal = 2 := by norm_num
   have he : ∀ m, eLpNorm (a m - f) 2 μ = (∫⁻ x, ‖(a m - f) x‖ₑ ^ (2 : ℝ) ∂μ) ^ (1 / (2 : ℝ)) :=
     fun m => by
-      rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top
+      rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
         ((ham m).sub hfm).aestronglyMeasurable, h2]
   simp_rw [he]
   have hlint : Tendsto (fun m => ∫⁻ x, ‖(a m - f) x‖ₑ ^ (2 : ℝ) ∂μ) atTop (𝓝 0) := by
     have := tendsto_lintegral_of_dominated_convergence' (μ := μ)
       (F := fun m x => ‖(a m - f) x‖ₑ ^ (2 : ℝ)) (f := fun _ => 0)
       (fun x => ‖H x‖ₑ ^ (2 : ℝ))
-      (fun m => (((ham m).sub hfm).enorm.pow_const _).aemeasurable)
+      (fun m => (((ham m).sub hfm).eNorm.pow_const _).aemeasurable)
       (fun m => Eventually.of_forall fun x => by
         refine ENNReal.rpow_le_rpow ?_ (by norm_num)
-        rw [Pi.sub_apply, Real.enorm_eq_ofReal_abs, Real.enorm_eq_ofReal_abs]
+        rw [Pi.sub_apply, Real.eNorm_eq_ofReal_abs, Real.eNorm_eq_ofReal_abs]
         exact ENNReal.ofReal_le_ofReal ((hb m x).trans (le_abs_self _)))
       (by
-        have := lintegral_rpow_enorm_lt_top_of_eLpNorm'_lt_top (q := 2) (by norm_num)
+        have := lintegral_rpow_eNorm_lt_top_of_eLpNorm'_lt_top (q := 2) (by norm_num)
           (f := H) (μ := μ) (by
             have h := hH.eLpNorm_lt_top
             rwa [eLpNorm_eq_eLpNorm' two_ne_zero ENNReal.ofNat_ne_top hH.aestronglyMeasurable,
@@ -81,7 +81,7 @@ private theorem tendsto_eLpNorm_sub_of_dominated {μ : Measure S} {H : S → ℝ
         have h1 : Tendsto (fun m => a m x - f x) atTop (𝓝 0) := by
           simpa using (hlim x).sub_const (f x)
         have h3 := ((ENNReal.continuous_rpow_const (y := 2)).tendsto _).comp
-          ((continuous_enorm.tendsto _).comp h1)
+          ((continuous_eNorm.tendsto _).comp h1)
         simpa [Function.comp_def, ENNReal.zero_rpow_of_pos] using h3)
     simpa using this
   have h3 := ((ENNReal.continuous_rpow_const (y := 1 / 2)).tendsto _).comp hlint
@@ -406,9 +406,9 @@ theorem measureReal_allPairsModulus_gt_cckKn_le_of_jointApproximation [Nonempty 
     (fun d : D => hfm d) hFm (fun d : D => hfF d) hF2 hVCd hA hv
     (fun ω (d : D) => G ω d) (hG.comp_right Subtype.val) (fun d : D => hG0 d)
     (fun d e : D => hcov d e) hsig hsigb hFb hm hn
-  exact (measureReal_congr (heq.fun_comp (fun z =>
-    3 * (5 * (subGaussianConst.{u, w} : ℝ) + 2) *
-      (sig * (√(n : ℝ))⁻¹) * √(cckKn m n A b sig v) < z))).trans_le hp
+  refine le_trans (measureReal_congr ?_).le hp
+  filter_upwards [heq] with ω hω
+  simp only [hω]
 
 /-- The ordinary P-centered empirical shifted supremum admits the same
 countable restriction under CCK (2016), condition (A), p. 3635. The population

@@ -530,7 +530,7 @@ theorem exists_lintegral_wSup_compCloseDiffs_le :
     intro ξ
     rw [wSup, compCloseDiffs, iSup_image]
     refine iSup_congr fun p => iSup_congr fun _ => ?_
-    rw [Real.enorm_eq_ofReal_abs]
+    rw [Real.eNorm_eq_ofReal_abs]
     congr 2
     simp only [a, Pi.sub_apply, mul_sub, Finset.sum_sub_distrib, mul_comm]
   simp_rw [hwSup]
@@ -625,7 +625,7 @@ theorem exists_lintegral_wSup_compCloseDiffs_le :
         ⟨(s l, c s l), ⟨hspi l (mem_univ l), hcpi s hspi l (mem_univ l),
           (hcl l _ (hspi l (mem_univ l))).2⟩, rfl⟩
       refine le_trans ?_ (le_iSup₂_of_le (s l - c s l) hmem le_rfl)
-      rw [Real.enorm_eq_ofReal_abs]
+      rw [Real.eNorm_eq_ofReal_abs]
     calc _ ≤ ∫⁻ η, ENNReal.ofReal √K * ∑ l, wSup (closeDiffs P (𝓖 l) δ) (fun i => η (l, i)) y
           ∂gaussPi (ι × Fin n) := lintegral_mono hpt
       _ = ENNReal.ofReal √K * ∑ l, ∫⁻ η, wSup (closeDiffs P (𝓖 l) δ) (fun i => η (l, i)) y
@@ -666,7 +666,7 @@ theorem gaussAbsMean_ne_zero : gaussAbsMean ≠ 0 := by
     exact measure_singleton 0
   have h1 : (gaussianReal 0 1) {(0 : ℝ)}ᶜ = 0 := by
     refine measure_mono_null (fun x hx => ?_) (ae_iff.1 h)
-    simpa [enorm_eq_zero] using hx
+    simpa [eNorm_eq_zero] using hx
   have := measure_union_le (μ := gaussianReal 0 1) {(0 : ℝ)} {(0 : ℝ)}ᶜ
   rw [union_compl_self, measure_univ, h0, h1, add_zero] at this
   exact one_ne_zero (le_antisymm this zero_le)
@@ -693,7 +693,7 @@ theorem lintegral_symmetrizedSup_eq (hc : 𝓗.Countable) (hm : ∀ h ∈ 𝓗, 
     refine iSup_congr fun h => ?_
     rw [ENNReal.mul_iSup]
     refine iSup_congr fun _ => ?_
-    rw [enorm_mul, Real.enorm_of_nonneg (by positivity)]
+    rw [eNorm_mul, Real.eNorm_of_nonneg (by positivity)]
   have hJ : Measurable fun q : (Fin n → 𝒳) × (Fin n → Bool) =>
       wSup 𝓗 (fun i => boolSign (q.2 i)) q.1 :=
     measurable_wSup hc hm (fun i => boolSign_measurable.comp
@@ -1070,13 +1070,13 @@ theorem isCompEquicontinuous_of_gaussian {K : ℝ} {φ : (ι → ℝ) → ℝ} {
       rw [← div_eq_mul_inv, Real.sqrt_div_self', one_div]
     refine lt_of_lt_of_le ((ENNReal.ofReal_lt_ofReal_iff (hx.trans hlt)).2 hlt) ?_
     rw [heq, abs_mul, abs_of_nonneg (Real.sqrt_nonneg _),
-      ENNReal.ofReal_mul (Real.sqrt_nonneg _), ← Real.enorm_eq_ofReal_abs]
+      ENNReal.ofReal_mul (Real.sqrt_nonneg _), ← Real.eNorm_eq_ofReal_abs]
     exact mul_le_mul_of_nonneg_left (le_iSup₂_of_le h hh le_rfl) zero_le
   -- Step 2: Markov's inequality
   have hEm : Measurable (empiricalSup P 𝓗 n) := by
     refine Measurable.biSup _ h𝓗c fun h hh => ?_
     exact (measurable_const.mul (Finset.measurable_sum _ fun i _ =>
-      ((h𝓗m h hh).comp (measurable_pi_apply i)).sub measurable_const)).enorm
+      ((h𝓗m h hh).comp (measurable_pi_apply i)).sub measurable_const)).eNorm
   have hstep2 : Pn A ≤ (ENNReal.ofReal x)⁻¹ *
       (ENNReal.ofReal √n * ∫⁻ y, empiricalSup P 𝓗 n y ∂Pn) := by
     calc Pn A ≤ Pn {y | ENNReal.ofReal x ≤ ENNReal.ofReal √n * empiricalSup P 𝓗 n y} :=

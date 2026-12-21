@@ -693,7 +693,7 @@ private theorem operator_eval_sub_le
     (E : H →L[ℝ] lp (fun _ : Data ↦ ι → ℝ) ∞) (h k : H) (x : Data) (j : ι) :
     |(E h) x j - (E k) x j| ≤ max ‖E‖ 1 * ‖h - k‖ := by
   have heq : ((E (h - k)) x) j = (E h) x j - (E k) x j := by
-    rw [map_sub, lp.coeFn_sub]
+    rw [map_sub, FunLike.coe_sub]
     rfl
   calc
     _ = ‖((E (h - k)) x) j‖ := by rw [heq, Real.norm_eq_abs]

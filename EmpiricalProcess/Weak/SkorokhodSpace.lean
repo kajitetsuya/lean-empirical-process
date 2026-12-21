@@ -90,15 +90,15 @@ def cadlagLInf : Submodule ℝ (LInf T) where
   carrier := {z | IsCadlag (⇑z : T → ℝ)}
   add_mem' {z w} hz hw := by
     change IsCadlag _
-    rw [lp.coeFn_add]
+    rw [FunLike.coe_add]
     exact IsCadlag.add hz hw
   zero_mem' := by
     change IsCadlag _
-    rw [lp.coeFn_zero]
+    rw [FunLike.coe_zero]
     exact IsCadlag.const
   smul_mem' c z hz := by
     change IsCadlag _
-    rw [lp.coeFn_smul]
+    rw [FunLike.coe_smul]
     exact IsCadlag.const_smul c hz
 
 theorem mem_cadlagLInf {z : LInf T} : z ∈ cadlagLInf T ↔ IsCadlag (⇑z : T → ℝ) := Iff.rfl
@@ -168,7 +168,7 @@ theorem measurable_norm_sub_of_isRightContinuous {Ω : Type*} [mΩ : MeasurableS
       ext ω
       simp only [mem_preimage, mem_Iic, mem_iInter]
       have hrc : IsRightContinuous (⇑(X ω - z₀) : T → ℝ) := by
-        rw [lp.coeFn_sub]
+        rw [FunLike.coe_sub]
         exact (hX ω).sub hz₀
       rw [norm_le_iff_of_isRightContinuous hrc hS hq]
       simp
@@ -244,7 +244,7 @@ private theorem isCadlag_block (t : Icc a b) (δ : ℝ) :
       {s : Icc a b | (t : ℝ) + δ ≤ s}.indicator (fun _ => (1 : ℝ)) s :=
   (isCadlag_indicator_Ici t (1 : ℝ)).sub (isCadlag_indicator_of_isUpperSet
     (fun _ _ hxy hx => le_trans hx (Subtype.coe_le_coe.2 hxy))
-    (isClosed_le continuous_const continuous_subtype_val) (1 : ℝ))
+    (isClosed_le continuous_const continuous_subtypeVal) (1 : ℝ))
 
 private theorem block_apply {t : Icc a b} {δ : ℝ} (hδ : 0 < δ) (s : Icc a b) :
     (Ici t).indicator (fun _ => (1 : ℝ)) s -
@@ -325,7 +325,7 @@ theorem measurable_apply_ballSigma_Icc (t : Icc a b) :
       have hrc : ContinuousWithinAt (⇑(z : LInf (Icc a b))) (Ici t) t :=
         continuousWithinAt_Ioi_iff_Ici.1 ((mem_cadlagLInf.1 z.2).isRightContinuous t)
       have hG : {s | c + η / 2 < (z : LInf (Icc a b)) s} ∈ 𝓝[≥] t :=
-        hrc (Ioi_mem_nhds (by linarith))
+        hrc (Ioi_mem_nhds (show c + η / 2 < (z : LInf (Icc a b)) t by linarith))
       -- a block `[t, t + δₙ)` inside `hG`, with `δₙ < η / 2`
       obtain ⟨n, hnη, hnG⟩ : ∃ n, δ n < η / 2 ∧
           ∀ s : Icc a b, t ≤ s → (s : ℝ) < t + δ n → c + η / 2 < (z : LInf (Icc a b)) s := by
@@ -355,7 +355,7 @@ theorem measurable_apply_ballSigma_Icc (t : Icc a b) :
         have : θ ≤ 1 := min_le_right _ _
         have : (0 : ℝ) ≤ ‖(z : LInf (Icc a b))‖ + |c| := by positivity
         linarith) fun s => ?_) (by linarith)
-      rw [lp.coeFn_sub, Pi.sub_apply, he_apply, hga, Real.norm_eq_abs]
+      rw [FunLike.coe_sub, Pi.sub_apply, he_apply, hga, Real.norm_eq_abs]
       have hzs := abs_apply_le_norm (z : LInf (Icc a b)) s
       have hc := le_abs_self c
       have hc' := neg_abs_le c
@@ -373,7 +373,7 @@ theorem measurable_apply_ballSigma_Icc (t : Icc a b) :
     · rintro ⟨n, k, hlt⟩
       have h1 := abs_apply_le_norm ((z : LInf (Icc a b)) - (e n k : LInf (Icc a b))) t
       have hin : t ≤ t ∧ (t : ℝ) < t + δ n := ⟨le_rfl, by linarith [hδ n]⟩
-      rw [lp.coeFn_sub, Pi.sub_apply, he_apply, hga] at h1
+      rw [FunLike.coe_sub, Pi.sub_apply, he_apply, hga] at h1
       simp only [hin, and_self, ite_true, mul_one] at h1
       have h2 := lt_of_le_of_lt h1 hlt
       rw [abs_lt] at h2

@@ -112,7 +112,7 @@ theorem tsum_measure_growthDyadicEvent_ne_top {A : Type*} [MeasurableSpace A]
     rw [← ENNReal.ofReal_tsum_of_nonneg
       (fun n ↦ mul_nonneg hc (pow_nonneg (by norm_num) n)) (summable_growthDyadicMajorant c)]
     exact ENNReal.ofReal_ne_top
-  exact ne_of_lt ((ENNReal.tsum_le_tsum fun n ↦
+  exact ne_of_lt ((tsum_le_tsum fun n ↦
     measure_growthDyadicEvent_le P hF c hI hM n).trans_lt (lt_top_iff_ne_top.2 hs))
 
 /-- First Borel–Cantelli gives an eventual dyadic bound on ONE actual probability space.
@@ -268,7 +268,7 @@ theorem growthRepair_affine_bound {A : Type*} (F : A → C(E, ℝ)) (a : A) :
   · simpa only [growthRepair, ite_eq_left ha] using exists_affine_bound_of_dyadic (F a) ha
   · refine ⟨1, zero_lt_one, ?_⟩
     intro s
-    simp only [growthRepair, ite_eq_right ha, ContinuousMap.zero_apply, abs_zero, one_mul]
+    simp only [growthRepair, ite_eq_right ha, _root_.zero_apply, abs_zero, one_mul]
     exact add_nonneg zero_le_one (norm_nonneg s)
 
 /-- EVERY repaired path is uniformly subquadratic at spatial infinity. -/
@@ -290,7 +290,7 @@ theorem growthRepair_zero {A : Type*} (F : A → C(E, ℝ))
   classical
   by_cases ha : a ∈ growthEvent F
   · simp only [growthRepair, ite_eq_left ha, hF0 a]
-  · simp only [growthRepair, ite_eq_right ha, ContinuousMap.zero_apply]
+  · simp only [growthRepair, ite_eq_right ha, _root_.zero_apply]
 
 
 /-- The ball norm is the actual supremum on the FULL compact ball, with the usual zero

@@ -69,7 +69,7 @@ theorem radSupMean_pairDiff_le {P : Measure 𝒳} (𝓖 : Set (𝒳 → ℝ)) (�
   have hmem : f - g ∈ closeDiffs P 𝓖 δ := ⟨(f, g), ⟨hf, hg, hfg⟩, rfl⟩
   set a := ∑ i, boolSign (e i) * (f - g) (y i)
   calc ENNReal.ofReal |(√(k : ℝ))⁻¹ * a| = ENNReal.ofReal (Real.sqrt k) * ‖(k : ℝ)⁻¹ * a‖ₑ := by
-        rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_mul (Real.sqrt_nonneg _)]
+        rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_mul (Real.sqrt_nonneg _)]
         congr 1
         simp only [abs_mul, abs_inv, Nat.abs_cast, abs_of_nonneg (Real.sqrt_nonneg (k : ℝ))]
         rw [← mul_assoc, ← div_eq_mul_inv, Real.sqrt_div_self', one_div]

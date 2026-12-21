@@ -73,7 +73,7 @@ theorem hasGaussianLaw_integral_of_isGaussianProcess (hZ : IsGaussianProcess Z P
   have hg : Measurable g := (hZm.stronglyMeasurable.integral_prod_left (μ := μ)).measurable
   set A : ℕ → Ω × (ℕ → S) → ℝ := fun n p => (n : ℝ)⁻¹ * ∑ i ∈ range n, Z (p.2 i) p.1
   have hAm : ∀ n, Measurable (A n) := fun n =>
-    measurable_const.mul (Finset.measurable_sum _ fun i _ =>
+    measurable_const.mul (Finset.measurable_sum (Finset.range n) fun i _ =>
       hZm.comp (f := fun p : Ω × (ℕ → S) => (p.2 i, p.1))
         (((measurable_pi_apply i).comp measurable_snd).prodMk measurable_fst))
   have hfm : ∀ ω, Measurable fun s => Z s ω := fun ω =>

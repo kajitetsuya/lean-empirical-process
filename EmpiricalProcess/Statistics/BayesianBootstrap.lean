@@ -135,10 +135,10 @@ theorem continuous_multProcLInf_weights (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G
   have hlin : IsLinearMap ℝ fun ξ : Fin n → ℝ => multProcLInf hG (fun i => (ξ i, x i)) := by
     refine ⟨fun a b => ?_, fun c a => ?_⟩
     · ext f
-      simp only [lp.coeFn_add, Pi.add_apply, multProcLInf_apply, add_mul,
+      simp only [FunLike.coe_add, Pi.add_apply, multProcLInf_apply, add_mul,
         Finset.sum_add_distrib, mul_add]
     · ext f
-      simp only [lp.coeFn_smul, Pi.smul_apply, multProcLInf_apply, smul_eq_mul, Finset.mul_sum]
+      simp only [FunLike.coe_smul, Pi.smul_apply, multProcLInf_apply, smul_eq_mul, Finset.mul_sum]
       exact Finset.sum_congr rfl fun i _ => by ring
   exact (hlin.mk' _).continuous_of_finiteDimensional
 
@@ -183,7 +183,7 @@ theorem bayesBootProc_eq_smul (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) {n : �
   have hn : (n : ℝ) ≠ 0 := fun h => hy (by rw [h, inv_zero, zero_mul])
   have hS0 : ∑ j, y j ≠ 0 := fun h => hy (by rw [h, mul_zero])
   ext f
-  simp only [bayesBootProc, multProcLInf_apply, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul]
+  simp only [bayesBootProc, multProcLInf_apply, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul]
   have hS : ∑ j, y j / m = (∑ j, y j) / m := (Finset.sum_div _ _ _).symm
   rw [hS]
   conv_rhs => rw [mul_left_comm, Finset.mul_sum]
@@ -404,7 +404,8 @@ theorem tendsto_measure_abs_mean_div_sub_one_gt (R : Measure ℝ) [IsProbability
     intro n hn
     have hsq : 0 < √(n : ℝ) := Real.sqrt_pos.2 (by exact_mod_cast hn)
     have hpi : (Measure.pi fun _ : Fin n => R).map (fun y i => y i / m - 1) =
-        Measure.pi fun _ : Fin n => Q := Measure.pi_map_pi (fun _ => hmeas.aemeasurable)
+        Measure.pi fun _ : Fin n => Q := Measure.pi_map_pi
+          (μ := fun _ : Fin n => R) (f := fun _ y => y / m - 1) (fun _ => hmeas.aemeasurable)
     set T : (Fin n → ℝ) → ℝ := fun ξ => (√(n : ℝ))⁻¹ * ∑ i, ξ i with hT
     have hTm : Measurable T := by fun_prop
     set S := {ξ : Fin n → ℝ | ENNReal.ofReal (η * √(n : ℝ)) ≤ ENNReal.ofReal |T ξ|} with hS

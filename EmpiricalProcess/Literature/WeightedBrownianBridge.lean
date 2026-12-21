@@ -254,7 +254,7 @@ theorem map_coordVec_eq_of_weakConv_weightedEmpProc {φ : ℝ → ℝ} (hφ : Me
     {k : ℕ} (c : Fin k → ℝ) :
     (L.map Subtype.val).map (coordVec c) =
       multivariateGaussian 0 (Matrix.of fun j l => weightedBridgeCov P φ (c j) (c l)) := by
-  have h1 := (hL.map continuous_subtype_val).map (continuous_coordVec c)
+  have h1 := (hL.map continuous_subtypeVal).map (continuous_coordVec c)
   have h2 := weakConv_coordVec_empProcLInfOf hB measurable_of_mem_weightedIndicatorClass
     (memLp_of_mem_weightedIndicatorClass P) (fun j => weightedIndicatorFn φ (c j))
   have heq : (fun n ω => coordVec (fun j => weightedIndicatorFn φ (c j))
@@ -293,7 +293,7 @@ theorem isCenteredGaussianProcess_of_weakConv_weightedEmpProc {φ : ℝ → ℝ}
   have h := isCenteredGaussianProcess_coord_of_map_coordVec_eq
     (fun _ c => posSemidef_weightedBridgeCov P φ c)
     (fun _ c => map_coordVec_eq_of_weakConv_weightedEmpProc P hφ hB hL c)
-  exact h.comp_of_map measurable_subtype_coe fun t => (continuous_apply_linf t).measurable
+  exact h.comp_of_map measurable_subtypeVal fun t => (continuous_apply_linf t).measurable
 
 /-- The same identification on `ℓ^∞(ℝ)`: under the image `L ∘ ι⁻¹` of `L` by the inclusion
 `ι : B_m(ℝ) → ℓ^∞(ℝ)`, the coordinate process is centred Gaussian with kernel
@@ -313,7 +313,7 @@ theorem isTight_map_val_of_compl {L : Measure (BoundedMeasurable ℝ)} [IsProbab
     (hLt : ∀ η : ℝ, 0 < η → ∃ C, IsCompact C ∧ L Cᶜ ≤ ENNReal.ofReal η) :
     ∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf ℝ), IsCompact K ∧
       ENNReal.ofReal (1 - ε) ≤ L.map Subtype.val K := by
-  refine isTight_map_of_continuous (fun ε hε => ?_) continuous_subtype_val
+  refine isTight_map_of_continuous (fun ε hε => ?_) continuous_subtypeVal
   obtain ⟨C, hC, hLC⟩ := hLt ε hε
   exact ⟨C, hC, ofReal_one_sub_le_of_compl_le L hC.isClosed.measurableSet hε.le hLC⟩
 
@@ -333,11 +333,11 @@ theorem eq_of_isCenteredGaussianProcess_weightedBridgeCov {φ : ℝ → ℝ}
     W₁ = W₂ := by
   have hY : ∀ t, Measurable fun z : LInf ℝ => z t := fun t => (continuous_apply_linf t).measurable
   have e := eq_of_isCenteredGaussianProcess_coord
-    (h₁.map_of_comp (Y := fun t (z : LInf ℝ) => z t) measurable_subtype_coe hY)
-    (h₂.map_of_comp (Y := fun t (z : LInf ℝ) => z t) measurable_subtype_coe hY)
+    (h₁.map_of_comp (Y := fun t (z : LInf ℝ) => z t) measurable_subtypeVal hY)
+    (h₂.map_of_comp (Y := fun t (z : LInf ℝ) => z t) measurable_subtypeVal hY)
     (isTight_map_val_of_compl ht₁) (isTight_map_val_of_compl ht₂)
   have hE : MeasurableEmbedding (Subtype.val : BoundedMeasurable ℝ → LInf ℝ) :=
-    MeasurableEmbedding.subtype_coe isClosed_boundedMeasurableSubmodule.measurableSet
+    MeasurableEmbedding.subtypeVal isClosed_boundedMeasurableSubmodule.measurableSet
   rw [← hE.comap_map W₁, ← hE.comap_map W₂, e]
 
 /-- **Uniqueness, statement for the limit**: if `Zₙ ⇝ L` with `L` tight and `W` is any tight

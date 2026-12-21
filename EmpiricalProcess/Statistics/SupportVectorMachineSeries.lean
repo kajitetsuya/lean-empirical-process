@@ -416,7 +416,7 @@ theorem iSup_enorm_symmEmpProc_eq {n : ℕ} {𝒴 : Type*} (z : Fin n → 𝒴) 
     {ι : Type*} (S : Set ι) (f : ι → 𝒴 → ℝ) :
     ⨆ θ ∈ S, ‖symmEmpProc z e (f θ)‖ₑ =
       ‖(√(n : ℝ))⁻¹‖ₑ * ⨆ θ ∈ S, ‖∑ i, boolSign (e i) * f θ (z i)‖ₑ := by
-  simp only [ENNReal.mul_iSup, symmEmpProc, enorm_mul]
+  simp only [ENNReal.mul_iSup, symmEmpProc, eNorm_mul]
 
 /-- **The contraction step of Example 3.4.37** (p. 473): for the hinge loss
 `m_θ(x, y) = (1 − yθ(x))⁺`, any set `S` of classifiers and any `θₙ`,
@@ -710,7 +710,7 @@ theorem lintegral_seriesBound_le {n : ℕ} (ν : Measure (Fin n → 𝒳 × Bool
   · refine (lintegral_rpow_half_le ν hTm.aemeasurable).trans ?_
     gcongr
     rw [hTeq, lintegral_tsum fun j => (((hE (j + N)).ennreal_ofReal).const_mul _).aemeasurable]
-    refine ENNReal.tsum_le_tsum fun j => ?_
+    refine tsum_le_tsum fun j => ?_
     rw [lintegral_const_mul _ (hE (j + N)).ennreal_ofReal]
     gcongr
     exact lintegral_ofReal_empMeanSq_le ν P hmarg (hψ (j + N))

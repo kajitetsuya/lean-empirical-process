@@ -416,13 +416,13 @@ theorem ermEnv_eq {θ0 δ : ℝ} (hδ : 0 ≤ δ) (z : Bool × ℝ) :
   unfold ermEnv
   by_cases h1 : z.2 < θ0 - δ
   · rw [ltInd_of_lt h1, ltInd_of_lt (h1.trans_le (by linarith)),
-      indicator_of_notMem (fun h => (not_le.2 h1) h.1)]; ring
+      indicator_of_notMem (show z.2 ∉ Ico (θ0 - δ) (θ0 + δ) from fun h => (not_le.2 h1) h.1)]; ring
   by_cases h2 : z.2 < θ0 + δ
   · rw [ltInd_of_le (not_lt.1 h1), ltInd_of_lt h2,
       indicator_of_mem (show z.2 ∈ Ico (θ0 - δ) (θ0 + δ) from ⟨not_lt.1 h1, h2⟩)]
     simp
   · rw [ltInd_of_le (not_lt.1 h1), ltInd_of_le (not_lt.1 h2),
-      indicator_of_notMem (fun h => h2 h.2)]; ring
+      indicator_of_notMem (show z.2 ∉ Ico (θ0 - δ) (θ0 + δ) from fun h => h2 h.2)]; ring
 
 /-- The envelope bounds the class `𝒟^δ`: `|m(z, θ) − m(z, θ₀)| ≤ d̄^δ(z)` for `|θ − θ₀| ≤ δ`. -/
 theorem abs_ermCrit_sub_le_ermEnv {θ θ0 δ : ℝ} (h : |θ - θ0| ≤ δ) (z : Bool × ℝ) :
@@ -619,7 +619,7 @@ theorem measurable_indepSignedSup_of_approx {𝒳' T : Type*} [MeasurableSpace �
   have hFm : Measurable F := by
     refine Measurable.biSup _ hS fun s _ => Measurable.biSup _ hS fun t _ =>
       Measurable.iSup_Prop _ ?_
-    refine (Finset.measurable_sum _ fun i _ => ?_).enorm
+    refine (Finset.measurable_sum _ fun i _ => ?_).eNorm
     exact (((hWm i s).comp (measurable_pi_apply i)).sub
       ((hWm i t).comp (measurable_pi_apply i))).const_mul _
   have heq : (fun x => indepSignedSup (closePairIncr W δ) (x, e)) = F := by
@@ -632,7 +632,7 @@ theorem measurable_indepSignedSup_of_approx {𝒳' T : Type*} [MeasurableSpace �
       have hdist : ∀ᶠ j in atTop, dist (u j) (v j) < δ :=
         (hu.dist hv).eventually (gt_mem_nhds hst)
       have hlim : Tendsto (fun j => ‖g x (u j) (v j)‖ₑ) atTop (𝓝 ‖g x s t‖ₑ) := by
-        refine (continuous_enorm.tendsto _).comp ?_
+        refine (continuous_eNorm.tendsto _).comp ?_
         exact tendsto_finsetSum _ fun i _ => ((hWu i (x i)).sub (hWv i (x i))).const_mul _
       show ‖∑ i, boolSign (e i) * closePairIncr W δ i (x i) ⟨(s, t), hst⟩‖ₑ ≤ F x
       have hgst : ∑ i, boolSign (e i) * closePairIncr W δ i (x i) ⟨(s, t), hst⟩ = g x s t := rfl
@@ -1090,7 +1090,8 @@ theorem tendsto_near_ermEstimator (P : Measure (Bool × ℝ)) {Θ : Set ℝ} (h�
         (n : ℝ)⁻¹ * ∑ i, ermCrit θ (x i)}) atTop (𝓝 0) := by
   refine tendsto_const_nhds.congr fun n => ?_
   symm
-  convert measure_empty (μ := Measure.pi fun _ : Fin n => P)
+  refine Eq.trans ?_ (measure_empty (μ := Measure.pi fun _ : Fin n => P))
+  apply congrArg (fun s => (Measure.pi fun _ : Fin n => P) s)
   ext x
   simp only [mem_ofPred_eq, mem_empty_iff_false, iff_false, not_exists, not_and, not_lt]
   intro θ hθ
@@ -1170,7 +1171,7 @@ noncomputable def ermExample : Measure (Bool × ℝ) :=
 theorem ermExample_apply {S : Set (Bool × ℝ)} (hS : MeasurableSet S) :
     ermExample S = unitWithDensity (fun x => x) (Prod.mk true ⁻¹' S) +
       unitWithDensity (fun x => 1 - x) (Prod.mk false ⁻¹' S) := by
-  rw [ermExample, Measure.add_apply, Measure.map_apply measurable_prodMk_left hS,
+  rw [ermExample, _root_.add_apply, Measure.map_apply measurable_prodMk_left hS,
     Measure.map_apply measurable_prodMk_left hS]
 
 theorem integral_id_zero_to (θ : ℝ) : ∫ x in (0 : ℝ)..θ, x = θ ^ 2 / 2 := by

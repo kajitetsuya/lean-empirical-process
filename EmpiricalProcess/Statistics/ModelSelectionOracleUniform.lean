@@ -74,9 +74,9 @@ theorem measure_iUnion₂_union_iUnion_le [Countable K] {x : K → ℝ}
     ring_nf
   have h1 : μ (⋃ k, ⋃ k', A k k') ≤ c :=
     calc μ (⋃ k, ⋃ k', A k k') ≤ ∑' k, μ (⋃ k', A k k') := measure_iUnion_le _
-      _ ≤ ∑' k, ∑' k', μ (A k k') := ENNReal.tsum_le_tsum fun k => measure_iUnion_le _
+      _ ≤ ∑' k, ∑' k', μ (A k k') := tsum_le_tsum fun k => measure_iUnion_le _
       _ ≤ ∑' k, ∑' k', a k * (a k' * c) :=
-          ENNReal.tsum_le_tsum fun k => ENNReal.tsum_le_tsum fun k' => (hA k k').trans
+          tsum_le_tsum fun k => tsum_le_tsum fun k' => (hA k k').trans
             (le_of_eq (he2 k k'))
       _ = (∑' k, a k) * ((∑' k', a k') * c) := by
           rw [← ENNReal.tsum_mul_right]
@@ -86,7 +86,7 @@ theorem measure_iUnion₂_union_iUnion_le [Countable K] {x : K → ℝ}
       _ = c := by rw [one_mul, one_mul]
   have h2 : μ (⋃ k, B k) ≤ c :=
     calc μ (⋃ k, B k) ≤ ∑' k, μ (B k) := measure_iUnion_le _
-      _ ≤ ∑' k, a k * c := ENNReal.tsum_le_tsum fun k => (hB k).trans (le_of_eq (he1 k))
+      _ ≤ ∑' k, a k * c := tsum_le_tsum fun k => (hB k).trans (le_of_eq (he1 k))
       _ = (∑' k, a k) * c := ENNReal.tsum_mul_right
       _ ≤ 1 * c := by gcongr
       _ = c := one_mul _
@@ -105,7 +105,7 @@ section Arith
 private theorem log_le_ten' : log 9882 ≤ 10 := by
   rw [Real.log_le_iff_le_exp (by norm_num)]
   have h := Real.exp_one_gt_d9
-  have h10 : exp 10 = exp 1 ^ 10 := by rw [← Real.exp_nat_mul]; norm_num
+  have h10 : exp 10 = exp 1 ^ 10 := by rw [← Real.exp_natCast_mul]; norm_num
   rw [h10]
   have : (2.7 : ℝ) ^ 10 ≤ exp 1 ^ 10 := pow_le_pow_left₀ (by norm_num) (by linarith) 10
   norm_num at this ⊢

@@ -92,13 +92,13 @@ theorem rightLim_add_of_mem_regLInf (hα : α ∈ regLInf) (hβ : β ∈ regLInf
     rightLim (⇑(α + β)) x = rightLim (⇑α) x + rightLim (⇑β) x := by
   obtain ⟨a, ha⟩ := (mem_regLInf.1 hα).right x
   obtain ⟨b, hb⟩ := (mem_regLInf.1 hβ).right x
-  rw [rightLim_eq_of_tendsto ha, rightLim_eq_of_tendsto hb, lp.coeFn_add]
+  rw [rightLim_eq_of_tendsto ha, rightLim_eq_of_tendsto hb, FunLike.coe_add]
   exact rightLim_eq_of_tendsto (ha.add hb)
 
 theorem rightLim_smul_of_mem_regLInf (hα : α ∈ regLInf) (c x : ℝ) :
     rightLim (⇑(c • α)) x = c * rightLim (⇑α) x := by
   obtain ⟨a, ha⟩ := (mem_regLInf.1 hα).right x
-  rw [rightLim_eq_of_tendsto ha, lp.coeFn_smul]
+  rw [rightLim_eq_of_tendsto ha, FunLike.coe_smul]
   exact rightLim_eq_of_tendsto (ha.const_smul c)
 
 /-- **The cut of a regulated direction**: `u ↦ 1{u > s} (α(u+) − α(s+))`. For `α` of bounded
@@ -124,13 +124,13 @@ theorem cutReg_apply (hα : α ∈ regLInf) (s u : ℝ) :
 theorem cutReg_add (hα : α ∈ regLInf) (hβ : β ∈ regLInf) (s : ℝ) :
     cutReg (α + β) s = cutReg α s + cutReg β s := by
   ext u
-  rw [lp.coeFn_add, Pi.add_apply, cutReg_apply (regLInf.add_mem hα hβ), cutReg_apply hα,
+  rw [FunLike.coe_add, Pi.add_apply, cutReg_apply (regLInf.add_mem hα hβ), cutReg_apply hα,
     cutReg_apply hβ, rightLim_add_of_mem_regLInf hα hβ, rightLim_add_of_mem_regLInf hα hβ]
   split_ifs <;> ring
 
 theorem cutReg_smul (hα : α ∈ regLInf) (c s : ℝ) : cutReg (c • α) s = c • cutReg α s := by
   ext u
-  rw [lp.coeFn_smul, Pi.smul_apply, cutReg_apply (regLInf.smul_mem c hα), cutReg_apply hα,
+  rw [FunLike.coe_smul, Pi.smul_apply, cutReg_apply (regLInf.smul_mem c hα), cutReg_apply hα,
     rightLim_smul_of_mem_regLInf hα, rightLim_smul_of_mem_regLInf hα, smul_eq_mul]
   split_ifs <;> ring
 
@@ -243,7 +243,7 @@ theorem hadamardDiff_cutLeft (M s : ℝ) :
       intro n
       have e : ⇑(h n) = fun x => (t n)⁻¹ * ((⇑(A + t n • h n) - ⇑A) x) := by
         funext x
-        simp only [lp.coeFn_add, lp.coeFn_smul, Pi.sub_apply, Pi.add_apply, Pi.smul_apply,
+        simp only [FunLike.coe_add, FunLike.coe_smul, Pi.sub_apply, Pi.add_apply, Pi.smul_apply,
           smul_eq_mul, add_sub_cancel_left]
         field_simp [ht n]
       rw [e]
@@ -296,7 +296,6 @@ theorem prodIntFromDeriv_apply (hA : BoundedVariationOn (⇑A) univ) {α : LInf 
     (boundedVariationOn_cutLeft hα s), stieltjesInt_cutLeft hα s _ measurableSet_Iic,
     Iic_inter_Ioi]
   refine stieltjesInt_congr_fun fun u hu => ?_
-  simp only
   rw [prodIntFrom_cutLeft hA hu.1.le]
   rfl
 
@@ -308,12 +307,12 @@ section NonVacuity
 
 theorem cutLeft_zero (s : ℝ) : cutLeft 0 s = 0 := by
   have h0 : BoundedVariationOn (⇑(0 : LInf ℝ)) univ := by
-    rw [lp.coeFn_zero]; exact boundedVariationOn_const 0
+    rw [FunLike.coe_zero]; exact boundedVariationOn_const 0
   rw [cutLeft_eq_cutReg h0]
   ext u
   have hr : ∀ x, rightLim (⇑(0 : LInf ℝ)) x = 0 := fun x => by
-    rw [lp.coeFn_zero]; exact rightLim_eq_of_tendsto tendsto_const_nhds
-  rw [cutReg_apply (zero_mem _), hr, hr, lp.coeFn_zero]
+    rw [FunLike.coe_zero]; exact rightLim_eq_of_tendsto tendsto_const_nhds
+  rw [cutReg_apply (zero_mem _), hr, hr, FunLike.coe_zero]
   simp
 
 /-- **A non-degenerate derivative of the two-parameter product integral**: at `A = 0` (where
@@ -322,7 +321,7 @@ the derivative of `A ↦ φ(A)(0, ·]` at `t = 2` is `∫_{(0, 2]} dα = α(2+) 
 example exercises only the cut; the next one exercises the product-integral kernel. -/
 example : prodIntDeriv (cutLeft 0 0) (cutReg (indLInf (Iio 1)) 0) 2 = -1 := by
   have h0 : BoundedVariationOn (⇑(0 : LInf ℝ)) univ := by
-    rw [lp.coeFn_zero]; exact boundedVariationOn_const 0
+    rw [FunLike.coe_zero]; exact boundedVariationOn_const 0
   have hα : BoundedVariationOn (⇑(indLInf (Iio 1))) univ :=
     boundedVariationOn_indLInf (Or.inr (Or.inr ⟨1, rfl⟩))
   have hP : ∀ s, prodIntFrom 0 s = oneLInf := fun s => by

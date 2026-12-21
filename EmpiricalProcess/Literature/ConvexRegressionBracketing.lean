@@ -93,7 +93,7 @@ theorem glueLayers_eq_sum {m : ℕ} (ℓ : X → Fin m) (σ : Fin m → X → �
   rw [Finset.sum_apply, Finset.sum_eq_single (ℓ x)]
   · simp [glueLayers]
   · intro k _ hk
-    exact indicator_of_notMem (fun h => hk h.symm) _
+    exact indicator_of_notMem (show x ∉ ℓ ⁻¹' {k} from fun h => hk (Eq.symm h)) _
   · simp
 
 theorem measurable_glueLayers {m : ℕ} {ℓ : X → Fin m} (hℓ : ∀ k, MeasurableSet (ℓ ⁻¹' {k}))
@@ -115,7 +115,7 @@ theorem eLpNorm_glueLayers_const_le {Q : Measure X} {p : ℝ≥0∞} (hp : 1 ≤
   rw [glueLayers_eq_sum]
   refine (eLpNorm_sum_le hp).trans (Finset.sum_le_sum fun k _ => ?_)
   refine (eLpNorm_indicator_const_le _ p (hℓ k).nullMeasurableSet).trans_eq ?_
-  rw [Real.enorm_eq_ofReal (hε k)]
+  rw [Real.eNorm_eq_ofReal (hε k)]
 
 /-- **Brackets glued along a finite measurable partition.** Let `ℓ : X → Fin m` have
 measurable fibres `A_k = ℓ⁻¹{k}`, and for each `k` let `S k` be a finite set of measurable
@@ -140,9 +140,10 @@ theorem lpBracketingNumber_le_prod_of_layerNets {Q : Measure X} [IsFiniteMeasure
   have h := lpBracketingNumber_le_of_net (Q := Q) (F := F) (Fintype.piFinset S)
     (g := glueLayers ℓ) (w := glueLayers ℓ fun k _ => ε k)
     (fun σ hσ => measurable_glueLayers hℓ fun k => hSm k _ (Fintype.mem_piFinset.1 hσ k))
-    (fun σ hσ => memLp_glueLayers hℓ fun k => hSL k _ (Fintype.mem_piFinset.1 hσ k))
+    (fun σ hσ => (memLp_glueLayers hℓ fun k => hSL k _
+      (Fintype.mem_piFinset.1 hσ k)).eLpNorm_lt_top)
     (measurable_glueLayers hℓ fun _ => measurable_const)
-    (memLp_glueLayers hℓ fun _ => memLp_const _) (fun x => hε _)
+    (memLp_glueLayers hℓ fun _ => memLp_const _).eLpNorm_lt_top (fun x => hε _)
     (fun f hf => ?_) (lt_of_le_of_lt (by gcongr; exact eLpNorm_glueLayers_const_le hp hℓ hε) hη)
   · rw [Fintype.card_piFinset] at h
     exact_mod_cast h
@@ -345,7 +346,7 @@ theorem exists_innerLayerNet {Ω : Set (EuclideanSpace ℝ (Fin d))} (hΩ : IsCo
     obtain ⟨S0, hS0F, hnet0, hcard0⟩ := exists_supNet_boundedLipschitzConvexClass
       (hΩ.of_isClosed_subset hΩ'c hΩ'Ω) (hΩ'Ω.trans hΩR) hL hε hεD (B := Γ)
     set A : Set Ω := {y | (y : EuclideanSpace ℝ (Fin d)) ∈ Ω'}
-    have hA : MeasurableSet A := (hΩ'c.preimage continuous_subtype_val).measurableSet
+    have hA : MeasurableSet A := (hΩ'c.preimage continuous_subtypeVal).measurableSet
     let cut : (EuclideanSpace ℝ (Fin d) → ℝ) → Ω → ℝ := fun g => A.piecewise (fun y => g y) 0
     refine ⟨S0.image cut, ?_, ?_, ?_⟩
     · intro g' hg'
@@ -523,7 +524,7 @@ theorem lpBracketingNumber_boundedConvexClass_le_dyadic
   classical
   set ρ : Ω → ℝ := fun y => infDist (y : EuclideanSpace ℝ (Fin d)) Ωᶜ with hρdef
   have hρ : Measurable ρ :=
-    ((continuous_infDist_pt _).comp continuous_subtype_val).measurable
+    ((continuous_infDist_pt _).comp continuous_subtypeVal).measurable
   set ℓ := dyadicLayer ρ Δ K
   have hℓ : ∀ k, MeasurableSet (ℓ ⁻¹' {k}) := fun k =>
     measurable_dyadicLayer hρ Δ K (measurableSet_singleton k)
@@ -822,7 +823,7 @@ theorem isFiniteMeasure_volume_comap_subtype {Ω : Set (EuclideanSpace ℝ (Fin 
     (hΩ : IsCompact Ω) :
     IsFiniteMeasure (volume.comap (Subtype.val : Ω → EuclideanSpace ℝ (Fin d))) := by
   refine ⟨?_⟩
-  rw [(MeasurableEmbedding.subtype_coe hΩ.isClosed.measurableSet).comap_apply, image_univ,
+  rw [(MeasurableEmbedding.subtypeVal hΩ.isClosed.measurableSet).comap_apply, image_univ,
     Subtype.range_coe]
   exact hΩ.measure_lt_top
 
@@ -847,7 +848,7 @@ theorem l1BracketingNumber_boundedConvexClass_volume_le (hd : 0 < d)
       @lpBracketingNumber Ω _ (volume.comap (Subtype.val : Ω → EuclideanSpace ℝ (Fin d))) 1
         (ENNReal.ofReal η) ((fun f (y : Ω) => f y) '' boundedConvexClass Ω Γ) ≤ N := by
   have := isFiniteMeasure_volume_comap_subtype hΩ
-  have hemb := MeasurableEmbedding.subtype_coe hΩ.isClosed.measurableSet
+  have hemb := MeasurableEmbedding.subtypeVal hΩ.isClosed.measurableSet
   have hfin : volume Ω ≠ ⊤ := hΩ.measure_lt_top.ne
   set V := (volume Ω).toReal
   refine l1BracketingNumber_boundedConvexClass_le hΩ hΩR hR hΓ hΔ hK hθ
@@ -932,7 +933,7 @@ example (η : ℝ) (hη : 0 < η) :
     exact hw'.le
   have hmeas : MeasurableSet
       {y : Ω | infDist (y : EuclideanSpace ℝ (Fin 2)) Ωᶜ ≤ 1 / 2 / 2 ^ 1} :=
-    measurableSet_le ((continuous_infDist_pt _).comp continuous_subtype_val).measurable
+    measurableSet_le ((continuous_infDist_pt _).comp continuous_subtypeVal).measurable
       measurable_const
   have hstrip : Measure.dirac c
       {y : Ω | infDist (y : EuclideanSpace ℝ (Fin 2)) Ωᶜ ≤ 1 / 2 / 2 ^ 1} = 0 := by

@@ -534,7 +534,7 @@ theorem quadTransportCost_zero_left_toReal (ν : Measure E) :
     have hπ0 : π = 0 := by
       have h1 := congrArg (fun κ : Measure E => κ Set.univ) hπ.map_fst
       simp only [Measure.map_apply measurable_fst MeasurableSet.univ, Set.preimage_univ,
-        Measure.coe_zero, Pi.zero_apply] at h1
+        FunLike.coe_zero, Pi.zero_apply] at h1
       exact Measure.measure_univ_eq_zero.1 h1
     have : quadTransportCost 0 ν = 0 := by
       refine le_antisymm ((iInf₂_le π hπ).trans ?_) bot_le
@@ -553,7 +553,7 @@ theorem quadTransportCost_zero_right_toReal (ν : Measure E) :
     have hπ0 : π = 0 := by
       have h1 := congrArg (fun κ : Measure E => κ Set.univ) hπ.map_snd
       simp only [Measure.map_apply measurable_snd MeasurableSet.univ, Set.preimage_univ,
-        Measure.coe_zero, Pi.zero_apply] at h1
+        FunLike.coe_zero, Pi.zero_apply] at h1
       exact Measure.measure_univ_eq_zero.1 h1
     have : quadTransportCost ν 0 = 0 := by
       refine le_antisymm ((iInf₂_le π hπ).trans ?_) bot_le
@@ -662,8 +662,8 @@ omit [InnerProductSpace ℝ E] [SecondCountableTopology E] [MeasurableSpace E] [
 theorem continuous_targetPot_uncurry :
     Continuous fun p : potSet L R y₀ × L => targetPot p.1 p.2 := by
   have h : Continuous fun p : potSet L R y₀ × L => (p.1 : L →ᵇ ℝ) p.2 :=
-    continuous_eval.comp ((continuous_subtype_val.comp continuous_fst).prodMk continuous_snd)
-  exact ((continuous_subtype_val.comp continuous_snd).norm.pow 2).sub (continuous_const.mul h)
+    continuous_eval.comp ((continuous_subtypeVal.comp continuous_fst).prodMk continuous_snd)
+  exact ((continuous_subtypeVal.comp continuous_snd).norm.pow 2).sub (continuous_const.mul h)
 
 omit [InnerProductSpace ℝ E] [SecondCountableTopology E] [MeasurableSpace E] [BorelSpace E]
   [CompactSpace L] [Nonempty L] in
@@ -691,21 +691,21 @@ theorem exists_measurable_dualObj₂_argmax :
       dualObj₂ samplePot targetPot (fun _ => 0) n m θ p.1 p.2 := by
     intro n m p
     have h1 : ∀ j, Continuous fun θ : potSet L R y₀ => samplePot θ (p.1 j) := fun j =>
-      continuous_samplePot_uncurry.comp (continuous_id.prodMk continuous_const)
+      (continuous_samplePot_uncurry (L := L) (R := R) (y₀ := y₀) (A := L)).comp (continuous_id.prodMk (continuous_const (y := p.1 j)))
     have h2 : ∀ j, Continuous fun θ : potSet L R y₀ => targetPot θ (p.2 j) := fun j =>
-      continuous_targetPot_uncurry.comp (continuous_id.prodMk continuous_const)
-    exact ((continuous_const.mul (continuous_finsetSum _ fun j _ => h1 j)).add
-      (continuous_const.mul (continuous_finsetSum _ fun j _ => h2 j))).add continuous_const
+      (continuous_targetPot_uncurry (L := L) (R := R) (y₀ := y₀)).comp (continuous_id.prodMk (continuous_const (y := p.2 j)))
+    exact ((continuous_const.mul (continuous_finsetSum (Finset.range n) fun j _ => h1 j)).add
+      (continuous_const.mul (continuous_finsetSum (Finset.range m) fun j _ => h2 j))).add continuous_const
   have hm : ∀ (n m : ℕ) (θ : potSet L R y₀), Measurable fun p : (ℕ → L) × (ℕ → L) =>
       dualObj₂ samplePot targetPot (fun _ => 0) n m θ p.1 p.2 := by
     intro n m θ
     have h1 : Measurable (samplePot θ : L → ℝ) :=
-      (continuous_samplePot_uncurry.comp (continuous_const.prodMk continuous_id)).measurable
+      ((continuous_samplePot_uncurry (L := L) (R := R) (y₀ := y₀) (A := L)).comp ((continuous_const (y := θ)).prodMk continuous_id)).measurable
     have h2 : Measurable (targetPot θ) :=
-      (continuous_targetPot_uncurry.comp (continuous_const.prodMk continuous_id)).measurable
-    exact ((measurable_const.mul (Finset.measurable_sum _ fun j _ =>
+      ((continuous_targetPot_uncurry (L := L) (R := R) (y₀ := y₀)).comp ((continuous_const (y := θ)).prodMk continuous_id)).measurable
+    exact ((measurable_const.mul (Finset.measurable_sum (Finset.range n) fun j _ =>
       h1.comp ((measurable_pi_apply j).comp measurable_fst))).add
-      (measurable_const.mul (Finset.measurable_sum _ fun j _ =>
+      (measurable_const.mul (Finset.measurable_sum (Finset.range m) fun j _ =>
         h2.comp ((measurable_pi_apply j).comp measurable_snd)))).add measurable_const
   choose s hsm hs using fun n m => exists_measurable_forall_le_of_compactSpace (hc n m) (hm n m)
   exact ⟨fun n m x y => s n m (x, y), fun n m => hsm n m, fun n m x y θ => hs n m (x, y) θ⟩
@@ -730,12 +730,12 @@ theorem conjPot_sub_const (ψ : L →ᵇ ℝ) (t : ℝ) (x : E) :
     conjPot (ψ - BoundedContinuousFunction.const L t) x = conjPot ψ x + t := by
   refine le_antisymm (conjPot_le_of_forall_le fun y => ?_) ?_
   · have := conjTerm_le_conjPot ψ x y
-    simp only [BoundedContinuousFunction.coe_sub, BoundedContinuousFunction.const_apply',
+    simp only [FunLike.coe_sub, BoundedContinuousFunction.const_apply',
       Pi.sub_apply]
     linarith
   · obtain ⟨y, hy⟩ := exists_conjPot_eq ψ x
     have := conjTerm_le_conjPot (ψ - BoundedContinuousFunction.const L t) x y
-    simp only [BoundedContinuousFunction.coe_sub, BoundedContinuousFunction.const_apply',
+    simp only [FunLike.coe_sub, BoundedContinuousFunction.const_apply',
       Pi.sub_apply] at this
     linarith
 
@@ -775,7 +775,7 @@ theorem ae_extPot_eq_of_le_of_isMinOn [IsProbabilityMeasure P] [IsProbabilityMea
   set f' := f - BoundedContinuousFunction.const L (f y₀) with hf'
   have hf'mem : f' ∈ potSet L R y₀ := by
     refine ⟨LipschitzWith.of_dist_le_mul fun y y' => ?_, by simp [hf']⟩
-    simp only [hf', BoundedContinuousFunction.coe_sub, BoundedContinuousFunction.const_apply',
+    simp only [hf', FunLike.coe_sub, BoundedContinuousFunction.const_apply',
       Pi.sub_apply, Real.dist_eq]
     rw [show f y - f y₀ - (f y' - f y₀) = f y - f y' by ring, ← Real.dist_eq]
     exact hf.dist_le_mul y y'
@@ -960,7 +960,7 @@ theorem ae_of_ae_mem_of_map_eq {Z : Ω → L} (hZ : Measurable Z)
     (hlaw : μ.map (fun ω => (Z ω : E)) = Q) {p : L → Prop}
     (h : ∀ᵐ y ∂Q, ∀ hy : y ∈ L, p ⟨y, hy⟩) : ∀ᵐ ω ∂μ, p (Z ω) := by
   rw [← hlaw] at h
-  filter_upwards [ae_of_ae_map (measurable_subtype_coe.comp hZ).aemeasurable h] with ω hω
+  filter_upwards [ae_of_ae_map (measurable_subtypeVal.comp hZ).aemeasurable h] with ω hω
   exact hω (Z ω).2
 
 omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] [BorelSpace E] [FiniteDimensional ℝ E]
@@ -970,7 +970,7 @@ theorem ae_mem_of_map_eq {Z : Ω → L} (hZ : Measurable Z)
     (hlaw : μ.map (fun ω => (Z ω : E)) = Q) {s : Set E} (hs : MeasurableSet s)
     (h : ∀ ω, (Z ω : E) ∈ s) : ∀ᵐ y ∂Q, y ∈ s := by
   rw [← hlaw]
-  exact (ae_map_iff (measurable_subtype_coe.comp hZ).aemeasurable hs).2
+  exact (ae_map_iff (measurable_subtypeVal.comp hZ).aemeasurable hs).2
     (Eventually.of_forall h)
 
 omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] [BorelSpace E] [FiniteDimensional ℝ E]
@@ -980,8 +980,8 @@ theorem map_eq_of_identDistrib {Z : ℕ → Ω → L} (hZm : ∀ k, Measurable (
     (hZid : ∀ k, IdentDistrib (Z k) (Z 0) μ μ) (hlaw : μ.map (fun ω => (Z 0 ω : E)) = Q)
     (k : ℕ) : μ.map (fun ω => (Z k ω : E)) = Q := by
   have e : ∀ j, (fun ω => (Z j ω : E)) = Subtype.val ∘ Z j := fun j => rfl
-  rw [e, ← Measure.map_map measurable_subtype_coe (hZm k), (hZid k).map_eq,
-    Measure.map_map measurable_subtype_coe (hZm 0), ← e, hlaw]
+  rw [e, ← Measure.map_map measurable_subtypeVal (hZm k), (hZid k).map_eq,
+    Measure.map_map measurable_subtypeVal (hZm 0), ← e, hlaw]
 
 /-- **All hypotheses of the abstract two-sample Theorems 3.3 and 4.1 for `W₂²(Pₙ, Qₘ)`**: for
 `P` satisfying (3) relative to `S`, both samples i.i.d. with values in a compact `L` within the
@@ -1068,8 +1068,8 @@ theorem twoSampleQuadCost_hyps [IsProbabilityMeasure P] [IsProbabilityMeasure Q]
   have hrep := isDualRep₂_twoSampleQuadCost hL hLR hθ
   obtain ⟨θ₀', h₀', hmin₀⟩ := exists_isMinOn_potDualValue (Q := Q) hPR hL y₀
   set θ₀ : potSet L R y₀ := ⟨θ₀', h₀'⟩ with hθ₀
-  have hX0m : Measurable fun ω => (X 0 ω : E) := measurable_subtype_coe.comp (hXm 0)
-  have hY0m : Measurable fun ω => (Y 0 ω : E) := measurable_subtype_coe.comp (hYm 0)
+  have hX0m : Measurable fun ω => (X 0 ω : E) := measurable_subtypeVal.comp (hXm 0)
+  have hY0m : Measurable fun ω => (Y 0 ω : E) := measurable_subtypeVal.comp (hYm 0)
   have hDeq : ∀ θ : potSet L R y₀, ∫ ω, samplePot θ (X 0 ω) ∂μ +
       ∫ ω, targetPot θ (Y 0 ω) ∂μ + (fun _ => (0 : ℝ)) θ =
       secondMoments P Q - 2 * potDualValue P Q θ.1 := by
@@ -1386,8 +1386,8 @@ theorem tendsto_mul_variance_remainder_twoSampleQuadCost [IsProbabilityMeasure P
     (m k : ℝ)⁻¹ * (m k * c'))) ?_
   · simp only [remainder₂]
     exact (((hTm (n k) (m k)).comp (hx.prodMk hy)).sub (measurable_const.mul
-      (Finset.measurable_sum _ fun j _ => ha₀m.comp (hXm j)))).sub (measurable_const.mul
-      (Finset.measurable_sum _ fun l _ => hc₀m.comp (hYm l)))
+      (Finset.measurable_sum (range (n k)) fun j _ => ha₀m.comp (hXm j)))).sub (measurable_const.mul
+      (Finset.measurable_sum (range (m k)) fun l _ => hc₀m.comp (hYm l)))
   · filter_upwards [hYall] with ω hω
     simp only [remainder₂]
     have e1 : ∑ j ∈ range (n k), samplePot θ₀ (X j ω) =
@@ -1420,11 +1420,11 @@ noncomputable def splitInteriorIcc (u : interior (Icc (0 : ℝ) 1)) : Icc (0 : �
 
 /-- Measurability of `inclInteriorIcc`. -/
 theorem measurable_inclInteriorIcc : Measurable inclInteriorIcc :=
-  measurable_subtype_coe.subtype_mk
+  measurable_subtypeVal.subtype_mk
 
 /-- Measurability of `splitInteriorIcc`. -/
 theorem measurable_splitInteriorIcc : Measurable splitInteriorIcc :=
-  (measurable_splitAtHalf.comp measurable_subtype_coe).subtype_mk
+  (measurable_splitAtHalf.comp measurable_subtypeVal).subtype_mk
 
 /-- The first sample of the example: uniform observations on `(0, 1)`, the even coordinates of
 the i.i.d. uniform sequence. -/
@@ -1488,8 +1488,8 @@ theorem evenUniformObs_oddSplitObs_hyps :
       uniformIcc01 := by
     rw [show (fun ω : ℕ → interior (Icc (0 : ℝ) 1) => (ω 1 : ℝ)) =
         Subtype.val ∘ fun ω => ω 1 from rfl,
-      ← Measure.map_map measurable_subtype_coe (hUm 1), (hUid 1).map_eq,
-      Measure.map_map measurable_subtype_coe (hUm 0)]
+      ← Measure.map_map measurable_subtypeVal (hUm 1), (hUid 1).map_eq,
+      Measure.map_map measurable_subtypeVal (hUm 0)]
     exact hUlaw
   refine ⟨fun j => measurable_inclInteriorIcc.comp (hUm _),
     fun k => measurable_splitInteriorIcc.comp (hUm _), ?_, fun j => ?_, fun k => ?_, ?_, ?_,
@@ -1516,7 +1516,7 @@ theorem evenUniformObs_oddSplitObs_hyps :
   · exact hUlaw
   · rw [twoPointSplitLaw, ← hlaw1, Measure.map_map (g := splitAtHalf)
       (f := fun ω : ℕ → interior (Icc (0 : ℝ) 1) => ((ω 1 : interior (Icc (0 : ℝ) 1)) : ℝ))
-      measurable_splitAtHalf (measurable_subtype_coe.comp (hUm 1))]
+      measurable_splitAtHalf (measurable_subtypeVal.comp (hUm 1))]
     rfl
   · rcases splitAtHalf_mem ((ω (2 * k + 1) : interior (Icc (0 : ℝ) 1)) : ℝ) with h | h
     · show splitAtHalf _ ∈ _

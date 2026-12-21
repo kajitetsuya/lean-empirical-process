@@ -38,7 +38,7 @@ noncomputable def criterion (η : ℝ × ℝ) (b : Bool) : ℝ := by
 
 /-- The graph is Borel; no exceptional nonmeasurable parameter set is used. -/
 theorem measurableSet_cubicRegion : MeasurableSet cubicRegion :=
-  (isOpen_lt continuous_const continuous_fst).measurableSet.inter
+  (isOpen_lt (continuous_const (y := (0 : ℝ))) (show Continuous (fun p : ℝ × ℝ => p.1) from continuous_fst)).measurableSet.inter
     (isClosed_eq continuous_snd (continuous_fst.pow 3)).measurableSet
 
 /-- Actual JOINT parameter/data measurability of the criterion. -/

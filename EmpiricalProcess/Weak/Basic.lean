@@ -72,7 +72,7 @@ theorem WeakConv.asymptoticallyMeasurable (h : WeakConv μ X l L) :
   intro f
   have h1 := h f
   have h2 := h (-f)
-  simp only [BoundedContinuousFunction.coe_neg, Pi.neg_apply, integral_neg] at h2
+  simp only [FunLike.coe_neg, Pi.neg_apply, integral_neg] at h2
   have : Tendsto (fun i => outerExp (μ i) (fun ω => f (X i ω)) -
       innerExp (μ i) fun ω => f (X i ω)) l (𝓝 ((∫ x, f x ∂L) - ∫ x, f x ∂L)) := by
     refine h1.sub ?_
@@ -112,9 +112,9 @@ theorem weakConv_iff_tendstoInDistribution [OpensMeasurableSpace D] (hX : ∀ i,
   · intro h
     refine ⟨fun i => (hX i).aemeasurable, hZ.aemeasurable, ?_⟩
     refine ProbabilityMeasure.tendsto_iff_forall_integral_tendsto.2 fun f => ?_
-    simpa only [ProbabilityMeasure.coe_mk, hint] using h f
+    simpa only [Measure.coe_toProbabilityMeasure, hint] using h f
   · intro h f
     have := ProbabilityMeasure.tendsto_iff_forall_integral_tendsto.1 h.tendsto f
-    simpa only [ProbabilityMeasure.coe_mk, hint] using this
+    simpa only [Measure.coe_toProbabilityMeasure, hint] using this
 
 end EmpiricalProcess

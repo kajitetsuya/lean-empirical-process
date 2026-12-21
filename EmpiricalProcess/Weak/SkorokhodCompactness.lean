@@ -328,7 +328,8 @@ theorem borel_skorokhodSpace_Icc [MeasurableSpace E] [BorelSpace E]
     have hδ0 : Tendsto δ atTop (𝓝 0) :=
       (tendsto_const_div_atTop_nhds_zero_nat (b - a)).comp (tendsto_add_atTop_nat 1)
     have hδ : Tendsto δ atTop (𝓝[>] 0) := tendsto_nhdsWithin_iff.2
-      ⟨hδ0, Eventually.of_forall fun n => div_pos (sub_pos.2 hab) (by positivity)⟩
+      ⟨hδ0, Eventually.of_forall fun n => div_pos (sub_pos.2 hab)
+        (show (0 : ℝ) < ((n + 1 : ℕ) : ℝ) by positivity)⟩
     have hw := (IsCadlag.tendsto_skorokhodModulus z.isCadlag).comp hδ
     have h1 : Tendsto (fun n => ENNReal.ofReal (δ n)) atTop (𝓝 0) := by
       simpa using ENNReal.tendsto_ofReal hδ0

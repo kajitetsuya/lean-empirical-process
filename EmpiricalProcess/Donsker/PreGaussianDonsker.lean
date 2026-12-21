@@ -80,9 +80,9 @@ variable {𝒳 : Type*} [MeasurableSpace 𝒳] {P : Measure 𝒳} [IsProbability
 theorem enorm_integral_sub_le_eLpNorm {f g : 𝒳 → ℝ} (hf : MemLp f 2 P) (hg : MemLp g 2 P) :
     ‖∫ x, f x ∂P - ∫ x, g x ∂P‖ₑ ≤ eLpNorm (f - g) 2 P := by
   rw [← integral_sub (hf.integrable one_le_two) (hg.integrable one_le_two)]
-  calc ‖∫ x, f x - g x ∂P‖ₑ ≤ ∫⁻ x, ‖f x - g x‖ₑ ∂P := enorm_integral_le_lintegral_enorm _
+  calc ‖∫ x, f x - g x ∂P‖ₑ ≤ ∫⁻ x, ‖f x - g x‖ₑ ∂P := eNorm_integral_le_lintegral_eNorm _
     _ = eLpNorm (f - g) 1 P :=
-        (eLpNorm_one_eq_lintegral_enorm (hf.sub hg).aestronglyMeasurable).symm
+        (eLpNorm_one_eq_lintegral_eNorm (hf.sub hg).aestronglyMeasurable).symm
     _ ≤ eLpNorm (f - g) 2 P := eLpNorm_le_eLpNorm_of_exponent_le one_le_two
 
 omit [IsProbabilityMeasure P] in
@@ -229,7 +229,6 @@ theorem variance_coord_sub_of_bridge (hF2 : ∀ t, MemLp (F t) 2 P)
   have hss := hc.covariance_eq s s
   have hst := hc.covariance_eq s t
   have htt := hc.covariance_eq t t
-  simp only at hss hst htt
   rw [variance_fun_sub hs ht, variance_fun_sub (hF2 s) (hF2 t), ← covariance_self hs.aemeasurable,
     ← covariance_self ht.aemeasurable, ← covariance_self (hF2 s).aemeasurable,
     ← covariance_self (hF2 t).aemeasurable, hss, hst, htt]
@@ -250,7 +249,6 @@ theorem lpSemimetric_two_eq_centredL2Dist (hF2 : ∀ t, MemLp (F t) 2 P)
   have h0 : ∫ z, (z s - z t) ∂ν = 0 := by
     have h1 := hc.integral_eq_zero s
     have h2 := hc.integral_eq_zero t
-    simp only at h1 h2
     rw [integral_sub hs ht, h1, h2, sub_zero]
   have hP : ∫ x, (F s x - F t x) ∂P = ∫ x, F s x ∂P - ∫ x, F t x ∂P :=
     integral_sub ((hF2 s).integrable one_le_two) ((hF2 t).integrable one_le_two)
@@ -267,7 +265,7 @@ theorem lpSemimetric_two_eq_centredL2Dist (hF2 : ∀ t, MemLp (F t) 2 P)
     rw [e1, e2, ← hG.memLp_two.ofReal_variance_eq, ← hd.ofReal_variance_eq,
       variance_coord_sub_of_bridge hF2 hmarg]
   rw [lpSemimetric, key, centredL2Dist,
-    eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
       (((hF2 s).sub (hF2 t)).aestronglyMeasurable.sub aestronglyMeasurable_const)]
   norm_num
 
@@ -326,14 +324,14 @@ theorem isGaussianDominatedBy_eLpNorm_of_tight {T : Type} {F : T → 𝒳 → �
     rwa [ENNReal.toReal_mul, ENNReal.toReal_ofNat] at h
   have hR2 : ∀ s t, σ.dist s t ≤ ρ s t + |m s - m t| := fun s t => by
     rw [hσ]
-    have h := ENNReal.toReal_mono (ENNReal.add_ne_top.2 ⟨hρfin s t, enorm_ne_top⟩)
+    have h := ENNReal.toReal_mono (ENNReal.add_ne_top.2 ⟨hρfin s t, eNorm_ne_top⟩)
       (eLpNorm_sub_le_centredL2Dist (P := P) (F s) (F t))
-    rwa [ENNReal.toReal_add (hρfin s t) enorm_ne_top, Real.enorm_eq_ofReal_abs,
+    rwa [ENNReal.toReal_add (hρfin s t) eNorm_ne_top, Real.eNorm_eq_ofReal_abs,
       ENNReal.toReal_ofReal (abs_nonneg _)] at h
   have hR3 : ∀ s t, |m s - m t| ≤ σ.dist s t := fun s t => by
     rw [hσ]
     have h := ENNReal.toReal_mono (hfin s t) (enorm_integral_sub_le_eLpNorm (hF2 s) (hF2 t))
-    rwa [Real.enorm_eq_ofReal_abs, ENNReal.toReal_ofReal (abs_nonneg _)] at h
+    rwa [Real.eNorm_eq_ofReal_abs, ENNReal.toReal_ofReal (abs_nonneg _)] at h
   have hR4 : ∀ s t u, ρ s u ≤ ρ s t + ρ u t := fun s t u => by
     have h := ENNReal.toReal_mono (ENNReal.add_ne_top.2 ⟨hρfin s t, hρfin u t⟩)
       (centredL2Dist_triangle (P := P) (F s) (F t) (F u))
@@ -373,7 +371,6 @@ theorem isGaussianDominatedBy_eLpNorm_of_tight {T : Type} {F : T → 𝒳 → �
   have hZ0 : ∀ t, ∫ ω, Z t ω ∂μ = 0 := by
     intro t
     have h1 := hc.integral_eq_zero t
-    simp only at h1
     rw [integral_add (((hmem1 t).comp_fst _).integrable one_le_two)
       ((((hmem2.comp_snd ν).integrable one_le_two)).const_mul (m t)),
       integral_fun_fst (fun z : LInf T => z t), integral_const_mul,

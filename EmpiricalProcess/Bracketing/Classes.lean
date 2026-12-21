@@ -79,8 +79,8 @@ This is the device in the proofs of Corollary 2.7.2 (p. 225, `w` constant) and T
 (p. 246, `w = εF`), with an arbitrary measure `Q` and an arbitrary width function. -/
 theorem lpBracketingNumber_le_of_net {Q : Measure 𝒳} {p : ℝ≥0∞} {F : Set (𝒳 → ℝ)}
     {ι : Type*} (S : Finset ι) {g : ι → 𝒳 → ℝ} {w : 𝒳 → ℝ}
-    (hgm : ∀ i ∈ S, Measurable (g i)) (hgL : ∀ i ∈ S, MemLp (g i) p Q)
-    (hwm : Measurable w) (hwL : MemLp w p Q) (hw0 : ∀ x, 0 ≤ w x)
+    (hgm : ∀ i ∈ S, Measurable (g i)) (hgL : ∀ i ∈ S, eLpNorm (g i) p Q < ∞)
+    (hwm : Measurable w) (hwL : eLpNorm w p Q < ∞) (hw0 : ∀ x, 0 ≤ w x)
     (hnet : ∀ f ∈ F, ∃ i ∈ S, ∀ x, |f x - g i x| ≤ w x)
     {η : ℝ≥0∞} (hη : 2 * eLpNorm w p Q < η) :
     lpBracketingNumber Q p η F ≤ S.card := by
@@ -92,11 +92,13 @@ theorem lpBracketingNumber_le_of_net {Q : Measure 𝒳} {p : ℝ≥0∞} {F : Se
     intro i
     have : (g i + w) - (g i - w) = (2 : ℝ) • w := by
       funext x; simp only [Pi.sub_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul]; ring
-    rw [this, eLpNorm_const_smul, Real.enorm_eq_ofReal (by norm_num)]
+    rw [this, eLpNorm_const_smul, Real.eNorm_eq_ofReal (by norm_num)]
     norm_num
   refine iInf₂_le_of_le S.card ⟨b, fun k => ⟨?_, ?_, ?_⟩, fun f hf => ?_⟩ le_rfl
   · have hk := (e.symm k).2
-    exact ⟨(hgm _ hk).sub hwm, (hgm _ hk).add hwm, (hgL _ hk).sub hwL, (hgL _ hk).add hwL⟩
+    exact ⟨(hgm _ hk).sub hwm, (hgm _ hk).add hwm,
+      (eLpNorm_sub_le' p).trans_lt (ENNReal.mul_lt_top (ENNReal.LpAddConst_lt_top p)
+        (ENNReal.add_lt_top.2 ⟨hgL _ hk, hwL⟩)), eLpNorm_add_lt_top (hgL _ hk) hwL⟩
   · intro x
     simp only [b, Pi.sub_apply, Pi.add_apply]
     linarith [hw0 x]
@@ -118,14 +120,15 @@ theorem lpBracketingNumber_le_of_supNet {Q : Measure 𝒳} [IsFiniteMeasure Q] {
     (hnet : ∀ f ∈ F, ∃ g ∈ S, ∀ x, |f x - g x| ≤ ε) {η : ℝ≥0∞}
     (hη : 2 * (ENNReal.ofReal ε * Q univ ^ (1 / p.toReal)) < η) :
     lpBracketingNumber Q p η F ≤ S.card := by
-  refine lpBracketingNumber_le_of_net (g := id) (w := fun _ => ε) S hSm hSL measurable_const
-    (memLp_const ε) (fun _ => hε) hnet (lt_of_le_of_lt ?_ hη)
+  refine lpBracketingNumber_le_of_net (g := id) (w := fun _ => ε) S hSm
+    (fun g hg => (hSL g hg).eLpNorm_lt_top) measurable_const
+    (memLp_const ε).eLpNorm_lt_top (fun _ => hε) hnet (lt_of_le_of_lt ?_ hη)
   gcongr
   by_cases hp : p = 0
   · subst hp; rw [eLpNorm_exponent_zero aestronglyMeasurable_const]; exact zero_le
   by_cases hQ : Q = 0
   · simp [hQ]
-  rw [eLpNorm_const _ hp hQ, Real.enorm_eq_ofReal hε]
+  rw [eLpNorm_const _ hp hQ, Real.eNorm_eq_ofReal hε]
 
 /-- **Corollary 2.7.2, the device, probability measures**: a uniform `ε`-net `S` gives
 `N_[](η, F, L_p(Q)) ≤ #S` for every `η > 2ε`, uniformly in the probability measure `Q` and in
@@ -664,7 +667,8 @@ theorem lpBracketingNumber_subgraph_le {ν : Measure Y} [SFinite ν] {Q : Measur
     (fun g hg => ?_) ?_
   · have h1 : Measurable (g - fun _ => ε) := (hSm g hg).sub measurable_const
     have h2 : Measurable (g + fun _ => ε) := (hSm g hg).add measurable_const
-    exact ⟨measurable_subgraphInd h1, measurable_subgraphInd h2, hmem h1, hmem h2⟩
+    exact ⟨measurable_subgraphInd h1, measurable_subgraphInd h2, (hmem h1).eLpNorm_lt_top,
+      (hmem h2).eLpNorm_lt_top⟩
   · intro z
     simp only [subgraphInd, Set.indicator, Set.mem_ofPred_eq, Pi.sub_apply, Pi.add_apply,
       Pi.one_apply]
@@ -680,12 +684,12 @@ theorem lpBracketingNumber_subgraph_le {ν : Measure Y} [SFinite ν] {Q : Measur
     have hm : MeasurableSet {z : Y × ℝ | g z.1 - ε ≤ z.2 ∧ z.2 < g z.1 + ε} :=
       (measurableSet_le (((hSm g hg).comp measurable_fst).sub_const ε) measurable_snd).inter
         (measurableSet_lt measurable_snd (((hSm g hg).comp measurable_fst).add_const ε))
-    rw [hband, eLpNorm_indicator_const hm.nullMeasurableSet hp0 hptop, enorm_one, one_mul]
+    rw [hband, eLpNorm_indicator_const hm.nullMeasurableSet hp0 hptop, eNorm_one, one_mul]
     refine lt_of_le_of_lt ?_ hη
     gcongr
     calc Q _ ≤ (c • ν.prod volume) {z : Y × ℝ | g z.1 - ε ≤ z.2 ∧ z.2 < g z.1 + ε} := hQ _
       _ = c * (ENNReal.ofReal (2 * ε) * ν univ) := by
-        rw [Measure.smul_apply, smul_eq_mul, prod_volume_band (hSm g hg) ε]
+        rw [_root_.smul_apply, smul_eq_mul, prod_volume_band (hSm g hg) ε]
   · rintro _ ⟨f, hf, rfl⟩
     obtain ⟨g, hg, hfg⟩ := hnet f hf
     refine ⟨g, hg, fun z => ?_, fun z => ?_⟩ <;>
@@ -833,7 +837,7 @@ theorem innerParallel_subset_of_hausdorffEDist_lt {E : Type*} [NormedAddCommGrou
   rcases D.eq_empty_or_nonempty with hD | hDne
   · have hC : C = ∅ := by
       by_contra hC
-      have := nonempty_of_hausdorffEDist_ne_top (nonempty_iff_ne_empty.2 hC) h.ne_top
+      have := nonempty_of_hausdorffEDist_ne_top (Set.ne_empty_iff_nonempty.1 hC) h.ne_top
       rw [hD] at this
       exact not_nonempty_empty this
     simp [innerParallel, hC, infEDist_zero_of_mem (mem_univ x)] at hx
@@ -925,7 +929,7 @@ theorem lpBracketingNumber_convexSets_le {E : Type*} [NormedAddCommGroup E]
   refine lpBracketingNumber_le_of_family S (l := fun C => (innerParallel ε C).indicator 1)
     (u := fun C => (thickening ε C).indicator 1)
     (fun C _ => ⟨measurable_const.indicator (hmi C), measurable_const.indicator (hmt C),
-      hmem (hmi C), hmem (hmt C)⟩)
+      (hmem (hmi C)).eLpNorm_lt_top, (hmem (hmt C)).eLpNorm_lt_top⟩)
     (fun C _ => hind (innerParallel_subset_thickening hε C)) (fun C hC => ?_) ?_
   · have : (thickening ε C).indicator (1 : E → ℝ) - (innerParallel ε C).indicator 1 =
         (thickening ε C \ innerParallel ε C).indicator (fun _ => (1 : ℝ)) :=
@@ -933,7 +937,7 @@ theorem lpBracketingNumber_convexSets_le {E : Type*} [NormedAddCommGroup E]
     show eLpNorm ((thickening ε C).indicator (1 : E → ℝ) - (innerParallel ε C).indicator 1) p Q
       < η
     rw [this, eLpNorm_indicator_const ((hmt C).diff (hmi C)).nullMeasurableSet hp0 hptop,
-      enorm_one, one_mul]
+      eNorm_one, one_mul]
     exact hη C hC
   · rintro _ ⟨D, hD, rfl⟩
     obtain ⟨C, hC, hCD⟩ := hnet D hD
@@ -985,8 +989,8 @@ bound of Theorem 2.7.1 on each cell, and then optimizes the `a_j`; that last ste
 every `α > 0` is `exists_supNet_holderBall_box`. -/
 theorem lpBracketingNumber_le_of_partition {Q : Measure 𝒳} {p : ℝ≥0∞} {F : Set (𝒳 → ℝ)}
     {κ : 𝒳 → J} (hκ : Measurable κ) (J₀ : Finset J) (S : J → Finset (𝒳 → ℝ))
-    (hSm : ∀ j ∈ J₀, ∀ g ∈ S j, Measurable g) (hSL : ∀ j ∈ J₀, ∀ g ∈ S j, MemLp g p Q)
-    (a : J → ℝ) (ha0 : ∀ j, 0 ≤ a j) (hwL : MemLp (fun x => a (κ x)) p Q)
+    (hSm : ∀ j ∈ J₀, ∀ g ∈ S j, Measurable g) (hSL : ∀ j ∈ J₀, ∀ g ∈ S j, eLpNorm g p Q < ∞)
+    (a : J → ℝ) (ha0 : ∀ j, 0 ≤ a j) (hwL : eLpNorm (fun x => a (κ x)) p Q < ∞)
     (hnet : ∀ f ∈ F, ∀ j ∈ J₀, ∃ g ∈ S j, ∀ x, κ x = j → |f x - g x| ≤ a j)
     (hout : ∀ f ∈ F, ∀ x, κ x ∉ J₀ → |f x| ≤ a (κ x)) {η : ℝ≥0∞}
     (hη : 2 * eLpNorm (fun x => a (κ x)) p Q < η) :
@@ -1000,8 +1004,15 @@ theorem lpBracketingNumber_le_of_partition {Q : Measure 𝒳} {p : ℝ≥0∞} {
     ((measurable_of_countable a).comp hκ) hwL (fun x => ha0 _) (fun f hf => ?_) hη
   · exact Finset.measurable_sum _ fun j _ =>
       (hSm j.1 j.2 _ (Finset.mem_pi.1 hc j.1 j.2)).indicator (hcell j.1)
-  · exact memLp_finsetSum _ fun j _ =>
-      (hSL j.1 j.2 _ (Finset.mem_pi.1 hc j.1 j.2)).indicator (hcell j.1).nullMeasurableSet
+  · rcases eq_or_ne p 0 with rfl | hp
+    · have hm : Measurable (gluedCenter κ J₀ c) := Finset.measurable_sum _ fun j _ =>
+        (hSm j.1 j.2 _ (Finset.mem_pi.1 hc j.1 j.2)).indicator (hcell j.1)
+      rw [eLpNorm_exponent_zero hm.aestronglyMeasurable]
+      exact ENNReal.zero_lt_top
+    · apply (memLp_iff_eLpNorm_of_ne_zero hp).1
+      exact memLp_finsetSum _ fun j _ =>
+        ((memLp_iff_eLpNorm_of_ne_zero hp).2
+          (hSL j.1 j.2 _ (Finset.mem_pi.1 hc j.1 j.2))).indicator (hcell j.1).nullMeasurableSet
   · let c : ∀ j ∈ J₀, 𝒳 → ℝ := fun j hj => (hnet f hf j hj).choose
     refine ⟨c, Finset.mem_pi.2 fun j hj => (hnet f hf j hj).choose_spec.1, fun x => ?_⟩
     by_cases hx : κ x ∈ J₀
@@ -1017,13 +1028,13 @@ theorem eLpNorm_comp_cell {Q : Measure 𝒳} {κ : 𝒳 → J} (hκ : Measurable
     (ha0 : ∀ j, 0 ≤ a j) {p : ℝ≥0∞} (hp0 : p ≠ 0) (hptop : p ≠ ∞) :
     eLpNorm (fun x => a (κ x)) p Q =
       (∑' j, ENNReal.ofReal (a j) ^ p.toReal * Q (κ ⁻¹' {j})) ^ (1 / p.toReal) := by
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hptop (f := fun x => a (κ x))
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hptop (f := fun x => a (κ x))
     ((measurable_of_countable a).comp hκ).aestronglyMeasurable]
   congr 1
   have hg : Measurable fun j : J => ‖a j‖ₑ ^ p.toReal := measurable_of_countable _
   rw [← lintegral_map hg hκ, lintegral_countable']
   refine tsum_congr fun j => ?_
-  rw [Measure.map_apply hκ (measurableSet_singleton j), Real.enorm_eq_ofReal (ha0 j)]
+  rw [Measure.map_apply hκ (measurableSet_singleton j), Real.eNorm_eq_ofReal (ha0 j)]
 
 end Partition
 

@@ -170,10 +170,10 @@ theorem eLpNorm_withDensity_rpow_eq {p : ℝ} (hp : 0 < p) {L : 𝒳 → ℝ≥0
     {f : 𝒳 → ℝ} (hf : Measurable f) (Q : Measure 𝒳) :
     eLpNorm f (ENNReal.ofReal p) (Q.withDensity L) ^ p = ∫⁻ x, L x * ‖f x‖ₑ ^ p ∂Q := by
   have hp0 : ENNReal.ofReal p ≠ 0 := by simpa using hp
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 ENNReal.ofReal_ne_top hf.aestronglyMeasurable,
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 ENNReal.ofReal_ne_top hf.aestronglyMeasurable,
     ← ENNReal.rpow_mul, ENNReal.toReal_ofReal hp.le, one_div, inv_mul_cancel₀ hp.ne',
     ENNReal.rpow_one]
-  exact lintegral_withDensity_eq_lintegral_mul _ hL (hf.enorm.pow_const _)
+  exact lintegral_withDensity_eq_lintegral_mul _ hL (hf.eNorm.pow_const _)
 
 /-- The integrand `lpUniformEntropyIntegrand` is nonincreasing. -/
 theorem antitone_lpUniformEntropyIntegrand (r : ℝ≥0∞) (𝓕 : Set (𝒳 → ℝ)) (F : 𝒳 → ℝ) :
@@ -260,7 +260,7 @@ theorem exists_eLpNorm_withDensity_ne_zero (hFm : ∀ i, Measurable (F i))
   push Not at h
   apply h0
   rw [lintegral_finsetSum' _ (f := fun i x => (L i x : ℝ≥0∞) * ‖F i x‖ₑ ^ p i) fun i _ =>
-    ((hL i).coe_nnreal_ennreal.mul ((hFm i).enorm.pow_const _)).aemeasurable]
+    ((hL i).coe_nnreal_ennreal.mul ((hFm i).eNorm.pow_const _)).aemeasurable]
   refine Finset.sum_eq_zero fun i _ => ?_
   rw [← eLpNorm_withDensity_rpow_eq (hp i) (hL i).coe_nnreal_ennreal (hFm i) Q, h i,
     ENNReal.zero_rpow_of_pos (hp i)]
@@ -412,7 +412,7 @@ theorem isDonskerL2_compClass_of_entropy_rpow {P : Measure 𝒳} [IsProbabilityM
       ENNReal.ofReal u * eLpNorm H 2 Q := by
     intro Q u
     have hHQ : eLpNorm H 2 Q = (∫⁻ x, ‖H x‖ₑ ^ (2 : ℝ) ∂Q) ^ (1 / 2 : ℝ) := by
-      rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top
+      rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
         hHm.aestronglyMeasurable]
       simp
     have hI : 4 * ∫⁻ x, ∑ i, (L i x : ℝ≥0∞) * ‖F i x‖ₑ ^ p i ∂Q ≤
@@ -676,7 +676,7 @@ theorem lintegral_lpUniformEntropyIntegrand_rpow_ne_top_of_vcSubgraph {𝓕 : Se
       integrable_empiricalMeasure y (hFm.pow_const r)
     have hr0' : ENNReal.ofReal r ≠ 0 := by simpa using hr0
     have hmem : MemLp F (ENNReal.ofReal r) Q :=
-      lt_top_iff_ne_top.2
+      (memLp_iff_eLpNorm_of_ne_zero hr0').2 <| lt_top_iff_ne_top.2
         ((isFinitelyDiscrete_empiricalMeasure y).eLpNorm_ne_top hFm hr0' ENNReal.ofReal_ne_top)
     have hceq : eLpNorm F (ENNReal.ofReal r) Q =
         ENNReal.ofReal ((∫ x, F x ^ r ∂Q) ^ (1 / r)) := by
@@ -977,7 +977,7 @@ theorem isDonskerL2_sqrt_of_l1UniformEntropy {P : Measure 𝒳} [IsProbabilityMe
     (fun f hf => (h𝓕 f hf).sqrt) hHm ?_ ?_ ?_ hδ₀ (by rwa [ENNReal.ofReal_one]) hsep
   · intro f hf g hg x
     rw [enorm_rpow_two_eq_ofReal_sq, ENNReal.rpow_one, ENNReal.coe_one, one_mul,
-      Real.enorm_eq_ofReal_abs]
+      Real.eNorm_eq_ofReal_abs]
     exact ENNReal.ofReal_le_ofReal (sq_sqrt_sub_sqrt_le (h𝓕0 f hf x) (h𝓕0 g hg x))
   · intro f hf x
     rw [abs_of_nonneg (Real.sqrt_nonneg _)]
@@ -987,7 +987,7 @@ theorem isDonskerL2_sqrt_of_l1UniformEntropy {P : Measure 𝒳} [IsProbabilityMe
     linarith
   · intro x
     rw [enorm_rpow_two_eq_ofReal_sq, ENNReal.rpow_one, ENNReal.coe_one, one_mul,
-      Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_ofNat 4, ← ENNReal.ofReal_mul (by norm_num)]
+      Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_ofNat 4, ← ENNReal.ofReal_mul (by norm_num)]
     refine ENNReal.ofReal_le_ofReal (le_of_eq ?_)
     rw [mul_pow, Real.sq_sqrt (abs_nonneg _)]
     norm_num
@@ -1089,7 +1089,7 @@ theorem ofReal_sum_mul_abs_rpow (hp : ∀ i, 0 ≤ p i) (x : 𝒳) (a : ι → �
   rw [ENNReal.ofReal_sum_of_nonneg fun i _ =>
     mul_nonneg (L i x).coe_nonneg (Real.rpow_nonneg (abs_nonneg _) _)]
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [ENNReal.ofReal_mul (L i x).coe_nonneg, ENNReal.ofReal_coe_nnreal, Real.enorm_eq_ofReal_abs,
+  rw [ENNReal.ofReal_mul (L i x).coe_nonneg, ENNReal.ofReal_coe_nnreal, Real.eNorm_eq_ofReal_abs,
     ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _) (hp i)]
 
 /-- **Theorem 2.10.22, Donsker conclusion, in the book's formulation** (p. 290): let `αᵢ ≤ 1`

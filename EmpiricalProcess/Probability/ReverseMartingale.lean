@@ -177,7 +177,9 @@ theorem ae_exists_tendsto (hℱ : Antitone ℱ) (hle : ∀ n, ℱ n ≤ m0) (hg 
   have hbdd : ∀ n, eLpNorm (μ[g | ℱ n]) 1 μ ≤ (eLpNorm g 1 μ).toNNReal := fun n => by
     rw [ENNReal.coe_toNNReal (memLp_one_iff_integrable.2 hg).eLpNorm_lt_top.ne]
     exact eLpNorm_condExp_le_eLpNorm g le_rfl
-  filter_upwards [hrat, ae_bdd_liminf_atTop_of_eLpNorm_bdd one_ne_zero hbdd] with ω h₁ h₂
+  have hsup : (⨆ n, eLpNorm (μ[g | ℱ n]) 1 μ) < ⊤ :=
+    (iSup_le hbdd).trans_lt ENNReal.coe_lt_top
+  filter_upwards [hrat, ae_bdd_liminf_atTop_of_eLpNorm_bdd one_ne_zero hsup] with ω h₁ h₂
   by_cases h : IsBoundedUnder (· ≤ ·) atTop fun n => |μ[g | ℱ n] ω|
   · rw [isBoundedUnder_le_abs] at h
     refine tendsto_of_no_upcrossings Rat.denseRange_cast ?_ h.1 h.2

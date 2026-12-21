@@ -1329,7 +1329,7 @@ theorem sieve_rate_bracketing_nonvacuous : ∃ (Ω : Type) (_ : MeasurableSpace 
     rw [bernsteinFun_le_ofReal_iff P g (by norm_num)]
     refine (bernsteinFunSq_le_of_abs_le P hg3).trans (ENNReal.ofReal_le_ofReal ?_)
     have he : Real.exp 3 = Real.exp 1 ^ 3 := by
-      rw [← Real.exp_nat_mul]; norm_num
+      rw [← Real.exp_natCast_mul]; norm_num
     have h3 := Real.exp_one_lt_three
     have h0 := Real.exp_pos 1
     have : Real.exp 1 ^ 3 < 27 := by

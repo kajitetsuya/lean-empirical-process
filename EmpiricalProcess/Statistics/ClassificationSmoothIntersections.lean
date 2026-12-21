@@ -34,7 +34,7 @@ theorem lt_minBoundary_iff {Y : Type*} {k : ℕ} (f : Fin (k + 1) → Y → ℝ)
   simp [minBoundary, Finset.lt_inf'_iff]
 
 /-- Boundaries obtained by taking the minimum of `k+1` members of a class. -/
-def finiteMinClass {Y : Type*} (k : ℕ) (G : Set (Y → ℝ)) : Set (Y → ℝ) :=
+noncomputable def finiteMinClass {Y : Type*} (k : ℕ) (G : Set (Y → ℝ)) : Set (Y → ℝ) :=
   minBoundary k '' {f : Fin (k + 1) → Y → ℝ | ∀ i, f i ∈ G}
 
 private theorem measurable_minBoundary {Y : Type*} [MeasurableSpace Y] {k : ℕ}
@@ -291,6 +291,7 @@ theorem exists_log_l2BracketingNumber_subgraph_finiteMin_holderBall_le
       _ = ε := Real.sqrt_sq hε.le
   obtain ⟨hne, hlog⟩ := hbound u hu 2 two_ne_zero ENNReal.ofNat_ne_top
     (ENNReal.ofReal ε) hη
+  rw [l2BracketingNumber_eq_lpBracketingNumber]
   refine ⟨hne, hlog.trans (le_of_eq ?_)⟩
   have hp : u ^ ((d : ℝ) / α) =
       A ^ ((d : ℝ) / α) * ε ^ (-(2 * ((d : ℝ) / α))) := by
@@ -703,13 +704,11 @@ theorem smoothIntersectionModel_nonredundant :
   let xNeg : Fin 1 → ℝ := fun _ => -(1 / 2)
   have hbp : smoothIntersectionBaseLaw {xPos} = ENNReal.ofReal (1 / 2 : ℝ) := by
     simp [smoothIntersectionBaseLaw, ← show (fun _ : Fin 1 => (1 / 2 : ℝ)) = xPos from rfl]
-    apply Pi.single_eq_of_ne
     intro he
     have h0 := congrFun he (0 : Fin 1)
     norm_num at h0
   have hbm : smoothIntersectionBaseLaw {xNeg} = ENNReal.ofReal (1 / 2 : ℝ) := by
     simp [smoothIntersectionBaseLaw, ← show (fun _ : Fin 1 => -(1 / 2 : ℝ)) = xNeg from rfl]
-    apply Pi.single_eq_of_ne
     intro he
     have h0 := congrFun he (0 : Fin 1)
     norm_num at h0

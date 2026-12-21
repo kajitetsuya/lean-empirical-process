@@ -168,7 +168,7 @@ theorem WeakConv.tendsto_innerExp {D : Type*} [TopologicalSpace D] [MeasurableSp
     {X : ∀ i, Ω i → D} {L : Measure D} (h : WeakConv μ X l L) (f : D →ᵇ ℝ) :
     Tendsto (fun i => innerExp (μ i) fun ω => f (X i ω)) l (𝓝 (∫ x, f x ∂L)) := by
   have := (h (-f)).neg
-  simp only [BoundedContinuousFunction.coe_neg, Pi.neg_apply, integral_neg, neg_neg] at this
+  simp only [FunLike.coe_neg, Pi.neg_apply, integral_neg, neg_neg] at this
   exact this.congr fun i => by simp [innerExp]
 
 /-- **A perturbation lemma** (the library's own; a direct route to Slutsky's lemma, Example 1.4.7,
@@ -195,7 +195,8 @@ theorem weakConv_of_dist_le {D P : Type*} [PseudoMetricSpace D] [MeasurableSpace
         have h2 : 0 ≤ min ((K : ℝ) * |y|) M := le_min (by positivity) hM
         have h3 := min_le_right ((K : ℝ) * |x|) M
         have h4 := min_le_right ((K : ℝ) * |y|) M
-        simp only [ContinuousMap.coe_mk, Real.dist_eq, abs_le]
+        change dist (min ((K : ℝ) * |x|) M) (min ((K : ℝ) * |y|) M) ≤ M
+        rw [Real.dist_eq, abs_le]
         constructor <;> linarith) with hhdef
   have hh : ∀ r, h r = min ((K : ℝ) * |r|) M := fun r => rfl
   set g : D →ᵇ ℝ := f.compContinuous ⟨φ, hφ⟩

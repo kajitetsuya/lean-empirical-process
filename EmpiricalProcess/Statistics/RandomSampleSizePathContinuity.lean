@@ -100,7 +100,7 @@ theorem isTimeUniformContinuous_iff_uniformContinuous_timeSectionLInf {M : ℝ}
     rw [Subtype.dist_eq, Real.dist_eq] at hst
     rw [dist_eq_norm]
     refine lt_of_le_of_lt (lp.norm_le_of_forall_le (half_pos hε).le fun f => ?_) (half_lt_self hε)
-    simp only [lp.coeFn_sub, Pi.sub_apply, timeSectionLInf_apply, Real.norm_eq_abs]
+    simp only [FunLike.coe_sub, Pi.sub_apply, timeSectionLInf_apply, Real.norm_eq_abs]
     exact (hz s t hst f).le
   · intro h ε hε
     obtain ⟨δ, hδ, hz⟩ := h ε hε
@@ -108,7 +108,7 @@ theorem isTimeUniformContinuous_iff_uniformContinuous_timeSectionLInf {M : ℝ}
     have hd := hz (a := s) (b := t) (by rwa [Subtype.dist_eq, Real.dist_eq])
     rw [dist_eq_norm] at hd
     have := lp.norm_apply_le_norm ENNReal.top_ne_zero (timeSectionLInf z s - timeSectionLInf z t) f
-    simp only [lp.coeFn_sub, Pi.sub_apply, timeSectionLInf_apply, Real.norm_eq_abs] at this
+    simp only [FunLike.coe_sub, Pi.sub_apply, timeSectionLInf_apply, Real.norm_eq_abs] at this
     exact this.trans_lt hd
 
 /-- Uniform continuity for the natural semimetric `|s − t| + ρ_P(f − g)` (p. 317) implies uniform
@@ -184,7 +184,7 @@ theorem continuousAt_randomTimeSliceLInf {M : ℝ} (hM : 0 < M)
     rw [hvdef, Set.coe_projIcc]
     exact lt_max_of_lt_right (lt_min hM hr)
   have ha : ContinuousAt a r :=
-    ((Real.continuous_sqrt.comp (continuous_subtype_val.comp continuous_projIcc)).continuousAt).inv₀
+    ((Real.continuous_sqrt.comp (continuous_subtypeVal.comp continuous_projIcc)).continuousAt).inv₀
       (Real.sqrt_pos.2 hvr).ne'
   have hh : ContinuousAt h (z, r) := by
     rw [Metric.continuousAt_iff]
@@ -202,11 +202,11 @@ theorem continuousAt_randomTimeSliceLInf {M : ℝ} (hM : 0 < M)
     rw [dist_eq_norm]
     refine lt_of_le_of_lt (lp.norm_le_of_forall_le (by positivity : (0 : ℝ) ≤ dist q.1 z + ε / 2)
       fun f => ?_) (by linarith)
-    simp only [hhdef, lp.coeFn_sub, Pi.sub_apply, timeSectionLInf_apply, Real.norm_eq_abs]
+    simp only [hhdef, FunLike.coe_sub, Pi.sub_apply, timeSectionLInf_apply, Real.norm_eq_abs]
     have h1 : |q.1 (v q.2, f) - z (v q.2, f)| ≤ dist q.1 z := by
       have := lp.norm_apply_le_norm ENNReal.top_ne_zero (q.1 - z) (v q.2, f)
       rw [dist_eq_norm]
-      simpa only [lp.coeFn_sub, Pi.sub_apply, Real.norm_eq_abs] using this
+      simpa only [FunLike.coe_sub, Pi.sub_apply, Real.norm_eq_abs] using this
     have h2 := (hzδ (v q.2) (v r) hvq f).le
     calc |q.1 (v q.2, f) - z (v r, f)|
         = |(q.1 (v q.2, f) - z (v q.2, f)) + (z (v q.2, f) - z (v r, f))| := by ring_nf
@@ -452,7 +452,9 @@ theorem IsDonsker.weakConv_empProcLInfOf_randomIndex_natCast {𝓕 : Set (𝒳 �
       exact lt_min hp hm'
     · intro ε hε
       refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds (hN ε hε)
-        (fun _ => bot_le) (fun n => measure_mono fun p (hp : ε < dist _ _) => ?_)
+        (fun _ => bot_le) (fun n => measure_mono ?_)
+      intro p hp
+      simp only [Set.mem_ofPred_eq] at hp
       show ε < dist ((N n p : ℝ) / n) (ν p)
       have e : ((min (N n p) (m * n) : ℕ) : ℝ) / n = min ((N n p : ℝ) / n) m := by
         rcases Nat.eq_zero_or_pos n with rfl | hn
@@ -460,7 +462,6 @@ theorem IsDonsker.weakConv_empProcLInfOf_randomIndex_natCast {𝓕 : Set (𝒳 �
         · have hn' : (0 : ℝ) < n := by exact_mod_cast hn
           rw [Nat.cast_min, Nat.cast_mul, ← min_div_div_right hn'.le,
             mul_div_cancel_right₀ _ hn'.ne']
-      beta_reduce at hp
       rw [e, Real.dist_eq] at hp
       rw [Real.dist_eq]
       refine hp.trans_le ((abs_min_sub_min_le_max _ _ _ _).trans ?_)

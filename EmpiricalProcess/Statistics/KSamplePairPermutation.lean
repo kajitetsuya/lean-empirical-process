@@ -400,8 +400,8 @@ private theorem charFun_map_permProjPair {S : Matrix (Fin d) (Fin d) ℝ} (hS : 
         (WithLp.toLp 2 (permProjPair r t.ofLp)) := by
     rw [charFun_apply, charFun_apply, integral_map (by fun_prop) (by fun_prop),
       integral_map hm.aemeasurable (by fun_prop), integral_map (by fun_prop) (by fun_prop)]
-    congr 1
-    funext y
+    apply integral_congr_ae
+    filter_upwards with y
     rw [← inner_toLp_permProjPair r y t.ofLp]
   have hq : ∀ j, charFun (multivariateGaussian 0 S)
       ((WithLp.toLp 2 (permProjPair r t.ofLp) :
@@ -601,7 +601,7 @@ private theorem weakConv_coordVec_kSamplePairPermProc (hG : ∀ f ∈ 𝓕, ∀ 
       intro i
       rw [kSampleBlockLaw, map_unifLaw _ (continuous_coordVec c₂).measurable, charFun_unifLaw,
         charFun_unifLaw]
-      congr 1
+      apply congrArg (fun z : ℂ => (Fintype.card (Equiv.Perm (Fin (∑ l, n (ns (ψ i)) l))) : ℂ)⁻¹ * z)
       refine Finset.sum_congr rfl fun σ _ => ?_
       rw [inner_toLp_single_pp, hc', kSamplePermVec_ofLp_pp hG _ _ σ c₂ j]
       rfl
@@ -711,12 +711,12 @@ theorem tendsto_dBL_kSamplePairPermLaw [Nonempty 𝓕] (hG : ∀ f ∈ 𝓕, ∀
       (fun m => unifLaw (id : Equiv.Perm (Fin (∑ l, n m l)) → _))
       (fun m σ => kSamplePairPermProc hG (n m) (z m) σ) atTop :=
     hpair.comp_continuous (g := fun p => kSamplePairMap p.1 p.2) continuous_kSamplePairMap
-  obtain ⟨ν', hν', htν', hwν', hint⟩ := exists_weakConv_of_asymptoticallyTight
-    (Lm := fun d c => (Measure.pi fun _ : Fin (k + 1) =>
-      multivariateGaussian 0 (S d fun a => (c a).2.2)).map
-        (kSamplePairVec (fun j => √(r j)) (fun a => (c a).1) (fun a => (c a).2.1))) htight
-    fun d c => weakConv_coordVec_kSamplePairPermProc hG c (hS d _) hr0 hr1
-      (fun j => hmB j d _) hF1 hF hN hr hB hL hblock
+  have hcoords := fun (d : ℕ) (c : Fin d → Fin (k + 1) × Fin (k + 1) × 𝓕) =>
+    weakConv_coordVec_kSamplePairPermProc hG c (hS d fun a => (c a).2.2) hr0 hr1
+      (fun j => hmB j d fun a => (c a).2.2) hF1 hF hN hr hB hL hblock
+  obtain ⟨ν', hν', htν', hwν', hint⟩ :=
+    exists_weakConv_of_asymptoticallyTight (T := Fin (k + 1) × Fin (k + 1) × 𝓕)
+      _ htight hcoords
   have : IsProbabilityMeasure ν' := hν'
   have heq : ν' = ν := measure_eq_of_map_coordVec_eq_of_isTight htν' htν fun d c => by
     rw [map_coordVec_eq (hint d c), hmν]

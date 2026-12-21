@@ -91,7 +91,7 @@ theorem moment_condition_of_lintegral_exp [Fintype ι] {Y : ι → Ω → ℝ} {
       ENNReal.ofReal (exp (|Y i ω| / M) - 1 - |Y i ω| / M) := by
     intro i ω
     have h1 := pow_div_factorial_le_exp_sub_one_sub (div_nonneg (abs_nonneg (Y i ω)) hM.le) hm
-    rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), ← ENNReal.ofReal_mul hc]
+    rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), ← ENNReal.ofReal_mul hc]
     refine ENNReal.ofReal_le_ofReal ?_
     rw [div_pow, div_div, div_le_iff₀ (by positivity)] at h1
     calc |Y i ω| ^ m ≤ (exp (|Y i ω| / M) - 1 - |Y i ω| / M) * (M ^ m * m !) := h1
@@ -173,7 +173,7 @@ theorem moment_condition_of_ae_abs_le [Fintype ι] {Y : ι → Ω → ℝ} {c v 
     refine lintegral_mono_ae ?_
     filter_upwards [hb i] with ω hω
     have hle : ‖Y i ω‖ₑ ≤ ENNReal.ofReal c := by
-      rw [Real.enorm_eq_ofReal_abs]; exact ENNReal.ofReal_le_ofReal hω
+      rw [Real.eNorm_eq_ofReal_abs]; exact ENNReal.ofReal_le_ofReal hω
     calc ‖Y i ω‖ₑ ^ m = ‖Y i ω‖ₑ ^ (m - 2) * ‖Y i ω‖ₑ ^ 2 := by
           rw [← pow_add, Nat.sub_add_cancel hm]
       _ ≤ ENNReal.ofReal c ^ (m - 2) * ‖Y i ω‖ₑ ^ 2 := by gcongr
@@ -210,7 +210,7 @@ theorem moment_condition_of_identDistrib_memLp_top [IsProbabilityMeasure μ] [Fi
   have hb₀ : ∀ᵐ ω ∂μ, |Y i₀ ω| ≤ c := by
     filter_upwards [ae_le_eLpNormEssSup (f := Y i₀) (μ := μ)] with ω hω
     have h1 := hω.trans eLpNormEssSup_le_eLpNorm_top
-    rw [Real.enorm_eq_ofReal_abs] at h1
+    rw [Real.eNorm_eq_ofReal_abs] at h1
     exact (ENNReal.ofReal_le_iff_le_toReal hY.eLpNorm_ne_top).1 h1
   have hb : ∀ i, ∀ᵐ ω ∂μ, |Y i ω| ≤ c := fun i =>
     (hid i).symm.ae_snd (p := fun y => |y| ≤ c)
@@ -277,11 +277,11 @@ theorem lintegral_enorm_pow_le_orliczNorm_psiExp_one {Y : Ω → ℝ} {m : ℕ} 
         youngExt (psiExp 1) (‖Y ω‖ₑ / C) := by
       intro ω
       have hdiv : ‖Y ω‖ₑ / (C : ℝ≥0∞) = ENNReal.ofReal (|Y ω| / C) := by
-        rw [Real.enorm_eq_ofReal_abs, ENNReal.ofReal_div_of_pos hC0', ENNReal.ofReal_coe_nnreal]
+        rw [Real.eNorm_eq_ofReal_abs, ENNReal.ofReal_div_of_pos hC0', ENNReal.ofReal_coe_nnreal]
       rw [hdiv, youngExt_of_ne_top _ ENNReal.ofReal_ne_top, ENNReal.toReal_ofReal (by positivity),
         psiExp, Real.rpow_one, ← ENNReal.ofReal_coe_nnreal, ← ENNReal.ofReal_pow hC0'.le,
         ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity),
-        Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _)]
+        Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _)]
       refine ENNReal.ofReal_le_ofReal ?_
       have h1 := two_mul_pow_div_factorial_le_exp_sub_one
         (div_nonneg (abs_nonneg (Y ω)) hC0'.le) hm
@@ -333,7 +333,7 @@ theorem orliczNorm_eq_of_identDistrib {ψ : ℝ → ℝ} (hψ : IsYoung ψ) {X Z
   have key : ∀ C : ℝ≥0, ∫⁻ ω, youngExt ψ (‖X ω‖ₑ / C) ∂μ =
       ∫⁻ ω, youngExt ψ (‖Z ω‖ₑ / C) ∂μ := fun C =>
     (h.comp (u := fun y : ℝ => youngExt ψ (‖y‖ₑ / C))
-      (hψ.measurable_youngExt.comp (measurable_enorm.div_const _))).lintegral_eq
+      (hψ.measurable_youngExt.comp (measurable_eNorm.div_const _))).lintegral_eq
   simp only [orliczNorm, orliczNormENN, key]
 
 /-- **Example 2.2.12** (p. 153). If `Y₁, …, Yₙ` are identically distributed with finite
@@ -697,7 +697,7 @@ theorem exists_subGaussian_corollary :
       refine iSup_le fun t => ?_
       have h1 : ‖X t ω‖ₑ ≤ ‖X t₀ ω‖ₑ + ‖X t ω - X t₀ ω‖ₑ := by
         calc ‖X t ω‖ₑ = ‖X t₀ ω + (X t ω - X t₀ ω)‖ₑ := by congr 1; ring
-          _ ≤ _ := enorm_add_le _ _
+          _ ≤ _ := eNorm_add_le _ _
       have h2 : edist t t₀ ≤ ((B + 1 : ℝ≥0) : ℝ≥0∞) :=
         (hB t t₀).trans (by exact_mod_cast le_self_add)
       exact h1.trans (add_le_add le_rfl
@@ -707,7 +707,7 @@ theorem exists_subGaussian_corollary :
           lintegral_mono hpt
       _ = ∫⁻ ω, ‖X t₀ ω‖ₑ ∂μ + ∫⁻ ω,
           ⨆ s, ⨆ t, ⨆ (_ : edist s t ≤ ((B + 1 : ℝ≥0) : ℝ≥0∞)), ‖X s ω - X t ω‖ₑ ∂μ :=
-          lintegral_add_left' (hX t₀).enorm _
+          lintegral_add_left' (hX t₀).eNorm _
       _ ≤ ∫⁻ ω, ‖X t₀ ω‖ₑ ∂μ + K₁ * ∫⁻ ε in Ioc (0 : ℝ) (B + 1 : ℝ≥0),
           sqrtLogENN (packingNumber ε.toNNReal (univ : Set T)) := by
           gcongr

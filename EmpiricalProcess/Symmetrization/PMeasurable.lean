@@ -83,7 +83,7 @@ theorem iSup_enorm_sum_eq_of_tendsto {𝓕 𝓖 : Set (𝒳 → ℝ)} (h𝓖 : �
   refine le_antisymm (iSup₂_le fun f hf => ?_) (iSup₂_mono' fun g hg => ⟨g, h𝓖 hg, le_rfl⟩)
   obtain ⟨g, hg𝓖, hgf⟩ := happrox f hf
   have hlim : Tendsto (fun m => ‖∑ i, e i * g m (x i)‖ₑ) atTop (𝓝 ‖∑ i, e i * f (x i)‖ₑ) := by
-    refine (continuous_enorm.tendsto _).comp ?_
+    refine (continuous_eNorm.tendsto _).comp ?_
     exact tendsto_finsetSum _ fun i _ => (hgf i).const_mul (e i)
   exact le_of_tendsto' hlim fun m => le_iSup₂_of_le (g m) (hg𝓖 m) le_rfl
 
@@ -102,7 +102,7 @@ theorem isPMeasurableClass_of_ae_tendsto {P : Measure 𝒳} {𝓕 𝓖 : Set (�
   obtain ⟨N, hN0, hN⟩ := happrox n
   have hmeas : Measurable fun x : Fin n → 𝒳 => ⨆ g ∈ 𝓖, ‖∑ i, e i * g (x i)‖ₑ := by
     refine Measurable.biSup _ h𝓖c fun g hg => ?_
-    refine (Finset.measurable_sum _ fun i _ => ?_).enorm
+    refine (Finset.measurable_sum _ fun i _ => ?_).eNorm
     exact measurable_const.mul ((h𝓕m g (h𝓖 hg)).comp (measurable_pi_apply i))
   refine hmeas.aemeasurable.congr ?_
   filter_upwards [measure_eq_zero_iff_ae_notMem.1 hN0] with x hx

@@ -807,7 +807,7 @@ theorem sum_Ico_pred_eq_sum_Icc {M : Type*} [AddCommMonoid M] (g : ℕ → M) {n
   all_goals
     intro k hk
     simp only [Finset.mem_Ico, Finset.mem_Icc] at hk ⊢
-    try omega
+  all_goals omega
 
 /-- `extNat ξ` is nonnegative for nonnegative `ξ`. -/
 theorem extNat_nonneg {ξ : Fin n → ℝ} (hξ0 : ∀ i, 0 ≤ ξ i) (k : ℕ) : 0 ≤ extNat ξ k := by

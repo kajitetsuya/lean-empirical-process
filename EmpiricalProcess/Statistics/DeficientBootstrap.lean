@@ -522,7 +522,9 @@ theorem not_condWeakConvOuterProb_defBootLaw (P : Measure 𝒳) [IsProbabilityMe
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds h
       (Eventually.of_forall fun k => zero_le) ?_
     filter_upwards [eventually_ge_atTop 1] with k hk
-    refine measure_mono fun ω (hω : 2 * σ2 < V k ω) => ?_
+    refine measure_mono ?_
+    intro ω hω
+    change 2 * σ2 < V k ω at hω
     show ENNReal.ofReal σ2 ≤ edist (V' k ω) σ2
     rw [hVV' k hk ω] at hω
     rw [edist_dist, Real.dist_eq, abs_of_pos (by linarith)]
@@ -626,7 +628,7 @@ noncomputable def defBootExampleLaw : Measure ℝ :=
 
 instance : IsProbabilityMeasure defBootExampleLaw := by
   refine ⟨?_⟩
-  simp only [defBootExampleLaw, Measure.smul_apply, Measure.add_apply, measure_univ,
+  simp only [defBootExampleLaw, _root_.smul_apply, _root_.add_apply, measure_univ,
     smul_eq_mul]
   rw [one_add_one_eq_two]
   exact ENNReal.inv_mul_cancel (by norm_num) (by norm_num)
@@ -634,7 +636,7 @@ instance : IsProbabilityMeasure defBootExampleLaw := by
 theorem integral_defBootExampleLaw (φ : ℝ → ℝ) :
     ∫ x, φ x ∂defBootExampleLaw = (φ 0 + φ 1) / 2 := by
   rw [defBootExampleLaw, integral_smul_measure,
-    integral_add_measure (integrable_dirac enorm_lt_top) (integrable_dirac enorm_lt_top),
+    integral_add_measure (integrable_dirac eNorm_lt_top) (integrable_dirac eNorm_lt_top),
     integral_dirac, integral_dirac]
   simp only [ENNReal.toReal_inv, ENNReal.toReal_ofNat, smul_eq_mul]
   ring

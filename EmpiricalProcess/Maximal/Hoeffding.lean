@@ -136,7 +136,7 @@ theorem orliczNorm_psiExp_two_sum_rademacher_le {ε : ι → Ω → ℝ} (hind :
       exact Finset.sum_eq_zero fun i hi => by rw [ha i hi, mul_zero]
     rw [hS]
     unfold orliczNorm
-    simp only [enorm_zero]
+    simp only [eNorm_zero]
     rw [(isYoung_psiExp one_le_two).orliczNormENN_zero]
     exact zero_le
   -- the general case, from Lemma 2.2.1

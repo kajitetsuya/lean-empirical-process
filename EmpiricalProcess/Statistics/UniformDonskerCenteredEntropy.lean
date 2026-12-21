@@ -183,7 +183,8 @@ theorem exists_weakConv_seqLaws_of_uniformEntropy_sd_centered
       ∀ᵐ z ∂ν, ∀ ε : ℝ, 0 < ε → ∃ δ : ℝ, 0 < δ ∧
         ∀ s t, dist s t < δ → |z s - z t| ≤ ε := by
   obtain ⟨C, hFC⟩ := hFb
-  have hF2 : ∀ n, MemLp F 2 (P n) := fun n => (hFC n).trans_lt ENNReal.coe_lt_top
+  have hF2 : ∀ n, MemLp F 2 (P n) := fun n =>
+    (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 ((hFC n).trans_lt ENNReal.coe_lt_top)
   have hf2 : ∀ n t, MemLp (f t) 2 (P n) := fun n t =>
     memLp_two_of_abs_le_envelope (W := fun x t => f t x) hfm (hF2 n)
       (fun x t => hfF t x) t

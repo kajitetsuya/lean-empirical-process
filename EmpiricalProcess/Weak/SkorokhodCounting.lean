@@ -487,7 +487,7 @@ theorem weakConv_skorokhodHalfLine_of_isCountingPath
       (fun n => (hx n).1) (fun n => (hx n).2) hy hS₀d (mem_insert _ _)
       fun t ht => hxy ⟨t, ht⟩)
     (fun n ω => ⟨hXm n ω, hXn n ω⟩) (fun _ _ hB => measure_mono_null
-      (fun _ hzB hz0 => Set.disjoint_left.1 hB hzB hz0) (ae_iff.1 hL)) fun s => ?_
+      (by intro z hzB hz0; exact Set.disjoint_left.1 hB hzB hz0) (ae_iff.1 hL)) fun s => ?_
   -- reindex the finite set of times
   set s' : Finset ℝ≥0 := s.map (Embedding.subtype _) with hs'def
   have hs' : ↑s' ⊆ S := fun t ht => by

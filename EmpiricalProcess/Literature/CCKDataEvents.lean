@@ -110,7 +110,7 @@ variable {S T : Type*} [MeasurableSpace S] {μ : Measure S} {n p : ℕ}
 /-- The class `{((f_t − f_{τ (pr t)})/2)² : t ∈ T}` of squared half-differences along a net:
 the squares of the modulus class `CCKModuli.netModulusClass`. Its `ℙₙ`-means are the squared
 `L₂(ℙₙ)` radii `‖f_t − f_{τ (pr t)}‖²_{ℙₙ,2}/4` of the net. -/
-def netSqClass (f : T → S → ℝ) (τ : Fin p → T) (pr : T → Fin p) : Set (S → ℝ) :=
+noncomputable def netSqClass (f : T → S → ℝ) (τ : Fin p → T) (pr : T → Fin p) : Set (S → ℝ) :=
   (fun g z => g z ^ 2) '' netModulusClass f τ pr
 
 omit [MeasurableSpace S] in
@@ -185,7 +185,7 @@ lemma eLpNorm_half_sub_le {f : T → S → ℝ} {τ : Fin p → T} {pr : T → F
   calc ‖(1 / 2 : ℝ)‖ₑ * eLpNorm (f t - f (τ (pr t))) 2 μ ≤
         ‖(1 / 2 : ℝ)‖ₑ * ENNReal.ofReal η₀ := by gcongr; exact hnet t
     _ = ENNReal.ofReal (η₀ / 2) := by
-        rw [Real.enorm_eq_ofReal (by norm_num), ← ENNReal.ofReal_mul (by norm_num)]
+        rw [Real.eNorm_eq_ofReal (by norm_num), ← ENNReal.ofReal_mul (by norm_num)]
         congr 1
         ring
 
@@ -324,8 +324,9 @@ theorem measureReal_netSqSup_gt_le [IsProbabilityMeasure μ] [Countable T] [None
     (netSqClass f τ pr) (netSqClass_countable f τ pr) (netSqClass_measurable hfm) two_pos hFb
     hvar hn hw hwn hs
   refine ENNReal.toReal_le_of_le_ofReal (Real.exp_nonneg _)
-    ((measure_mono fun y (hy : _ < ⨆ h : netSqClass f τ pr, |empProc μ (h : S → ℝ) y|) =>
-      ?_).trans hbous)
+    (le_trans (measure_mono ?_) hbous)
+  intro y hy
+  simp only [Set.mem_ofPred_eq] at hy
   unfold vcModulusDeviation at hy
   show (∫ y', (⨆ h : netSqClass f τ pr, |empProc μ (h : S → ℝ) y'|)
       ∂(Measure.pi fun _ : Fin n => μ)) + (√(2 * s * w) + 2 * s / (3 * √(n : ℝ))) ≤
@@ -449,7 +450,7 @@ theorem measureReal_netRadius_gt_le_of_abs_le [IsProbabilityMeasure μ] [Countab
       funext x
       simp only [hgdef, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
       field_simp
-    rw [this, eLpNorm_const_smul, Real.enorm_eq_ofReal hb0.le]
+    rw [this, eLpNorm_const_smul, Real.eNorm_eq_ofReal hb0.le]
   have hgf : ∀ (ν : Measure S) t, eLpNorm (g t - g (τ (pr t))) 2 ν =
       ENNReal.ofReal b⁻¹ * eLpNorm (f t - f (τ (pr t))) 2 ν := by
     intro ν t
@@ -457,7 +458,7 @@ theorem measureReal_netRadius_gt_le_of_abs_le [IsProbabilityMeasure μ] [Countab
       funext x
       simp only [hgdef, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
       ring
-    rw [this, eLpNorm_const_smul, Real.enorm_eq_ofReal (inv_nonneg.2 hb0.le)]
+    rw [this, eLpNorm_const_smul, Real.eNorm_eq_ofReal (inv_nonneg.2 hb0.le)]
   have hnet' : ∀ t, eLpNorm (g t - g (τ (pr t))) 2 μ ≤ ENNReal.ofReal η₀ := by
     intro t
     rw [hgf]
@@ -506,7 +507,7 @@ lemma packing_le_of_isVCType_const {f : T → S → ℝ} {b A v : ℝ} (hb0 : 0 
       ≤ ENNReal.ofReal (A ^ v * (b / u) ^ v) := by
   have := isProbabilityMeasure_empiricalMeasure y hn
   have hnorm : eLpNorm (fun _ : S => b) 2 (empiricalMeasure y) = ENNReal.ofReal b := by
-    rw [eLpNorm_const_two_of_isProbabilityMeasure, Real.enorm_eq_ofReal hb0.le]
+    rw [eLpNorm_const_two_of_isProbabilityMeasure, Real.eNorm_eq_ofReal hb0.le]
   have h := hVC n y (by rw [hnorm]; exact (ENNReal.ofReal_pos.2 hb0).ne') (u / b)
     (by positivity) ((div_le_one hb0).2 hub)
   rw [hnorm, ENNReal.toReal_ofReal hb0.le, div_mul_cancel₀ u hb0.ne'] at h

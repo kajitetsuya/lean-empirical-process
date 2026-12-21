@@ -204,7 +204,7 @@ theorem asymptoticallyFiniteDimBasis_inv_sqrt_smul_sum {J : Type*} [Countable J]
         rw [← ENNReal.ofReal_mul (by positivity)]
         refine le_trans ?_ hI.le
         rw [hF, lintegral_tsum fun j => ((hZm _).pow_const 2).ennreal_ofReal.aemeasurable]
-        exact ENNReal.tsum_le_tsum fun j => hmom _ n
+        exact tsum_le_tsum fun j => hmom _ n
 
 /-- **The marginal central limit theorem in Example 1.8.5** (p. 51): for each `h`, the real
 variables `⟨n^{-1/2} ∑_{i<n} Xᵢ, h⟩` converge weakly to `N(0, E⟨X₁, h⟩²)` (the real central
@@ -362,8 +362,7 @@ theorem norm_clampSeriesL2Term_le (j : ℕ) (ξ : ℕ → ℝ) :
   exact mul_le_of_le_one_right (by positivity) (abs_clampOne_le _)
 
 theorem continuous_clampSeriesL2 : Continuous clampSeriesL2 :=
-  continuous_tsum (fun j => (continuous_const.mul ((continuous_const.max
-    ((continuous_apply j).min continuous_const)))).smul continuous_const)
+  continuous_tsum (fun j => by unfold clampSeriesL2Term clampOne; fun_prop)
     hasSum_geometric_two.summable norm_clampSeriesL2Term_le
 
 theorem norm_clampSeriesL2_le (ξ : ℕ → ℝ) : ‖clampSeriesL2 ξ‖ ≤ 2 :=

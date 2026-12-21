@@ -111,7 +111,7 @@ theorem tendsto_mul_sqrt_log_toNat {N : ℝ≥0 → ℕ∞}
   obtain ⟨ε₀, hε₀, hb⟩ := h (r / 2) (by positivity)
   have hmem : {ε : ℝ≥0 | (ε : ℝ) < ε₀} ∈ 𝓝[>] (0 : ℝ≥0) :=
     mem_of_superset (nhdsWithin_le_nhds (Iio_mem_nhds
-      (show (0 : ℝ≥0) < ⟨ε₀, hε₀.le⟩ from hε₀))) fun x hx => NNReal.coe_lt_coe.2 hx
+      (show (0 : ℝ≥0) < ⟨ε₀, hε₀.le⟩ from hε₀))) fun _ hx => hx
   filter_upwards [hmem, self_mem_nhdsWithin] with ε hεlt hεpos
   have hεpos' : 0 < ε := hεpos
   have hε' : (0 : ℝ) < ε := hεpos'
@@ -269,7 +269,7 @@ theorem card_le_packingNumber_mul (e : T → U) (m : T → ℝ) {A : Set T} {M :
     · obtain ⟨c, hcG, hc⟩ := hcov (mem_image_of_mem e hs)
       refine ⟨c, fun _ => ⟨hcG, ?_⟩⟩
       have hc' : edist (e s) c ≤ (r : ℝ≥0∞) := hc
-      rw [edist_le_coe, ← NNReal.coe_le_coe, coe_nndist] at hc'
+      rw [edist_le_coe, ← NNReal.coe_le_coe, coe_nnDist] at hc'
       rwa [← hr]
     · exact ⟨e s, fun h => absurd h hs⟩
   choose c hc using hcov'
@@ -315,7 +315,7 @@ theorem card_le_packingNumber_mul (e : T → U) (m : T → ℝ) {A : Set T} {M :
       push Not at h9
       nlinarith [dist_nonneg (x := s) (y := t)]
     have : edist s t ≤ (ε : ℝ≥0∞) := by
-      rw [edist_le_coe, ← NNReal.coe_le_coe, coe_nndist]; exact h5
+      rw [edist_le_coe, ← NNReal.coe_le_coe, coe_nnDist]; exact h5
     exact absurd hlt (not_lt.2 this)
   have hcard := Finset.card_le_card_of_injOn φ hmaps hinj
   rw [Finset.card_product, hGcard] at hcard
@@ -497,7 +497,7 @@ example : Tendsto
     rw [h0, hc0, multivariateGaussian, CFC.sqrt_zero]
     simp
   · exact Matrix.PosSemidef.zero
-  · rw [lintegral_dirac' _ (measurable_enorm)]
+  · rw [lintegral_dirac' _ (measurable_eNorm)]
     simp
   · exact Metric.uniformContinuous_iff.2 fun ε hε => ⟨1, one_pos, fun {a b} _ => by
       rw [Subsingleton.elim a b, dist_self]; exact hε⟩

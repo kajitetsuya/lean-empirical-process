@@ -233,7 +233,7 @@ theorem exists_innerLayerNet_of_sharp {A : ℝ} (hB : SharpHausdorffEntropyConve
     obtain ⟨S0, hS0F, hnet0, hcard0⟩ := exists_supNet_boundedLipschitzConvexClass_of_sharp hB
       (hΩ.of_isClosed_subset hΩ'c hΩ'Ω) (hΩ'Ω.trans hΩR) hL hε hεD (B := Γ)
     set A' : Set Ω := {y | (y : EuclideanSpace ℝ (Fin d)) ∈ Ω'}
-    have hA' : MeasurableSet A' := (hΩ'c.preimage continuous_subtype_val).measurableSet
+    have hA' : MeasurableSet A' := (hΩ'c.preimage continuous_subtypeVal).measurableSet
     let cut : (EuclideanSpace ℝ (Fin d) → ℝ) → Ω → ℝ := fun g => A'.piecewise (fun y => g y) 0
     refine ⟨S0.image cut, ?_, ?_, ?_⟩
     · intro g' hg'
@@ -320,7 +320,7 @@ theorem lpBracketingNumber_boundedConvexClass_le_dyadic_of_sharp {A : ℝ}
   classical
   set ρ : Ω → ℝ := fun y => infDist (y : EuclideanSpace ℝ (Fin d)) Ωᶜ with hρdef
   have hρ : Measurable ρ :=
-    ((continuous_infDist_pt _).comp continuous_subtype_val).measurable
+    ((continuous_infDist_pt _).comp continuous_subtypeVal).measurable
   set ℓ := dyadicLayer ρ Δ K
   have hℓ : ∀ k, MeasurableSet (ℓ ⁻¹' {k}) := fun k =>
     measurable_dyadicLayer hρ Δ K (measurableSet_singleton k)
@@ -517,7 +517,7 @@ theorem l1BracketingNumber_boundedConvexClass_volume_le_of_sharp {A : ℝ}
       @lpBracketingNumber Ω _ (volume.comap (Subtype.val : Ω → EuclideanSpace ℝ (Fin d))) 1
         (ENNReal.ofReal η) ((fun f (y : Ω) => f y) '' boundedConvexClass Ω Γ) ≤ N := by
   have := isFiniteMeasure_volume_comap_subtype hΩ
-  have hemb := MeasurableEmbedding.subtype_coe hΩ.isClosed.measurableSet
+  have hemb := MeasurableEmbedding.subtypeVal hΩ.isClosed.measurableSet
   have hfin : volume Ω ≠ ⊤ := hΩ.measure_lt_top.ne
   set V := (volume Ω).toReal
   refine l1BracketingNumber_boundedConvexClass_le_of_sharp hB hΩ hΩR hR hΓ hΔ hK hθ

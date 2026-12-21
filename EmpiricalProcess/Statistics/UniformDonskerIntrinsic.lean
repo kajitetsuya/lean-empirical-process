@@ -85,7 +85,7 @@ private theorem uniform_nets_of_centred_and_means {I A : Type*}
     calc d i a (rep i b u) ≤ ρ i a (rep i b u) + ‖m i a - m i (rep i b u)‖ₑ :=
         hdom i a _
       _ ≤ ENNReal.ofReal (r / 4) + ENNReal.ofReal (r / 4) := by
-        rw [Real.enorm_eq_ofReal_abs]
+        rw [Real.eNorm_eq_ofReal_abs]
         exact add_le_add hρ (ENNReal.ofReal_le_ofReal hm)
       _ = ENNReal.ofReal (r / 2) := by
         rw [← ENNReal.ofReal_add (by positivity) (by positivity)]
@@ -118,8 +118,9 @@ private theorem members_memLp_of_uniformSI {𝓕 : Set (𝒳 → ℝ)}
     (hF : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ F z) (hSI : IsUniformlySqIntegrable P F) :
     ∀ i, ∀ f ∈ 𝓕, MemLp f 2 (P i) := by
   obtain ⟨B, -, hB⟩ := hSI.exists_integral_sq_le hFm hF0
-  exact fun i f hf => (eLpNorm_mono_real (h𝓕m f hf).aestronglyMeasurable
-    (hF f hf)).trans_lt (hB i).1
+  exact fun i f hf => (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 <|
+    (eLpNorm_mono_real (h𝓕m f hf).aestronglyMeasurable
+      (hF f hf)).trans_lt (hB i).1.eLpNorm_lt_top
 
 private theorem empirical_l2_event_to_intrinsic (Q : Measure 𝒳) [IsProbabilityMeasure Q]
     {𝓕 : Set (𝒳 → ℝ)} (hmem : ∀ f ∈ 𝓕, MemLp f 2 Q) {x δ : ℝ} (hx : 0 < x)
@@ -139,7 +140,7 @@ private theorem empirical_l2_event_to_intrinsic (Q : Measure 𝒳) [IsProbabilit
       congr 1
       ring
     rwa [he] at hs
-  · rw [Real.enorm_eq_ofReal_abs] at hGn
+  · rw [Real.eNorm_eq_ofReal_abs] at hGn
     exact (ENNReal.ofReal_lt_ofReal_iff_of_nonneg hx.le).1 hGn
 
 private theorem uniform_l2_aec_of_intrinsic {𝓕 : Set (𝒳 → ℝ)}

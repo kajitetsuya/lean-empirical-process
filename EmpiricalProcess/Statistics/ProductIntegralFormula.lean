@@ -658,7 +658,7 @@ private theorem boundedVariationOn_clamp :
 
 /-- The scaled clamp is continuous. -/
 private theorem continuous_clamp (c : ℝ) : Continuous fun t : ℝ => c * max 0 (min t 1) :=
-  continuous_const.mul (continuous_const.max (continuous_id.min continuous_const))
+  by fun_prop
 
 /-- The scaled clamp is bounded by `|c|`. -/
 private theorem abs_clamp_le (c t : ℝ) : |c * max 0 (min t 1)| ≤ |c| := by

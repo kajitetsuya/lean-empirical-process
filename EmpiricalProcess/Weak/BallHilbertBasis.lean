@@ -84,7 +84,7 @@ theorem infDist_span_orthonormal_sq {κ : Type*} [Fintype κ] {v : κ → H} (hv
     infDist x (Submodule.span ℝ (range v) : Set H) ^ 2 = ‖x‖ ^ 2 - ∑ k, ⟪v k, x⟫ ^ 2 := by
   set V := Submodule.span ℝ (range v)
   have : FiniteDimensional ℝ V := FiniteDimensional.span_of_finite ℝ (finite_range v)
-  have : CompleteSpace V := FiniteDimensional.complete ℝ V
+  have : CompleteSpace V := FiniteDimensional.completeSpace ℝ V
   set p := ∑ k, ⟪v k, x⟫ • v k with hpdef
   have hp : p ∈ V := Submodule.sum_mem _ fun k _ =>
     Submodule.smul_mem _ _ (Submodule.subset_span ⟨k, rfl⟩)
@@ -107,7 +107,7 @@ theorem dist_sum_inner_smul_eq_infDist {κ : Type*} [Fintype κ] {v : κ → H}
     dist x (∑ k, ⟪v k, x⟫ • v k) = infDist x (Submodule.span ℝ (range v) : Set H) := by
   set V := Submodule.span ℝ (range v)
   have : FiniteDimensional ℝ V := FiniteDimensional.span_of_finite ℝ (finite_range v)
-  have : CompleteSpace V := FiniteDimensional.complete ℝ V
+  have : CompleteSpace V := FiniteDimensional.completeSpace ℝ V
   have hp : ∑ k, ⟪v k, x⟫ • v k ∈ V := Submodule.sum_mem _ fun k _ =>
     Submodule.smul_mem _ _ (Submodule.subset_span ⟨k, rfl⟩)
   rw [← V.dist_starProjection_eq_infDist x, Submodule.eq_starProjection_of_mem_of_inner_eq_zero hp

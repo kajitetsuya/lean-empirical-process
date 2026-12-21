@@ -56,7 +56,7 @@ theorem copulaRotationSinCube_hypotheses :
     (∀ k, Continuous (copulaRotationSinFDeriv k)) ∧
     (∀ k u, ‖copulaRotationSinFDeriv k u‖ ≤ 1) := by
   have hEmb : Continuous (fun u : Fin 2 → Icc (0 : ℝ) 1 => fun j => (u j : ℝ)) :=
-    continuous_pi fun j => continuous_subtype_val.comp (continuous_apply j)
+    continuous_pi fun j => continuous_subtypeVal.comp (continuous_apply j)
   have hm : ∀ k, Measurable (copulaRotationSinCube k) := fun k =>
     (((Real.continuous_sin.comp (continuous_const.mul copulaRotationDiff.continuous)).div_const
       (2 * copulaRotationFrequency k)).comp hEmb).measurable

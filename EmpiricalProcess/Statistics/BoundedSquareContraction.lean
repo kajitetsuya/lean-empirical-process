@@ -84,7 +84,7 @@ theorem lintegral_rademacher_sq_le_of_bounded {n : ℕ} {I : Type*}
       intro i _hi
       rw [hφt]
       field_simp
-    rw [he, enorm_mul, Real.enorm_of_nonneg h4.le]
+    rw [he, eNorm_mul, Real.eNorm_of_nonneg h4.le]
   calc _ = ENNReal.ofReal (4 * M) *
       ∫⁻ e, ⨆ j, ‖∑ i, boolSign (e i) * φ (t j i)‖ₑ ∂rademacherMeasure n := by
         rw [lintegral_congr hscale, lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]

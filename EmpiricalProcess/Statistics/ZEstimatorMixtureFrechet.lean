@@ -329,7 +329,8 @@ theorem mixtureModel_frechet {ι : Type*} (S : Set ι) (i₀ : ι) (dev θ : ι 
       (hsqb hB₀m fun x => (hB₀b x).trans (by norm_num)) hdi' zero_le_one
       (mul_nonneg hε₁p.le hd0) hB₀2 hdb
     have hR2 := abs_integral_mul_le_of_sq_div hq₀ (hBm.sub hB₀m) hr0m hq₀m
-      (hsqb (hBm.sub hB₀m) fun x => (abs_sub _ _).trans (by linarith [hBb x, hB₀b x])) hχi
+      (hsqb (hBm.sub hB₀m) fun x => (abs_sub (B x) (B₀ x)).trans
+        (by linarith only [hBb x, hB₀b x])) hχi
       hε₂p.le (mul_nonneg hK hd0) (hB' i hi hdB h hh) hχb
     rw [hid]
     set R1 := ∫ x, B₀ x * (q x - q₁ x - t * d₀ x) ∂μ
@@ -386,14 +387,14 @@ noncomputable def mixtureDerivCLM (a b c₁ : ℝ) (k₁ : T) (m c : T → ℝ) 
           (abs_derivRow_le b m c k hm hc x.1 x.2))
       map_add' := fun x y => by
         refine Prod.ext ?_ (lp.ext (funext fun h => ?_))
-        · simp only [Prod.fst_add, Prod.snd_add, lp.coeFn_add, Pi.add_apply]; ring
-        · simp only [Prod.fst_add, Prod.snd_add, lInfOfBound_apply, lp.coeFn_add, Pi.add_apply]
+        · simp only [Prod.fst_add, Prod.snd_add, FunLike.coe_add, Pi.add_apply]; ring
+        · simp only [Prod.fst_add, Prod.snd_add, lInfOfBound_apply, FunLike.coe_add, Pi.add_apply]
           ring
       map_smul' := fun r x => by
         refine Prod.ext ?_ (lp.ext (funext fun h => ?_))
-        · simp only [Prod.smul_fst, Prod.smul_snd, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul,
+        · simp only [Prod.smul_fst, Prod.smul_snd, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul,
             RingHom.id_apply]; ring
-        · simp only [Prod.smul_fst, Prod.smul_snd, lInfOfBound_apply, lp.coeFn_smul,
+        · simp only [Prod.smul_fst, Prod.smul_snd, lInfOfBound_apply, FunLike.coe_smul,
             Pi.smul_apply, smul_eq_mul, RingHom.id_apply]
           ring }
     (|a| + |c₁| + M + |b| + C) (fun x => by
@@ -499,7 +500,7 @@ theorem frechetDirDiff_prod_lInf_of_dev {ι T : Type*} {S : Set ι} {i₀ : ι} 
     refine norm_prod_le_iff.2 ⟨?_, ?_⟩
     · simpa [Real.norm_eq_abs] using r1
     · refine lp.norm_le_of_forall_le hdi fun h => ?_
-      simpa [Real.norm_eq_abs, lp.coeFn_sub] using r2 h
+      simpa [Real.norm_eq_abs, FunLike.coe_sub] using r2 h
 
 end Transfer
 
@@ -666,12 +667,12 @@ theorem frechetDirDiff_mixtureModel {ι : Type*} (S : Set ι) (i₀ : ι) (hi₀
   refine ⟨δ, hδ, fun i hi hd => ⟨?_, fun h => ?_⟩⟩
   · have r1 := (hr i hi hd).1
     rw [hrep₁ i hi] at r1
-    rw [hmean i₀ hi₀, mixtureDerivCLM_apply_fst, lp.coeFn_sub, Pi.sub_apply, hν, hν]
+    rw [hmean i₀ hi₀, mixtureDerivCLM_apply_fst, FunLike.coe_sub, Pi.sub_apply, hν, hν]
     convert r1 using 2
     ring
   · have r2 := (hr i hi hd).2 h h.2
     rw [hrep₂ i hi h] at r2
-    rw [hΨ₂ i hi, hΨ₂ i₀ hi₀, sub_self, mixtureDerivCLM_apply_snd, lp.coeFn_sub, Pi.sub_apply,
+    rw [hΨ₂ i hi, hΨ₂ i₀ hi₀, sub_self, mixtureDerivCLM_apply_snd, FunLike.coe_sub, Pi.sub_apply,
       Pi.sub_apply, hν, hν, hν, hν]
     convert r2 using 2
     ring

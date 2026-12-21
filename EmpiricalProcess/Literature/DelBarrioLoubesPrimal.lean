@@ -169,7 +169,7 @@ theorem IsTransportPlan.le {Q : Measure E} {n : ℕ} {π : ℕ → Measure E}
     (hπ : IsTransportPlan Q n π) {i : ℕ} (hi : i < n) : π i ≤ Q := by
   rw [← hπ.sum, Measure.le_iff']
   intro s
-  rw [Measure.coe_finsetSum, Finset.sum_apply]
+  rw [FunLike.coe_sum, Finset.sum_apply]
   exact single_le_sum (f := fun j => π j s) (fun j _ => by positivity) (mem_range.2 hi)
 
 omit [PseudoMetricSpace E] in
@@ -194,8 +194,8 @@ theorem isTransportPlan_uniformPlan (Q : Measure E) [IsProbabilityMeasure Q] {n 
   mass i _ := by simp [uniformPlan]
   sum := by
     ext s hs
-    rw [Measure.coe_finsetSum, Finset.sum_apply]
-    simp only [uniformPlan, Measure.smul_apply, smul_eq_mul, sum_const, card_range,
+    rw [FunLike.coe_sum, Finset.sum_apply]
+    simp only [uniformPlan, _root_.smul_apply, smul_eq_mul, sum_const, card_range,
       nsmul_eq_mul]
     rw [← mul_assoc, ENNReal.mul_inv_cancel (by exact_mod_cast hn.ne') (ENNReal.natCast_ne_top n),
       one_mul]
@@ -368,6 +368,15 @@ theorem planCost_update_sub_le {Q : Measure E} [IsFiniteMeasure Q] {n : ℕ}
   rw [planCost_update π hi]
   linarith
 
+private lemma fourth_moment_algebra {a b c d : ℝ} (h : a ^ 2 ≤ b * c)
+    (k : c ^ 2 ≤ b * d) : a ^ 4 ≤ b ^ 3 * d := by
+  calc
+    a ^ 4 = (a ^ 2) ^ 2 := by ring
+    _ ≤ (b * c) ^ 2 := pow_le_pow_left₀ (sq_nonneg a) h 2
+    _ = b ^ 2 * c ^ 2 := mul_pow _ _ _
+    _ ≤ b ^ 2 * (b * d) := mul_le_mul_of_nonneg_left k (sq_nonneg b)
+    _ = _ := by ring
+
 /-- The moment bound of p. 939: `(∫ d(y, o) dπᵢ)⁴ ≤ n⁻³ ∫ d(y, o)⁴ dπᵢ`. -/
 theorem integral_dist_pow_four_le {Q : Measure E} [IsFiniteMeasure Q] {n : ℕ}
     {π : ℕ → Measure E} (hπ : IsTransportPlan Q n π) {o : E}
@@ -381,15 +390,7 @@ theorem integral_dist_pow_four_le {Q : Measure E} [IsFiniteMeasure Q] {n : ℕ}
   have c2 := sq_integral_le_measureReal_mul h2 (by simpa [← pow_mul] using h4)
   rw [hπ.measureReal_univ hi] at c1 c2
   simp only [← pow_mul] at c2
-  have hn : (0 : ℝ) ≤ (n : ℝ)⁻¹ := by positivity
-  have hs : 0 ≤ ∫ y, dist y o ∂(π i) := integral_nonneg fun _ => dist_nonneg
-  calc (∫ y, dist y o ∂(π i)) ^ 4 = ((∫ y, dist y o ∂(π i)) ^ 2) ^ 2 := by ring
-    _ ≤ ((n : ℝ)⁻¹ * ∫ y, dist y o ^ 2 ∂(π i)) ^ 2 :=
-        pow_le_pow_left₀ (by positivity) c1 2
-    _ = ((n : ℝ)⁻¹) ^ 2 * (∫ y, dist y o ^ 2 ∂(π i)) ^ 2 := by ring
-    _ ≤ ((n : ℝ)⁻¹) ^ 2 * ((n : ℝ)⁻¹ * ∫ y, dist y o ^ 4 ∂(π i)) :=
-        mul_le_mul_of_nonneg_left c2 (by positivity)
-    _ = _ := by ring
+  exact fourth_moment_algebra c1 c2
 
 omit [OpensMeasurableSpace E] in
 theorem sum_integral_dist_pow_four {Q : Measure E} [IsFiniteMeasure Q] {n : ℕ}
@@ -560,10 +561,10 @@ theorem measurable_transportBound (Q : Measure E) (o : E) (n : ℕ) :
   have ho : ∀ i, Measurable fun x : ℕ → E => dist (x i) o := fun i =>
     (measurable_pi_apply i).dist measurable_const
   refine Measurable.add ?_ ?_
-  · exact measurable_const.mul (Finset.measurable_sum _ fun i _ =>
-      ((hd _ _).pow_const 2).mul (((ho _).add (ho _)).pow_const 2))
+  · exact measurable_const.mul (Finset.measurable_sum (range n) fun i _ =>
+      ((hd (n + i) i).pow_const 2).mul (((ho (n + i)).add (ho i)).pow_const 2))
   · exact (measurable_const.mul
-      (Finset.measurable_sum _ fun i _ => (hd _ _).pow_const 4).sqrt).mul measurable_const
+      (Finset.measurable_sum (range n) fun i _ => (hd (n + i) i).pow_const 4).sqrt).mul measurable_const
 
 variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {X : ℕ → Ω → E}

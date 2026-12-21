@@ -680,7 +680,7 @@ private noncomputable def twoPointMixing : Measure ℝ :=
 
 private instance : IsProbabilityMeasure twoPointMixing :=
   ⟨by
-    simp only [twoPointMixing, Measure.smul_apply, Measure.add_apply, measure_univ, smul_eq_mul]
+    simp only [twoPointMixing, _root_.smul_apply, _root_.add_apply, measure_univ, smul_eq_mul]
     rw [one_add_one_eq_two]
     exact ENNReal.inv_mul_cancel two_ne_zero ENNReal.ofNat_ne_top⟩
 
@@ -694,7 +694,7 @@ example : (fun x : Fin 1 → ℝ => mixtureScoreOperator (fun x z => gaussianPDF
   · rw [ae_iff]
     have hm : MeasurableSet {z : ℝ | ¬ |z| ≤ 1} :=
       (measurableSet_le continuous_abs.measurable measurable_const).compl
-    simp only [twoPointMixing, Measure.smul_apply, Measure.add_apply,
+    simp only [twoPointMixing, _root_.smul_apply, _root_.add_apply,
       Measure.dirac_apply' _ hm, smul_eq_mul]
     simp
   · by_cases hz : z ∈ Ici (0 : ℝ) <;> simp [hz]
@@ -704,7 +704,7 @@ private theorem ae_abs_le_one_twoPointMixing : ∀ᵐ z ∂twoPointMixing, |z| �
   rw [ae_iff]
   have hm : MeasurableSet {z : ℝ | ¬ |z| ≤ 1} :=
     (measurableSet_le continuous_abs.measurable measurable_const).compl
-  simp only [twoPointMixing, Measure.smul_apply, Measure.add_apply,
+  simp only [twoPointMixing, _root_.smul_apply, _root_.add_apply,
     Measure.dirac_apply' _ hm, smul_eq_mul]
   simp
 
@@ -833,9 +833,9 @@ theorem lintegral_sq_mixtureScoreOperator_le (hp : IsDensityKernel μ p) {h : �
 theorem eLpNorm_mixtureScoreOperator_le (hp : IsDensityKernel μ p) {h : 𝒵 → ℝ}
     (hh : Measurable h) :
     eLpNorm (mixtureScoreOperator p η h) 2 (mixtureLaw μ p η) ≤ eLpNorm h 2 η := by
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
       (hp.measurable_mixtureScoreOperator hh).aestronglyMeasurable,
-    eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
       hh.aestronglyMeasurable]
   simp only [ENNReal.toReal_ofNat, enorm_rpow_two_eq_ofReal_sq]
   exact ENNReal.rpow_le_rpow (lintegral_sq_mixtureScoreOperator_le hp hh) (by norm_num)
@@ -843,7 +843,7 @@ theorem eLpNorm_mixtureScoreOperator_le (hp : IsDensityKernel μ p) {h : 𝒵 �
 /-- `Bh ∈ L₂(P)` for measurable `h ∈ L₂(η)`. -/
 theorem memLp_mixtureScoreOperator (hp : IsDensityKernel μ p) {h : 𝒵 → ℝ} (hh : Measurable h)
     (h2 : MemLp h 2 η) : MemLp (mixtureScoreOperator p η h) 2 (mixtureLaw μ p η) :=
-  memLp_iff.2 ((eLpNorm_mixtureScoreOperator_le hp hh).trans_lt (memLp_iff.1 h2))
+  (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 ((eLpNorm_mixtureScoreOperator_le hp hh).trans_lt (h2.eLpNorm_lt_top))
 
 /-- For measurable `h ∈ L₂(η)`, `z ↦ h(z) p(x | z)` is `η`-integrable for `μ`-almost every `x`
 (Tonelli's theorem: `∫∫ h² p dη dμ = ∫ h² dη < ∞`). This gives the additivity of `B` on

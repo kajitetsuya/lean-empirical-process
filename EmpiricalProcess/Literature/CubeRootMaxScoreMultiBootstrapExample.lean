@@ -191,8 +191,8 @@ theorem condWeakConvOuterProb_msVecExample_bootstrap_argmax :
       (f := fun (ω : ℕ → Z) θ => (n : ℝ)⁻¹ * ∑ i : Fin n, msTiltCrit θ0 θ (ω i))
       (fun k => measurable_const) (fun k _ => hdΘ k) (fun k => ?_) (fun ω θ hθ τ hτ => ?_)
       (fun ω => ⟨1, ?_⟩) (ermBootTol_pos n)
-    · exact measurable_const.mul (Finset.measurable_sum _ fun i _ =>
-        (measurable_msTiltCrit θ0 (d k)).comp (measurable_pi_apply _))
+    · exact measurable_const.mul (Finset.measurable_sum (Finset.univ : Finset (Fin n)) fun i _ =>
+        (measurable_msTiltCrit θ0 (d k)).comp (measurable_pi_apply (i : ℕ)))
     · obtain ⟨u, -, hu⟩ := hdapprox θ hθ
       obtain ⟨j, hj⟩ := (eventually_all.2 fun i : Fin n => hu (ω i)).exists
       refine ⟨u j, ?_⟩
@@ -339,7 +339,7 @@ theorem condWeakConvOuterProb_msVecExample_bootstrap_argmax :
         (measurable_snd.comp measurable_snd)
     have hnull' : msVecExample {z : Bool × ℝ × E2 | z.2.2 ∉ ({msVecBasis 0, msVecBasis 1} :
         Set E2)} = 0 := by
-      rw [msVecExample, Measure.add_apply, Measure.smul_apply, Measure.smul_apply,
+      rw [msVecExample, _root_.add_apply, _root_.smul_apply, _root_.smul_apply,
         Measure.map_apply (measurable_msVecEmbed _) hS,
         Measure.map_apply (measurable_msVecEmbed _) hS]
       have e : ∀ j : Fin 2, msVecEmbed (msVecBasis j) ⁻¹' {z : Bool × ℝ × E2 |

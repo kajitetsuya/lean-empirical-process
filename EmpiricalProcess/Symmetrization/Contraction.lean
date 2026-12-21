@@ -80,7 +80,7 @@ private theorem sum_iSup_le_update_one {n : ℕ} {ι : Type*} (t : ι → Fin n 
         l * ∑ i, boolSign (e i) * (ap i * t j i) + r * ∑ i, boolSign (e i) * (am i * t j i) := by
       rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
       exact Finset.sum_congr rfl fun i _ => by rw [hcomb i]; ring
-    rw [hsum, Real.enorm_eq_ofReal_abs, Real.enorm_eq_ofReal_abs, Real.enorm_eq_ofReal_abs,
+    rw [hsum, Real.eNorm_eq_ofReal_abs, Real.eNorm_eq_ofReal_abs, Real.eNorm_eq_ofReal_abs,
       ← ENNReal.ofReal_mul hl0, ← ENNReal.ofReal_mul hr0,
       ← ENNReal.ofReal_add (by positivity) (by positivity)]
     refine ENNReal.ofReal_le_ofReal ((abs_add_le _ _).trans (le_of_eq ?_))
@@ -171,7 +171,7 @@ theorem lintegral_iSup_enorm_sum_boolSign_mul_le {n : ℕ} {ι : Type*} (t : ι 
       refine iSup_congr fun j => ?_
       have : ∑ i, boolSign (e i) * (c * t j i) = c * ∑ i, boolSign (e i) * t j i := by
         rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun i _ => by ring
-      rw [this, enorm_mul, Real.enorm_of_nonneg hc.le]
+      rw [this, eNorm_mul, Real.eNorm_of_nonneg hc.le]
     simp only [hl, hr, ← Finset.mul_sum] at h
     exact h
   · -- `c = 0`: all multipliers vanish

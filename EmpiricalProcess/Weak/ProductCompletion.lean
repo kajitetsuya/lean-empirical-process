@@ -105,7 +105,7 @@ theorem weakConv_prod_of_tendsto_mul_lipschitz_of_isSeparable_limit {L : Measure
   have hS' : IsSeparable (closure (j '' S)) := (hS.image hj.continuous).closure
   have hLS' : L.map j (closure (j '' S))ᶜ = 0 := by
     rw [Measure.map_apply hjm isClosed_closure.isOpen_compl.measurableSet]
-    exact measure_mono_null (fun x hx hxS => hx (subset_closure (mem_image_of_mem _ hxS))) hLS
+    exact measure_mono_null (by intro x hx hxS; exact hx (subset_closure (mem_image_of_mem _ hxS))) hLS
   refine weakConv_prod_of_tendsto_mul_lipschitz_of_isSeparable
     (X := fun i ω => ((↑) : D → Completion D) (X i ω))
     (Y := fun i ω => ((↑) : E → Completion E) (Y i ω)) hS' hLS'

@@ -132,7 +132,7 @@ private theorem multiplier_envelope_two {S : Type*} [MeasurableSpace S]
   have hScale (c : ℝ) (hc : 0 ≤ c) (f : ((Fin n → S) × (Fin n → ℝ)) → ℝ) :
       eLpNorm (fun ye => c * f ye) 2 P = ENNReal.ofReal c * eLpNorm f 2 P := by
     change eLpNorm (c • f) 2 P = _
-    rw [eLpNorm_const_smul, Real.enorm_eq_ofReal_abs, abs_of_nonneg hc]
+    rw [eLpNorm_const_smul, Real.eNorm_eq_ofReal_abs, abs_of_nonneg hc]
   have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
   have hsn : 0 < √(n : ℝ) := Real.sqrt_pos.2 hn0
   have hHalf : eLpNorm (fun ye => (n : ℝ)⁻¹ * S2 ye) 2 P ≤

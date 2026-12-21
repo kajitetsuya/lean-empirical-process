@@ -226,15 +226,15 @@ def boundedMeasurableSubmodule : Submodule ℝ (LInf α) where
   carrier := {f | Measurable (f : α → ℝ)}
   add_mem' {f g} hf hg := by
     show Measurable (⇑(f + g) : α → ℝ)
-    rw [lp.coeFn_add]
+    rw [FunLike.coe_add]
     exact hf.add hg
   zero_mem' := by
     show Measurable (⇑(0 : LInf α) : α → ℝ)
-    rw [lp.coeFn_zero]
+    rw [FunLike.coe_zero]
     exact measurable_const
   smul_mem' c f hf := by
     show Measurable (⇑(c • f) : α → ℝ)
-    rw [lp.coeFn_smul]
+    rw [FunLike.coe_smul]
     exact hf.const_smul c
 
 /-- The normed space `B_m(α)` of bounded measurable functions `α → ℝ` with the sup norm (the
@@ -246,10 +246,10 @@ noncomputable def boundedMeasurableEval : BoundedMeasurable α →ₗ[ℝ] (α �
   toFun h x := (h : LInf α) x
   map_add' g h := by
     funext x
-    simp only [Submodule.coe_add, lp.coeFn_add, Pi.add_apply]
+    simp only [Submodule.coe_add, FunLike.coe_add, Pi.add_apply]
   map_smul' c g := by
     funext x
-    simp only [Submodule.coe_smul, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, RingHom.id_apply]
+    simp only [Submodule.coe_smul, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul, RingHom.id_apply]
 
 variable {α}
 
@@ -704,7 +704,7 @@ noncomputable def weightedIndicator (φ : ℝ → ℝ) (t x : ℝ) : ℝ :=
   φ t * ((Iic t).indicator (fun _ => (1 : ℝ)) x - (Ici (0 : ℝ)).indicator (fun _ => (1 : ℝ)) t)
 
 /-- The class `{f_t : t ∈ ℝ}` of weighted half-line indicators. -/
-def weightedIndicatorClass (φ : ℝ → ℝ) : Set (ℝ → ℝ) := range (weightedIndicator φ)
+noncomputable def weightedIndicatorClass (φ : ℝ → ℝ) : Set (ℝ → ℝ) := range (weightedIndicator φ)
 
 /-- `f_t` as a member of `weightedIndicatorClass φ`. -/
 noncomputable def weightedIndicatorFn (φ : ℝ → ℝ) (t : ℝ) : weightedIndicatorClass φ :=
@@ -740,7 +740,8 @@ noncomputable def empiricalCDF (n : ℕ) (ω : ℕ → ℝ) (t : ℝ) : ℝ :=
   (n : ℝ)⁻¹ * ∑ i : Fin n, (Iic t).indicator (fun _ => (1 : ℝ)) (ω i)
 
 theorem measurable_empiricalCDF (n : ℕ) (ω : ℕ → ℝ) : Measurable (empiricalCDF n ω) := by
-  refine measurable_const.mul (Finset.measurable_sum _ fun i _ => ?_)
+  refine measurable_const.mul (Finset.measurable_sum Finset.univ
+    (f := fun (i : Fin n) t => (Iic t).indicator (fun _ => (1 : ℝ)) (ω i)) fun i _ => ?_)
   have e : (fun t => (Iic t).indicator (fun _ => (1 : ℝ)) (ω i)) =
       (Ici (ω i)).indicator fun _ => (1 : ℝ) := by
     funext t
@@ -895,18 +896,18 @@ theorem exists_weakConv_weightedEmpProc {φ : ℝ → ℝ} (hφ : Measurable φ)
     rw [ae_iff, ← compl_def, prob_compl_eq_one_sub hSmeas, hS1, tsub_self]
   set L : Measure (BoundedMeasurable ℝ) := (ν.map Ψ).comap Subtype.val with hL
   have hmapL : L.map Subtype.val = ν.map Ψ :=
-    (map_comap_subtype_coe hSmeas (ν.map Ψ)).trans (Measure.restrict_eq_self_of_ae_mem hpath)
+    (map_comap_subtypeVal hSmeas (ν.map Ψ)).trans (Measure.restrict_eq_self_of_ae_mem hpath)
   have hLp : IsProbabilityMeasure L := by
     constructor
     have := congrArg (fun m : Measure (LInf ℝ) => m univ) hmapL
     simp only [measure_univ] at this
-    rwa [Measure.map_apply measurable_subtype_coe MeasurableSet.univ, preimage_univ] at this
+    rwa [Measure.map_apply measurable_subtypeVal MeasurableSet.univ, preimage_univ] at this
   refine ⟨L, hLp, fun η hη => ?_, ?_⟩
   · obtain ⟨K, hK, hKS, hKc⟩ := exists_isCompact_subset_measure_compl_le hSc
       (isTight_map_of_continuous htight hΨ) hpath η hη
     refine ⟨Subtype.val ⁻¹' K, hSc.isClosedEmbedding_subtypeVal.isCompact_preimage hK, ?_⟩
     rw [← preimage_compl,
-      ← Measure.map_apply measurable_subtype_coe hK.isClosed.measurableSet.compl,
+      ← Measure.map_apply measurable_subtypeVal hK.isClosed.measurableSet.compl,
       hmapL]
     exact hKc
   · have e2 : L.map (Subtype.val : S → LInf ℝ) = ν.map Ψ := hmapL
@@ -1856,7 +1857,7 @@ theorem negExpLaw_concave_data :
       (((hφc.pow 2).measurable.mul
         Real.measurable_exp.ennreal_ofReal.ennreal_toReal).aestronglyMeasurable) ?_
     filter_upwards [ae_restrict_mem measurableSet_Iic] with x hx
-    rw [ENNReal.toReal_ofReal (Real.exp_pos _).le, Real.norm_eq_abs, hφdef, ← Real.exp_nat_mul,
+    rw [ENNReal.toReal_ofReal (Real.exp_pos _).le, Real.norm_eq_abs, hφdef, ← Real.exp_natCast_mul,
       ← Real.exp_add, abs_of_pos (Real.exp_pos _), abs_of_nonpos hx]
     exact Real.exp_le_exp.2 (by push_cast; linarith [show x ≤ 0 from hx])
   -- the distortion
@@ -1877,8 +1878,8 @@ theorem negExpLaw_concave_data :
     · have : Measurable fun x => distortionSlope (fun u : ℝ => u ^ (3 / 4 : ℝ)) (1 / 2)
           (cdf negExpLaw x) := by
         unfold distortionSlope
-        exact (((measurable_id.const_mul _).pow_const _).sub measurable_const).div
-          (measurable_id.const_mul _) |>.comp (monotone_cdf _).measurable
+        have hc := (monotone_cdf negExpLaw).measurable
+        fun_prop
       exact (((hφc.inv₀ fun t => (hφpos t).ne').abs).measurable.mul this).aestronglyMeasurable
     have hapos : 0 < 1 / 2 * cdf negExpLaw x := mul_pos (by norm_num) (hF0 x)
     have hslope : distortionSlope (fun u : ℝ => u ^ (3 / 4 : ℝ)) (1 / 2) (cdf negExpLaw x) =

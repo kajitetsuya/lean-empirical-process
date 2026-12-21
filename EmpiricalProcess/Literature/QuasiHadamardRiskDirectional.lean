@@ -965,12 +965,12 @@ theorem integrable_comp_flatStepCDF_sub {g : ℝ → ℝ} (hgc : Continuous g) (
   refine (hc.integrable_indicator measurableSet_Icc).congr (Eventually.of_forall fun t => ?_)
   dsimp only
   rcases lt_or_ge t 0 with h0 | h0
-  · rw [indicator_of_notMem (fun h => (not_le.2 h0) h.1), flatStepCDF_of_nonpos h0.le, hg0,
+  · rw [indicator_of_notMem (show t ∉ Icc (0 : ℝ) (5 / 4) from fun h => (not_le.2 h0) h.1), flatStepCDF_of_nonpos h0.le, hg0,
       indicator_of_notMem (show t ∉ Ici (0 : ℝ) from fun h => (not_le.2 h0) h), sub_zero]
   · rcases le_or_gt t (5 / 4) with h1 | h1
     · rw [indicator_of_mem (show t ∈ Icc (0 : ℝ) (5 / 4) from ⟨h0, h1⟩),
         indicator_of_mem (show t ∈ Ici (0 : ℝ) from h0)]
-    · rw [indicator_of_notMem (fun h => (not_le.2 h1) h.2), flatStepCDF_of_ge h1.le, hg1,
+    · rw [indicator_of_notMem (show t ∉ Icc (0 : ℝ) (5 / 4) from fun h => (not_le.2 h1) h.2), flatStepCDF_of_ge h1.le, hg1,
         indicator_of_mem (show t ∈ Ici (0 : ℝ) from h0), sub_self]
 
 theorem integrable_sqrtKink_flatStep_sub :

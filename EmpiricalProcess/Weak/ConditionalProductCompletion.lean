@@ -64,7 +64,7 @@ private theorem map_coe_closure_compl_null {L : Measure T} {S : Set T} (hLS : L 
     L.map ((↑) : T → Completion T) (closure (((↑) : T → Completion T) '' S))ᶜ = 0 := by
   rw [Measure.map_apply (measurable_coe_completion (D := T))
     isClosed_closure.isOpen_compl.measurableSet]
-  exact measure_mono_null (fun x hx hxS => hx (subset_closure (mem_image_of_mem _ hxS))) hLS
+  exact measure_mono_null (by intro x hx hxS; exact hx (subset_closure (mem_image_of_mem _ hxS))) hLS
 
 end Restrict
 

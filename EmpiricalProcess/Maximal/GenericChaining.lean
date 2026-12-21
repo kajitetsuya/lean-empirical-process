@@ -446,7 +446,7 @@ theorem orliczNormENN_iSup_chain_le (hφ : IsYoung φ) (hψ : IsYoung ψ) {c : �
   set V : Ω → ℝ≥0∞ := fun ω => ⨆ t ∈ F, ∑ j ∈ Finset.range (k + 1), Z j (p t (j + 1)) ω
     with hV
   -- measurability
-  have hYm : ∀ j u, AEMeasurable (Y j u) μ := fun j u => ((hX u).sub (hX _)).enorm
+  have hYm : ∀ j u, AEMeasurable (Y j u) μ := fun j u => ((hX u).sub (hX _)).eNorm
   have hZm : ∀ j u, AEMeasurable (Z j u) μ := by
     intro j u
     have : Measurable fun y : ℝ≥0∞ => if (c : ℝ≥0∞) * w j u < y then y else 0 :=
@@ -592,7 +592,7 @@ theorem orliczNormENN_iSup_chain_le (hφ : IsYoung φ) (hψ : IsYoung ψ) {c : �
           · gcongr
             have hm0 : m j (p t (j + 1)) ≠ 0 := fun h => hw0 (by simp [hw, h])
             have hmt : m j (p t (j + 1)) ≠ ⊤ := fun h => hwtop j hj (by simp [hw, h])
-            exact hc.youngExt_le hψ hφ hm0 hmt enorm_ne_top j
+            exact hc.youngExt_le hψ hφ hm0 hmt eNorm_ne_top j
       _ ≤ R ω := by
           refine Finset.sum_le_sum fun j hj => ?_
           have hjk : j ≤ k := by have := Finset.mem_range.1 hj; omega
@@ -623,7 +623,7 @@ theorem sum_toFinset_le_tsum_subtype {s : Set T} (hs : s.Finite) (f : T → ℝ�
   rw [tsum_subtype]
   calc ∑ u ∈ hs.toFinset, f u = ∑ u ∈ hs.toFinset, s.indicator f u :=
         Finset.sum_congr rfl fun u hu => (indicator_of_mem (hs.mem_toFinset.1 hu) f).symm
-    _ ≤ ∑' u, s.indicator f u := ENNReal.sum_le_tsum _
+    _ ≤ ∑' u, s.indicator f u := sum_le_tsum _
 
 omit [PseudoEMetricSpace T] in
 theorem IsAdmissibleSeq.finite {S : ℕ → Set T} (hS : IsAdmissibleSeq ψ S) (j : ℕ) :
@@ -688,7 +688,7 @@ theorem orliczNormENN_iSup_sub_le_finset (hφ : IsYoung φ) (hψ : IsYoung ψ) {
               exact sum_edist_chainPt_le hπ k t
           _ ≤ C * (10 * Γ) := by
               gcongr
-              exact (ENNReal.sum_le_tsum _).trans (le_iSup (fun t => chainSum S t) t))
+              exact (sum_le_tsum _).trans (le_iSup (fun t => chainSum S t) t))
     refine hcore.trans ?_
     -- the second series at depth `k`
     have hAt : ∑ j ∈ Finset.range (k + 1), (ENNReal.ofReal (ψ (4 ^ (j + 1))))⁻¹ *
@@ -713,7 +713,7 @@ theorem orliczNormENN_iSup_sub_le_finset (hφ : IsYoung φ) (hψ : IsYoung ψ) {
               ring
           _ ≤ 4 * C * G := by
               gcongr
-              refine le_trans ?_ (ENNReal.sum_le_tsum (Finset.range k))
+              refine le_trans ?_ (sum_le_tsum (Finset.range k))
               gcongr with j _
               exact sum_toFinset_le_tsum_subtype (hfin (j + 1)) _
       · simp only [hLev, lt_irrefl, ↓reduceIte, hε]
@@ -797,7 +797,7 @@ theorem IsYoung.orliczNormENN_iSup_sub_le_countable (hφ : IsYoung φ) (X : T �
   have hGm : ∀ n, AEMeasurable (G n) μ := fun n =>
     aemeasurable_biSup_countable (D := (F n : Set T)) (F n).countable_toSet fun s _ =>
       aemeasurable_biSup_countable (D := (F n : Set T)) (F n).countable_toSet fun t _ =>
-        ((hX s).sub (hX t)).enorm
+        ((hX s).sub (hX t)).eNorm
   have hle : ∀ ω, (⨆ s ∈ range f, ⨆ t ∈ range f, ‖X s ω - X t ω‖ₑ) ≤ ⨆ n, G n ω := by
     intro ω
     refine iSup₂_le fun s hs => iSup₂_le fun t ht => ?_
@@ -821,7 +821,7 @@ theorem IsYoung.lintegral_youngExt_sub_le_one (hψ : IsYoung ψ) {X : T → Ω �
     (hX : ∀ t, AEMeasurable (X t) μ) {C : ℝ≥0}
     (hinc : ∀ s t, orliczNorm ψ (fun ω => X s ω - X t ω) μ ≤ C * edist s t) (s t : T) :
     ∫⁻ ω, youngExt ψ (‖X s ω - X t ω‖ₑ / (C * edist s t)) ∂μ ≤ 1 :=
-  hψ.lintegral_youngExt_div_le_one ((hX s).sub (hX t)).enorm (hinc s t)
+  hψ.lintegral_youngExt_div_le_one ((hX s).sub (hX t)).eNorm (hinc s t)
 
 /-- **Theorem 2.2.14** (maximal inequality, p. 155), general form. Let `φ` and `ψ` be Young
 functions with `φ(y / x) ≤ ψ(y) / ψ(x)` for every `y ≥ c x` and `x ≥ 1`. There is a constant `K`,
@@ -898,7 +898,7 @@ theorem psiExp_div_psiExp_le {p : ℝ} (hp : 1 ≤ p) {x : ℝ} (hx : 0 ≤ x) (
     linarith
   have hpow : Real.exp (-((j : ℝ) + 1)) ≤ (1 / 2) ^ (j + 1) := by
     have : Real.exp (-((j : ℝ) + 1)) = Real.exp (-1) ^ (j + 1) := by
-      rw [← Real.exp_nat_mul]
+      rw [← Real.exp_natCast_mul]
       push_cast
       ring_nf
     rw [this]
@@ -1037,7 +1037,7 @@ theorem IsYoung.measure_iSup_chain_gt_le (hψ : IsYoung ψ) (X : T → Ω → �
         Finset.sum_le_sum fun j _ => measure_biUnion_finset_le _ _
     _ ≤ ∑ j ∈ Finset.range (k + 1), ∑ _u ∈ Lev j, (ENNReal.ofReal (ψ (x * 4 ^ (j + 1))))⁻¹ := by
         refine Finset.sum_le_sum fun j _ => Finset.sum_le_sum fun u _ => ?_
-        exact hψ.measure_mul_lt_le ((hX u).sub (hX _)).enorm (hE u (π j u)) (by positivity)
+        exact hψ.measure_mul_lt_le ((hX u).sub (hX _)).eNorm (hE u (π j u)) (by positivity)
     _ = _ := by simp only [Finset.sum_const, nsmul_eq_mul]
 
 /-- The data of the chains used in the proof of Theorem 2.2.14 for an admissible sequence: a base
@@ -1085,13 +1085,13 @@ theorem chainPt_hyps {S : ℕ → Set T} (hfin : ∀ j, (S j).Finite) {t₀ : T}
           exact sum_edist_chainPt_le hπ k t
       _ ≤ C * (10 * ⨆ t, chainSum S t) := by
           gcongr
-          exact (ENNReal.sum_le_tsum _).trans (le_iSup (fun t => chainSum S t) t)
+          exact (sum_le_tsum _).trans (le_iSup (fun t => chainSum S t) t)
 
 theorem one_add_exp_two_rpow_le {p : ℝ} (hp : 1 ≤ p) :
     ((1 + Real.exp 2) / 1) ^ (1 / p) ≤ 9 := by
   have he : Real.exp 2 < 8 := by
     have h1 := Real.exp_one_lt_d9
-    have : Real.exp 2 = Real.exp 1 ^ 2 := by rw [← Real.exp_nat_mul]; norm_num
+    have : Real.exp 2 = Real.exp 1 ^ 2 := by rw [← Real.exp_natCast_mul]; norm_num
     rw [this]
     nlinarith [Real.exp_pos 1]
   have h1 : 1 ≤ (1 + Real.exp 2) / 1 := by rw [div_one]; linarith [Real.exp_pos 2]
@@ -1117,11 +1117,11 @@ theorem orliczNormENN_iSup_sub_le_finset_psiExp [IsProbabilityMeasure μ] {p : �
   set W : Ω → ℝ≥0∞ := fun ω => ⨆ t ∈ F, ‖X t ω - X t₀ ω‖ₑ with hW
   have hWm : AEMeasurable W μ :=
     aemeasurable_biSup_countable (D := (F : Set T)) F.countable_toSet fun t _ =>
-      ((hX t).sub (hX t₀)).enorm
+      ((hX t).sub (hX t₀)).eNorm
   have hWt : ∀ ω, W ω ≠ ⊤ := by
     intro ω
     refine ne_top_of_le_ne_top (b := ∑ t ∈ F, ‖X t ω - X t₀ ω‖ₑ)
-      (ENNReal.sum_ne_top.2 fun t _ => enorm_ne_top) (iSup₂_le fun t ht => ?_)
+      (ENNReal.sum_ne_top.2 fun t _ => eNorm_ne_top) (iSup₂_le fun t ht => ?_)
     exact Finset.single_le_sum (f := fun t => ‖X t ω - X t₀ ω‖ₑ) (fun _ _ => zero_le) ht
   -- the tail bound
   have htail : ∀ r : ℝ≥0∞, Λ ≤ r → ∀ x : ℝ, 0 < x → 2 ≤ x ^ p →
@@ -1199,7 +1199,7 @@ theorem orliczNormENN_iSup_sub_le_finset_psiExp [IsProbabilityMeasure μ] {p : �
     have hZn := orliczNorm_psiExp_le_of_tail hp (Real.exp_pos 2).le one_pos hZm hZtail
     have hWZ : ∀ ω, W ω = r * ‖Z ω‖ₑ := by
       intro ω
-      rw [hZ, Real.enorm_eq_ofReal_abs, abs_of_nonneg ENNReal.toReal_nonneg,
+      rw [hZ, Real.eNorm_eq_ofReal_abs, abs_of_nonneg ENNReal.toReal_nonneg,
         ENNReal.ofReal_toReal (ENNReal.div_ne_top (hWt ω) hr0),
         ENNReal.mul_div_cancel hr0 ENNReal.coe_ne_top]
     calc orliczNormENN (psiExp p) W μ = orliczNormENN (psiExp p) (fun ω => r * ‖Z ω‖ₑ) μ := by
@@ -1488,7 +1488,7 @@ theorem IsYoung.exists_admissible_le_coveringNumberIntegral (hψ : IsYoung ψ) (
   -- assemble
   set f : ℕ → ℝ≥0∞ := fun j => (⨆ t, infEDist t (S j)) * 4 ^ j with hf
   have hsplit : ∑' j, f j = f 0 + ∑' j, f (j + 1) :=
-    tsum_eq_zero_add' ENNReal.summable
+    tsum_eq_zero_add' CompleteLattice.summable
   have h0 : f 0 ≤ η := by
     simp only [hf, hS0, infEDist_singleton, pow_zero, mul_one]
     exact iSup_le fun t => hdiam t t₀
@@ -1496,7 +1496,7 @@ theorem IsYoung.exists_admissible_le_coveringNumberIntegral (hψ : IsYoung ψ) (
     calc ∑' j, f (j + 1)
         ≤ ∑' j : ℕ, ((ε (j + 1) : ℝ≥0∞) * 4 ^ (j + 1) +
             ((η / 8 ^ (j + 1) : ℝ≥0) : ℝ≥0∞) * 4 ^ (j + 1)) := by
-          refine ENNReal.tsum_le_tsum fun j => ?_
+          refine tsum_le_tsum fun j => ?_
           rw [← add_mul, hf]
           beta_reduce
           gcongr
@@ -1504,7 +1504,7 @@ theorem IsYoung.exists_admissible_le_coveringNumberIntegral (hψ : IsYoung ψ) (
           simp only [hr]
           push_cast
           exact le_rfl
-      _ = A + η := by rw [ENNReal.tsum_add, tsum_div_eight_pow_mul_four_pow]
+      _ = A + η := by rw [tsum_add, tsum_div_eight_pow_mul_four_pow]
   have hηI : (η : ℝ≥0∞) ≤ I / y₁ :=
     (ENNReal.le_div_iff_mul_le (Or.inl (by exact_mod_cast hy₁0.ne')) (Or.inl (by simp))).2 hIge
   calc ∑' j, f j ≤ η + (A + η) := by
@@ -1547,7 +1547,7 @@ noncomputable def gammaFunctional (p : ℝ) : ℝ≥0∞ :=
 `sup_t ∑ⱼ d(t, Tⱼ) 4ʲ ≤ ∑ⱼ sup_t d(t, Tⱼ) 4ʲ`. -/
 theorem iSup_chainSum_le (S : ℕ → Set T) :
     ⨆ t, chainSum S t ≤ ∑' j, (⨆ t, infEDist t (S j)) * 4 ^ j :=
-  iSup_le fun t => ENNReal.tsum_le_tsum fun j => by
+  iSup_le fun t => tsum_le_tsum fun j => by
     gcongr
     exact le_iSup (fun t => infEDist t (S j)) t
 
@@ -1556,7 +1556,7 @@ theorem iSup_chainSum_le (S : ℕ → Set T) :
 theorem IsAdmissibleSeq.chainAvg_le {S : ℕ → Set T} (hS : IsAdmissibleSeq ψ S)
     (hne : ∀ j, (S j).Nonempty) :
     chainAvg ψ S ≤ ∑' j, (⨆ t, infEDist t (S j)) * 4 ^ j := by
-  refine ENNReal.tsum_le_tsum fun j => ?_
+  refine tsum_le_tsum fun j => ?_
   set a : ℝ≥0∞ := ENNReal.ofReal (ψ (4 ^ (j + 1))) with ha
   have hc : ((S (j + 1)).encard : ℝ≥0∞) ≤ a := hS.2 (j + 1) (by omega)
   have h1 : (1 : ℝ≥0∞) ≤ (S (j + 1)).encard := by

@@ -256,7 +256,7 @@ private theorem spike_prob_lower {n r : ℕ} (hr : 1 ≤ r) (hn : 13 * (4 * r : 
             gcongr
             linarith [Real.add_one_le_exp (1 / ((n : ℝ) - 1))]
         _ = Real.exp 1 := by
-            rw [← Real.exp_nat_mul, hm]
+            rw [← Real.exp_natCast_mul, hm]
             congr 1
             field_simp
     have hrecip : ((n : ℝ) - 1) / n = (1 + 1 / ((n : ℝ) - 1))⁻¹ := by
@@ -340,7 +340,7 @@ private theorem spike_count_le {q δ M A L : ℝ} {n r : ℕ} (hq0 : 0 < q) (hq1
   have hlog13 : Real.log 13 ≤ 3 := by
     rw [Real.log_le_iff_le_exp (by norm_num)]
     have := Real.exp_one_gt_d9
-    have h3 : Real.exp 3 = Real.exp 1 ^ 3 := by rw [← Real.exp_nat_mul]; norm_num
+    have h3 : Real.exp 3 = Real.exp 1 ^ 3 := by rw [← Real.exp_natCast_mul]; norm_num
     rw [h3]
     have h27 : (2.7 : ℝ) ^ 3 ≤ Real.exp 1 ^ 3 := pow_le_pow_left₀ (by norm_num) (by linarith) 3
     norm_num at h27
@@ -704,7 +704,7 @@ private theorem exp_quarter_lt : Real.exp (1 / 4) < 13 / 10 := by
   have h := Real.exp_one_lt_d9
   have hz : 0 < Real.exp (1 / 4) := Real.exp_pos _
   have h4 : Real.exp (1 / 4) ^ 4 = Real.exp 1 := by
-    rw [← Real.exp_nat_mul]; norm_num
+    rw [← Real.exp_natCast_mul]; norm_num
   nlinarith [sq_nonneg (Real.exp (1 / 4) - 13 / 10), sq_nonneg (Real.exp (1 / 4)),
     sq_nonneg (Real.exp (1 / 4) + 13 / 10)]
 
@@ -723,7 +723,7 @@ private theorem orliczNorm_spikeX_zero_le (hn : 16 ≤ n) (i : Fin n) :
   have hlog : 0 ≤ Real.log n := Real.log_nonneg (by linarith)
   set y := Real.exp (Real.log n / 4) with hy
   have hy4 : y ^ 4 = n := by
-    rw [hy, ← Real.exp_nat_mul]; norm_num; rw [mul_div_cancel₀ _ (by norm_num : (4 : ℝ) ≠ 0),
+    rw [hy, ← Real.exp_natCast_mul]; norm_num; rw [mul_div_cancel₀ _ (by norm_num : (4 : ℝ) ≠ 0),
       Real.exp_log hn0]
   have hy0 : 0 < y := Real.exp_pos _
   have hyn : y ≤ n / 2 := by

@@ -435,10 +435,10 @@ theorem isLinearMap_multProcCentredLInf (hGi : Integrable G P)
     IsLinearMap ℝ fun ξ : Fin n → ℝ => multProcCentredLInf P hGi hG (fun i => (ξ i, x i)) := by
   refine ⟨fun a b => ?_, fun c a => ?_⟩
   · ext f
-    simp only [lp.coeFn_add, Pi.add_apply, multProcCentredLInf_apply, Pi.add_apply, add_mul,
+    simp only [FunLike.coe_add, Pi.add_apply, multProcCentredLInf_apply, Pi.add_apply, add_mul,
       Finset.sum_add_distrib, mul_add]
   · ext f
-    simp only [lp.coeFn_smul, Pi.smul_apply, multProcCentredLInf_apply, smul_eq_mul,
+    simp only [FunLike.coe_smul, Pi.smul_apply, multProcCentredLInf_apply, smul_eq_mul,
       Finset.mul_sum]
     exact Finset.sum_congr rfl fun i _ => by ring
 
@@ -582,7 +582,7 @@ theorem lintegral_ofReal_abs_inv_sqrt_sum_le (Q : Measure ℝ) [IsProbabilityMea
     · rw [← mul_assoc, inv_mul_cancel₀ (by exact_mod_cast hn.ne'), one_mul]
   have hpt : ∀ ξ, ENNReal.ofReal |T ξ| ≤ 1 + ‖T ξ - ρ[T]‖ₑ ^ 2 := by
     intro ξ
-    rw [hmean, sub_zero, Real.enorm_eq_ofReal_abs]
+    rw [hmean, sub_zero, Real.eNorm_eq_ofReal_abs]
     rcases le_total |T ξ| 1 with h | h
     · exact (ENNReal.ofReal_le_one.2 h).trans le_self_add
     · refine le_add_left ?_
@@ -663,7 +663,7 @@ theorem exists_eventually_measure_multSupMean_le_of_integrable (hX : ∀ i, Meas
       (hGi.const_mul 2).lintegral_lt_top.ne ?_
     refine lintegral_mono fun z => iSup₂_le fun h hh => ?_
     obtain ⟨f, hf, g, hg, -, rfl⟩ := hh
-    rw [Real.enorm_eq_ofReal_abs]
+    rw [Real.eNorm_eq_ofReal_abs]
     refine ENNReal.ofReal_le_ofReal ?_
     have h1 := hG f (h𝓖𝓕 hf) z
     have h2 := hG g (h𝓖𝓕 hg) z
@@ -1032,7 +1032,7 @@ theorem continuous_wildProc (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) {n : ℕ
       multProcLInf hG (fun i => (w i - (n : ℝ)⁻¹ * ∑ j, w j, x i)) := by
     refine ⟨fun a b => ?_, fun c a => ?_⟩
     · ext f
-      simp only [lp.coeFn_add, Pi.add_apply, multProcLInf_apply]
+      simp only [FunLike.coe_add, Pi.add_apply, multProcLInf_apply]
       rw [← mul_add, ← Finset.sum_add_distrib]
       congr 1
       refine Finset.sum_congr rfl fun i _ => ?_
@@ -1042,7 +1042,7 @@ theorem continuous_wildProc (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) {n : ℕ
       have key : ∀ i, (c * a i - (n : ℝ)⁻¹ * ∑ j, c * a j) * (f : 𝒳 → ℝ) (x i) =
           c * ((a i - (n : ℝ)⁻¹ * ∑ j, a j) * (f : 𝒳 → ℝ) (x i)) := fun i => by
         rw [← Finset.mul_sum]; ring
-      simp only [lp.coeFn_smul, Pi.smul_apply, multProcLInf_apply, smul_eq_mul]
+      simp only [FunLike.coe_smul, Pi.smul_apply, multProcLInf_apply, smul_eq_mul]
       rw [Finset.sum_congr rfl fun i _ => key i, ← Finset.mul_sum]
       ring
   exact (hlin.mk' _).continuous_of_finiteDimensional
@@ -1096,7 +1096,7 @@ theorem wildProc_eq (hGi : Integrable G P) (hG : ∀ f ∈ 𝓕, ∀ z, |f z| �
       multProcCentredLInf P hGi hG (fun i => (ξ i, x i)) -
         ((n : ℝ)⁻¹ * ∑ i, ξ i) • empProcLInf P hGi hG x := by
   ext f
-  simp only [multProcLInf_apply, multProcCentredLInf_apply, lp.coeFn_sub, lp.coeFn_smul,
+  simp only [multProcLInf_apply, multProcCentredLInf_apply, FunLike.coe_sub, FunLike.coe_smul,
     Pi.sub_apply, Pi.smul_apply, smul_eq_mul, empProcLInf_apply, empProc]
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · simp
@@ -1283,7 +1283,7 @@ theorem tendsto_measure_dBL_multCondLaw_of_integrable (hX : ∀ i, Measurable (X
         linarith
       exact (ENNReal.ofReal_lt_iff_lt_toReal hε₃.le hne).2 hA
     · right
-      show ε / 3 < _
+      change ε / 3 < dBL ((L ω).map (coordVec (φ N))) (ν.map (coordVec (φ N)))
       have hA' := not_lt.1 hA
       linarith
   calc μ {ω | ε < dBL (L ω) ν} ≤ _ := measure_mono hsub
@@ -1565,7 +1565,7 @@ theorem exists_weakConv_and_tendsto_measure_dBL_multCondLaw (hX : ∀ i, Measura
       refine ⟨δ, hδ, fun s t hst => ?_⟩
       have h1 := hzδ s t hst
       have h2 : (σ • z) s - (σ • z) t = σ * (z s - z t) := by
-        simp only [lp.coeFn_smul, Pi.smul_apply, smul_eq_mul]; ring
+        simp only [FunLike.coe_smul, Pi.smul_apply, smul_eq_mul]; ring
       rw [h2, abs_mul, abs_of_pos hpos]
       calc σ * |z s - z t| ≤ σ * (ε / σ) := mul_le_mul_of_nonneg_left h1 hpos.le
         _ = ε := by field_simp

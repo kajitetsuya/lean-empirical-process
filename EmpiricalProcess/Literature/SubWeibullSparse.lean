@@ -348,7 +348,7 @@ theorem exists_isSparseNet_quarter {k : ℕ} (hk : 0 < k) (hkp : k ≤ p) :
   rw [h9]
   have hch : (p.choose k : ℝ) ≤ (p : ℝ) ^ k / k.factorial := Nat.choose_le_pow_div k p
   have hfac : (k : ℝ) ^ k / k.factorial ≤ Real.exp 1 ^ k := by
-    rw [← Real.exp_nat_mul, mul_one]
+    rw [← Real.exp_natCast_mul, mul_one]
     exact Real.pow_div_factorial_le_exp (k : ℝ) hk0.le k
   have hkf : (0 : ℝ) < k.factorial := by exact_mod_cast k.factorial_pos
   have hkk : (0 : ℝ) < (k : ℝ) ^ k := by positivity

@@ -115,8 +115,9 @@ private theorem tendsto_measure_lt_abs_div_natCeil_sub {Ω : Type*} [MeasurableS
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds h3
     (Eventually.of_forall fun _ => bot_le) ?_
   filter_upwards [hc.eventually_gt_atTop 0] with n hcn
-  refine (measure_mono fun ω (hω : ε < |(N n ω : ℝ) / ⌈c n⌉₊ - ν ω|) => ?_).trans
-    (measure_union_le _ _)
+  refine le_trans (measure_mono ?_) (measure_union_le _ _)
+  intro ω hω
+  change ε < |(N n ω : ℝ) / ⌈c n⌉₊ - ν ω| at hω
   have hb := abs_div_natCeil_sub_le hcn (N n ω) (ν ω)
   by_contra hcon
   simp only [Set.mem_union, Set.mem_ofPred_eq, not_or, not_lt] at hcon
@@ -250,7 +251,9 @@ theorem IsDonsker.weakConv_empProcLInfOf_randomIndex_natCast_of_iIndep {𝓕 : S
       exact lt_min hω hm'
     · intro ε hε
       refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds (hN ε hε)
-        (fun _ => bot_le) (fun n => measure_mono fun ω (hω : ε < dist _ _) => ?_)
+        (fun _ => bot_le) (fun n => measure_mono ?_)
+      intro ω hω
+      simp only [Set.mem_ofPred_eq] at hω
       show ε < dist ((N n ω : ℝ) / n) (ν ω)
       have e : ((min (N n ω) (m * n) : ℕ) : ℝ) / n = min ((N n ω : ℝ) / n) m := by
         rcases Nat.eq_zero_or_pos n with rfl | hn
@@ -258,7 +261,6 @@ theorem IsDonsker.weakConv_empProcLInfOf_randomIndex_natCast_of_iIndep {𝓕 : S
         · have hn' : (0 : ℝ) < n := by exact_mod_cast hn
           rw [Nat.cast_min, Nat.cast_mul, ← min_div_div_right hn'.le,
             mul_div_cancel_right₀ _ hn'.ne']
-      beta_reduce at hω
       rw [e, Real.dist_eq] at hω
       rw [Real.dist_eq]
       refine hω.trans_le ((abs_min_sub_min_le_max _ _ _ _).trans ?_)
@@ -535,7 +537,7 @@ theorem CoarseTaggedReal.measure_preimage_someFalse_lt :
   exact zero_lt_one
 
 /-- The dyadic `ℓ¹` series class over the half-lines `{z | z.1 ≤ i}` on `CoarseTaggedReal`. -/
-def CoarseTaggedReal.dyadicClass : Set (CoarseTaggedReal → ℝ) :=
+noncomputable def CoarseTaggedReal.dyadicClass : Set (CoarseTaggedReal → ℝ) :=
   l1SeriesClass fun i : ℕ => fun z => (1 / 2 : ℝ) ^ i *
     (CoarseTaggedReal.val ⁻¹' Set.Iic (i : ℝ)).indicator 1 z
 

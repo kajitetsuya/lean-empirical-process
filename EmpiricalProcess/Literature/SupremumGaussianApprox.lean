@@ -453,13 +453,15 @@ theorem abs_shiftedSup_sub_le_of_orthant [NeZero p] {ξ : Fin n → Ω → S} {f
     (fun ω => shiftedNetMax_le_shiftedSup hc (hD ω))
     (fun ω' => shiftedNetMax_le_shiftedSup hc (hD' ω')) ?_ ?_ ?_ ?_ s |>.trans
     (by rw [max_self])
-  · refine (measureReal_mono fun ω (h : r < _) => ?_).trans
-      (measureReal_div_lt_le hD0 hDi hφ hγ)
+  · refine le_trans (measureReal_mono ?_) (measureReal_div_lt_le hD0 hDi hφ hγ)
+    intro ω h
+    simp only [Set.mem_ofPred_eq] at h
     show φ / γ < D ω
     have := shiftedSup_le_shiftedNetMax hc (hD ω)
     linarith
-  · refine (measureReal_mono fun ω' (h : r < _) => ?_).trans
-      (measureReal_div_lt_le hD'0 hD'i hφ' hγ)
+  · refine le_trans (measureReal_mono ?_) (measureReal_div_lt_le hD'0 hD'i hφ' hγ)
+    intro ω' h
+    simp only [Set.mem_ofPred_eq] at h
     show φ / γ < D' ω'
     have := shiftedSup_le_shiftedNetMax hc (hD' ω')
     linarith

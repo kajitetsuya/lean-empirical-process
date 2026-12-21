@@ -14,20 +14,11 @@ van der Vaart and Wellner (2023), §3.4.4, Lemma 3.4.10 (pp. 441–442), for the
 * `h(p₀, q_p)² ≤ ½ h(p₀, p)²` and `h(p₀, p)² ≤ 16 h(p₀, q_p)²`, `q_p = (p₀ + p)/2`
   (`hellingerFunSq_mix_le`, `hellingerFunSq_le_sixteen_mix`; the book's Problem 3.4.4 with the
   library's constants);
-* the Bernstein "norm" bound `‖m_p‖_{P₀,B} ≤ 3 h(p₀, p)` (`bernsteinFun_mixLog_le`);
-* the curvature `P₀ m_p ≤ −h(p₀, p)²/16` (`integral_mixLog_le`);
-* the entropy transfer: a Hellinger `ε`-bracket `[l, u]` maps to the Bernstein bracket
-  `[m_l, m_u]` of size `≤ √6 ε < 3ε`, so
-  `J̃_[](3r, {m_p : p ∈ F}, ‖·‖_{P₀,B}) ≤ 3 J̃_[](r, F, h)` (`bBracketingIntegral_mixLogClass_le`).
+* the curvature bound `P₀ m_p ≤ −h(p₀, p)²/16` (`integral_mixLog_le`).
 
-## Comparison with the book
-
-The book centres the criterion at an approximating `pₙ` and needs `p₀/pₙ ≤ M` for the Bernstein
-bounds. Centring at `p₀` removes any ratio condition from the Bernstein and entropy bounds: they
-hold for *every* pair of nonnegative functions, with universal constants (`3`, `√6`), and the
-bracket endpoints need not be densities. The price is a comparator term in the basic inequality,
-handled by `likelihoodComparator`. All constants (`16`, `3`, `√6`, `18`) are the library's
-own; the book writes `≲`.
+The file LogBracketing derives the Bernstein width and entropy comparisons
+for unshifted Hellinger brackets at the true density. The book also treats
+an approximating center with a bound on the density ratio.
 -/
 
 namespace EmpiricalProcess.MaximumLikelihood
@@ -164,68 +155,6 @@ theorem sqrt_add_sub_sqrt_add_le {a u l : ℝ} (ha : 0 ≤ a) (hl : 0 ≤ l) (hl
   have hsq2 : (x + r) ^ 2 ≤ (s + y) ^ 2 := by nlinarith
   have : x + r ≤ s + y := by nlinarith [add_nonneg hx hr, add_nonneg hs hy]
   linarith
-
-/-- The pointwise bracket-size bound, ordered case. -/
-theorem mul_bernsteinKernel_log_ratio_le_of_le {a u l : ℝ} (ha : 0 < a) (hl : 0 ≤ l)
-    (hlu : l ≤ u) :
-    a * bernsteinKernel 1 (Real.log ((a + u) / (2 * a)) - Real.log ((a + l) / (2 * a))) ≤
-      6 * (Real.sqrt u - Real.sqrt l) ^ 2 := by
-  have hu : 0 ≤ u := hl.trans hlu
-  have hA : 0 < a + u := by linarith
-  have hB : 0 < a + l := by linarith
-  set x := Real.sqrt (a + u) with hxdef
-  set y := Real.sqrt (a + l) with hydef
-  have hx : 0 < x := Real.sqrt_pos.mpr hA
-  have hy : 0 < y := Real.sqrt_pos.mpr hB
-  have hx2 : x ^ 2 = a + u := Real.sq_sqrt hA.le
-  have hy2 : y ^ 2 = a + l := Real.sq_sqrt hB.le
-  have hyx : y ≤ x := Real.sqrt_le_sqrt (by linarith)
-  have hlog : Real.log ((a + u) / (2 * a)) - Real.log ((a + l) / (2 * a)) =
-      2 * Real.log (x / y) := by
-    rw [← Real.log_div (by positivity) (by positivity)]
-    have : (a + u) / (2 * a) / ((a + l) / (2 * a)) = (x / y) ^ 2 := by
-      rw [div_pow, hx2, hy2]; field_simp
-    rw [this, Real.log_pow]; push_cast; ring
-  have hxy : 0 < x / y := div_pos hx hy
-  have hlog0 : 0 ≤ Real.log (x / y) := Real.log_nonneg (by rw [le_div_iff₀ hy]; linarith)
-  have hexp : Real.exp (2 * Real.log (x / y)) = x ^ 2 / y ^ 2 := by
-    rw [show 2 * Real.log (x / y) = Real.log ((x / y) ^ 2) by rw [Real.log_pow]; push_cast; ring,
-      Real.exp_log (by positivity), div_pow]
-  rw [hlog]
-  have hK : bernsteinKernel 1 (2 * Real.log (x / y)) =
-      2 * (x ^ 2 / y ^ 2 - 1 - 2 * Real.log (x / y)) := by
-    simp only [bernsteinKernel, one_mul]
-    rw [abs_of_nonneg (by linarith), hexp]
-  rw [hK]
-  have hlogge : 1 - y / x ≤ Real.log (x / y) := by
-    have := Real.one_sub_inv_le_log_of_pos hxy
-    rwa [inv_div] at this
-  set S := x ^ 2 / y ^ 2 - 3 + 2 * (y / x) with hS
-  have hS_eq : y ^ 2 * S = (x - y) ^ 2 * (x + 2 * y) / x := by
-    rw [hS]; field_simp; ring
-  have hS0 : 0 ≤ S := by
-    have h0 : y ^ 2 * 0 ≤ y ^ 2 * S := by rw [mul_zero, hS_eq]; positivity
-    exact le_of_mul_le_mul_left h0 (by positivity)
-  have hay : a ≤ y ^ 2 := by rw [hy2]; linarith
-  have hxy3 : (x + 2 * y) / x ≤ 3 := by rw [div_le_iff₀ hx]; linarith
-  have hdiff : x - y ≤ Real.sqrt u - Real.sqrt l := sqrt_add_sub_sqrt_add_le ha.le hl hlu
-  calc a * (2 * (x ^ 2 / y ^ 2 - 1 - 2 * Real.log (x / y))) ≤ a * (2 * S) := by
-        gcongr; rw [hS]; linarith
-    _ ≤ y ^ 2 * (2 * S) := by gcongr
-    _ = 2 * ((x - y) ^ 2 * ((x + 2 * y) / x)) := by rw [mul_left_comm, hS_eq]; ring
-    _ ≤ 2 * ((x - y) ^ 2 * 3) := by gcongr
-    _ = 6 * (x - y) ^ 2 := by ring
-    _ ≤ 6 * (Real.sqrt u - Real.sqrt l) ^ 2 := by gcongr
-
-/-- The pointwise bracket-size bound, both orders. -/
-theorem mul_bernsteinKernel_log_ratio_le {a u l : ℝ} (ha : 0 < a) (hl : 0 ≤ l) (hu : 0 ≤ u) :
-    a * bernsteinKernel 1 (Real.log ((a + u) / (2 * a)) - Real.log ((a + l) / (2 * a))) ≤
-      6 * (Real.sqrt l - Real.sqrt u) ^ 2 := by
-  rcases le_total l u with hlu | hul
-  · rw [show (Real.sqrt l - Real.sqrt u) ^ 2 = (Real.sqrt u - Real.sqrt l) ^ 2 by ring]
-    exact mul_bernsteinKernel_log_ratio_le_of_le ha hl hlu
-  · rw [← bernsteinKernel_one_neg, neg_sub]
-    exact mul_bernsteinKernel_log_ratio_le_of_le ha hu hul
 
 variable {𝒳 : Type*} [MeasurableSpace 𝒳]
 
@@ -392,33 +321,6 @@ theorem bernsteinFunSq_mixLog_le_mix {μ : Measure 𝒳} {p₀ p : 𝒳 → ℝ�
     _ = 18 * (Real.sqrt (p₀ x) - Real.sqrt (((p₀ x : ℝ) + p x) / 2)) ^ 2 := by
         rw [← hiden]; ring
 
-/-- `‖m_p‖²_{P₀,B} ≤ 9 h(p₀, p)²`. -/
-theorem bernsteinFunSq_mixLog_le {μ : Measure 𝒳} {p₀ p : 𝒳 → ℝ≥0} (hp₀ : Measurable p₀)
-    (hp : Measurable p) :
-    bernsteinFunSq (law μ p₀) (mixLog p₀ p) ≤ 9 * hellingerFunSq μ p₀ p :=
-  (bernsteinFunSq_mixLog_le_mix hp₀ hp).trans <| by
-    calc 18 * hellingerFunSq μ p₀ (mixDensity p₀ p)
-        ≤ 18 * (2⁻¹ * hellingerFunSq μ p₀ p) := by
-          gcongr; exact hellingerFunSq_mix_le μ p₀ p
-      _ = 9 * hellingerFunSq μ p₀ p := by
-          rw [← mul_assoc]; congr 1
-          rw [show (18 : ℝ≥0∞) = 9 * 2 by norm_num, mul_assoc,
-            ENNReal.mul_inv_cancel (by norm_num) (by norm_num), mul_one]
-
-/-- **Bernstein bound** (cf. Lemma 3.4.10, p. 441, first display): `‖m_p‖_{P₀,B} ≤ 3 h(p₀, p)`
-for all measurable nonnegative `p₀`, `p` (no ratio bound, no normalization). -/
-theorem bernsteinFun_mixLog_le {μ : Measure 𝒳} {p₀ p : 𝒳 → ℝ≥0} (hp₀ : Measurable p₀)
-    (hp : Measurable p) :
-    bernsteinFun (law μ p₀) (mixLog p₀ p) ≤ 3 * hdist μ p₀ p := by
-  unfold bernsteinFun hdist
-  calc bernsteinFunSq (law μ p₀) (mixLog p₀ p) ^ (1 / 2 : ℝ)
-      ≤ (9 * hellingerFunSq μ p₀ p) ^ (1 / 2 : ℝ) :=
-        ENNReal.rpow_le_rpow (bernsteinFunSq_mixLog_le hp₀ hp) (by norm_num)
-    _ = 3 * hellingerFunSq μ p₀ p ^ (1 / 2 : ℝ) := by
-        rw [ENNReal.mul_rpow_of_nonneg _ _ (by norm_num)]
-        congr 1
-        rw [show (9 : ℝ≥0∞) = 3 ^ (2 : ℝ) by norm_num, ← ENNReal.rpow_mul]; norm_num
-
 /-- Admissibility: `‖m_f‖²_{P₀,B} ≤ 5 + ∫ f dμ`. -/
 theorem bernsteinFunSq_mixLog_le_mass {μ : Measure 𝒳} {p₀ : 𝒳 → ℝ≥0}
     (hp₀ : IsProbDensity μ p₀) (f : 𝒳 → ℝ≥0) :
@@ -455,110 +357,6 @@ theorem bernsteinFun_mixLog_lt_top {μ : Measure 𝒳} {p₀ : 𝒳 → ℝ≥0}
   refine ENNReal.rpow_lt_top_of_nonneg (by norm_num) ?_
   exact ((bernsteinFunSq_mixLog_le_mass hp₀ f).trans_lt
     (ENNReal.add_lt_top.mpr ⟨by simp, hf⟩)).ne
-
-/-- Bracket size: `‖m_u − m_l‖²_{P₀,B} ≤ 6 h(l, u)²`, for arbitrary `l, u ≥ 0`. -/
-theorem bernsteinFunSq_mixLog_sub_le {μ : Measure 𝒳} {p₀ : 𝒳 → ℝ≥0} (hp₀ : Measurable p₀)
-    (l u : 𝒳 → ℝ≥0) :
-    bernsteinFunSq (law μ p₀) (mixLog p₀ u - mixLog p₀ l) ≤ 6 * hellingerFunSq μ l u := by
-  unfold bernsteinFunSq hellingerFunSq
-  refine (lintegral_law_le μ hp₀ _).trans ?_
-  rw [← lintegral_const_mul' _ _ (by simp)]
-  refine lintegral_mono fun x ↦ ?_
-  rcases eq_zero_or_pos (p₀ x) with hx | hx
-  · simp [hx]
-  rw [Pi.sub_apply, mixLog_of_pos hx, mixLog_of_pos hx, ← ENNReal.ofReal_coe_nnreal,
-    ← ENNReal.ofReal_mul (p₀ x).coe_nonneg, ← ENNReal.ofReal_ofNat 6,
-    ← ENNReal.ofReal_mul (by norm_num)]
-  exact ENNReal.ofReal_le_ofReal (mul_bernsteinKernel_log_ratio_le (by exact_mod_cast hx)
-    (l x).coe_nonneg (u x).coe_nonneg)
-
-/-- **Bracket transfer** (cf. Lemma 3.4.10, p. 441, second display):
-`‖m_u − m_l‖_{P₀,B} ≤ √6 h(l, u)`, with no ratio bound. -/
-theorem bernsteinFun_mixLog_sub_le {μ : Measure 𝒳} {p₀ : 𝒳 → ℝ≥0} (hp₀ : Measurable p₀)
-    (l u : 𝒳 → ℝ≥0) :
-    bernsteinFun (law μ p₀) (mixLog p₀ u - mixLog p₀ l) ≤
-      ENNReal.ofReal (Real.sqrt 6) * hdist μ l u := by
-  unfold bernsteinFun hdist
-  calc bernsteinFunSq (law μ p₀) (mixLog p₀ u - mixLog p₀ l) ^ (1 / 2 : ℝ)
-      ≤ (6 * hellingerFunSq μ l u) ^ (1 / 2 : ℝ) :=
-        ENNReal.rpow_le_rpow (bernsteinFunSq_mixLog_sub_le hp₀ l u) (by norm_num)
-    _ = ENNReal.ofReal (Real.sqrt 6) * hellingerFunSq μ l u ^ (1 / 2 : ℝ) := by
-        rw [ENNReal.mul_rpow_of_nonneg _ _ (by norm_num), Real.sqrt_eq_rpow,
-          ← ENNReal.ofReal_rpow_of_nonneg (by norm_num) (by norm_num), ENNReal.ofReal_ofNat]
-
-/-! ### Transfer of bracketing numbers and integrals -/
-
-section Generic
-
-variable {β γ : Type*} [Preorder β] [Preorder γ] {adm : (𝒳 → β) → (𝒳 → β) → Prop}
-  {size : (𝒳 → β) → (𝒳 → β) → ℝ≥0∞}
-
-omit [MeasurableSpace 𝒳] in
-/-- Fixed-class rescaling: `J̃(ct, F) ≤ c J̃(t, F)` for `c ≥ 1` (the class is held fixed). -/
-theorem bracketingIntegral_mul_le (F : Set (𝒳 → β)) {c : ℝ} (hc : 1 ≤ c) (t : ℝ) :
-    bracketingIntegral adm size (c * t) F ≤
-      ENNReal.ofReal c * bracketingIntegral adm size t F :=
-  setLIntegral_Ioc_mul_le (antitone_entropyIntegrand_bracketingNumber F) hc t
-
-omit [MeasurableSpace 𝒳] in
-/-- Comparison across two bracketing structures: if an `ε`-cover of `F₂` yields a `κε`-cover of
-`F₁`, then `J̃₁(κt, F₁) ≤ κ J̃₂(t, F₂)`. -/
-theorem bracketingIntegral_le_of_bracketingNumber_le
-    {adm₂ : (𝒳 → γ) → (𝒳 → γ) → Prop} {size₂ : (𝒳 → γ) → (𝒳 → γ) → ℝ≥0∞}
-    {F₁ : Set (𝒳 → β)} {F₂ : Set (𝒳 → γ)} {κ : ℝ} (hκ : 0 < κ)
-    (hN : ∀ ε : ℝ, 0 < ε → bracketingNumber adm size (ENNReal.ofReal (κ * ε)) F₁ ≤
-      bracketingNumber adm₂ size₂ (ENNReal.ofReal ε) F₂) (t : ℝ) :
-    bracketingIntegral adm size (κ * t) F₁ ≤
-      ENNReal.ofReal κ * bracketingIntegral adm₂ size₂ t F₂ := by
-  unfold bracketingIntegral
-  rw [setLIntegral_Ioc_mul _ hκ t]
-  refine mul_le_mul_of_nonneg_left ?_ zero_le
-  exact setLIntegral_mono' measurableSet_Ioc fun s hs ↦ entropyIntegrand_mono (hN s hs.1)
-
-end Generic
-
-theorem hBracketingIntegral_mul_le (μ : Measure 𝒳) (F : Set (𝒳 → ℝ≥0)) {c : ℝ} (hc : 1 ≤ c)
-    (t : ℝ) : hBracketingIntegral μ (c * t) F ≤ ENNReal.ofReal c * hBracketingIntegral μ t F :=
-  bracketingIntegral_mul_le F hc t
-
-/-- A Hellinger `ε`-bracket cover of `F` maps to a Bernstein `3ε`-bracket cover of
-`{m_p : p ∈ F}`. -/
-theorem bracketingNumber_mixLogClass_le {μ : Measure 𝒳} {p₀ : 𝒳 → ℝ≥0}
-    (hp₀ : IsProbDensity μ p₀) (F : Set (𝒳 → ℝ≥0)) {ε : ℝ} (hε : 0 < ε) :
-    bracketingNumber (BernsteinAdmissible (law μ p₀)) (bernsteinBracketSize (law μ p₀))
-        (ENNReal.ofReal (3 * ε)) (mixLogClass p₀ F) ≤
-      hBracketingNumber μ (ENNReal.ofReal ε) F := by
-  have h6 : Real.sqrt 6 < 3 := (Real.sqrt_lt' (by norm_num)).mpr (by norm_num)
-  unfold hBracketingNumber
-  refine le_iInf₂ fun n ⟨b, hb⟩ ↦ iInf₂_le_of_le n ?_ le_rfl
-  refine ⟨fun i ↦ (mixLog p₀ (b i).1, mixLog p₀ (b i).2), fun i ↦ ⟨?_, ?_, ?_⟩, ?_⟩
-  · obtain ⟨⟨hlm, hum, hli, hui⟩, -, -⟩ := hb.1 i
-    exact ⟨measurable_mixLog hp₀.measurable hlm, measurable_mixLog hp₀.measurable hum,
-      bernsteinFun_mixLog_lt_top hp₀ hli, bernsteinFun_mixLog_lt_top hp₀ hui⟩
-  · exact mixLog_mono p₀ (hb.1 i).2.1
-  · have hsize : hdist μ (b i).1 (b i).2 < ENNReal.ofReal ε := (hb.1 i).2.2
-    calc bernsteinBracketSize (law μ p₀) (mixLog p₀ (b i).1) (mixLog p₀ (b i).2)
-        ≤ ENNReal.ofReal (Real.sqrt 6) * hdist μ (b i).1 (b i).2 :=
-          bernsteinFun_mixLog_sub_le hp₀.measurable _ _
-      _ ≤ ENNReal.ofReal (Real.sqrt 6) * ENNReal.ofReal ε := by gcongr
-      _ = ENNReal.ofReal (Real.sqrt 6 * ε) := (ENNReal.ofReal_mul (Real.sqrt_nonneg _)).symm
-      _ < ENNReal.ofReal (3 * ε) :=
-          (ENNReal.ofReal_lt_ofReal_iff (by positivity)).mpr (by nlinarith)
-  · rintro _ ⟨p, hp, rfl⟩
-    obtain ⟨i, hli, hui⟩ := hb.2 p hp
-    exact ⟨i, mixLog_mono p₀ hli, mixLog_mono p₀ hui⟩
-
-/-- **Entropy transfer** (book p. 441): `J̃_[](3r, {m_p : p ∈ F}, ‖·‖_{P₀,B}) ≤ 3 J̃_[](r, F, h)`
-for an arbitrary class `F` of nonnegative functions. -/
-theorem bBracketingIntegral_mixLogClass_le {μ : Measure 𝒳} {p₀ : 𝒳 → ℝ≥0}
-    (hp₀ : IsProbDensity μ p₀) (F : Set (𝒳 → ℝ≥0)) (r : ℝ) :
-    bBracketingIntegral (law μ p₀) (3 * r) (mixLogClass p₀ F) ≤
-      3 * hBracketingIntegral μ r F := by
-  have h := bracketingIntegral_le_of_bracketingNumber_le
-    (adm := BernsteinAdmissible (law μ p₀)) (size := bernsteinBracketSize (law μ p₀))
-    (adm₂ := HellingerAdmissible μ) (size₂ := hdist μ) (F₁ := mixLogClass p₀ F) (F₂ := F)
-    (κ := 3) (by norm_num) (fun ε hε ↦ bracketingNumber_mixLogClass_le hp₀ F hε) r
-  rwa [ENNReal.ofReal_ofNat] at h
 
 /-! ### Curvature -/
 
@@ -724,8 +522,8 @@ theorem exists_shell {a : ℝ} (ha : 0 < a) {k : ℕ} {h : ℝ≥0∞}
 /-- `Σ u_j² ≤ (Σ u_j)²` in `[0, ∞]`. -/
 theorem tsum_sq_le_sq_tsum (u : ℕ → ℝ≥0∞) : ∑' j, u j ^ 2 ≤ (∑' j, u j) ^ 2 := by
   calc ∑' j, u j ^ 2 = ∑' j, u j * u j := by simp_rw [sq]
-    _ ≤ ∑' j, u j * ∑' i, u i := ENNReal.tsum_le_tsum fun j ↦
-        mul_le_mul_of_nonneg_left (ENNReal.le_tsum j) zero_le
+    _ ≤ ∑' j, u j * ∑' i, u i := tsum_le_tsum fun j ↦
+        mul_le_mul_of_nonneg_left (le_tsum _ j) zero_le
     _ = (∑' j, u j) ^ 2 := by rw [ENNReal.tsum_mul_right, sq]
 
 end EmpiricalProcess.MaximumLikelihood

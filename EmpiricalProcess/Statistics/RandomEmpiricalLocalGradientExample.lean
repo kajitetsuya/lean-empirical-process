@@ -92,7 +92,7 @@ private theorem abs_at_lt_one_of_top_lt_one (f : Bool → ℝ)
   have hr := ENNReal.toReal_mono (bool_memLp ⊤ f).eLpNorm_ne_top hb
   have ht := (ENNReal.toReal_lt_toReal (bool_memLp ⊤ f).eLpNorm_ne_top
     ENNReal.one_ne_top).2 hf
-  simp only [toReal_enorm, Real.norm_eq_abs, ENNReal.toReal_one] at hr ht
+  simp only [toReal_eNorm, Real.norm_eq_abs, ENNReal.toReal_one] at hr ht
   exact hr.trans_lt ht
 
 private theorem abs_profile_two_lt_three (η : Bool → ℝ)

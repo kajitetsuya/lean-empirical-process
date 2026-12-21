@@ -105,7 +105,7 @@ theorem tendsto_outerLIntegral_canonEmpiricalSup_of_ae_tendsto {F : 𝒳 → ℝ
   have hYG : ∀ n, ∀ᵐ ω ∂canonLaw P, ‖Y n ω‖ ≤ ‖G n ω‖ := by
     intro n
     have hGm : Measurable (G n) :=
-      (measurable_const.mul (Finset.measurable_sum _ fun i _ => hXm i)).add measurable_const
+      (measurable_const.mul (Finset.measurable_sum (Finset.range n) fun i _ => hXm i)).add measurable_const
     have hle : canonEmpiricalSup P 𝓕 n ≤ᵐ[canonLaw P] fun ω => ENNReal.ofReal (G n ω) := by
       filter_upwards [ae_forall_coord_of_ae hFFm] with ω hω
       refine (canonEmpiricalSup_le_ofReal P hFi hF n ω).trans_eq ?_

@@ -405,7 +405,7 @@ private theorem half_le_one_sub_exp {n c₂ v p σ L τ : ℝ} (hc₂ : 0 < c₂
     Real.exp_le_exp.2 (by linarith)
   have h8 : 8 ≤ Real.exp 3 := by
     have := Real.exp_one_gt_d9
-    have e : Real.exp 3 = Real.exp 1 ^ 3 := by rw [← Real.exp_nat_mul]; norm_num
+    have e : Real.exp 3 = Real.exp 1 ^ 3 := by rw [← Real.exp_natCast_mul]; norm_num
     have h1 : (2.7 : ℝ) ^ 3 ≤ Real.exp 1 ^ 3 := pow_le_pow_left₀ (by norm_num) (by linarith) 3
     rw [e]
     norm_num at h1

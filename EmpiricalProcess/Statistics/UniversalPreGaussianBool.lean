@@ -221,7 +221,7 @@ private theorem stdGaussian_abs_mean_le_one :
     (∫⁻ z : ℝ, ‖z‖ₑ ∂gaussianReal 0 1) ≤ 1 := by
   have hi : Integrable (fun z : ℝ => |z|) (gaussianReal 0 1) :=
     ((memLp_id_gaussianReal' 1 ENNReal.one_ne_top).integrable le_rfl).abs
-  simp_rw [Real.enorm_eq_ofReal_abs]
+  simp_rw [Real.eNorm_eq_ofReal_abs]
   rw [← ofReal_integral_eq_lintegral_ofReal hi (Eventually.of_forall abs_nonneg),
     BednorzLatala.integral_abs_gaussianReal]
   have hratio : 2 / Real.pi ≤ 1 := (div_le_one Real.pi_pos).2 Real.two_le_pi
@@ -231,9 +231,9 @@ private theorem stdGaussian_abs_mean_le_one :
 
 private theorem bridge_norm_mean (Q : ProbabilityMeasure Bool) :
     (∫⁻ z, ‖z‖ₑ ∂bridgeLaw Q) ≤ 1 := by
-  rw [bridgeLaw, lintegral_map measurable_enorm (continuous_bridgePath Q).measurable]
+  rw [bridgeLaw, lintegral_map measurable_eNorm (continuous_bridgePath Q).measurable]
   refine (lintegral_mono fun z => ?_).trans stdGaussian_abs_mean_le_one
-  rw [← ofReal_norm, Real.enorm_eq_ofReal_abs]
+  rw [← ofReal_norm, Real.eNorm_eq_ofReal_abs]
   exact ENNReal.ofReal_le_ofReal (norm_bridgePath_le Q z)
 
 private theorem bridge_modulus_le (Q : ProbabilityMeasure Bool) {r : ℝ} (hr : 0 < r)
@@ -253,7 +253,7 @@ private theorem bridge_modulus_le (Q : ProbabilityMeasure Bool) {r : ℝ} (hr : 
       abs_of_nonneg (show 0 ≤ stdDev Q from Real.sqrt_nonneg _)]
   rw [he, ENNReal.ofReal_mul
     (mul_nonneg (show 0 ≤ stdDev Q from Real.sqrt_nonneg _) (abs_nonneg _)),
-    ← Real.enorm_eq_ofReal_abs]
+    ← Real.eNorm_eq_ofReal_abs]
   gcongr
 
 private theorem bridge_modulus_mean (Q : ProbabilityMeasure Bool) {r : ℝ} (hr : 0 < r) :
@@ -269,7 +269,7 @@ private theorem bridge_modulus_mean (Q : ProbabilityMeasure Bool) {r : ℝ} (hr 
     _ ≤ ∫⁻ z : ℝ, ENNReal.ofReal r * ‖z‖ₑ ∂gaussianReal 0 1 :=
       lintegral_mono (bridge_modulus_le Q hr)
     _ = ENNReal.ofReal r * ∫⁻ z : ℝ, ‖z‖ₑ ∂gaussianReal 0 1 :=
-      lintegral_const_mul _ measurable_enorm
+      lintegral_const_mul _ measurable_eNorm
     _ ≤ ENNReal.ofReal r * 1 := by gcongr; exact stdGaussian_abs_mean_le_one
     _ = _ := mul_one _
 
@@ -365,7 +365,7 @@ theorem fair_bridge_variance :
   rw [he, variance_const_mul, variance_fun_id_gaussianReal, stdDev_sq]
   have hp : parameter Q = 1 / 2 := by
     norm_num [parameter, Q, bernoulliSlopeLaw, measureReal_def,
-      Measure.add_apply, Measure.smul_apply]
+      _root_.add_apply, _root_.smul_apply]
   norm_num [hp]
 
 /-- At either endpoint law, the original full empirical process in the

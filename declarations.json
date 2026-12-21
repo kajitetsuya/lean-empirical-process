@@ -98,7 +98,7 @@
       "declaration": "EmpiricalProcess.outerLIntegral_map_empiricalSup_le_symmetrizedSup",
       "file": "EmpiricalProcess/Symmetrization/Desymmetrization.lean",
       "relation": "Source form",
-      "deviation": "Stated for Φ : [0, ∞] → [0, ∞] nondecreasing, convex, continuous and finite on [0, ∞), with outer integrals in [0, ∞]; the book has a nondecreasing convex Φ : ℝ → ℝ, and its form follows by applying the statement to Φ − Φ(0) on [0, ∞). Integrability of the members, which the book's Pf presupposes, is a hypothesis. The case Φ(x) = x is `EmpiricalProcess.outerLIntegral_empiricalSup_le`."
+      "deviation": "Stated for Φ : [0, ∞] → [0, ∞] nondecreasing, convex, continuous, and finite on [0, ∞), with outer integrals in [0, ∞]; the book has a nondecreasing convex Φ : ℝ → ℝ, and its form follows by applying the statement to Φ − Φ(0) on [0, ∞). Integrability of the members, which the book's Pf presupposes, is a hypothesis. The case Φ(x) = x is `EmpiricalProcess.outerLIntegral_empiricalSup_le`."
     },
     {
       "key": "glivenko-cantelli-bracketing",
@@ -269,7 +269,7 @@
       "declaration": "EmpiricalProcess.MEstimators.tendstoZero_sqrt_mul_sub_add_localScore_of_lipschitz",
       "file": "EmpiricalProcess/Statistics/MEstimatorsNormalityLipschitz.lean",
       "relation": "Variant",
-      "deviation": "Criterion functions Lipschitz in the parameter; the rate, envelope and entropy conditions are derived from the Lipschitz condition."
+      "deviation": "Criterion functions Lipschitz in the parameter; the rate, envelope, and entropy conditions are derived from the Lipschitz condition."
     },
     {
       "key": "z-estimator",
@@ -363,7 +363,7 @@
     },
     {
       "key": "kfold-union-vc-dimension",
-      "source": "Csikós, Mustafa and Kupavskii (2019) Theorem A, p. 2 (after Blumer et al. 1989), upper bound for k-fold unions",
+      "source": "Csikós, Mustafa, and Kupavskii (2019) Theorem A, p. 2 (after Blumer et al. 1989), upper bound for k-fold unions",
       "title": "VC dimension of k-fold unions",
       "declaration": "EmpiricalProcess.vcDim_kUnion_le",
       "file": "EmpiricalProcess/VC/KFold.lean",
@@ -390,7 +390,7 @@
     },
     {
       "key": "high-dimensional-clt",
-      "source": "Chernozhukov, Chetverikov and Kato (2017) Proposition 2.1, case (E.1), p. 2314",
+      "source": "Chernozhukov, Chetverikov, and Kato (2017) Proposition 2.1, case (E.1), p. 2314",
       "title": "High-dimensional central limit theorem on rectangles",
       "declaration": "EmpiricalProcess.HighDimCLTProp21.abs_rect_sub_le_prop21_E1",
       "file": "EmpiricalProcess/Literature/HighDimCLTProp21.lean",
@@ -426,7 +426,7 @@
     },
     {
       "key": "cube-root-bootstrap",
-      "source": "Cattaneo, Jansson and Nagasawa (2020) Theorem 1, display (10), p. 2210",
+      "source": "Cattaneo, Jansson, and Nagasawa (2020) Theorem 1, display (10), p. 2210",
       "title": "Bootstrap for cube-root M-estimators under Condition CRA",
       "declaration": "EmpiricalProcess.CubeRoot.condWeakConvOuterProb_reshapedBootstrap_argmax_of_CRA_iid_of_uniformEntropy",
       "file": "EmpiricalProcess/Literature/CubeRootPollardGeneral.lean",
@@ -435,7 +435,7 @@
     },
     {
       "key": "convex-regression-lower-bound",
-      "source": "Kur, Gao, Guntuboyina and Sen (2024) Theorem 3.6, displays (24)–(25), p. 2802",
+      "source": "Kur, Gao, Guntuboyina, and Sen (2024) Theorem 3.6, displays (24)–(25), p. 2802",
       "title": "Lower bound for the convex least squares estimator in dimension d ≥ 5",
       "declaration": "EmpiricalProcess.ConvexRegression.ofReal_le_fixedDesignRisk_gridTangentMax_rate",
       "file": "EmpiricalProcess/Literature/ConvexRegressionAdaptiveLowerRate.lean",
@@ -450,6 +450,186 @@
       "file": "EmpiricalProcess/Literature/DelBarrioLoubesBrenierCLT.lean",
       "relation": "Source form",
       "deviation": "The one-sample weak convergence only; the variance limit n Var → σ² and the two-sample statement are not part of this declaration. Condition (3) is assumed for P only. Brenier's theorem is proved and the potential φ₀ is given existentially."
+    },
+    {
+      "key": "conditional-cdf",
+      "source": "VW (2023) Theorem 1.13.1(iii) ⇒ (i), pp. 76–78",
+      "title": "Conditional convergence from distribution functions",
+      "declaration": "EmpiricalProcess.condWeakConvOuterProb_of_distribFun",
+      "file": "EmpiricalProcess/Weak/ConditionalCriteriaEuclidean.lean",
+      "relation": "Variant",
+      "deviation": "The supplied random laws use one outer sample space and an arbitrary index filter. A countable set of continuity points determines the law. No measurability of the random laws or of their bounded Lipschitz distances is required."
+    },
+    {
+      "key": "conditional-mapping",
+      "source": "VW (2023) Theorem 1.3.6, p. 19 and §1.13, p. 76",
+      "title": "Conditional continuous mapping",
+      "declaration": "EmpiricalProcess.CondWeakConvOuterProb.map_of_ae_continuousAt",
+      "file": "EmpiricalProcess/Weak/ConditionalMapping.lean",
+      "relation": "Variant",
+      "deviation": "This combines the deterministic mapping theorem with the bounded Lipschitz criterion on p. 72. The input space may be nonseparable. The result concerns the laws supplied by the caller, without requiring a kernel construction."
+    },
+    {
+      "key": "endpoint-laws",
+      "source": "VW (2023) Theorem 2.4.1, p. 185",
+      "title": "Uniform convergence from endpoint laws",
+      "declaration": "EmpiricalProcess.uniformLaw_of_endpointLaws",
+      "file": "EmpiricalProcess/Bracketing/EndpointLaws.lean",
+      "relation": "Variant",
+      "deviation": "Both the endpoints and their centers may vary by row. This separates the bracket argument from the sampling law. The measurable majorant version for almost sure convergence is `ae_uniformLaw_of_endpointLaws`."
+    },
+    {
+      "key": "product-entropy",
+      "source": "VW (2023) Example 2.10.25, p. 291 and §2.14.1, p. 330",
+      "title": "Uniform entropy integral of products",
+      "declaration": "EmpiricalProcess.uniformEntropyIntegral_image2_mul_le",
+      "file": "EmpiricalProcess/Donsker/UniformEntropyProducts.lean",
+      "relation": "Variant",
+      "deviation": "For the strict packing convention, J(t, AB) ≤ 4[J(t/4, A) + J(t/4, B)] with product envelope FG. The supremum over measures stays outside the integral. Each empirical measure gives two fixed finite measures with weights 2G² and 2F²."
+    },
+    {
+      "key": "power-bracketing",
+      "source": "VW (2023) Theorem 2.7.17, p. 246",
+      "title": "Integrating a polynomial bracket count",
+      "declaration": "EmpiricalProcess.bracketingIntegral_le_powerMajorant",
+      "file": "EmpiricalProcess/Bracketing/PowerMajorant.lean",
+      "relation": "Variant",
+      "deviation": "The bound δ[√(1 + s log(a/δᵖ + 2)) + √(ps)] applies only up to the supplied radius. The codomain can be any preordered type. This is the integration step after obtaining a bracket count."
+    },
+    {
+      "key": "array-bernstein",
+      "source": "VW (2023) §2.11.2, p. 301 and Theorem 2.14.18′, p. 339",
+      "title": "Unbounded Bernstein arrays",
+      "declaration": "EmpiricalProcess.outerLIntegral_arrayProcSup_le_bernstein",
+      "file": "EmpiricalProcess/Bracketing/BernsteinArrays.lean",
+      "relation": "Variant",
+      "deviation": "Under the product law the unnormalized centered process has outer expected supremum at most 77J + 4J²/δ². The Bernstein radius and bracketing integral use the sum of the tagged coordinate measures. Weights belong inside the functions. There is no uniform pointwise bound."
+    },
+    {
+      "key": "weighted-groups",
+      "source": "VW (2023) Lemma 1.2.2(i), p. 7 and Theorem 2.14.18′, p. 339",
+      "title": "Maximal bound with shared observations",
+      "declaration": "EmpiricalProcess.outerLIntegral_weighted_empProc_le",
+      "file": "EmpiricalProcess/Bracketing/WeightedGroups.lean",
+      "relation": "Variant",
+      "deviation": "Each group has its own inverse square-root normalization. The outer expected supremum of the weighted sum is bounded by the sum of the individual bounds times the absolute weights. The groups can share samples."
+    },
+    {
+      "key": "empirical-linearization",
+      "source": "VW (2023) Theorem 3.2.22 and Example 3.2.25, pp. 411–413",
+      "title": "Uniform local linearization",
+      "declaration": "EmpiricalProcess.tendsto_outerLIntegral_empProcSup_localLinearError",
+      "file": "EmpiricalProcess/Statistics/LocalLinearError.lean",
+      "relation": "Variant",
+      "deviation": "Uses the fixed derivative and controls the supremum in outer mean. The scale tends to zero and is eventually nonzero. Each row has product law and its size need only be eventually positive. A diverging multiplier on this error requires a separate rate."
+    },
+    {
+      "key": "power-margin",
+      "source": "VW (2023) Theorem 3.2.5, pp. 397–398",
+      "title": "Rates under a power margin",
+      "declaration": "EmpiricalProcess.MEstimators.boundedOuterProb_power_margin",
+      "file": "EmpiricalProcess/Statistics/PowerMargin.lean",
+      "relation": "Variant",
+      "deviation": "The discrepancy can be random. Applying the quadratic theorem to its power p/2 gives boundedness of the rate times the discrepancy in outer probability. This version uses global drift."
+    },
+    {
+      "key": "selected-set",
+      "source": "VW (2023) Corollary 3.2.3(i), p. 395",
+      "title": "Consistency toward an identified set",
+      "declaration": "EmpiricalProcess.MEstimators.tendsto_infDist_argmax",
+      "file": "EmpiricalProcess/Statistics/PowerMargin.lean",
+      "relation": "Variant",
+      "deviation": "The distance of a selected point to the set tends to zero. This gives neither convergence to any specified point on a ridge nor Hausdorff convergence of estimated sets."
+    },
+    {
+      "key": "multi-sample-clt",
+      "source": "VW (2023) §3.8, pp. 506–507",
+      "title": "Weighted CLT for heterogeneous samples",
+      "declaration": "EmpiricalProcess.tendstoInDistribution_heterogeneous_empiricalVec",
+      "file": "EmpiricalProcess/Statistics/HeterogeneousCLT.lean",
+      "relation": "Variant",
+      "deviation": "Each group uses its own scores and subtracts its own population mean. The common output is a finite-dimensional vector. The covariance is the sum of the group covariances weighted by the squared limiting coefficients. Zero weights and singular covariance matrices are allowed."
+    },
+    {
+      "key": "likelihood-peeling",
+      "source": "VW (2023) Theorem 3.4.12, p. 443",
+      "title": "Finite-sample Hellinger tail bound",
+      "declaration": "EmpiricalProcess.MaximumLikelihood.measure_hdist_gt_le",
+      "file": "EmpiricalProcess/Statistics/MaximumLikelihood/Peeling.lean",
+      "relation": "Variant",
+      "deviation": "The finite-sample argument centers the mixture at the true density. In addition to the comparator and failure probabilities, the upper bound contains 2560√2 T + 1280 T² for the annular entropy sum T. Empty annuli contribute zero."
+    },
+    {
+      "key": "likelihood-kl",
+      "source": "VW (2023) Theorem 3.4.12, p. 443",
+      "title": "Likelihood rates from KL approximation",
+      "declaration": "EmpiricalProcess.MaximumLikelihood.outerBigO_hdist_of_klDiv",
+      "file": "EmpiricalProcess/Statistics/MaximumLikelihood/KLComparator.lean",
+      "relation": "Variant",
+      "deviation": "The forward divergence KL(P₀ ∥ Qₙ) controls the unhalved Hellinger square and the first log tail. Finite divergence forces absolute continuity. The theorem needs no uniform likelihood ratio bound or second log moment."
+    },
+    {
+      "key": "unequal-folds",
+      "source": "Chernozhukov et al. (2018) Theorem 3.1, proof on pp. C55–C56",
+      "title": "Centered error with unequal folds",
+      "declaration": "EmpiricalProcess.DoubleML.tendsto_measure_pooled_folds",
+      "file": "EmpiricalProcess/Literature/UnequalFolds.lean",
+      "relation": "Variant",
+      "deviation": "The number and sizes of folds may change. The process for fold j has coefficient √(mⱼ/N) in the pooled statistic. Dependence across folds is allowed. This controls the centered error only. A full estimator law requires separate bias and estimating-equation arguments."
+    },
+    {
+      "key": "cube-root-products",
+      "source": "Cattaneo, Jansson, and Nagasawa (2020) Supplement, Lemma A.9, pp. 8–9",
+      "title": "Product increments from single-class entropy",
+      "declaration": "EmpiricalProcess.CubeRoot.eventually_outerLIntegral_prodIncr_le_of_incrementEntropy",
+      "file": "EmpiricalProcess/Literature/CubeRootProductEntropy.lean",
+      "relation": "Variant",
+      "deviation": "For increments centered at a fixed parameter, an entropy bound J gives a product bound 8J at radius 2. This supplies the maximal inequality before recentering and scaling in the covariance argument."
+    },
+    {
+      "key": "hellinger-product",
+      "source": "Ghosal and van der Vaart (2017) Lemma B.8(ii), p. 523",
+      "title": "Hellinger distance of product laws",
+      "declaration": "EmpiricalProcess.MaximumLikelihood.hellingerSq_pi",
+      "file": "EmpiricalProcess/Statistics/MaximumLikelihood/HellingerGeometry.lean",
+      "relation": "Variant",
+      "deviation": "The affinity 1 − H²/2 multiplies under products. Pair-specific reference laws allow mutually singular distributions. The result gives the unhalved square in extended nonnegative reals."
+    },
+    {
+      "key": "hellinger-statistic",
+      "source": "Ghosal and van der Vaart (2017) Lemma B.11, p. 524",
+      "title": "Hellinger contraction under a statistic",
+      "declaration": "EmpiricalProcess.MaximumLikelihood.hellingerSq_map_le",
+      "file": "EmpiricalProcess/Statistics/MaximumLikelihood/HellingerGeometry.lean",
+      "relation": "Variant",
+      "deviation": "The deterministic-statistic case gives contraction of the unhalved squared distance without mutual domination. The printed statement also allows auxiliary randomization."
+    },
+    {
+      "key": "uniform-bernstein",
+      "source": "Kaji (2026) Theorem 1, PDF pp. 5 and 7",
+      "title": "Uniform Bernstein and power-tail equivalence",
+      "declaration": "EmpiricalProcess.MaximumLikelihood.uniformHellingerBound_bernsteinSq_iff_tailPower",
+      "file": "EmpiricalProcess/Statistics/MaximumLikelihood/HellingerComparisons.lean",
+      "relation": "Variant",
+      "deviation": "A single finite multiple of H²(P,Q) controls the Bernstein square of δ log(dP/dQ) for the family exactly when such a multiple controls the strict power tail. Both quantities are infinite without P ≪ Q. The fixed cutoff extends the displayed choice 4."
+    },
+    {
+      "key": "uniform-kl",
+      "source": "Kaji (2026) Theorem 2(i), PDF pp. 7–8",
+      "title": "Uniform KL and first-tail equivalence",
+      "declaration": "EmpiricalProcess.MaximumLikelihood.uniformHellingerBound_klDiv_iff_tailLogMoment",
+      "file": "EmpiricalProcess/Statistics/MaximumLikelihood/HellingerComparisons.lean",
+      "relation": "Variant",
+      "deviation": "Uniform control of forward KL by the unhalved Hellinger square is equivalent to uniform control of the strict first log tail. Both use one finite multiplier per family. No common reference measure for the family is required."
+    },
+    {
+      "key": "likelihood-ratio-class",
+      "source": "Kaji (2026) Theorem 1, PDF p. 5 and VW (2023) Theorem 2.14.18′, p. 339",
+      "title": "Maximal inequality for a log-ratio class",
+      "declaration": "EmpiricalProcess.MaximumLikelihood.outerLIntegral_logLikelihoodRatio_le",
+      "file": "EmpiricalProcess/Statistics/MaximumLikelihood/HellingerComparisons.lean",
+      "relation": "Variant",
+      "deviation": "The bound gives a common Bernstein radius and implies forward absolute continuity. The complexity term remains the Bernstein bracketing integral of the actual class of scaled log-likelihood ratios."
     }
   ]
 }

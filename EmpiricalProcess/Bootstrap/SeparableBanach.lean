@@ -204,7 +204,7 @@ theorem dualEmbed_sub (hb : ∀ k, ‖b k‖ ≤ 1) (x y : E) :
     dualEmbed hb x - dualEmbed hb y = dualEmbed hb (x - y) := by
   refine lp.ext (funext fun f => ?_)
   obtain ⟨f, k, rfl⟩ := f
-  rw [lp.coeFn_sub, Pi.sub_apply]
+  rw [FunLike.coe_sub, Pi.sub_apply]
   exact (map_sub (b k) x y).symm
 
 theorem norm_dualEmbed_le (hb : ∀ k, ‖b k‖ ≤ 1) (x : E) : ‖dualEmbed hb x‖ ≤ ‖x‖ :=

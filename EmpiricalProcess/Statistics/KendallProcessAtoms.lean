@@ -118,7 +118,7 @@ instance : MeasurableSpace (AtomRefinedPi P) := inferInstanceAs (MeasurableSpace
 
 instance : Preorder (AtomRefinedPi P) := inferInstanceAs (Preorder (ι → ℝ))
 
-instance : TopologicalSpace (AtomRefinedPi P) :=
+noncomputable instance : TopologicalSpace (AtomRefinedPi P) :=
   TopologicalSpace.generateFrom (TopologicalSpace.countableBasis (ι → ℝ) ∪ atomHalfSpaces P)
 
 /-- The identity from `AtomRefinedPi P` to `ℝ^ι`. -/
@@ -475,7 +475,7 @@ theorem exists_isCompact_refinedContinuous_empProcOrthantPath (P : Measure (ι �
   obtain ⟨-, -, -, -, -, hK⟩ := exists_weakConv_orthant_refinedContinuous P
   obtain ⟨K, hKc, hKcont, hKlim⟩ := hK ε hε
   set v : MeasurableOrthantPaths ι → LInf (orthantClass ι) := fun h => h.1 with hv
-  have hind : Topology.IsInducing v := Topology.IsInducing.subtypeVal
+  have hind : Topology.IsInducing v := (show Isometry v from fun _ _ => rfl).isUniformInducing.isInducing
   have hmeas : ∀ z ∈ K, Measurable fun y : ι → ℝ => z (orthantIndicator y) := fun z hz =>
     (hKcont z hz).measurable
   refine ⟨v ⁻¹' K, ⟨?_, fun h hh => hKcont _ hh⟩, fun δ hδ => ?_⟩

@@ -205,7 +205,7 @@ noncomputable def jointMultCov (P : Measure 𝒳) (Q : Measure ℝ) {𝓕 : Set 
   | .inr _, .inl _ => 0
 
 /-- The class on `ℝ × 𝒳` whose empirical process is the pair `(𝔾ₙ, 𝔾'ₙ)`. -/
-def jointMultClass (P : Measure 𝒳) (𝓕 : Set (𝒳 → ℝ)) : Set (ℝ × 𝒳 → ℝ) :=
+noncomputable def jointMultClass (P : Measure 𝒳) (𝓕 : Set (𝒳 → ℝ)) : Set (ℝ × 𝒳 → ℝ) :=
   (fun f => f ∘ Prod.snd) '' 𝓕 ∪ centredMultClass P 𝓕
 
 /-- The index map `𝓕 ⊕ 𝓕 → jointMultClass P 𝓕`. -/
@@ -267,7 +267,9 @@ theorem covariance_jointMultIndex {𝓕 : Set (𝒳 → ℝ)} (hFm : ∀ f ∈ �
     refine (integral_congr_ae (Eventually.of_forall fun y => ?_)).trans (hcross g f)
     simp only [sub_zero]
     ring
-  · exact covariance_canonSample_mul hQ0 (hcen f) (hcen g)
+  · exact covariance_canonSample_mul (P := P)
+      (f := fun x => (f : 𝒳 → ℝ) x - ∫ y, (f : 𝒳 → ℝ) y ∂P)
+      (g := fun x => (g : 𝒳 → ℝ) x - ∫ y, (g : 𝒳 → ℝ) y ∂P) hQ0 (hcen f) (hcen g)
 
 /-- **Corollary 2.9.3** (p. 270): for a Donsker class (an added hypothesis: the book's "conditions
 of the preceding theorem" omit it, and without it the conclusion fails) in the library's form

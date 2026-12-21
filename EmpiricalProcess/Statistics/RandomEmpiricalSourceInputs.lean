@@ -52,7 +52,8 @@ theorem isDonskerL2_insert_zero_unitL2 (P : Measure X) [IsProbabilityMeasure P]
     IsDonskerL2 P (insert 0 {f | f ∈ F ∧ eLpNorm f 2 P ≤ 1}) := by
   let G : Set (X → ℝ) := {f | f ∈ F ∧ eLpNorm f 2 P ≤ 1}
   have hGm : ∀ f ∈ G, Measurable f := fun f hf => hm f hf.1
-  have hG2 : ∀ f ∈ G, MemLp f 2 P := fun f hf => hf.2.trans_lt ENNReal.one_lt_top
+  have hG2 : ∀ f ∈ G, MemLp f 2 P := fun f hf =>
+    (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 (hf.2.trans_lt ENNReal.one_lt_top)
   have hM : ∀ f ∈ G, |∫ z, f z ∂P| ≤ 1 := by
     intro f hf
     have hb := (ofReal_abs_integral_le_eLpNorm_two P (hGm f hf).aestronglyMeasurable).trans hf.2

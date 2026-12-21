@@ -197,8 +197,8 @@ theorem sum_kSampleWeight_smul_resampleProcLInf (hG : ∀ f ∈ 𝓕, ∀ z, |f 
     (n : Fin k → ℕ) (z : Fin (∑ l, n l) → 𝒳) (σ : Equiv.Perm (Fin (∑ l, n l))) :
     ∑ j, kSampleWeight n j • resampleProcLInf hG z (fun s => σ (kSampleBlock n j s)) = 0 := by
   refine lp.ext (funext fun f => ?_)
-  simp only [lp.coeFn_sum, Finset.sum_apply, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul,
-    resampleProcLInf_apply, lp.coeFn_zero, Pi.zero_apply]
+  simp only [FunLike.coe_sum, Finset.sum_apply, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul,
+    resampleProcLInf_apply, FunLike.coe_zero, Pi.zero_apply]
   set g : Fin (∑ l, n l) → ℝ := fun i => (f : 𝒳 → ℝ) (z i) -
     ((∑ l, n l : ℕ) : ℝ)⁻¹ * ∑ i, (f : 𝒳 → ℝ) (z i) with hg
   have hterm : ∀ j, kSampleWeight n j * ((√(n j : ℝ))⁻¹ * ∑ s, g (σ (kSampleBlock n j s))) =
@@ -227,8 +227,8 @@ theorem coordVec_kSamplePermProc (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) {k 
   refine kSampleQuad_eq_kSampleSqSum_of_sum_eq_zero fun a => ?_
   have h := congrArg (fun g : LInf 𝓕 => (g : 𝓕 → ℝ) (c a))
     (sum_kSampleWeight_smul_resampleProcLInf hG n z σ)
-  simp only [lp.coeFn_sum, Finset.sum_apply, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul,
-    lp.coeFn_zero, Pi.zero_apply] at h
+  simp only [FunLike.coe_sum, Finset.sum_apply, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul,
+    FunLike.coe_zero, Pi.zero_apply] at h
   simpa [coordVec] using h
 
 end Statistic
@@ -616,7 +616,7 @@ theorem tendsto_charFun_unifLaw_kSamplePermVec (c : Fin d → 𝒳 → ℝ) {n :
   refine hcf.congr' ?_
   filter_upwards [hN2] with m hm
   rw [charFun_unifLaw, combCharFun, Fintype.card_perm, Fintype.card_fin]
-  congr 1
+  apply congrArg (fun z : ℂ => ((∑ l, n m l : ℕ).factorial : ℂ)⁻¹ * z)
   refine Finset.sum_congr rfl fun σ _ => ?_
   rw [inner_kSamplePermVec c (n m) (z m) σ t (by omega)]
 
@@ -810,8 +810,8 @@ private theorem charFun_map_permProj {S : Matrix (Fin d) (Fin d) ℝ} (hS : S.Po
         (WithLp.toLp 2 (permProj r t.ofLp)) := by
     rw [charFun_apply, charFun_apply, integral_map (by fun_prop) (by fun_prop),
       integral_map hm.aemeasurable (by fun_prop), integral_map (by fun_prop) (by fun_prop)]
-    congr 1
-    funext y
+    apply integral_congr_ae
+    filter_upwards with y
     rw [← inner_toLp_permProj r y t.ofLp]
   have hq : ∀ j, charFun (multivariateGaussian 0 S)
       ((WithLp.toLp 2 (permProj r t.ofLp) :
@@ -900,7 +900,7 @@ private theorem weakConv_coordVec_kSamplePermProc (hG : ∀ f ∈ 𝓕, ∀ z, |
         (show Continuous fun y => h (Φ (WithLp.toLp 2 y)) from
           (h.continuous.comp hΦ).comp (PiLp.continuous_toLp 2 _)).aestronglyMeasurable,
       integral_map (show Continuous (kSampleQuad (d := d) fun j => √(r j)) from
-        continuous_kSampleQuad.comp (continuous_const.prodMk continuous_id)).measurable.aemeasurable
+        by unfold kSampleQuad; fun_prop).measurable.aemeasurable
         h.continuous.aestronglyMeasurable]
     rfl
   -- the empirical covariances are bounded
@@ -975,7 +975,7 @@ private theorem weakConv_coordVec_kSamplePermProc (hG : ∀ f ∈ 𝓕, ∀ z, |
       intro i
       rw [kSampleBlockLaw, map_unifLaw _ (continuous_coordVec c).measurable, charFun_unifLaw,
         charFun_unifLaw]
-      congr 1
+      apply congrArg (fun z : ℂ => (Fintype.card (Equiv.Perm (Fin (∑ l, n (ns (ψ i)) l))) : ℂ)⁻¹ * z)
       refine Finset.sum_congr rfl fun σ _ => ?_
       rw [inner_toLp_single, hc', kSamplePermVec_ofLp hG _ _ σ c j]
       rfl

@@ -93,16 +93,16 @@ noncomputable def lpSemimetric (ν : Measure (LInf T)) (p : ℝ) (s t : T) : ℝ
 
 theorem measurable_enorm_sub_rpow (s t : T) (p : ℝ) :
     Measurable fun z : LInf T => ‖z s - z t‖ₑ ^ p :=
-  (((continuous_apply_linf s).sub (continuous_apply_linf t)).measurable.enorm).pow_const p
+  (((continuous_apply_linf s).sub (continuous_apply_linf t)).measurable.eNorm).pow_const p
 
 theorem incMoment_comm (ν : Measure (LInf T)) (p : ℝ) (s t : T) :
     incMoment ν p s t = incMoment ν p t s := by
-  simp only [incMoment, enorm_sub_rev]
+  simp only [incMoment, eNorm_sub_rev]
 
 theorem enorm_add_rpow_le (x y : ℝ) {p : ℝ} (hp : 0 ≤ p) :
     ‖x + y‖ₑ ^ p ≤ 2 ^ p * (‖x‖ₑ ^ p + ‖y‖ₑ ^ p) := by
   have h1 : ‖x + y‖ₑ ≤ 2 * max ‖x‖ₑ ‖y‖ₑ := by
-    refine (enorm_add_le x y).trans ?_
+    refine (eNorm_add_le x y).trans ?_
     rw [two_mul]
     exact add_le_add (le_max_left _ _) (le_max_right _ _)
   calc ‖x + y‖ₑ ^ p ≤ (2 * max ‖x‖ₑ ‖y‖ₑ) ^ p := ENNReal.rpow_le_rpow h1 hp
@@ -147,6 +147,14 @@ theorem exists_rpow_max_eq {η : ℝ≥0∞} (hη : 0 < η) (p : ℝ) :
 
 section Paths
 
+private lemma le_linf_diff_of_tendsto {f : ℕ → LInf T × LInf T} {q : LInf T × LInf T}
+    (z : T) (hlim : Tendsto f atTop (𝓝 q)) {ε : ℝ}
+    (hge : ∀ n, ε ≤ |(f n).1 z - (f n).2 z|) : ε ≤ |q.1 z - q.2 z| := by
+  have hc : Continuous fun r : LInf T × LInf T => |r.1 z - r.2 z| :=
+    continuous_abs.comp (((continuous_apply_linf z).comp continuous_fst).sub
+      ((continuous_apply_linf z).comp continuous_snd))
+  exact ge_of_tendsto' ((hc.tendsto q).comp hlim) hge
+
 variable {ν : Measure (LInf T)}
 
 /-- The key step of `ae_uniformContinuous_incMoment`, for the paths in one compact set. -/
@@ -170,7 +178,7 @@ theorem ae_mem_imp_uniformContinuous_incMoment [IsFiniteMeasure ν] {K : Set (LI
   have hEc : IsCompact E := htb.closure.isCompact_of_isClosed isClosed_closure
   -- the evaluations are continuous on `K`, and so are the members of `E`
   have hecont : ∀ t, Continuous fun z : K => e t z := fun t =>
-    (continuous_apply_linf t).comp continuous_subtype_val
+    (continuous_apply_linf t).comp continuous_subtypeVal
   have hEcont : ∀ g ∈ E, Continuous fun z : K => g z := by
     intro g hg
     refine Metric.continuous_iff.2 fun z ε hε => ?_
@@ -194,7 +202,7 @@ theorem ae_mem_imp_uniformContinuous_incMoment [IsFiniteMeasure ν] {K : Set (LI
   set νK : Measure K := ν.comap Subtype.val with hνK
   set Φ : LInf K → LInf K → ℝ≥0∞ := fun g h => ∫⁻ z, ‖g z - h z‖ₑ ^ p ∂νK with hΦ
   have hΦmeas : ∀ g ∈ E, ∀ h ∈ E, Measurable fun z : K => ‖g z - h z‖ₑ ^ p := fun g hg h hh =>
-    (((hEcont g hg).sub (hEcont h hh)).measurable.enorm).pow_const p
+    (((hEcont g hg).sub (hEcont h hh)).measurable.eNorm).pow_const p
   have hΦe : ∀ s t, Φ (e s) (e t) ≤ incMoment ν p s t := by
     intro s t
     calc Φ (e s) (e t) = ∫⁻ z in K, ‖z s - z t‖ₑ ^ p ∂ν :=
@@ -210,10 +218,10 @@ theorem ae_mem_imp_uniformContinuous_incMoment [IsFiniteMeasure ν] {K : Set (LI
     obtain ⟨⟨hq1, hq2⟩, hq0⟩ := hDZ hq
     have := (lintegral_eq_zero_iff (hΦmeas _ hq1 _ hq2)).1 hq0
     filter_upwards [this] with z hz
-    simp only [Pi.zero_apply, ENNReal.rpow_eq_zero_iff, enorm_eq_zero, sub_eq_zero] at hz
+    simp only [Pi.zero_apply, ENNReal.rpow_eq_zero_iff, eNorm_eq_zero, sub_eq_zero] at hz
     rcases hz with ⟨hz, -⟩ | ⟨hz, -⟩
     · exact hz
-    · exact absurd hz enorm_ne_top
+    · exact absurd hz eNorm_ne_top
   have hgood : ∀ᵐ (z : K) ∂νK, ∀ q ∈ Z, q.1 z = q.2 z := by
     filter_upwards [(ae_ball_iff hDc).2 hDae] with z hz q hq
     have hcl : IsClosed {q : LInf K × LInf K | q.1 z = q.2 z} :=
@@ -239,7 +247,7 @@ theorem ae_mem_imp_uniformContinuous_incMoment [IsFiniteMeasure ν] {K : Set (LI
       have h1 : Tendsto (fun n => (e (s (φ n)) w, e (t (φ n)) w)) atTop (𝓝 (q.1 w, q.2 w)) :=
         (((continuous_apply_linf w).prodMap (continuous_apply_linf w)).tendsto q).comp hlim
       exact ((ENNReal.continuous_rpow_const).tendsto _).comp
-        ((continuous_enorm.tendsto _).comp ((continuous_sub.tendsto _).comp h1))
+        ((continuous_eNorm.tendsto _).comp ((continuous_sub.tendsto _).comp h1))
     have hΦq : Φ q.1 q.2 = 0 := by
       refine le_antisymm ?_ zero_le
       calc Φ q.1 q.2 = ∫⁻ w, liminf (fun n => ‖e (s (φ n)) w - e (t (φ n)) w‖ₑ ^ p) atTop ∂νK :=
@@ -259,12 +267,8 @@ theorem ae_mem_imp_uniformContinuous_incMoment [IsFiniteMeasure ν] {K : Set (LI
     have hqZ : q ∈ Z := ⟨hqE, hΦq⟩
     have heq := hz q hqZ
     -- but `|q.1 z − q.2 z| ≥ ε`
-    have hge' : ε ≤ |q.1 z - q.2 z| := by
-      have h1 : Tendsto (fun n => |e (s (φ n)) z - e (t (φ n)) z|) atTop
-          (𝓝 (|q.1 z - q.2 z|)) :=
-        ((continuous_abs.comp (((continuous_apply_linf z).comp continuous_fst).sub
-          ((continuous_apply_linf z).comp continuous_snd))).tendsto q).comp hlim
-      exact ge_of_tendsto' h1 fun n => hge (φ n)
+    have hge' := le_linf_diff_of_tendsto (f := fun n => (e (s (φ n)), e (t (φ n))))
+      z hlim (ε := ε) (fun n => hge (φ n))
     rw [heq, sub_self, abs_zero] at hge'
     linarith
   -- transfer to `ν`
@@ -274,8 +278,8 @@ theorem ae_mem_imp_uniformContinuous_incMoment [IsFiniteMeasure ν] {K : Set (LI
   have h2 : ∀ᵐ (z : LInf T) ∂(Measure.map (Subtype.val : K → LInf T) νK), ∀ ε : ℝ, 0 < ε →
       ∃ δ : ℝ≥0∞, 0 < δ ∧
       ∀ s t, incMoment ν p s t < δ → |z s - z t| < ε :=
-    (MeasurableEmbedding.subtype_coe hKm).ae_map_iff.2 h1
-  rw [hνK, map_comap_subtype_coe hKm] at h2
+    (MeasurableEmbedding.subtypeVal hKm).ae_map_iff.2 h1
+  rw [hνK, map_comap_subtypeVal hKm] at h2
   exact (ae_restrict_iff' hKm).1 h2
 
 /-- **Almost all paths of a tight law are uniformly `ρ_p`-continuous** (the library's own
@@ -367,10 +371,10 @@ theorem incMoment_le_of_frequently_near {p : ℝ} (hp : 0 < p) (m : PseudoMetric
       simp only [sub_zero] at this
       refine this.congr fun n => ?_
       ring
-    exact ((ENNReal.continuous_rpow_const).tendsto _).comp ((continuous_enorm.tendsto _).comp h1)
+    exact ((ENNReal.continuous_rpow_const).tendsto _).comp ((continuous_eNorm.tendsto _).comp h1)
   have hmeas : ∀ n, Measurable fun z : LInf T => ‖(z a - z (s n)) + (z (t n) - z b)‖ₑ ^ p :=
     fun n => ((((continuous_apply_linf a).sub (continuous_apply_linf (s n))).add
-      ((continuous_apply_linf (t n)).sub (continuous_apply_linf b))).measurable.enorm).pow_const p
+      ((continuous_apply_linf (t n)).sub (continuous_apply_linf b))).measurable.eNorm).pow_const p
   calc incMoment ν p a b
       = ∫⁻ z, liminf (fun n => ‖(z a - z (s n)) + (z (t n) - z b)‖ₑ ^ p) atTop ∂ν := by
         refine lintegral_congr_ae ?_

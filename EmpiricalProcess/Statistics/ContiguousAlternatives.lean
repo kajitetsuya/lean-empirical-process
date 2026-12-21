@@ -1130,7 +1130,7 @@ theorem exists_linPath_score_nontrivial :
       (∀ x, |g x| ≤ 1) ∧ ∫ x, g x ∂P = 0 ∧ ∫ x, g x ^ 2 ∂P = 1 := by
   set P : Measure ℝ := (2 : ℝ≥0∞)⁻¹ • (Measure.dirac 0 + Measure.dirac 1)
   have hP : IsProbabilityMeasure P := ⟨by
-    simp only [P, Measure.smul_apply, Measure.add_apply, measure_univ, smul_eq_mul]
+    simp only [P, _root_.smul_apply, _root_.add_apply, measure_univ, smul_eq_mul]
     rw [one_add_one_eq_two, ENNReal.inv_mul_cancel two_ne_zero ENNReal.ofNat_ne_top]⟩
   set g : ℝ → ℝ := fun x => if x ≤ 1 / 2 then -1 else 1
   have hgm : Measurable g := measurable_const.ite measurableSet_Iic measurable_const

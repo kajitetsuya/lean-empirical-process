@@ -426,7 +426,7 @@ theorem exists_weakConv_weightedEmpProc_and_bootstrap {φ : ℝ → ℝ}
     simp [hmap]
   have h2 : WeakConv (fun _ : ℕ => canonLaw P)
       (fun n ω => (weightedEmpProc P φ n ω : LInf ℝ)) atTop (L.map Subtype.val) :=
-    hconv.map continuous_subtype_val
+    hconv.map continuous_subtypeVal
   have hLν : L.map Subtype.val = ν.map Ψ := h2.unique h1
   refine ⟨L, hL, hcpt, hconv, fun ε hε => ?_⟩
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds (hboot ε hε)
@@ -439,7 +439,7 @@ theorem exists_weakConv_weightedEmpProc_and_bootstrap {φ : ℝ → ℝ}
       ≤ dBL ((unifLaw fun I : Fin n → Fin n => weightedBootProc φ n ω I).map Subtype.val)
           (L.map Subtype.val) := dBL_le_dBL_map_subtypeVal _ _
     _ = dBL ((bootLawLInf hG' (fun i : Fin n => canonSample i ω)).map Ψ) (ν.map Ψ) := by
-        rw [hLν, map_unifLaw _ measurable_subtype_coe, bootLawLInf,
+        rw [hLν, map_unifLaw _ measurable_subtypeVal, bootLawLInf,
           map_unifLaw _ hΨ.continuous.measurable]
         congr 2
         funext I

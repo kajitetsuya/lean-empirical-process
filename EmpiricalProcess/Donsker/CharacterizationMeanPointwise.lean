@@ -97,20 +97,20 @@ theorem enorm_sub_integral_le_centredSup {𝓕 : Set (𝒳 → ℝ)} {f : 𝒳 �
 
 theorem measurable_centredSup {𝓖 : Set (𝒳 → ℝ)} (h𝓖c : 𝓖.Countable)
     (h𝓖m : ∀ g ∈ 𝓖, Measurable g) : Measurable (centredSup P 𝓖) :=
-  Measurable.biSup _ h𝓖c fun g hg => ((h𝓖m g hg).sub_const _).enorm
+  Measurable.biSup _ h𝓖c fun g hg => ((h𝓖m g hg).sub_const _).eNorm
 
 /-- Pointwise finiteness (p. 130) is finiteness of the centred supremum. -/
 theorem IsPointwiseCentredBounded.centredSup_ne_top {𝓕 : Set (𝒳 → ℝ)}
     (hB : IsPointwiseCentredBounded P 𝓕) (z : 𝒳) : centredSup P 𝓕 z ≠ ⊤ := by
   refine ne_top_of_le_ne_top (ENNReal.ofReal_ne_top (r := (hB z).choose)) ?_
   refine iSup₂_le fun f hf => ?_
-  rw [Real.enorm_eq_ofReal_abs]
+  rw [Real.eNorm_eq_ofReal_abs]
   exact ENNReal.ofReal_le_ofReal ((hB z).choose_spec (mem_range_self (⟨f, hf⟩ : 𝓕)))
 
 theorem abs_sub_integral_le_toReal_centredSup {𝓕 : Set (𝒳 → ℝ)} {f : 𝒳 → ℝ} (hf : f ∈ 𝓕)
     {z : 𝒳} (hz : centredSup P 𝓕 z ≠ ⊤) :
     |f z - ∫ y, f y ∂P| ≤ (centredSup P 𝓕 z).toReal := by
-  rw [← Real.norm_eq_abs, ← toReal_enorm]
+  rw [← Real.norm_eq_abs, ← toReal_eNorm]
   exact ENNReal.toReal_mono hz (enorm_sub_integral_le_centredSup hf z)
 
 /-- **Dominated convergence for the means without an envelope.** Let `𝓖` be a class of
@@ -161,7 +161,7 @@ theorem centredSup_eq_centredSup_of_pointwise [IsProbabilityMeasure P] {𝓕 �
   have hint := tendsto_integral_of_centredSup_le h𝓖m hVm hVi hVne hg𝓖 hgf
   have hlim : Tendsto (fun m => ‖g m z - ∫ y, g m y ∂P‖ₑ) atTop
       (𝓝 ‖f z - ∫ y, f y ∂P‖ₑ) :=
-    (continuous_enorm.tendsto _).comp ((hgf z).sub hint)
+    (continuous_eNorm.tendsto _).comp ((hgf z).sub hint)
   exact le_of_tendsto' hlim fun m => enorm_sub_integral_le_centredSup (hg𝓖 m) z
 
 end CentredSup

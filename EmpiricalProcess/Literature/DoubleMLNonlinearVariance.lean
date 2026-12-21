@@ -242,7 +242,7 @@ theorem tendstoInDistribution_studentized_dotProduct_of_tendstoInMeasure (hK : 0
       (Real.continuous_sqrt.measurable.comp ?_)).aemeasurable
     simp only [dotProduct, mulVec]
     exact Finset.measurable_sum _ fun a _ => measurable_const.mul
-      (Finset.measurable_sum _ fun b _ => (hVm n a b).mul measurable_const)
+      (Finset.measurable_sum Finset.univ fun b _ => (hVm n a b).mul measurable_const)
 
 /-- **Corollary 3.1 with an arbitrary consistent variance estimator** (p. C27), along an
 arbitrary sequence of laws: under the hypotheses of
@@ -306,7 +306,7 @@ theorem tendsto_measure_abs_dotProduct_sub_le_of_tendstoInMeasure (hK : 0 < K)
       (Real.continuous_sqrt.measurable.comp ?_)
     simp only [hS2def, dotProduct, mulVec]
     exact Finset.measurable_sum _ fun a _ => measurable_const.mul
-      (Finset.measurable_sum _ fun b _ => (hVm n a b).mul measurable_const)
+      (Finset.measurable_sum Finset.univ fun b _ => (hVm n a b).mul measurable_const)
   have h := tendsto_measure_abs_le_of_studentized hK (E := fun n ω => ℓ ⬝ᵥ (θh n ω - θ₀ n))
     (V := S2) (tendstoInDistribution_studentized_dotProduct_of_tendstoInMeasure hK hS hA hθm
       hw hVm hV hℓ) hTm hE hz
@@ -367,7 +367,7 @@ theorem tendstoInDistribution_sqrt_inv_studentized_of_tendstoInMeasure (hK : 0 <
         fun i l => (measurable_sqrt_matrix.comp hShm).eval_matrix
     refine ((WithLp.measurable_toLp 2 _).comp (measurable_pi_iff.2 fun i => ?_)).aemeasurable
     simp only [Pi.smul_apply, smul_eq_mul, mulVec, dotProduct, Pi.sub_apply]
-    exact measurable_const.mul (Finset.measurable_sum _ fun l _ => (hFm i l).mul
+    exact measurable_const.mul (Finset.measurable_sum Finset.univ fun l _ => (hFm i l).mul
       (((measurable_pi_apply l).comp (hθm n)).sub measurable_const))
 
 end General

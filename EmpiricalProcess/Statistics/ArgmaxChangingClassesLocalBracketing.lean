@@ -256,7 +256,8 @@ theorem exists_changingClassBracketing_localCritClass (P : Measure 𝒳) [IsProb
   have hf0 : ∀ n, n < N → ∀ h : K, f n h = 0 := fun n hn h =>
     localCritClass_of_eq_zero K (by simp [ha'def, hn]) h
   have hM2 : ∀ δ, 0 < δ → δ < δ0 → MemLp (M δ) 2 P := fun δ h1 h2 =>
-    lt_of_le_of_lt (hMφ δ h1 h2) ENNReal.ofReal_lt_top
+    (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2
+      (lt_of_le_of_lt (hMφ δ h1 h2) ENNReal.ofReal_lt_top)
   set F : ℕ → 𝒳 → ℝ := fun n => if n < N then 0 else fun z => c n * M (R * (r n)⁻¹) z
     with hFdef
   have hFeq : ∀ n, N ≤ n → F n = fun z => c n * M (R * (r n)⁻¹) z := fun n hn => by
@@ -333,10 +334,10 @@ theorem exists_changingClassBracketing_localCritClass (P : Measure 𝒳) [IsProb
           refine key.trans_lt ?_
           rw [div_lt_iff₀ hc0]
           linarith [mul_comm (c n) (M ρ z)]
-        rw [indicator_of_mem (s := {x : ℝ | η * Real.sqrt n < x}) hz,
-          indicator_of_mem (s := {x : ℝ | η' * φ ρ ^ 2 / ρ ^ 2 < x}) hz', mul_pow]
-      · rw [indicator_of_notMem (s := {x : ℝ | η * Real.sqrt n < x}) hz]
-        exact mul_nonneg (sq_nonneg _) (indicator_nonneg (fun _ _ => sq_nonneg _) _)
+        simp only [Set.indicator, Set.mem_ofPred_eq, hz, hz', ite_true, mul_pow]
+        exact le_rfl
+      · simp only [Set.indicator, Set.mem_ofPred_eq, hz, ite_false]
+        split_ifs <;> positivity
     have hMρ := hMm ρ hρ0 (hρδ n hn)
     have hind : Integrable (fun z => {x : ℝ | η' * φ ρ ^ 2 / ρ ^ 2 < x}.indicator
         (fun x => x ^ 2) (M ρ z)) P := by
@@ -400,7 +401,7 @@ theorem exists_changingClassBracketing_localCritClass (P : Measure 𝒳) [IsProb
       calc eLpNorm (fun z => c n * M (R * (r n)⁻¹) z) 2 P
           = ENNReal.ofReal (c n) * eLpNorm (M (R * (r n)⁻¹)) 2 P := by
             rw [show (fun z => c n * M (R * (r n)⁻¹) z) = c n • M (R * (r n)⁻¹) from rfl,
-              eLpNorm_const_smul, Real.enorm_eq_ofReal (hc n hn).le]
+              eLpNorm_const_smul, Real.eNorm_eq_ofReal (hc n hn).le]
         _ ≤ ENNReal.ofReal (c n) * ENNReal.ofReal (φ (R * (r n)⁻¹)) :=
             by gcongr; exact hMφ _ (hρ n hn) (hρδ n hn)
         _ = ENNReal.ofReal (c n * φ (R * (r n)⁻¹)) := (ENNReal.ofReal_mul (hc n hn).le).symm
@@ -441,7 +442,7 @@ theorem exists_changingClassBracketing_localCritClass (P : Measure 𝒳) [IsProb
       refine (bracketingNumber_mono_set hsub).trans
         (l2BracketingNumber_smul_image_le P (hc n hn) (le_of_eq ?_) _)
       rw [hFeq n hn, show (fun z => c n * M (R * (r n)⁻¹) z) = c n • M (R * (r n)⁻¹) from rfl,
-        eLpNorm_const_smul, Real.enorm_eq_ofReal (hc n hn).le]
+        eLpNorm_const_smul, Real.eNorm_eq_ofReal (hc n hn).le]
       ring
 
 omit [MeasurableSpace 𝒳] in
@@ -731,7 +732,8 @@ theorem weakConv_localCrit_argmax_of_normalizedLocalBracketing [MeasurableSpace 
         rw [Real.dist_eq]
         exact (hn h rfl).trans_lt (half_lt_self hε)
   have hM2 : ∀ δ, 0 < δ → δ < δ0 → MemLp (M δ) 2 P := fun δ h1 h2 =>
-    lt_of_le_of_lt (hMφ δ h1 h2) ENNReal.ofReal_lt_top
+    (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2
+      (lt_of_le_of_lt (hMφ δ h1 h2) ENNReal.ofReal_lt_top)
   refine ArgmaxLimits.weakConv_localCrit_argmax_add_drift (Ω := fun n => Fin n → 𝒳)
     (μ := fun n => Measure.pi fun _ : Fin n => P) (θc := fun _ => θ0)
     (Eventually.of_forall fun _ => mem_of_mem_nhds hΘ)
@@ -817,7 +819,7 @@ private theorem one_le_gaussMeanRateConst : 1 ≤ gaussMeanRateConst := by
 private theorem gaussMean_three_mul_le_eLpNorm {δ : ℝ} (hδ : 0 < δ) :
     ENNReal.ofReal (3 * δ) ≤
       eLpNorm (δ • fun x : ℝ => |x| + 3) 2 (gaussianReal 0 1) := by
-  rw [eLpNorm_const_smul, Real.enorm_eq_ofReal hδ.le, mul_comm, ENNReal.ofReal_mul hδ.le]
+  rw [eLpNorm_const_smul, Real.eNorm_eq_ofReal hδ.le, mul_comm, ENNReal.ofReal_mul hδ.le]
   gcongr
   have h1 : eLpNorm (fun _ : ℝ => (3 : ℝ)) 2 (gaussianReal 0 1) ≤
       eLpNorm (fun x : ℝ => |x| + 3) 2 (gaussianReal 0 1) :=
@@ -827,7 +829,7 @@ private theorem gaussMean_three_mul_le_eLpNorm {δ : ℝ} (hδ : 0 < δ) :
       linarith [abs_nonneg x]
   refine le_trans (le_of_eq ?_) h1
   rw [eLpNorm_const _ two_ne_zero (IsProbabilityMeasure.ne_zero _), measure_univ,
-    ENNReal.one_rpow, mul_one, Real.enorm_eq_ofReal (by norm_num)]
+    ENNReal.one_rpow, mul_one, Real.eNorm_eq_ofReal (by norm_num)]
 
 /-- (3.2.11) in the Gaussian mean model with `φ(δ) = Cδ`:
 `P(m_{δg} − m_{δh})²/(Cδ)² → (g − h)²/C²` as `δ ↓ 0`. -/
@@ -1072,7 +1074,7 @@ theorem gaussMean_weakConv_localCrit_argmax_of_normalizedLocalBracketing :
     (fun ε hε => ?_) (fun ε hε => ?_) (hl := fun ω => ω / C) (measurable_id.div_const C) ?_
     (fun ε hε => ?_)
   · -- the limit process
-    simp only [lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, haK K hK h]
+    simp only [FunLike.coe_smul, Pi.smul_apply, smul_eq_mul, haK K hK h]
     ring
   · -- the Gaussian marginals
     have hcont : Continuous fun ω : ℝ => ω • aK K := continuous_id.smul continuous_const

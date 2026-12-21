@@ -124,7 +124,7 @@ theorem iIndepFun_padFin {μ : Measure Ω} [IsProbabilityMeasure μ] {Y : Fin m 
     have hpre : padFin Y k ⁻¹' sets k = ∅ := by
       ext ω; simp [padFin, hk, h0]
     have h1 : (⋂ i ∈ S, padFin Y i ⁻¹' sets i) = ∅ :=
-      Set.subset_eq_empty (Set.biInter_subset_of_mem hkS) hpre
+      Set.eq_empty_of_subset (Set.biInter_subset_of_mem hkS) hpre
     rw [h1, measure_empty, Finset.prod_eq_zero hkS (by rw [hpre, measure_empty])]
   have hbad' : ∀ k ∈ S, ¬ (1 ≤ k ∧ k ≤ m) → (0 : E) ∈ sets k := fun k hk hk' => by
     by_contra h0; exact hbad ⟨k, hk, hk', h0⟩
@@ -338,7 +338,7 @@ theorem lintegral_iSup_sum_boolSign_sq_le {α κ : Type*} (v : α → EuclideanS
   obtain ⟨F, hF⟩ : ∃ F : (Fin m → Bool) → ℝ,
       F = fun e => V.sup' hVne fun w => |∑ i, boolSign (e i) * w i| := ⟨_, rfl⟩
   have hFle : ∀ e, ∀ w ∈ V, |∑ i, boolSign (e i) * w i| ≤ F e := fun e w hw => by
-    rw [hF]; exact Finset.le_sup' (fun w => |∑ i, boolSign (e i) * w i|) hw
+    rw [hF]; exact Finset.le_sup' (s := V) (b := w) (fun w => |∑ i, boolSign (e i) * w i|) hw
   have hF0 : ∀ e, 0 ≤ F e := fun e =>
     (abs_nonneg _).trans (hFle e _ (Finset.mem_filter.2 ⟨humem k₀, mem_range_self k₀⟩))
   have hpt : ∀ e, (⨆ k, ‖∑ i, boolSign (e i) * (v (s k) i - v (t k) i) ^ 2‖ₑ) ≤
@@ -365,7 +365,7 @@ theorem lintegral_iSup_sum_boolSign_sq_le {α κ : Type*} (v : α → EuclideanS
       exact mul_le_mul hab hapb (norm_nonneg _) hr.le
     have h2 : |∑ i, boolSign (e i) * u k i| ≤ F e :=
       hFle e _ (Finset.mem_filter.2 ⟨humem k, mem_range_self k⟩)
-    rw [hsplit, Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_add (by positivity) (hF0 e)]
+    rw [hsplit, Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_add (by positivity) (hF0 e)]
     exact ENNReal.ofReal_le_ofReal ((abs_add_le _ _).trans (add_le_add h1 h2))
   have hlog : √(2 * Real.log (2 * V.card)) ≤ √(2 * Real.log (2 * (M : ℝ) ^ 2)) := by
     gcongr
@@ -471,13 +471,13 @@ theorem half_le_measure_abs_sum_sub_le (P : Fin m → Measure 𝒳)
   have hmeas : MeasurableSet {y : Fin m → 𝒳 |
       ‖∑ i, (f i (y i) - ∫ z, f i z ∂P i)‖ₑ ≤ ENNReal.ofReal τ / 2} :=
     measurableSet_le (Finset.measurable_sum _ fun i _ =>
-      ((hfm i).comp (measurable_pi_apply i)).sub_const _).enorm measurable_const
+      ((hfm i).comp (measurable_pi_apply i)).sub_const _).eNorm measurable_const
   have hτ4 : ENNReal.ofReal τ / 2 = ENNReal.ofReal (τ / 2) := by
     rw [ENNReal.ofReal_div_of_pos two_pos, ENNReal.ofReal_ofNat]
   have hcompl : {y : Fin m → 𝒳 |
       ‖∑ i, (f i (y i) - ∫ z, f i z ∂P i)‖ₑ ≤ ENNReal.ofReal τ / 2}ᶜ ⊆
       {y | τ / 2 ≤ |∑ i, (f i (y i) - ∫ z, f i z ∂P i)|} := fun y hy => by
-    simp only [mem_compl_iff, mem_ofPred_eq, not_le, hτ4, Real.enorm_eq_ofReal_abs] at hy
+    simp only [mem_compl_iff, mem_ofPred_eq, not_le, hτ4, Real.eNorm_eq_ofReal_abs] at hy
     exact ((ENNReal.ofReal_lt_ofReal_iff_of_nonneg (by positivity)).1 hy).le
   have h1 := prob_compl_eq_one_sub (μ := Measure.pi P) hmeas
   have h2 : Measure.pi P {y : Fin m → 𝒳 |
@@ -498,7 +498,7 @@ omit [MeasurableSpace 𝒳] [Countable T] in
 theorem closePairSqSup_le {Z : Fin m → 𝒳 → T → ℝ} {h : ℝ} (hZ : ∀ i y t, |Z i y t| ≤ h)
     (δ : ℝ) (x : Fin m → 𝒳) : closePairSqSup Z δ x ≤ ENNReal.ofReal (m * (4 * h ^ 2)) :=
   iSup_le fun p => by
-    rw [Real.enorm_eq_ofReal_abs]
+    rw [Real.eNorm_eq_ofReal_abs]
     refine ENNReal.ofReal_le_ofReal ?_
     rw [abs_of_nonneg (Finset.sum_nonneg fun i _ => closePairSq_nonneg Z δ i (x i) p)]
     calc ∑ i, closePairSq Z δ i (x i) p ≤ ∑ _i : Fin m, 4 * h ^ 2 :=
@@ -510,14 +510,14 @@ theorem ofReal_sum_closePairSq_le_closePairSqSup (Z : Fin m → 𝒳 → T → �
     (x : Fin m → 𝒳) (p : {p : T × T // dist p.1 p.2 < δ}) :
     ENNReal.ofReal (∑ i, closePairSq Z δ i (x i) p) ≤ closePairSqSup Z δ x := by
   rw [← abs_of_nonneg (Finset.sum_nonneg fun i _ => closePairSq_nonneg Z δ i (x i) p),
-    ← Real.enorm_eq_ofReal_abs]
+    ← Real.eNorm_eq_ofReal_abs]
   exact le_iSup (fun k => ‖∑ i, closePairSq Z δ i (x i) k‖ₑ) p
 
 theorem measurable_closePairSqSup {Z : Fin m → 𝒳 → T → ℝ}
     (hZm : ∀ i t, Measurable fun y => Z i y t) (δ : ℝ) :
     Measurable (closePairSqSup Z δ) :=
   Measurable.iSup fun p => (Finset.measurable_sum _ fun i _ =>
-    (measurable_closePairSq hZm δ i p).comp (measurable_pi_apply i)).enorm
+    (measurable_closePairSq hZm δ i p).comp (measurable_pi_apply i)).eNorm
 
 /-- **Hoffmann-Jørgensen's step** of the proof of Theorem 2.11.1 (p. 298), for bounded processes
 on a countable index set: with `V = sup_{ρ(s,t)<δ} |∑ᵢ (gᵢ − E gᵢ)|`, `gᵢ = (Wᵢ(s) − Wᵢ(t))²`,
@@ -578,7 +578,7 @@ theorem lintegral_indepCenteredSup_closePairSq_le (P : Fin m → Measure 𝒳)
   calc ∫⁻ x, ⨆ i, supNorm (X i (x i)) ∂(Measure.pi P)
       ≤ ∫⁻ _x, ENNReal.ofReal (4 * h ^ 2) ∂(Measure.pi P) :=
         lintegral_mono fun x => iSup_le fun i => iSup_le fun p => by
-          rw [Real.enorm_eq_ofReal_abs]; exact ENNReal.ofReal_le_ofReal (hXb i (x i) p)
+          rw [Real.eNorm_eq_ofReal_abs]; exact ENNReal.ofReal_le_ofReal (hXb i (x i) p)
     _ = _ := by rw [lintegral_const, measure_univ, mul_one]
 
 omit [MeasurableSpace 𝒳] [Countable T] in
@@ -656,7 +656,7 @@ theorem measure_indepSignedSup_closePairSq_lt_le (P : Fin m → Measure 𝒳)
     refine measurable_from_prod_countable_left fun e => ?_
     simp only [indepSignedSup]
     exact Measurable.iSup fun p => (Finset.measurable_sum _ fun i _ =>
-      ((measurable_closePairSq hWm δ i p).comp (measurable_pi_apply i)).const_mul _).enorm
+      ((measurable_closePairSq hWm δ i p).comp (measurable_pi_apply i)).const_mul _).eNorm
   have hE : MeasurableSet {q | ENNReal.ofReal τ / 4 < indepSignedSup (closePairSq W δ) q} :=
     measurableSet_lt measurable_const hSm
   have h4 : ENNReal.ofReal τ / 4 = ENNReal.ofReal (τ / 4) := by
@@ -824,11 +824,11 @@ theorem lintegral_closePairSqSup_le (P : Fin m → Measure 𝒳)
         rw [← Finset.sum_add_distrib]; exact Finset.sum_congr rfl fun i _ => by ring
       rw [h2]
       exact add_le_add (hc₀ p) (le_abs_self _)
-    rw [Real.enorm_eq_ofReal_abs,
+    rw [Real.eNorm_eq_ofReal_abs,
       abs_of_nonneg (Finset.sum_nonneg fun i _ => closePairSq_nonneg W δ i (x i) p)]
     refine (ENNReal.ofReal_le_ofReal h1).trans (ENNReal.ofReal_add_le.trans ?_)
     refine add_le_add le_rfl ?_
-    rw [← Real.enorm_eq_ofReal_abs]
+    rw [← Real.eNorm_eq_ofReal_abs]
     exact le_iSup (fun k => ‖∑ i, (closePairSq W δ i (x i) k -
       ∫ z, closePairSq W δ i z k ∂P i)‖ₑ) p
   have hcle : c ≤ ENNReal.ofReal (c₀ + 12 * τ + 48 * h ^ 2) := by
@@ -1102,8 +1102,11 @@ theorem tendsto_measure_dist_pathVec_of_randomEntropy [Countable T]
       Metric.packingNumber (r / 2).toNNReal (range (pathVec W x))} ≤ 1 := by
     have h1 : Measure.pi (P n) {x | (M : ℕ∞) <
         Metric.packingNumber (r / 2).toNNReal (range (pathVec W x))} ≤ 384⁻¹ :=
-      (measure_mono fun x (hx : (M : ℕ∞) < _) => show (M : ℕ∞) < _ from
-        hx.trans_le (packingNumber_range_pathVec_truncProc_le _ _ _ _ _)).trans hnM
+      by
+        refine le_trans (measure_mono ?_) hnM
+        intro x hx
+        simp only [mem_ofPred_eq] at hx ⊢
+        exact hx.trans_le (packingNumber_range_pathVec_truncProc_le _ _ _ _ _)
     calc 384 * _ ≤ 384 * (384 : ℝ≥0∞)⁻¹ := by gcongr
       _ = 1 := ENNReal.mul_inv_cancel (by norm_num) (by norm_num)
   have hθ := lintegral_closePairSqSup_le (P n) hWm hh0 hr0 hc₀0.le hWb hc hq
@@ -1170,7 +1173,7 @@ theorem measurable_indepSignedSup_closePairIncr_of_countable [Countable T]
     Measurable fun x => indepSignedSup (closePairIncr (Z n) δ) (x, e) := by
   simp only [indepSignedSup, closePairIncr]
   exact Measurable.iSup fun p => (Finset.measurable_sum _ fun i _ =>
-    (((hZm n i p.1.1).sub (hZm n i p.1.2)).comp (measurable_pi_apply i)).const_mul _).enorm
+    (((hZm n i p.1.1).sub (hZm n i p.1.2)).comp (measurable_pi_apply i)).const_mul _).eNorm
 
 /-- **Theorem 2.11.1, asymptotic equicontinuity, for a countable index set** (van der Vaart and
 Wellner (2023), p. 297), with the book's hypotheses up to the deviations listed in the module

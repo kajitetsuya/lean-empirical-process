@@ -138,7 +138,7 @@ theorem measurable_empiricalSup_of_countable (P : Measure 𝒳) {𝓖 : Set (�
     (h𝓖c : 𝓖.Countable) (h𝓖m : ∀ g ∈ 𝓖, Measurable g) (n : ℕ) :
     Measurable (empiricalSup P 𝓖 n) :=
   Measurable.biSup _ h𝓖c fun g hg => (measurable_const.mul (Finset.measurable_sum _ fun i _ =>
-    ((h𝓖m g hg).comp (measurable_pi_apply i)).sub measurable_const)).enorm
+    ((h𝓖m g hg).comp (measurable_pi_apply i)).sub measurable_const)).eNorm
 
 /-- **Glivenko–Cantelli classes converge in mean** (proof of Theorem 2.4.3, p. 187, and the
 statement "in that case both convergences are also in outer mean", p. 186): if `𝓕` is
@@ -204,7 +204,7 @@ theorem IsGlivenkoCantelli.tendsto_lintegral_empiricalSup (P : Measure 𝒳)
   · -- the domination `‖ℙₙ − P‖_𝓖 ≤ ℙₙ|F| + P|F|`
     simp only [hYdef, hGdef, hempDev]
     refine iSup₂_le fun g hg => ?_
-    rw [Real.enorm_eq_ofReal_abs]
+    rw [Real.eNorm_eq_ofReal_abs]
     refine ENNReal.ofReal_le_ofReal ?_
     have hgH : ∀ z, |g z| ≤ H z := fun z => (hF g (h𝓖 hg) z).trans (le_abs_self _)
     have hgi : Integrable g P := hHi.mono' (h𝓖m g hg).aestronglyMeasurable
@@ -276,7 +276,7 @@ theorem symmetrizedSup_eq_of_pointwise {𝓕 𝓖 : Set (𝒳 → ℝ)} (h𝓖 :
   obtain ⟨g, hg, hpt⟩ := happrox f hf
   have ht : Tendsto (fun m => ‖(n : ℝ)⁻¹ * ∑ i, boolSign (p.2 i) * g m (p.1 i)‖ₑ) atTop
       (𝓝 ‖(n : ℝ)⁻¹ * ∑ i, boolSign (p.2 i) * f (p.1 i)‖ₑ) :=
-    (continuous_enorm.tendsto _).comp (tendsto_const_nhds.mul
+    (continuous_eNorm.tendsto _).comp (tendsto_const_nhds.mul
       (tendsto_finsetSum _ fun i _ => tendsto_const_nhds.mul (hpt _)))
   exact le_of_tendsto' ht fun m => le_iSup₂_of_le (f := fun h (_ : h ∈ 𝓖) =>
     ‖(n : ℝ)⁻¹ * ∑ i, boolSign (p.2 i) * h (p.1 i)‖ₑ) (g m) (hg m) le_rfl
@@ -295,7 +295,7 @@ theorem lintegral_enorm_inv_mul_sum_boolSign_le (n : ℕ) :
       = ∫⁻ e, ENNReal.ofReal (n : ℝ)⁻¹ * ‖∑ i, boolSign (e i) * a i‖ₑ
           ∂(rademacherMeasure n) := lintegral_congr fun e => by
         simp only [hai, mul_one]
-        rw [enorm_mul, Real.enorm_of_nonneg hn]
+        rw [eNorm_mul, Real.eNorm_of_nonneg hn]
     _ = ENNReal.ofReal (n : ℝ)⁻¹ * ∫⁻ e, ‖∑ i, boolSign (e i) * a i‖ₑ
           ∂(rademacherMeasure n) := lintegral_const_mul' _ _ ENNReal.ofReal_ne_top
     _ ≤ ENNReal.ofReal (n : ℝ)⁻¹ * ‖a‖ₑ := by gcongr; exact lintegral_enorm_sum_boolSign_le a
@@ -319,11 +319,11 @@ theorem symmetrizedSup_le_symmetrizedSupCentered_add (𝓖 : Set (𝒳 → ℝ))
     rw [Finset.mul_sum, Finset.mul_sum, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun i _ => by ring
   rw [hsplit]
-  refine (enorm_add_le _ _).trans (add_le_add (le_iSup₂_of_le (f := fun h (_ : h ∈ 𝓖) =>
+  refine (eNorm_add_le _ _).trans (add_le_add (le_iSup₂_of_le (f := fun h (_ : h ∈ 𝓖) =>
     ‖(n : ℝ)⁻¹ * ∑ i, boolSign (p.2 i) * (h (p.1 i) - m h)‖ₑ) g hg le_rfl) ?_)
-  rw [enorm_mul]
+  rw [eNorm_mul]
   gcongr
-  rw [Real.enorm_eq_ofReal_abs]
+  rw [Real.eNorm_eq_ofReal_abs]
   exact ENNReal.ofReal_le_ofReal (hc g hg)
 
 /-- **Desymmetrization in mean** (Lemma 2.3.6, p. 175, as used in the proof of Theorem 2.4.3,
@@ -343,7 +343,7 @@ theorem lintegral_symmetrizedSup_le_two_mul_add (P : Measure 𝒳) [IsProbabilit
   have hUm : Measurable fun p : (Fin n → 𝒳) × (Fin n → Bool) =>
       ‖(n : ℝ)⁻¹ * ∑ i, boolSign (p.2 i)‖ₑ :=
     (measurable_const.mul (Finset.measurable_sum _ fun i _ =>
-      hb.comp ((measurable_pi_apply i).comp measurable_snd))).enorm
+      hb.comp ((measurable_pi_apply i).comp measurable_snd))).eNorm
   have hTm : Measurable fun p : (Fin n → 𝒳) × (Fin n → Bool) =>
       ENNReal.ofReal c * ‖(n : ℝ)⁻¹ * ∑ i, boolSign (p.2 i)‖ₑ := measurable_const.mul hUm
   have hT : ∫⁻ p, ENNReal.ofReal c * ‖(n : ℝ)⁻¹ * ∑ i, boolSign (p.2 i)‖ₑ ∂(Pn.prod ρ) ≤
@@ -508,7 +508,7 @@ theorem lintegral_ofReal_vmax_mulVec_le {n m : ℕ} (hn : 0 < n) (x : Fin n → 
           ENNReal.ofReal_le_ofReal hreal
       _ = ENNReal.ofReal √(n : ℝ) * (‖S‖ₑ + T ξ) := by
           rw [ENNReal.ofReal_mul hs.le, ENNReal.ofReal_add (abs_nonneg _) (by positivity), hT,
-            Real.enorm_eq_ofReal_abs]
+            Real.eNorm_eq_ofReal_abs]
       _ ≤ _ := by
           gcongr
           exact le_iSup (fun j => ‖∑ i, boolSign (e i) * (a ξ i * t j i)‖ₑ) j

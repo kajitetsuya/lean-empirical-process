@@ -397,7 +397,6 @@ theorem lintegral_rpow_mul_rpow_le_pi (n : ℕ) :
       congr 1 with x
       congr 1 with s
       simp [MeasurableEquiv.piFinSuccAbove_symm_apply]
-      rfl
     obtain ⟨hFm, hFi⟩ := hS f hfm
     obtain ⟨hGm, hGi⟩ := hS g hgm
     obtain ⟨hHm, hHi⟩ := hS h hhm
@@ -540,7 +539,7 @@ theorem IsLogConcaveMeasure.smul {μ : Measure E} (h : IsLogConcaveMeasure μ) {
     (hc : c ≠ ⊤) : IsLogConcaveMeasure (c • μ) := by
   intro A B hA hB lam hl0 hl1
   have hl1' : 0 < 1 - lam := by linarith
-  simp only [Measure.smul_apply, smul_eq_mul]
+  simp only [_root_.smul_apply, smul_eq_mul]
   rw [ENNReal.mul_rpow_of_nonneg _ _ hl0.le, ENNReal.mul_rpow_of_nonneg _ _ hl1'.le]
   calc c ^ lam * μ A ^ lam * (c ^ (1 - lam) * μ B ^ (1 - lam))
       = (c ^ lam * c ^ (1 - lam)) * (μ A ^ lam * μ B ^ (1 - lam)) := by ring

@@ -568,7 +568,7 @@ example (H : Measure (ℝ × ℝ)) [IsProbabilityMeasure H]
     (fun n δ _ e => by
       simp only [indepSignedSup, closePairIncr]
       exact Measurable.iSup fun p => (Finset.measurable_sum _ fun i _ =>
-        (((hhm.const_mul _).sub (hhm.const_mul _)).comp (measurable_pi_apply i)).const_mul _).enorm)
+        (((hhm.const_mul _).sub (hhm.const_mul _)).comp (measurable_pi_apply i)).const_mul _).eNorm)
     hX
   refine ⟨ν, hν, fun k c φ => ?_, hw⟩
   rw [hm k c φ]
@@ -682,7 +682,7 @@ example (H : Measure (ℝ × ℝ)) [IsProbabilityMeasure H]
       simp only [indepSignedSup, closePairIncr]
       exact Measurable.iSup fun p => (Finset.measurable_sum _ fun i _ =>
         ((((hhm _).const_mul _).sub ((hhm _).const_mul _)).comp
-          (measurable_pi_apply i)).const_mul _).enorm)
+          (measurable_pi_apply i)).const_mul _).eNorm)
     (f := fun _ => ι) (g := fun _ => ι) (jfg := fun _ => 0) (jf := fun _ => 1)
     (jg := fun _ => 2) (fun _ => rfl) (fun _ => rfl) (fun _ => rfl) (fun _ => rfl)
     (fun _ => rfl) (fun _ => rfl) hZb

@@ -318,7 +318,7 @@ theorem empiricalSup_eq_of_tendsto (h𝓖 : 𝓖 ⊆ 𝓕) (h𝓕i : ∀ f ∈ �
     tendsto_integral_of_L1' f (Eventually.of_forall fun m => h𝓕i _ (h𝓖 (hg𝓖 m))) hgL
   have ht : Tendsto (fun m => ‖(n : ℝ)⁻¹ * ∑ i, (g m (y i) - ∫ z, g m z ∂P)‖ₑ) atTop
       (𝓝 ‖(n : ℝ)⁻¹ * ∑ i, (f (y i) - ∫ z, f z ∂P)‖ₑ) :=
-    (continuous_enorm.tendsto _).comp (tendsto_const_nhds.mul
+    (continuous_eNorm.tendsto _).comp (tendsto_const_nhds.mul
       (tendsto_finsetSum _ fun i _ => (hgp i).sub hint))
   exact le_of_tendsto' ht fun m => le_iSup₂_of_le (f := fun h (_ : h ∈ 𝓖) =>
     ‖(n : ℝ)⁻¹ * ∑ i, (h (y i) - ∫ z, h z ∂P)‖ₑ) (g m) (hg𝓖 m) le_rfl
@@ -656,8 +656,8 @@ theorem IsGlivenkoCantelli.exists_finset_l1Net {𝓕 : Set (𝒳 → ℝ)} (hGC 
     have hwi : Integrable w P := ((hvi b).sub (hvi a)).abs
     have hint : ENNReal.ofReal ε ≤ ENNReal.ofReal (∫ z, w z ∂P) := by
       have e1 : ENNReal.ofReal (∫ z, w z ∂P) = eLpNorm (v b - v a) 1 P := by
-        rw [eLpNorm_one_eq_lintegral_enorm ((hvm b).sub (hvm a)).aestronglyMeasurable,
-          ← ofReal_integral_norm_eq_lintegral_enorm ((hvi b).sub (hvi a))]
+        rw [eLpNorm_one_eq_lintegral_eNorm ((hvm b).sub (hvm a)).aestronglyMeasurable,
+          ← ofReal_integral_norm_eq_lintegral_eNorm ((hvi b).sub (hvi a))]
         simp only [hwdef, Pi.sub_apply, Real.norm_eq_abs]
       rw [e1, eLpNorm_congr_ae ((hvu b).sub (hvu a))]
       exact hsep a b hab
@@ -743,7 +743,7 @@ example (P : Measure ℝ) [IsProbabilityMeasure P] {ε : ℝ} (hε : 0 < ε) :
 is pointwise separable relative to `L₁` with separant `{0}`, the approximation holding off the
 null set of samples with a positive coordinate. It is not pointwise measurable (a countable
 subclass cannot approximate `1_{{t}}` at `t` for all of the uncountably many `t > 0`). -/
-def diracSpikes : Set (ℝ → ℝ) :=
+noncomputable def diracSpikes : Set (ℝ → ℝ) :=
   insert 0 ((fun t : ℝ => ({t} : Set ℝ).indicator (1 : ℝ → ℝ)) '' Ioi 0)
 
 theorem isPointwiseSeparableLp_diracSpikes :

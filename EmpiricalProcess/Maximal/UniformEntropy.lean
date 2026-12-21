@@ -168,7 +168,7 @@ theorem ofReal_sqrt_mul_symmetrizedSup_le_image {n : ℕ} (hn : 0 < n) (𝓕 : S
   rw [ENNReal.mul_iSup]
   refine iSup_le fun hf => ?_
   refine le_iSup₂_of_le (evalVec y f) (mem_image_of_mem _ hf) (le_of_eq ?_)
-  rw [← Real.enorm_eq_ofReal (Real.sqrt_nonneg _), ← enorm_mul]
+  rw [← Real.eNorm_eq_ofReal (Real.sqrt_nonneg _), ← eNorm_mul]
   congr 1
   have hsq : Real.sqrt n * Real.sqrt n = n := Real.mul_self_sqrt (Nat.cast_nonneg n)
   have hs0 : Real.sqrt n ≠ 0 := (Real.sqrt_pos.2 (by exact_mod_cast hn)).ne'
@@ -188,10 +188,10 @@ theorem eLpNorm_empiricalMeasure_ne_top {n : ℕ} (y : Fin n → 𝒳) {F : 𝒳
 theorem eLpNorm_empiricalMeasure_eq {n : ℕ} (y : Fin n → 𝒳) {F : 𝒳 → ℝ} (hF : Measurable F) :
     eLpNorm F 2 (empiricalMeasure y) =
       ((n : ℝ≥0∞)⁻¹ * ∑ i, ‖F (y i)‖ₑ ^ (2 : ℝ)) ^ (1 / 2 : ℝ) := by
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
     hF.aestronglyMeasurable]
   simp only [ENNReal.toReal_ofNat]
-  rw [lintegral_empiricalMeasure y (hF.enorm.pow_const _)]
+  rw [lintegral_empiricalMeasure y (hF.eNorm.pow_const _)]
 
 /-- Jensen's inequality for the empirical envelope norm: `E ‖F‖_{ℙₙ,2} ≤ ‖F‖_{P,2}`. -/
 theorem lintegral_eLpNorm_empiricalMeasure_le (P : Measure 𝒳) [IsProbabilityMeasure P]
@@ -199,7 +199,7 @@ theorem lintegral_eLpNorm_empiricalMeasure_le (P : Measure 𝒳) [IsProbabilityM
     ∫⁻ y, eLpNorm F 2 (empiricalMeasure y) ∂(Measure.pi fun _ : Fin n => P) ≤
       eLpNorm F 2 P := by
   set q : 𝒳 → ℝ≥0∞ := fun z => ‖F z‖ₑ ^ (2 : ℝ)
-  have hq : Measurable q := hF.enorm.pow_const _
+  have hq : Measurable q := hF.eNorm.pow_const _
   set g : (Fin n → 𝒳) → ℝ≥0∞ := fun y => (n : ℝ≥0∞)⁻¹ * ∑ i, q (y i)
   have hg : Measurable g :=
     measurable_const.mul (Finset.measurable_sum _ fun i _ => hq.comp (measurable_pi_apply i))
@@ -211,7 +211,7 @@ theorem lintegral_eLpNorm_empiricalMeasure_le (P : Measure 𝒳) [IsProbabilityM
     rw [← ENNReal.rpow_mul]; norm_num
   simp only [hsq] at hJ
   rw [lintegral_pi_mean P hq hn] at hJ
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
     hF.aestronglyMeasurable]
   simp only [ENNReal.toReal_ofNat]
   calc ∫⁻ y, g y ^ (1 / 2 : ℝ) ∂(Measure.pi fun _ : Fin n => P)
@@ -266,7 +266,7 @@ theorem lintegral_symmetrizedSup_le_sampleEntropy :
   by_cases hσ0 : σ = 0
   · have h0 : ∀ e : Fin n → Bool, (⨆ a ∈ A, ‖∑ i, boolSign (e i) * a i‖ₑ) = 0 := fun e => by
       refine le_antisymm (iSup₂_le fun a ha => ?_) bot_le
-      have : a = 0 := enorm_eq_zero.1 (le_antisymm ((hnorm a ha).trans hσ0.le) bot_le)
+      have : a = 0 := eNorm_eq_zero.1 (le_antisymm ((hnorm a ha).trans hσ0.le) bot_le)
       simp [this]
     simp [h0]
   -- the main case
@@ -308,7 +308,7 @@ theorem measurable_eLpNorm_empiricalMeasure {F : 𝒳 → ℝ} (hF : Measurable 
     Measurable fun y : Fin n → 𝒳 => eLpNorm F 2 (empiricalMeasure y) := by
   simp_rw [eLpNorm_empiricalMeasure_eq _ hF]
   exact (measurable_const.mul (Finset.measurable_sum _ fun i _ =>
-    (hF.enorm.pow_const _).comp (measurable_pi_apply i))).pow_const _
+    (hF.eNorm.pow_const _).comp (measurable_pi_apply i))).pow_const _
 
 /-! ### Theorem 2.14.1 -/
 
@@ -388,7 +388,8 @@ theorem lintegral_empiricalSup_le_uniformEntropy :
   · rw [hFt, ENNReal.mul_top (by positivity)]
     exact le_top
   have hF1 : Integrable F P :=
-    (show MemLp F 2 P from lt_top_iff_ne_top.2 hFt).integrable
+    (show MemLp F 2 P from (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2
+      (lt_top_iff_ne_top.2 hFt)).integrable
       one_le_two
   have h𝓕i : ∀ f ∈ 𝓕, Integrable f P := fun f hf =>
     hF1.mono' (h𝓕m f hf).aestronglyMeasurable
@@ -444,7 +445,7 @@ theorem empProcSup_eq_ofReal_sqrt_mul_empiricalSup_of_pos (P : Measure 𝒳)
     have h := Real.mul_self_sqrt (Nat.cast_nonneg n : (0 : ℝ) ≤ n)
     set r := Real.sqrt n
     rw [← h, mul_inv, ← mul_assoc, mul_inv_cancel₀ hs.ne', one_mul]
-  rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_mul hs.le, ← abs_of_pos hs, ← abs_mul,
+  rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_mul hs.le, ← abs_of_pos hs, ← abs_mul,
     ← mul_assoc, hsn, empProc]
 
 /-- **Theorem 2.14.1**, `L_p` form (van der Vaart and Wellner 2023, p. 330, right inequality,
@@ -521,7 +522,7 @@ theorem rpow_lintegral_empProcSup_le_uniformEntropy_of_le_two {Ω : Type*} [Meas
   have h2 := rpow_lintegral_empProcSup_le_uniformEntropy μ hX hind hlaw hc hm hFm hFenv hn
     (p := 2) one_le_two
   have hF : (∫⁻ x, ‖F x‖ₑ ^ (2 : ℝ) ∂P) ^ (2 : ℝ)⁻¹ = eLpNorm F 2 P := by
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
       hFm.aestronglyMeasurable]
     simp
   rw [hF, show (2 : ℝ)⁻¹ - 1 / 2 = 0 by norm_num, Real.rpow_zero, ENNReal.ofReal_one,

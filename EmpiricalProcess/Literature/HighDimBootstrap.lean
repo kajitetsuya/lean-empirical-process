@@ -889,7 +889,7 @@ noncomputable def centredEmpLaw (x : Fin n → Fin p → ℝ) : Measure (Fin p �
 
 instance [NeZero n] (x : Fin n → Fin p → ℝ) : IsProbabilityMeasure (centredEmpLaw x) := by
   constructor
-  simp only [centredEmpLaw, Measure.smul_apply, Measure.coe_finsetSum, Finset.sum_apply,
+  simp only [centredEmpLaw, _root_.smul_apply, FunLike.coe_sum, Finset.sum_apply,
     measure_univ, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one,
     smul_eq_mul]
   exact ENNReal.inv_mul_cancel (by exact_mod_cast NeZero.ne n) (ENNReal.natCast_ne_top n)

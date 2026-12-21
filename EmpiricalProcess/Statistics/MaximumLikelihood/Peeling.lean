@@ -2,26 +2,27 @@
 Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
-import EmpiricalProcess.Statistics.MaximumLikelihood.HellingerBounds
+import EmpiricalProcess.Statistics.MaximumLikelihood.LogBracketing
 
 /-!
 # Maximum likelihood: the finite-sample peeling bound
 
-The non-asymptotic core of the rate theory of maximum likelihood (van der Vaart and Wellner
-2023, §3.4.4, Theorem 3.4.12, p. 443, proved there through Theorem 3.4.1), in a form that holds
+A finite-sample bound derived from the proof strategy in van der Vaart and Wellner
+(2023, §3.4.4, Theorem 3.4.12, p. 443, proved there through Theorem 3.4.1), in a form that holds
 for one sample size `n`, one model `S`, one rate `a > 0` and an arbitrary estimator.
 
 **Theorem** (`measure_hdist_gt_le`). Let `X₀, X₁, …` be i.i.d. with law `P₀ = p₀ · μ`, let `S` be
 a set of probability densities, `p̂ : Ω → S` an arbitrary (possibly nonmeasurable) map, and let
 `Z : Ω → [0, ∞]`, `G ⊆ Ω` be such that almost surely, off `G` and where `Z < ∞`,
 `ℙₙ m_{p̂} ≥ −Z` (`m_p = log((p₀ + p)/(2p₀))`). Then for every `k`,
-`Pr*{h(p₀, p̂) > 2^{k/2} a} ≤ Pr*{Z > 2^k a²/32} + Pr*(G) + 7680 (Tₖ + Tₖ²)`,
+`Pr*{h(p₀, p̂) > 2^{k/2} a} ≤ Pr*{Z > 2^k a²/32} + Pr*(G) + 2560√2 Tₖ + 1280 Tₖ²`,
 `Tₖ = Σ_{j ≥ k, s_j < √2} J̃_[](√2 s_j, Aⱼ, h)/(√n s_j²)`, `s_j = 2^{j/2} a`,
 `Aⱼ = {p ∈ S : s_j < h(p₀, p) ≤ √2 s_j}`.
 
 The maximal inequality is the package's proof of van der Vaart and Wellner's
 Theorem 2.14.18′ with constant `80` (`outerLIntegral_sample_empProcSup_le`); it is not a
-hypothesis. The constant `7680 = 32 · 3 · 80` and the annular normalization are the library's
+hypothesis. Empty annuli contribute zero to the shell sum.
+The coefficients and the annular normalization are the library's
 own. No measurability of `p̂`, `Z` or `G` is assumed; probabilities are outer probabilities.
 
 The file also contains the calculus of `OuterBigO` and Chebyshev's bound for i.i.d. sample means.
@@ -45,10 +46,8 @@ variable {𝒳 : Type*} [MeasurableSpace 𝒳]
 
 /-! ### The annular maximal bound -/
 
-/-- **Annular maximal bound.** For the transformed class of the annulus `A` of radius `s > 0`,
-`Pr*{‖𝔾ₙ‖_{m(A)} ≥ √n s²/32} ≤ 7680 (u + u²)` with `u = K/(√n s²)`, `K` the annular entropy.
-Theorem 2.14.18′ (p. 339) is applied with Bernstein radius `3√2 s`
-(`bernsteinFun_mixLog_le`) and the entropy transfer `bBracketingIntegral_mixLogClass_le`. -/
+/-- The annular step of VW (2023), Theorem 3.4.12, p. 443, using Theorem 2.14.18′,
+p. 339 at Bernstein radius 2s and the unshifted Hellinger brackets. -/
 theorem measure_annulus_empProcSup_le {μ : Measure 𝒳} {p₀ : 𝒳 → ℝ≥0}
     (hp₀ : IsProbDensity μ p₀) {S : Set (𝒳 → ℝ≥0)} (hS : ∀ p ∈ S, IsProbDensity μ p)
     {Ω : Type*} [MeasurableSpace Ω] {Pr : Measure Ω} [IsProbabilityMeasure Pr]
@@ -56,8 +55,9 @@ theorem measure_annulus_empProcSup_le {μ : Measure 𝒳} {p₀ : 𝒳 → ℝ�
     (hlaw : ∀ i, Pr.map (X i) = law μ p₀) {n : ℕ} (hn : 1 ≤ n) {s : ℝ} (hs : 0 < s) :
     Pr {ω | ENNReal.ofReal (32⁻¹ * (Real.sqrt n * s ^ 2)) ≤
         empProcSup (law μ p₀) (mixLogClass p₀ (annulus μ p₀ S s)) fun i : Fin n ↦ X i ω} ≤
-      7680 * (annulusEntropy μ p₀ S s / ENNReal.ofReal (Real.sqrt n * s ^ 2) +
-        (annulusEntropy μ p₀ S s / ENNReal.ofReal (Real.sqrt n * s ^ 2)) ^ 2) := by
+      2560 * ENNReal.ofReal (Real.sqrt 2) *
+        (annulusEntropy μ p₀ S s / ENNReal.ofReal (Real.sqrt n * s ^ 2)) +
+      1280 * (annulusEntropy μ p₀ S s / ENNReal.ofReal (Real.sqrt n * s ^ 2)) ^ 2 := by
   classical
   have : IsProbabilityMeasure (law μ p₀) := isProbabilityMeasure_law hp₀
   set P₀ := law μ p₀
@@ -87,41 +87,52 @@ theorem measure_annulus_empProcSup_le {μ : Measure 𝒳} {p₀ : 𝒳 → ℝ�
   have hKu : K = u * α := (ENNReal.div_mul_cancel hα hαt).symm
   set r := Real.sqrt 2 * s with hr
   have hr0 : 0 < r := by positivity
-  have hclass : ∀ f ∈ M, Measurable f ∧ bernsteinFun P₀ f ≤ ENNReal.ofReal (3 * r) := by
+  let w := ENNReal.ofReal (Real.sqrt 2)
+  let v := ENNReal.ofReal (Real.sqrt 2 / 4)
+  have hw : w = v * 4 := by
+    unfold w v
+    rw [show (4 : ℝ≥0∞) = ENNReal.ofReal 4 by norm_num, ← ENNReal.ofReal_mul (by positivity)]
+    congr 1
+    ring
+  have hv : 2560 * w * v = 1280 := by
+    unfold w v
+    rw [mul_assoc, ← ENNReal.ofReal_mul (by positivity),
+      show (2560 : ℝ≥0∞) = ENNReal.ofReal 2560 by norm_num, ← ENNReal.ofReal_mul (by norm_num),
+      show (2560 : ℝ) * (Real.sqrt 2 * (Real.sqrt 2 / 4)) = 1280 by
+        rw [← mul_div_assoc, Real.mul_self_sqrt (by norm_num)]; norm_num]
+    norm_num
+  have hclass : ∀ f ∈ M, Measurable f ∧ bernsteinFun P₀ f ≤ ENNReal.ofReal (Real.sqrt 2 * r) := by
     rintro f ⟨p, hpA, rfl⟩
     have hp := hS p hpA.1
     refine ⟨measurable_mixLog hp₀.measurable hp.measurable, ?_⟩
-    calc bernsteinFun P₀ (mixLog p₀ p) ≤ 3 * hdist μ p₀ p :=
-          bernsteinFun_mixLog_le hp₀.measurable hp.measurable
-      _ ≤ 3 * ENNReal.ofReal r := by gcongr; exact hpA.2.2
-      _ = ENNReal.ofReal (3 * r) := by
-        rw [ENNReal.ofReal_mul (p := (3 : ℝ)) (q := r) (by norm_num), ENNReal.ofReal_ofNat]
+    have hh := bernsteinFun_mixLog_le (μ := μ) hp₀.measurable p
+    rw [ENNReal.ofReal_mul (Real.sqrt_nonneg _)]
+    exact hh.trans (mul_le_mul_right hpA.2.2 _)
   have hmax := outerLIntegral_sample_empProcSup_le hX hind hlaw M (n := n) hn
-    (by positivity : (0 : ℝ) < 3 * r) hclass
-  have hJ : bBracketingIntegral P₀ (3 * r) M ≤ 3 * K := by
+    (by positivity : (0 : ℝ) < Real.sqrt 2 * r) hclass
+  let J := bBracketingIntegral P₀ (Real.sqrt 2 * r) M
+  have hJ : J ≤ w * K := by
     rw [hKeq]; exact bBracketingIntegral_mixLogClass_le hp₀ A r
-  have hden : ENNReal.ofReal ((3 * r) ^ 2 * Real.sqrt n) = 18 * α := by
-    rw [hαdef, show (18 : ℝ≥0∞) = ENNReal.ofReal 18 by norm_num,
+  have hden : ENNReal.ofReal ((Real.sqrt 2 * r) ^ 2 * Real.sqrt n) = 4 * α := by
+    rw [hαdef, show (4 : ℝ≥0∞) = ENNReal.ofReal 4 by norm_num,
       ← ENNReal.ofReal_mul (by norm_num)]
     congr 1
     rw [hr, mul_pow, mul_pow, Real.sq_sqrt (by norm_num)]; ring
-  have hfrac : bBracketingIntegral P₀ (3 * r) M /
-      ENNReal.ofReal ((3 * r) ^ 2 * Real.sqrt n) ≤ u := by
-    rw [hden]
-    calc bBracketingIntegral P₀ (3 * r) M / (18 * α) ≤ 3 * K / (18 * α) := by gcongr
-      _ ≤ 3 * K / (3 * α) := by gcongr; norm_num
-      _ = u := by rw [hudef, ENNReal.mul_div_mul_left _ _ (by norm_num) (by norm_num)]
+  have hfrac : J / (4 * α) ≤ v * u := by
+    refine (ENNReal.div_le_iff (by positivity) (ENNReal.mul_ne_top (by norm_num) hαt)).2 (hJ.trans_eq ?_)
+    rw [hKu, hw]
+    ring
   have houter : outerLIntegral Pr (fun ω ↦ empProcSup P₀ M fun i : Fin n ↦ X i ω) ≤
-      3 * 80 * (u + u ^ 2) * α := by
-    calc _ ≤ ((80 : ℝ≥0) : ℝ≥0∞) * bBracketingIntegral P₀ (3 * r) M *
-          (1 + bBracketingIntegral P₀ (3 * r) M /
-            ENNReal.ofReal ((3 * r) ^ 2 * Real.sqrt n)) := hmax
-      _ ≤ ((80 : ℝ≥0) : ℝ≥0∞) * (3 * K) * (1 + u) := by gcongr
-      _ = 3 * 80 * (u + u ^ 2) * α := by rw [hKu]; push_cast; ring
+      80 * (w * u) * (1 + v * u) * α := by
+    rw [hden] at hmax
+    refine hmax.trans ?_
+    calc _ ≤ ((80 : ℝ≥0) : ℝ≥0∞) * (w * K) * (1 + v * u) :=
+          by change _ * J * (1 + J / (4 * α)) ≤ _; gcongr
+      _ = _ := by rw [hKu]; push_cast; ring
   have hmarkov := (mul_measure_ge_le_outerLIntegral Pr
     (fun ω ↦ empProcSup P₀ M fun i : Fin n ↦ X i ω) t).trans houter
   set Q := Pr {ω | t ≤ empProcSup P₀ M fun i : Fin n ↦ X i ω}
-  have hQ : ENNReal.ofReal 32⁻¹ * Q ≤ 3 * 80 * (u + u ^ 2) := by
+  have hQ : ENNReal.ofReal 32⁻¹ * Q ≤ 80 * (w * u) * (1 + v * u) := by
     rw [ht, mul_comm (ENNReal.ofReal 32⁻¹) α, mul_assoc] at hmarkov
     rw [mul_comm _ α] at hmarkov
     exact (ENNReal.mul_le_mul_iff_right hα hαt).mp hmarkov
@@ -129,10 +140,9 @@ theorem measure_annulus_empProcSup_le {μ : Measure 𝒳} {p₀ : 𝒳 → ℝ�
     rw [show (32 : ℝ≥0∞) = ENNReal.ofReal 32 by norm_num, ← ENNReal.ofReal_mul (by norm_num)]
     norm_num
   calc Q = 32 * (ENNReal.ofReal 32⁻¹ * Q) := by rw [← mul_assoc, h32, one_mul]
-    _ ≤ 32 * (3 * 80 * (u + u ^ 2)) := by gcongr
-    _ = 7680 * (u + u ^ 2) := by ring
-
-/-! ### The finite-sample peeling bound -/
+    _ ≤ 32 * (80 * (w * u) * (1 + v * u)) := by gcongr
+    _ = 2560 * w * u + (2560 * w * v) * u ^ 2 := by ring
+    _ = _ := by rw [hv]
 
 /-- **Finite-sample peeling bound** for maximum likelihood type estimators (see the module
 docstring). This is the non-asymptotic content of van der Vaart and Wellner (2023),
@@ -150,7 +160,8 @@ theorem measure_hdist_gt_le {μ : Measure 𝒳} {p₀ : 𝒳 → ℝ≥0} (hp₀
       -(Z ω).toReal ≤ sampleMean X n (mixLog p₀ (phat ω)) ω) (k : ℕ) :
     Pr {ω | ENNReal.ofReal (shellScale a k) < hdist μ p₀ (phat ω)} ≤
       Pr {ω | ENNReal.ofReal (32⁻¹ * 2 ^ k * a ^ 2) < Z ω} + Pr G +
-        7680 * (shellSum μ p₀ S n a k + shellSum μ p₀ S n a k ^ 2) := by
+        (2560 * ENNReal.ofReal (Real.sqrt 2) * shellSum μ p₀ S n a k +
+          1280 * shellSum μ p₀ S n a k ^ 2) := by
   classical
   have : IsProbabilityMeasure (law μ p₀) := isProbabilityMeasure_law hp₀
   set cond : ℕ → Prop := fun j ↦ k ≤ j ∧ shellScale a j < Real.sqrt 2 with hcond
@@ -211,29 +222,34 @@ theorem measure_hdist_gt_le {μ : Measure 𝒳} {p₀ : 𝒳 → ℝ≥0} (hp₀
         ∫ y, mixLog p₀ (phat ω) y ∂(law μ p₀))
     nlinarith
   have hU : Pr (⋃ j, E' j) ≤
-      7680 * (shellSum μ p₀ S n a k + shellSum μ p₀ S n a k ^ 2) := by
+      (2560 * ENNReal.ofReal (Real.sqrt 2) * shellSum μ p₀ S n a k +
+          1280 * shellSum μ p₀ S n a k ^ 2) := by
     set v : ℕ → ℝ≥0∞ := fun j ↦ if cond j then shellTerm μ p₀ S n a j else 0 with hv
     have hT : shellSum μ p₀ S n a k = ∑' j, v j := rfl
-    have hEj : ∀ j, Pr (E' j) ≤ 7680 * (v j + v j ^ 2) := by
+    let C := 2560 * ENNReal.ofReal (Real.sqrt 2)
+    have hEj : ∀ j, Pr (E' j) ≤ C * v j + 1280 * v j ^ 2 := by
       intro j
       simp only [hE', hv]
       split_ifs with hc
       · exact measure_annulus_empProcSup_le hp₀ hS hX hind hlaw hn (shellScale_pos ha j)
       · simp
     calc Pr (⋃ j, E' j) ≤ ∑' j, Pr (E' j) := measure_iUnion_le _
-      _ ≤ ∑' j, 7680 * (v j + v j ^ 2) := ENNReal.tsum_le_tsum hEj
-      _ = 7680 * ((∑' j, v j) + ∑' j, v j ^ 2) := by
-          rw [ENNReal.tsum_mul_left, ENNReal.tsum_add]
-      _ ≤ 7680 * ((∑' j, v j) + (∑' j, v j) ^ 2) := by
+      _ ≤ ∑' j, (C * v j + 1280 * v j ^ 2) := tsum_le_tsum hEj
+      _ = C * (∑' j, v j) + 1280 * ∑' j, v j ^ 2 := by
+          rw [tsum_add, ENNReal.tsum_mul_left, ENNReal.tsum_mul_left]
+      _ ≤ C * (∑' j, v j) + 1280 * (∑' j, v j) ^ 2 := by
           gcongr; exact tsum_sq_le_sq_tsum v
       _ = _ := by rw [hT]
   calc _ ≤ Pr (B ∪ G ∪ Gb ∪ ⋃ j, E' j) := measure_mono hsub
     _ ≤ Pr B + Pr G + Pr Gb + Pr (⋃ j, E' j) :=
         (measure_union_le _ _).trans (add_le_add ((measure_union_le _ _).trans
           (add_le_add (measure_union_le _ _) le_rfl)) le_rfl)
-    _ ≤ Pr B + Pr G + 0 + 7680 * (shellSum μ p₀ S n a k + shellSum μ p₀ S n a k ^ 2) := by
+    _ ≤ Pr B + Pr G + 0 +
+        (2560 * ENNReal.ofReal (Real.sqrt 2) * shellSum μ p₀ S n a k +
+          1280 * shellSum μ p₀ S n a k ^ 2) := by
         rw [hGbnull]; gcongr
     _ = _ := by rw [add_zero]
+
 
 /-! ### The calculus of `OuterBigO` -/
 

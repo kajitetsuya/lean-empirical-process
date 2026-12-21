@@ -24,7 +24,8 @@ variable {S : Type*} [MeasurableSpace S]
 
 private theorem memLp_two_of_finitelyDiscrete {Q : Measure S} (hQ : IsFinitelyDiscrete Q)
     {g : S → ℝ} (hg : Measurable g) : MemLp g 2 Q :=
-  lt_top_iff_ne_top.2 (hQ.eLpNorm_ne_top hg (by norm_num) (by norm_num))
+  (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 <|
+    lt_top_iff_ne_top.2 (hQ.eLpNorm_ne_top hg two_ne_zero ENNReal.ofNat_ne_top)
 
 private theorem internalOpenCoveringNumber_le_packing (Q : Measure S)
     (𝓕 : Set (S → ℝ)) {r : ℝ} (hr : 0 < r) :

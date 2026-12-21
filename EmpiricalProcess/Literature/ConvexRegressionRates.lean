@@ -257,7 +257,7 @@ theorem expectedLocalSup_le_of_hasLocalEntropy_of_two_lt (h₀ : f₀ ∈ F) (h�
       exact Finset.sum_congr rfl fun k _ => by ring
     rw [e, mul_div_assoc']
     gcongr
-    all_goals linarith
+    linarith
   have hrK : √A * r ^ K / √n ≤ 1 / 2 ^ K := by
     have e : √A * r ^ K = ((2 : ℝ) ^ (α / 2)) ^ K * √A / 2 ^ K := by
       rw [hr, entropyRatio, div_pow]

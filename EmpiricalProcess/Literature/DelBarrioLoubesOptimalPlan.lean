@@ -155,7 +155,7 @@ omit [Nonempty ι] in
 theorem sum_restrict_tieSet (hcm : ∀ i, Measurable (c i)) (g : ι → ℝ) (Q : Measure 𝒴) :
     ∑ S, Q.restrict (tieSet c g S) = Q := by
   ext s hs
-  rw [Measure.coe_finsetSum, Finset.sum_apply]
+  rw [FunLike.coe_sum, Finset.sum_apply]
   simp only [Measure.restrict_apply hs]
   rw [← measure_biUnion_finset (fun S _ S' _ h => ((pairwiseDisjoint_tieSet g Set.univ)
       (Set.mem_univ S) (Set.mem_univ S') h).mono Set.inter_subset_right Set.inter_subset_right)
@@ -174,7 +174,7 @@ variable {ι 𝒴 : Type*} [Fintype ι] [Nonempty ι] [MeasurableSpace 𝒴] {Q 
 omit [Nonempty ι] in
 theorem sum_measureReal_of_isSemiDiscretePlan [IsFiniteMeasure Q] {π : ι → Measure 𝒴}
     (hπ : IsSemiDiscretePlan Q p π) (s : Set 𝒴) : ∑ i, (π i).real s = Q.real s := by
-  rw [measureReal_def, ← hπ.sum, Measure.coe_finsetSum, Finset.sum_apply,
+  rw [measureReal_def, ← hπ.sum, FunLike.coe_sum, Finset.sum_apply,
     ENNReal.toReal_sum fun i _ => ne_top_of_le_ne_top (measure_ne_top Q s)
       (Measure.le_iff'.1 (hπ.le i) s)]
   rfl
@@ -265,7 +265,8 @@ theorem tendsto_measureReal_pos_lt_one_div [IsFiniteMeasure Q] {f : 𝒴 → ℝ
     Tendsto (fun n : ℕ => Q.real {y | 0 < f y ∧ f y < 1 / ((n : ℝ) + 1)}) atTop (𝓝 0) := by
   set s : ℕ → Set 𝒴 := fun n => {y | 0 < f y ∧ f y < 1 / ((n : ℝ) + 1)}
   have hs : ∀ n, MeasurableSet (s n) := fun n =>
-    (measurableSet_lt measurable_const hf).inter (measurableSet_lt hf measurable_const)
+    (measurableSet_lt (measurable_const (a := 0)) hf).inter
+      (measurableSet_lt hf (measurable_const (a := 1 / ((n : ℝ) + 1))))
   have hanti : Antitone s := by
     intro m n hmn y hy
     refine ⟨hy.1, hy.2.trans_le ?_⟩
@@ -414,7 +415,7 @@ theorem exists_isSemiDiscretePlan_planCost_eq [IsProbabilityMeasure Q]
     fun i => ∑ S, ENNReal.ofReal (w S i / qS S) • Q.restrict (tieSet c g S) with hπdef
   have hπ : IsSemiDiscretePlan Q p π := by
     refine ⟨fun i => ?_, ?_⟩
-    · simp only [hπdef, Measure.coe_finsetSum, Finset.sum_apply, Measure.smul_apply,
+    · simp only [hπdef, FunLike.coe_sum, Finset.sum_apply, _root_.smul_apply,
         smul_eq_mul, Measure.restrict_apply_univ, hcoef]
       rw [← ENNReal.ofReal_sum_of_nonneg fun S _ => hwW.1 S i, hwW.2.2 i]
     · calc ∑ i, π i = ∑ S, (∑ i, ENNReal.ofReal (w S i / qS S)) • Q.restrict (tieSet c g S) := by
@@ -432,7 +433,7 @@ theorem exists_isSemiDiscretePlan_planCost_eq [IsProbabilityMeasure Q]
         _ = Q := sum_restrict_tieSet hcm g Q
   have hslack : ∀ i, π i (closedCell c g i)ᶜ = 0 := by
     intro i
-    simp only [hπdef, Measure.coe_finsetSum, Finset.sum_apply, Measure.smul_apply, smul_eq_mul,
+    simp only [hπdef, FunLike.coe_sum, Finset.sum_apply, _root_.smul_apply, smul_eq_mul,
       Measure.restrict_apply (measurableSet_closedCell hcm g i).compl]
     refine sum_eq_zero fun S _ => ?_
     by_cases hi : i ∈ S

@@ -124,7 +124,7 @@ theorem outerLIntegral_iSup_enorm_le_prod_of_integral {μ : Measure α} {ν : Me
       (fun p => ⨆ t, ‖Φ p.1 p.2 t‖ₑ))
   refine iSup_le fun t => ?_
   rw [← ha x t]
-  exact (enorm_integral_le_lintegral_enorm _).trans
+  exact (eNorm_integral_le_lintegral_eNorm _).trans
     (lintegral_mono fun y => le_iSup (fun t => ‖Φ x y t‖ₑ) t)
 
 end Jensen
@@ -285,7 +285,7 @@ theorem measure_ne_zero_mul_piSumOuterMean_le (hZi : ∀ t, Integrable (fun x =>
     funext x
     rw [ENNReal.mul_iSup]
     refine iSup_congr fun t => ?_
-    rw [enorm_smul]
+    rw [eNorm_smul]
     congr 1
     rw [← ofReal_norm, Real.norm_eq_abs]
     simp [NNReal.abs_eq]
@@ -603,7 +603,7 @@ theorem outerLIntegral_seqPartialSumSup_sub_le [NormedSpace ℝ E] [CompleteSpac
         ⨆ t, ‖∑ i ∈ range k, Z (ω i) t - ∑ i ∈ range (k + d), Z (ω i) t‖ₑ) =
         fun ω => seqPartialSumSup Z d (fun i => ω (k + i)) := by
       funext ω
-      simp [seqPartialSumSup, Finset.sum_range_add, enorm_neg]
+      simp [seqPartialSumSup, Finset.sum_range_add]
     rw [hrw]
     exact (outerLIntegral_seqPartialSumSup_shift_le P Z k d).trans
       (piSumOuterMean_fin_mono P Z hZi hZ0 (by omega))
@@ -757,7 +757,7 @@ theorem iSup_enorm_sum_centred_eq_empProcSup {m : ℕ} (hm : 0 < m) (x : Fin m �
   rw [empProcSup, iSup_subtype', ENNReal.mul_iSup]
   refine iSup_congr fun f => ?_
   rw [empProc, abs_mul, abs_of_pos (inv_pos.2 hs), ← ENNReal.ofReal_mul hs.le, ← mul_assoc,
-    mul_inv_cancel₀ hs.ne', one_mul, Real.enorm_eq_ofReal_abs]
+    mul_inv_cancel₀ hs.ne', one_mul, Real.eNorm_eq_ofReal_abs]
 
 theorem piSumOuterMean_centred_fin_zero :
     piSumOuterMean P (fun x (f : 𝓕) => (f : 𝒳 → ℝ) x - ∫ z, (f : 𝒳 → ℝ) z ∂P) (Fin 0) = 0 := by
@@ -822,11 +822,11 @@ theorem piSumOuterMean_centred_le_uniformEntropy (h𝓕c : 𝓕.Countable)
   have hG : Measurable fun x : Fin m → 𝒳 =>
       ⨆ f : 𝓕, ‖∑ i, ((f : 𝒳 → ℝ) (x i) - ∫ z, (f : 𝒳 → ℝ) z ∂P)‖ₑ :=
     Measurable.iSup fun f => (Finset.measurable_sum _ fun i _ =>
-      ((h𝓕m f f.2).comp (measurable_pi_apply i)).sub_const _).enorm
+      ((h𝓕m f f.2).comp (measurable_pi_apply i)).sub_const _).eNorm
   have hm' : (0 : ℝ) < m := Nat.cast_pos.2 hm
   have hk : ENNReal.ofReal (Real.sqrt m) * ENNReal.ofReal (Real.sqrt m) *
       ‖((m : ℝ))⁻¹‖ₑ = 1 := by
-    rw [Real.enorm_of_nonneg (inv_nonneg.2 hm'.le), ← ENNReal.ofReal_mul (Real.sqrt_nonneg _),
+    rw [Real.eNorm_of_nonneg (inv_nonneg.2 hm'.le), ← ENNReal.ofReal_mul (Real.sqrt_nonneg _),
       ← ENNReal.ofReal_mul (by positivity), Real.mul_self_sqrt hm'.le,
       mul_inv_cancel₀ hm'.ne', ENNReal.ofReal_one]
   have hpt : ∀ x : Fin m → 𝒳,
@@ -835,7 +835,7 @@ theorem piSumOuterMean_centred_le_uniformEntropy (h𝓕c : 𝓕.Countable)
     intro x
     rw [empiricalSup, iSup_subtype', ENNReal.mul_iSup, ENNReal.mul_iSup]
     refine iSup_congr fun f => ?_
-    rw [enorm_mul, ← mul_assoc, ← mul_assoc, hk, one_mul]
+    rw [eNorm_mul, ← mul_assoc, ← mul_assoc, hk, one_mul]
   rw [piSumOuterMean, outerLIntegral_of_measurable hG]
   simp_rw [hpt]
   rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]

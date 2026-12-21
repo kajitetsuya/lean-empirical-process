@@ -172,7 +172,7 @@ theorem qqTentLInf_apply (x : ℝ) : qqTentLInf x = qqTentFun x :=
   linfOfFun_apply abs_qqTentFun_le x
 
 /-- The single level `1/2`. -/
-abbrev qqHalf : Set ℝ := {1 / 2}
+noncomputable abbrev qqHalf : Set ℝ := {1 / 2}
 
 /-- The point `1/2` of `qqHalf`. -/
 noncomputable def qqHalfPt : qqHalf := ⟨1 / 2, rfl⟩
@@ -232,9 +232,9 @@ theorem qqMap_half_add_smul (a b t : ℝ) :
   have e2 : ⇑(unifCdfLInf + t • b • qqTentLInf) =
       fun x => unifCdfFun x + t * (b * qqTentFun x) := by
     funext x
-    rw [linf_add_smul_apply, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, unifCdfLInf_apply,
+    rw [linf_add_smul_apply, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul, unifCdfLInf_apply,
       qqTentLInf_apply]
-  rw [e2, linf_add_smul_apply, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, unifCdfLInf_apply,
+  rw [e2, linf_add_smul_apply, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul, unifCdfLInf_apply,
     qqJumpLInf_apply]
 
 theorem tendsto_qq_seq : Tendsto (fun n : ℕ => 1 / ((n : ℝ) + 5)) atTop (𝓝 0) := by
@@ -284,7 +284,7 @@ theorem not_hadamardDiff_qqMap {Dφ D₀ : Set (LInf ℝ × LInf ℝ)}
       (fun n => hDφ _ (qq_seq_pos n) (qq_seq_lt n) a b ha hb)
     have h2 := tendsto_apply_of_tendsto_linf this qqHalfPt
     refine h2.congr fun n => ?_
-    rw [lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, lp.coeFn_sub, Pi.sub_apply]
+    rw [FunLike.coe_smul, Pi.smul_apply, smul_eq_mul, FunLike.coe_sub, Pi.sub_apply]
   have hbase : qqMap qqHalf (unifCdfLInf, unifCdfLInf) qqHalfPt = 1 / 2 := by
     rw [qqMap_half_apply]
     simp only
@@ -370,7 +370,7 @@ theorem not_hadamardDiff_qqMap {Dφ D₀ : Set (LInf ℝ × LInf ℝ)}
   have hadd := hφ.isLinearOn.1 _ hD₀.1 _ hD₀.2.1
   simp only [Prod.mk_add_mk, add_zero, zero_add] at hadd
   have := congrArg (fun z : LInf qqHalf => z qqHalfPt) hadd
-  simp only [lp.coeFn_add, Pi.add_apply, eJ, eT, eJT] at this
+  simp only [FunLike.coe_add, Pi.add_apply, eJ, eT, eJT] at this
   norm_num at this
 
 /-- The perturbed pairs of `not_hadamardDiff_qqMap` are pairs of distribution functions on

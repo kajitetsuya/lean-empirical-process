@@ -84,6 +84,92 @@ variable {α ι ι' : Type*} [Fintype ι'] [DecidableEq ι'] {l : Filter α}
   [∀ a i, IsProbabilityMeasure (μ a i)] {κ : α → ι → Type*} [∀ a i, Fintype (κ a i)]
   {Y : ∀ a i, κ a i → Ω a i → EuclideanSpace ℝ ι'}
 
+private lemma exists_close_of_tendsto_dBL {E : Type*} [PseudoMetricSpace E]
+    [MeasurableSpace E] [BorelSpace E] {μ ν : ℕ → Measure E} {L : Measure E}
+    [∀ n, IsProbabilityMeasure (μ n)] [∀ n, IsProbabilityMeasure (ν n)] [IsProbabilityMeasure L]
+    (h1 : Tendsto (fun n => dBL (μ n) L) atTop (𝓝 0))
+    (h2 : Tendsto (fun n => dBL (ν n) L) atTop (𝓝 0)) {ε : ℝ} (hε : 0 < ε) :
+    ∃ m, dBL (μ m) (ν m) ≤ ε := by
+  have e1 := (Metric.tendsto_nhds.1 h1) (ε / 2) (by positivity)
+  have e2 := (Metric.tendsto_nhds.1 h2) (ε / 2) (by positivity)
+  obtain ⟨m, hm1, hm2⟩ := (e1.and e2).exists
+  rw [Real.dist_eq, sub_zero, abs_of_nonneg (dBL_nonneg _ _)] at hm1 hm2
+  have htri := dBL_triangle (μ m) L (ν m)
+  rw [dBL_comm L] at htri
+  exact ⟨m, htri.trans ((add_le_add hm1.le hm2.le).trans_eq (add_halves ε))⟩
+
+private lemma exists_close_of_dist_tendsto {E : Type*} [MetricSpace E]
+    [MeasurableSpace E] [BorelSpace E] [TopologicalSpace.SeparableSpace E]
+    {W : ℕ → Type*} [∀ n, MeasurableSpace (W n)]
+    {P : ∀ n, Measure (W n)} [∀ n, IsProbabilityMeasure (P n)]
+    {Z : ∀ n, W n → E} (G : ℕ → Measure E) (L : Measure E)
+    [∀ n, IsProbabilityMeasure (G n)] [IsProbabilityMeasure L]
+    (hm : ∀ n, AEMeasurable (Z n) (P n))
+    (hT : TendstoInDistribution Z atTop id P L)
+    (hG : Tendsto (β := ProbabilityMeasure E) (fun m => ⟨G m, inferInstance⟩) atTop
+      (𝓝 ⟨L, inferInstance⟩)) {ε : ℝ} (hε : 0 < ε) :
+    ∃ m, dBL ((P m).map (Z m)) (G m) ≤ ε := by
+  have h1 := tendsto_dBL_of_tendsto hT.tendsto
+  simp only [Measure.coe_toProbabilityMeasure, Measure.map_id] at h1
+  have h2 := tendsto_dBL_of_tendsto hG
+  simp only [ProbabilityMeasure.coe_mk] at h2
+  have : ∀ n, IsProbabilityMeasure ((P n).map (Z n)) := fun n =>
+    (Measure.isProbabilityMeasure_map_iff (hm n)).2 inferInstance
+  exact exists_close_of_tendsto_dBL (μ := fun m => (P m).map (Z m))
+    (ν := G) (L := L) h1 h2 hε
+
+private lemma exists_dBL_close_gaussian {W : ℕ → Type*} [∀ n, MeasurableSpace (W n)]
+    {P : ∀ n, Measure (W n)} [∀ n, IsProbabilityMeasure (P n)]
+    {Z : ∀ n, W n → EuclideanSpace ℝ ι'} {S : ℕ → Matrix ι' ι' ℝ} {S₀ : Matrix ι' ι' ℝ}
+    (hm : ∀ n, AEMeasurable (Z n) (P n))
+    (hT : TendstoInDistribution Z atTop id P (multivariateGaussian 0 S₀))
+    (hSpd : ∀ m, (S m).PosSemidef) (hS₀ : S₀.PosSemidef)
+    (hSφ : Tendsto S atTop (𝓝 S₀)) {ε : ℝ} (hε : 0 < ε) :
+    ∃ m, dBL ((P m).map (Z m)) (multivariateGaussian 0 (S m)) ≤ ε := by
+  exact exists_close_of_dist_tendsto (fun m => multivariateGaussian 0 (S m))
+    (multivariateGaussian 0 S₀) hm hT (tendsto_multivariateGaussian_zero hSpd hS₀ hSφ) hε
+
+private lemma subseq_dBL_close
+    (hind : ∀ a i, iIndepFun (Y a i) (μ a i))
+    (h2 : ∀ a i m, MemLp (Y a i m) 2 (μ a i)) (h0 : ∀ a i m, ∫ ω, Y a i m ω ∂μ a i = 0)
+    {S : ι → Matrix ι' ι' ℝ} (hSpd : ∀ i, (S i).PosSemidef)
+    (hS : ∀ j k, ∀ η > 0, ∀ᶠ a in l, ∀ i,
+      |∑ m, ∫ ω, Y a i m ω j * Y a i m ω k ∂μ a i - S i j k| ≤ η)
+    (hL : ∀ ε > 0, ∀ η > 0, ∀ᶠ a in l, ∀ i, ∑ m,
+      ∫ ω, {x : ℝ | ε < x}.indicator (fun x => x ^ 2) ‖Y a i m ω‖ ∂μ a i ≤ η)
+    (as : ℕ → α) (is : ℕ → ι) (φ : ℕ → ℕ) (hasφ : Tendsto (fun m => as (φ m)) atTop l)
+    (S₀ : Matrix ι' ι' ℝ) (hS₀ : S₀.PosSemidef)
+    (hSφ : Tendsto (fun n => S (is (φ n))) atTop (𝓝 S₀)) {ε : ℝ} (hε : 0 < ε) :
+    ∃ i, dBL ((μ (as i) (is i)).map fun ω => ∑ r, Y (as i) (is i) r ω)
+      (multivariateGaussian 0 (S (is i))) ≤ ε := by
+  have hm : ∀ a i, AEMeasurable (fun ω => ∑ m, Y a i m ω) (μ a i) := fun a i =>
+    Finset.aemeasurable_fun_sum _ fun m _ => (h2 a i m).aestronglyMeasurable.aemeasurable
+  -- the subsequence as a triangular array indexed by `ℕ`
+  have hT := tendstoInDistribution_sum_multivariateGaussian_of_lindeberg
+    (Ω := fun m => Ω (as (φ m)) (is (φ m))) (P := fun m => μ (as (φ m)) (is (φ m)))
+    (κ := fun m => κ (as (φ m)) (is (φ m))) (Y := fun m => Y (as (φ m)) (is (φ m)))
+    (fun m => hind _ _) (fun m => h2 _ _) (fun m => h0 _ _) (S := S₀) (fun j k => ?_)
+    (fun η hη => ?_)
+  rotate_left
+  · have h1 : Tendsto (fun m => ∑ r, ∫ ω, Y (as (φ m)) (is (φ m)) r ω j *
+        Y (as (φ m)) (is (φ m)) r ω k ∂μ (as (φ m)) (is (φ m)) - S (is (φ m)) j k)
+        atTop (𝓝 0) := by
+      refine Metric.tendsto_nhds.2 fun η hη => ?_
+      filter_upwards [hasφ.eventually (hS j k (η / 2) (by positivity))] with m hm
+      rw [Real.dist_eq, sub_zero]
+      exact (hm _).trans_lt (by linarith)
+    have h3 : Tendsto (fun m => S (is (φ m)) j k) atTop (𝓝 (S₀ j k)) :=
+      (hSφ.apply_nhds j).apply_nhds k
+    simpa using h1.add h3
+  · refine Metric.tendsto_nhds.2 fun δ hδ => ?_
+    filter_upwards [hasφ.eventually (hL η hη (δ / 2) (by positivity))] with m hm
+    rw [Real.dist_eq, sub_zero, abs_of_nonneg (Finset.sum_nonneg fun r _ =>
+      integral_nonneg fun ω => indicator_nonneg (fun x _ => sq_nonneg x) _)]
+    exact (hm _).trans_lt (by linarith)
+  obtain ⟨m, hm'⟩ := exists_dBL_close_gaussian
+    (fun m => hm (as (φ m)) (is (φ m))) hT (fun m => hSpd (is (φ m))) hS₀ hSφ hε
+  exact ⟨φ m, hm'⟩
+
 /-- **The uniform Lindeberg–Feller theorem** (a library generalization of Proposition A.5.2,
 p. 627, to triangular arrays in Lindeberg form; Proposition A.5.2 is its i.i.d. case,
 `eventually_dBL_inv_sqrt_smul_sum_le_of_identDistrib`). For each `a` (along a countably
@@ -123,48 +209,10 @@ theorem eventually_dBL_sum_multivariateGaussian_le_of_lindeberg [l.IsCountablyGe
   set S₀ : Matrix ι' ι' ℝ := Matrix.of S₁
   have hSφ : Tendsto (fun n => S (is (φ n))) atTop (𝓝 S₀) := hSφ'
   have hS₀ : S₀.PosSemidef :=
-    Matrix.posSemidef_is_closed.mem_of_tendsto hSφ (Eventually.of_forall fun m => hSpd _)
+    isClosed_setOfPred_posSemidef.mem_of_tendsto hSφ (Eventually.of_forall fun m => hSpd _)
   have hasφ : Tendsto (fun m => as (φ m)) atTop l := has.comp hφ.tendsto_atTop
-  have hm : ∀ a i, AEMeasurable (fun ω => ∑ m, Y a i m ω) (μ a i) := fun a i =>
-    Finset.aemeasurable_fun_sum _ fun m _ => (h2 a i m).aestronglyMeasurable.aemeasurable
-  -- the subsequence as a triangular array indexed by `ℕ`
-  have hT := tendstoInDistribution_sum_multivariateGaussian_of_lindeberg
-    (Ω := fun m => Ω (as (φ m)) (is (φ m))) (P := fun m => μ (as (φ m)) (is (φ m)))
-    (κ := fun m => κ (as (φ m)) (is (φ m))) (Y := fun m => Y (as (φ m)) (is (φ m)))
-    (fun m => hind _ _) (fun m => h2 _ _) (fun m => h0 _ _) (S := S₀) (fun j k => ?_)
-    (fun η hη => ?_)
-  rotate_left
-  · have h1 : Tendsto (fun m => ∑ r, ∫ ω, Y (as (φ m)) (is (φ m)) r ω j *
-        Y (as (φ m)) (is (φ m)) r ω k ∂μ (as (φ m)) (is (φ m)) - S (is (φ m)) j k)
-        atTop (𝓝 0) := by
-      refine Metric.tendsto_nhds.2 fun η hη => ?_
-      filter_upwards [hasφ.eventually (hS j k (η / 2) (by positivity))] with m hm
-      rw [Real.dist_eq, sub_zero]
-      exact (hm _).trans_lt (by linarith)
-    have h3 : Tendsto (fun m => S (is (φ m)) j k) atTop (𝓝 (S₀ j k)) :=
-      (hSφ.apply_nhds j).apply_nhds k
-    simpa using h1.add h3
-  · refine Metric.tendsto_nhds.2 fun δ hδ => ?_
-    filter_upwards [hasφ.eventually (hL η hη (δ / 2) (by positivity))] with m hm
-    rw [Real.dist_eq, sub_zero, abs_of_nonneg (Finset.sum_nonneg fun r _ =>
-      integral_nonneg fun ω => indicator_nonneg (fun x _ => sq_nonneg x) _)]
-    exact (hm _).trans_lt (by linarith)
-  have h1 := tendsto_dBL_of_tendsto hT.tendsto
-  simp only [ProbabilityMeasure.coe_mk, Measure.map_id] at h1
-  have h2' := tendsto_dBL_of_tendsto (tendsto_multivariateGaussian_zero
-    (fun m => hSpd (is (φ m))) hS₀ hSφ)
-  simp only [ProbabilityMeasure.coe_mk] at h2'
-  have e1 := (Metric.tendsto_nhds.1 h1) (ε / 2) (by positivity)
-  have e2 := (Metric.tendsto_nhds.1 h2') (ε / 2) (by positivity)
-  obtain ⟨m, hm1, hm2⟩ := (e1.and e2).exists
-  rw [Real.dist_eq, sub_zero, abs_of_nonneg (dBL_nonneg _ _)] at hm1 hm2
-  have := (Measure.isProbabilityMeasure_map_iff (μ := μ (as (φ m)) (is (φ m)))
-    (hm _ _)).2 inferInstance
-  have htri := dBL_triangle ((μ (as (φ m)) (is (φ m))).map fun ω => ∑ r, Y _ _ r ω)
-    (multivariateGaussian 0 S₀) (multivariateGaussian 0 (S (is (φ m))))
-  rw [dBL_comm (multivariateGaussian 0 S₀)] at htri
-  have := his (φ m)
-  linarith
+  obtain ⟨i, hi⟩ := subseq_dBL_close hind h2 h0 hSpd hS hL as is φ hasφ S₀ hS₀ hSφ hε
+  exact (his i).not_ge hi
 
 end Uniform
 

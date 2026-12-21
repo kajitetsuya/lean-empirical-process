@@ -74,7 +74,7 @@ theorem tendstoAlmostUniformly_iff_sup_measurableCover [IsFiniteMeasure μ] [Cou
     rw [h1]
     simp_rw [h2]
     refine measure_congr (h.mono fun ω hω => ?_)
-    change (ENNReal.ofReal ε < _) = (ENNReal.ofReal ε < _)
+    change (ENNReal.ofReal ε < _) ↔ (ENNReal.ofReal ε < _)
     rw [hω]
   simp only [heq]
 

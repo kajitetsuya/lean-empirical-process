@@ -212,7 +212,7 @@ theorem sumMean_le (hc : 𝓗.Countable) (hm : ∀ h ∈ 𝓗, Measurable h) (k 
   calc sumMean P 𝓗 k ≤ ∫⁻ x, ∑ j, (fun z : 𝒳 => ⨆ h ∈ 𝓗, ‖h z‖ₑ) (x j)
         ∂Measure.pi (fun _ : Fin k => P) := by
         refine lintegral_mono fun x => iSup₂_le fun h hh => ?_
-        refine (enorm_sum_le _ _).trans (Finset.sum_le_sum fun j _ => ?_)
+        refine (eNorm_sum_le _ _).trans (Finset.sum_le_sum fun j _ => ?_)
         rw [one_mul]
         exact le_iSup₂_of_le (f := fun h _ => ‖h (x j)‖ₑ) h hh le_rfl
     _ = ∑ j : Fin k, envMean P 𝓗 := by
@@ -302,7 +302,7 @@ theorem weightedMean_le_of_nonneg (hc : 𝓗.Countable) (hm : ∀ h ∈ 𝓗, Me
                   omega
                 have hiM : |w i| ≤ (M : ℝ) := by
                   have := Finset.le_sup (f := fun i => ‖w i‖₊) (Finset.mem_univ i)
-                  rw [← NNReal.coe_le_coe, coe_nnnorm, Real.norm_eq_abs] at this
+                  rw [← NNReal.coe_le_coe, coe_nnNorm, Real.norm_eq_abs] at this
                   exact this
                 rw [Set.indicator_of_mem (show t ∈ Iio (M : ℝ) from hi.trans_le hiM)]
               · exact bot_le
@@ -350,7 +350,7 @@ theorem weightedMean_le (hc : 𝓗.Countable) (hm : ∀ h ∈ 𝓗, Measurable h
     exact max_le (neg_le_abs _) (abs_nonneg _)
   have hmax : ∀ v : Fin n → ℝ, (∀ i, |v i| ≤ |w i|) → (⨆ i, ‖v i‖ₑ) ≤ ⨆ i, ‖w i‖ₑ :=
     fun v hv => iSup_mono fun i => by
-      rw [Real.enorm_eq_ofReal_abs, Real.enorm_eq_ofReal_abs]
+      rw [Real.eNorm_eq_ofReal_abs, Real.eNorm_eq_ofReal_abs]
       exact ENNReal.ofReal_le_ofReal (hv i)
   have hpt : ∀ x : Fin n → 𝒳, wSup 𝓗 w x ≤ wSup 𝓗 wp x + wSup 𝓗 wn x := by
     intro x
@@ -360,8 +360,8 @@ theorem weightedMean_le (hc : 𝓗.Countable) (hm : ∀ h ∈ 𝓗, Measurable h
       exact Finset.sum_congr rfl fun i _ => by rw [hsplit i]; ring
     have key : ‖∑ i, w i * h (x i)‖ₑ ≤
         ‖∑ i, wp i * h (x i)‖ₑ + ‖∑ i, wn i * h (x i)‖ₑ := by
-      rw [heq, ← enorm_neg (∑ i, wn i * h (x i))]
-      exact enorm_add_le _ _
+      rw [heq, ← eNorm_neg (∑ i, wn i * h (x i))]
+      exact eNorm_add_le _ _
     have h1 : ‖∑ i, wp i * h (x i)‖ₑ ≤ wSup 𝓗 wp x :=
       le_iSup₂_of_le (f := fun (g : 𝒳 → ℝ) (_ : g ∈ 𝓗) => ‖∑ i, wp i * g (x i)‖ₑ) h hh le_rfl
     have h2 : ‖∑ i, wn i * h (x i)‖ₑ ≤ wSup 𝓗 wn x :=
@@ -394,7 +394,7 @@ theorem lintegral_weightedMean_le (hc : 𝓗.Countable) (hm : ∀ h ∈ 𝓗, Me
     (ENNReal.ofReal √(k : ℝ))⁻¹ * sumMean P 𝓗 k
   set C := ((n₀ - 1 : ℕ) : ℝ≥0∞) * envMean P 𝓗
   have hmax : Measurable fun w => ⨆ i, ‖ξ w i‖ₑ :=
-    Measurable.iSup fun i => ((measurable_pi_apply i).comp hξ).enorm
+    Measurable.iSup fun i => ((measurable_pi_apply i).comp hξ).eNorm
   have hlay : Measurable fun w => layerWeight (ξ w) := measurable_layerWeight.comp hξ
   calc ∫⁻ w, weightedMean P 𝓗 (ξ w) ∂Q
       ≤ ∫⁻ w, 2 * (C * (⨆ i, ‖ξ w i‖ₑ) + layerWeight (ξ w) * R) ∂Q :=
@@ -448,7 +448,7 @@ theorem inv_sqrt_mul_sumMean_centredClass_le (hc : 𝓗.Countable) (hm : ∀ h �
     intro x
     simp only [wSup, centredClass, iSup_image, empiricalSup, ENNReal.mul_iSup]
     refine iSup_congr fun h => iSup_congr fun _ => ?_
-    rw [enorm_mul, Real.enorm_eq_ofReal (inv_nonneg.2 hkR.le), ← mul_assoc,
+    rw [eNorm_mul, Real.eNorm_eq_ofReal (inv_nonneg.2 hkR.le), ← mul_assoc,
       ← ENNReal.ofReal_mul hkR.le, mul_inv_cancel₀ hkR.ne', ENNReal.ofReal_one, one_mul]
     simp [centredFun]
   have hS : ∀ y, ENNReal.ofReal k * ∫⁻ e, symmetrizedSup 𝓗 k (y, e) ∂ρ =
@@ -461,11 +461,11 @@ theorem inv_sqrt_mul_sumMean_centredClass_le (hc : 𝓗.Countable) (hm : ∀ h �
     refine Finset.sum_congr rfl fun e _ => ?_
     simp only [symmetrizedSup, ENNReal.mul_iSup]
     refine iSup_congr fun h => iSup_congr fun _ => ?_
-    rw [enorm_mul, Real.enorm_eq_ofReal (inv_nonneg.2 hkR.le), ← mul_assoc,
+    rw [eNorm_mul, Real.eNorm_eq_ofReal (inv_nonneg.2 hkR.le), ← mul_assoc,
       ← ENNReal.ofReal_mul hkR.le, mul_inv_cancel₀ hkR.ne', ENNReal.ofReal_one, one_mul,
       abs_mul, abs_of_pos (inv_pos.2 hs), ENNReal.ofReal_mul (inv_pos.2 hs).le, ← mul_assoc,
       ← ENNReal.ofReal_mul hs.le, mul_inv_cancel₀ hs.ne', ENNReal.ofReal_one, one_mul,
-      Real.enorm_eq_ofReal_abs]
+      Real.eNorm_eq_ofReal_abs]
   have hk0 : ENNReal.ofReal k ≠ 0 := (ENNReal.ofReal_pos.2 hkR).ne'
   have hEm : Measurable (empiricalSup P 𝓗 k) := by
     have := measurable_wSup (c := fun (_ : Fin k → 𝒳) (_ : Fin k) => (1 : ℝ))
@@ -595,7 +595,7 @@ theorem envMean_centredClass_pairDiff_ne_top {P : Measure 𝒳} [IsProbabilityMe
   refine ne_top_of_le_ne_top
     (((hGi.const_mul 2).add (integrable_const (∫ y, 2 * G y ∂P))).lintegral_lt_top.ne) ?_
   refine lintegral_mono fun z => iSup₂_le fun h hh => ?_
-  rw [Real.enorm_eq_ofReal_abs]
+  rw [Real.eNorm_eq_ofReal_abs]
   exact ENNReal.ofReal_le_ofReal (hc h hh z)
 
 /-- **Conditional asymptotic equicontinuity of the weighted bootstrap in probability** (proof
@@ -779,13 +779,11 @@ theorem rankCharFun_zero (a b : Fin N → ℝ) : rankCharFun a b 0 = 1 := by
 /-- If `∑ b = 0`, shifting `a` by a constant does not change the rank statistic. -/
 theorem rankCharFun_sub_const {b : Fin N → ℝ} (hb : ∑ i, b i = 0) (a : Fin N → ℝ) (c t : ℝ) :
     rankCharFun (fun i => a i - c) b t = rankCharFun a b t := by
-  unfold rankCharFun
-  congr 1
-  refine Finset.sum_congr rfl fun σ _ => ?_
-  have : ∑ i, (a i - c) * b (σ i) = ∑ i, a i * b (σ i) := by
+  have heq : ∀ σ : Equiv.Perm (Fin N), ∑ i, (a i - c) * b (σ i) = ∑ i, a i * b (σ i) := by
+    intro σ
     simp only [sub_mul, Finset.sum_sub_distrib, ← Finset.mul_sum]
     rw [Equiv.sum_comp σ b, hb, mul_zero, sub_zero]
-  rw [this]
+  simp only [rankCharFun, heq]
 
 /-- `E_R |∑ᵢ aᵢ b_{Rᵢ}| ≤ √(∑ a² ∑ b² / (N − 1))` for `∑ b = 0` (the variance formula before
 Proposition A.5.3, p. 627, and the Cauchy–Schwarz inequality). -/
@@ -1493,6 +1491,8 @@ theorem measurable_dBL_exchMeanLaw {n : ℕ} (Q : Measure (Fin n → ℝ)) [IsPr
       funext y
       exact integral_map (continuous_exchMeanSum y).measurable.aemeasurable
         hfc.aestronglyMeasurable
+    change Continuous (fun y : Fin n → EuclideanSpace ℝ (Fin m) =>
+      ∫ x, (f : EuclideanSpace ℝ (Fin m) → ℝ) x ∂(exchMeanLaw Q y))
     rw [this]
     refine continuous_of_dominated (bound := fun _ => 1)
       (fun y => (hfc.comp (continuous_exchMeanSum y)).aestronglyMeasurable)
@@ -1724,14 +1724,14 @@ theorem tendsto_measure_exists_sq_gt {Q : ∀ n : ℕ, Measure (Fin n → ℝ)}
   have hcm : c = ENNReal.ofReal √ε * ENNReal.ofReal √(n : ℝ) := by
     rw [hc, Real.sqrt_mul hε.le, ENNReal.ofReal_mul (Real.sqrt_nonneg _)]
   have hM : Measurable fun w : Fin n → ℝ => ⨆ i, ‖centredWeights w i‖ₑ :=
-    Measurable.iSup fun i => ((measurable_pi_apply i).comp measurable_centredWeights).enorm
+    Measurable.iSup fun i => ((measurable_pi_apply i).comp measurable_centredWeights).eNorm
   calc Q n {w | ∃ i, ε * n < centredWeights w i ^ 2}
       ≤ Q n {w | c ≤ ⨆ i, ‖centredWeights w i‖ₑ} := by
         refine measure_mono fun w hw => ?_
         obtain ⟨i, hi⟩ := hw
         show c ≤ ⨆ i, ‖centredWeights w i‖ₑ
         refine le_iSup_of_le i ?_
-        rw [Real.enorm_eq_ofReal_abs, hc]
+        rw [Real.eNorm_eq_ofReal_abs, hc]
         refine ENNReal.ofReal_le_ofReal ?_
         rw [← Real.sqrt_sq_eq_abs]
         exact Real.sqrt_le_sqrt hi.le
@@ -2065,7 +2065,7 @@ theorem withoutReplacementWeights_conditions {k : ℕ → ℕ} (hkn : ∀ n, k n
     have hs : 0 < √(n : ℝ) := Real.sqrt_pos.2 hn'
     have hnk0 : (0 : ℝ) ≤ (n : ℝ) - k n := sub_nonneg.2 (by exact_mod_cast hkn n)
     have hM : (⨆ i, ‖withoutReplacementWeights n (k n) i‖ₑ) ≤ ENNReal.ofReal (a n + c n) :=
-      iSup_le fun i => by rw [Real.enorm_eq_ofReal_abs]; exact ENNReal.ofReal_le_ofReal (habs n i)
+      iSup_le fun i => by rw [Real.eNorm_eq_ofReal_abs]; exact ENNReal.ofReal_le_ofReal (habs n i)
     calc (ENNReal.ofReal √(n : ℝ))⁻¹ * ⨆ i, ‖withoutReplacementWeights n (k n) i‖ₑ
         ≤ (ENNReal.ofReal √(n : ℝ))⁻¹ * ENNReal.ofReal (a n + c n) := mul_le_mul_right hM _
       _ = ENNReal.ofReal ((a n + c n) / √(n : ℝ)) := by
@@ -2324,7 +2324,7 @@ theorem tendsto_measure_dBL_exchCondLaw (hR : RankCLT) (hX : ∀ i, Measurable (
         linarith
       exact (ENNReal.ofReal_lt_iff_lt_toReal hε₃.le hne).2 hA
     · right
-      show ε / 3 < _
+      change ε / 3 < dBL ((L ω).map (coordVec (φ N))) (ν.map (coordVec (φ N)))
       have hA' := not_lt.1 hA
       linarith
   calc μ {ω | ε < dBL (L ω) ν} ≤ _ := measure_mono hsub
@@ -2417,7 +2417,7 @@ theorem exists_weakConv_and_tendsto_measure_dBL_exchCondLaw (hR : RankCLT)
       refine ⟨δ, hδ, fun s t hst => ?_⟩
       have h1 := hzδ s t hst
       have h2 : (σ • z) s - (σ • z) t = σ * (z s - z t) := by
-        simp only [lp.coeFn_smul, Pi.smul_apply, smul_eq_mul]; ring
+        simp only [FunLike.coe_smul, Pi.smul_apply, smul_eq_mul]; ring
       rw [h2, abs_mul, abs_of_pos hpos]
       calc σ * |z s - z t| ≤ σ * (ε / σ) := mul_le_mul_of_nonneg_left h1 hpos.le
         _ = ε := by field_simp

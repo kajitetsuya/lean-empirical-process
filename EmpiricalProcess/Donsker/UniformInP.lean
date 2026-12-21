@@ -214,7 +214,7 @@ theorem tendsto_lintegral_sqDev_of_changingLaws
     Tendsto (fun n => ∫⁻ y, sqDev (P n) (𝓖 n) y ∂(Measure.pi fun _ : Fin n => P n)) atTop
       (𝓝 0) := by
   have hF2 : ∀ n, MemLp (F n) 2 (P n) := fun n =>
-    lt_of_le_of_lt (hFb n) ENNReal.coe_lt_top
+    (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 (lt_of_le_of_lt (hFb n) ENNReal.coe_lt_top)
   set K : ℝ≥0∞ := (rademacherConst : ℝ≥0∞)
   set D : ℝ≥0∞ := 2 * (C : ℝ≥0∞) ^ 2 + 2
   have hD : D ≠ ⊤ := ENNReal.add_ne_top.2
@@ -419,7 +419,7 @@ theorem tendsto_measure_dist_pathVec_changingLaws
       (fun k => h𝓖m n _ (hb𝓖 k)) (fun k => h𝓖F n _ (ha𝓖 k)) (fun k => h𝓖F n _ (hb𝓖 k)) ha hb x
     show ENNReal.ofReal (η ^ 2 / 2) ≤ sqDev (P n) (𝓖 n) x
     refine le_trans ?_ h3
-    rw [Real.enorm_eq_ofReal_abs]
+    rw [Real.eNorm_eq_ofReal_abs]
     exact ENNReal.ofReal_le_ofReal (by
       refine le_trans ?_ (le_abs_self _)
       linarith)
@@ -468,7 +468,7 @@ theorem asymptoticallyEquicontinuous_changingLaws_of_uniformEntropy
     simp only [IsEmpty.exists_iff, ofPred_false, measure_empty, limsup_const]
     exact ENNReal.ofReal_pos.2 hη
   obtain ⟨C, hFb⟩ := hFb
-  have hF2 : ∀ n, MemLp (F n) 2 (P n) := fun n => lt_of_le_of_lt (hFb n) ENNReal.coe_lt_top
+  have hF2 : ∀ n, MemLp (F n) 2 (P n) := fun n => (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 (lt_of_le_of_lt (hFb n) ENNReal.coe_lt_top)
   have hF0 : ∀ n z, 0 ≤ F n z := fun n z =>
     (abs_nonneg _).trans (hfF n (Classical.arbitrary T) z)
   choose 𝓖 h𝓖 h𝓖c happrox using hsep
@@ -548,7 +548,7 @@ theorem exists_weakConv_changingLaws_of_uniformEntropy [Nonempty T]
   have heq := asymptoticallyEquicontinuous_changingLaws_of_uniformEntropy hfm hFm hfF hFb
     hLind hL2 hJ hsep hmeas hX
   obtain ⟨C, hFbC⟩ := hFb
-  have hF2 : ∀ n, MemLp (F n) 2 (P n) := fun n => lt_of_le_of_lt (hFbC n) ENNReal.coe_lt_top
+  have hF2 : ∀ n, MemLp (F n) 2 (P n) := fun n => (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 (lt_of_le_of_lt (hFbC n) ENNReal.coe_lt_top)
   have hX' : ∀ n x t, X n x t = ∑ i, (changingClassArray f n i (x i) t -
       ∫ y, changingClassArray f n i y t ∂P n) := fun n x t => by
     rw [hX, sum_changingClassArray_sub]
@@ -720,7 +720,7 @@ theorem exists_weakConv_seqLaws_indicator_example (P₀ : Measure ℝ) [IsProbab
       simp only [indepSignedSup, closePairIncr]
       exact Measurable.iSup fun p => (Finset.measurable_sum _ fun i _ =>
         ((((hfm p.1.1).const_mul _).sub ((hfm p.1.2).const_mul _)).comp
-          (measurable_pi_apply i)).const_mul _).enorm)
+          (measurable_pi_apply i)).const_mul _).eNorm)
     (fun s t => tendsto_const_nhds) hX
   exact ⟨ν, hν, hw, hm⟩
 
@@ -868,7 +868,7 @@ theorem exists_weakConv_seqLaws_L2_indicator_example (P₀ : Measure ℝ) [IsPro
       simp only [indepSignedSup, closePairIncr]
       exact Measurable.iSup fun p => (Finset.measurable_sum _ fun i _ =>
         ((((hfm p.1.1).const_mul _).sub ((hfm p.1.2).const_mul _)).comp
-          (measurable_pi_apply i)).const_mul _).enorm)
+          (measurable_pi_apply i)).const_mul _).eNorm)
     (fun s t => tendsto_const_nhds) hX
   exact ⟨ν, hν, hw⟩
 

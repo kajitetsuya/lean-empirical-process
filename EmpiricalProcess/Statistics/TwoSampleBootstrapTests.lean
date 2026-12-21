@@ -241,7 +241,7 @@ theorem abs_integral_pairNorm_sub_le [OpensMeasurableSpace E] (hg : g ∈ BL1 �
 theorem continuous_integral_pairNorm [OpensMeasurableSpace E] (hg : g ∈ BL1 ℝ) (μ : Measure E)
     [IsProbabilityMeasure μ] (a b : ℝ) : Continuous fun v : E => ∫ u, g ‖a • u - b • v‖ ∂μ := by
   refine (LipschitzWith.of_dist_le_mul (K := ‖b‖₊) fun v v' => ?_).continuous
-  rw [Real.dist_eq, dist_eq_norm, coe_nnnorm, Real.norm_eq_abs]
+  rw [Real.dist_eq, dist_eq_norm, coe_nnNorm, Real.norm_eq_abs]
   exact abs_integral_pairNorm_sub_le hg μ a b v v'
 
 /-- **The basic comparison of pair-norm integrals**: for `g ∈ BL₁(ℝ)` and probability measures,
@@ -452,7 +452,7 @@ omit [NormedAddCommGroup E] [NormedSpace ℝ E] [BorelSpace E] [IsProbabilityMea
 /-- The restriction to `S` maps back to `ν` when `ν` is concentrated on `S`. -/
 theorem map_comap_subtype_eq_of_measure_compl (hSm : MeasurableSet S) (hν : ν Sᶜ = 0) :
     (ν.comap ((↑) : S → E)).map ((↑) : S → E) = ν := by
-  rw [map_comap_subtype_coe hSm]
+  rw [map_comap_subtypeVal hSm]
   exact Measure.restrict_eq_self_of_ae_mem (measure_eq_zero_iff_ae_notMem.1 hν |>.mono
     fun x hx => by simpa using hx)
 
@@ -462,15 +462,15 @@ law on the subspace. -/
 theorem isProbabilityMeasure_comap_subtype (hSm : MeasurableSet S) (hν : ν Sᶜ = 0) :
     IsProbabilityMeasure (ν.comap ((↑) : S → E)) := by
   constructor
-  rw [(MeasurableEmbedding.subtype_coe hSm).comap_apply, image_univ, Subtype.range_coe]
+  rw [(MeasurableEmbedding.subtypeVal hSm).comap_apply, image_univ, Subtype.range_coe]
   exact (prob_compl_eq_zero_iff hSm).1 hν
 
 /-- On a separable subspace, `(s, t) ↦ a s − b t` is measurable for the product σ-field. -/
 theorem measurable_pairDiff (hS : TopologicalSpace.IsSeparable S) (a b : ℝ) :
     Measurable fun p : S × S => a • (p.1 : E) - b • (p.2 : E) := by
   have := hS.separableSpace
-  exact ((continuous_const_smul a).comp (continuous_subtype_val.comp continuous_fst)).sub
-    ((continuous_const_smul b).comp (continuous_subtype_val.comp continuous_snd)) |>.measurable
+  exact ((continuous_const_smul a).comp (continuous_subtypeVal.comp continuous_fst)).sub
+    ((continuous_const_smul b).comp (continuous_subtypeVal.comp continuous_snd)) |>.measurable
 
 omit [BorelSpace E] in
 /-- `pairDiffLaw` is a probability measure. -/
@@ -490,8 +490,8 @@ theorem integral_pairDiffLaw (hS : TopologicalSpace.IsSeparable S) (hSm : Measur
   set νS := ν.comap ((↑) : S → E)
   have hmeas := measurable_pairDiff hS a b
   have hcS : Continuous fun p : S × S => h (a • (p.1 : E) - b • (p.2 : E)) :=
-    hc.comp (((continuous_const_smul a).comp (continuous_subtype_val.comp continuous_fst)).sub
-      ((continuous_const_smul b).comp (continuous_subtype_val.comp continuous_snd)))
+    hc.comp (((continuous_const_smul a).comp (continuous_subtypeVal.comp continuous_fst)).sub
+      ((continuous_const_smul b).comp (continuous_subtypeVal.comp continuous_snd)))
   have hint : Integrable (fun p : S × S => h (a • (p.1 : E) - b • (p.2 : E))) (νS.prod νS) :=
     (integrable_const C).mono' hcS.aestronglyMeasurable (ae_of_all _ fun p => by
       rw [Real.norm_eq_abs]; exact hC _)
@@ -501,7 +501,7 @@ theorem integral_pairDiffLaw (hS : TopologicalSpace.IsSeparable S) (hSm : Measur
   have hinner : ∀ v : E, ∫ s : S, h (a • (s : E) - b • v) ∂νS = ∫ u, h (a • u - b • v) ∂ν :=
     fun v => by
       conv_rhs => rw [← hmap]
-      rw [integral_map (φ := ((↑) : S → E)) measurable_subtype_coe.aemeasurable
+      rw [integral_map (φ := ((↑) : S → E)) measurable_subtypeVal.aemeasurable
         (f := fun u => h (a • u - b • v))
         (hc.comp ((continuous_const_smul a).sub continuous_const)).aestronglyMeasurable]
   simp only [hinner]
@@ -514,7 +514,7 @@ theorem integral_pairDiffLaw (hS : TopologicalSpace.IsSeparable S) (hSm : Measur
         rw [Real.norm_eq_abs]; exact hC _) (integrable_const C)
       (ae_of_all _ fun u => ?_)
     exact (hc.comp (continuous_const.sub (continuous_const_smul b))).continuousAt
-  rw [← integral_map (φ := ((↑) : S → E)) measurable_subtype_coe.aemeasurable
+  rw [← integral_map (φ := ((↑) : S → E)) measurable_subtypeVal.aemeasurable
     (f := fun v => ∫ u, h (a • u - b • v) ∂ν) (by rw [hmap]; exact hF.aestronglyMeasurable),
     hmap]
 
@@ -586,11 +586,11 @@ theorem isPairNormLaw_map_norm_of_gaussian {ν : Measure (LInf T)} [IsProbabilit
     set K' : Set S := (↑) ⁻¹' K
     have hK' : IsCompact K' := hSc.isClosedEmbedding_subtypeVal.isCompact_preimage hK
     have hcont : Continuous fun p : S × S => a • (p.1 : LInf T) - b • (p.2 : LInf T) :=
-      ((continuous_const_smul a).comp (continuous_subtype_val.comp continuous_fst)).sub
-        ((continuous_const_smul b).comp (continuous_subtype_val.comp continuous_snd))
+      ((continuous_const_smul a).comp (continuous_subtypeVal.comp continuous_fst)).sub
+        ((continuous_const_smul b).comp (continuous_subtypeVal.comp continuous_snd))
     refine ⟨_, (hK'.prod hK').image hcont, ?_⟩
     have hνSK : νS K' = ν K := by
-      rw [hνS, (MeasurableEmbedding.subtype_coe hSm).comap_apply, Subtype.image_preimage_coe,
+      rw [hνS, (MeasurableEmbedding.subtypeVal hSm).comap_apply, Subtype.image_preimage_coe,
         inter_eq_right.2 hKsub]
     calc ENNReal.ofReal (1 - ε) ≤ ν K * ν K := by
           by_cases hε2 : ε ≤ 2
@@ -615,11 +615,11 @@ theorem isPairNormLaw_map_norm_of_gaussian {ν : Measure (LInf T)} [IsProbabilit
     have hcv := (continuous_coordVec c).measurable
     have hf : ∀ s : ℝ, Measurable fun x : S => s • coordVec c (x : LInf T) := fun s =>
       ((continuous_const_smul s).comp ((continuous_coordVec c).comp
-        continuous_subtype_val)).measurable
+        continuous_subtypeVal)).measurable
     have hνSf : ∀ s : ℝ, νS.map (fun x : S => s • coordVec c (x : LInf T)) =
         (multivariateGaussian 0 Sg).map (s • ·) := fun s => by
-      rw [← hνc, ← hmap, Measure.map_map hcv measurable_subtype_coe,
-        Measure.map_map (measurable_const_smul s) (hcv.comp measurable_subtype_coe)]
+      rw [← hνc, ← hmap, Measure.map_map hcv measurable_subtypeVal,
+        Measure.map_map (measurable_const_smul s) (hcv.comp measurable_subtypeVal)]
       rfl
     have hcomp : coordVec c ∘ (fun p : S × S => a • (p.1 : LInf T) - b • (p.2 : LInf T)) =
         (fun x : EuclideanSpace ℝ (Fin k) × EuclideanSpace ℝ (Fin k) => x.1 + x.2) ∘
@@ -710,7 +710,7 @@ theorem bootKsStat_eq_norm (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) (m n : �
   rw [bootKsStat, lp.norm_eq_ciSup]
   congr 1
   funext f
-  rw [Real.norm_eq_abs, lp.coeFn_sub, lp.coeFn_smul, lp.coeFn_smul, Pi.sub_apply,
+  rw [Real.norm_eq_abs, FunLike.coe_sub, FunLike.coe_smul, FunLike.coe_smul, Pi.sub_apply,
     Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul, resampleProcLInf_apply,
     resampleProcLInf_apply, sqrt_mul_inv_sqrt_sum_sub_eq, sqrt_mul_inv_sqrt_sum_sub_eq]
   have h1 : (m : ℝ) * (n / (m + n)) = m * n / (m + n) := by ring

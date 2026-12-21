@@ -420,7 +420,7 @@ theorem ediam_univ_le_gammaSeries [Nonempty T] (e : EDist T) {c : ℕ → T → 
   obtain ⟨t⟩ := ‹Nonempty T›
   have hcell : partCell c 0 t = univ :=
     eq_univ_of_forall fun s => encard_le_one_iff.1 h0 _ _ ⟨s, rfl⟩ ⟨t, rfl⟩
-  refine le_iSup_of_le t (le_trans ?_ (ENNReal.le_tsum 0))
+  refine le_iSup_of_le t (le_trans ?_ (le_tsum _ 0))
   rw [hcell]
   simp
 
@@ -451,7 +451,7 @@ theorem sum_two_exp_le {y : ℝ} (hy : 2 ≤ y) (j₀ n : ℕ) :
   have hterm : ∀ i : ℕ, 2 * Real.exp (-(y * 2 ^ (j₀ + i))) ≤
       2 * Real.exp (-(y * 2 ^ j₀)) * r ^ i := by
     intro i
-    rw [mul_assoc, ← Real.exp_nat_mul, ← Real.exp_add]
+    rw [mul_assoc, ← Real.exp_natCast_mul, ← Real.exp_add]
     gcongr
     have h := two_pow_add_ge j₀ i
     have hi : (0 : ℝ) ≤ i := Nat.cast_nonneg i
@@ -502,7 +502,7 @@ theorem measure_biUnion_partPoints_le
   refine (measure_biUnion_le μ hcount _).trans ?_
   calc ∑' u : partPoints (jointLabel c₁ c₂) j, μ (mixedEvent e₁ e₂ X u (π' u) y)
       ≤ ∑' _u : partPoints (jointLabel c₁ c₂) j, ENNReal.ofReal (2 * Real.exp (-y)) :=
-        ENNReal.tsum_le_tsum fun u => htail _ _ _ hy
+        tsum_le_tsum fun u => htail _ _ _ hy
     _ = ((partPoints (jointLabel c₁ c₂) j).encard : ℝ≥0∞) *
           ENNReal.ofReal (2 * Real.exp (-y)) := by rw [ENNReal.tsum_const]; rfl
     _ ≤ _ := by
@@ -539,7 +539,7 @@ theorem measure_biSup_sub_proj_gt_le
   have hf : ∀ t, ∑' j, f t j ≤ ENNReal.ofReal x * Q₁ + ENNReal.ofReal √x * Q₂ := by
     intro t
     simp only [hfdef]
-    rw [ENNReal.tsum_add, ENNReal.tsum_mul_left, ENNReal.tsum_mul_left]
+    rw [tsum_add, ENNReal.tsum_mul_left, ENNReal.tsum_mul_left]
     gcongr
     · exact le_iSup (fun t => ∑' j : ℕ,
         @Metric.ediam T e₁ (partCell c₁ j t) * ENNReal.ofReal (2 ^ ((j : ℝ) / 1))) t
@@ -591,8 +591,8 @@ theorem measure_biSup_sub_proj_gt_le
               rw [hπdef, partProj_partProj_succ hn]
               exact h
         _ = ∑ i ∈ Finset.range (n + 1), f t (j₀ + i) := by rw [Finset.sum_range_succ, add_comm]
-        _ ≤ ∑' i, f t (j₀ + i) := ENNReal.sum_le_tsum _
-        _ ≤ ∑' j, f t j := ENNReal.tsum_comp_le_tsum_of_injective (add_right_injective j₀) _
+        _ ≤ ∑' i, f t (j₀ + i) := sum_le_tsum _
+        _ ≤ ∑' j, f t j := tsum_comp_le_tsum_of_injective (add_right_injective j₀) _
         _ ≤ _ := hf t
     calc μ {ω | ENNReal.ofReal x * Q₁ + ENNReal.ofReal √x * Q₂ <
           ⨆ t ∈ F, ‖X t ω - X (π j₀ t) ω‖ₑ}
@@ -641,7 +641,7 @@ theorem biSup_enorm_sub_le_two_mul (F : Finset T) (t₀ : T) (ω : Ω) :
   have hs' := le_iSup₂ (f := fun t (_ : t ∈ F) => ‖X t ω - X t₀ ω‖ₑ) s hs
   have ht' := le_iSup₂ (f := fun t (_ : t ∈ F) => ‖X t ω - X t₀ ω‖ₑ) t ht
   calc ‖X s ω - X t ω‖ₑ ≤ ‖X s ω - X t₀ ω‖ₑ + ‖X t₀ ω - X t ω‖ₑ := enorm_sub_le_add _ _ _
-    _ = ‖X s ω - X t₀ ω‖ₑ + ‖X t ω - X t₀ ω‖ₑ := by rw [← enorm_neg (X t₀ ω - X t ω), neg_sub]
+    _ = ‖X s ω - X t₀ ω‖ₑ + ‖X t ω - X t₀ ω‖ₑ := by rw [← eNorm_neg (X t₀ ω - X t ω), neg_sub]
     _ ≤ _ := by rw [two_mul]; exact add_le_add hs' ht'
 
 /-- **Theorem 2.2.19**, bound on the mean, for a finite set `F` and partitions:
@@ -668,12 +668,12 @@ theorem lintegral_biSup_sub_le_finset [IsProbabilityMeasure μ] (hX : ∀ t, AEM
   have hπ0 : ∀ t, partProj (jointLabel c₁ c₂) 0 t = t₀ := fun t => partProj_zero_eq h01 h02 t t₁
   set Z : Ω → ℝ≥0∞ := fun ω => ⨆ t ∈ F, ‖X t ω - X t₀ ω‖ₑ with hZdef
   have hZfin : ∀ ω, Z ω ≠ ⊤ := fun ω =>
-    ne_top_of_le_ne_top (ENNReal.sum_ne_top.2 fun t _ => enorm_ne_top)
+    ne_top_of_le_ne_top (ENNReal.sum_ne_top.2 fun t _ => eNorm_ne_top)
       (iSup₂_le fun t ht => Finset.single_le_sum (f := fun t => ‖X t ω - X t₀ ω‖ₑ)
         (fun _ _ => zero_le) ht)
   have hZm : AEMeasurable Z μ :=
     aemeasurable_biSup_countable (D := (F : Set T)) F.countable_toSet fun t _ =>
-      ((hX t).sub (hX t₀)).enorm
+      ((hX t).sub (hX t₀)).eNorm
   set Zr : Ω → ℝ := fun ω => (Z ω).toReal with hZrdef
   have hZr : ∀ ω, ENNReal.ofReal (|Zr ω| ^ 1) = Z ω := fun ω => by
     rw [pow_one, abs_of_nonneg ENNReal.toReal_nonneg, ENNReal.ofReal_toReal (hZfin ω)]
@@ -927,7 +927,7 @@ theorem lintegral_iSup_sub_le_gammaSeries [IsProbabilityMeasure μ]
     aemeasurable_biSup_countable (D := ((Finset.range n).image f : Set T))
       (Finset.countable_toSet _) fun s _ =>
       aemeasurable_biSup_countable (D := ((Finset.range n).image f : Set T))
-        (Finset.countable_toSet _) fun t _ => ((hX s).sub (hX t)).enorm
+        (Finset.countable_toSet _) fun t _ => ((hX s).sub (hX t)).eNorm
   calc ∫⁻ ω, ⨆ s ∈ range f, ⨆ t ∈ range f, ‖X s ω - X t ω‖ₑ ∂μ ≤ ∫⁻ ω, ⨆ n, G n ω ∂μ :=
         lintegral_mono fun ω => biSup_range_le_iSup_finset f _
     _ = ⨆ n, ∫⁻ ω, G n ω ∂μ := lintegral_iSup' hGm (Eventually.of_forall fun ω =>
@@ -1034,9 +1034,9 @@ theorem genericChaining_twoMetrics [IsProbabilityMeasure μ] (m₁ m₂ : Pseudo
     simp_rw [ENNReal.iInf_add, ENNReal.add_iInf, ENNReal.mul_iInf_of_ne h38 h38'] at hb
     simp only [iInf_lt_iff] at hb
     obtain ⟨c₁, hn₁, hc₁, c₂, hn₂, hc₂, hlt⟩ := hb
-    refine (measure_mono fun ω (hω : b < _) => (hlt.trans hω : _)).trans ?_
-    exact measure_iSup_sub_gt_le_gammaSeries m₁.toEDist m₂.toEDist X c₁ c₂ htail hn₁ hn₂ hc₁ hc₂
-      hD hsep hx
+    refine le_trans (measure_mono ?_) (measure_iSup_sub_gt_le_gammaSeries m₁.toEDist
+      m₂.toEDist X c₁ c₂ htail hn₁ hn₂ hc₁ hc₂ hD hsep hx)
+    exact fun _ hω => hlt.trans hω
 
 /-- **Theorem 2.2.19** (Maximal inequality, p. 161), first display: there is a universal
 constant `K` such that, under the hypotheses of `genericChaining_twoMetrics`, for all

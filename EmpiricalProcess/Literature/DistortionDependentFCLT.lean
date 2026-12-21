@@ -118,8 +118,8 @@ private theorem measurable_comap_coord_of_mem {S : Set ℕ} {i : ℕ} (hi : i �
 /-- Along a residue class the coordinates of a stationary `m`-dependent sequence are
 independent with the common marginal: the product formula for cylinder sets. -/
 private theorem measure_biInter_resSub [IsProbabilityMeasure μ] (hs : IsStationarySeq μ)
-    (hm : IsMDependentSeq μ m) (r : ℕ) (t : ℕ → Set ℝ) (ht : ∀ k, MeasurableSet (t k))
-    (s : Finset ℕ) :
+    (hm : IsMDependentSeq μ m) (r : ℕ) (t : ℕ → Set ℝ) (s : Finset ℕ)
+    (ht : ∀ k ∈ s, MeasurableSet (t k)) :
     μ (⋂ k ∈ s, {ω : ℕ → ℝ | ω ((m + 1) * k + r) ∈ t k}) =
       ∏ k ∈ s, (μ.map fun ω : ℕ → ℝ => ω 0) (t k) := by
   have hcoord : ∀ j (T : Set ℝ), MeasurableSet T →
@@ -129,11 +129,13 @@ private theorem measure_biInter_resSub [IsProbabilityMeasure μ] (hs : IsStation
   induction s using Finset.induction_on_max with
   | empty => simp
   | insert a s hlt ih =>
+    have hta := ht a (Finset.mem_insert_self _ _)
+    have hts : ∀ k ∈ s, MeasurableSet (t k) := fun k hk => ht k (Finset.mem_insert_of_mem hk)
     rw [Finset.prod_insert fun ha => lt_irrefl a (hlt a ha), Finset.set_biInter_insert]
     rcases s.eq_empty_or_nonempty with rfl | hne
     · simp only [Finset.notMem_empty, iInter_of_empty, iInter_univ, inter_univ,
         Finset.prod_empty, mul_one]
-      exact hcoord _ _ (ht a)
+      exact hcoord _ _ hta
     obtain ⟨b, hb⟩ := hne
     have ha1 : 1 ≤ a := lt_of_le_of_lt (Nat.zero_le b) (hlt b hb)
     set N := (m + 1) * a + r - (m + 1) with hN
@@ -149,13 +151,13 @@ private theorem measure_biInter_resSub [IsProbabilityMeasure μ] (hs : IsStation
         simp only [mem_Iic]
         rw [mul_add, mul_one] at this
         omega
-      exact measurable_comap_coord_of_mem hk' (ht k)
+      exact measurable_comap_coord_of_mem hk' (hts k hk)
     have hB : MeasurableSet[⨆ j ∈ Ici (N + m + 1), MeasurableSpace.comap
         (fun ω : ℕ → ℝ => ω j) inferInstance] {ω : ℕ → ℝ | ω ((m + 1) * a + r) ∈ t a} :=
       measurable_comap_coord_of_mem (show (m + 1) * a + r ∈ Ici (N + m + 1) by
-        rw [hNa]; exact mem_Ici.2 le_rfl) (ht a)
+        rw [hNa]; exact mem_Ici.2 le_rfl) hta
     have hind := (Indep_iff _ _ μ).1 (hm N) _ _ hA hB
-    rw [inter_comm, hind, ih, hcoord _ _ (ht a), mul_comm]
+    rw [inter_comm, hind, ih hts, hcoord _ _ hta, mul_comm]
 
 /-- **The residue-class subsequences of a stationary `m`-dependent sequence are i.i.d.**: the law
 of `k ↦ ω_{(m+1)k + r}` is the infinite product of the marginal. -/
@@ -164,7 +166,7 @@ private theorem map_resSub [IsProbabilityMeasure μ] (hs : IsStationarySeq μ)
     μ.map (resSub m r) = Measure.infinitePi fun _ : ℕ => μ.map fun ω : ℕ → ℝ => ω 0 := by
   refine Measure.eq_infinitePi _ fun s t ht => ?_
   rw [Measure.map_apply (measurable_resSub m r) (MeasurableSet.pi s.countable_toSet
-    fun k _ => ht k), ← measure_biInter_resSub hs hm r t ht s]
+    fun k hk => ht k hk), ← measure_biInter_resSub hs hm r t s ht]
   congr 1
   ext ω
   simp [resSub]
@@ -496,18 +498,18 @@ private theorem exists_weakConv_weightedEmpProc_of_weakConv_lInf (P : Measure �
     rw [ae_iff, ← compl_def, prob_compl_eq_one_sub hSmeas, hS1, tsub_self]
   set L : Measure (BoundedMeasurable ℝ) := (ν.map Ψ).comap Subtype.val with hL
   have hmapL : L.map Subtype.val = ν.map Ψ :=
-    (map_comap_subtype_coe hSmeas (ν.map Ψ)).trans (Measure.restrict_eq_self_of_ae_mem hpath)
+    (map_comap_subtypeVal hSmeas (ν.map Ψ)).trans (Measure.restrict_eq_self_of_ae_mem hpath)
   have hLp : IsProbabilityMeasure L := by
     constructor
     have := congrArg (fun m : Measure (LInf ℝ) => m univ) hmapL
     simp only [measure_univ] at this
-    rwa [Measure.map_apply measurable_subtype_coe MeasurableSet.univ, preimage_univ] at this
+    rwa [Measure.map_apply measurable_subtypeVal MeasurableSet.univ, preimage_univ] at this
   refine ⟨L, hLp, fun η hη => ?_, ?_⟩
   · obtain ⟨K, hK, hKS, hKc⟩ := exists_isCompact_subset_measure_compl_le hSc
       (isTight_map_of_continuous htight hΨ) hpath η hη
     refine ⟨Subtype.val ⁻¹' K, hSc.isClosedEmbedding_subtypeVal.isCompact_preimage hK, ?_⟩
     rw [← preimage_compl,
-      ← Measure.map_apply measurable_subtype_coe hK.isClosed.measurableSet.compl,
+      ← Measure.map_apply measurable_subtypeVal hK.isClosed.measurableSet.compl,
       hmapL]
     exact hKc
   · have e2 : L.map (Subtype.val : S → LInf ℝ) = ν.map Ψ := hmapL
@@ -765,7 +767,7 @@ theorem not_indepFun_maxPairLaw_unitUniform :
   have e012 : maxPairMap ⁻¹' ((fun ω : ℕ → ℝ => ω 0) ⁻¹' Iic (1 / 2) ∩
       (fun ω : ℕ → ℝ => ω 1) ⁻¹' Iic (1 / 2)) =
       Set.pi ({0, 1, 2} : Finset ℕ) fun _ => Iic (1 / 2 : ℝ) := by
-    ext ξ; simp [maxPairMap]; tauto
+    ext ξ; simp [maxPairMap]; exact fun h _ _ => h
   rw [e01, e12, e012, canonLaw_unitUniform_pi, canonLaw_unitUniform_pi,
     canonLaw_unitUniform_pi] at key
   have c2 : ({0, 1} : Finset ℕ).card = 2 := by decide
@@ -814,7 +816,9 @@ theorem expHalfWeight_props :
       AntitoneOn expHalfWeight (Iic 0) ∧ MonotoneOn expHalfWeight (Ici 0) := by
   refine ⟨?_, fun t => ?_, fun a ha b hb hab => ?_, fun a ha b hb hab => ?_⟩
   · unfold expHalfWeight
-    exact Continuous.div (by fun_prop) (by fun_prop) fun t => by positivity
+    exact Continuous.div (show Continuous (fun t : ℝ => 2 * Real.exp (|t| / 2)) by fun_prop)
+      (show Continuous (fun t : ℝ => 2 + |t|) by fun_prop)
+      fun t => (show 0 < 2 + |t| by positivity).ne'
   · unfold expHalfWeight
     rw [le_div_iff₀ (by positivity), one_mul]
     have := Real.add_one_le_exp (|t| / 2)
@@ -839,7 +843,7 @@ theorem integrable_expHalfWeight_sq :
   have hx' : x ≤ 0 := hx
   rw [ENNReal.toReal_ofReal (Real.exp_pos _).le, Real.norm_eq_abs, expHalfWeight,
     abs_of_nonneg (by positivity), Real.norm_eq_abs, Real.rpow_neg (by positivity),
-    Real.rpow_two, div_pow, mul_pow, ← Real.exp_nat_mul, abs_of_nonpos hx']
+    Real.rpow_two, div_pow, mul_pow, ← Real.exp_natCast_mul, abs_of_nonpos hx']
   have e : Real.exp ((2 : ℕ) * (-x / 2)) * Real.exp x = 1 := by
     rw [← Real.exp_add]; push_cast; ring_nf; exact Real.exp_zero
   rw [div_mul_eq_mul_div, mul_assoc, e, mul_one, ← div_eq_mul_inv,

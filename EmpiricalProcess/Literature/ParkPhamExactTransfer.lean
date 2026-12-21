@@ -768,13 +768,13 @@ noncomputable def exExpNullFn (r : ℝ) : Fin 3 → ℝ≥0 :=
   ![1, 0, ⟨Real.exp r, (Real.exp_pos r).le⟩]
 
 /-- The uncountable class `{1_{0} + e^r 1_{2} : r ∈ ℝ}` on `Fin 3`. -/
-def exExpNullClass : Set (Fin 3 → ℝ≥0) := Set.range exExpNullFn
+noncomputable def exExpNullClass : Set (Fin 3 → ℝ≥0) := Set.range exExpNullFn
 
 lemma exExpNullFn_injective : Function.Injective exExpNullFn := by
   intro r s h
   have h2 := congrFun h 2
   simp only [exExpNullFn, Matrix.cons_val] at h2
-  exact Real.exp_injective (congrArg Subtype.val h2)
+  exact Real.exp_injective (congrArg (fun q : ℝ≥0 => (q : ℝ)) h2)
 
 lemma not_countable_exExpNullClass : ¬ exExpNullClass.Countable := by
   intro hc

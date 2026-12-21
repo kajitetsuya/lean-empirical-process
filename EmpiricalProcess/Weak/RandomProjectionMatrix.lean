@@ -60,7 +60,7 @@ theorem toEuclideanLin_apply_eq_toLp (A : Matrix (Fin p) (Fin p) ℝ)
 theorem inner_toEuclideanLin_self (A : Matrix (Fin p) (Fin p) ℝ)
     (v : EuclideanSpace ℝ (Fin p)) :
     ⟪toEuclideanLin A v, v⟫ = ofLp v ⬝ᵥ (A *ᵥ ofLp v) := by
-  simp only [EuclideanSpace.inner_eq_star_dotProduct, ofLp_toLpLin, toLin'_apply, star_trivial]
+  simp only [EuclideanSpace.inner_eq_star_dotProduct, ofLp_toLpLin, star_trivial]
 
 /-- The entrywise bound `‖A v‖ ≤ (∑ᵢⱼ |Aᵢⱼ|) ‖v‖`. -/
 theorem norm_toEuclideanLin_le (A : Matrix (Fin p) (Fin p) ℝ) (v : EuclideanSpace ℝ (Fin p)) :
@@ -263,7 +263,8 @@ variable {E : ℕ → Type*} [∀ n, NormedAddCommGroup (E n)] [∀ n, InnerProd
 theorem smul_gram_sub_one_apply {p : ℕ} {F : Type*} [NormedAddCommGroup F]
     [InnerProductSpace ℝ F] (d : ℝ) (z : Fin p → F) (i j : Fin p) :
     (d⁻¹ • gram ℝ z - 1) i j = ⟪z i, z j⟫ / d - if i = j then 1 else 0 := by
-  simp [gram, one_apply, div_eq_inv_mul]
+  rw [Matrix.sub_apply, Matrix.one_apply]
+  simp [gram, div_eq_inv_mul]
 
 /-- **`dₙ⁻¹ Zₙᵗ Zₙ → I_p` in probability**, in the entrywise distance: for independent standard
 Gaussian columns `z₁, …, z_p` in `Eₙ` with `dₙ = dim Eₙ → ∞`, the entrywise distance of

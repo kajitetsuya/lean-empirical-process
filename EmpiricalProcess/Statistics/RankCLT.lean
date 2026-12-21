@@ -1063,12 +1063,12 @@ theorem rankLindebergRatio_nonneg (a b : Fin N → ℝ) (ε : ℝ) : 0 ≤ rankL
 /-- Scaling the first score vector scales the argument of the characteristic function. -/
 theorem rankCharFun_const_mul_left (c : ℝ) (a b : Fin N → ℝ) (t : ℝ) :
     rankCharFun (fun i => c * a i) b t = rankCharFun a b (t * c) := by
-  unfold rankCharFun
-  congr 1
-  refine Finset.sum_congr rfl fun σ _ => ?_
-  congr 3
-  simp only [Finset.mul_sum]
-  exact Finset.sum_congr rfl fun i _ => by ring
+  have heq : ∀ σ : Equiv.Perm (Fin N), t * ∑ i, c * a i * b (σ i) =
+      t * c * ∑ i, a i * b (σ i) := by
+    intro σ
+    simp only [Finset.mul_sum]
+    exact Finset.sum_congr rfl fun i _ => by ring
+  simp only [rankCharFun, heq]
 
 /-- After the normalization `a ↦ c a`, `c = √(N − 1)/(A B)`, the Lindeberg sum is bounded by
 the Lindeberg ratio: `Γ(η)/N ≤ L(η)`. -/

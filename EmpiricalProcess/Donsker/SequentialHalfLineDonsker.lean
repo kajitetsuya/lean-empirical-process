@@ -198,8 +198,8 @@ theorem weakConv_iSup_sqrt_mul_canonEmpiricalSup_of_integrable {𝓕 : Set (𝒳
   filter_upwards [eventually_ge_atTop 1] with n hn
   refine (measure_mono_null ?_ (measure_not_memℓp_seqEmpProcDiv hpm hGi hG hC hn)).symm
   intro x hx hmem
-  have hx' : ε < dist _ _ := hx
-  refine absurd hx' (not_lt.2 (le_of_eq_of_le ?_ hε.le))
+  simp only [Set.mem_ofPred_eq] at hx
+  refine absurd hx (not_lt.2 (le_of_eq_of_le ?_ hε.le))
   rw [dist_eq_zero]
   exact supFromOneLInf_seqEmpProcDivLInf 𝓕 (by omega) x hmem
 

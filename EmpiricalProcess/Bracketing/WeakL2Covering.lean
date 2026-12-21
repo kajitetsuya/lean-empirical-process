@@ -237,7 +237,7 @@ theorem memLp_two_of_l2CoveringIntegral_ne_top {δ : ℝ} (hδ : 0 < δ)
       (fun _ _ h => l2CoveringNumber_anti h) hδ hJ hδ
   obtain ⟨S, hS, hc⟩ := exists_cover_of_l2CoveringNumber_ne_top hN
   obtain ⟨c, hcS, hfc⟩ := hc f hf
-  have hfc2 : MemLp (f - c) 2 P := memLp_iff.2 (hfc.trans ENNReal.ofReal_lt_top)
+  have hfc2 : MemLp (f - c) 2 P := (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 (hfc.trans ENNReal.ofReal_lt_top)
   have := hfc2.add (hS c hcS)
   rwa [sub_add_cancel] at this
 

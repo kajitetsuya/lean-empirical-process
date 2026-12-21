@@ -99,7 +99,7 @@ theorem tendsto_measure_sup_empProc_of_uniformEntropy_pointwise [IsProbabilityMe
     (fun ε hε => (hL2 ε hε).mono fun n hn f hf => hn f (hGD n hf)) hx
   have hFi : ∀ n, Integrable (F n) (μ.map (X 0)) := fun n =>
     (show MemLp (F n) 2 (μ.map (X 0)) from
-      (hF2 n).trans_lt ENNReal.ofReal_lt_top).integrable
+      (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 ((hF2 n).trans_lt ENNReal.ofReal_lt_top)).integrable
         one_le_two
   convert hlim using 1
   ext n
@@ -158,7 +158,7 @@ theorem tendsto_measure_sup_empProc_scaled_halfLines [IsProbabilityMeasure μ]
   have hnorm : ∀ n, eLpNorm (fun _ : ℝ => a n) 2 (μ.map (X 0)) =
       ENNReal.ofReal (a n) := fun n => by
     rw [eLpNorm_const' _ two_ne_zero ENNReal.ofNat_ne_top,
-      Real.enorm_eq_ofReal (ha n).le]
+      Real.eNorm_eq_ofReal (ha n).le]
     simp
   have hvc : IsVCClass (subgraph '' realHalfLineClass) :=
     (isVCSubgraph_indicatorClass isVCClass_range_Ici_real).mono (by

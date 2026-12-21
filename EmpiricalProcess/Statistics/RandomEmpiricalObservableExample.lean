@@ -119,7 +119,7 @@ private theorem sourceEntropy_ne_top (A : Set (ℝ × ℝ)) :
       (range fun t => fun u : A => criterion t u)
       (by
         rintro _ ⟨t, rfl⟩
-        exact (lipschitzWith_criterion t).continuous.measurable.comp measurable_subtype_coe)
+        exact (lipschitzWith_criterion t).continuous.measurable.comp measurable_subtypeVal)
       (fun _ => (1 : ℝ)) measurable_const 1 ≠ ⊤ := by
   let Phi := range fun t => fun u : A => criterion t u
   let S : Submodule ℝ (A → ℝ) := Submodule.span ℝ {fun u : A => criterion () u}
@@ -130,7 +130,7 @@ private theorem sourceEntropy_ne_top (A : Set (ℝ × ℝ)) :
     exact Submodule.subset_span (by simp)
   have hm : ∀ f ∈ Phi, Measurable f := by
     rintro _ ⟨t, rfl⟩
-    exact (lipschitzWith_criterion t).continuous.measurable.comp measurable_subtype_coe
+    exact (lipschitzWith_criterion t).continuous.measurable.comp measurable_subtypeVal
   have hb : ∀ f ∈ Phi, ∀ u, |f u| ≤ (1 : ℝ) := by
     rintro _ ⟨t, rfl⟩ u
     exact abs_criterion_le_one t u
@@ -351,11 +351,11 @@ private noncomputable def boundedProfile : (ℝ × ℝ) →ₗ[ℝ] RawProfiles 
     rintro _ ⟨z, rfl⟩
     exact norm_profile_le c z⟩⟩
   map_add' c d := by
-    apply Subtype.ext
+    apply lp.ext
     change profile (c + d) = profile c + profile d
     exact profile.map_add c d
   map_smul' a c := by
-    apply Subtype.ext
+    apply lp.ext
     change profile (a • c) = a • profile c
     exact profile.map_smul a c
 
@@ -389,8 +389,8 @@ noncomputable def rawEstimator (n : ℕ) (omega : ℕ → Data) : RawProfiles :=
 
 theorem rawEstimator_apply (n : ℕ) (omega : ℕ → Data) (z : Data) :
     rawEstimator n omega z = profile (coefficientEstimator n omega) z := by
-  simp only [rawEstimator, coefficientEstimator, map_add, map_smul, lp.coeFn_add,
-    lp.coeFn_smul, Pi.add_apply, Pi.smul_apply, embedding_apply]
+  simp only [rawEstimator, coefficientEstimator, map_add, map_smul, FunLike.coe_add,
+    FunLike.coe_smul, Pi.add_apply, Pi.smul_apply, embedding_apply]
 
 theorem rawEstimator_zero (omega : ℕ → Data) : rawEstimator 0 omega = embedding (1 / 4, 1) := by
   simp [rawEstimator]

@@ -153,7 +153,7 @@ noncomputable def rPrimeDelta (K n : ℕ) : ℝ :=
 noncomputable def rPrimeNuisance (K n : ℕ) : ℝ := Real.sqrt (1 - rPrimeRadius K n ^ 2)
 
 /-- The nuisance realization set `T_N = {0, c_N}`. -/
-def rPrimeNuisanceSet (K n : ℕ) : Set ℝ := {0, rPrimeNuisance K n}
+noncomputable def rPrimeNuisanceSet (K n : ℕ) : Set ℝ := {0, rPrimeNuisance K n}
 
 lemma rPrimeRadius_pos (K n : ℕ) : 0 < rPrimeRadius K n :=
   lt_max_of_lt_left (nonlinearExampleRadius_pos n)
@@ -520,8 +520,8 @@ theorem not_isBigOInProbability_rPrime_remainder {Y : ℕ × ℕ × ℕ → Ω �
     ∑ i : Fin n, Y (n, k, i) ω with hmdef
   have hX := tendstoInDistribution_sqrt_mul_mean_signLaw hY hind hlaw hK
   have hmeas : ∀ n, Measurable (m n) := fun n =>
-    measurable_const.mul (Finset.measurable_sum _ fun k _ =>
-      measurable_const.mul (Finset.measurable_sum _ fun i _ => hY _))
+    measurable_const.mul (Finset.measurable_sum (Finset.univ : Finset (Fin K)) fun k _ =>
+      measurable_const.mul (Finset.measurable_sum (Finset.univ : Finset (Fin n)) fun i _ => hY (n, k, i)))
   have hgood := ae_forall_eq_one_or_eq_neg_one hY hlaw
   set G : Set Ω := {ω | ∀ i, Y i ω = 1 ∨ Y i ω = -1} with hG
   have hGc : μ Gᶜ = 0 := ae_iff.1 hgood

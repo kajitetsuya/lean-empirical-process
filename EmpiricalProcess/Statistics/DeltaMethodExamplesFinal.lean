@@ -312,7 +312,7 @@ theorem halfSpaceCdf_dirac_sub_apply (μ : Measure E) [IsProbabilityMeasure μ] 
     (q : 𝕊 × ℝ) :
     (halfSpaceCdf (Measure.dirac x) - halfSpaceCdf μ) q =
       (trimHalfSpace (q.1 : E) q.2).indicator 1 x - halfSpaceProb μ q := by
-  rw [lp.coeFn_sub, Pi.sub_apply, coe_halfSpaceCdf, coe_halfSpaceCdf, halfSpaceProb_dirac]
+  rw [FunLike.coe_sub, Pi.sub_apply, coe_halfSpaceCdf, coe_halfSpaceCdf, halfSpaceProb_dirac]
 
 omit [FiniteDimensional ℝ E] in
 theorem norm_halfSpaceCdf_dirac_sub_le (μ : Measure E) [IsProbabilityMeasure μ] (x : E) :
@@ -343,8 +343,8 @@ theorem sqrt_smul_halfSpaceCdf_empMeasureOr_sub (μ : Measure E) [IsProbabilityM
       integral_empiricalMeasure _ (measurable_one.indicator hH),
       Fin.sum_univ_eq_sum_range (fun i => (trimHalfSpace (q.1 : E) q.2).indicator
         (1 : E → ℝ) (ω i)) n]
-  rw [lp.coeFn_smul, Pi.smul_apply, lp.coeFn_sub, Pi.sub_apply, coe_halfSpaceCdf,
-    coe_halfSpaceCdf, he, lp.coeFn_smul, Pi.smul_apply, lp.coeFn_sum, Finset.sum_apply]
+  rw [FunLike.coe_smul, Pi.smul_apply, FunLike.coe_sub, Pi.sub_apply, coe_halfSpaceCdf,
+    coe_halfSpaceCdf, he, FunLike.coe_smul, Pi.smul_apply, FunLike.coe_sum, Finset.sum_apply]
   simp only [halfSpaceCdf_dirac_sub_apply, smul_eq_mul, Finset.sum_sub_distrib,
     Finset.sum_const, Finset.card_range, nsmul_eq_mul]
   have hn' : (0 : ℝ) < n := by exact_mod_cast hn
@@ -633,7 +633,7 @@ theorem TrimmingHyp.measurable_trimInfl_prod (H : TrimmingHyp μ α ε V p) :
   have hlev := H.continuous_level
   set S : Set (E × 𝕊) := {q | ⟪(V q.2 : E), q.1⟫ ≤ trimLevel R V q.2} with hSdef
   have hS : IsClosed S := isClosed_le
-    ((continuous_subtype_val.comp (hV.comp continuous_snd)).inner continuous_fst)
+    ((continuous_subtypeVal.comp (hV.comp continuous_snd)).inner continuous_fst)
     (hlev.comp continuous_snd)
   have hSm : MeasurableSet S := hS.measurableSet
   have h1 : (fun q : E × 𝕊 => (trimHalfSpace (V q.2 : E) (trimLevel R V q.2)).indicator
@@ -649,7 +649,7 @@ theorem TrimmingHyp.measurable_trimInfl_prod (H : TrimmingHyp μ α ε V p) :
     (measurable_measure_prodMk_right (μ := μ) hSm).ennreal_toReal.comp measurable_snd
   have h3 : Continuous fun q : E × 𝕊 =>
       ⟪(V q.2 : E), (q.2 : E)⟫ * p (V q.2) (trimLevel R V q.2) :=
-    (((continuous_subtype_val.comp hV).inner continuous_subtype_val).mul
+    (((continuous_subtypeVal.comp hV).inner continuous_subtypeVal).mul
       H.continuous_density).comp continuous_snd
   have h0 : Measurable fun q : E × 𝕊 => (trimHalfSpace (V q.2 : E) (trimLevel R V q.2)).indicator
       (1 : E → ℝ) q.1 := by
@@ -677,6 +677,17 @@ theorem abs_trimInfl_le {m : ℝ} (hm : 0 < m)
         p (V u) (trimLevel (trimRadius α (halfSpaceProb μ)) V u)) := by gcongr
     _ ≤ 1 / m := by gcongr
 
+private lemma measurable_fixed_first {A B C : Type*} [MeasurableSpace A] [MeasurableSpace B]
+    [MeasurableSpace C] (f : A → B → C) (hf : Measurable (uncurry f)) (a : A) :
+    Measurable (f a) := by
+  change Measurable ((Function.uncurry f) ∘ (Prod.mk a : B → A × B))
+  exact hf.comp (measurable_prodMk_left (x := a) (β := B))
+
+private lemma TrimmingHyp.measurable_trimInfl_section (H : TrimmingHyp μ α ε V p) (x : E) :
+    Measurable fun u => trimInfl μ α V p u x :=
+  measurable_fixed_first (fun (y : E) (u : 𝕊) => trimInfl μ α V p u y)
+    H.measurable_trimInfl_prod x
+
 /-- **The influence function of the trimmed mean, explicitly**:
 `T'_P(δ_x − P) = λ(K_P)⁻¹ ∫ ψ_u(x) R_P(u)^{d−1}(R_P(u)u − T(P)) dσ(u)`, with
 `λ(K_P) = trimMeanDen` and `T(P) = trimMeanMap` at `R_P` (the formula of
@@ -691,8 +702,9 @@ theorem TrimmingHyp.trimMeanInfl_eq (H : TrimmingHyp μ α ε V p) (x : E) :
   have e : ⇑(trimDeriv (trimRadius α (halfSpaceProb μ)) V p
       (halfSpaceCdf (Measure.dirac x) - halfSpaceCdf μ)) = fun u => trimInfl μ α V p u x :=
     funext (trimDeriv_halfSpaceCdf_dirac_sub H x)
-  rw [trimMeanInfl, trimMeanDeriv_apply lam hR
-    (by rw [e]; exact H.measurable_trimInfl_prod.comp measurable_prodMk_left), e]
+  have hm : Measurable fun u => trimInfl μ α V p u x :=
+    H.measurable_trimInfl_section x
+  rw [trimMeanInfl, trimMeanDeriv_apply lam hR (by rw [e]; exact hm), e]
 
 theorem TrimmingHyp.stronglyMeasurable_trimMeanInfl (H : TrimmingHyp μ α ε V p) :
     StronglyMeasurable (trimMeanInfl lam μ α V p) := by

@@ -57,7 +57,7 @@ noncomputable def rademacherMeasure (n : ℕ) : Measure (Fin n → Bool) :=
 
 instance (n : ℕ) : IsProbabilityMeasure (rademacherMeasure n) := by
   constructor
-  rw [rademacherMeasure, Measure.smul_apply, Measure.count_univ, smul_eq_mul]
+  rw [rademacherMeasure, _root_.smul_apply, Measure.count_univ, smul_eq_mul]
   simp [Fintype.card_bool, ENNReal.inv_mul_cancel]
 
 /-! ### Swapping coordinates of two independent samples -/
@@ -145,7 +145,7 @@ theorem empiricalSup_le_outerLIntegral {𝓕 : Set (𝒳 → ℝ)} (h𝓕m : ∀
     simp
   rw [hkey]
   calc ‖∫ y, (n : ℝ)⁻¹ * ∑ i, (f (x i) - f (y i)) ∂Pn‖ₑ
-      ≤ ∫⁻ y, ‖(n : ℝ)⁻¹ * ∑ i, (f (x i) - f (y i))‖ₑ ∂Pn := enorm_integral_le_lintegral_enorm _
+      ≤ ∫⁻ y, ‖(n : ℝ)⁻¹ * ∑ i, (f (x i) - f (y i))‖ₑ ∂Pn := eNorm_integral_le_lintegral_eNorm _
     _ ≤ ∫⁻ y, diffSup 𝓕 n (fun _ => true) (x, y) ∂Pn := by
         refine lintegral_mono fun y => le_iSup₂_of_le f hf ?_
         simp only [boolSign_true, one_mul]
@@ -200,7 +200,7 @@ theorem outerLIntegral_empiricalSup_le {𝓕 : Set (𝒳 → ℝ)} (h𝓕m : ∀
           rw [← mul_sub, ← Finset.sum_sub_distrib]
           simp only [mul_sub]
       _ ≤ ‖(n : ℝ)⁻¹ * ∑ i, boolSign (e i) * f (x i)‖ₑ +
-            ‖(n : ℝ)⁻¹ * ∑ i, boolSign (e i) * f (y i)‖ₑ := enorm_sub_le
+            ‖(n : ℝ)⁻¹ * ∑ i, boolSign (e i) * f (y i)‖ₑ := eNorm_sub_le
       _ ≤ S (x, e) + S (y, e) := add_le_add (le_iSup₂_of_le f hf le_rfl)
           (le_iSup₂_of_le f hf le_rfl)
   -- perfectness of coordinate projections (Lemma 1.2.5), after rearranging the factors

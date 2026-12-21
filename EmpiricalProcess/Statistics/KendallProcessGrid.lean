@@ -74,7 +74,7 @@ theorem continuousAt_kendallProcess_of_ne {𝒳 : Type*} [MeasurableSpace 𝒳]
         ∫ z, (Iic θ).indicator (1 : ℝ → ℝ) (η₀ z) ∂P)) (t : ℝ) := by
     exact (((tendsto_finsetSum _ fun i _ =>
       continuousAt_indicator_threshold (hne i)).const_mul _).sub hK).const_mul _
-  exact hc.comp continuous_subtype_val.continuousAt
+  exact hc.comp continuous_subtypeVal.continuousAt
 
 /-- At sample sizes `8m+1`, every actual empirical Kendall path is continuous at `3/8`,
 provided its population centering is continuous there. Coordinate ties are allowed. -/

@@ -260,7 +260,7 @@ theorem isDonskerL2_range_of_summable {ι : Type*} [Countable ι] {f : ι → �
     refine (measure_iUnion_le _).trans ?_
     calc ∑' i : {i // i ∉ s0}, canonLaw P {ω : ℕ → 𝒳 | x / 4 ≤ |G i ω|}
         ≤ ∑' i : {i // i ∉ s0}, ENNReal.ofReal (u i) :=
-          ENNReal.tsum_le_tsum fun i => measure_le_abs_empProc_canonSample_le (h2 i) hx4 n
+          tsum_le_tsum fun i => measure_le_abs_empProc_canonSample_le (h2 i) hx4 n
       _ = ENNReal.ofReal (∑' i : {i // i ∉ s0}, u i) :=
           (ENNReal.ofReal_tsum_of_nonneg (f := fun i : {i // i ∉ s0} => u i)
             (fun i => hu0 i) (hus.subtype _)).symm
@@ -415,7 +415,7 @@ theorem isDonskerL2_range_of_summable_centred {ι : Type*} [Countable ι] {f : �
       set j := hex.choose with hj
       have hjk : key j = key i := hex.choose_spec
       refine ⟨f j, Finset.mem_image.2 ⟨key i, hkfin.mem_toFinset.2 ⟨i, rfl⟩, by
-        simp only [φ, hex, ↓reduceDIte]; try rfl⟩, ?_⟩
+        simp only [φ, hex, ↓reduceDIte]; rfl⟩, ?_⟩
       have hsj : sel j = sel i := congrArg Prod.fst hjk
       have htj : tsel j = tsel i := congrArg Prod.snd hjk
       have hgij : eLpNorm (g i - g j) 2 P < ENNReal.ofReal (ε / 2) := by
@@ -471,7 +471,7 @@ theorem memLp_iSup_abs_of_summable {ι : Type*} [Countable ι] [Nonempty ι] {g 
     set S := (∑' i, ENNReal.ofReal (g i x ^ 2)).toReal
     have hle : ∀ i, |g i x| ≤ √S := fun i => Real.abs_le_sqrt
       ((ENNReal.ofReal_le_iff_le_toReal ht).1
-        (ENNReal.le_tsum (f := fun i => ENNReal.ofReal (g i x ^ 2)) i))
+        (le_tsum (f := fun i => ENNReal.ofReal (g i x ^ 2)) i))
     have hG0 : 0 ≤ G x :=
       (abs_nonneg (g (Classical.arbitrary ι) x)).trans (le_ciSup (hbdd x) _)
     have hGS : G x ≤ √S := ciSup_le hle
@@ -552,7 +552,7 @@ theorem eLpNorm_sum_mul_le {ι : Type*} (s : Finset ι) (a : ι → ℝ) {f : ι
   refine (eLpNorm_sum_le one_le_two).trans ?_
   rw [ENNReal.ofReal_sum_of_nonneg fun i _ => by positivity]
   refine Finset.sum_le_sum fun i hi => ?_
-  rw [eLpNorm_const_smul, eLpNorm_two_eq_ofReal_sqrt (h2 i hi), Real.enorm_eq_ofReal_abs,
+  rw [eLpNorm_const_smul, eLpNorm_two_eq_ofReal_sqrt (h2 i hi), Real.eNorm_eq_ofReal_abs,
     ← ENNReal.ofReal_mul (abs_nonneg _)]
 
 /-- Cauchy–Schwarz: `∑ |aᵢ| √bᵢ ≤ √(∑ aᵢ²) √(∑ bᵢ)` for `bᵢ ≥ 0`. -/
@@ -615,7 +615,7 @@ theorem memLp_and_eLpNorm_sub_partialSum_le {f : ℕ → 𝒳 → ℝ} (h2 : ∀
     have := hbound 0
     rw [h0] at this
     exact this.trans_lt ENNReal.ofReal_lt_top
-  have hmem : MemLp u 2 P := hlt
+  have hmem : MemLp u 2 P := (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 hlt
   exact ⟨hmem, hbound⟩
 
 omit [IsProbabilityMeasure P] in
@@ -860,7 +860,7 @@ theorem isDonskerL2_ellipticalClass_of_riesz {f : ℕ → 𝒳 → ℝ} (hm : �
             rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul, ← ENNReal.ofReal_natCast,
               ← ENNReal.ofReal_mul (Nat.cast_nonneg _), mul_comm]
     · calc ∑' j, ∫⁻ y, ENNReal.ofReal (b (j + k) y ^ 2) ∂Pn
-          ≤ ∑' j, ENNReal.ofReal (σ2 (j + k)) := ENNReal.tsum_le_tsum fun j => hb2 (j + k)
+          ≤ ∑' j, ENNReal.ofReal (σ2 (j + k)) := tsum_le_tsum fun j => hb2 (j + k)
         _ = ENNReal.ofReal (T k) :=
             (ENNReal.ofReal_tsum_of_nonneg (fun j => hσ0 _) hsk).symm
   have hCk : C * k + 8 * T k ≤ r * x ^ 2 := by
@@ -992,7 +992,7 @@ theorem isDonskerL2_ellipticalClass_of_riesz {f : ℕ → 𝒳 → ℝ} (hm : �
             refine mul_le_mul' le_rfl ?_
             rw [Finset.sum_Ico_eq_sum_range]
             simp_rw [add_comm k]
-            exact ENNReal.sum_le_tsum _
+            exact sum_le_tsum _
     have hconv : Tendsto (fun N => ENNReal.ofReal ((∑ i ∈ Finset.range N,
         a i * empProc P (f i) y) ^ 2)) atTop
         (𝓝 (ENNReal.ofReal (empProc P (h - g) y ^ 2))) :=

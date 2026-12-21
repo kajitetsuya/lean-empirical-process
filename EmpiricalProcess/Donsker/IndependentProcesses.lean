@@ -188,7 +188,7 @@ theorem indepCenteredSup_le_outerLIntegral (P : Fin m → Measure 𝒳)
     simp
   rw [hkey]
   calc ‖∫ y, ∑ i, (g i (x i) k - g i (y i) k) ∂Pn‖ₑ
-      ≤ ∫⁻ y, ‖∑ i, (g i (x i) k - g i (y i) k)‖ₑ ∂Pn := enorm_integral_le_lintegral_enorm _
+      ≤ ∫⁻ y, ‖∑ i, (g i (x i) k - g i (y i) k)‖ₑ ∂Pn := eNorm_integral_le_lintegral_eNorm _
     _ ≤ ∫⁻ y, indepDiffSup g (fun _ => true) (x, y) ∂Pn := by
         refine lintegral_mono fun y => le_iSup_of_le k ?_
         simp only [boolSign_true, one_mul]
@@ -242,7 +242,7 @@ theorem outerLIntegral_indepCenteredSup_le (P : Fin m → Measure 𝒳)
           rw [← Finset.sum_sub_distrib]
           simp only [mul_sub]
       _ ≤ ‖∑ i, boolSign (e i) * g i (x i) k‖ₑ + ‖∑ i, boolSign (e i) * g i (y i) k‖ₑ :=
-          enorm_sub_le
+          eNorm_sub_le
       _ ≤ S (x, e) + S (y, e) := add_le_add (le_iSup_of_le k le_rfl) (le_iSup_of_le k le_rfl)
   set E₁ : (Fin m → Bool) × ((Fin m → 𝒳) × (Fin m → 𝒳)) ≃ᵐ
       ((Fin m → 𝒳) × (Fin m → Bool)) × (Fin m → 𝒳) :=
@@ -768,7 +768,7 @@ theorem measurable_indepSignedSup_of_lipschitz {𝒳' : Type*} [MeasurableSpace 
   have hFm : Measurable F := by
     refine Measurable.biSup _ hDc fun s _ => Measurable.biSup _ hDc fun t _ =>
       Measurable.iSup_Prop _ ?_
-    refine (Finset.measurable_sum _ fun i _ => ?_).enorm
+    refine (Finset.measurable_sum _ fun i _ => ?_).eNorm
     exact (((hWm i s).comp (measurable_pi_apply i)).sub
       ((hWm i t).comp (measurable_pi_apply i))).const_mul _
   -- the increments of `g x` are controlled by `c = ∑ |Mᵢ(xᵢ)|`
@@ -1344,10 +1344,10 @@ theorem exists_weakConv_unitInterval_lindeberg_example (Q : Measure ℝ) [IsProb
     refine integral_congr_ae (ae_of_all _ fun y => ?_)
     simp only [hcdef]
     by_cases h : ε < |(√(n : ℝ))⁻¹ * (y - a)|
-    · rw [indicator_of_mem (show _ ∈ {y : ℝ | ε < |y|} from h),
-        indicator_of_mem (show _ ∈ {x : ℝ | ε < x} from h), sq_abs]
-    · rw [indicator_of_notMem (show _ ∉ {y : ℝ | ε < |y|} from h),
-        indicator_of_notMem (show _ ∉ {x : ℝ | ε < x} from h)]
+    · rw [indicator_of_mem (show (√(n : ℝ))⁻¹ * (y - a) ∈ {y : ℝ | ε < |y|} from h),
+        indicator_of_mem (show |(√(n : ℝ))⁻¹ * (y - a)| ∈ {x : ℝ | ε < x} from h), sq_abs]
+    · rw [indicator_of_notMem (show (√(n : ℝ))⁻¹ * (y - a) ∉ {y : ℝ | ε < |y|} from h),
+        indicator_of_notMem (show |(√(n : ℝ))⁻¹ * (y - a)| ∉ {x : ℝ | ε < x} from h)]
   · intro s t
     refine tendsto_const_nhds.congr' ?_
     filter_upwards [eventually_ge_atTop 1] with n hn

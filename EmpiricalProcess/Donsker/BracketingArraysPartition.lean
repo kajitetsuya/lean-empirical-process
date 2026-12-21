@@ -135,10 +135,10 @@ theorem sum_lintegral_ofReal_sq_eq (P : Fin m → Measure 𝒳) {g : Fin m × �
 /-- A measurable function on `{1, …, m} × 𝒳` whose slices are in `L₂(Pᵢ)` is in `L₂(ν)`. -/
 theorem memLp_arrayMeasure (P : Fin m → Measure 𝒳) {g : Fin m × 𝒳 → ℝ} (hg : Measurable g)
     (hgi : ∀ i, MemLp (fun y => g (i, y)) 2 (P i)) : MemLp g 2 (arrayMeasure P) := by
-  rw [memLp_iff, eLpNorm_arrayMeasure P hg]
+  rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero, eLpNorm_arrayMeasure P hg]
   refine ENNReal.rpow_lt_top_of_nonneg (by norm_num) (ENNReal.sum_ne_top.2 fun i _ => ?_)
   have h := (hgi i).eLpNorm_lt_top
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
     (show AEStronglyMeasurable (fun y => g (i, y)) (P i) from
       (hg.comp measurable_prodMk_left).aestronglyMeasurable), ENNReal.toReal_ofNat] at h
   exact ((ENNReal.rpow_lt_top_iff_of_pos (by norm_num)).1 h).ne
@@ -248,7 +248,7 @@ theorem l2BracketingNumber_le_of_isArrayPartition (P : Fin m → Measure 𝒳)
   have hWm' : ∀ t, Measurable fun p : Fin m × 𝒳 => W p.1 p.2 t := fun t =>
     measurable_from_prod_countable_right fun i => hWm i t
   have hΔ2 : ∀ j, MemLp (Δ j) 2 (arrayMeasure P) := fun j =>
-    (hΔL j).trans_lt (lt_top_iff_ne_top.2 hεt)
+    (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 ((hΔL j).trans_lt (lt_top_iff_ne_top.2 hεt))
   refine iInf₂_le_of_le N ⟨fun j => if h : ∃ t, c t = j then
       ((fun p => W p.1 p.2 (Classical.choose h) - Δ j p),
         (fun p => W p.1 p.2 (Classical.choose h) + Δ j p)) else (0, 0),
@@ -266,7 +266,7 @@ theorem l2BracketingNumber_le_of_isArrayPartition (P : Fin m → Measure 𝒳)
       rw [heq, eLpNorm_const_smul]
       refine lt_of_le_of_lt ?_ hεε
       have h2 : ‖(2 : ℝ)‖ₑ = 2 := by
-        rw [Real.enorm_eq_ofReal_abs, abs_two, ENNReal.ofReal_ofNat]
+        rw [Real.eNorm_eq_ofReal_abs, abs_two, ENNReal.ofReal_ofNat]
       rw [h2]
       exact mul_le_mul_of_nonneg_left (hΔL j) zero_le
     · simp only [h, ↓reduceDIte]

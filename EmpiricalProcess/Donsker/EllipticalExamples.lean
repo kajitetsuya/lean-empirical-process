@@ -514,8 +514,7 @@ theorem integral_cos_two_pi_succ_mul (m : ℕ) :
     ∫ x in (0 : ℝ)..1, cos (2 * π * ((m : ℝ) + 1) * x) = 0 := by
   have h := integral_cos_pi_succ_mul (2 * m + 1)
   push_cast at h
-  rw [← h]
-  congr 1; funext x; ring_nf
+  simpa only [show π * (2 * (m : ℝ) + 1 + 1) = 2 * π * (m + 1) by ring] using h
 
 /-- `∫₀¹ sin(2π (m+1) x) dx = 0`. -/
 theorem integral_sin_two_pi_succ_mul (m : ℕ) :
@@ -530,8 +529,8 @@ theorem integral_cos_two_pi_succ_mul_cos {m k : ℕ} (hmk : m ≠ k) :
       0 := by
   have h := integral_cos_pi_succ_mul_cos (2 * m + 1) (2 * k + 1) (by omega)
   push_cast at h
-  rw [← h]
-  congr 1; funext x; ring_nf
+  simpa only [show π * (2 * (m : ℝ) + 1 + 1) = 2 * π * (m + 1) by ring,
+    show π * (2 * (k : ℝ) + 1 + 1) = 2 * π * (k + 1) by ring] using h
 
 /-- `∫₀¹ sin(2π (m+1) x) sin(2π (k+1) x) dx = 0` for `m ≠ k`. -/
 theorem integral_sin_two_pi_succ_mul_sin {m k : ℕ} (hmk : m ≠ k) :

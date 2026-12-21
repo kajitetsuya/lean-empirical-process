@@ -441,7 +441,7 @@ theorem finiteClassRate_rpow_eq {kap n : ℝ} (hkap : 0 < kap) (hn : 1 ≤ n) :
   set L := Real.log n
   have hE : ∀ e, n ^ e = Real.exp (L * e) := fun e => by rw [Real.rpow_def_of_pos hn0]
   have hsq : ∀ a : ℝ, Real.exp a ^ 2 = Real.exp (2 * a) := fun a => by
-    rw [← Real.exp_nat_mul]; norm_num
+    rw [← Real.exp_natCast_mul]; norm_num
   have hsn : Real.sqrt n = Real.exp (L / 2) := by
     rw [Real.sqrt_eq_rpow, hE]; ring_nf
   rw [hE, hsn, hsq, ← Real.exp_mul, ← Real.exp_add, hsq]
@@ -491,7 +491,7 @@ theorem classification_rate_finite {Ω : Type*} [MeasurableSpace Ω] {Pr : Measu
     hδpos ?_ hnear
   · refine Eventually.of_forall fun n δ' _ => ?_
     refine bBracketingIntegral_lossDiff_finite_le (μ ⊗ₘ κ) s hsm (measurable_bayesClassifier κ)
-      (fun θ hθ => hθ.1) (Real.sqrt_nonneg _)
+      (by exact fun θ hθ => hθ.1) (Real.sqrt_nonneg _)
   · refine Eventually.of_forall fun n t ht => le_of_eq ?_
     simp only [hρ]
     rw [sqrt_two_mul_rpow_scale hcK0.le (by linarith)]
@@ -583,7 +583,7 @@ private noncomputable def coinBoolLaw (p : ℝ) : Measure Bool :=
 private theorem isProbabilityMeasure_boolLaw {p : ℝ} (h0 : 0 ≤ p) (h1 : p ≤ 1) :
     IsProbabilityMeasure (coinBoolLaw p) := by
   refine ⟨?_⟩
-  simp only [coinBoolLaw, Measure.add_apply, Measure.smul_apply, measure_univ, smul_eq_mul, mul_one]
+  simp only [coinBoolLaw, _root_.add_apply, _root_.smul_apply, measure_univ, smul_eq_mul, mul_one]
   rw [← ENNReal.ofReal_add h0 (by linarith)]
   norm_num
 

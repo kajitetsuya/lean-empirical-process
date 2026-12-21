@@ -41,7 +41,7 @@ private theorem finiteAE_normalization_of_tests [Nonempty D]
     FiniteMeasure.tendsto_iff_forall_integral_tendsto.mpr hν
   refine ⟨FiniteMeasure.tendsto_normalize_of_tendsto ht hL, ?_⟩
   have hm : {(0 : ℝ≥0)}ᶜ ∈ 𝓝 L.mass :=
-    isOpen_compl_singleton.mem_nhds (L.mass_nonzero_iff.mpr hL)
+    isOpen_compl_singleton.mem_nhds (L.mass_ne_zero_iff.mpr hL)
   filter_upwards [ht.mass.eventually hm] with n hn
   exact pos_iff_ne_zero.mpr hn
 
@@ -57,7 +57,7 @@ private theorem finiteAE_tendsto_normalized_lintegral [Nonempty D]
   have ht : Tendsto ν atTop (𝓝 L) :=
     FiniteMeasure.tendsto_iff_forall_integral_tendsto.mpr hν
   have hm : {(0 : ℝ≥0)}ᶜ ∈ 𝓝 L.mass :=
-    isOpen_compl_singleton.mem_nhds (L.mass_nonzero_iff.mpr hL)
+    isOpen_compl_singleton.mem_nhds (L.mass_ne_zero_iff.mpr hL)
   have hinv : Tendsto (fun n => (ν n).mass⁻¹) atTop (𝓝 L.mass⁻¹) :=
     (continuousOn_inv₀.continuousAt hm).tendsto.comp ht.mass
   have hcoe : Tendsto (fun n => (((ν n).mass⁻¹ : ℝ≥0) : ℝ≥0∞)) atTop
@@ -69,21 +69,21 @@ private theorem finiteAE_tendsto_normalized_lintegral [Nonempty D]
   have heq (ρ : FiniteMeasure D) (hρ : ρ ≠ 0) :
       (∫⁻ x, ENNReal.ofReal (g x) ∂(ρ.normalize : Measure D)) =
         ((ρ.mass⁻¹ : ℝ≥0) : ℝ≥0∞) * ∫⁻ x, ENNReal.ofReal (g x) ∂(ρ : Measure D) := by
-    rw [ρ.toMeasure_normalize_eq_of_nonzero hρ]
+    rw [ρ.toMeasure_normalize_eq_of_ne_zero hρ]
     simpa only [ENNReal.smul_def, smul_eq_mul] using
       (lintegral_smul_measure (μ := (ρ : Measure D)) (ρ.mass⁻¹)
         (fun x => ENNReal.ofReal (g x)))
   rw [heq L hL]
   refine hprod.congr' ?_
   filter_upwards [(finiteAE_normalization_of_tests hν hL).2] with n hn
-  exact (heq (ν n) ((ν n).mass_nonzero_iff.mp hn.ne')).symm
+  exact (heq (ν n) ((ν n).mass_ne_zero_iff.mp hn.ne')).symm
 
 omit [BorelSpace D] in
 private theorem finiteAE_continuousAt_normalize [Nonempty D] {L : FiniteMeasure D}
     (hL : L ≠ 0) {g : D → ℝ}
     (hgc : ∀ᵐ x ∂(L : Measure D), ContinuousAt g x) :
     ∀ᵐ x ∂(L.normalize : Measure D), ContinuousAt g x := by
-  rw [L.toMeasure_normalize_eq_of_nonzero hL]
+  rw [L.toMeasure_normalize_eq_of_ne_zero hL]
   exact Measure.ae_smul_measure hgc _
 
 omit [BorelSpace D] in
@@ -157,7 +157,7 @@ theorem tendsto_integral_withDensity_of_finite_weak_ae_continuousAt
   have hnormmean := finiteAE_tendsto_normalized_lintegral
     (ν := νF) (L := LF) hν hLF hmean hfin
   have hnormfin : ∫⁻ x, ENNReal.ofReal (g x) ∂(LF.normalize : Measure D) ≠ ⊤ := by
-    rw [LF.toMeasure_normalize_eq_of_nonzero hLF, lintegral_smul_measure,
+    rw [LF.toMeasure_normalize_eq_of_ne_zero hLF, lintegral_smul_measure,
       ENNReal.smul_def, smul_eq_mul]
     exact ENNReal.mul_ne_top ENNReal.coe_ne_top hfin
   have hnormalized := tendsto_integral_withDensity

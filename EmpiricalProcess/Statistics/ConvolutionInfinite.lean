@@ -208,7 +208,8 @@ theorem tendsto_charFunDual_of_tendsto {ι : Type*} {l : Filter ι} {μs : ι �
 theorem continuous_charFun_gaussianReal (t : ℝ) :
     Continuous fun v : ℝ≥0 => charFun (gaussianReal 0 v) t := by
   simp_rw [charFun_gaussianReal]
-  fun_prop
+  have hv : Continuous fun v : ℝ≥0 => (v : ℂ) := Complex.continuous_ofReal.comp NNReal.continuous_coe
+  exact (continuous_const.sub ((hv.mul continuous_const).div_const 2)).cexp
 
 /-- **Limit of Gaussian convolution factors** (proof of Theorem 3.12.2, part (b), p. 562, last
 paragraph). Let `L` be a law on a separable Banach space `B` and `(γᵢ, Wᵢ)` a family of laws,
@@ -358,7 +359,7 @@ theorem exists_conv_gaussian_of_finiteDimensional {P : ∀ n, H → Measure (�
   · rw [hγ b]
     congr 1
     ext
-    simp only [NNReal.coe_pow, coe_nnnorm]
+    simp only [NNReal.coe_pow, coe_nnNorm]
     rw [e.norm_dual]
     rfl
   · rw [Measure.map_apply hm isClosed_closure.measurableSet.compl]

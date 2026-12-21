@@ -116,7 +116,7 @@ theorem weakSubconvex_comp_weightedSupNorm [Nonempty 𝓕] (B' : Submodule ℝ (
     exact convex_iInter fun y => convex_iInter fun f =>
       (convex_Icc _ _).linear_preimage (coordCLM f).toLinearMap
   · have : weightedSupNorm q (-z) = weightedSupNorm q z := by
-      simp only [weightedSupNorm, lp.coeFn_neg, Pi.neg_apply, abs_neg]
+      simp only [weightedSupNorm, FunLike.coe_neg, Pi.neg_apply, abs_neg]
     simpa only [this] using hz
 
 end Subconvex
@@ -229,7 +229,7 @@ example :
           ∂gaussianReal h 1) atTop := by
   have hsup : ∀ ω : ℝ, weightedSupNorm (fun _ : ℕ => (1 : ℝ)) (ω • (1 : LInf ℕ)) = |ω| := by
     intro ω
-    simp [weightedSupNorm, lp.coeFn_smul, lp.infty_coeFn_one]
+    simp [weightedSupNorm]
   refine ⟨?_, ?_⟩
   · have hmax : ∀ ω : ℝ, max |ω| 0 = |ω| := fun ω => max_eq_left (abs_nonneg ω)
     simp only [hsup, hmax]
@@ -246,7 +246,9 @@ example :
     rw [measure_compl (measurableSet_singleton 0) (by simp), Real.volume_singleton,
       Real.volume_univ] at this
     simp at this
-  · exact minimax_of_measurable_eval (P := fun (_ : ℕ) (h : ℝ) => gaussianReal h 1)
+  · exact minimax_of_measurable_eval (𝒳 := fun _ => ℝ) (μ := gaussianReal 0 1)
+      (q := fun _ : ℕ => (1 : ℝ)) (ℓ₀ := fun t => max t 0)
+      (P := fun (_ : ℕ) (h : ℝ) => gaussianReal h 1)
       (κ := fun _ h => h • (1 : LInf ℕ)) (r := fun _ => LinearMap.id)
       (T := fun _ x => x • (1 : LInf ℕ)) (G := fun ω : ℝ => ω • (1 : LInf ℕ))
       (fun _ _ => inferInstance) asymptoticallyNormal_gaussianShift
@@ -255,7 +257,7 @@ example :
         have : (fun x : ℝ => (LinearMap.id : LInf ℕ →ₗ[ℝ] LInf ℕ)
             (x • (1 : LInf ℕ) - (0 : ℝ) • 1) f) = fun x => x := by
           funext x
-          simp [lp.coeFn_smul, lp.infty_coeFn_one]
+          simp
         rw [this]
         exact measurable_id)
       one_pos (fun _ => le_rfl) (fun a b hab => max_le_max hab le_rfl)
@@ -299,7 +301,7 @@ example :
       have : (fun x : ℝ => (LinearMap.id : LInf ℕ →ₗ[ℝ] LInf ℕ)
           (x • (1 : LInf ℕ) - (0 : ℝ) • 1) f) = fun x => x := by
         funext x
-        simp [lp.coeFn_smul, lp.infty_coeFn_one]
+        simp
       rw [this]
       exact measurable_id)
     htight subconvex_norm

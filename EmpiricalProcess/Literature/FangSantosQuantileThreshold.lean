@@ -320,7 +320,9 @@ theorem derivEstConsistent_projDerivEst_bootQuantile_example :
   · intro η hη
     obtain ⟨K, hK, hKη⟩ := exists_isCompact_measure_compl_le_ofReal (gaussianReal 0 1) η hη
     obtain ⟨R, hR⟩ := hK.isBounded.subset_closedBall 0
-    refine ⟨R, Eventually.of_forall fun n => (measure_mono fun x (hx : R < _) => ?_).trans hKη⟩
+    refine ⟨R, Eventually.of_forall fun n => le_trans (measure_mono ?_) hKη⟩
+    intro x hx
+    simp only [Set.mem_ofPred_eq] at hx
     intro hxK
     have h1 := hR hxK
     rw [Metric.mem_closedBall, dist_zero_right] at h1
@@ -404,8 +406,11 @@ theorem derivEstConsistent_polySelected_of_random [Finite ι] (ℓ : ι → Stro
   set M := max M₀ 0 with hMdef
   have hM0 : 0 ≤ M := le_max_right _ _
   have hM : ∀ᶠ n in atTop, μ n {ω | M < r n * ‖θh n ω - θ₀‖} ≤ ENNReal.ofReal (η / 4) :=
-    hM₀.mono fun n hn => (measure_mono fun ω (hω : M < _) =>
-      (lt_of_le_of_lt (le_max_left _ _) hω : M₀ < _)).trans hn
+    hM₀.mono fun n hn => by
+      refine le_trans (measure_mono ?_) hn
+      intro ω hω
+      simp only [Set.mem_ofPred_eq] at hω ⊢
+      exact lt_of_le_of_lt (le_max_left _ _) hω
   set K0 := C * M / s with hK0
   have hK00 : 0 ≤ K0 := div_nonneg (mul_nonneg hC0 hM0) hs.le
   have hev := fun (t : ℝ≥0∞) (ht : 0 < t) (f : ℕ → ℝ≥0∞) (hf : Tendsto f atTop (𝓝 0)) =>

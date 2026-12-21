@@ -177,7 +177,7 @@ theorem one_sub_mul_measure_le_chaining (P : Measure 𝒳) [IsProbabilityMeasure
     rw [hset] at hch
     refine hch.trans (mul_le_mul_right ?_ _)
     have hT0n : (0 : ℝ) ≤ (T' 0).card := Nat.cast_nonneg _
-    refine add_le_add (ENNReal.ofReal_le_ofReal ?_) (ENNReal.tsum_le_tsum fun q =>
+    refine add_le_add (ENNReal.ofReal_le_ofReal ?_) (tsum_le_tsum fun q =>
       ENNReal.ofReal_le_ofReal ?_)
     · have := hcard 0
       have he := (exp_pos (-(2 * n * (u * b) ^ 2))).le
@@ -344,7 +344,7 @@ theorem tail_exp_conditions {t K V κ : ℝ} (ht : 1 ≤ t) (hK : 0 < K) (hV : 0
   have hlogt0 : 0 ≤ log t := Real.log_nonneg ht
   constructor
   · have hpos : 0 < K * t ^ 3 * L := by positivity
-    rw [Real.rpow_def_of_pos hpos, ← Real.exp_nat_mul, ← Real.exp_add, Real.exp_le_exp]
+    rw [Real.rpow_def_of_pos hpos, ← Real.exp_natCast_mul, ← Real.exp_add, Real.exp_le_exp]
     have hlog : log (K * t ^ 3 * L) = log K + 3 * log t + κ * log t := by
       rw [Real.log_mul (by positivity) hL0.ne', Real.log_mul hK.ne' (by positivity),
         Real.log_pow, hL, Real.log_rpow ht0]
@@ -358,7 +358,7 @@ theorem tail_exp_conditions {t K V κ : ℝ} (ht : 1 ≤ t) (hK : 0 < K) (hV : 0
     have : M * t ^ 2 = (2 * V * |log K| + 2 * V * (3 + κ) + 2 * V + 3) * t ^ 2 := rfl
     push_cast
     nlinarith
-  · rw [Real.rpow_def_of_pos two_pos, ← Real.exp_nat_mul, ← Real.exp_add, Real.exp_le_exp]
+  · rw [Real.rpow_def_of_pos two_pos, ← Real.exp_natCast_mul, ← Real.exp_add, Real.exp_le_exp]
     have hl2 : log 2 < 1 := by
       have := Real.log_two_lt_d9; linarith
     have : M = 2 * V * |log K| + 2 * V * (3 + κ) + 2 * V + 3 := rfl
@@ -566,7 +566,7 @@ theorem tail_link_term_le {t κ K V : ℝ} (ht : 2 ≤ t) (hK : 0 < K) {n : ℕ}
           (tailM t * (2 * (tailEps t κ (q + 1) ^ 2 + tailEps t κ q ^ 2))))
       ≤ 2 * (Kt * β ^ (q + 1) * (Kt * β ^ q)) * exp (-((q + 1) * A)) := by gcongr
     _ = (2 * Kt ^ 2 * β * exp (-A)) * (β ^ 2 * exp (-A)) ^ q := by
-        rw [mul_pow, ← Real.exp_nat_mul, show -((q + 1 : ℝ) * A) = -A + q * -A by ring,
+        rw [mul_pow, ← Real.exp_natCast_mul, show -((q + 1 : ℝ) * A) = -A + q * -A by ring,
           Real.exp_add]
         ring
 
@@ -590,7 +590,7 @@ theorem tail_series_le {t κ K V : ℝ} (ht : 2 ≤ t) (hK : 0 < K) (hV : 0 ≤ 
     exact hcond2.trans h
   have hsumm : Summable fun q : ℕ => (2 * Kt ^ 2 * β * exp (-A)) * r ^ q :=
     (summable_geometric_of_lt_one hr0 (by linarith)).mul_left _
-  refine (ENNReal.tsum_le_tsum fun q =>
+  refine (tsum_le_tsum fun q =>
     ENNReal.ofReal_le_ofReal (tail_link_term_le ht hK hn q)).trans ?_
   rw [← ENNReal.ofReal_tsum_of_nonneg (fun q => by positivity) hsumm]
   refine ENNReal.ofReal_le_ofReal ?_

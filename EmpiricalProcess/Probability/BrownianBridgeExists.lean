@@ -362,7 +362,7 @@ theorem exists_isCenteredGaussianProcess_brownianBridge :
     exists_continuous_cdfBridge _ uniformContinuous_cdf_volume_restrict_unitInterval
   have hX' := hX.comp_right (Subtype.val : Icc (0 : ℝ) 1 → ℝ)
   refine ⟨Ω, inferInstance, Q, fun t => X t, hQ, fun t => hXm t,
-    fun ω => (hXc ω).comp continuous_subtype_val,
+    fun ω => (hXc ω).comp continuous_subtypeVal,
     ⟨hX'.isGaussianProcess, hX'.integral_eq_zero, fun s t => ?_⟩⟩
   rw [hX'.covariance_eq]
   have hst : min (s : ℝ) t ∈ Icc (0 : ℝ) 1 := ⟨le_min s.2.1 t.2.1, (min_le_left _ _).trans s.2.2⟩
@@ -602,7 +602,7 @@ theorem exists_isCenteredGaussianProcess_tiedDownSheet (κ : Measure (ℝ × ℝ
     rw [hsnd]; exact uniformContinuous_cdf_volume_restrict_unitInterval
   obtain ⟨Ω, _, Q, X, hQ, hXm, hXc, hX⟩ := exists_continuous_bivariateCdfBridge κ h₁ h₂
   let e : Icc (0 : ℝ) 1 × Icc (0 : ℝ) 1 → ℝ × ℝ := fun p => ((p.1 : ℝ), (p.2 : ℝ))
-  have he : Continuous e := continuous_subtype_val.prodMap continuous_subtype_val
+  have he : Continuous e := continuous_subtypeVal.prodMap continuous_subtypeVal
   have hY := hX.comp_right e
   -- the coordinates on the lower boundary vanish almost surely
   have hz : ∀ t : Icc (0 : ℝ) 1,

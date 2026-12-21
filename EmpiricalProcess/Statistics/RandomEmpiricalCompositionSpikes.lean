@@ -42,10 +42,11 @@ private theorem coefficient_sup_pow (c : ℝ) {k : ℕ} (hk : 0 < k) (n : ℕ)
       have h1 : ∀ i : Fin n, x i + c ≠ a := fun i hi => ha ⟨(true, i), hi⟩
       simp only [translatedSpike, spike, indicator_apply, mem_singleton_iff,
         Pi.one_apply, h0, h1, ite_false, sub_self, zero_pow hk.ne', mul_zero,
-        Finset.sum_const_zero, enorm_zero]
+        Finset.sum_const_zero, eNorm_zero]
       exact bot_le
   · exact le_iSup₂ (f := fun f (_ : f ∈ range (fun a x => translatedSpike c a x ^ k)) =>
-      ‖∑ i, e i * f (x i)‖ₑ) _ ⟨label c x j, rfl⟩
+      ‖∑ i, e i * f (x i)‖ₑ) (fun z => translatedSpike c (label c x j) z ^ k)
+        ⟨label c x j, rfl⟩
 
 private theorem isPMeasurableClass_pow (P : Measure ℝ) (c : ℝ) {k : ℕ} (hk : 0 < k) :
     IsPMeasurableClass P (range (fun a x => translatedSpike c a x ^ k)) := by
@@ -62,7 +63,7 @@ private theorem isPMeasurableClass_pow (P : Measure ℝ) (c : ℝ) {k : ℕ} (hk
         measurable_pi_apply j.2).add_const c
   have hm : Measurable fun x : Fin n → ℝ =>
       ⨆ j : Bool × Fin n, ‖∑ i, e i * translatedSpike c (label c x j) (x i) ^ k‖ₑ := by
-    refine Measurable.iSup fun j => (Finset.measurable_sum _ fun i _ => ?_).enorm
+    refine Measurable.iSup fun j => (Finset.measurable_sum _ fun i _ => ?_).eNorm
     have hpi : Measurable (fun x : Fin n → ℝ => x i) := measurable_pi_apply i
     have h1 : Measurable (fun x : Fin n → ℝ =>
         if x i + c = label c x j then (1 : ℝ) else 0) := Measurable.ite (measurableSet_eq_fun

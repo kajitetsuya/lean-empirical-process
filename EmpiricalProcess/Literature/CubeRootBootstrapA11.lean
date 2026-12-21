@@ -372,7 +372,7 @@ theorem covariance_shift_eq_of_locallyUniformCovariance (P : Measure 𝒳)
     filter_upwards [hexp] with n hn
     rw [hn]
     ring
-  exact (div_left_inj' hc.ne').1 (tendsto_nhds_unique h2 h1)
+  exact (div_left_inj₀ hc.ne').1 (tendsto_nhds_unique h2 h1)
 
 /-- An entrywise limit of positive semidefinite matrices is positive semidefinite. -/
 -- Local copy of `posSemidef_of_tendsto` (Statistics/ChangePointSequential).
@@ -847,7 +847,7 @@ theorem tendsto_measure_lt_condModulus_of_condWeakConvOuterProb {ι : Type*} {l 
   have hGo : IsOpen G := isOpen_setOf_exists_dist_lt_lt_abs_sub δ ε
   have hGc : (Gᶜ).Nonempty := ⟨0, fun h0 => by
     obtain ⟨s, t, -, hst⟩ := h0
-    simp only [lp.coeFn_zero, Pi.zero_apply, sub_zero, abs_zero] at hst
+    simp only [FunLike.coe_zero, Pi.zero_apply, sub_zero, abs_zero] at hst
     linarith⟩
   have hεi : 0 ≤ ε⁻¹ := inv_nonneg.2 hε.le
   set g : LInf T → ℝ := fun z => min (ε⁻¹ * infDist z Gᶜ) 1 with hgdef

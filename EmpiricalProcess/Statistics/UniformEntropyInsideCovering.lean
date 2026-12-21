@@ -46,7 +46,8 @@ noncomputable def sourceInsideCoveringEntropyIntegrand (A : Set (X → ℝ))
     (hm : ∀ f ∈ A, Measurable f) (F : X → ℝ) (_hFm : Measurable F) (u : ℝ) : ℝ≥0∞ :=
   ⨆ (Q : Measure X) (hQ : IsFinitelyDiscrete Q) (_ : IsProbabilityMeasure Q)
     (_ : eLpNorm F 2 Q ≠ 0), logCoveringIntegrand (lpOpenCoveringNumber Q A
-      (fun f hf => lt_top_iff_ne_top.2 (hQ.eLpNorm_ne_top (hm f hf)
+      (fun f hf => (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 <|
+      lt_top_iff_ne_top.2 (hQ.eLpNorm_ne_top (hm f hf)
         two_ne_zero ENNReal.ofNat_ne_top)) (u * (eLpNorm F 2 Q).toReal).toNNReal)
 
 /-- The inside-sup sqrt(log N) entropy integral on (0,infinity) from
@@ -67,7 +68,8 @@ theorem finitelyDiscreteCoveringEntropyIntegral_le_sourceInside (A : Set (X → 
       ∫⁻ u in Ioc (0 : ℝ) δ, sourceInsideCoveringEntropyIntegrand A hm F hFm u := by
   refine iSup_le fun Q => iSup_le fun hQ => iSup_le fun hP => iSup_le fun hF => ?_
   let hmem : ∀ f ∈ A, MemLp f 2 Q := fun f hf =>
-    lt_top_iff_ne_top.2 (hQ.eLpNorm_ne_top (hm f hf) two_ne_zero ENNReal.ofNat_ne_top)
+    (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 <|
+      lt_top_iff_ne_top.2 (hQ.eLpNorm_ne_top (hm f hf) two_ne_zero ENNReal.ofNat_ne_top)
   calc measureCoveringEntropyIntegral A F Q hmem δ ≤
       ∫⁻ u in Ioc (0 : ℝ) δ, 1 + sourceInsideCoveringEntropyIntegrand A hm F hFm u := by
         refine lintegral_mono fun u => ?_

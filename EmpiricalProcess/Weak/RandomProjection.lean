@@ -535,8 +535,10 @@ theorem tendsto_measure_inner_of_tendsto_gaussMix {φ : ℝ → ℝ}
         (μ n) ((fun x : E n => ‖x‖ ^ 2) ⁻¹' Ici (K : ℝ)) := by
       change ((μ n).map fun x => ‖x‖ ^ 2) (Ici (K : ℝ)) = _
       rw [Measure.map_apply (by fun_prop) measurableSet_Ici]
-    refine le_trans (measure_mono fun x (hx : (K : ℝ) < ‖x‖ ^ 2) => ?_) (e ▸ hnK.le)
-    exact le_of_lt hx
+    rw [e] at hnK
+    refine le_trans (measure_mono ?_) hnK.le
+    intro x hx
+    exact (show (K : ℝ) < ‖x‖ ^ 2 from hx).le
   have hsub : {p : E n × E n | ε < |⟪p.1, p.2⟫|} ⊆
       ({x | (K : ℝ) < ‖x‖ ^ 2} ×ˢ univ ∪ univ ×ˢ {x | (K : ℝ) < ‖x‖ ^ 2}) ∪
         {p | c ≤ h n p} := by

@@ -353,8 +353,8 @@ theorem isCoupling_samplePlan {Q : Measure E} {n : ℕ} [NeZero n] (x : ℕ → 
     measurable_prodMk_left
   constructor
   · ext s hs
-    rw [Measure.map_apply measurable_fst hs, samplePlan, Measure.finsetSum_apply,
-      empiricalMeasure, Measure.smul_apply, Measure.finsetSum_apply, smul_eq_mul,
+    rw [Measure.map_apply measurable_fst hs, samplePlan, _root_.sum_apply,
+      empiricalMeasure, _root_.smul_apply, _root_.sum_apply, smul_eq_mul,
       Finset.mul_sum]
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [Measure.map_apply (hmk j) (measurable_fst hs), Measure.dirac_apply' _ hs]
@@ -365,8 +365,8 @@ theorem isCoupling_samplePlan {Q : Measure E} {n : ℕ} [NeZero n] (x : ℕ → 
     · simp [hj, hσ.mass j, hmass]
     · simp [hj]
   · ext s hs
-    rw [Measure.map_apply measurable_snd hs, samplePlan, Measure.finsetSum_apply, ← hσ.sum,
-      Measure.finsetSum_apply]
+    rw [Measure.map_apply measurable_snd hs, samplePlan, _root_.sum_apply, ← hσ.sum,
+      _root_.sum_apply]
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [Measure.map_apply (hmk j) (measurable_snd hs)]
     rfl
@@ -474,7 +474,7 @@ theorem ofReal_semiDiscreteDual_le_quadPlanCost {Q : Measure E} [IsProbabilityMe
         ext z; simp
       rw [this]
       exact (Set.finite_range _).measurableSet.compl
-    rw [empiricalMeasure, Measure.smul_apply, Measure.finsetSum_apply, smul_eq_mul]
+    rw [empiricalMeasure, _root_.smul_apply, _root_.sum_apply, smul_eq_mul]
     simp only [Measure.dirac_apply' _ hms]
     simp
   have hae : ∀ᵐ p ∂γ, G p.1 + ψ p.2 ≤ f p := by
@@ -588,7 +588,7 @@ theorem exists_isQuadOptimalPlan_ae_mem_subdiffOn {Q : Measure E} [IsProbability
         (isMaxOn_empiricalDualWeights (n := n) hQ2 x) j
     have hσT : ∀ j, σ j Tᶜ = 0 := fun j => le_antisymm ((hσ.le j Tᶜ).trans_eq hQT) bot_le
     have hWc : samplePlan n x σ Wᶜ = 0 := by
-      rw [samplePlan, Measure.finsetSum_apply]
+      rw [samplePlan, _root_.sum_apply]
       refine Finset.sum_eq_zero fun j _ => ?_
       rw [Measure.map_apply measurable_prodMk_left hWm.compl]
       refine measure_mono_null (t := (closedCell (sampleCost n x) g j)ᶜ ∪ Tᶜ) ?_
@@ -993,7 +993,7 @@ theorem eq_map_add_of_isQuadOptimalPlan {P : Measure ℝ} [IsProbabilityMeasure 
   have hopt := isQuadOptimalPlan_shiftPlan P hP1 0 v
   rw [map_add_zero] at hopt
   have hcost : quadPlanCost π' = ENNReal.ofReal (v ^ 2) := by
-    rw [h.2, ← hopt.2, quadPlanCost_shiftPlan, zero_sub, enorm_neg, Real.enorm_eq_ofReal_abs,
+    rw [h.2, ← hopt.2, quadPlanCost_shiftPlan, zero_sub, eNorm_neg, Real.eNorm_eq_ofReal_abs,
       ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs]
   have : IsProbabilityMeasure π' := h.1.isProbabilityMeasure
   set g : ℝ × ℝ → ℝ := fun p => p.1 - p.2 with hg
@@ -1011,7 +1011,7 @@ theorem eq_map_add_of_isQuadOptimalPlan {P : Measure ℝ} [IsProbabilityMeasure 
     rw [quadPlanCost]
     congr 1
     funext p
-    rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs]
+    rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs]
   have hgm : Measurable g := by rw [hg]; fun_prop
   have hfi : Integrable (fun p => g p ^ 2) π' := by
     refine ⟨(hgm.pow_const 2).aestronglyMeasurable, ?_⟩
@@ -1019,7 +1019,7 @@ theorem eq_map_add_of_isQuadOptimalPlan {P : Measure ℝ} [IsProbabilityMeasure 
     have e : ∫⁻ p, ‖g p ^ 2‖ₑ ∂π' = ∫⁻ p, ENNReal.ofReal (g p ^ 2) ∂π' := by
       congr 1
       funext p
-      rw [Real.enorm_eq_ofReal_abs, abs_of_nonneg (sq_nonneg _)]
+      rw [Real.eNorm_eq_ofReal_abs, abs_of_nonneg (sq_nonneg _)]
     rw [e, hlin, hcost]
     exact ENNReal.ofReal_lt_top
   have hfe : ∫ p, g p ^ 2 ∂π' = v ^ 2 := by

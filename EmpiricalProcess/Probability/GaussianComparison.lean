@@ -214,7 +214,9 @@ lemma measurePreserving_splitAt [DecidableEq κ] (k : κ) :
   refine h3.comp ?_
   convert h2 using 2
   · ext p <;> rfl
-  · congr 1; exact Subsingleton.elim _ _
+  · exact congrArg (fun inst : Fintype {j : κ // j = k} =>
+      letI := inst
+      Measure.pi fun _ : {j : κ // j = k} => gaussianReal 0 1) (Subsingleton.elim _ _)
 
 /-- **Gaussian integration by parts** in one coordinate: for `ξ ~ N(0, I)` on `ℝ^κ`,
 `E[ξₖ G(ξ)] = E[∂ₖG(ξ)]`, where `G'` is the partial derivative of `G` in the `k`-th coordinate
@@ -842,7 +844,7 @@ lemma gaussianPDFReal_le_measureReal_Ici {t : ℝ} (ht : 0 ≤ t) :
           · exact hx.2) hint.integrableOn
     _ ≤ ∫ x in Ici t, gaussianPDFReal 0 1 x :=
         setIntegral_mono_set hint.integrableOn (ae_of_all _ fun x => hnn x)
-          (Icc_subset_Ici_self).eventuallyLE
+          (ae_of_all _ fun _ hx => Icc_subset_Ici_self hx)
 
 /-- **Lower bound for the expected maximum of i.i.d. standard normals.** For `Z₀, …, Zₙ`
 i.i.d. `N(0,1)` and every real `t`, `E maxᵢ Zᵢ ≥ t (1 − P(Z₀ < t)ⁿ)`.
@@ -928,7 +930,7 @@ theorem le_integral_vmax_gaussPi_exp (n : ℕ) {t : ℝ} (ht : 0 ≤ t) :
     linarith
   have h1 : (gaussianReal 0 1).real (Iio t) ^ n ≤ Real.exp (-gaussianPDFReal 0 1 (t + 1)) ^ n :=
     pow_le_pow_left₀ measureReal_nonneg (hq.trans (Real.one_sub_le_exp_neg _)) n
-  rw [← Real.exp_nat_mul] at h1
+  rw [← Real.exp_natCast_mul] at h1
   have : (n : ℝ) * -gaussianPDFReal 0 1 (t + 1) = -(n * gaussianPDFReal 0 1 (t + 1)) := by ring
   rw [this] at h1
   linarith

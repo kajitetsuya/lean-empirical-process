@@ -77,7 +77,7 @@ theorem ae_jointStarAverage_one_le_two (P : Measure X) [IsProbabilityMeasure P]
       rw [integral_add hconst hlinear, integral_const, probReal_univ, one_smul,
         integral_mul_const, hR0, zero_mul, add_zero]
     rw [hrep]
-    refine (enorm_integral_le_lintegral_enorm _).trans (lintegral_mono fun v => ?_)
+    refine (eNorm_integral_le_lintegral_eNorm _).trans (lintegral_mono fun v => ?_)
     exact (le_iSup₂_of_le h hh le_rfl).trans
       (le_measurableCover ((P.prod P).prod (R.prod R)) T₂ ((x, c), (u, v)))
   have hsection (c : X) :
@@ -144,7 +144,7 @@ theorem ae_jointStarAverage_add_centered
       rw [integral_add hconst (hbi h c), integral_const, probReal_univ,
         one_smul, hb0, add_zero]
     rw [hrep]
-    refine (enorm_integral_le_lintegral_enorm _).trans (lintegral_mono fun v => ?_)
+    refine (eNorm_integral_le_lintegral_eNorm _).trans (lintegral_mono fun v => ?_)
     exact (le_iSup_of_le h le_rfl).trans
       (le_measurableCover ((P.prod Q).prod (R.prod S)) T₂ ((x, c), (u, v)))
   have hsection (c : E) :
@@ -265,7 +265,7 @@ theorem exists_real_multiplier_norm
     let T := ⨆ h ∈ H, ‖∑ i, w i * h (x i)‖ₑ
     have hle : T ≤ ENNReal.ofReal (f x w) := by
       refine iSup₂_le fun h hh => ?_
-      rw [Real.enorm_eq_ofReal_abs]
+      rw [Real.eNorm_eq_ofReal_abs]
       exact ENNReal.ofReal_le_ofReal (abs_apply_le_norm (V x w) ⟨h, hh⟩)
     have ht : T ≠ ⊤ := ne_top_of_le_ne_top ENNReal.ofReal_ne_top hle
     have hn : f x w ≤ T.toReal := by
@@ -274,7 +274,7 @@ theorem exists_real_multiplier_norm
       change |∑ i, w i * h.1 (x i)| ≤ T.toReal
       have hh : ‖∑ i, w i * h.1 (x i)‖ₑ ≤ T := le_iSup₂_of_le h.1 h.2 le_rfl
       have hc := ENNReal.toReal_mono ht hh
-      simpa only [Real.enorm_eq_ofReal_abs, ENNReal.toReal_ofReal (abs_nonneg _)] using hc
+      simpa only [Real.eNorm_eq_ofReal_abs, ENNReal.toReal_ofReal (abs_nonneg _)] using hc
     exact le_antisymm (by
       change ENNReal.ofReal (f x w) ≤ T
       rw [← ENNReal.ofReal_toReal ht]
@@ -427,7 +427,7 @@ theorem multiplierJointStarAvg_comp_weights_ae
     · rw [ite_eq_right hx]
       have hgF : ‖g x‖ₑ ≤ envSup H x := le_iSup₂_of_le g hg le_rfl
       have ht := ENNReal.toReal_mono ENNReal.ofReal_ne_top (hgF.trans (hFU x hx))
-      simpa only [Real.enorm_eq_ofReal_abs, ENNReal.toReal_ofReal (abs_nonneg _),
+      simpa only [Real.eNorm_eq_ofReal_abs, ENNReal.toReal_ofReal (abs_nonneg _),
         ENNReal.toReal_ofReal (hU0 x)] using ht
   obtain ⟨f, hf, hf0, hfzero, hfLip⟩ := exists_real_multiplier_norm (I := Fin N) H' U hU0 hdom
   let K : (Fin N → X) → ℝ := fun x => ∑ i, U (x i)

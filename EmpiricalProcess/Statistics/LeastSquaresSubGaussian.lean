@@ -190,7 +190,7 @@ theorem isSubGaussianProcess_multVecProc {μ : Measure Ω} [IsFiniteMeasure μ]
 
 theorem measurable_multVecProc (σ : ℝ≥0) {e : Fin n → Ω → ℝ} (hm : ∀ i, Measurable (e i))
     (u : EuclideanSpace ℝ (Fin n)) : Measurable (multVecProc σ e u) :=
-  measurable_const.mul (Finset.measurable_sum _ fun i _ => (hm i).const_mul _)
+  measurable_const.mul (Finset.measurable_sum Finset.univ fun i _ => (hm i).const_mul (u i))
 
 omit [MeasurableSpace Ω] in
 theorem continuous_multVecProc (σ : ℝ≥0) (e : Fin n → Ω → ℝ) (ω : Ω) :
@@ -238,7 +238,7 @@ theorem exists_outerLIntegral_multSup_le :
   have hsg : IsSubGaussianProcess Y μ := isSubGaussianProcess_multVecProc hind hσ hsub A
   have hYm : ∀ u : A, Measurable (Y u) := fun u => measurable_multVecProc σ hm u.1
   have hYc : ∀ ω, Continuous fun u : A => Y u ω := fun ω =>
-    (continuous_multVecProc σ e ω).comp continuous_subtype_val
+    (continuous_multVecProc σ e ω).comp continuous_subtypeVal
   obtain ⟨D, hDc, hDd⟩ := TopologicalSpace.exists_countable_dense A
   have h := hK μ Y (fun u => (hYm u).aemeasurable) hsg D hDc
     (fun δ' => Eventually.of_forall fun ω => iSup_edist_lt_le_of_dense hDd (hYc ω) δ') δ hδ
@@ -253,7 +253,7 @@ theorem exists_outerLIntegral_multSup_le :
     simp
   -- a measurable majorant
   set H : Ω → ℝ≥0∞ := fun ω => ⨆ u ∈ D, ‖Y u ω‖ₑ with hH
-  have hHm : Measurable H := Measurable.biSup D hDc fun u _ => (hYm u).enorm
+  have hHm : Measurable H := Measurable.biSup D hDc fun u _ => (hYm u).eNorm
   have hσr : (0 : ℝ) < σ := by exact_mod_cast hσ
   have hle : ∀ ω, multSup Θ (fun θ => empNorm x θ θ0) (Real.sqrt n) x (fun i => e i ω) θ0 δ ≤
       σ * H ω := by
@@ -262,7 +262,7 @@ theorem exists_outerLIntegral_multSup_le :
     set u : A := ⟨ladVec x θ0 θ, θ, ⟨mem_insert_of_mem _ hθ.1, hθ.2⟩, rfl⟩
     have heq : ENNReal.ofReal (Real.sqrt n *
         |empInner x (fun i => e i ω) (fun z => θ z - θ0 z)|) = σ * ‖Y u ω‖ₑ := by
-      rw [Real.enorm_eq_ofReal_abs, hY]
+      rw [Real.eNorm_eq_ofReal_abs, hY]
       simp only [multVecProc, u]
       rw [← sqrt_mul_empInner_eq, abs_mul, abs_mul, abs_of_nonneg (Real.sqrt_nonneg _),
         abs_of_pos (inv_pos.2 hσr), ← ENNReal.ofReal_coe_nnreal,
@@ -271,7 +271,7 @@ theorem exists_outerLIntegral_multSup_le :
     rw [heq]
     gcongr
     exact (le_iSup (fun u : A => ‖Y u ω‖ₑ) u).trans
-      (iSup_le_biSup_of_dense_ls hDd (continuous_enorm.comp (hYc ω)))
+      (iSup_le_biSup_of_dense_ls hDd (continuous_eNorm.comp (hYc ω)))
   have hHG : ∀ ω, H ω ≤ ⨆ s, ⨆ t, ⨆ (_ : edist s t ≤ (δ : ℝ≥0∞)), ‖Y s ω - Y t ω‖ₑ := by
     intro ω
     refine iSup₂_le fun u _ => ?_

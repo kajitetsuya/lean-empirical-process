@@ -32,7 +32,7 @@ abbrev Coefficient := Icc (-1 : ℝ) 1
 noncomputable def sine (a : Coefficient) (u : ℝ) : ℝ := a.1 * Real.sin u
 
 /-- The original function class, rather than a countable approximation. -/
-def sineClass : Set (ℝ → ℝ) := range sine
+noncomputable def sineClass : Set (ℝ → ℝ) := range sine
 
 theorem abs_sine_le_one (a : Coefficient) (u : ℝ) : |sine a u| ≤ 1 := by
   have ha : |(a : ℝ)| ≤ 1 := abs_le.2 a.2
@@ -72,7 +72,7 @@ theorem sourceEntropy_sine_ne_top (A : Set ℝ) :
     finitelyDiscreteCoveringEntropyIntegral (range fun a => fun u : A => sine a u)
       (by
         rintro _ ⟨a, rfl⟩
-        exact (lipschitzWith_sine a).continuous.measurable.comp measurable_subtype_coe)
+        exact (lipschitzWith_sine a).continuous.measurable.comp measurable_subtypeVal)
       (fun _ => (1 : ℝ)) measurable_const 1 ≠ ⊤ := by
   let Φ := range fun a => fun u : A => sine a u
   let S : Submodule ℝ (A → ℝ) := Submodule.span ℝ {fun u : A => Real.sin u}
@@ -83,7 +83,7 @@ theorem sourceEntropy_sine_ne_top (A : Set ℝ) :
     exact S.smul_mem _ (Submodule.subset_span (by simp))
   have hm : ∀ f ∈ Φ, Measurable f := by
     rintro _ ⟨a, rfl⟩
-    exact (lipschitzWith_sine a).continuous.measurable.comp measurable_subtype_coe
+    exact (lipschitzWith_sine a).continuous.measurable.comp measurable_subtypeVal
   have hb : ∀ f ∈ Φ, ∀ u, |f u| ≤ (1 : ℝ) := by
     rintro _ ⟨a, rfl⟩ u
     exact abs_sine_le_one a u
@@ -146,7 +146,8 @@ theorem tendsto_measure_sup_remainder {x : ℝ} (hx : 0 < x) :
     have he : (fun n => canonLaw KleinRio.fairCoin
         {ω | localParameter n ω ∉ thickening δ (Icc (0 : ℝ) 1)}) = fun _ => 0 := by
       funext n
-      convert measure_empty (μ := canonLaw KleinRio.fairCoin)
+      refine Eq.trans ?_ (measure_empty (μ := canonLaw KleinRio.fairCoin))
+      apply congrArg (fun s => (canonLaw KleinRio.fairCoin) s)
       ext ω
       simp only [mem_ofPred_eq, mem_empty_iff_false, iff_false, not_not]
       apply self_subset_thickening hδ

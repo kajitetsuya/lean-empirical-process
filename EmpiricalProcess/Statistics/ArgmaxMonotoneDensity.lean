@@ -87,7 +87,7 @@ theorem integral_halfLine_sub [IsFiniteMeasure P] (hpm : Measurable p) (hp0 : �
     rw [halfLine, halfLine, integral_indicator_one measurableSet_Iic,
       integral_indicator_one measurableSet_Iic, ← measureReal_sdiff (Iic_subset_Iic.2 hab)
         measurableSet_Iic, Iic_sdiff_Iic_eq]
-    exact measureReal_eq_densityPrimitive_sub hpm hp0 hP hab measurableSet_Ioc (ae_eq_refl _)
+    exact measureReal_eq_densityPrimitive_sub hpm hp0 hP hab measurableSet_Ioc (Filter.EventuallyEqSet.refl _ _)
   rcases le_total s' s with h | h
   · exact key s' s h
   · have := key s s' h
@@ -109,7 +109,7 @@ theorem integral_sq_halfLine_sub [IsFiniteMeasure P] (hpm : Measurable p) (hp0 :
       exact sq_indicator_Iic_sub_of_le hab z
     simp_rw [e]
     rw [integral_indicator_one measurableSet_Ioc]
-    exact measureReal_eq_densityPrimitive_sub hpm hp0 hP hab measurableSet_Ioc (ae_eq_refl _)
+    exact measureReal_eq_densityPrimitive_sub hpm hp0 hP hab measurableSet_Ioc (Filter.EventuallyEqSet.refl _ _)
   rcases le_total s' s with h | h
   · rw [key s' s h, abs_of_nonneg (sub_nonneg.2 (hmono h))]
   · rw [show (fun z => (halfLine s z - halfLine s' z) ^ 2) =

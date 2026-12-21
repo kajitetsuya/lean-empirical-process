@@ -83,8 +83,8 @@ theorem measure_inter_cover_eq [IsFiniteMeasure ν] {A B B' : Set α} (hA : Meas
 theorem cover_ae_eq [IsFiniteMeasure ν] {B B₁ B₂ : Set α} (h₁ : B ⊆ B₁) (hm₁ : MeasurableSet B₁)
     (hμ₁ : ν B₁ = ν B) (h₂ : B ⊆ B₂) (hm₂ : MeasurableSet B₂) (hμ₂ : ν B₂ = ν B) :
     B₁ =ᵐ[ν] B₂ := by
-  refine (ae_le_set.2 (measure_cover_diff_eq_zero h₁ hμ₁ hm₂ h₂)).antisymm
-    (ae_le_set.2 (measure_cover_diff_eq_zero h₂ hμ₂ hm₁ h₁))
+  refine (ae_subset.2 (measure_cover_diff_eq_zero h₁ hμ₁ hm₂ h₂)).antisymm
+    (ae_subset.2 (measure_cover_diff_eq_zero h₂ hμ₂ hm₁ h₁))
 
 /-- A finite union of measurable covers has outer measure at most that of the union of the
 covered sets (finite measure). -/

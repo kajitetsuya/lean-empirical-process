@@ -65,7 +65,7 @@ theorem tendsto_integral_of_eLpNorm_two {P : Measure 𝒳} [IsProbabilityMeasure
     (Eventually.of_forall fun m => (hu m).integrable one_le_two) ?_
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h (fun _ => zero_le)
     fun m => ?_
-  rw [← eLpNorm_one_eq_lintegral_enorm]
+  rw [← eLpNorm_one_eq_lintegral_eNorm]
   · exact eLpNorm_le_eLpNorm_of_exponent_le (by norm_num)
   · exact (hu m).aestronglyMeasurable.sub hv.aestronglyMeasurable
 

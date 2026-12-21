@@ -316,7 +316,7 @@ theorem tendsto_measure_norm_gt_linPath_singleton :
   have h1 := hcv ⟨g, rfl⟩
   rw [h0] at h1
   have h2 : ∫ x, g x * g x ∂P = 1 := by simpa only [sq] using hg2
-  simp only [lp.coeFn_zero, Pi.zero_apply] at h1
+  simp only [FunLike.coe_zero, Pi.zero_apply] at h1
   rw [h2] at h1
   exact zero_ne_one h1
 

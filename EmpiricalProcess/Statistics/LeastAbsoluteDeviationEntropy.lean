@@ -128,7 +128,10 @@ theorem continuous_ladVecProc (μ : Measure Ω) [IsProbabilityMeasure μ] (e : F
   have hg := continuous_ladMean μ e hm
   unfold ladVecProc ladCentred
   simp only [Pi.zero_apply, sub_zero]
-  refine continuous_const.mul (continuous_const.mul (continuous_finsetSum _ fun i _ => ?_))
+  refine continuous_const.mul (continuous_const.mul (continuous_finsetSum Finset.univ
+    (f := fun i (u : EuclideanSpace ℝ (Fin n)) =>
+      (|e i ω - Real.sqrt n * u i| - |e i ω|) - ladMean μ e i (Real.sqrt n * u i))
+    fun i _ => ?_))
   have hu : Continuous fun u : EuclideanSpace ℝ (Fin n) => Real.sqrt n * u i := by fun_prop
   exact ((continuous_abs.comp (continuous_const.sub hu)).sub continuous_const).sub
     ((hg i).comp hu)
@@ -137,7 +140,10 @@ theorem continuous_ladVecProc (μ : Measure Ω) [IsProbabilityMeasure μ] (e : F
 theorem measurable_ladVecProc (μ : Measure Ω) (e : Fin n → Ω → ℝ) (hm : ∀ i, Measurable (e i))
     (u : EuclideanSpace ℝ (Fin n)) : Measurable (ladVecProc μ e u) := by
   unfold ladVecProc ladCentred
-  refine measurable_const.mul (measurable_const.mul (Finset.measurable_sum _ fun i _ => ?_))
+  simp only [Pi.zero_apply, sub_zero]
+  refine measurable_const.mul (measurable_const.mul (Finset.measurable_sum Finset.univ
+    (f := fun i ω => (|e i ω - Real.sqrt n * u i| - |e i ω|) - ladMean μ e i (Real.sqrt n * u i))
+    fun i _ => ?_))
   have := hm i
   fun_prop
 
@@ -199,7 +205,7 @@ theorem exists_outerLIntegral_ladSup_le :
       (fun (u : A) i => Real.sqrt n * u.1 i) hedist
   have hYm : ∀ u : A, Measurable (Y u) := fun u => measurable_ladVecProc μ e hm u.1
   have hYc : ∀ ω, Continuous fun u : A => Y u ω := fun ω =>
-    (continuous_ladVecProc μ e hm ω).comp continuous_subtype_val
+    (continuous_ladVecProc μ e hm ω).comp continuous_subtypeVal
   obtain ⟨D, hDc, hDd⟩ := TopologicalSpace.exists_countable_dense A
   have h := hK μ Y (fun u => (hYm u).aemeasurable) hsg D hDc
     (fun δ' => Eventually.of_forall fun ω => iSup_edist_lt_le_of_dense hDd (hYc ω) δ') δ hδ
@@ -213,19 +219,19 @@ theorem exists_outerLIntegral_ladSup_le :
     exact ladVecProc_zero μ e ω
   -- a measurable majorant
   set H : Ω → ℝ≥0∞ := fun ω => ⨆ u ∈ D, ‖Y u ω‖ₑ with hH
-  have hHm : Measurable H := Measurable.biSup D hDc fun u _ => (hYm u).enorm
+  have hHm : Measurable H := Measurable.biSup D hDc fun u _ => (hYm u).eNorm
   have hle : ∀ ω, ladSup Θ x (fun i => e i ω) (ladMean μ e) θ0 (Real.sqrt n) δ ≤ H ω := by
     intro ω
     refine iSup₂_le fun θ hθ => ?_
     set u : A := ⟨ladVec x θ0 θ, θ, hθ, rfl⟩
     have heq : ENNReal.ofReal (Real.sqrt n *
         |ladCentred x (fun i => e i ω) (ladMean μ e) θ0 θ|) = ‖Y u ω‖ₑ := by
-      rw [Real.enorm_eq_ofReal_abs, hY]
+      rw [Real.eNorm_eq_ofReal_abs, hY]
       simp only [ladVecProc, u]
       rw [abs_mul, abs_of_nonneg (Real.sqrt_nonneg _), ladCentred_eq_ladVec]
     rw [heq]
     exact (le_iSup (fun u : A => ‖Y u ω‖ₑ) u).trans
-      (iSup_le_biSup_of_dense hDd (continuous_enorm.comp (hYc ω)))
+      (iSup_le_biSup_of_dense hDd (continuous_eNorm.comp (hYc ω)))
   have hHG : ∀ ω, H ω ≤ ⨆ s, ⨆ t, ⨆ (_ : edist s t ≤ (δ : ℝ≥0∞)), ‖Y s ω - Y t ω‖ₑ := by
     intro ω
     refine iSup₂_le fun u _ => ?_

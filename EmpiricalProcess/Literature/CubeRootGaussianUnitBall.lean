@@ -93,8 +93,10 @@ theorem exists_sourceGaussianUnitBall (Q : Measure E) [IsProbabilityMeasure Q]
           have hh : dist p.2.1 (0 : E) ≤ 1 := p.2.2
           simpa only [dist_zero_right] using hh)).2
     rw [he]
-    exact hC.comp ((continuous_subtype_val.comp continuous_fst).prodMk
-      (continuous_subtype_val.comp continuous_snd))
+    have hi : Continuous (fun p : B0 × B0 => (p.1.1, p.2.1)) :=
+      (continuous_subtypeVal.comp continuous_fst).prodMk (continuous_subtypeVal.comp continuous_snd)
+    have hcomp := hC.comp hi
+    exact hcomp
   have hgX : IsCenteredGaussianProcess (fun s p ↦ X p s) (fun s t ↦ K (jT s) (jT t))
       (ν.prod (gaussianReal 0 1)) := hXg
   obtain ⟨Y, hYm, hYuc, hYr, hYn, hY2, hYg, hYt, hYf⟩ :=
@@ -129,8 +131,8 @@ private theorem continuous_cauchyGaussianCov :
     continuous_const.inner continuous_fst
   have ht : Continuous (fun p : E2 × E2 ↦ ⟪msVecBasis j, p.2⟫) :=
     continuous_const.inner continuous_snd
-  exact continuous_const.mul (((hs.min ht).sub (hs.min continuous_const)).sub
-    (continuous_const.min ht))
+  exact continuous_const.mul (((hs.min ht).sub (hs.min (continuous_const (y := (0 : ℝ))))).sub
+    ((continuous_const (y := (0 : ℝ))).min ht))
 
 private theorem cauchyBall_compactSpace : CompactSpace (Metric.closedBall (0 : E2) 1) :=
   isCompact_iff_compactSpace.mp (isCompact_closedBall (0 : E2) 1)
@@ -140,10 +142,10 @@ private theorem continuous_cauchyBallCov :
       CauchySampling.cauchyGaussianCov p.1.1 p.2.1) := by
   have h1 : Continuous (fun p : Metric.closedBall (0 : E2) 1 ×
       Metric.closedBall (0 : E2) 1 ↦ (p.1.1 : E2)) :=
-    continuous_subtype_val.comp continuous_fst
+    continuous_subtypeVal.comp continuous_fst
   have h2 : Continuous (fun p : Metric.closedBall (0 : E2) 1 ×
       Metric.closedBall (0 : E2) 1 ↦ (p.2.1 : E2)) :=
-    continuous_subtype_val.comp continuous_snd
+    continuous_subtypeVal.comp continuous_snd
   have he : Continuous (fun p : Metric.closedBall (0 : E2) 1 ×
       Metric.closedBall (0 : E2) 1 ↦ ((p.1.1 : E2), (p.2.1 : E2))) := h1.prodMk h2
   simpa only [Function.comp_def] using continuous_cauchyGaussianCov.comp he

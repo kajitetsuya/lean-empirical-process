@@ -190,7 +190,7 @@ theorem lintegral_enorm_rpow_gaussianReal_lt_top {p : ℝ} (hp : 0 ≤ p) (m : �
   rcases hp.eq_or_lt with rfl | hp
   · simp
   have h := (memLp_id_gaussianReal (μ := m) (v := v) p.toNNReal).eLpNorm_lt_top
-  have h' := lintegral_rpow_enorm_lt_top_of_eLpNorm_lt_top (by simpa using hp) (by simp) h
+  have h' := lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top (by simpa using hp) (by simp) h
   simpa [Real.coe_toNNReal _ hp.le] using h'
 
 variable {ι : Type*} {l : Filter ι} {m : ι → ℝ} {v : ι → ℝ≥0}
@@ -263,7 +263,7 @@ theorem tendsto_lintegral_enorm_rpow_gaussianReal
         ≤ ∫⁻ y, 2 ^ p * (‖m i‖ₑ ^ p + ‖Real.sqrt (v i)‖ₑ ^ p * ‖y‖ₑ ^ p) ∂gaussianReal 0 1 := by
           refine lintegral_mono fun y => ?_
           refine (enorm_add_rpow_le _ _ hp.le).trans_eq ?_
-          rw [enorm_mul, ENNReal.mul_rpow_of_nonneg _ _ hp.le]
+          rw [eNorm_mul, ENNReal.mul_rpow_of_nonneg _ _ hp.le]
       _ = 2 ^ p * (‖m i‖ₑ ^ p + ‖Real.sqrt (v i)‖ₑ ^ p * C) := by
           rw [lintegral_const_mul' _ _ (by simp [ENNReal.rpow_eq_top_iff]),
             lintegral_add_left' (by fun_prop), lintegral_const, measure_univ, mul_one,
@@ -271,7 +271,7 @@ theorem tendsto_lintegral_enorm_rpow_gaussianReal
   have hrp : ∀ {a : ι → ℝ}, Tendsto a l (𝓝 0) → Tendsto (fun i => ‖a i‖ₑ ^ p) l (𝓝 0) := by
     intro a ha
     have h1 : Tendsto (fun i => ‖a i‖ₑ) l (𝓝 0) := by
-      simpa [Function.comp_def] using (continuous_enorm.tendsto (0 : ℝ)).comp ha
+      simpa [Function.comp_def] using (continuous_eNorm.tendsto (0 : ℝ)).comp ha
     simpa [ENNReal.zero_rpow_of_pos hp, Function.comp_def] using
       ((ENNReal.continuous_rpow_const (y := p)).tendsto 0).comp h1
   have hlim : Tendsto (fun i => 2 ^ p * (‖m i‖ₑ ^ p + ‖Real.sqrt (v i)‖ₑ ^ p * C)) l (𝓝 0) := by
@@ -340,7 +340,7 @@ theorem isSeparable_setOf_uniformContinuous_of_nets (d : T → T → ℝ≥0∞)
     have h1 := hzE.2 t c htc
     have h2 := hbE.2 t c htc
     have h3 := hzb c hc
-    rw [lp.coeFn_sub, Pi.sub_apply, Real.norm_eq_abs]
+    rw [FunLike.coe_sub, Pi.sub_apply, Real.norm_eq_abs]
     calc |z t - b t| ≤ |z t - z c| + |z c - b c| + |b c - b t| := by
           have := abs_sub_le (z t) (z c) (b t)
           have := abs_sub_le (z c) (b c) (b t)
@@ -466,7 +466,7 @@ theorem measurable_apply_sub_apply (s t : T) : Measurable fun z : LInf T => z s 
 
 theorem incMoment_eq_lintegral_map (ν : Measure (LInf T)) (p : ℝ) (s t : T) :
     incMoment ν p s t = ∫⁻ x, ‖x‖ₑ ^ p ∂(ν.map fun z : LInf T => z s - z t) := by
-  rw [incMoment, lintegral_map (measurable_enorm.pow_const p) (measurable_apply_sub_apply s t)]
+  rw [incMoment, lintegral_map (measurable_eNorm.pow_const p) (measurable_apply_sub_apply s t)]
 
 /-- Gaussian increments have finite absolute moments of every order `p ≥ 0`. -/
 theorem HasGaussianIncrements.incMoment_ne_top {ν : Measure (LInf T)}
@@ -651,7 +651,7 @@ theorem hasGaussianIncrements_gaussianLine (a : LInf T) :
   rw [gaussianLine, Measure.map_map (measurable_apply_sub_apply s t) hc.measurable]
   have : ((fun z : LInf T => z s - z t) ∘ fun x : ℝ => x • a) = fun x => (a s - a t) * x := by
     ext x
-    simp only [Function.comp_apply, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul]
+    simp only [Function.comp_apply, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul]
     ring
   rw [this]
   exact gaussianReal_map_const_mul _

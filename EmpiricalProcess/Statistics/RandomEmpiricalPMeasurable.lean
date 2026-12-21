@@ -83,7 +83,7 @@ omit [MeasurableSpace 𝒳] in
 private theorem enorm_average_sq {n : ℕ} (f : 𝒳 → ℝ) (y : Fin n → 𝒳) :
     ‖∑ i, (n : ℝ)⁻¹ * f (y i) ^ 2‖ₑ =
       ENNReal.ofReal ((n : ℝ)⁻¹ * ∑ i, f (y i) ^ 2) := by
-  rw [← Finset.mul_sum, Real.enorm_eq_ofReal]
+  rw [← Finset.mul_sum, Real.eNorm_eq_ofReal]
   exact mul_nonneg (inv_nonneg.2 (Nat.cast_nonneg n))
     (Finset.sum_nonneg fun i _ => sq_nonneg _)
 
@@ -167,7 +167,7 @@ theorem outerLIntegral_empProcSup_le_uniformEntropy_of_pMeasurable
   · rw [hFt, ENNReal.mul_top (by positivity)]
     exact le_top
   have hF1 : Integrable F P :=
-    (show MemLp F 2 P from lt_top_iff_ne_top.2 hFt).integrable one_le_two
+    ((memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 (lt_top_iff_ne_top.2 hFt)).integrable one_le_two
   have hi : ∀ f ∈ 𝓕, Integrable f P := fun f hf =>
     hF1.mono' (h𝓕.1 f hf).aestronglyMeasurable (Eventually.of_forall fun z => by
       rw [Real.norm_eq_abs]; exact h𝓕F f hf z)

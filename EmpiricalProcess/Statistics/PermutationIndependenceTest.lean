@@ -397,12 +397,12 @@ theorem measurable_permIndepCritVal {n : ℕ} (hf : ∀ a, Measurable (f a))
       (Measurable.of_eval fun a => ?_)
     simp only [permIndepProc]
     refine measurable_const.mul (Measurable.sub ?_ ?_)
-    · exact measurable_const.mul (Finset.measurable_sum _ fun i _ =>
+    · exact measurable_const.mul (Finset.measurable_sum (Finset.univ : Finset (Fin n)) fun i _ =>
         ((hf a).comp (measurable_fst.comp (measurable_pi_apply i))).mul
           ((hg a).comp (measurable_snd.comp (measurable_pi_apply (σ i)))))
-    · exact (measurable_const.mul (Finset.measurable_sum _ fun i _ =>
+    · exact (measurable_const.mul (Finset.measurable_sum (Finset.univ : Finset (Fin n)) fun i _ =>
         (hf a).comp (measurable_fst.comp (measurable_pi_apply i)))).mul
-        (measurable_const.mul (Finset.measurable_sum _ fun i _ =>
+        (measurable_const.mul (Finset.measurable_sum (Finset.univ : Finset (Fin n)) fun i _ =>
           (hg a).comp (measurable_snd.comp (measurable_pi_apply i))))
   unfold permIndepCritVal permIndepSupLaw
   exact measurable_upperQuantile_unifLaw hσ hα1

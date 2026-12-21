@@ -494,7 +494,7 @@ when `K` is compact (and `0` otherwise). -/
 noncomputable def restrictLInf {f : E → ℝ} (hf : Continuous f) (K : Set E) : LInf K :=
   if hK : IsCompact K then
     haveI := isCompact_iff_compactSpace.1 hK
-    continuousMapToLInf ⟨fun s : K => f s, hf.comp continuous_subtype_val⟩
+    continuousMapToLInf ⟨fun s : K => f s, hf.comp continuous_subtypeVal⟩
   else 0
 
 theorem restrictLInf_apply {f : E → ℝ} (hf : Continuous f) {K : Set E} (hK : IsCompact K)
@@ -506,7 +506,7 @@ variable {Ω : Type*} {X : E → Ω → ℝ}
 theorem restrictLInf_path_eq (hXc : ∀ ω, Continuous fun t => X t ω) {K : Set E}
     (hK : IsCompact K) :
     (fun ω => restrictLInf (hXc ω) K) = haveI := isCompact_iff_compactSpace.1 hK
-      fun ω => continuousMapToLInf ⟨fun s : K => X s ω, (hXc ω).comp continuous_subtype_val⟩ := by
+      fun ω => continuousMapToLInf ⟨fun s : K => X s ω, (hXc ω).comp continuous_subtypeVal⟩ := by
   funext ω
   simp [restrictLInf, hK]
 

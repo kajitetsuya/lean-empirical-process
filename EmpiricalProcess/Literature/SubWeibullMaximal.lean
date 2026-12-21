@@ -448,9 +448,9 @@ theorem orliczNorm_psiGBO_finsetSum_le (hα : 1 ≤ α) (hL : 0 ≤ L) {ι : Typ
   have hY := isYoung_psiGBO hα hL
   calc orliczNorm (psiGBO α L) (fun ω => ∑ i ∈ s, X i ω) μ
       ≤ orliczNormENN (psiGBO α L) (fun ω => ∑ i ∈ s, ‖X i ω‖ₑ) μ :=
-        hY.orliczNormENN_mono fun ω => enorm_sum_le s fun i => X i ω
+        hY.orliczNormENN_mono fun ω => eNorm_sum_le s fun i => X i ω
     _ ≤ ∑ i ∈ s, orliczNormENN (psiGBO α L) (fun ω => ‖X i ω‖ₑ) μ :=
-        hY.orliczNormENN_sum_le s fun i hi => (hX i hi).enorm
+        hY.orliczNormENN_sum_le s fun i hi => (hX i hi).eNorm
     _ = ∑ i ∈ s, orliczNorm (psiGBO α L) (X i) μ := rfl
 
 /-- The GBO norm of the zero variable is zero. -/
@@ -765,7 +765,7 @@ theorem orliczNorm_psiGBO_iSup_div_le [IsProbabilityMeasure μ] (hα : 0 < α) (
       _ ≤ ∑' k : ℕ, μ {ω | δ k * (√(t + b k) + L * (t + b k) ^ (1 / α)) ≤ |X k ω|} :=
           measure_iUnion_le _
       _ ≤ ∑' k : ℕ, ENNReal.ofReal (2 * Real.exp (-t)) *
-            ENNReal.ofReal (1 / ((k : ℝ) + 2) ^ 2) := ENNReal.tsum_le_tsum hterm
+            ENNReal.ofReal (1 / ((k : ℝ) + 2) ^ 2) := tsum_le_tsum hterm
       _ = ENNReal.ofReal (2 * Real.exp (-t)) *
             ∑' k : ℕ, ENNReal.ofReal (1 / ((k : ℝ) + 2) ^ 2) := ENNReal.tsum_mul_left
       _ ≤ ENNReal.ofReal (2 * Real.exp (-t)) * 1 :=

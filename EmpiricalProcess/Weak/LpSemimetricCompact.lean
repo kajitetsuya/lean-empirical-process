@@ -47,14 +47,14 @@ theorem tendsto_lintegral_enorm_sub_rpow {α : Type*} [MeasurableSpace α] {μ :
   set c : ℝ≥0∞ := 2 ^ p with hc
   have hcne : c ≠ ∞ := ENNReal.rpow_ne_top_of_nonneg hp.le ENNReal.ofNat_ne_top
   set I := ∫⁻ a, ‖f a‖ₑ ^ p ∂μ with hI
-  have hmF : ∀ n, Measurable fun a => ‖F n a‖ₑ ^ p := fun n => (hF n).enorm.pow_const p
-  have hmf : Measurable fun a => ‖f a‖ₑ ^ p := hf.enorm.pow_const p
+  have hmF : ∀ n, Measurable fun a => ‖F n a‖ₑ ^ p := fun n => (hF n).eNorm.pow_const p
+  have hmf : Measurable fun a => ‖f a‖ₑ ^ p := hf.eNorm.pow_const p
   have hmD : ∀ n, Measurable fun a => ‖F n a - f a‖ₑ ^ p := fun n =>
-    ((hF n).sub hf).enorm.pow_const p
+    ((hF n).sub hf).eNorm.pow_const p
   set B : ℕ → α → ℝ≥0∞ := fun n a => c * (‖F n a‖ₑ ^ p + ‖f a‖ₑ ^ p) with hBdef
   have hle : ∀ n a, ‖F n a - f a‖ₑ ^ p ≤ B n a := fun n a => by
     have := enorm_add_rpow_le (F n a) (-f a) hp.le
-    simpa [sub_eq_add_neg, enorm_neg] using this
+    simpa [sub_eq_add_neg, eNorm_neg] using this
   set b : ℕ → ℝ≥0∞ := fun n => ∫⁻ a, B n a ∂μ with hbdef
   set A : ℝ≥0∞ := c * (I + I) with hA
   have hAne : A ≠ ∞ := ENNReal.mul_ne_top hcne (ENNReal.add_ne_top.2 ⟨hfin, hfin⟩)
@@ -72,12 +72,12 @@ theorem tendsto_lintegral_enorm_sub_rpow {α : Type*} [MeasurableSpace α] {μ :
         (𝓝 (c * (‖f x‖ₑ ^ p + ‖f x‖ₑ ^ p))) := by
       filter_upwards [hlim] with x hx
       have h1 : Tendsto (fun n => ‖F n x‖ₑ ^ p) atTop (𝓝 (‖f x‖ₑ ^ p)) :=
-        (ENNReal.continuous_rpow_const.tendsto _).comp (continuous_enorm.tendsto _ |>.comp hx)
+        (ENNReal.continuous_rpow_const.tendsto _).comp (continuous_eNorm.tendsto _ |>.comp hx)
       have h2 : Tendsto (fun n => ‖F n x - f x‖ₑ ^ p) atTop (𝓝 0) := by
         have : Tendsto (fun n => F n x - f x) atTop (𝓝 0) := by
           simpa using hx.sub_const (f x)
         have h3 := (ENNReal.continuous_rpow_const (y := p)).tendsto _ |>.comp
-          ((continuous_enorm.tendsto _).comp this)
+          ((continuous_eNorm.tendsto _).comp this)
         simpa [Function.comp_def, ENNReal.zero_rpow_of_pos hp] using h3
       have h4 : Tendsto (fun n => B n x) atTop (𝓝 (c * (‖f x‖ₑ ^ p + ‖f x‖ₑ ^ p))) :=
         ENNReal.Tendsto.const_mul (h1.add tendsto_const_nhds) (Or.inr hcne)
@@ -164,7 +164,7 @@ example : Tendsto (fun n : ℕ => ∫⁻ _ : Unit, ‖(1 / ((n : ℝ) + 1)) - 0�
     measurable_const (Eventually.of_forall fun _ => tendsto_one_div_add_atTop_nhds_zero_nat)
     (by
       simp only [lintegral_dirac, ENNReal.rpow_one]
-      have := (continuous_enorm.tendsto (0 : ℝ)).comp tendsto_one_div_add_atTop_nhds_zero_nat
+      have := (continuous_eNorm.tendsto (0 : ℝ)).comp tendsto_one_div_add_atTop_nhds_zero_nat
       simpa [Function.comp_def] using this)
     (by simp)
 

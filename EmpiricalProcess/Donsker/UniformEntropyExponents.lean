@@ -97,7 +97,7 @@ theorem IsFinitelyDiscrete.smul {Q : Measure 𝒳} (hQ : IsFinitelyDiscrete Q) {
 theorem IsFinitelyDiscrete.measure_univ_ne_top {Q : Measure 𝒳} (hQ : IsFinitelyDiscrete Q) :
     Q univ ≠ ⊤ := by
   obtain ⟨m, x, w, rfl⟩ := hQ
-  simp only [Measure.coe_finsetSum, Finset.sum_apply, Measure.smul_apply, measure_univ,
+  simp only [FunLike.coe_sum, Finset.sum_apply, _root_.smul_apply, measure_univ,
     smul_eq_mul, mul_one]
   exact ENNReal.sum_ne_top.2 fun j _ => ENNReal.coe_ne_top
 
@@ -125,7 +125,7 @@ theorem lpPackingNumber_le_finitelyDiscretePackingSup {r : ℝ≥0∞} {R : Meas
   set R' : Measure 𝒳 := k⁻¹ • R with hR'def
   have hRR' : R = k • R' := by rw [hR'def, smul_smul, ENNReal.mul_inv_cancel hk0 hktop, one_smul]
   have hprob : IsProbabilityMeasure R' :=
-    ⟨by rw [hR'def, Measure.smul_apply, smul_eq_mul, ← hkdef, ENNReal.inv_mul_cancel hk0 hktop]⟩
+    ⟨by rw [hR'def, _root_.smul_apply, smul_eq_mul, ← hkdef, ENNReal.inv_mul_cancel hk0 hktop]⟩
   have hR'fd : IsFinitelyDiscrete R' := hR.smul (ENNReal.inv_ne_top.2 hk0)
   have hF' : eLpNorm F r R' ≠ 0 := by
     intro h0
@@ -143,8 +143,8 @@ theorem lpPackingNumber_smul_class (r : ℝ≥0∞) (Q : Measure 𝒳) (𝓕 : S
     (F : 𝒳 → ℝ) {a : ℝ} (ha : a ≠ 0) (c : ℝ≥0∞) :
     lpPackingNumber r Q (c * eLpNorm (a • F) r Q) ((a • ·) '' 𝓕) =
       lpPackingNumber r Q (c * eLpNorm F r Q) 𝓕 := by
-  have hα0 : ‖a‖ₑ ≠ 0 := enorm_ne_zero.2 ha
-  have hαtop : ‖a‖ₑ ≠ ⊤ := enorm_ne_top
+  have hα0 : ‖a‖ₑ ≠ 0 := eNorm_ne_zero.2 ha
+  have hαtop : ‖a‖ₑ ≠ ⊤ := eNorm_ne_top
   have hdiff : ∀ (b : ℝ) (f g : 𝒳 → ℝ), b • f - b • g = b • (f - g) := fun b f g =>
     (smul_sub b f g).symm
   rw [eLpNorm_const_smul]
@@ -180,7 +180,7 @@ theorem lpPackingNumber_smul_class_smul_measure (r : ℝ≥0∞) (Q : Measure �
 theorem eLpNorm_coe_nnreal_eq {μ : Measure 𝒳} {f : 𝒳 → ℝ} (hf : AEStronglyMeasurable f μ)
     {p : ℝ≥0} (hp : p ≠ 0) :
     eLpNorm f p μ = (∫⁻ x, ‖f x‖ₑ ^ (p : ℝ) ∂μ) ^ (1 / (p : ℝ)) := by
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by exact_mod_cast hp) ENNReal.coe_ne_top hf,
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by exact_mod_cast hp) ENNReal.coe_ne_top hf,
     ENNReal.coe_toReal]
 
 /-! ### Problem 2.10.3 -/
@@ -234,10 +234,10 @@ theorem lpPackingNumber_le_withDensity_of_lt (hr : 0 < r) (hrs : r < s) {Q : Mea
           (Q.withDensity fun x => (2 * ‖F x‖ₑ) ^ ((s : ℝ) - r))) 𝓕 := by
   set w : 𝒳 → ℝ≥0∞ := fun x => (2 * ‖F x‖ₑ) ^ ((s : ℝ) - r) with hwdef
   have hsr : (0 : ℝ) ≤ (s : ℝ) - r := sub_nonneg.2 (by exact_mod_cast hrs.le)
-  have hwm : Measurable w := (measurable_const.mul hFm.enorm).pow_const _
+  have hwm : Measurable w := (measurable_const.mul hFm.eNorm).pow_const _
   have hwlt : ∀ᵐ x ∂Q, w x < ⊤ := ae_of_all _ fun x =>
     lt_top_iff_ne_top.2 (ENNReal.rpow_ne_top_of_nonneg hsr
-      (ENNReal.mul_ne_top ENNReal.ofNat_ne_top enorm_ne_top))
+      (ENNReal.mul_ne_top ENNReal.ofNat_ne_top eNorm_ne_top))
   have hac : Q.withDensity w ≪ Q := withDensity_absolutelyContinuous Q w
   have hr0 : r ≠ 0 := hr.ne'
   have hs0 : s ≠ 0 := (hr.trans hrs).ne'
@@ -261,12 +261,12 @@ theorem lpPackingNumber_le_withDensity_of_lt (hr : 0 < r) (hrs : r < s) {Q : Mea
   rw [lintegral_withDensity_eq_lintegral_mul_non_measurable Q hwm hwlt]
   refine lintegral_mono fun x => enorm_rpow_le_mul hrs ?_
   rw [two_mul]
-  calc ‖(f - g) x‖ₑ ≤ ‖f x‖ₑ + ‖g x‖ₑ := by rw [Pi.sub_apply]; exact enorm_sub_le
+  calc ‖(f - g) x‖ₑ ≤ ‖f x‖ₑ + ‖g x‖ₑ := by rw [Pi.sub_apply]; exact eNorm_sub_le
     _ ≤ ‖F x‖ₑ + ‖F x‖ₑ := by
         gcongr
-        · rw [Real.enorm_eq_ofReal_abs, Real.enorm_eq_ofReal_abs]
+        · rw [Real.eNorm_eq_ofReal_abs, Real.eNorm_eq_ofReal_abs]
           exact ENNReal.ofReal_le_ofReal ((hF f hf x).trans (le_abs_self _))
-        · rw [Real.enorm_eq_ofReal_abs, Real.enorm_eq_ofReal_abs]
+        · rw [Real.eNorm_eq_ofReal_abs, Real.eNorm_eq_ofReal_abs]
           exact ENNReal.ofReal_le_ofReal ((hF g hg x).trans (le_abs_self _))
 
 /-- **Problem 2.10.3 in corrected form** (van der Vaart and Wellner (2023), p. 295): for
@@ -287,9 +287,9 @@ theorem finitelyDiscretePackingSup_le_of_lt (hr : 0 < r) (hrs : r < s) {𝓕 : S
   refine iSup_le fun Q => iSup_le fun hQ => iSup_le fun _ => iSup_le fun hFQ => ?_
   set w : 𝒳 → ℝ≥0∞ := fun x => (2 * ‖F x‖ₑ) ^ ((s : ℝ) - r) with hwdef
   have hsr : (0 : ℝ) ≤ (s : ℝ) - r := sub_nonneg.2 (by exact_mod_cast hrs.le)
-  have hwm : Measurable w := (measurable_const.mul hFm.enorm).pow_const _
+  have hwm : Measurable w := (measurable_const.mul hFm.eNorm).pow_const _
   have hwtop : ∀ x, w x ≠ ⊤ := fun x => ENNReal.rpow_ne_top_of_nonneg hsr
-    (ENNReal.mul_ne_top ENNReal.ofNat_ne_top enorm_ne_top)
+    (ENNReal.mul_ne_top ENNReal.ofNat_ne_top eNorm_ne_top)
   have hr0 : r ≠ 0 := hr.ne'
   have hs0 : s ≠ 0 := (hr.trans hrs).ne'
   have hFQm : AEStronglyMeasurable F Q := hFm.aestronglyMeasurable
@@ -344,17 +344,17 @@ theorem lpPackingNumber_le_withDensity_of_pos (hr : 0 < r) (hrs : r < s) {Q : Me
   have hr0' : (0 : ℝ) < r := hr
   have hs0' : (0 : ℝ) < s := hr.trans hrs
   have hsr : (0 : ℝ) < (s : ℝ) - r := sub_pos.2 (by exact_mod_cast hrs)
-  have hF0 : ∀ x, ‖F x‖ₑ ≠ 0 := fun x => enorm_ne_zero.2 (hFpos x).ne'
-  have hwm : Measurable w := hFm.enorm.pow_const _
+  have hF0 : ∀ x, ‖F x‖ₑ ≠ 0 := fun x => eNorm_ne_zero.2 (hFpos x).ne'
+  have hwm : Measurable w := hFm.eNorm.pow_const _
   have hwtop : ∀ x, w x ≠ ⊤ := fun x => by
-    simp only [hwdef, Ne, ENNReal.rpow_eq_top_iff, hF0 x, false_and, enorm_ne_top, false_or,
+    simp only [hwdef, Ne, ENNReal.rpow_eq_top_iff, hF0 x, false_and, eNorm_ne_top, false_or,
       not_false_eq_true]
   have hwlt : ∀ᵐ x ∂Q, w x < ⊤ := ae_of_all _ fun x => lt_top_iff_ne_top.2 (hwtop x)
   have hac : Q.withDensity w ≪ Q := withDensity_absolutelyContinuous Q w
   have hFQ : AEStronglyMeasurable F Q := hFm.aestronglyMeasurable
   -- `w F^t = F^{t + r − s}`
   have hwF : ∀ (t : ℝ) x, w x * ‖F x‖ₑ ^ t = ‖F x‖ₑ ^ ((r : ℝ) - s + t) := fun t x => by
-    rw [hwdef, ← ENNReal.rpow_add _ _ (hF0 x) enorm_ne_top]
+    rw [hwdef, ← ENNReal.rpow_add _ _ (hF0 x) eNorm_ne_top]
   -- `‖F‖_{R,s}^s = ‖F‖_{Q,r}^r`
   have hC : ∫⁻ x, ‖F x‖ₑ ^ (s : ℝ) ∂Q.withDensity w = ∫⁻ x, ‖F x‖ₑ ^ (r : ℝ) ∂Q := by
     rw [lintegral_withDensity_eq_lintegral_mul_non_measurable Q hwm hwlt]
@@ -388,7 +388,7 @@ theorem lpPackingNumber_le_withDensity_of_pos (hr : 0 < r) (hrs : r < s) {Q : Me
       simp
     rw [hA]
     refine (ENNReal.lintegral_mul_le_Lp_mul_Lq _ hpq
-      (hfgR.enorm.pow_const _) ((hFm.enorm.pow_const _).aemeasurable)).trans_eq ?_
+      (hfgR.eNorm.pow_const _) ((hFm.eNorm.pow_const _).aemeasurable)).trans_eq ?_
     have e1 : ∀ x, (‖(f - g) x‖ₑ ^ (r : ℝ)) ^ ((s : ℝ) / r) = ‖(f - g) x‖ₑ ^ (s : ℝ) := fun x => by
       rw [← ENNReal.rpow_mul, mul_div_cancel₀ _ hr0'.ne']
     have e2 : ∀ x, (‖F x‖ₑ ^ ((s : ℝ) - r)) ^ ((s : ℝ) / (s - r)) = ‖F x‖ₑ ^ (s : ℝ) :=
@@ -426,10 +426,10 @@ theorem finitelyDiscretePackingSup_mono (hr : 0 < r) (hrs : r ≤ s) {𝓕 : Set
   · exact le_rfl
   refine iSup_le fun Q => iSup_le fun hQ => iSup_le fun _ => iSup_le fun hFQ => ?_
   set w : 𝒳 → ℝ≥0∞ := fun x => ‖F x‖ₑ ^ ((r : ℝ) - s) with hwdef
-  have hF0 : ∀ x, ‖F x‖ₑ ≠ 0 := fun x => enorm_ne_zero.2 (hFpos x).ne'
-  have hwm : Measurable w := hFm.enorm.pow_const _
+  have hF0 : ∀ x, ‖F x‖ₑ ≠ 0 := fun x => eNorm_ne_zero.2 (hFpos x).ne'
+  have hwm : Measurable w := hFm.eNorm.pow_const _
   have hwtop : ∀ x, w x ≠ ⊤ := fun x => by
-    simp only [hwdef, Ne, ENNReal.rpow_eq_top_iff, hF0 x, false_and, enorm_ne_top, false_or,
+    simp only [hwdef, Ne, ENNReal.rpow_eq_top_iff, hF0 x, false_and, eNorm_ne_top, false_or,
       not_false_eq_true]
   have hFQm : AEStronglyMeasurable F Q := hFm.aestronglyMeasurable
   have hRfd : IsFinitelyDiscrete (Q.withDensity w) := hQ.withDensity hwm hwtop
@@ -441,7 +441,7 @@ theorem finitelyDiscretePackingSup_mono (hr : 0 < r) (hrs : r ≤ s) {𝓕 : Set
     have hEq : ∫⁻ x, (w * fun x => ‖F x‖ₑ ^ (s : ℝ)) x ∂Q = ∫⁻ x, ‖F x‖ₑ ^ (r : ℝ) ∂Q := by
       refine lintegral_congr fun x => ?_
       simp only [hwdef, Pi.mul_apply]
-      rw [← ENNReal.rpow_add _ _ (hF0 x) enorm_ne_top, sub_add_cancel]
+      rw [← ENNReal.rpow_add _ _ (hF0 x) eNorm_ne_top, sub_add_cancel]
     rw [hEq]
     intro h0
     apply hFQ
@@ -466,7 +466,7 @@ variable {Q : Measure 𝒳} [IsProbabilityMeasure Q]
 theorem eLpNorm_one_const_eq_one {p : ℝ≥0∞} (hp : p ≠ 0) :
     eLpNorm (fun _ : 𝒳 => (1 : ℝ)) p Q = 1 := by
   rw [eLpNorm_const _ hp (IsProbabilityMeasure.ne_zero Q), measure_univ, ENNReal.one_rpow,
-    mul_one, enorm_one]
+    mul_one, eNorm_one]
 
 /-- The two members of `{0, 1}` are at `L_p(Q)` distance `1`. -/
 theorem eLpNorm_sub_of_mem_zeroOnePair {p : ℝ≥0∞} (hp : p ≠ 0) {f g : 𝒳 → ℝ}

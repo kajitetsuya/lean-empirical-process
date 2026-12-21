@@ -265,7 +265,9 @@ theorem HadamardDirDiff.limsup_lowerRejection_local_le_of_tendsto
     rw [← ENNReal.limsup_add_of_right_tendsto_zero (hc ε hε)
       (fun n => μ n {ω | r n * (φ (θh n ω) - c₀) < c + ε})]
     refine limsup_le_limsup (Eventually.of_forall fun n => ?_)
-    refine (measure_mono fun ω (hω : _ < ch n ω) => ?_).trans (measure_union_le _ _)
+    refine le_trans (measure_mono ?_) (measure_union_le _ _)
+    intro ω hω
+    change _ < ch n ω at hω
     by_cases h2 : c + ε < ch n ω
     · exact Or.inr h2
     · exact Or.inl (show _ < c + ε from hω.trans_le (not_lt.1 h2))
@@ -637,7 +639,9 @@ theorem derivEstConsistent_intervalRegLowerDerivEst {Ω 𝒳 : Type*} [Measurabl
   obtain ⟨M1, hM1⟩ := hO (η / 4) (by positivity)
   have E1 : ∀ᶠ n in atTop, P {ω | ρ ≤ ‖bh n ω - b₀‖} ≤ ENNReal.ofReal (η / 4) := by
     filter_upwards [hM1, hrinf.eventually_gt_atTop (max (M1 / ρ) 0)] with n hn hrn
-    refine (measure_mono fun ω (hω : ρ ≤ _) => ?_).trans hn
+    refine le_trans (measure_mono ?_) hn
+    intro ω hω
+    change ρ ≤ _ at hω
     show M1 < r n * ‖bh n ω - b₀‖
     have h1 : M1 / ρ < r n := (le_max_left _ _).trans_lt hrn
     have h0 : 0 < r n := (le_max_right _ _).trans_lt hrn
@@ -649,7 +653,10 @@ theorem derivEstConsistent_intervalRegLowerDerivEst {Ω 𝒳 : Type*} [Measurabl
   have hM : 0 ≤ M := le_max_right _ _
   have E2 : ∀ᶠ n in atTop, P {ω | M < r n * ‖bh n ω - b₀‖} ≤ ENNReal.ofReal (η / 4) :=
     hM0.mono fun n hn =>
-      (measure_mono fun ω (h : M < _) => (le_max_left M0 0).trans_lt h).trans hn
+      le_trans (measure_mono (by
+        intro ω h
+        simp only [Set.mem_ofPred_eq] at h ⊢
+        exact (le_max_left M0 0).trans_lt h)) hn
   -- (3) the misclassification weights are small
   set t := ε / (8 * R) with htdef
   have ht : 0 < t := by positivity
@@ -770,7 +777,7 @@ theorem continuous_intervalRegLowerDerivEst (Z : ℕ → F) (Yl Yu : ℕ → ℝ
     (κ r : ℝ) (b v : F) : Continuous (intervalRegLowerDerivEst Z Yl Yu B n κ r b v) := by
   unfold intervalRegLowerDerivEst
   exact ((linfEval ℝ B b).continuous.comp continuous_snd).add (continuous_const.mul
-    (continuous_finsetSum _ fun i _ => (continuous_fst.inner continuous_const).mul
+    (continuous_finsetSum (Finset.range n) fun i _ => (continuous_fst.inner (continuous_const (y := Z i))).mul
       continuous_const))
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {Z : Ω → F} {Yl Yu : Ω → ℝ}
@@ -1017,7 +1024,7 @@ theorem intervalRegression_limsup_lowerRejection_inf'_genInv_example {a : ℝ} (
     rw [ZEstimator.mem_evalContSubmodule_linfEval_iff (by norm_num)]
     have : ⇑g = Subtype.val := funext hg
     rw [this]
-    exact continuous_subtype_val.continuousAt
+    exact continuous_subtypeVal.continuousAt
   have hXc : Continuous X :=
     ((fstLineMap _).continuous.comp (continuous_const.max (continuous_id.min
       continuous_const))).add continuous_const

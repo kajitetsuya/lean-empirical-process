@@ -97,9 +97,9 @@ private theorem subtraction_packing_product (Q : Measure X)
         (∫⁻ x, 4 * ‖F x + M‖ₑ ^ (2 : ℝ) ∂Q) ^ (1 / 2 : ℝ) :=
           ENNReal.rpow_le_rpow (lintegral_mono hpt) (by norm_num)
       _ = 2 * eLpNorm (fun x => F x + M) 2 Q := by
-        rw [lintegral_const_mul _ (hGm.enorm.pow_const _),
+        rw [lintegral_const_mul _ (hGm.eNorm.pow_const _),
           ENNReal.mul_rpow_of_nonneg _ _ (by norm_num : (0 : ℝ) ≤ 1 / 2),
-          eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top
+          eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
             hGm.aestronglyMeasurable]
         have h4 : (4 : ℝ≥0∞) ^ (1 / 2 : ℝ) = 2 := by
           rw [show (4 : ℝ≥0∞) = 2 ^ (2 : ℝ) by norm_num, ← ENNReal.rpow_mul]
@@ -149,7 +149,8 @@ theorem lpPackingNumber_centeredClass_le_product
       image2 (fun f g : X → ℝ => f - g) A B := by
     rintro _ ⟨f, hf, rfl⟩
     have hf2 : MemLp f 2 P :=
-      (eLpNorm_mono_real (hAm f hf).aestronglyMeasurable (hAF f hf)).trans_lt hF2
+      (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 <|
+        (eLpNorm_mono_real (hAm f hf).aestronglyMeasurable (hAF f hf)).trans_lt hF2.eLpNorm_lt_top
     have hi := hf2.integrable one_le_two
     have hFi := hF2.integrable one_le_two
     have hmean : |∫ y, f y ∂P| ≤ M := by
@@ -162,7 +163,7 @@ theorem lpPackingNumber_centeredClass_le_product
     (subtraction_packing_product Q hAm hBm hFm hF0 hM ε)
   have hnorm : eLpNorm (fun _ : X => M) 2 Q = ENNReal.ofReal M := by
     rw [eLpNorm_const _ two_ne_zero (IsProbabilityMeasure.ne_zero Q), measure_univ,
-      ENNReal.one_rpow, mul_one, Real.enorm_eq_ofReal hM]
+      ENNReal.one_rpow, mul_one, Real.eNorm_eq_ofReal hM]
   simpa only [hnorm] using h
 
 end EmpiricalProcess

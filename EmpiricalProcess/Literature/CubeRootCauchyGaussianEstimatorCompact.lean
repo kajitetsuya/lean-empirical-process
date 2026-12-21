@@ -41,7 +41,7 @@ noncomputable def remotePoint : E2 := (3 : ℝ) • msVecBasis 0
 /-- The parameter set is the closed unit ball together with the remote point.
 Local ingredient for Cattaneo, Jansson and Nagasawa (2020), display (9), p.2210,
 and supplement Condition MS(iii)/Corollary MS, pp.14–17. -/
-def disconnectedTheta : Set E2 := closedBall (0 : E2) 1 ∪ {remotePoint}
+noncomputable def disconnectedTheta : Set E2 := closedBall (0 : E2) 1 ∪ {remotePoint}
 
 /-- The union of the closed unit ball and the remote singleton is compact.
 Local ingredient for Cattaneo, Jansson and Nagasawa (2020), display (9), p.2210,
@@ -133,11 +133,11 @@ theorem measurable_finiteWinner (hat : ∀ n, (Fin n → ZMS) → E2)
     (hm : ∀ n, Measurable (hat n)) (n : ℕ) : Measurable (finiteWinner hat n) := by
   classical
   have hOld : Measurable (fun x ↦ tiltedMean n x (hat n x)) := by
-    exact measurable_const.mul (Finset.measurable_sum _ fun i _ ↦
+    exact measurable_const.mul (Finset.measurable_sum (Finset.univ : Finset (Fin n)) fun i _ ↦
       measurable_adaptive_msTiltCrit (hat n) (hm n)
         (fun x ↦ x i) (measurable_pi_apply i))
   have hRemote : Measurable (fun x ↦ tiltedMean n x remotePoint) := by
-    exact measurable_const.mul (Finset.measurable_sum _ fun i _ ↦
+    exact measurable_const.mul (Finset.measurable_sum (Finset.univ : Finset (Fin n)) fun i _ ↦
       (measurable_msTiltCrit 0 remotePoint).comp (measurable_pi_apply i))
   exact Measurable.ite (measurableSet_lt hOld hRemote) measurable_const (hm n)
 

@@ -191,7 +191,7 @@ theorem classification_rate_nested_boundedAway {Ω X : Type*}
 noncomputable def realThresholdClassifier (t x : ℝ) : Bool := decide (x < t)
 
 /-- All lower-threshold classifiers whose parameters lie in `[a,b]`. -/
-def realThresholdClass (a b : ℝ) : Set (ℝ → Bool) := realThresholdClassifier '' Icc a b
+noncomputable def realThresholdClass (a b : ℝ) : Set (ℝ → Bool) := realThresholdClassifier '' Icc a b
 
 theorem realThresholdClass_nonempty {a b : ℝ} (hab : a ≤ b) :
     (realThresholdClass a b).Nonempty :=

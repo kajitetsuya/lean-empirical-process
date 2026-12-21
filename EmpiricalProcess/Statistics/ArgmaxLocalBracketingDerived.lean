@@ -276,7 +276,7 @@ private theorem lbd_ae_luc_of_marginals {Ω : Type*} [MeasurableSpace Ω] {P : M
     intro j
     set T := Metric.closedBall (0 : E) j with hT
     set Cs : Set E := {c | c ∈ C ∧ ‖c‖ ≤ j} with hCs
-    have : Countable Cs := (hC.mono fun c hc => hc.1).to_subtype
+    have : Countable Cs := (hC.mono (show Cs ⊆ C from fun _ hc => hc.1)).to_subtype
     set ι : Cs → T := fun c => ⟨c.1, mem_closedBall_zero_iff.2 c.2.2⟩ with hι
     set Ψ : Ω → (Cs → ℝ) := fun ω c => Y c.1 ω with hΨdef
     set Φ : LInf T → (Cs → ℝ) := fun z c => z (ι c) with hΦdef
@@ -440,7 +440,8 @@ private theorem lbd_exists_continuous_increment [ProperSpace E] (P : Measure �
   have hY := lbd_isCenteredGaussianProcess_sub hG hGmean
   have hYm : ∀ h, Measurable fun ω => G ω h - G ω 0 := fun h => (hGm h).sub (hGm 0)
   have hM2 : ∀ δ, 0 < δ → δ < δ0 → MemLp (M δ) 2 P := fun δ h1 h2 =>
-    lt_of_le_of_lt (hMφ δ h1 h2) ENNReal.ofReal_lt_top
+    (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2
+      (lt_of_le_of_lt (hMφ δ h1 h2) ENNReal.ofReal_lt_top)
   have hν : ∀ j : ℕ, ∃ ν : Measure (LInf (Metric.closedBall (0 : E) j)),
       (∀ (k : ℕ) (c : Fin k → Metric.closedBall (0 : E) j), ν.map (coordVec c) =
         multivariateGaussian 0 (Matrix.of fun i l =>
@@ -873,7 +874,8 @@ theorem exists_weakConv_argmax_of_normalizedLocalBracketing [ProperSpace E] [Mea
   have hθ0' : θ0 ∈ Θ' := mem_of_mem_nhds hΘ'
   have hmint' : ∀ θ ∈ Θ', Integrable (m θ) P := fun θ h => hmint θ h.1
   have hM2 : ∀ δ, 0 < δ → δ < δ0 → MemLp (M δ) 2 P := fun δ h1 h2 =>
-    lt_of_le_of_lt (hMφ δ h1 h2) ENNReal.ofReal_lt_top
+    (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2
+      (lt_of_le_of_lt (hMφ δ h1 h2) ENNReal.ofReal_lt_top)
   have hδ2 : 0 < δ0 / 2 := half_pos hδ0
   have hδ2' : δ0 / 2 < δ0 := half_lt_self hδ0
   have hM0 : ∀ z, 0 ≤ M (δ0 / 2) z := fun z => by
@@ -1130,7 +1132,7 @@ private theorem lbd_one_le_gaussMeanRateConst : 1 ≤ gaussMeanRateConst := by
 private theorem lbd_gm_three_mul_le_eLpNorm {δ : ℝ} (hδ : 0 < δ) :
     ENNReal.ofReal (3 * δ) ≤
       eLpNorm (δ • fun x : ℝ => |x| + 3) 2 (gaussianReal 0 1) := by
-  rw [eLpNorm_const_smul, Real.enorm_eq_ofReal hδ.le, mul_comm, ENNReal.ofReal_mul hδ.le]
+  rw [eLpNorm_const_smul, Real.eNorm_eq_ofReal hδ.le, mul_comm, ENNReal.ofReal_mul hδ.le]
   gcongr
   have h1 : eLpNorm (fun _ : ℝ => (3 : ℝ)) 2 (gaussianReal 0 1) ≤
       eLpNorm (fun x : ℝ => |x| + 3) 2 (gaussianReal 0 1) :=
@@ -1140,7 +1142,7 @@ private theorem lbd_gm_three_mul_le_eLpNorm {δ : ℝ} (hδ : 0 < δ) :
       linarith [abs_nonneg x]
   refine le_trans (le_of_eq ?_) h1
   rw [eLpNorm_const _ two_ne_zero (IsProbabilityMeasure.ne_zero _), measure_univ,
-    ENNReal.one_rpow, mul_one, Real.enorm_eq_ofReal (by norm_num)]
+    ENNReal.one_rpow, mul_one, Real.eNorm_eq_ofReal (by norm_num)]
 
 private theorem lbd_gm_tendsto_integral_sq_div (g h : ℝ) :
     Tendsto (fun δ : ℝ => (∫ x, (gaussMeanCrit (0 + δ • g) x - gaussMeanCrit (0 + δ • h) x) ^ 2

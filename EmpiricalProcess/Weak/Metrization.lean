@@ -165,7 +165,7 @@ theorem WeakConv.tendsto_innerExp {D : Type*} [TopologicalSpace D] [MeasurableSp
     {X : ∀ i, Ω i → D} {L : Measure D} (h : WeakConv μ X l L) (f : D →ᵇ ℝ) :
     Tendsto (fun i => innerExp (μ i) fun ω => f (X i ω)) l (𝓝 (∫ x, f x ∂L)) := by
   have h2 := (h (-f)).neg
-  simp only [BoundedContinuousFunction.coe_neg, Pi.neg_apply, integral_neg, neg_neg] at h2
+  simp only [FunLike.coe_neg, Pi.neg_apply, integral_neg, neg_neg] at h2
   exact h2
 
 /-- A continuous function bounded by `M` is integrable for a finite Borel measure. -/

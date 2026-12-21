@@ -225,7 +225,7 @@ theorem exists_packingNumber_le_of_uniformPreGaussian_example {ε : ℝ≥0} (h�
       simp
     calc ∫⁻ z, ‖z‖ₑ ∂gaussianLineLaw b
         = ∫⁻ r, ‖r • b‖ₑ ∂gaussianReal 0 1 :=
-          lintegral_map measurable_enorm (measurable_smul_line b)
+          lintegral_map measurable_eNorm (measurable_smul_line b)
       _ ≤ ∫⁻ r, (2 + 2 * ENNReal.ofReal (r ^ 2)) ∂gaussianReal 0 1 := by
           refine lintegral_mono fun r => ?_
           rw [← ofReal_norm, norm_smul, Real.norm_eq_abs, ← ENNReal.ofReal_ofNat 2,

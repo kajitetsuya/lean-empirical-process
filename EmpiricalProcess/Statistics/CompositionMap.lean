@@ -208,8 +208,8 @@ theorem hasFDerivWithinAt_compMapLInf {g g' : ℝ → ℝ} {S : Set ℝ} {A : LI
   have e : (compMapLInf g B - compMapLInf g A - ContinuousLinearMap.mul ℝ (LInf X)
       (linfOfFun fun x => g' (A x)) (B - A)) x =
         g (B x) - g (A x) - g' (A x) * (B x - A x) := by
-    rw [lp.coeFn_sub, Pi.sub_apply, lp.coeFn_sub, Pi.sub_apply, ContinuousLinearMap.mul_apply',
-      lp.infty_coeFn_mul, Pi.mul_apply, hm, hφA, hφB, lp.coeFn_sub, Pi.sub_apply]
+    rw [FunLike.coe_sub, Pi.sub_apply, FunLike.coe_sub, Pi.sub_apply, ContinuousLinearMap.mul_apply',
+      FunLike.coe_mul, Pi.mul_apply, hm, hφA, hφB, FunLike.coe_sub, Pi.sub_apply]
   rw [e, Real.norm_eq_abs]
   exact hpt x
 

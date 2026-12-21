@@ -357,7 +357,7 @@ theorem isClosed_argmaxTiltBoundedAttained (H : E →L[ℝ] E →L[ℝ] ℝ) (n 
   let K := Metric.closedBall (0 : E) (n : ℝ)
   let _ : CompactSpace K := isCompact_iff_compactSpace.mp (isCompact_closedBall _ _)
   have hc : Continuous (fun z : (C(E, ℝ) × E) × K ↦ (z.1, (z.2 : E))) :=
-    continuous_fst.prodMk (continuous_subtype_val.comp continuous_snd)
+    continuous_fst.prodMk (continuous_subtypeVal.comp continuous_snd)
   exact isClosedMap_fst_of_compactSpace _
     ((isClosed_argmaxTiltMaxRelation H).preimage hc)
 
@@ -378,9 +378,9 @@ theorem isClosed_argmaxTiltBoundedMultiple (H : E →L[ℝ] E →L[ℝ] ℝ) (n 
   let K := Metric.closedBall (0 : E) (n : ℝ)
   let _ : CompactSpace K := isCompact_iff_compactSpace.mp (isCompact_closedBall _ _)
   have h1 : Continuous (fun z : (C(E, ℝ) × E) × (K × K) ↦ (z.1, (z.2.1 : E))) :=
-    continuous_fst.prodMk (continuous_subtype_val.comp continuous_snd.fst)
+    continuous_fst.prodMk (continuous_subtypeVal.comp continuous_snd.fst)
   have h2 : Continuous (fun z : (C(E, ℝ) × E) × (K × K) ↦ (z.1, (z.2.2 : E))) :=
-    continuous_fst.prodMk (continuous_subtype_val.comp continuous_snd.snd)
+    continuous_fst.prodMk (continuous_subtypeVal.comp continuous_snd.snd)
   have hd : IsClosed {z : (C(E, ℝ) × E) × (K × K) |
       1 / ((k : ℝ) + 1) ≤ dist (z.2.1 : E) (z.2.2 : E)} :=
     isClosed_le continuous_const (by fun_prop)
@@ -576,9 +576,9 @@ theorem ae_existsUnique_argmax_of_wholeIncrements (hFm : Measurable F)
   let _ : SigmaFinite ν := by dsimp only [ν]; infer_instance
   have hν : ν ≠ 0 := by
     intro hz
-    have hm : ν (_root_.parallelepiped b) = 1 := b.addHaar_self
+    have hm : ν (_root_.parallelepiped ℝ b) = 1 := b.addHaar_self
     rw [hz] at hm
-    exact zero_ne_one (by simpa only [Measure.coe_zero, Pi.zero_apply] using hm)
+    exact zero_ne_one (by simpa only [FunLike.coe_zero, Pi.zero_apply] using hm)
   let _ : NeZero ν := ⟨hν⟩
   have hJoint : MeasurableSet {z : A × E | (F z.1, z.2) ∈ argmaxTiltUniqueEvent H} :=
     (measurableSet_argmaxTiltUniqueEvent H).preimage

@@ -290,7 +290,7 @@ private theorem lud_ae_luc_of_marginals {Ω : Type*} [MeasurableSpace Ω] {P : M
     intro j
     set T := Metric.closedBall (0 : E) j with hT
     set Cs : Set E := {c | c ∈ C ∧ ‖c‖ ≤ j} with hCs
-    have : Countable Cs := (hC.mono fun c hc => hc.1).to_subtype
+    have : Countable Cs := (hC.mono (show Cs ⊆ C from fun _ hc => hc.1)).to_subtype
     set ι : Cs → T := fun c => ⟨c.1, mem_closedBall_zero_iff.2 c.2.2⟩ with hι
     set Ψ : Ω → (Cs → ℝ) := fun ω c => Y c.1 ω with hΨdef
     set Φ : LInf T → (Cs → ℝ) := fun z c => z (ι c) with hΦdef
@@ -369,7 +369,7 @@ private theorem lud_exists_law (P : Measure 𝒳) [IsProbabilityMeasure P] {K : 
   have : Nonempty K := hne.to_subtype
   have hT : TotallyBounded (univ : Set K) := (isCompact_iff_isCompact_univ.1 hK).totallyBounded
   obtain ⟨F, -, hfF, ⟨Cb, hFb⟩, -, -⟩ := hf.exists_envelope
-  have hF2 : ∀ n, MemLp (F n) 2 P := fun n => lt_of_le_of_lt (hFb n) ENNReal.coe_lt_top
+  have hF2 : ∀ n, MemLp (F n) 2 P := fun n => (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 (lt_of_le_of_lt (hFb n) ENNReal.coe_lt_top)
   have hmem : ∀ n (x : Fin n → 𝒳), Memℓp (fun t : K => (Real.sqrt n)⁻¹ *
       ∑ i, (f n t (x i) - ∫ z, f n t z ∂P)) ⊤ := by
     intro n x
@@ -497,7 +497,8 @@ private theorem lud_exists_continuous_increment [ProperSpace E] (P : Measure �
   have hY := lud_isCenteredGaussianProcess_sub hG hGmean
   have hYm : ∀ h, Measurable fun ω => G ω h - G ω 0 := fun h => (hGm h).sub (hGm 0)
   have hM2 : ∀ δ, 0 < δ → δ < δ0 → MemLp (M δ) 2 P := fun δ h1 h2 =>
-    lt_of_le_of_lt (hMφ δ h1 h2) ENNReal.ofReal_lt_top
+    (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2
+      (lt_of_le_of_lt (hMφ δ h1 h2) ENNReal.ofReal_lt_top)
   have hν : ∀ j : ℕ, ∃ ν : Measure (LInf (Metric.closedBall (0 : E) j)),
       (∀ (k : ℕ) (c : Fin k → Metric.closedBall (0 : E) j), ν.map (coordVec c) =
         multivariateGaussian 0 (Matrix.of fun i l =>
@@ -724,7 +725,8 @@ theorem boundedOuterProb_rate_of_normalizedLocalUniformEntropy (P : Measure 𝒳
   have hmemΘ : ∀ θ : E, ‖θ - θ0‖ < η' → θ ∈ Θ := fun θ h =>
     hball (Metric.mem_ball.2 (by rw [dist_eq_norm]; exact h.trans_le hη'ε))
   have hM2 : ∀ δ, 0 < δ → δ < δ0 → MemLp (M δ) 2 P := fun δ h1 h2 =>
-    lt_of_le_of_lt (hMφ δ h1 h2) ENNReal.ofReal_lt_top
+    (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2
+      (lt_of_le_of_lt (hMφ δ h1 h2) ENNReal.ofReal_lt_top)
   set m' : E → 𝒳 → ℝ := fun θ => if θ ∈ Θ then m θ else m θ0 with hm'def
   have hm' : ∀ θ ∈ Θ, m' θ = m θ := fun θ h => by simp [hm'def, h]
   have hint' : ∀ θ, Integrable (m' θ) P := fun θ => by
@@ -1009,7 +1011,8 @@ theorem exists_weakConv_argmax_of_normalizedLocalUniformEntropy [ProperSpace E]
   have hΘ'Θ : Θ' ⊆ Θ := inter_subset_left
   have hmint' : ∀ θ ∈ Θ', Integrable (m θ) P := fun θ h => hmint θ h.1
   have hM2 : ∀ δ, 0 < δ → δ < δ0 → MemLp (M δ) 2 P := fun δ h1 h2 =>
-    lt_of_le_of_lt (hMφ δ h1 h2) ENNReal.ofReal_lt_top
+    (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2
+      (lt_of_le_of_lt (hMφ δ h1 h2) ENNReal.ofReal_lt_top)
   have hδ2 : 0 < δ0 / 2 := half_pos hδ0
   have hδ2' : δ0 / 2 < δ0 := half_lt_self hδ0
   have hM0 : ∀ z, 0 ≤ M (δ0 / 2) z := fun z => by

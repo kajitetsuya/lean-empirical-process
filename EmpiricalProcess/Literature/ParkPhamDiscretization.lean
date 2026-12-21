@@ -509,7 +509,7 @@ noncomputable def exRampFn (n : ℕ) : unitInterval → ℝ≥0 :=
 
 /-- The countably infinite class `{f_n : n ∈ ℕ}`; its supremum `1 + x` is not attained at
 any `x > 0`. -/
-def exRampClass : Set (unitInterval → ℝ≥0) := Set.range exRampFn
+noncomputable def exRampClass : Set (unitInterval → ℝ≥0) := Set.range exRampFn
 
 lemma coe_exRampFn (n : ℕ) (x : unitInterval) :
     (exRampFn n x : ℝ) = 1 + (n : ℝ) / ((n : ℝ) + 1) * x := by
@@ -520,7 +520,7 @@ private lemma natCast_div_succ (n : ℕ) : (n : ℝ) / ((n : ℝ) + 1) = 1 - 1 /
   ring
 
 lemma measurable_exRampFn (n : ℕ) : Measurable (exRampFn n) :=
-  measurable_const.add (measurable_const.mul measurable_subtype_coe.real_toNNReal)
+  measurable_const.add (measurable_const.mul measurable_subtypeVal.real_toNNReal)
 
 lemma exRampFn_le_two (n : ℕ) (x : unitInterval) : exRampFn n x ≤ 2 := by
   rw [← NNReal.coe_le_coe, coe_exRampFn, natCast_div_succ]
@@ -635,7 +635,7 @@ noncomputable def exStepFn (n : ℕ) : unitInterval → ℝ≥0 :=
 
 /-- The countably infinite class `{f_n : n ∈ ℕ}`; its supremum `2 · 1_{[0, 1/2000]}` is not
 attained on `[0, 1/2000]`. -/
-def exStepClass : Set (unitInterval → ℝ≥0) := Set.range exStepFn
+noncomputable def exStepClass : Set (unitInterval → ℝ≥0) := Set.range exStepFn
 
 lemma coe_exStepFn_of_mem (n : ℕ) {x : unitInterval} (hx : x ∈ Set.Iic exStepPt) :
     (exStepFn n x : ℝ) = 1 + (n : ℝ) / ((n : ℝ) + 1) := by

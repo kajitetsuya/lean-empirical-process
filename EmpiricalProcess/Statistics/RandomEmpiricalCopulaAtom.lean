@@ -95,7 +95,7 @@ noncomputable def copulaAtomLaw : Measure (Fin 1 → ℝ) :=
   (2 : ℝ≥0∞)⁻¹ • (Measure.dirac 0 + Measure.dirac 1)
 
 instance : IsProbabilityMeasure copulaAtomLaw := ⟨by
-  simp only [copulaAtomLaw, Measure.smul_apply, Measure.add_apply, measure_univ, smul_eq_mul]
+  simp only [copulaAtomLaw, _root_.smul_apply, _root_.add_apply, measure_univ, smul_eq_mul]
   rw [one_add_one_eq_two, ENNReal.inv_mul_cancel two_ne_zero ENNReal.ofNat_ne_top]⟩
 
 /-- `∫ F dP₀ = (F(0) + F(1))/2` for every `F`. -/
@@ -307,7 +307,7 @@ variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {X : ℕ → Ω →
 /-- The fraction `s` is measurable in the sample. -/
 theorem measurable_copulaAtomFrac (hX : ∀ i, Measurable (X i)) (n : ℕ) :
     Measurable fun ω => copulaAtomFrac (fun i : Fin n => X i ω) :=
-  measurable_const.mul (Finset.measurable_sum _ fun i _ =>
+  measurable_const.mul (Finset.measurable_sum (Finset.univ : Finset (Fin n)) fun i _ =>
     (measurable_one.indicator measurableSet_Iic).comp ((measurable_pi_apply 0).comp (hX i)))
 
 /-- Almost surely every observation is `0` or `1`. -/
@@ -368,12 +368,12 @@ theorem copulaAtom_eventually_lt_measure [IsProbabilityMeasure μ] (hX : ∀ i, 
   have hclt := tendstoInDistribution_inv_sqrt_mul_sum (P' := gaussianReal 0 1) (Y := id)
     HasLaw.id h0 h1 hind' hid'
   set G : Set ℝ := {y | 1 / 2 < |y| ∧ |y| < 2} with hG
-  have hGo : IsOpen G := (isOpen_lt continuous_const continuous_abs).inter
-    (isOpen_lt continuous_abs continuous_const)
+  have hGo : IsOpen G := (isOpen_lt (continuous_const (y := (1 / 2 : ℝ))) continuous_abs).inter
+    (isOpen_lt continuous_abs (continuous_const (y := (2 : ℝ))))
   have hlim := ProbabilityMeasure.le_liminf_measure_open_of_tendsto hclt.tendsto hGo
   set S : ℕ → Ω → ℝ := fun n ω => (Real.sqrt n)⁻¹ * ∑ k ∈ Finset.range n, ξ k ω with hS
   have hSm : ∀ n, Measurable (S n) := fun n =>
-    measurable_const.mul (Finset.measurable_sum _ fun k _ => hgm.comp (hX k))
+    measurable_const.mul (Finset.measurable_sum (Finset.range n) fun k _ => hgm.comp (hX k))
   have hlim' : gaussianReal 0 1 G ≤ liminf (fun n => μ.map (S n) G) atTop := by
     simpa using hlim
   have hpos : 0 < gaussianReal 0 1 G := by
@@ -514,7 +514,7 @@ private theorem infDist_iUnion_tail_eq_zero (z : LInf ℕ) {A : ℝ} (hA : 0 ≤
   obtain ⟨M, hM⟩ := exists_nat_gt (A / δ)
   set t : LInf ℕ := ∑ k ∈ Finset.range M, lp.single ∞ k (z k) with ht
   have htj : ∀ j, t j = if j ∈ Finset.range M then z j else 0 := fun j => by
-    rw [ht, lp.coeFn_sum, Finset.sum_apply]
+    rw [ht, FunLike.coe_sum, Finset.sum_apply]
     simp only [lp.single_apply]
     exact Finset.sum_pi_single j (fun k => z k) _
   have htU : t ∈ ⋃ M : ℕ, {y : LInf ℕ | ∀ k, M ≤ k → y k = 0} :=
@@ -526,7 +526,7 @@ private theorem infDist_iUnion_tail_eq_zero (z : LInf ℕ) {A : ℝ} (hA : 0 ≤
   refine (infDist_le_dist_of_mem htU).trans ?_
   rw [dist_eq_norm, zero_add]
   refine lp.norm_le_of_forall_le hδ.le fun j => ?_
-  rw [lp.coeFn_sub, Pi.sub_apply, htj]
+  rw [FunLike.coe_sub, Pi.sub_apply, htj]
   split_ifs with hj
   · simp [hδ.le]
   · rw [sub_zero, Real.norm_eq_abs]
@@ -546,7 +546,7 @@ private theorem abs_le_infDist_tail (z : LInf ℕ) {M k : ℕ} (hk : M ≤ k) :
     ⟨0, fun j _ => rfl⟩).2 fun y hy => ?_
   rw [dist_eq_norm]
   have := lp.norm_apply_le_norm ENNReal.top_ne_zero (z - y) k
-  rwa [lp.coeFn_sub, Pi.sub_apply, hy k hk, sub_zero, Real.norm_eq_abs] at this
+  rwa [FunLike.coe_sub, Pi.sub_apply, hy k hk, sub_zero, Real.norm_eq_abs] at this
 
 /-- The deterministic lower bound behind the escape of mass: for `m ≥ 8`,
 `1/4 < |r(s − 1/2)| < 1` and `m²/(12r²) + 1/r ≤ 1/32`,
@@ -752,7 +752,8 @@ theorem not_weakConv_copulaSmooth_copulaAtom [IsProbabilityMeasure μ]
           |Real.sqrt n * (copulaAtomFrac (fun i : Fin n => X i ω) - 1 / 2)| :=
         continuous_abs.measurable.comp
           (measurable_const.mul ((measurable_copulaAtomFrac hX n).sub measurable_const))
-      exact (measurableSet_lt measurable_const hf).inter (measurableSet_lt hf measurable_const)
+      exact (measurableSet_lt (measurable_const (a := (1 / 4 : ℝ))) hf).inter
+        (measurableSet_lt hf (measurable_const (a := (1 : ℝ))))
     set T : Ω → ℝ := (E ∩ Ω₀).indicator fun _ => (1 / 16 : ℝ) with hT
     have hTle : T ≤ fun ω => copulaAtomCutoff (S M) (1 / 16) (C n ω) := by
       intro ω
@@ -937,14 +938,14 @@ theorem copulaAtomSin_hypotheses :
       ‖copulaAtomSinFDeriv k u - copulaAtomSinFDeriv k v‖ ≤ ε := by
   refine ⟨hasFDerivAt_copulaAtomSin, continuous_copulaAtomSinFDeriv,
     norm_copulaAtomSinFDeriv_le, fun k u => (abs_copulaAtomSin_le k u).trans ?_,
-    fun R => tendsto_uniformEntropyIntegral_copulaAtomSin measurable_subtype_coe, ?_,
+    fun R => tendsto_uniformEntropyIntegral_copulaAtomSin measurable_subtypeVal, ?_,
     not_equicontinuous_copulaAtomSinFDeriv⟩
   · rw [div_le_one (by positivity)]
     linarith [(Nat.cast_nonneg k : (0 : ℝ) ≤ k)]
   · exact (uniformEntropyIntegral_range_le_of_abs_le
       (f := fun k (u : (univ.pi fun _ => Icc (0 : ℝ) 1 : Set (Fin 1 → ℝ))) =>
         copulaAtomSin k u)
-      (fun k => (continuous_copulaAtomSin k).measurable.comp measurable_subtype_coe)
+      (fun k => (continuous_copulaAtomSin k).measurable.comp measurable_subtypeVal)
       (fun k x => abs_copulaAtomSin_le k _) 1).trans_lt ENNReal.ofReal_lt_top
 
 end Hypotheses
@@ -1077,7 +1078,7 @@ theorem not_weakConv_copulaAtom_of_centring_nonpos [IsProbabilityMeasure μ]
         have hy' : y 0 ≤ R := hy
         rw [dist_eq_norm]
         have h1 := lp.norm_apply_le_norm ENNReal.top_ne_zero (C n ω - y) 0
-        rw [lp.coeFn_sub, Pi.sub_apply, Real.norm_eq_abs] at h1
+        rw [FunLike.coe_sub, Pi.sub_apply, Real.norm_eq_abs] at h1
         have h2 := le_abs_self (C n ω 0 - y 0)
         linarith [hlow n hn0 ω hω]
       · rw [indicator_of_notMem hω, copulaAtomCutoff_apply]

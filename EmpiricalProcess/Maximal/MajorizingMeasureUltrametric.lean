@@ -99,13 +99,13 @@ theorem admissibleInf_le_of_lipschitzWith (e : U ≃ T) (he : LipschitzWith 1 e)
       fun j hj => by rw [e.injective.encard_image]; exact hS.2 j hj⟩
   refine (iInf₂_le _ hS').trans (add_le_add ?_ ?_)
   · rw [← e.iSup_comp]
-    refine iSup_mono fun a => ENNReal.tsum_le_tsum fun j => ?_
+    refine iSup_mono fun a => tsum_le_tsum fun j => ?_
     gcongr
     exact infEDist_image_le_of_lipschitzWith he a (S j)
-  · refine ENNReal.tsum_le_tsum fun j => ?_
+  · refine tsum_le_tsum fun j => ?_
     gcongr
     rw [← (Equiv.Set.image e (S (j + 1)) e.injective).tsum_eq]
-    refine ENNReal.tsum_le_tsum fun u => ?_
+    refine tsum_le_tsum fun u => ?_
     simp only [Equiv.Set.image_apply]
     gcongr
     exact infEDist_image_le_of_lipschitzWith he u (S j)
@@ -364,7 +364,7 @@ theorem admissibleInf_le_of_fintype {T : Type*} [Fintype T] [PseudoEMetricSpace 
     simp [hS, hj, infEDist_zero_of_mem (mem_univ _)]]
   simp only [hS, zero_add, pow_one, ite_true, pow_zero, mul_one]
   gcongr
-  refine (ENNReal.tsum_comp_le_tsum_of_injective Subtype.val_injective
+  refine (tsum_comp_le_tsum_of_injective Subtype.val_injective
     (fun t => infEDist t {t₀})).trans ?_
   rw [tsum_fintype]
   simp [infEDist_singleton]
@@ -381,7 +381,7 @@ theorem edist_le_two_mul_admissibleInf {T : Type*} [PseudoEMetricSpace T] (a b :
   have hc : ∀ t, edist t t₀ ≤ (⨆ t, chainSum S t) + chainAvg ψ S := by
     intro t
     refine le_trans ?_ (le_add_right (le_iSup (fun t => chainSum S t) t))
-    refine le_trans ?_ (ENNReal.le_tsum 0)
+    refine le_trans ?_ (le_tsum _ 0)
     simp [ht₀, infEDist_singleton]
   calc edist a b ≤ edist a t₀ + edist b t₀ := by
         rw [edist_comm b t₀]; exact edist_triangle _ _ _

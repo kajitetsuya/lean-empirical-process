@@ -389,7 +389,7 @@ theorem timeChangeInverse_spec (hT : 0 ≤ T) (hFc : ContinuousOn F (Icc 0 T))
     fun v => rfl
   refine ⟨fun v => by rw [hdef]; exact (o.symm _).2, ?_, ?_, fun v => ?_, fun t ht => ?_⟩
   · have : Continuous fun v => (o.symm (projIcc (F 0) (F T) hle v) : ℝ) :=
-      continuous_subtype_val.comp (o.symm.continuous.comp continuous_projIcc)
+      continuous_subtypeVal.comp (o.symm.continuous.comp continuous_projIcc)
     exact this
   · intro v w hvw
     rw [hdef, hdef]
@@ -596,7 +596,7 @@ theorem measure_lt_minIncrement_le_geometric {Ω : Type*} [MeasurableSpace Ω] {
     rw [hDdef]; exact mul_nonneg (by linarith) (by positivity)
   calc μ _ ≤ μ (⋃ i, ⋃ b ∈ W (k + i), {ω | η (k + i) < a (k + i) b ω}) := measure_mono hsub
     _ ≤ ∑' i, μ (⋃ b ∈ W (k + i), {ω | η (k + i) < a (k + i) b ω}) := measure_iUnion_le _
-    _ ≤ ∑' i, ENNReal.ofReal (D * ρ ^ (k + i)) := ENNReal.tsum_le_tsum fun i => hlev (k + i)
+    _ ≤ ∑' i, ENNReal.ofReal (D * ρ ^ (k + i)) := tsum_le_tsum fun i => hlev (k + i)
     _ = ENNReal.ofReal (D * ρ ^ k * (1 - ρ)⁻¹) := by
         have hfun : (fun i => D * ρ ^ (k + i)) = fun i => D * ρ ^ k * ρ ^ i :=
           funext fun i => by rw [pow_add]; ring

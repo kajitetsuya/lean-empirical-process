@@ -272,7 +272,7 @@ private theorem pow_mul_pow_eq_exp_binKL {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) {
     rw [h1x]
     field_simp
   have e1 : ∀ z : ℝ, 0 < z → ∀ j : ℕ, z ^ j = exp (j * log z) := fun z hz j => by
-    rw [Real.exp_nat_mul, Real.exp_log hz]
+    rw [Real.exp_natCast_mul, Real.exp_log hz]
   rw [hnx, e1 p hp0, e1 (1 - p) hq, e1 _ hx, e1 _ hy, ← exp_add, ← exp_add, ← exp_add]
   congr 1
   ring
@@ -292,7 +292,7 @@ private theorem sqrt_mul_exp_le {n p0 : ℝ} (hn : 0 < n) (hp0 : 0 < p0) :
   have hsq : (√2 * exp (-(n * a)) * √n) ^ 2 = 2 * n * exp (-(n * a)) ^ 2 := by
     rw [mul_pow, mul_pow, Real.sq_sqrt (by norm_num), Real.sq_sqrt hn.le]; ring
   have hexp : exp (-(n * a)) ^ 2 * exp (2 * (n * a)) = 1 := by
-    rw [← exp_nat_mul, ← exp_add]; push_cast; ring_nf; exact exp_zero
+    rw [← exp_natCast_mul, ← exp_add]; push_cast; ring_nf; exact exp_zero
   have hbig : 2 * (n * a) ≤ exp (2 * (n * a)) := by
     linarith [add_one_le_exp (2 * (n * a))]
   have hle : 2 * n * exp (-(n * a)) ^ 2 ≤ (20 / p0 ^ 2) ^ 2 := by
@@ -368,7 +368,7 @@ theorem choose_mul_pow_le {p0 p : ℝ} (hp0 : 0 < p0) (hp0p : p0 ≤ p) (hp1 : p
     · rw [hx', binKL_one]
       simp only [Nat.add_zero, Nat.choose_self, pow_zero, Nat.cast_one, one_mul, mul_one]
       have h1 : -((k : ℝ) * -log p) = k * log p := by ring
-      rw [h1, Real.exp_nat_mul, Real.exp_log hpos]
+      rw [h1, Real.exp_natCast_mul, Real.exp_log hpos]
       have : (0 : ℝ) ≤ p ^ k := by positivity
       nlinarith [Real.one_lt_sqrt_two]
     · rw [hu, hx']; linarith
@@ -436,10 +436,10 @@ theorem choose_mul_pow_le {p0 p : ℝ} (hp0 : 0 < p0) (hp0p : p0 ≤ p) (hp1 : p
 private theorem binomial_apply_eq_sum (n : ℕ) (p : I) (S : Set ℕ) [DecidablePred (· ∈ S)] :
     Bin(n, p) S = ENNReal.ofReal (∑ k ∈ (Finset.Iic n).filter (· ∈ S),
       (n.choose k : ℝ) * (p : ℝ) ^ k * (1 - (p : ℝ)) ^ (n - k)) := by
-  rw [binomial_eq_sum_dirac, Measure.finsetSum_apply, ENNReal.ofReal_sum_of_nonneg
+  rw [binomial_eq_sum_dirac, _root_.sum_apply, ENNReal.ofReal_sum_of_nonneg
     (fun k _ => binomial_nonneg), Finset.sum_filter]
   refine Finset.sum_congr rfl fun k _ => ?_
-  rw [Measure.smul_apply, Measure.dirac_apply' _ (MeasurableSet.of_discrete), smul_eq_mul]
+  rw [_root_.smul_apply, Measure.dirac_apply' _ (MeasurableSet.of_discrete), smul_eq_mul]
   by_cases hk : k ∈ S <;> simp [hk]
 
 /-- Convexity of `h(y) = 2y² + y⁴/4`: `h(y) ≥ h(u) + (y − u)(4u + u³)`. -/
@@ -458,7 +458,7 @@ private theorem sum_exp_neg_mul_le {d a : ℝ} (hd : 0 < d) (F : Finset ℕ)
   have hr0 : 0 ≤ r := (exp_pos _).le
   have hr1 : r < 1 := by rw [hr, exp_lt_one_iff]; linarith
   have hpow : ∀ k : ℕ, exp (-(k * d)) = r ^ k := fun k => by
-    rw [hr, ← Real.exp_nat_mul]; ring_nf
+    rw [hr, ← Real.exp_natCast_mul]; ring_nf
   set m0 := ⌈a⌉₊
   set M := F.sup id + 1
   have hsub : F ⊆ Finset.Ico m0 (m0 + M) := by
@@ -504,7 +504,7 @@ theorem binomial_measure_eq_le {p0 : ℝ} (hp0 : 0 < p0) (n : ℕ) (p : I) (hp0p
       have := ha.trans hb.symm
       have := mul_left_cancel₀ hsn this
       linarith
-    rw [div_left_inj' hn] at this
+    rw [div_left_inj₀ hn] at this
     exact_mod_cast this
   have hterm : ∀ k ∈ T, (n.choose k : ℝ) * (p : ℝ) ^ k * (1 - (p : ℝ)) ^ (n - k) ≤
       20 / p0 ^ 2 / √n * exp (-(2 * x ^ 2 + x ^ 4 / (4 * n))) := by

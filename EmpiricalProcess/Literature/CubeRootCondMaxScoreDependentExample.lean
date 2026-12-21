@@ -38,7 +38,7 @@ noncomputable def cmsResponseKeepProb (w : ℝ) : ℝ :=
   (Icc (-1 : ℝ) 1).indicator (fun w => (1 + w ^ 2) / 2) w
 
 private theorem measurable_cmsResponseKeepProb : Measurable cmsResponseKeepProb :=
-  ((measurable_const.add (measurable_id.pow_const 2)).div_const 2).indicator measurableSet_Icc
+  (show Measurable (fun w : ℝ => (1 + w ^ 2) / 2) by fun_prop).indicator measurableSet_Icc
 
 private theorem cmsResponseKeepProb_nonneg (w : ℝ) : 0 ≤ cmsResponseKeepProb w := by
   exact indicator_nonneg (fun _ _ => by positivity) w
@@ -114,9 +114,9 @@ the response gate is part of this construction, not an assumption from the paper
 instance instIsProbabilityMeasureCmsDependentExample :
     IsProbabilityMeasure cmsDependentExample := by
   constructor
-  rw [cmsDependentExample, Measure.add_apply,
+  rw [cmsDependentExample, _root_.add_apply,
     Measure.map_apply measurable_cmsResponseZero MeasurableSet.univ, preimage_univ,
-    ← Measure.add_apply, cmsKeepLaw_add_cmsDropLaw, measure_univ]
+    ← _root_.add_apply, cmsKeepLaw_add_cmsDropLaw, measure_univ]
 
 private theorem lintegral_cmsDependentExample {g : ZCMS → ℝ≥0∞} (hg : Measurable g) :
     ∫⁻ z, g z ∂cmsDependentExample =
@@ -1348,8 +1348,8 @@ theorem condWeakConvOuterProb_cmsDependentExample_bootstrap_argmax_kernelHess :
       (f := fun (ω : ℕ → Z) θ => (n : ℝ)⁻¹ * ∑ i : Fin n, m n θ (ω i))
       (fun k => measurable_const) (fun k _ => hdΘ n k) (fun k => ?_) (fun ω θ hθ τ hτ => ?_)
       (fun ω => ⟨W n, ?_⟩) (ermBootTol_pos n)
-    · exact measurable_const.mul (Finset.measurable_sum _ fun i _ =>
-        (hm n (d n k)).comp (measurable_pi_apply _))
+    · exact measurable_const.mul (Finset.measurable_sum (Finset.univ : Finset (Fin n)) fun i _ =>
+        (hm n (d n k)).comp (measurable_pi_apply (i : ℕ)))
     · obtain ⟨u, -, hu⟩ := hdapprox n θ hθ
       obtain ⟨j, hj⟩ := (eventually_all.2 fun i : Fin n => hu (ω i)).exists
       refine ⟨u j, ?_⟩

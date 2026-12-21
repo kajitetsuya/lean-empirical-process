@@ -228,7 +228,7 @@ theorem exists_countable_dense_restrict {K : Set D} (hK : IsCompact K) {r : ℝ}
     ∃ c : ℕ → D →ᵇ ℝ, (∀ k, ‖c k‖ ≤ r) ∧ ∀ f : D →ᵇ ℝ, ‖f‖ ≤ r → ∀ ε : ℝ, 0 < ε →
       ∃ k, ∀ x ∈ K, |f x - c k x| < ε := by
   have : CompactSpace K := isCompact_iff_compactSpace.mp hK
-  let R : (D →ᵇ ℝ) → C(K, ℝ) := fun f => (f : C(D, ℝ)).restrict K
+  let R : (D →ᵇ ℝ) → C(K, ℝ) := fun f => f.toContinuousMap.restrict K
   set S : Set C(K, ℝ) := R '' closedBall 0 r
   have : TopologicalSpace.SeparableSpace S :=
     (TopologicalSpace.IsSeparable.of_separableSpace S).separableSpace
@@ -321,7 +321,7 @@ theorem exists_subseq_weakConv (htight : AsymptoticallyTight μ X atTop)
     obtain ⟨z, hz, hd⟩ := mem_thickening_iff.1 (not_not.1 hω)
     have h1 := hθ z hz (X (φ n) ω) z hd (by rw [dist_self]; exact hθ0)
     have h2 := hk z hz
-    simp only [BoundedContinuousFunction.coe_sub, Pi.sub_apply] at h1
+    simp only [FunLike.coe_sub, Pi.sub_apply] at h1
     rw [abs_lt] at h1 h2
     rw [abs_le]
     constructor <;> linarith

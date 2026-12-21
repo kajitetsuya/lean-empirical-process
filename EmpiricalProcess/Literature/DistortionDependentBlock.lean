@@ -169,6 +169,7 @@ private theorem measurable_weightedIndicator_left {φ : ℝ → ℝ} (hφ : Meas
         indicator_of_notMem (fun h' => h (mem_Ici.1 h'))]
   unfold weightedIndicator
   refine hφ.mul (Measurable.sub ?_ (measurable_const.indicator measurableSet_Ici))
+  change Measurable fun t => (Iic t).indicator (fun _ => (1 : ℝ)) x
   rw [e]
   exact measurable_const.indicator measurableSet_Ici
 
@@ -201,8 +202,10 @@ theorem boundedMeasurableEval_circBlockBootProc (hφ : Measurable φ)
     unfold circBlockBootProcFun
     refine measurable_const.mul (Measurable.sub (measurable_const.mul ?_)
       (measurable_const.mul ?_))
-    · exact Finset.measurable_sum _ fun m _ => measurable_weightedIndicator_left hφ _
-    · exact Finset.measurable_sum _ fun m _ => measurable_weightedIndicator_left hφ _
+    · exact Finset.measurable_sum (Finset.univ : Finset (Fin (k * ℓ))) fun m _ =>
+        measurable_weightedIndicator_left hφ (circBlockSample n ℓ k ω I m)
+    · exact Finset.measurable_sum (Finset.univ : Finset (Fin n)) fun m _ =>
+        measurable_weightedIndicator_left hφ (ω m)
   unfold circBlockBootProc
   simp only [hm, ↓reduceDIte]
   rw [boundedMeasurableEval_apply]
@@ -303,7 +306,7 @@ theorem dist_weightedBlockBootProc_circBlockBootProc_le (hφ : Measurable φ)
     BoundedMeasurable ℝ) : LInf ℝ)‖ ≤ _
   rw [Submodule.coe_sub]
   refine lp.norm_le_of_forall_le (mul_nonneg (abs_nonneg _) hS) fun t => ?_
-  rw [lp.coeFn_sub, Pi.sub_apply, ← boundedMeasurableEval_apply,
+  rw [FunLike.coe_sub, Pi.sub_apply, ← boundedMeasurableEval_apply,
     ← boundedMeasurableEval_apply, boundedMeasurableEval_weightedBlockBootProc hφ hG hn hkℓ,
     boundedMeasurableEval_circBlockBootProc hφ hG, Real.norm_eq_abs,
     weightedBlockBootProcFun_sub_circBlockBootProcFun hn hkℓ, abs_mul]

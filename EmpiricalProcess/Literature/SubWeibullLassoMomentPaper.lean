@@ -608,11 +608,11 @@ theorem meas_exists_abs_avg_mul_ge_le_of_moment_seven {α r : ℝ} (hα : 0 < α
     have h := lintegral_abs_mul_le_of_moment hα hr (hεm i).aemeasurable
       (hcoord i j).aemeasurable hKε0.le (hKX i j) (hKε i)
     have h1 : ENNReal.ofReal |m i j| ≤ ENNReal.ofReal Bm := by
-      calc ENNReal.ofReal |m i j| = ‖m i j‖ₑ := (Real.enorm_eq_ofReal_abs _).symm
-        _ ≤ ∫⁻ ω, ‖X i ω j * ε i ω‖ₑ ∂μ := enorm_integral_le_lintegral_enorm _
+      calc ENNReal.ofReal |m i j| = ‖m i j‖ₑ := (Real.eNorm_eq_ofReal_abs _).symm
+        _ ≤ ∫⁻ ω, ‖X i ω j * ε i ω‖ₑ ∂μ := eNorm_integral_le_lintegral_eNorm _
         _ = ∫⁻ ω, ENNReal.ofReal (|ε i ω| * |X i ω j|) ∂μ := by
             refine lintegral_congr fun ω => ?_
-            rw [Real.enorm_eq_ofReal_abs, abs_mul, mul_comm]
+            rw [Real.eNorm_eq_ofReal_abs, abs_mul, mul_comm]
         _ ≤ _ := h
     exact (ENNReal.ofReal_le_ofReal_iff hBm0).1 h1
   -- the split at `|εᵢ| ≤ C`
@@ -871,10 +871,10 @@ theorem meas_exists_abs_avg_mul_ge_le_of_moment_seven {α r : ℝ} (hα : 0 < α
     rw [ENNReal.ofReal_add (hR0 i ω) (abs_nonneg _)]
     refine add_le_add le_rfl ?_
     calc ENNReal.ofReal |∫ ω', T2 i ω' j ∂μ| = ‖∫ ω', T2 i ω' j ∂μ‖ₑ :=
-          (Real.enorm_eq_ofReal_abs _).symm
-      _ ≤ ∫⁻ ω', ‖T2 i ω' j‖ₑ ∂μ := enorm_integral_le_lintegral_enorm _
+          (Real.eNorm_eq_ofReal_abs _).symm
+      _ ≤ ∫⁻ ω', ‖T2 i ω' j‖ₑ ∂μ := eNorm_integral_le_lintegral_eNorm _
       _ ≤ _ := lintegral_mono fun ω' => by
-          rw [Real.enorm_eq_ofReal_abs]
+          rw [Real.eNorm_eq_ofReal_abs]
           exact ENNReal.ofReal_le_ofReal (hT2R i ω' j)
   set V2 := lassoTailRemainderBound α r K Kε n p with hV2
   have hV2e : V2 = 2 * ((8 * Real.exp 1 + 1) * G * Kε * (n : ℝ) ^ (1 / r)) / n := by

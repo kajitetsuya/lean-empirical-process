@@ -310,7 +310,7 @@ theorem isFiniteMeasure_variation_withDensity {μ : VectorMeasure ℝ ℝ}
     Measure.restrict_univ]
   calc ∫⁻ x, ‖f x‖ₑ ∂μ.variation ≤ ∫⁻ _, ENNReal.ofReal cf ∂μ.variation :=
         lintegral_mono fun x => by
-          rw [Real.enorm_eq_ofReal_abs]; exact ENNReal.ofReal_le_ofReal (hfc x)
+          rw [Real.eNorm_eq_ofReal_abs]; exact ENNReal.ofReal_le_ofReal (hfc x)
     _ < ∞ := by
         rw [lintegral_const]; exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top (measure_lt_top _ _)
 
@@ -351,7 +351,7 @@ theorem integral_withDensity_lsmul {μ : VectorMeasure ℝ ℝ} [IsFiniteMeasure
     | @add p q _ hp hq =>
       have e : (fun x => (p + q) x * f x) = fun x => p x * f x + q x * f x := by
         funext x; simp [add_mul]
-      rw [e, SimpleFunc.coe_add, VectorMeasure.integral_add (p.integrable_of_isFiniteMeasure)
+      rw [e, FunLike.coe_add, VectorMeasure.integral_add (p.integrable_of_isFiniteMeasure)
         (q.integrable_of_isFiniteMeasure), VectorMeasure.integral_fun_add (hmulI p) (hmulI q),
         hp, hq]
   have hgs := hg.stronglyMeasurable
@@ -732,7 +732,7 @@ theorem prodInt_max_eq_mul (hA : BoundedVariationOn (⇑A) univ) (s t : ℝ) :
   have hQm := measurable_leftLim_of_mem_regLInf hQ
   have hvol : ∀ x, X x = (0 : LInf ℝ) x + volterraInt (⇑(cutLeft A s)) (⇑X) x := by
     intro x
-    rw [lp.coeFn_zero, Pi.zero_apply, zero_add, volterraInt,
+    rw [FunLike.coe_zero, Pi.zero_apply, zero_add, volterraInt,
       stieltjesInt_cutLeft hA s _ measurableSet_Iic, Iic_inter_Ioi]
     rcases le_or_gt x s with hxs | hsx
     · rw [Ioc_eq_empty (not_lt.2 hxs), stieltjesInt_empty, hXc]
@@ -759,7 +759,7 @@ theorem prodInt_max_eq_mul (hA : BoundedVariationOn (⇑A) univ) (s t : ℝ) :
     simpa using this
   rw [h0] at hsol
   have hx := congrArg (fun Z : LInf ℝ => Z t) hsol
-  simp only [hXc, hXf, lp.coeFn_zero, Pi.zero_apply] at hx
+  simp only [hXc, hXf, FunLike.coe_zero, Pi.zero_apply] at hx
   linarith
 
 /-- **Multiplicativity**: `φ(A)(t) = φ(A)(s) φ(A)(s, t]` for `s ≤ t`. -/
@@ -1174,13 +1174,13 @@ theorem abs_peanoTerm_le (hA : BoundedVariationOn (⇑A) univ) (n : ℕ) (t : �
 theorem volterraLInf_add {D : ℝ → ℝ} {Y Y' : LInf ℝ} (hY : Y ∈ regLInf) (hY' : Y' ∈ regLInf) :
     volterraLInf D (Y + Y') = volterraLInf D Y + volterraLInf D Y' :=
   lp.ext (funext fun t => by
-    simp only [lp.coeFn_add, Pi.add_apply, coe_volterraLInf]
+    simp only [FunLike.coe_add, Pi.add_apply, coe_volterraLInf]
     exact volterraInt_add hY hY' t)
 
 theorem volterraLInf_zero (D : ℝ → ℝ) : volterraLInf D 0 = 0 := by
   have h := volterraInt_smul (D := D) oneLInf_mem_regLInf 0
   refine lp.ext (funext fun t => ?_)
-  rw [coe_volterraLInf, lp.coeFn_zero, Pi.zero_apply]
+  rw [coe_volterraLInf, FunLike.coe_zero, Pi.zero_apply]
   have := h t
   rw [zero_smul, zero_mul] at this
   exact this
@@ -1221,7 +1221,7 @@ theorem hasSum_peanoTerm (hA : BoundedVariationOn (⇑A) univ) (t : ℝ) :
       ∑ n ∈ Finset.range k, peanoTerm A n t := fun k => by
     induction k with
     | zero => simp
-    | succ k ih => rw [Finset.sum_range_succ, lp.coeFn_add, Pi.add_apply, ih,
+    | succ k ih => rw [Finset.sum_range_succ, FunLike.coe_add, Pi.add_apply, ih,
         Finset.sum_range_succ]
   have hbd : ∀ k : ℕ, |prodInt A t - ∑ n ∈ Finset.range k, peanoTerm A n t| ≤
       ‖prodInt A‖ * V ^ k / k ! := fun k => by
@@ -1231,7 +1231,7 @@ theorem hasSum_peanoTerm (hA : BoundedVariationOn (⇑A) univ) (t : ℝ) :
       iterate_volterraStep_eq_sum hA k] at h
     refine le_trans ?_ h
     have := abs_apply_le_norm (volterraSol A oneLInf - ∑ n ∈ Finset.range k, peanoTerm A n) t
-    rw [lp.coeFn_sub, Pi.sub_apply, hcoe k] at this
+    rw [FunLike.coe_sub, Pi.sub_apply, hcoe k] at this
     exact this
   have hlim : Tendsto (fun k : ℕ => ‖prodInt A‖ * V ^ k / k !) atTop (𝓝 0) := by
     have := (FloorSemiring.tendsto_pow_div_factorial_atTop V).const_mul ‖prodInt A‖
@@ -1517,7 +1517,7 @@ theorem abs_prodIntFrom_sub_prodIntFrom_le {A₁ A₂ : LInf ℝ}
   have hh : BoundedVariationOn h univ := boundedVariationOn_sub hA₂ hA₁
   have hhb : ∀ x, |h x| ≤ H := fun x => by
     have := abs_apply_le_norm (A₂ - A₁) x
-    rwa [lp.coeFn_sub] at this
+    rwa [FunLike.coe_sub] at this
   have hlb : ∀ x, |leftLim h x| ≤ H := abs_leftLim_le hhb
   have hrb : ∀ x, |rightLim h x| ≤ H := fun x =>
     (BoundedVariationOn.isRegulated hh).abs_sideLim_le hhb true x

@@ -85,8 +85,8 @@ theorem vectorMeasure_eq_setIntegral_stieltjesDensity (hD : BoundedVariationOn D
     intro F hF
     by_cases hm : MeasurableSet F
     · rw [Measure.toENNRealVectorMeasure_apply_measurable hm] at hF
-      have h := VectorMeasure.enorm_measure_le_variation s F
-      rw [← hν, hF, nonpos_iff_eq_zero, enorm_eq_zero] at h
+      have h := VectorMeasure.eNorm_measure_le_variation s F
+      rw [← hν, hF, nonpos_iff_eq_zero, eNorm_eq_zero] at h
       exact h
     · exact s.not_measurable hm
   have hw := SignedMeasure.withDensityᵥ_rnDeriv_eq s ν hac

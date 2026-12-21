@@ -113,11 +113,11 @@ theorem orliczNorm_psiExp_sub_integral_le_of_abs_le (hα : 0 < α) {Y Z : Ω →
   set m := ∫ ω', Y ω' ∂μ with hm
   have hmean : |m| ≤ a * (c * K) + b := by
     have h1 : ENNReal.ofReal |m| ≤ ENNReal.ofReal (a * (c * K) + b) := by
-      calc ENNReal.ofReal |m| = ‖m‖ₑ := (Real.enorm_eq_ofReal_abs m).symm
-        _ ≤ ∫⁻ ω, ‖Y ω‖ₑ ∂μ := enorm_integral_le_lintegral_enorm _
+      calc ENNReal.ofReal |m| = ‖m‖ₑ := (Real.eNorm_eq_ofReal_abs m).symm
+        _ ≤ ∫⁻ ω, ‖Y ω‖ₑ ∂μ := eNorm_integral_le_lintegral_eNorm _
         _ ≤ ∫⁻ ω, ENNReal.ofReal a * ENNReal.ofReal |Z ω| + ENNReal.ofReal b ∂μ := by
             refine lintegral_mono fun ω => ?_
-            rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_mul ha.le,
+            rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_mul ha.le,
               ← ENNReal.ofReal_add (by positivity) hb]
             exact ENNReal.ofReal_le_ofReal (hdom ω)
         _ = ENNReal.ofReal a * ∫⁻ ω, ENNReal.ofReal |Z ω| ∂μ + ENNReal.ofReal b := by

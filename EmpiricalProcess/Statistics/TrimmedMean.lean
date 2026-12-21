@@ -166,7 +166,7 @@ theorem setIntegral_eq_integral_sphere_Ioc {K : Set E} (hK : MeasurableSet K) {R
   unfold Measure.volumeIoiPow
   dsimp only [G2]
   rw [integral_withDensity_eq_integral_toReal_smul
-      (measurable_subtype_coe.pow_const n).ennreal_ofReal
+      (measurable_subtypeVal.pow_const n).ennreal_ofReal
       (Eventually.of_forall fun _ => ENNReal.ofReal_lt_top),
     integral_subtype_comap measurableSet_Ioi
       (fun r => (ENNReal.ofReal (r ^ n)).toReal • g (r • (u : E))),
@@ -200,7 +200,7 @@ theorem linfOfFun_mem_boundedMeasurable {f : T → ℝ} (hf : Measurable f) :
   unfold linfOfFun
   split_ifs
   · exact hf
-  · rw [lp.coeFn_zero]; exact measurable_const
+  · rw [FunLike.coe_zero]; exact measurable_const
 
 /-- The integral `∫ h(t) w(t) dν(t)` of `h ∈ ℓ^∞(T)` against a weight `w : T → F`. -/
 noncomputable def linfIntegral (ν : Measure T) (w : T → F) (h : LInf T) : F :=
@@ -233,7 +233,7 @@ theorem linfIntegral_sub [IsFiniteMeasure ν] (hw : StronglyMeasurable w) {C : �
   rw [← integral_sub (integrable_smul_weight hw hC ha) (integrable_smul_weight hw hC hb)]
   congr 1
   ext t
-  rw [lp.coeFn_sub, Pi.sub_apply, sub_smul]
+  rw [FunLike.coe_sub, Pi.sub_apply, sub_smul]
 
 /-- The integral against a bounded strongly measurable weight, as a continuous linear map on the
 measurable elements of `ℓ^∞(T)`. -/
@@ -246,13 +246,13 @@ noncomputable def linfIntegralOn [IsFiniteMeasure ν] (hw : StronglyMeasurable w
         rw [← integral_add (integrable_smul_weight hw hC a.2) (integrable_smul_weight hw hC b.2)]
         congr 1
         ext t
-        rw [Submodule.coe_add, lp.coeFn_add, Pi.add_apply, add_smul]
+        rw [Submodule.coe_add, FunLike.coe_add, Pi.add_apply, add_smul]
       map_smul' := fun c a => by
         unfold linfIntegral
         rw [RingHom.id_apply, ← integral_smul]
         congr 1
         ext t
-        rw [Submodule.coe_smul, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, mul_smul] }
+        rw [Submodule.coe_smul, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul, mul_smul] }
     (C * ν.real univ) fun h => norm_linfIntegral_le hC (h : LInf T)
 
 variable [FiniteDimensional ℝ F]
@@ -426,7 +426,7 @@ theorem measurable_trimRadius (hα : 0 < α) : Measurable (trimRadius α (halfSp
         exact (smul_mem_trimRegion_iff h0 (hne u) hc.le).symm
       rw [this]
       exact (isClosed_trimRegion.preimage
-        (continuous_const.smul continuous_subtype_val)).measurableSet
+        (continuous_const.smul continuous_subtypeVal)).measurableSet
     · have : trimRadius α (halfSpaceProb μ) ⁻¹' Ici c = univ := by
         ext u
         simp only [mem_preimage, mem_Ici, mem_univ, iff_true]
@@ -543,7 +543,7 @@ theorem abs_linf_pow_le {T : Type*} (R : LInf T) (n : ℕ) (u : T) : |R u ^ n| �
 
 omit [lam.IsAddHaarMeasure] in
 theorem stronglyMeasurable_coe_sphere : StronglyMeasurable (fun u : 𝕊 => (u : E)) :=
-  continuous_subtype_val.stronglyMeasurable
+  continuous_subtypeVal.stronglyMeasurable
 
 omit [lam.IsAddHaarMeasure] in
 theorem stronglyMeasurable_trimMeanWeight {R : LInf 𝕊} (hR : Measurable ⇑R) :
@@ -626,10 +626,10 @@ theorem hasFDerivWithinAt_trimMeanMap [Nontrivial E] {R : LInf 𝕊}
   have ha : ∀ u, a u = R u ^ dim E := linfOfFun_apply (abs_linf_pow_le R _)
   have hb : ∀ u, b u = R u ^ (dim E - 1) := linfOfFun_apply (abs_linf_pow_le R _)
   have hah : Measurable ⇑(a * h) := by
-    rw [lp.infty_coeFn_mul]
+    rw [FunLike.coe_mul]
     exact (linfOfFun_mem_boundedMeasurable (hR'.pow_const _)).mul hh
   have hbh : Measurable ⇑(b * h) := by
-    rw [lp.infty_coeFn_mul]
+    rw [FunLike.coe_mul]
     exact (linfOfFun_mem_boundedMeasurable (hR'.pow_const _)).mul hh
   simp only [add_apply, smul_apply,
     ContinuousLinearMap.comp_apply, ContinuousLinearMap.smulRight_apply,
@@ -643,7 +643,7 @@ theorem hasFDerivWithinAt_trimMeanMap [Nontrivial E] {R : LInf 𝕊}
       (a * h) u • (u : E) - (b * h) u • trimMeanMap lam R := fun u => by
     have hp : R u ^ (dim E - 1) * R u = R u ^ dim E := by
       rw [← pow_succ, Nat.sub_add_cancel hd]
-    rw [lp.infty_coeFn_mul, lp.infty_coeFn_mul, Pi.mul_apply, Pi.mul_apply, ha, hb,
+    rw [FunLike.coe_mul, FunLike.coe_mul, Pi.mul_apply, Pi.mul_apply, ha, hb,
       trimMeanWeight, smul_sub, smul_smul, hp, smul_sub, smul_smul, smul_smul, mul_comm (h u),
       mul_comm (h u)]
   simp only [linfIntegral, hpt, smul_eq_mul, mul_one]
@@ -716,8 +716,8 @@ theorem TrimmingHyp.trimMeanDeriv_trimDeriv_apply (H : TrimmingHyp μ α ε V p)
       (H.continuous_radius_normal.2.prodMk H.continuous_level).continuousAt
     have hden_c : Continuous fun u : 𝕊 => ⟪(V u : E), (u : E)⟫ *
         p (V u) (trimLevel (trimRadius α (halfSpaceProb μ)) V u) :=
-      ((continuous_subtype_val.comp H.continuous_radius_normal.2).inner
-        continuous_subtype_val).mul H.continuous_density
+      ((continuous_subtypeVal.comp H.continuous_radius_normal.2).inner
+        continuous_subtypeVal).mul H.continuous_density
     exact (ContinuousAt.comp (g := ⇑h)
       (f := fun u : 𝕊 => (V u, trimLevel (trimRadius α (halfSpaceProb μ)) V u)) (hh u₀)
       hg).neg.div hden_c.continuousAt (lt_of_lt_of_le hm (hden u₀)).ne'
@@ -865,7 +865,7 @@ theorem hadamardDiff_trimmedMeanCdf (H : TrimmingHyp μ α ε V p) :
       by_contra hneg
       push Not at hneg
       have h1 := abs_apply_le_norm (halfSpaceCdf ν - halfSpaceCdf μ) (v, r)
-      rw [lp.coeFn_sub, Pi.sub_apply, coe_halfSpaceCdf, coe_halfSpaceCdf] at h1
+      rw [FunLike.coe_sub, Pi.sub_apply, coe_halfSpaceCdf, coe_halfSpaceCdf] at h1
       have h2 := halfSpaceProb_mono (μ := μ) v hneg.le
       have h3 := hgap v
       have := (abs_le.1 h1).2
@@ -932,7 +932,7 @@ open scoped Pointwise in
 theorem trimExample_toSphere :
     (volume : Measure ℝ).toSphere = Measure.dirac trimExampleP + Measure.dirac trimExampleM := by
   ext s hs
-  rw [Measure.toSphere_apply' _ hs, Measure.add_apply, Measure.dirac_apply' _ hs,
+  rw [Measure.toSphere_apply' _ hs, _root_.add_apply, Measure.dirac_apply' _ hs,
     Measure.dirac_apply' _ hs, Module.finrank_self, Nat.cast_one, one_mul]
   have hset : Ioo (0 : ℝ) 1 • ((↑) '' s : Set ℝ) =
       {x | 0 < x ∧ x < 1 ∧ trimExampleP ∈ s} ∪ {x | -1 < x ∧ x < 0 ∧ trimExampleM ∈ s} := by

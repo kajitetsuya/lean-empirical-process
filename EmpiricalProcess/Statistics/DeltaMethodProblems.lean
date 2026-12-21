@@ -398,7 +398,7 @@ canonical embedding into the bidual followed by restriction to the unit ball of 
 noncomputable def dualBallEmbedding : E →ₗᵢ[ℝ] DualBallLInf E where
   toFun e := ⟨fun f => (f : StrongDual ℝ E) e, memℓp_dualBall_apply e⟩
   map_add' x y := lp.ext <| funext fun f => by
-    rw [lp.coeFn_add, Pi.add_apply]; exact map_add _ x y
+    rw [FunLike.coe_add, Pi.add_apply]; exact map_add (f : StrongDual ℝ E) x y
   map_smul' c x := lp.ext <| funext fun f => by simp
   norm_map' e := by
     refine le_antisymm (lp.norm_le_of_forall_le (norm_nonneg e) fun f => ?_) ?_
@@ -447,7 +447,7 @@ noncomputable def extendDualBallLInf : D →L[ℝ] DualBallLInf E :=
   LinearMap.mkContinuous
     { toFun := fun y => ⟨fun f => dualExt D₀ T f y, memℓp_dualExt_apply D₀ T y⟩
       map_add' := fun x y => lp.ext <| funext fun f => by
-        rw [lp.coeFn_add, Pi.add_apply]; exact map_add _ x y
+        rw [FunLike.coe_add, Pi.add_apply]; exact map_add (dualExt D₀ T f) x y
       map_smul' := fun c x => lp.ext <| funext fun f => by simp }
     ‖T‖ fun y => lp.norm_le_of_forall_le (by positivity) fun f => norm_dualExt_apply_le D₀ T f y
 

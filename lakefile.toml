@@ -1,10 +1,13 @@
 name = "EmpiricalProcess"
-version = "0.1.0"
-description = "Empirical process theory in Lean 4, following van der Vaart and Wellner (2023)."
+version = "0.2.0"
+description = "Empirical process theory, statistical inference and likelihood bounds in Lean 4."
 license = "Apache-2.0"
 homepage = "https://github.com/kajitetsuya/lean-empirical-process"
 keywords = ["math", "probability", "statistics"]
 defaultTargets = ["EmpiricalProcess"]
+
+# Preserve the current import visibility when using modular Mathlib.
+allowNonModules = true
 
 [leanOptions]
 pp.unicode.fun = true
@@ -15,7 +18,7 @@ maxSynthPendingDepth = 3
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "v4.35.0"
+rev = "v4.37.1"
 
 [[lean_lib]]
 name = "EmpiricalProcess"

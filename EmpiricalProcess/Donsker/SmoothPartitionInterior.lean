@@ -115,10 +115,10 @@ theorem exists_tendsto_jet_of_mem_closure (hα : (m : ℝ) < α)
     linarith
   set ω : ℝ → ℝ := fun t => L * t ^ (α - k) + ∑ l ∈ Finset.range (m - k),
     (((l + 1).factorial : ℝ))⁻¹ * ((d : ℝ) ^ (l + 1) * t ^ (l + 1) * M) with hωdef
-  have hω : Continuous ω :=
-    (continuous_const.mul (Real.continuous_rpow_const hβ.le)).add
-      (continuous_finsetSum _ fun l _ =>
-        continuous_const.mul ((continuous_const.mul (continuous_pow _)).mul continuous_const))
+  have hω : Continuous ω := by
+    unfold ω
+    refine Continuous.add (continuous_const.mul (Real.continuous_rpow_const hβ.le)) ?_
+    exact continuous_finsetSum (Finset.range (m - k)) fun l _ => by fun_prop
   have hω0 : ω 0 = 0 := by simp [hωdef, Real.zero_rpow hβ.ne']
   rw [← cauchy_map_iff_exists_tendsto, Metric.cauchy_iff]
   refine ⟨Filter.map_neBot, fun ε hε => ?_⟩

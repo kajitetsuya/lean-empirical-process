@@ -263,8 +263,8 @@ theorem condWeakConvOuterProb_pmsExample_bootstrap_argmax_pmsKernelHess :
       (f := fun (ω : ℕ → Z) θ => (n : ℝ)⁻¹ * ∑ i : Fin n, m θ (ω i))
       (fun k => measurable_const) (fun k _ => hdΘ k) (fun k => ?_) (fun ω θ hθ τ hτ => ?_)
       (fun ω => ⟨1, ?_⟩) (ermBootTol_pos n)
-    · exact measurable_const.mul (Finset.measurable_sum _ fun i _ =>
-        (hm (d k)).comp (measurable_pi_apply _))
+    · exact measurable_const.mul (Finset.measurable_sum (Finset.univ : Finset (Fin n)) fun i _ =>
+        (hm (d k)).comp (measurable_pi_apply (i : ℕ)))
     · obtain ⟨u, -, hu⟩ := hdapprox θ hθ
       obtain ⟨j, hj⟩ := (eventually_all.2 fun i : Fin n => hu (ω i)).exists
       refine ⟨u j, ?_⟩
@@ -299,7 +299,7 @@ theorem condWeakConvOuterProb_pmsExample_bootstrap_argmax_pmsKernelHess :
       (continuous_inner : Continuous fun q : E2 × E2 => ⟪q.1, q.2⟫).measurable.comp
         ((measurable_pmsX2.comp (hzi i)).prodMk (measurable_const.sub hθm))
     simp only [quadDrift, hHt, pmsKernelHess, indexKernelHess_apply]
-    exact measurable_const.mul (measurable_const.mul (Finset.measurable_sum _ fun i _ =>
+    exact measurable_const.mul (measurable_const.mul (Finset.measurable_sum (Finset.univ : Finset (Fin n)) fun i _ =>
       (hWm i).mul ((hIm i).mul (hIm i)))).neg
   have hsel2 : ∀ n : ℕ, ∃ g : (ℕ → Z) × (Fin n → Fin n) → E2, Measurable g ∧ (∀ p, g p ∈ Θ) ∧
       ∀ p, ∀ θ ∈ Θ,

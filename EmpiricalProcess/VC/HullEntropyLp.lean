@@ -48,7 +48,7 @@ volumetric argument. The chaining is stated for an abstract Maurey property:
 namespace EmpiricalProcess
 
 open MeasureTheory Set Filter Topology Real
-open scoped ENNReal NNReal
+open scoped ENNReal NNReal Pointwise
 
 variable {α : Type*} [MeasurableSpace α] {Q : Measure α}
 

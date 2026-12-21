@@ -49,7 +49,7 @@ theorem empiricalMeasure_zero (x : Fin 0 → 𝒳) : empiricalMeasure x = 0 := b
 theorem isProbabilityMeasure_empiricalMeasure (x : Fin n → 𝒳) (hn : 0 < n) :
     IsProbabilityMeasure (empiricalMeasure x) := by
   constructor
-  simp only [empiricalMeasure, Measure.smul_apply, Measure.coe_finsetSum, Finset.sum_apply,
+  simp only [empiricalMeasure, _root_.smul_apply, FunLike.coe_sum, Finset.sum_apply,
     measure_univ, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one,
     smul_eq_mul]
   exact ENNReal.inv_mul_cancel (by exact_mod_cast hn.ne') (ENNReal.natCast_ne_top n)
@@ -67,13 +67,13 @@ theorem integrable_empiricalMeasure (x : Fin n → 𝒳) {f : 𝒳 → ℝ} (hf 
   · rw [empiricalMeasure_zero]; exact integrable_zero_measure
   refine Integrable.smul_measure ?_ (ENNReal.inv_ne_top.2 (by exact_mod_cast hn.ne'))
   exact integrable_finsetSum_measure.2 fun i _ =>
-    integrable_dirac' hf.stronglyMeasurable enorm_lt_top
+    integrable_dirac' hf.stronglyMeasurable eNorm_lt_top
 
 /-- `∫ f dℙₙ = n⁻¹ ∑ᵢ f(xᵢ)`. -/
 theorem integral_empiricalMeasure (x : Fin n → 𝒳) {f : 𝒳 → ℝ} (hf : Measurable f) :
     ∫ y, f y ∂(empiricalMeasure x) = (n : ℝ)⁻¹ * ∑ i, f (x i) := by
   rw [empiricalMeasure, integral_smul_measure, integral_finsetSum_measure
-    (fun i _ => integrable_dirac' hf.stronglyMeasurable enorm_lt_top), smul_eq_mul]
+    (fun i _ => integrable_dirac' hf.stronglyMeasurable eNorm_lt_top), smul_eq_mul]
   simp_rw [integral_dirac' _ _ hf.stronglyMeasurable]
   simp [ENNReal.toReal_inv]
 
@@ -81,9 +81,9 @@ theorem integral_empiricalMeasure (x : Fin n → 𝒳) {f : 𝒳 → ℝ} (hf : 
 theorem eLpNorm_two_empiricalMeasure (x : Fin n → 𝒳) {h : 𝒳 → ℝ} (hh : Measurable h) :
     eLpNorm h 2 (empiricalMeasure x) =
       ((n : ℝ≥0∞)⁻¹ * ∑ i, ‖h (x i)‖ₑ ^ (2 : ℝ)) ^ (1 / 2 : ℝ) := by
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
     hh.aestronglyMeasurable]
-  rw [lintegral_empiricalMeasure x (hh.enorm.pow_const _)]
+  rw [lintegral_empiricalMeasure x (hh.eNorm.pow_const _)]
   simp
 
 /-! ### The sample vector -/
@@ -112,7 +112,7 @@ theorem edist_evalVec (x : Fin n → 𝒳) {f g : 𝒳 → ℝ} (hf : Measurable
   congr 1
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [evalVec_apply, evalVec_apply, edist_eq_enorm_sub, ← ENNReal.rpow_two, enorm_sq_eq_ofReal,
+  rw [evalVec_apply, evalVec_apply, eDist_eq_eNorm_sub, ← ENNReal.rpow_two, enorm_sq_eq_ofReal,
     enorm_sq_eq_ofReal, Pi.sub_apply, ← mul_sub, mul_pow, ENNReal.ofReal_mul (sq_nonneg _),
     inv_pow, Real.sq_sqrt (Nat.cast_nonneg n), ENNReal.ofReal_inv_of_pos (by exact_mod_cast hn),
     ENNReal.ofReal_natCast]

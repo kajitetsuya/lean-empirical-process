@@ -94,10 +94,10 @@ theorem HasSourceVCType.isVCType {𝓕 : Set (S → ℝ)} {F : S → ℝ} {A v :
   have he : A / (ε / 2) = 2 * A / ε := by ring
   exact (ENat.toENNReal_le.2 hp).trans (by simpa only [he] using hc)
 
-private theorem memLp_of_sourceEnvelopeNorm (μ : Measure S) {F : S → ℝ} {q b : ℝ}
+private theorem memLp_of_sourceEnvelopeNorm (μ : Measure S) {F : S → ℝ} {q b : ℝ} (hq : 0 < q)
     (hFb : eLpNorm F (ENNReal.ofReal q) μ ≤ ENNReal.ofReal b) :
     MemLp F (ENNReal.ofReal q) μ :=
-  hFb.trans_lt ENNReal.ofReal_lt_top
+  (memLp_iff_eLpNorm_of_pos (ENNReal.ofReal_pos.mpr hq)).2 (hFb.trans_lt ENNReal.ofReal_lt_top)
 
 /-- The genuine envelope-norm input of CCK (2016), condition (C), p. 3635,
 implies lower L2, L3 and L4 membership and the same L2 norm bound when q≥4.
@@ -108,7 +108,7 @@ theorem lowerMoments_of_sourceEnvelopeNorm (μ : Measure S) [IsProbabilityMeasur
     (hFb : eLpNorm F (ENNReal.ofReal q) μ ≤ ENNReal.ofReal b) :
     MemLp F 2 μ ∧ MemLp F 3 μ ∧ MemLp F 4 μ ∧
       eLpNorm F 2 μ ≤ ENNReal.ofReal b := by
-  have hm := memLp_of_sourceEnvelopeNorm μ hFb
+  have hm := memLp_of_sourceEnvelopeNorm μ (q := q) (by linarith) hFb
   have hk : ∀ k : ℕ, (k : ℝ) ≤ q → (k : ℝ≥0∞) ≤ ENNReal.ofReal q := by
     intro k hk
     exact_mod_cast ENNReal.ofReal_le_ofReal hk
@@ -145,7 +145,7 @@ theorem integral_abs_rpow_le_of_sourceEnvelopeNorm
     Integrable (fun x => |F x| ^ q) μ ∧ (∫ x, |F x| ^ q ∂μ) ≤ b ^ q := by
   have hq0 : 0 < q := by linarith
   have hp0 : ENNReal.ofReal q ≠ 0 := by positivity
-  have hm := memLp_of_sourceEnvelopeNorm μ hFb
+  have hm := memLp_of_sourceEnvelopeNorm μ (q := q) (by linarith) hFb
   have hi : Integrable (fun x => |F x| ^ q) μ := by
     simpa only [Real.norm_eq_abs, ENNReal.toReal_ofReal hq0.le] using
       hm.integrable_norm_rpow hp0 ENNReal.ofReal_ne_top

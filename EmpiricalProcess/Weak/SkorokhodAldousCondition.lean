@@ -571,7 +571,7 @@ section AldousExample
 /-- The path `t ↦ t + u` on `[0, 1]`. -/
 private noncomputable def shiftPath (u : ℝ) : SkorokhodSpace (Icc (0 : ℝ) 1) ℝ :=
   SkorokhodSpace.mk (fun t : Icc (0 : ℝ) 1 => (t : ℝ) + u)
-    (continuous_subtype_val.add continuous_const).isCadlag
+    (continuous_subtypeVal.add continuous_const).isCadlag
 
 private theorem IccExtend_shiftPath (u s : ℝ) :
     IccExtend (zero_le_one : (0 : ℝ) ≤ 1) (shiftPath u) s =
@@ -594,7 +594,7 @@ example [∀ n, SFinite (μ n)] {U : ∀ n, Ω n → ℝ} (hU : ∀ n, Measurabl
   have hleft : ∀ u, leftLim (shiftPath u : Icc (0 : ℝ) 1 → ℝ) ⟨1, right_mem_Icc.2 zero_le_one⟩ =
       IccExtend (zero_le_one : (0 : ℝ) ≤ 1) (shiftPath u) 1 := fun u => by
     rw [IccExtend_right]
-    exact ((continuous_subtype_val.add continuous_const :
+    exact ((continuous_subtypeVal.add continuous_const :
       Continuous fun t : Icc (0 : ℝ) 1 => (t : ℝ) + u).continuousAt.continuousWithinAt).leftLim_eq
   refine asymptoticallyTight_skorokhodSpace_of_aldous (a := 0) (b := 1)
     (X := fun n ω => shiftPath (U n ω)) zero_lt_one (fun n t => ?_) dense_univ (mem_univ _)

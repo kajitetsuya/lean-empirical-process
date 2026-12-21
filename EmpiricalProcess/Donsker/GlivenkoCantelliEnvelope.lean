@@ -234,7 +234,7 @@ theorem le_one_add_tsum_indicator (t : ℝ≥0∞) :
           have : (n : ℝ≥0∞) + 1 ≤ t := (show (n : ℝ≥0∞) + 1 ≤ k by
             exact_mod_cast Finset.mem_range.1 hn).trans hkt
           simp only [this, ↓reduceIte]
-    _ ≤ _ := ENNReal.sum_le_tsum _
+    _ ≤ _ := sum_le_tsum _
 
 omit [IsProbabilityMeasure P] in
 /-- The increment identity: `f(ωₙ) − P f = (n + 1)(ℙₙ₊₁ − P) f − n (ℙₙ − P) f`. -/
@@ -391,9 +391,9 @@ theorem IsGlivenkoCantelli.exists_integrable_envelope (hGC : IsGlivenkoCantelli 
   refine ⟨fun z => (H z).toReal, hHm.ennreal_toReal, ?_, fun z => ENNReal.toReal_nonneg,
     {z | H z = ∞}, measurableSet_eq_fun hHm measurable_const, ?_, fun f hf z hz => ?_⟩
   · refine ⟨hHm.ennreal_toReal.aestronglyMeasurable, ?_⟩
-    rw [hasFiniteIntegral_iff_enorm]
+    rw [hasFiniteIntegral_iff_eNorm]
     refine lt_of_le_of_lt (lintegral_mono fun z => ?_) hHi
-    rw [Real.enorm_eq_ofReal_abs, abs_of_nonneg ENNReal.toReal_nonneg]
+    rw [Real.eNorm_eq_ofReal_abs, abs_of_nonneg ENNReal.toReal_nonneg]
     exact ENNReal.ofReal_toReal_le
   · exact measure_eq_zero_iff_ae_notMem.2 ((ae_lt_top hHm hHi.ne).mono fun z hz => hz.ne)
   · have hz' : H z ≠ ∞ := hz
@@ -482,7 +482,7 @@ theorem rpow_le_mul_add_indicator {d E M p : ℝ} (hd : 0 ≤ d) (hdE : d ≤ 2 
         rw [← Real.rpow_add_one hd'.ne']; ring_nf
       rw [hsplit]
       gcongr
-      all_goals linarith
+      linarith
   · simp only [hME, ↓reduceIte]
     have h1 : d ^ p ≤ (2 * E) ^ p := Real.rpow_le_rpow hd hdE (by linarith)
     have h2 : 0 ≤ (2 * M) ^ (p - 1) * d := mul_nonneg (Real.rpow_nonneg (by linarith) _) hd
@@ -513,7 +513,7 @@ theorem IsGlivenkoCantelli.exists_finset_lpNet (hGC : IsGlivenkoCantelli P 𝓕)
   have hEm : Measurable E := continuous_abs.measurable.comp hGm
   have hEr : ∫⁻ z, ‖G z‖ₑ ^ p ∂P < ∞ := by
     have h := ((memLp_congr_ae hFG).1 hFr).eLpNorm_lt_top
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hr0 hr hGm.aestronglyMeasurable] at h
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hr0 hr hGm.aestronglyMeasurable] at h
     have h' := ENNReal.rpow_lt_top_iff_of_pos (by rw [one_div]; exact inv_pos.2 hp0) |>.1 h
     exact h'
   have hfE : ∀ f ∈ 𝓕, ∀ᵐ z ∂P, |f z| ≤ E z := fun f hf => by
@@ -530,7 +530,7 @@ theorem IsGlivenkoCantelli.exists_finset_lpNet (hGC : IsGlivenkoCantelli P 𝓕)
     have he : ∀ z, ENNReal.ofReal ((2 * E z) ^ p) = ENNReal.ofReal (2 ^ p) * ‖G z‖ₑ ^ p :=
       fun z => by
         rw [Real.mul_rpow zero_le_two (abs_nonneg _), ENNReal.ofReal_mul (by positivity),
-          Real.enorm_eq_ofReal_abs, ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _) hp0.le]
+          Real.eNorm_eq_ofReal_abs, ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _) hp0.le]
     simp only [he]
     rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
     exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top hEr.ne
@@ -569,7 +569,7 @@ theorem IsGlivenkoCantelli.exists_finset_lpNet (hGC : IsGlivenkoCantelli P 𝓕)
     filter_upwards [hfE f hf, hfE g hgF] with z h1 h2
     have hd : |f z - g z| ≤ 2 * E z := (abs_sub _ _).trans (by linarith)
     have := rpow_le_mul_add_indicator (abs_nonneg (f z - g z)) hd (Nat.cast_nonneg M) hp1
-    rw [Pi.sub_apply, Real.enorm_eq_ofReal_abs, ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _)
+    rw [Pi.sub_apply, Real.eNorm_eq_ofReal_abs, ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _)
       hp0.le, ← ENNReal.ofReal_mul hc0, ← ENNReal.ofReal_add (mul_nonneg hc0 (abs_nonneg _))
       (by split_ifs <;> positivity)]
     exact ENNReal.ofReal_le_ofReal this
@@ -581,7 +581,7 @@ theorem IsGlivenkoCantelli.exists_finset_lpNet (hGC : IsGlivenkoCantelli P 𝓕)
       _ = ENNReal.ofReal c * eLpNorm (f - g) 1 P + τ M := by
           rw [lintegral_add_right' _ (hτm M).aemeasurable,
             lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
-            eLpNorm_one_eq_lintegral_enorm]
+            eLpNorm_one_eq_lintegral_eNorm]
           exact (hfi.sub hgi).aestronglyMeasurable
       _ < ENNReal.ofReal (ε ^ p / 2) + ENNReal.ofReal (ε ^ p / 2) := by
           have hA : ENNReal.ofReal c * eLpNorm (f - g) 1 P ≤ ENNReal.ofReal (ε ^ p / 2) :=
@@ -594,7 +594,7 @@ theorem IsGlivenkoCantelli.exists_finset_lpNet (hGC : IsGlivenkoCantelli P 𝓕)
       _ = ENNReal.ofReal (ε ^ p) := by
           rw [← ENNReal.ofReal_add hε2.le hε2.le, add_halves]
   refine ⟨g, hg, ?_⟩
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hr0 hr (hfi.sub hgi).aestronglyMeasurable,
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hr0 hr (hfi.sub hgi).aestronglyMeasurable,
     ← hpdef]
   calc (∫⁻ z, ‖(f - g) z‖ₑ ^ p ∂P) ^ (1 / p) < ENNReal.ofReal (ε ^ p) ^ (1 / p) :=
         ENNReal.rpow_lt_rpow hint (by positivity)
@@ -641,7 +641,7 @@ example (P : Measure ℝ) [IsProbabilityMeasure P] {ε : ℝ} (hε : 0 < ε) :
 
 /-- The spikes `{k 1_{{1}} : k ∈ ℕ}`, used to show that the envelope `sup_f |f|` of a
 Glivenko–Cantelli class with `‖P‖_𝓕 < ∞` can be infinite on a null set. -/
-def spikesAtOne : Set (ℝ → ℝ) := range fun k : ℕ => ({1} : Set ℝ).indicator fun _ => (k : ℝ)
+noncomputable def spikesAtOne : Set (ℝ → ℝ) := range fun k : ℕ => ({1} : Set ℝ).indicator fun _ => (k : ℝ)
 
 /-- Under the point mass at `0`, `spikesAtOne` is Glivenko–Cantelli: almost surely no observation
 equals `1`, and then `ℙₙ f = P f = 0` for every member. -/

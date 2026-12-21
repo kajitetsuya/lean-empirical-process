@@ -204,7 +204,7 @@ theorem entropy_eq_sInf_variational (hY : AEStronglyMeasurable Y μ) (hY0 : 0 �
     (hYl : Integrable (fun x => Y x * log (Y x)) μ) :
     entropy μ Y =
       sInf ((fun r => ∫ x, (Y x * log (Y x) - (1 + log r) * Y x + r) ∂μ) '' Ioi 0) :=
-  ((isGLB_entropy_variational hY hY0 hYl).csInf_eq ⟨_, 1, mem_Ioi.2 one_pos, rfl⟩).symm
+  (isGLB_entropy_variational hY hY0 hYl).sInf_eq.symm
 
 omit [IsProbabilityMeasure μ] in
 /-- The second form of **Problem 2.15.3(ii)**: `r E h(Y/r) = E(φ(Y) − (1 + log r)Y + r)` for
@@ -492,7 +492,7 @@ theorem exists_isProbabilityMeasure_bool {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q ≤ 
     ∃ Q : Measure Bool, IsProbabilityMeasure Q ∧ Q.real {true} = q ∧ Q.real {false} = 1 - q := by
   refine ⟨ENNReal.ofReal q • Measure.dirac true + ENNReal.ofReal (1 - q) • Measure.dirac false,
     ⟨?_⟩, ?_, ?_⟩
-  · simp only [Measure.coe_add, Measure.coe_smul, Pi.add_apply, Pi.smul_apply,
+  · simp only [FunLike.coe_add, FunLike.coe_smul, Pi.add_apply, Pi.smul_apply,
       measure_univ, smul_eq_mul, mul_one]
     rw [← ENNReal.ofReal_add hq0 (by linarith)]
     simp

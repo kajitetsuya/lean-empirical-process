@@ -757,7 +757,7 @@ vector is permuted. -/
 theorem rankCharFun_comp_perm (a b : Fin N → ℝ) (ρ : Equiv.Perm (Fin N)) (t : ℝ) :
     rankCharFun a (b ∘ ρ) t = rankCharFun a b t := by
   rw [rankCharFun, rankCharFun]
-  congr 1
+  apply congrArg (fun z : ℂ => (N.factorial : ℂ)⁻¹ * z)
   exact Equiv.sum_comp (Equiv.mulLeft ρ)
     (fun σ => exp (((t * ∑ i, a i * b (σ i) : ℝ) : ℂ) * I))
 
@@ -956,35 +956,24 @@ theorem rankLindeberg_term_le_two_mul_indicator {N : ℕ} (hN : 2 ≤ N) {P : �
     exact mul_nonneg zero_le_two (mul_nonneg (inv_nonneg.2 hNpos.le)
       (Set.indicator_nonneg (fun y _ => sq_nonneg y) _))
 
-/-- **The rank central limit theorem, "only if" direction** (van der Vaart and Wellner (2023),
-Proposition A.5.3, p. 627; Hájek (1961)): along any filter, let `N n → ∞`, let `a n, b n` be
-score vectors with `A² = ∑ (aᵢ − ā)² > 0` and `B² = ∑ (bᵢ − b̄)² > 0` eventually, satisfying
-the Noether conditions `maxᵢ (aᵢ − ā)²/A² → 0` and `maxᵢ (bᵢ − b̄)²/B² → 0` (in the form
-`∀ δ > 0`, eventually `(aᵢ − ā)² ≤ δ A²` for all `i`). If the law of the standardized rank
-statistic `(Sₙ − E Sₙ)/σ(Sₙ)` converges weakly to `N(0, 1)`, then the Lindeberg-type
-condition `∑_{(i,j) : √N |aᵢ − ā| |bⱼ − b̄| > ε A B} (aᵢ − ā)² (bⱼ − b̄)²/(A² B²) → 0` holds
-for every `ε > 0`.
-
-Proof (following Hájek): sort `b`; couple the uniform permutation with independent uniform
-positions `J` (`hajekPerm`), so that `S` is close in `L²` to the sum of independent terms
-`T = ∑ᵢ (aᵢ − ā)(b_{J i} − b̄)` under the Noether condition on `b`
-(`avg_sq_rankStat_sub_hajek_le`); hence `T/σ(S)` is asymptotically normal, its summands are
-uniformly negligible by the Noether condition on `a`, and Feller's converse
-(`tendsto_lindeberg_of_tendsto_prod_integral_cexp`) yields the Lindeberg condition for `T`,
-which dominates the book's ratio (`rankLindeberg_term_le_two_mul_indicator`). -/
-theorem tendsto_rankLindebergRatio_of_tendsto_rankStdLaw {ι : Type*} {l : Filter ι}
+private theorem rank_projection_char_limit {ι : Type*} {l : Filter ι}
     {N : ι → ℕ} (hN : Tendsto N l atTop) (a b : ∀ n, Fin (N n) → ℝ)
     (hA : ∀ᶠ n in l, 0 < ∑ i, centredScores (a n) i ^ 2)
     (hB : ∀ᶠ n in l, 0 < ∑ i, centredScores (b n) i ^ 2)
-    (hNa : ∀ δ > 0, ∀ᶠ n in l, ∀ i,
-      centredScores (a n) i ^ 2 ≤ δ * ∑ j, centredScores (a n) j ^ 2)
     (hNb : ∀ δ > 0, ∀ᶠ n in l, ∀ i,
       centredScores (b n) i ^ 2 ≤ δ * ∑ j, centredScores (b n) j ^ 2)
     (hconv : Tendsto (β := ProbabilityMeasure ℝ)
       (fun n => ⟨rankStdLaw (a n) (b n), inferInstance⟩) l
-      (𝓝 ⟨gaussianReal 0 1, inferInstance⟩)) {ε : ℝ} (hε : 0 < ε) :
-    Tendsto (fun n => rankLindebergRatio (centredScores (a n)) (centredScores (b n)) ε) l
-      (𝓝 0) := by
+      (𝓝 ⟨gaussianReal 0 1, inferInstance⟩)) :
+    let a' : ∀ n, Fin (N n) → ℝ := fun n => centredScores (a n)
+    let cb : ∀ n, Fin (N n) → ℝ := fun n => centredScores (b n)
+    let c : ∀ n, Fin (N n) → ℝ := fun n => cb n ∘ Tuple.sort (cb n)
+    let A2 : ι → ℝ := fun n => ∑ i, a' n i ^ 2
+    let B2 : ι → ℝ := fun n => ∑ i, c n i ^ 2
+    let φ : ι → ℝ → ℂ := fun n t => ∏ i, ((N n : ℂ)⁻¹ * ∑ j,
+    exp (((t * √((N n : ℝ) - 1) / √(A2 n * B2 n) * (a' n i * c n j)) : ℝ) * I))
+    ∀ t, Tendsto (fun n => φ n t) l (𝓝 (Real.exp (-(t ^ 2 / 2)) : ℂ)) := by
+  dsimp only
   set a' : ∀ n, Fin (N n) → ℝ := fun n => centredScores (a n) with ha'
   set cb : ∀ n, Fin (N n) → ℝ := fun n => centredScores (b n) with hcb
   set c : ∀ n, Fin (N n) → ℝ := fun n => cb n ∘ Tuple.sort (cb n) with hc
@@ -1056,6 +1045,56 @@ theorem tendsto_rankLindebergRatio_of_tendsto_rankStdLaw {ι : Type*} {l : Filte
           rw [norm_sub_rev]
           exact hkey.trans hηt.le
       _ = γ := by ring
+  exact hφ
+
+/-- **The rank central limit theorem, "only if" direction** (van der Vaart and Wellner (2023),
+Proposition A.5.3, p. 627; Hájek (1961)): along any filter, let `N n → ∞`, let `a n, b n` be
+score vectors with `A² = ∑ (aᵢ − ā)² > 0` and `B² = ∑ (bᵢ − b̄)² > 0` eventually, satisfying
+the Noether conditions `maxᵢ (aᵢ − ā)²/A² → 0` and `maxᵢ (bᵢ − b̄)²/B² → 0` (in the form
+`∀ δ > 0`, eventually `(aᵢ − ā)² ≤ δ A²` for all `i`). If the law of the standardized rank
+statistic `(Sₙ − E Sₙ)/σ(Sₙ)` converges weakly to `N(0, 1)`, then the Lindeberg-type
+condition `∑_{(i,j) : √N |aᵢ − ā| |bⱼ − b̄| > ε A B} (aᵢ − ā)² (bⱼ − b̄)²/(A² B²) → 0` holds
+for every `ε > 0`.
+
+Proof (following Hájek): sort `b`; couple the uniform permutation with independent uniform
+positions `J` (`hajekPerm`), so that `S` is close in `L²` to the sum of independent terms
+`T = ∑ᵢ (aᵢ − ā)(b_{J i} − b̄)` under the Noether condition on `b`
+(`avg_sq_rankStat_sub_hajek_le`); hence `T/σ(S)` is asymptotically normal, its summands are
+uniformly negligible by the Noether condition on `a`, and Feller's converse
+(`tendsto_lindeberg_of_tendsto_prod_integral_cexp`) yields the Lindeberg condition for `T`,
+which dominates the book's ratio (`rankLindeberg_term_le_two_mul_indicator`). -/
+theorem tendsto_rankLindebergRatio_of_tendsto_rankStdLaw {ι : Type*} {l : Filter ι}
+    {N : ι → ℕ} (hN : Tendsto N l atTop) (a b : ∀ n, Fin (N n) → ℝ)
+    (hA : ∀ᶠ n in l, 0 < ∑ i, centredScores (a n) i ^ 2)
+    (hB : ∀ᶠ n in l, 0 < ∑ i, centredScores (b n) i ^ 2)
+    (hNa : ∀ δ > 0, ∀ᶠ n in l, ∀ i,
+      centredScores (a n) i ^ 2 ≤ δ * ∑ j, centredScores (a n) j ^ 2)
+    (hNb : ∀ δ > 0, ∀ᶠ n in l, ∀ i,
+      centredScores (b n) i ^ 2 ≤ δ * ∑ j, centredScores (b n) j ^ 2)
+    (hconv : Tendsto (β := ProbabilityMeasure ℝ)
+      (fun n => ⟨rankStdLaw (a n) (b n), inferInstance⟩) l
+      (𝓝 ⟨gaussianReal 0 1, inferInstance⟩)) {ε : ℝ} (hε : 0 < ε) :
+    Tendsto (fun n => rankLindebergRatio (centredScores (a n)) (centredScores (b n)) ε) l
+      (𝓝 0) := by
+  set a' : ∀ n, Fin (N n) → ℝ := fun n => centredScores (a n) with ha'
+  set cb : ∀ n, Fin (N n) → ℝ := fun n => centredScores (b n) with hcb
+  set c : ∀ n, Fin (N n) → ℝ := fun n => cb n ∘ Tuple.sort (cb n) with hc
+  have hcmono : ∀ n, Monotone (c n) := fun n => Tuple.monotone_sort (cb n)
+  have hsum_a : ∀ n, ∑ i, a' n i = 0 := fun n => sum_centredScores _
+  have hsum_c : ∀ n, ∑ i, c n i = 0 := fun n => by
+    simp only [hc, Function.comp_apply]
+    rw [Equiv.sum_comp (Tuple.sort (cb n)) (cb n)]
+    exact sum_centredScores _
+  have hsq_c : ∀ n, ∑ i, c n i ^ 2 = ∑ i, cb n i ^ 2 := fun n =>
+    Equiv.sum_comp (Tuple.sort (cb n)) (fun i => cb n i ^ 2)
+  set A2 : ι → ℝ := fun n => ∑ i, a' n i ^ 2 with hA2
+  set B2 : ι → ℝ := fun n => ∑ i, c n i ^ 2 with hB2
+  set κ : ι → ℝ := fun n => √((N n : ℝ) - 1) / √(A2 n * B2 n) with hκ
+  have hB' : ∀ᶠ n in l, 0 < B2 n := hB.mono fun n h => by simp only [hB2, hsq_c]; exact h
+  set φ : ι → ℝ → ℂ := fun n t => ∏ i, ((N n : ℂ)⁻¹ * ∑ j,
+    exp (((t * √((N n : ℝ) - 1) / √(A2 n * B2 n) * (a' n i * c n j)) : ℝ) * I)) with hφdef
+  have hφ : ∀ t, Tendsto (fun n => φ n t) l (𝓝 (Real.exp (-(t ^ 2 / 2)) : ℂ)) :=
+    rank_projection_char_limit hN a b hA hB hNb hconv
   -- Step 3: Feller's converse for the projection.
   have hne : ∀ n, Nonempty (Fin (N n) → Fin (N n)) := fun n => ⟨id⟩
   have hP : ∀ n, IsProbabilityMeasure (unifLaw (id : (Fin (N n) → Fin (N n)) → _)) :=
@@ -1085,7 +1124,7 @@ theorem tendsto_rankLindebergRatio_of_tendsto_rankStdLaw {ι : Type*} {l : Filte
     have hcardC : (Fintype.card (Fin (N n) → Fin (N n)) : ℂ) ≠ 0 := by exact_mod_cast hcard
     have hN0 : (N n : ℂ) ≠ 0 := by exact_mod_cast hpos.ne'
     rw [← mul_assoc]
-    congr 1
+    apply congrArg (fun z : ℂ => z * ∑ j, exp (((t * (κ n * (a' n i * c n j))) : ℝ) * I))
     push_cast
     field_simp
   have hvar : ∀ n (i : Fin (N n)),
@@ -1151,9 +1190,9 @@ theorem tendsto_rankLindebergRatio_of_tendsto_rankStdLaw {ι : Type*} {l : Filte
       simp only [hφdef]
       refine Finset.prod_congr rfl fun i _ => ?_
       rw [hintC n i t]
-      congr 1
+      apply congrArg (fun z : ℂ => (N n : ℂ)⁻¹ * z)
       refine Finset.sum_congr rfl fun j _ => ?_
-      congr 3
+      apply congrArg (fun z : ℝ => exp ((z : ℂ) * I))
       simp only [hκ]
       ring)
     (by positivity : (0 : ℝ) < ε / 2)

@@ -520,13 +520,13 @@ theorem lintegral_sup_centredEval_rpow_le (hX : ∀ i, Measurable (X i))
     intro k ω
     refine iSup_le fun h => ?_
     simp only [centredEval]
-    refine (enorm_sub_le).trans (add_le_add ?_ ?_)
-    · rw [Real.enorm_eq_ofReal_abs, Real.enorm_eq_ofReal_abs]
+    refine (eNorm_sub_le).trans (add_le_add ?_ ?_)
+    · rw [Real.eNorm_eq_ofReal_abs, Real.eNorm_eq_ofReal_abs]
       exact ENNReal.ofReal_le_ofReal ((hFenv h h.2 _).trans (le_abs_self _))
-    · refine (enorm_integral_le_lintegral_enorm _).trans (lintegral_mono fun x => ?_)
-      rw [Real.enorm_eq_ofReal_abs, Real.enorm_eq_ofReal_abs]
+    · refine (eNorm_integral_le_lintegral_eNorm _).trans (lintegral_mono fun x => ?_)
+      rw [Real.eNorm_eq_ofReal_abs, Real.eNorm_eq_ofReal_abs]
       exact ENNReal.ofReal_le_ofReal ((hFenv h h.2 _).trans (le_abs_self _))
-  have hFe : Measurable fun x => ‖F x‖ₑ := hFm.enorm
+  have hFe : Measurable fun x => ‖F x‖ₑ := hFm.eNorm
   have hJ : a ^ p ≤ ∫⁻ x, ‖F x‖ₑ ^ p ∂P := (isNondecConvex_rpow hp).map_lintegral_le hFe
   have hk : ∀ k, ∫⁻ ω, ‖F (X k ω)‖ₑ ^ p ∂μ = ∫⁻ x, ‖F x‖ₑ ^ p ∂P := fun k => by
     rw [← hlaw k, lintegral_map (hFe.pow_const p) (hX k)]
@@ -602,7 +602,7 @@ theorem lintegral_empProcSup_rpow_le_envelope (hX : ∀ i, Measurable (X i))
     exact le_top
   -- every `h ∈ 𝓗` is integrable, as `|h| ≤ F ∈ L_p(P) ⊆ L₁(P)`
   have hFp : MemLp F (ENNReal.ofReal p) P := by
-    rw [MemLp, eLpNorm_eq_lintegral_rpow_enorm_toReal (by simp; linarith) ENNReal.ofReal_ne_top
+    rw [memLp_iff_eLpNorm_of_isFiniteMeasure, eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simp; linarith) ENNReal.ofReal_ne_top
       hFm.aestronglyMeasurable, ENNReal.toReal_ofReal hp0]
     exact ENNReal.rpow_lt_top_of_nonneg (by positivity) hFt
   have hF1 : Integrable F P := hFp.integrable (by simpa using hp)

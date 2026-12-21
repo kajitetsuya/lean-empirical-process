@@ -489,7 +489,7 @@ theorem coordVec_kSampleChiSqMap {k : ℕ} {T : Type*} (u : Fin k → ℝ) (g : 
   simp only [coordVec, kSampleChiSqMap, kSampleQuad, sq]
   congr 1
   funext a
-  simp only [lp.infty_coeFn_mul, lp.coeFn_sum, lp.coeFn_sub, lp.coeFn_smul]
+  simp only [FunLike.coe_mul, FunLike.coe_sum, FunLike.coe_sub, FunLike.coe_smul]
   simp only [Finset.sum_apply, Pi.mul_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
 
 /-- **The `k`-sample process** of Problem 3.8.2 (p. 512) under a common law `P`:
@@ -529,8 +529,8 @@ theorem kSampleProc_apply {k : ℕ} {P : Measure 𝒳} (hB : IsPointwiseCentredB
   set N := ∑ l, (n l : ℝ) with hN
   set S : Fin k → ℝ := fun j => ∑ t : Fin (n j), (f : 𝒳 → ℝ) (ω j t) with hS
   have hG := kSampleEmpProc_apply_eq (fun _ : Fin k => hB) n ω
-  simp only [kSampleProc, kSampleChiSqMap, lp.coeFn_sum, lp.infty_coeFn_mul, lp.coeFn_sub,
-    lp.coeFn_smul, Finset.sum_apply, Pi.mul_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
+  simp only [kSampleProc, kSampleChiSqMap, FunLike.coe_sum, FunLike.coe_mul, FunLike.coe_sub,
+    FunLike.coe_smul, Finset.sum_apply, Pi.mul_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
   simp only [hG, ← hc]
   change ∑ j, _ = ∑ j, (n j : ℝ) * ((n j : ℝ)⁻¹ * S j - N⁻¹ * ∑ l, S l) ^ 2
   have hnS : ∀ l, (n l : ℝ) * ((n l : ℝ)⁻¹ * S l) = S l := fun l =>
@@ -704,7 +704,7 @@ noncomputable def kSamplePairMap {k : ℕ} {T : Type*} (u : Fin k → ℝ) (g : 
 theorem kSamplePairMap_apply {k : ℕ} {T : Type*} (u : Fin k → ℝ) (g : Fin k → LInf T)
     (p : Fin k × Fin k × T) :
     kSamplePairMap u g p = u p.2.1 * g p.1 p.2.2 - u p.1 * g p.2.1 p.2.2 := by
-  simp only [kSamplePairMap, lp.coeFn_sub, lp.infty_coeFn_mul, Pi.sub_apply, Pi.mul_apply,
+  simp only [kSamplePairMap, FunLike.coe_sub, FunLike.coe_mul, Pi.sub_apply, Pi.mul_apply,
     lInfPrecomp_apply, lInfOfFintype_apply, lInfStack_apply]
 
 /-- The diagonal of the array vanishes, so its norm is the supremum over `i ≠ j`. -/
@@ -781,6 +781,86 @@ theorem continuous_kSamplePairSumNorm {k : ℕ} {T : Type*} :
     Continuous (kSamplePairSumNorm (k := k) (T := T)) :=
   continuous_finsetSum _ fun _ _ => continuous_norm.comp (continuous_lInfPrecomp _)
 
+private theorem weakConv_kSamplePairProc_coords {k : ℕ} [NeZero k] [Nonempty 𝓕] {P : Measure 𝒳}
+    [IsProbabilityMeasure P]
+    (hFm : ∀ f ∈ 𝓕, Measurable f) (hB : IsPointwiseCentredBounded P 𝓕)
+    {νP : Measure (LInf 𝓕)} [IsProbabilityMeasure νP]
+    (htP : ∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf 𝓕), IsCompact K ∧ ENNReal.ofReal (1 - ε) ≤ νP K)
+    (hwP : WeakConv (fun _ : ℕ => canonLaw P)
+      (fun n ω => empProcLInfOf P hB (fun i : Fin n => canonSample i ω)) atTop νP)
+    {S : ∀ d : ℕ, (Fin d → 𝓕) → Matrix (Fin d) (Fin d) ℝ}
+    (hmP : ∀ d (c : Fin d → 𝓕), νP.map (coordVec c) = multivariateGaussian 0 (S d c))
+    {ι : Type*} {l : Filter ι} [l.NeBot] {n : ι → Fin k → ℕ}
+    (hn : ∀ j, Tendsto (fun i => n i j) l atTop) {r : Fin k → ℝ}
+    (hr : ∀ j, Tendsto (fun i => (n i j : ℝ) / ∑ m, (n i m : ℝ)) l (𝓝 (r j))) :
+    ∀ d (c : Fin d → Fin k × Fin k × 𝓕), WeakConv
+      (fun _ : ι => Measure.pi fun _ : Fin k => canonLaw P)
+      (fun i ω => coordVec c (kSamplePairProc hB (n i) ω)) l
+      ((Measure.pi fun _ : Fin k => multivariateGaussian 0 (S d fun a => (c a).2.2)).map
+          (kSamplePairVec (fun j => Real.sqrt (r j)) (fun a => (c a).1)
+            (fun a => (c a).2.1))) := by
+  obtain ⟨G, hG⟩ : ∃ G : Fin k → ι → (ℕ → 𝒳) → LInf 𝓕,
+      G = fun j i x => empProcLInfOf P hB (fun t : Fin (n i j) => canonSample t x) := ⟨_, rfl⟩
+  obtain ⟨-, hmarg⟩ := asymptoticallyTight_and_marginals_of_weakConv htP hwP
+  have hu : Tendsto (fun i => kSampleWeight (n i)) l (𝓝 fun j => Real.sqrt (r j)) :=
+    tendsto_pi_nhds.2 fun j => (Real.continuous_sqrt.tendsto _).comp (hr j)
+  intro d c
+  have hY : ∀ j, WeakConv (fun _ : ι => canonLaw P)
+      (fun i x => coordVec (fun a => (c a).2.2) (G j i x)) l
+      (multivariateGaussian 0 (S d fun a => (c a).2.2)) := fun j g => by
+    have := (hmarg d (fun a => (c a).2.2) g).comp (hn j)
+    rw [hmP d] at this
+    rw [hG]
+    exact this
+  have hYm : ∀ j i, Measurable fun x => coordVec (fun a => (c a).2.2) (G j i x) :=
+    fun j i => by
+      rw [hG]
+      exact measurable_coordVec_empProcLInfOf hFm hB _ (n i j)
+  have hcore := weakConv_pi_map_of_tendsto (fun _ : Fin k => canonLaw P) hYm hY hu
+    (Φ := fun p => kSamplePairVec p.1 (fun a => (c a).1) (fun a => (c a).2.1) p.2)
+    (continuous_kSamplePairVec _ _)
+  intro f
+  refine (hcore f).congr fun i => ?_
+  simp only [kSamplePairProc, coordVec_kSamplePairMap, hG]
+  rfl
+
+private theorem tight_kSamplePairProc {k : ℕ} [NeZero k] [Nonempty 𝓕] {P : Measure 𝒳}
+    [IsProbabilityMeasure P]
+    (hB : IsPointwiseCentredBounded P 𝓕)
+    {νP : Measure (LInf 𝓕)} [IsProbabilityMeasure νP]
+    (htP : ∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf 𝓕), IsCompact K ∧ ENNReal.ofReal (1 - ε) ≤ νP K)
+    (hwP : WeakConv (fun _ : ℕ => canonLaw P)
+      (fun n ω => empProcLInfOf P hB (fun i : Fin n => canonSample i ω)) atTop νP)
+    {ι : Type*} {l : Filter ι} [l.NeBot] {n : ι → Fin k → ℕ}
+    (hn : ∀ j, Tendsto (fun i => n i j) l atTop) :
+    AsymptoticallyTight (fun _ : ι => Measure.pi fun _ : Fin k => canonLaw P)
+      (fun i ω => kSamplePairProc hB (n i) ω) l := by
+  obtain ⟨μ, hμ⟩ : ∃ μ : ι → Measure (Fin k → ℕ → 𝒳),
+      μ = fun _ => Measure.pi fun _ : Fin k => canonLaw P := ⟨_, rfl⟩
+  have : ∀ i, IsProbabilityMeasure (μ i) := fun i => by rw [hμ]; infer_instance
+  obtain ⟨G, hG⟩ : ∃ G : Fin k → ι → (ℕ → 𝒳) → LInf 𝓕,
+      G = fun j i x => empProcLInfOf P hB (fun t : Fin (n i j) => canonSample t x) := ⟨_, rfl⟩
+  obtain ⟨hAT, -⟩ := asymptoticallyTight_and_marginals_of_weakConv htP hwP
+  have hGpi : ∀ j, AsymptoticallyTight μ (fun i ω => G j i (ω j)) l := fun j => by
+    rw [hμ, hG]
+    beta_reduce
+    exact AsymptoticallyTight.comp_eval_pi (fun _ : Fin k => canonLaw P) j
+      (X := fun i x => empProcLInfOf P hB (fun t : Fin (n i j) => canonSample t x))
+      (hAT.comp_tendsto (hn j))
+  have hw : AsymptoticallyTight μ (fun i _ => kSampleWeight (n i)) l :=
+    asymptoticallyTight_of_forall_mem_isCompact (isCompact_univ_pi fun _ => isCompact_Icc)
+      fun i j _ => kSampleWeight_mem_Icc (n i) j
+  have hvec : AsymptoticallyTight μ (fun i ω (j : Fin k) => G j i (ω j)) l :=
+    asymptoticallyTight_pi (X := fun j i (ω : Fin k → ℕ → 𝒳) => G j i (ω j)) hGpi
+  have hpair := asymptoticallyTight_prod_iff.1 ⟨hw, hvec⟩
+  have h3 := hpair.comp_continuous (g := fun p => kSamplePairMap p.1 p.2)
+    continuous_kSamplePairMap
+  have htight : AsymptoticallyTight μ (fun i ω => kSamplePairProc hB (n i) ω) l := by
+    convert h3 using 3 with i ω
+    rw [hG]
+    rfl
+  rwa [hμ] at htight
+
 /-- **Problem 3.8.3** (p. 512), general form: hypotheses on `𝓕` as in `weakConv_kSampleProc`;
 `k ≥ 1` samples from `P` with `nⱼ → ∞` and `nⱼ/N → rⱼ` (some `rⱼ` may vanish). The array
 `√(nᵢnⱼ/N)(ℙ_{i,nᵢ} − ℙ_{j,nⱼ})` converges weakly in `ℓ^∞(Fin k × Fin k × 𝓕)` to a tight law `ν`
@@ -815,63 +895,10 @@ theorem weakConv_kSamplePairProc {k : ℕ} [NeZero k] [Nonempty 𝓕] {P : Measu
         (ν.map kSamplePairSumNorm) ∧
       WeakConv (fun _ : ι => Measure.pi fun _ : Fin k => canonLaw P)
         (fun i ω => ‖kSamplePairProc hB (n i) ω‖) l (ν.map (‖·‖)) := by
-  obtain ⟨μ, hμ⟩ : ∃ μ : ι → Measure (Fin k → ℕ → 𝒳),
-      μ = fun _ => Measure.pi fun _ : Fin k => canonLaw P := ⟨_, rfl⟩
-  have : ∀ i, IsProbabilityMeasure (μ i) := fun i => by rw [hμ]; infer_instance
-  obtain ⟨G, hG⟩ : ∃ G : Fin k → ι → (ℕ → 𝒳) → LInf 𝓕,
-      G = fun j i x => empProcLInfOf P hB (fun t : Fin (n i j) => canonSample t x) := ⟨_, rfl⟩
-  obtain ⟨hAT, hmarg⟩ := asymptoticallyTight_and_marginals_of_weakConv htP hwP
-  have hGpi : ∀ j, AsymptoticallyTight μ (fun i ω => G j i (ω j)) l := fun j => by
-    rw [hμ, hG]
-    beta_reduce
-    exact AsymptoticallyTight.comp_eval_pi (fun _ : Fin k => canonLaw P) j
-      (X := fun i x => empProcLInfOf P hB (fun t : Fin (n i j) => canonSample t x))
-      (hAT.comp_tendsto (hn j))
-  have hw : AsymptoticallyTight μ (fun i _ => kSampleWeight (n i)) l :=
-    asymptoticallyTight_of_forall_mem_isCompact (isCompact_univ_pi fun _ => isCompact_Icc)
-      fun i j _ => kSampleWeight_mem_Icc (n i) j
-  have hvec : AsymptoticallyTight μ (fun i ω (j : Fin k) => G j i (ω j)) l :=
-    asymptoticallyTight_pi (X := fun j i (ω : Fin k → ℕ → 𝒳) => G j i (ω j)) hGpi
-  have hpair := asymptoticallyTight_prod_iff.1 ⟨hw, hvec⟩
-  have h3 := hpair.comp_continuous (g := fun p => kSamplePairMap p.1 p.2)
-    continuous_kSamplePairMap
-  have htight : AsymptoticallyTight μ (fun i ω => kSamplePairProc hB (n i) ω) l := by
-    convert h3 using 3 with i ω
-    rw [hG]
-    rfl
-  have hu : Tendsto (fun i => kSampleWeight (n i)) l (𝓝 fun j => Real.sqrt (r j)) :=
-    tendsto_pi_nhds.2 fun j => (Real.continuous_sqrt.tendsto _).comp (hr j)
-  have hmargK : ∀ d (c : Fin d → Fin k × Fin k × 𝓕), WeakConv μ
-      (fun i ω => coordVec c (kSamplePairProc hB (n i) ω)) l
-      ((Measure.pi fun _ : Fin k => multivariateGaussian 0 (S d fun a => (c a).2.2)).map
-          (kSamplePairVec (fun j => Real.sqrt (r j)) (fun a => (c a).1)
-            (fun a => (c a).2.1))) := by
-    intro d c
-    have hY : ∀ j, WeakConv (fun _ : ι => canonLaw P)
-        (fun i x => coordVec (fun a => (c a).2.2) (G j i x)) l
-        (multivariateGaussian 0 (S d fun a => (c a).2.2)) := fun j g => by
-      have := (hmarg d (fun a => (c a).2.2) g).comp (hn j)
-      rw [hmP d] at this
-      rw [hG]
-      exact this
-    have hYm : ∀ j i, Measurable fun x => coordVec (fun a => (c a).2.2) (G j i x) :=
-      fun j i => by
-        rw [hG]
-        exact measurable_coordVec_empProcLInfOf hFm hB _ (n i j)
-    have hcore := weakConv_pi_map_of_tendsto (fun _ : Fin k => canonLaw P) hYm hY hu
-      (Φ := fun p => kSamplePairVec p.1 (fun a => (c a).1) (fun a => (c a).2.1) p.2)
-      (continuous_kSamplePairVec _ _)
-    intro f
-    rw [hμ]
-    refine (hcore f).congr fun i => ?_
-    simp only [kSamplePairProc, coordVec_kSamplePairMap, hG]
-    rfl
+  have htight := tight_kSamplePairProc hB htP hwP hn
+  have hcoords := weakConv_kSamplePairProc_coords hFm hB htP hwP hmP hn hr
   obtain ⟨ν, hν, htν, hwν, hint⟩ := exists_weakConv_of_asymptoticallyTight
-    (Lm := fun d c => (Measure.pi fun _ : Fin k =>
-      multivariateGaussian 0 (S d fun a => (c a).2.2)).map
-        (kSamplePairVec (fun j => Real.sqrt (r j)) (fun a => (c a).1) (fun a => (c a).2.1)))
-    htight hmargK
-  rw [hμ] at hwν
+    (T := Fin k × Fin k × 𝓕) _ htight hcoords
   exact ⟨ν, hν, htν, hwν, fun d c => map_coordVec_eq (hint d c),
     hwν.map continuous_kSamplePairSumNorm, hwν.map continuous_norm⟩
 

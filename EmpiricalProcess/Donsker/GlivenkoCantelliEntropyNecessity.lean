@@ -119,11 +119,11 @@ theorem sq_lt_of_lt_eLpNorm_one {n : ℕ} (hn : 0 < n) (x : Fin n → 𝒳) {g :
     ε ^ 2 < (n : ℝ)⁻¹ * ∑ i, g (x i) ^ 2 := by
   have hnR : (0 : ℝ) < n := by exact_mod_cast hn
   have hle : eLpNorm g 1 (empiricalMeasure x) ≤ ENNReal.ofReal ((n : ℝ)⁻¹ * ∑ i, |g (x i)|) := by
-    rw [eLpNorm_one_eq_lintegral_enorm hg]
+    rw [eLpNorm_one_eq_lintegral_eNorm hg]
     refine (lintegral_empiricalMeasure_le x _).trans (le_of_eq ?_)
     rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_inv_of_pos hnR,
       ENNReal.ofReal_natCast, ENNReal.ofReal_sum_of_nonneg fun i _ => abs_nonneg _]
-    simp only [Real.enorm_eq_ofReal_abs]
+    simp only [Real.eNorm_eq_ofReal_abs]
   have h1 := (ENNReal.ofReal_lt_ofReal_iff'.1 (h.trans_le hle)).1
   have hcs := sq_sum_le_card_mul_sum_sq (s := Finset.univ) (f := fun i => |g (x i)|)
   simp only [Finset.card_univ, Fintype.card_fin, sq_abs] at hcs
@@ -141,7 +141,7 @@ theorem sq_lt_of_lt_eLpNorm_two {n : ℕ} (hn : 0 < n) (x : Fin n → 𝒳) {g :
   set S : ℝ := (n : ℝ)⁻¹ * ∑ i, g (x i) ^ 2 with hSdef
   have hS : 0 ≤ S := by positivity
   have hle : eLpNorm g 2 (empiricalMeasure x) ≤ ENNReal.ofReal S ^ (1 / (2 : ℝ)) := by
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by norm_num) (by norm_num) hg]
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by norm_num) (by norm_num) hg]
     simp only [ENNReal.toReal_ofNat]
     gcongr
     refine (lintegral_empiricalMeasure_le x _).trans (le_of_eq ?_)
@@ -149,7 +149,7 @@ theorem sq_lt_of_lt_eLpNorm_two {n : ℕ} (hn : 0 < n) (x : Fin n → 𝒳) {g :
       ENNReal.ofReal_natCast, ENNReal.ofReal_sum_of_nonneg fun i _ => sq_nonneg _]
     congr 1
     refine Finset.sum_congr rfl fun i _ => ?_
-    rw [Real.enorm_eq_ofReal_abs, ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _) (by norm_num)]
+    rw [Real.eNorm_eq_ofReal_abs, ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _) (by norm_num)]
     congr 1
     rw [show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast, sq_abs]
   rw [ENNReal.ofReal_rpow_of_nonneg hS (by norm_num), ← Real.sqrt_eq_rpow] at hle
@@ -692,9 +692,9 @@ theorem exists_integrable_le_of_outerLIntegral_ne_top {F : 𝒳 → ℝ}
   refine ⟨fun z => (H z).toReal, hHm.ennreal_toReal, ?_, fun z => ENNReal.toReal_nonneg,
     {z | H z = ∞}, measurableSet_eq_fun hHm measurable_const, ?_, fun z hz => ?_⟩
   · refine ⟨hHm.ennreal_toReal.aestronglyMeasurable, ?_⟩
-    rw [hasFiniteIntegral_iff_enorm]
+    rw [hasFiniteIntegral_iff_eNorm]
     refine lt_of_le_of_lt (lintegral_mono fun z => ?_) hHi
-    rw [Real.enorm_eq_ofReal_abs, abs_of_nonneg ENNReal.toReal_nonneg]
+    rw [Real.eNorm_eq_ofReal_abs, abs_of_nonneg ENNReal.toReal_nonneg]
     exact ENNReal.ofReal_toReal_le
   · exact measure_eq_zero_iff_ae_notMem.2 ((ae_lt_top hHm hHi.ne).mono fun z hz => hz.ne)
   · have hz' : H z ≠ ∞ := hz

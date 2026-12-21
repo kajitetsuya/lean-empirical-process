@@ -24,7 +24,7 @@ private theorem rotation_infDist_iUnion_tail_eq_zero (z : LInf ℕ) {A : ℝ} (h
   obtain ⟨M, hM⟩ := exists_nat_gt (A / δ)
   set t : LInf ℕ := ∑ k ∈ Finset.range M, lp.single ∞ k (z k) with ht
   have htj : ∀ j, t j = if j ∈ Finset.range M then z j else 0 := fun j => by
-    rw [ht, lp.coeFn_sum, Finset.sum_apply]
+    rw [ht, FunLike.coe_sum, Finset.sum_apply]
     simp only [lp.single_apply]
     exact Finset.sum_pi_single j (fun k => z k) _
   have htU : t ∈ ⋃ M : ℕ, {y : LInf ℕ | ∀ k, M ≤ k → y k = 0} :=
@@ -36,7 +36,7 @@ private theorem rotation_infDist_iUnion_tail_eq_zero (z : LInf ℕ) {A : ℝ} (h
   refine (infDist_le_dist_of_mem htU).trans ?_
   rw [dist_eq_norm, zero_add]
   refine lp.norm_le_of_forall_le hδ.le fun j => ?_
-  rw [lp.coeFn_sub, Pi.sub_apply, htj]
+  rw [FunLike.coe_sub, Pi.sub_apply, htj]
   split_ifs with hj
   · simp [hδ.le]
   · rw [sub_zero, Real.norm_eq_abs]
@@ -56,7 +56,7 @@ private theorem rotation_abs_le_infDist_tail (z : LInf ℕ) {M k : ℕ} (hk : M 
     ⟨0, fun j _ => rfl⟩).2 fun y hy => ?_
   rw [dist_eq_norm]
   have := lp.norm_apply_le_norm ENNReal.top_ne_zero (z - y) k
-  rwa [lp.coeFn_sub, Pi.sub_apply, hy k hk, sub_zero, Real.norm_eq_abs] at this
+  rwa [FunLike.coe_sub, Pi.sub_apply, hy k hk, sub_zero, Real.norm_eq_abs] at this
 
 /-- A process with paths decaying in the coordinate index has no weak `ℓ^∞` limit
 if every fixed-coordinate marginal has a common positive-probability deviation.
@@ -249,8 +249,8 @@ theorem not_weakConv_copulaRotationProc {Ω : Type*} [MeasurableSpace Ω] {μ : 
         |Real.sqrt n * (copulaAtomFrac (fun i : Fin n => B i ω) - 1 / 2)| :=
       continuous_abs.measurable.comp
         (measurable_const.mul ((measurable_copulaAtomFrac hBm n).sub_const (1 / 2)))
-    exact ((measurableSet_lt measurable_const hf).inter
-      (measurableSet_lt hf measurable_const)).inter hΩm
+    exact ((measurableSet_lt (measurable_const (a := (1 / 4 : ℝ))) hf).inter
+      (measurableSet_lt hf (measurable_const (a := (1 : ℝ))))).inter hΩm
   have hPos : ∃ η : ℝ≥0∞, 0 < η ∧ ∀ᶠ n in atTop, η < μ (E n) := by
     obtain ⟨η, hη, hev⟩ := copulaAtom_eventually_lt_measure hBm hBind hBid hBP
     refine ⟨η, hη, hev.mono fun n hn => ?_⟩

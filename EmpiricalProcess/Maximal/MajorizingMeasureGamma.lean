@@ -89,7 +89,7 @@ theorem partitionMeasureWeight_le_partitionMeasure (c : ℕ → T → ℕ) (j : 
     mem_closedEBall.2 ((edist_le_ediam_of_mem (s := {s | c j s = c j t}) hx rfl).trans hr)
   calc partitionMeasureWeight c j
       = (partitionMeasureWeight c j • Measure.dirac x) (closedEBall t r) := by
-        rw [Measure.smul_apply, Measure.dirac_apply_of_mem hxB, smul_eq_mul, mul_one]
+        rw [_root_.smul_apply, Measure.dirac_apply_of_mem hxB, smul_eq_mul, mul_one]
     _ ≤ partitionMeasure c (closedEBall t r) :=
         Measure.le_iff'.1 (Measure.le_sum (fun jk : (Σ j, range (c j)) =>
           partitionMeasureWeight c jk.1 • Measure.dirac (partRep c jk.1 jk.2)) ⟨j, k⟩) _
@@ -102,8 +102,8 @@ theorem isProbabilityMeasure_partitionMeasure [Nonempty T] {c : ℕ → T → �
     IsProbabilityMeasure (partitionMeasure c) := by
   constructor
   rw [partitionMeasure, Measure.sum_apply _ MeasurableSet.univ]
-  simp only [Measure.smul_apply, Measure.dirac_apply_of_mem (mem_univ _), smul_eq_mul, mul_one]
-  rw [ENNReal.tsum_sigma' (fun jk : (Σ j, range (c j)) => partitionMeasureWeight c jk.1)]
+  simp only [_root_.smul_apply, Measure.dirac_apply_of_mem (mem_univ _), smul_eq_mul, mul_one]
+  rw [tsum_sigma' (fun jk : (Σ j, range (c j)) => partitionMeasureWeight c jk.1)]
   have hj : ∀ j, ∑' _ : range (c j), partitionMeasureWeight c j = (2⁻¹) ^ j * 2⁻¹ := by
     intro j
     rw [ENNReal.tsum_set_const, partitionMeasureWeight]
@@ -222,7 +222,7 @@ theorem majorizingIntegral_partitionMeasure_le {p : ℝ} (hp : 1 ≤ p) {c : ℕ
     have hj1 : Δ (j + 1) < ENNReal.ofReal ε := by rw [hj] at hk; exact hk
     have hj2 : ENNReal.ofReal ε ≤ Δ j :=
       not_lt.1 (Nat.find_min hex (by rw [hj]; exact Nat.lt_succ_self j))
-    refine le_trans ?_ (ENNReal.le_tsum j)
+    refine le_trans ?_ (le_tsum _ j)
     rw [Set.indicator_of_mem (show ε ∈ S j from ⟨hj1, hj2⟩)]
     -- the mass of the ball
     have hw := partitionMeasureWeight_le_partitionMeasure c (j + 1) t hj1.le
@@ -250,7 +250,7 @@ theorem majorizingIntegral_partitionMeasure_le {p : ℝ} (hp : 1 ≤ p) {c : ℕ
     _ = ∑' j, b j * volume (S j) := by
         rw [lintegral_tsum fun j => (measurable_const.indicator (hSm j)).aemeasurable]
         exact tsum_congr fun j => lintegral_indicator_const (hSm j) (b j)
-    _ ≤ ∑' j, b j * Δ j := ENNReal.tsum_le_tsum fun j => by gcongr; exact hSvol j
+    _ ≤ ∑' j, b j * Δ j := tsum_le_tsum fun j => by gcongr; exact hSvol j
     _ = 4 * ∑' j, Δ j * v j := by
         rw [← ENNReal.tsum_mul_left]
         exact tsum_congr fun j => by rw [hb]; ring

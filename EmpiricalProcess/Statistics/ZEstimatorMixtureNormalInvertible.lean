@@ -85,7 +85,7 @@ private theorem integrable_pow_mul_gaussEnv {A : ℝ} (hA : 0 < A) (B : ℝ) {M 
   have h1 : 1 + |x| + M ≤ Real.exp (|x| + M) := by
     have := Real.add_one_le_exp (|x| + M); linarith
   have h2 : (1 + |x| + M) ^ n ≤ Real.exp (n * M) * Real.exp (n * |x|) := by
-    rw [← Real.exp_add, show (n : ℝ) * M + n * |x| = n * (|x| + M) by ring, Real.exp_nat_mul]
+    rw [← Real.exp_add, show (n : ℝ) * M + n * |x| = n * (|x| + M) by ring, Real.exp_natCast_mul]
     exact pow_le_pow_left₀ hQ h1 n
   rw [Real.norm_of_nonneg (mul_nonneg (pow_nonneg hQ n) (gaussEnv_pos A B x).le)]
   calc (1 + |x| + M) ^ n * gaussEnv A B x
@@ -397,7 +397,7 @@ theorem exists_pos_mul_norm_le_gaussianMixtureDeriv {v₁ M : ℝ}
       (fun x z => gaussianPDFReal z v₀ x) η₀ (gaussianScaleScore v₀ η₀)
       (√(q.1.1 : ℝ) - √(q'.1.1 : ℝ)) q.1.2 q'.1.2 h := by
     intro h
-    rw [hLx, Prod.snd_sub, lp.coeFn_sub, Pi.sub_apply, h2, h2', mixtureDerivSnd]
+    rw [hLx, Prod.snd_sub, FunLike.coe_sub, Pi.sub_apply, h2, h2', mixtureDerivSnd]
     simp only [mixtureAdjoint]
     ring
   have hD1 : |mixtureDerivFst volume (fun x z => gaussianPDFReal z v₀ x) η₀
@@ -416,7 +416,7 @@ theorem exists_pos_mul_norm_le_gaussianMixtureDeriv {v₁ M : ℝ}
     · rw [hx, Prod.fst_sub, gaussianMixtureEmb_fst, gaussianMixtureEmb_fst, Real.norm_eq_abs]
       exact ht
     · refine lp.norm_le_of_forall_le (by positivity) fun h => ?_
-      rw [hx, Prod.snd_sub, lp.coeFn_sub, Pi.sub_apply, gaussianMixtureEmb_snd_apply,
+      rw [hx, Prod.snd_sub, FunLike.coe_sub, Pi.sub_apply, gaussianMixtureEmb_snd_apply,
         gaussianMixtureEmb_snd_apply, Real.norm_eq_abs]
       exact hg h h.2
   rw [hLsmul, norm_smul, norm_smul, ← mul_assoc, mul_comm C⁻¹, mul_assoc]
@@ -473,7 +473,7 @@ private noncomputable def symmetricTwoPointLaw : Measure ℝ :=
 
 private instance : IsProbabilityMeasure symmetricTwoPointLaw := by
   constructor
-  simp only [symmetricTwoPointLaw, Measure.smul_apply, Measure.add_apply, measure_univ, smul_eq_mul,
+  simp only [symmetricTwoPointLaw, _root_.smul_apply, _root_.add_apply, measure_univ, smul_eq_mul,
     one_add_one_eq_two]
   exact ENNReal.inv_mul_cancel two_ne_zero ENNReal.ofNat_ne_top
 

@@ -130,7 +130,7 @@ private theorem measureReal_end_bounds {P : Measure ℝ} [IsFiniteMeasure P] (hp
   have h := hb (c - δ) (c + δ) (by linarith) (by linarith) (by linarith)
   rw [show c + δ - (c - δ) = 2 * δ by ring] at h
   rw [measureReal_eq_densityPrimitive_sub hpm hp0 hP (by linarith) measurableSet_Ioc
-    (ae_eq_refl _), measureReal_eq_densityPrimitive_sub hpm hp0 hP (by linarith)
+    (Filter.EventuallyEqSet.refl _ _), measureReal_eq_densityPrimitive_sub hpm hp0 hP (by linarith)
     measurableSet_Ico Ico_ae_eq_Ioc]
   exact ⟨h, h⟩
 
@@ -634,7 +634,7 @@ theorem weakConv_windowEstimator_scaled_of_normalizedLocalBracketing (hpm : Meas
         fun θ => ∫ z, windowCrit α β θ z ∂P) θ| ≤ 2 := fun θ => by
       have h1 := abs_mean_windowCrit_le_one α β θ x
       have h2 := abs_integral_windowCrit_le_one P α β θ
-      exact (abs_sub _ _).trans (by linarith)
+      exact (abs_sub _ _).trans ((add_le_add h1 h2).trans (by norm_num))
     refine ⟨|r n ^ 2| * (2 * 2), ?_⟩
     rintro _ ⟨h, rfl⟩
     exact (le_of_eq (Real.norm_eq_abs _)).trans (abs_localCrit_univ_le hb _ _ _ _)

@@ -314,7 +314,7 @@ private theorem exists_compact_cdfGraphContinuous_paths (P : Measure (ι → ℝ
           atTop ≤ ENNReal.ofReal ε := by
   obtain ⟨K, hKc, hKcont, hKlim⟩ := exists_compact_cdfGraphContinuous P hε
   let v : MeasurableOrthantPaths ι → LInf (orthantClass ι) := fun h => h.1
-  have hind : Topology.IsInducing v := Topology.IsInducing.subtypeVal
+  have hind : Topology.IsInducing v := (show Isometry v from fun _ _ => rfl).isUniformInducing.isInducing
   have hmeas : ∀ z ∈ K, Measurable fun y : ι → ℝ => z (orthantIndicator y) := fun z hz =>
     (hKcont z hz).measurable
   refine ⟨v ⁻¹' K, ⟨?_, fun h hh => hKcont _ hh⟩, fun δ hδ => ?_⟩

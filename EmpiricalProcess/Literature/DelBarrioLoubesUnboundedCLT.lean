@@ -328,7 +328,7 @@ theorem tendsto_avg_measureReal_remainderIncr_lt (hXm : ∀ i, Measurable (X i))
     ((hXm i hK).inter (hXm (n + i) hK)).inter (measurableSet_lt measurable_const (hVm n i))
   set g : ℕ → Ω → ℝ := fun n ω => (n : ℝ)⁻¹ * ∑ i ∈ range n, (B n i).indicator 1 ω with hg
   have hgm : ∀ n, Measurable (g n) := fun n => measurable_const.mul
-    (Finset.measurable_sum _ fun i _ => measurable_one.indicator (hBm n i))
+    (Finset.measurable_sum (range n) fun i _ => measurable_one.indicator (hBm n i))
   have hind01 : ∀ n i ω, 0 ≤ (B n i).indicator (1 : Ω → ℝ) ω ∧
       (B n i).indicator (1 : Ω → ℝ) ω ≤ 1 := by
     intro n i ω
@@ -759,7 +759,7 @@ private theorem rpow_natCast_mul_integral_le {α : Type*} [MeasurableSpace α] {
     ((n : ℝ) * ∫ y, f y ∂ν) ^ q ≤ (n : ℝ) * ∫ y, f y ^ q ∂ν := by
   set ν' := (n : ℝ≥0∞) • ν with hν'
   have : IsProbabilityMeasure ν' := ⟨by
-    rw [hν', Measure.smul_apply, hν, smul_eq_mul,
+    rw [hν', _root_.smul_apply, hν, smul_eq_mul,
       ENNReal.mul_inv_cancel (by exact_mod_cast hn.ne') (ENNReal.natCast_ne_top n)]⟩
   have hj := (convexOn_rpow hq).map_integral_le (μ := ν') (f := f)
     (Real.continuous_rpow_const (by linarith)).continuousOn isClosed_Ici
@@ -1185,7 +1185,7 @@ theorem empiricalTransportCost_dirac_hyps (y₀ : E) {p : ℝ}
           y ∈ cTransformDom {y₀} (empiricalTargetPot (Measure.dirac y₀) n (fun j => X j ω)) ∧
           |cTransformOn {y₀} (empiricalTargetPot (Measure.dirac y₀) n (fun j => X j ω)) y -
             dist y y₀ ^ 2 - c n| ≤ ε := by
-  refine ⟨integrable_dirac enorm_lt_top, by simp, ?_, ?_, fun η hη => ⟨Set.univ,
+  refine ⟨integrable_dirac eNorm_lt_top, by simp, ?_, ?_, fun η hη => ⟨Set.univ,
     MeasurableSet.univ, by simpa using hη.le, Eventually.of_forall fun ω =>
       ⟨fun n => -empiricalTargetPot (Measure.dirac y₀) n (fun j => X j ω) y₀,
         fun ε hε => Eventually.of_forall fun n y _ => ⟨mem_cTransformDom_singleton _ _ _, ?_⟩⟩⟩⟩
@@ -1313,7 +1313,7 @@ theorem cTransformOn_univ_dirac_zero {n : ℕ} [NeZero n] (x : ℕ → ℝ) {z :
         z ^ 2 - empiricalTargetPot (Measure.dirac (0 : ℝ)) n x 0 := by
   set ψ := empiricalTargetPot (Measure.dirac (0 : ℝ)) n x with hψdef
   have hQ2 : Integrable (fun y : ℝ => dist y 0 ^ 2) (Measure.dirac (0 : ℝ)) :=
-    integrable_dirac enorm_lt_top
+    integrable_dirac eNorm_lt_top
   have hg := isMaxOn_empiricalDualWeights (n := n) hQ2 x
   have hψ : ψ = cMin (sampleCost n x) (empiricalDualWeights (Measure.dirac (0 : ℝ)) n x) :=
     empiricalTargetPot_eq _ x

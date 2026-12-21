@@ -426,7 +426,7 @@ theorem exists_memLp_two_envelope_of_ae_tendsto_dBL_bootLawLInf
     have hle : ∀ m, |g m z| ≤ (envSup 𝓖 z).toReal := fun m => by
       have h1 : ‖g m z‖ₑ ≤ envSup 𝓖 z :=
         le_iSup₂_of_le (f := fun (g : 𝒳 → ℝ) (_ : g ∈ 𝓖) => ‖g z‖ₑ) (g m) (hg𝓖 m) le_rfl
-      rw [← Real.norm_eq_abs, ← toReal_enorm]
+      rw [← Real.norm_eq_abs, ← toReal_eNorm]
       exact ENNReal.toReal_mono (hFfin z) h1
     exact le_of_tendsto' ((continuous_abs.tendsto _).comp (hgf z)) hle
 

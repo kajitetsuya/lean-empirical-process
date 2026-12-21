@@ -152,10 +152,10 @@ private theorem integral_boolSign_mul_signMix [IsFiniteMeasure P] (hwm : Measura
     refine ⟨hFm.aestronglyMeasurable, ?_⟩
     unfold HasFiniteIntegral
     have e : ∀ p : Bool × ℝ × E, ‖boolSign p.1 * G p.2‖ₑ = ‖G p.2‖ₑ := fun p => by
-      rw [enorm_mul, ← ofReal_norm, Real.norm_eq_abs, abs_boolSign, ENNReal.ofReal_one,
+      rw [eNorm_mul, ← ofReal_norm, Real.norm_eq_abs, abs_boolSign, ENNReal.ofReal_one,
         one_mul]
     simp_rw [e]
-    rw [lintegral_snd_signMix hwm hx1 hx2 hw (H := fun q => ‖G q‖ₑ) hGm.enorm]
+    rw [lintegral_snd_signMix hwm hx1 hx2 hw (H := fun q => ‖G q‖ₑ) hGm.eNorm]
     exact hG.hasFiniteIntegral
   rw [signMix] at hFi ⊢
   obtain ⟨h1, h2⟩ := integrable_add_measure.1 hFi

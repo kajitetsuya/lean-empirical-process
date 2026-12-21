@@ -177,7 +177,7 @@ theorem normDirDeriv_eq_fderiv {y : E} (hy : DifferentiableAt ℝ (fun u : E => 
   have hder : HasDerivAt (fun t : ℝ => ‖y + t • v‖) (fderiv ℝ (fun u : E => ‖u‖) y v) 0 :=
     hy.hasFDerivAt.comp_hasDerivAt_of_eq 0 hline (by simp)
   have hsl := (hasDerivAt_iff_tendsto_slope_zero.1 hder).mono_left
-    (nhdsWithin_mono _ (fun t (ht : (0 : ℝ) < t) => ne_of_gt ht))
+    (nhdsWithin_mono _ (show Ioi (0 : ℝ) ⊆ {0}ᶜ from fun _ ht => ne_of_gt ht))
   refine tendsto_nhds_unique (tendsto_normSlope_normDirDeriv y v) (hsl.congr' ?_)
   filter_upwards [self_mem_nhdsWithin] with t (ht : 0 < t)
   simp only [zero_smul, add_zero, zero_add, smul_eq_mul]
@@ -634,8 +634,8 @@ private theorem tendstoInDistribution_of_map_eq {F : Type*} [TopologicalSpace F]
   forall_aemeasurable := h.forall_aemeasurable
   aemeasurable_limit := hZ₂
   tendsto := by
-    have : (⟨P₂.map Z₂, inferInstance⟩ : ProbabilityMeasure F) =
-        ⟨P₁.map Z₁, inferInstance⟩ := Subtype.ext heq
+    have : (P₂.map Z₂).toProbabilityMeasure =
+        (P₁.map Z₁).toProbabilityMeasure := Subtype.ext heq
     rw [this]
     exact h.tendsto
 
@@ -833,8 +833,8 @@ theorem tendstoInDistribution_sqrt_mul_meanAbsDev_sub_dir {X : ℕ → Ω → E}
       sub_zero, mem_ofPred_eq]
     exact Iff.rfl
   · refine Measurable.aemeasurable ?_
-    refine measurable_const.mul ((measurable_const.mul (Finset.measurable_sum _ fun i _ =>
-      ((hX i).sub ((Finset.measurable_sum _ fun k _ => hX k).const_smul _)).norm)).sub
+    refine measurable_const.mul ((measurable_const.mul (Finset.measurable_sum (Finset.range n) fun i _ =>
+      ((hX i).sub ((Finset.measurable_sum (Finset.range n) fun k _ => hX k).const_smul (n : ℝ)⁻¹)).norm)).sub
       measurable_const)
 
 end Limit
@@ -935,7 +935,7 @@ noncomputable def threePointLaw : Measure ℝ :=
 
 instance : IsProbabilityMeasure threePointLaw := by
   constructor
-  simp only [threePointLaw, Measure.smul_apply, Measure.add_apply, measure_univ, smul_eq_mul]
+  simp only [threePointLaw, _root_.smul_apply, _root_.add_apply, measure_univ, smul_eq_mul]
   rw [show (1 : ℝ≥0∞) + 1 + 1 = 3 by norm_num]
   exact ENNReal.inv_mul_cancel (by norm_num) (by norm_num)
 
@@ -950,7 +950,7 @@ theorem integral_threePointLaw (f : ℝ → ℝ) :
   ring
 
 theorem threePointLaw_singleton_zero : threePointLaw.real {0} = 1 / 3 := by
-  simp only [measureReal_def, threePointLaw, Measure.smul_apply, Measure.add_apply,
+  simp only [measureReal_def, threePointLaw, _root_.smul_apply, _root_.add_apply,
     Measure.dirac_apply' _ (measurableSet_singleton _), smul_eq_mul]
   simp [Set.indicator]
 
@@ -959,7 +959,7 @@ theorem memLp_id_threePointLaw : MemLp id 2 threePointLaw := by
   have hset : MeasurableSet {x : ℝ | ¬ ‖id x‖ ≤ 1} :=
     (measurableSet_le measurable_id.norm measurable_const).compl
   rw [ae_iff]
-  simp only [threePointLaw, Measure.smul_apply, Measure.add_apply, Measure.dirac_apply' _ hset,
+  simp only [threePointLaw, _root_.smul_apply, _root_.add_apply, Measure.dirac_apply' _ hset,
     smul_eq_mul]
   simp [Set.indicator]
 

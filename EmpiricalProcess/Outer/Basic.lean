@@ -350,7 +350,9 @@ theorem measurableCover_indicator_ae_eq [IsFiniteMeasure μ] (c : ℝ≥0∞) :
       {ω | c < measurableCover μ T ω}.indicator fun _ => (1 : ℝ≥0∞) :=
     measurableCover_ae_le (measurable_const.indicator hset)
       (Eventually.of_forall fun ω => indicator_le_indicator_of_subset
-        (fun ω (hω : c < T ω) => lt_of_lt_of_le hω (le_measurableCover μ T ω))
+        (show {x | c < T x} ⊆ {x | c < measurableCover μ T x} from by
+          intro x hx
+          exact lt_of_lt_of_le hx (le_measurableCover μ T x))
         (fun _ => zero_le) ω)
   refine hle.antisymm ?_
   set W := measurableCover μ ({ω | c < T ω}.indicator fun _ => (1 : ℝ≥0∞)) with hW

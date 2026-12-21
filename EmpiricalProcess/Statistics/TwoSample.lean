@@ -297,7 +297,7 @@ theorem twoSampleProc_apply (hBP : IsPointwiseCentredBounded P 𝓕)
   have e2 : (n : ℝ) * (m / (m + n)) = m * n / (m + n) := by ring
   rw [e1] at h1
   rw [e2] at h2
-  simp only [twoSampleProc, lp.coeFn_sub, lp.coeFn_smul, Pi.sub_apply, Pi.smul_apply,
+  simp only [twoSampleProc, FunLike.coe_sub, FunLike.coe_smul, Pi.sub_apply, Pi.smul_apply,
     smul_eq_mul, empProcLInfOf_apply, empProc, canonSample]
   rw [h1, h2]
   ring
@@ -725,7 +725,7 @@ noncomputable def centredProd (H : Measure (𝒳 × 𝒴)) (f : 𝒳 → ℝ) (g
   fun z => (f z.1 - ∫ w, f w.1 ∂H) * (g z.2 - ∫ w, g w.2 ∂H)
 
 /-- The class `{(f − Pf) × (g − Qg) : f ∈ 𝓕, g ∈ 𝓖}`. -/
-def centredProdClass (H : Measure (𝒳 × 𝒴)) (𝓕 : Set (𝒳 → ℝ)) (𝓖 : Set (𝒴 → ℝ)) :
+noncomputable def centredProdClass (H : Measure (𝒳 × 𝒴)) (𝓕 : Set (𝒳 → ℝ)) (𝓖 : Set (𝒴 → ℝ)) :
     Set (𝒳 × 𝒴 → ℝ) :=
   image2 (centredProd H) 𝓕 𝓖
 
@@ -807,7 +807,7 @@ theorem indepProc_apply (hBC : IsPointwiseCentredBounded H (centredProdClass H �
     rw [e, h1, h2, h3, integral_const_mul, integral_const_mul, integral_const]
     simp only [probReal_univ, smul_eq_mul, one_mul, A, B, C]
     ring
-  simp only [indepProc, lp.coeFn_sub, lp.coeFn_smul, Pi.sub_apply, Pi.smul_apply, smul_eq_mul,
+  simp only [indepProc, FunLike.coe_sub, FunLike.coe_smul, Pi.sub_apply, Pi.smul_apply, smul_eq_mul,
     lInfPrecomp_apply, lInfMulMap_apply, empProcLInfOf_apply, empProc, centredProdIndex,
     liftFstIndex, liftSndIndex]
   rw [hint]

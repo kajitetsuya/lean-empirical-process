@@ -295,8 +295,10 @@ theorem tendsto_sq_mul_iSup_measure_lt_maxSum (hN : IsSupNormLike N)
     · have hs1 : (1 : ℝ≥0∞) ≤ ENNReal.ofReal √(n : ℝ) := by
         rw [← ENNReal.ofReal_one]
         exact ENNReal.ofReal_le_ofReal (Real.one_le_sqrt.2 (by exact_mod_cast hn))
-      refine (measure_mono fun ω (hω : (x : ℝ≥0∞) * ENNReal.ofReal √(n : ℝ) <
-          maxSum N Z n ω) => ?_).trans (hK K le_rfl n (mem_range.2 hn0))
+      refine le_trans (measure_mono ?_) (hK K le_rfl n (mem_range.2 hn0))
+      intro ω hω
+      change (x : ℝ≥0∞) * ENNReal.ofReal √(n : ℝ) <
+          maxSum N Z n ω at hω
       show ((K : ℕ) : ℝ≥0∞) < maxSum N Z n ω
       calc ((K : ℕ) : ℝ≥0∞) = ((K : ℝ≥0) : ℝ≥0∞) := by simp
         _ ≤ x := hKx

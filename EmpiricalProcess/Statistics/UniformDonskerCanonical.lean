@@ -290,7 +290,8 @@ theorem exists_uniformDonsker_canonical_of_l2 {F : Set (X → ℝ)}
   obtain ⟨B, hB0, hB⟩ := hSI.exists_integral_sq_le hGm hG0
   let hGi : ∀ i, Integrable G (P i) := fun i => (hB i).1.integrable one_le_two
   have hmem : ∀ i, ∀ f ∈ F, MemLp f 2 (P i) := fun i f hf =>
-    (eLpNorm_mono_real (hFm f hf).aestronglyMeasurable (hFG f hf)).trans_lt (hB i).1
+    (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 <|
+      (eLpNorm_mono_real (hFm f hf).aestronglyMeasurable (hFG f hf)).trans_lt (hB i).1.eLpNorm_lt_top
   obtain ⟨ν, hν, ht, hmarg, hw, hp, hBL⟩ :=
     exists_uniformPreGaussian_uniformDonsker hFne hFm hGm hG0 hFG hSI hGi hnet hAEC
   have : ∀ i, IsProbabilityMeasure (ν i) := hν

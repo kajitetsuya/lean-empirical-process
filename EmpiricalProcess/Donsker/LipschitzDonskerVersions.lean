@@ -145,14 +145,14 @@ theorem IsConsistentLifting.isPointwiseSeparable_liftingVersion
   -- a measurable finite envelope of the countable separant
   set H : 𝒳 → ℝ := fun z => (⨆ g ∈ 𝓖, ‖g z‖ₑ).toReal
   have hHm : Measurable H :=
-    (Measurable.biSup _ h𝓖c fun g hg => (hm g (h𝓖𝓕 hg)).enorm).ennreal_toReal
+    (Measurable.biSup _ h𝓖c fun g hg => (hm g (h𝓖𝓕 hg)).eNorm).ennreal_toReal
   have hgH : ∀ g ∈ 𝓖, ∀ z, |g z| ≤ H z := by
     intro g hg z
     have hne : (⨆ g ∈ 𝓖, ‖g z‖ₑ) ≠ ⊤ := by
       refine ne_top_of_le_ne_top (ENNReal.ofReal_ne_top (r := b z)) (iSup₂_le fun g' hg' => ?_)
-      rw [Real.enorm_eq_ofReal_abs]
+      rw [Real.eNorm_eq_ofReal_abs]
       exact ENNReal.ofReal_le_ofReal (hb z g' (h𝓖𝓕 hg'))
-    rw [← Real.norm_eq_abs, ← toReal_enorm]
+    rw [← Real.norm_eq_abs, ← toReal_eNorm]
     exact ENNReal.toReal_mono hne (le_iSup₂_of_le g hg le_rfl)
   set A : 𝒳 → ℝ := fun z => Real.arctan (H z)
   have hAL : MemLp A ∞ P := memLp_top_arctan_comp hHm.aestronglyMeasurable
@@ -256,8 +256,8 @@ theorem abs_integral_le_toReal_eLpNorm_two {c : 𝒳 → ℝ} (hc : MemLp c 2 P)
     |∫ x, c x ∂P| ≤ (eLpNorm c 2 P).toReal := by
   rw [← Real.norm_eq_abs]
   refine (norm_integral_le_integral_norm _).trans ?_
-  rw [integral_norm_eq_lintegral_enorm hc.aestronglyMeasurable,
-    ← eLpNorm_one_eq_lintegral_enorm hc.aestronglyMeasurable]
+  rw [integral_norm_eq_lintegral_eNorm hc.aestronglyMeasurable,
+    ← eLpNorm_one_eq_lintegral_eNorm hc.aestronglyMeasurable]
   exact ENNReal.toReal_mono hc.eLpNorm_ne_top (eLpNorm_le_eLpNorm_of_exponent_le (by norm_num))
 
 omit [IsProbabilityMeasure P] in

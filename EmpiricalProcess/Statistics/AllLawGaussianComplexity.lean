@@ -27,7 +27,7 @@ private theorem lintegral_enorm_stdGaussian_le_one :
     (∫⁻ z : ℝ, ‖z‖ₑ ∂gaussianReal 0 1) ≤ 1 := by
   have hi : Integrable (fun z : ℝ => |z|) (gaussianReal 0 1) :=
     ((memLp_id_gaussianReal' 1 ENNReal.one_ne_top).integrable le_rfl).abs
-  simp_rw [Real.enorm_eq_ofReal_abs]
+  simp_rw [Real.eNorm_eq_ofReal_abs]
   rw [← ofReal_integral_eq_lintegral_ofReal hi (Eventually.of_forall abs_nonneg),
     BednorzLatala.integral_abs_gaussianReal]
   have hratio : 2 / Real.pi ≤ 1 := (div_le_one Real.pi_pos).2 Real.two_le_pi
@@ -44,7 +44,7 @@ private theorem normalized_gaussian_sum_abs_le_one {n : ℕ} (hn : 0 < n) :
     simpa only [mul_one, one_pow, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
       nsmul_eq_mul, inv_mul_cancel₀ hnR, Real.toNNReal_one] using hlaw
   have hm : Measurable (fun ξ : Fin n → ℝ => (Real.sqrt n)⁻¹ * ∑ i, ξ i) := by fun_prop
-  rw [← lintegral_map measurable_enorm hm, hmap]
+  rw [← lintegral_map measurable_eNorm hm, hmap]
   exact lintegral_enorm_stdGaussian_le_one
 
 omit [MeasurableSpace X] in
@@ -123,7 +123,7 @@ theorem lintegral_rademacher_globalPairs_le_allLaw
       ‖(∫ x, (p.1 : X → ℝ) x ∂Q) - ∫ x, (p.2 : X → ℝ) x ∂Q‖ₑ ≤
         2 * ENNReal.ofReal M := by
     intro p
-    rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_ofNat 2,
+    rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_ofNat 2,
       ← ENNReal.ofReal_mul (by norm_num)]
     apply ENNReal.ofReal_le_ofReal
     exact (abs_sub _ _).trans (by linarith [hmean p.1, hmean p.2])
@@ -145,15 +145,15 @@ theorem lintegral_rademacher_globalPairs_le_allLaw
     refine iSup_le fun p => ?_
     rw [hdecomp]
     calc _ ≤ ‖L ξ p.1 - L ξ p.2‖ₑ + ‖Z ξ *
-        ((∫ x, (p.1 : X → ℝ) x ∂Q) - ∫ x, (p.2 : X → ℝ) x ∂Q)‖ₑ := enorm_add_le _ _
+        ((∫ x, (p.1 : X → ℝ) x ∂Q) - ∫ x, (p.2 : X → ℝ) x ∂Q)‖ₑ := eNorm_add_le _ _
       _ ≤ 2 * ‖L ξ‖ₑ + ‖Z ξ‖ₑ * (2 * ENNReal.ofReal M) := by
-        rw [enorm_mul]
+        rw [eNorm_mul]
         exact add_le_add (LipschitzDonsker.enorm_apply_sub_le (L ξ) p.1 p.2)
           (mul_le_mul' le_rfl (hmeanSub p))
       _ = _ := by ring
   have hLm : Measurable (fun ξ : Fin n → ℝ => ‖L ξ‖ₑ) :=
     (continuous_multProcCentredLInf_weights (integrable_empiricalMeasure y measurable_const)
-      hGM y).measurable.enorm
+      hGM y).measurable.eNorm
   have hGauss : (∫⁻ ξ, ⨆ p : G × G, ‖∑ i,
       ((Real.sqrt n)⁻¹ * ((p.1 : X → ℝ) (y i) - (p.2 : X → ℝ) (y i))) * ξ i‖ₑ
         ∂gaussPi (Fin n)) ≤ 2 * (C + ENNReal.ofReal M) := by

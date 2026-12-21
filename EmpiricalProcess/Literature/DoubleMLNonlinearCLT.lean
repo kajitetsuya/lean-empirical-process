@@ -407,7 +407,8 @@ theorem tendstoInDistribution_dml1_of_fold_bound_example {d : ℕ}
     (fun n v => by rw [hcov, one_mulVec, one_mul])
     (θc := fun n ω k r => (n : ℝ)⁻¹ * ∑ i : Fin n, Y (n, k, i) ω r)
     (fun n k => measurable_pi_iff.2 fun r => measurable_const.mul
-      (Finset.measurable_sum _ fun i _ => (measurable_pi_apply r).comp (hY _)))
+      (Finset.measurable_sum (Finset.univ : Finset (Fin n)) fun i _ =>
+        (measurable_pi_apply r).comp (hY (n, k, i))))
     (ρ := fun _ => 0) tendsto_const_nhds (fun k => ?_) (σ := fun _ => 1) (fun n => ?_)
   · have hz : ∀ (n : ℕ) (ω : Ω), empMoment
         (fun (θ : Fin d → ℝ) (_ : Unit) (w : Fin d → ℝ) => w - θ)

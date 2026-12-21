@@ -71,7 +71,7 @@ theorem tendsto_measure_exists_empProc_gt_of_pMeasurable_uniformEntropy_rate (P 
   set Φ := ENNReal.ofReal δ + K * uniformEntropyIntegral Dr (fun _ => 1) (2 * δ) with hΦ
   have hJle : uniformEntropyIntegral Dr (fun _ => 1) (2 * δ) ≤
       ENNReal.ofReal a * uniformEntropyIntegral (D n) (fun _ => 1) (r n) := by
-    refine (uniformEntropyIntegral_mono_set (fun f hf => hf.1) _ _).trans ?_
+    refine (uniformEntropyIntegral_mono_set (show Dr ⊆ D n from fun _ hf => hf.1) _ _).trans ?_
     refine (uniformEntropyIntegral_mono _ _ ?_).trans
       (uniformEntropyIntegral_mul_le _ _ ha1 (r n))
     rw [hδdef, ← mul_assoc]

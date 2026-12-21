@@ -92,7 +92,7 @@ theorem efronMeasure_forall_mem_eq {n : ℕ} (i : Fin n) (S : Finset (Fin n)) :
       · simp [hj]
     · simpa [hj] using h j
   have hsing : unifLaw (id : Fin n → Fin n) {i} = (n : ℝ≥0∞)⁻¹ := by
-    simp only [unifLaw, Measure.smul_apply, Measure.coe_finsetSum, Finset.sum_apply,
+    simp only [unifLaw, _root_.smul_apply, FunLike.coe_sum, Finset.sum_apply,
       Fintype.card_fin, smul_eq_mul, id]
     rw [Finset.sum_eq_single i (fun b _ hb => by simp [hb])
       (fun h => absurd (Finset.mem_univ i) h)]
@@ -704,7 +704,7 @@ theorem measurable_sampleMean_msCrit_comp {β : Type*} [MeasurableSpace β] {n :
     {c : β → ℝ} {x : β → Fin n → Bool × ℝ × ℝ} (hc : Measurable c) (hx : Measurable x) :
     Measurable fun y => sampleMean (fun z θ => msCrit θ z) (x y) (c y) := by
   unfold sampleMean
-  exact measurable_const.mul (Finset.measurable_sum _ fun i _ =>
+  exact measurable_const.mul (Finset.measurable_sum (Finset.univ : Finset (Fin n)) fun i _ =>
     measurable_msCrit_comp hc ((measurable_pi_apply i).comp hx))
 
 /-- The maximum score sample criterion is bounded: `|M̂ₙ(θ)| ≤ 1`. -/
@@ -935,7 +935,8 @@ theorem condWeakConvOuterProb_msExample_bootstrap_argmax :
     intro ε hε
     refine tendsto_const_nhds.congr fun n => ?_
     symm
-    convert measure_empty (μ := Measure.infinitePi fun _ : ℕ => msExample)
+    refine Eq.trans ?_ (measure_empty (μ := Measure.infinitePi fun _ : ℕ => msExample))
+    apply congrArg (fun s => (Measure.infinitePi fun _ : ℕ => msExample) s)
     ext ω
     simp only [mem_ofPred_eq, mem_empty_iff_false, iff_false, not_exists, not_and, not_lt]
     intro θ hθ

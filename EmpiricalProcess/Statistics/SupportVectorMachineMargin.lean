@@ -765,7 +765,7 @@ theorem measurable_marginWeight (κ : Kernel 𝒳 Bool) :
 
 omit [MeasurableSpace 𝒳] in
 theorem enorm_rpow_two_eq (r : ℝ) : ‖r‖ₑ ^ (2 : ℝ≥0∞).toReal = ENNReal.ofReal (r ^ 2) := by
-  rw [ENNReal.toReal_ofNat, Real.enorm_eq_ofReal_abs,
+  rw [ENNReal.toReal_ofNat, Real.eNorm_eq_ofReal_abs,
     ENNReal.ofReal_rpow_of_nonneg (abs_nonneg r) (by norm_num), Real.rpow_two, sq_abs]
 
 /-- The second moment of `m_θ − m_θ₀` as a lower integral of the conditional second moment
@@ -807,9 +807,9 @@ theorem eLpNorm_le_eLpNorm_hingeLoss_sub (μ : Measure 𝒳) [IsFiniteMeasure μ
   have hD : Measurable fun x => θ x - bayesRule κ x := hθ.sub (measurable_bayesRule κ)
   have hM : Measurable fun z => hingeLoss θ z - hingeLoss (bayesRule κ) z :=
     (measurable_hingeLoss hθ).sub (measurable_hingeLoss (measurable_bayesRule κ))
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
       hD.aestronglyMeasurable,
-    eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
       hM.aestronglyMeasurable]
   refine ENNReal.rpow_le_rpow ?_ (by norm_num)
   simp only [enorm_rpow_two_eq]
@@ -892,13 +892,13 @@ noncomputable def threeQuarterKernel : Kernel Unit Bool :=
 
 instance : IsMarkovKernel threeQuarterKernel := by
   refine ⟨fun _ => ⟨?_⟩⟩
-  simp only [threeQuarterKernel, Kernel.const_apply, Measure.coe_add, Measure.coe_smul,
+  simp only [threeQuarterKernel, Kernel.const_apply, FunLike.coe_add, FunLike.coe_smul,
     Pi.add_apply, Pi.smul_apply, measure_univ, smul_eq_mul, mul_one]
   rw [← ENNReal.add_div, show (3 : ℝ≥0∞) + 1 = 4 by norm_num]
   exact ENNReal.div_self (by norm_num) (by norm_num)
 
 theorem condProb_threeQuarterKernel (x : Unit) : condProb threeQuarterKernel x = 3 / 4 := by
-  simp only [condProb, threeQuarterKernel, Kernel.const_apply, Measure.coe_add, Measure.coe_smul,
+  simp only [condProb, threeQuarterKernel, Kernel.const_apply, FunLike.coe_add, FunLike.coe_smul,
     Pi.add_apply, Pi.smul_apply, smul_eq_mul]
   rw [Measure.dirac_apply' _ (measurableSet_singleton true),
     Measure.dirac_apply' _ (measurableSet_singleton true)]

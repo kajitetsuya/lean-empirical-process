@@ -105,7 +105,7 @@ theorem card_exists_lt_abs_le_chaining_of_level0 (hm : 0 < m) (hn : 0 < n)
           (fun _ _ => by positivity) (hprT 0 g hg))
         simp [hind, hE0, hD, h0]
       · refine le_trans ?_ le_add_self
-        refine le_trans ?_ (ENNReal.le_tsum q)
+        refine le_trans ?_ (le_tsum _ q)
         have hmem : (pr (q + 1) g, pr q g) ∈ L q := by
           simp only [hL, Finset.mem_filter, Finset.mem_product]
           refine ⟨⟨hprT _ g hg, hprT _ g hg⟩, ?_⟩
@@ -126,7 +126,7 @@ theorem card_exists_lt_abs_le_chaining_of_level0 (hm : 0 < m) (hn : 0 < n)
     congr 1
     · exact Finset.sum_congr rfl fun h _ => (hcardA _).symm
     · rw [← tsum_fintype (L := SummationFilter.unconditional _)
-        (fun σ => ∑' q, ∑ p ∈ L q, ind (E q p) σ), ENNReal.tsum_comm]
+        (fun σ => ∑' q, ∑ p ∈ L q, ind (E q p) σ), tsum_comm]
       refine tsum_congr fun q => ?_
       rw [tsum_fintype (L := SummationFilter.unconditional _), Finset.sum_comm]
       exact Finset.sum_congr rfl fun p _ => (hcardA _).symm
@@ -183,7 +183,7 @@ theorem card_exists_lt_abs_le_chaining_of_level0 (hm : 0 < m) (hn : 0 < n)
     nlinarith
   refine hsum.trans ?_
   rw [mul_add, ← ENNReal.tsum_mul_left]
-  exact add_le_add hlev0 (ENNReal.tsum_le_tsum hlink)
+  exact add_le_add hlev0 (tsum_le_tsum hlink)
 
 open Classical in
 /-- **(2.14.43) with the bounds (2.14.46)** (p. 354): for a population of size `N = mn`
@@ -319,7 +319,7 @@ theorem card_exists_lt_abs_le_chaining_bernstein_singleton (hm : 0 < m) (hn : 0 
     refine ENNReal.ofReal_le_ofReal ?_
     simp only [Finset.card_singleton, Nat.cast_one, mul_one]
     have hpow : r * r ^ q = exp (-((q + 1) * (n * u ^ 2 / m))) := by
-      rw [← pow_succ', hr, ← Real.exp_nat_mul]; push_cast; ring_nf
+      rw [← pow_succ', hr, ← Real.exp_natCast_mul]; push_cast; ring_nf
     rw [mul_assoc, hpow]
     refine mul_le_mul_of_nonneg_left (exp_le_exp.2 ?_) (by norm_num)
     rw [neg_div, neg_le_neg_iff]
@@ -341,7 +341,7 @@ theorem card_exists_lt_abs_le_chaining_bernstein_singleton (hm : 0 < m) (hn : 0 
   calc ∑' q, ENNReal.ofReal (2 * ((({g} : Finset (Fin (m * n) → ℝ)).card : ℝ) *
           (({g} : Finset (Fin (m * n) → ℝ)).card : ℝ)) *
             exp (-(n * (u * η q) ^ 2) / (m * (2 * (ε (q + 1) ^ 2 + ε q ^ 2)))))
-      ≤ ∑' q, ENNReal.ofReal (2 * r * r ^ q) := ENNReal.tsum_le_tsum hterm
+      ≤ ∑' q, ENNReal.ofReal (2 * r * r ^ q) := tsum_le_tsum hterm
     _ = ENNReal.ofReal (2 * r / (1 - r)) := by
         rw [← ENNReal.ofReal_tsum_of_nonneg (fun q => by positivity) hsum.summable,
           hsum.tsum_eq]

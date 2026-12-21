@@ -486,7 +486,7 @@ theorem changingClassBracketing_localCritClass_windowCrit (hpm : Measurable p)
       simp only [Pi.smul_apply, Pi.sub_apply, smul_eq_mul, hκdef, hrrdef]
     have hV1 : P.real (Ioc (θ0 - w + β) (θ0 + w + β)) ≤ 2 * C * w := by
       rw [measureReal_eq_densityPrimitive_sub hpm hp0 hP (by linarith) measurableSet_Ioc
-        (ae_eq_refl _)]
+        (Filter.EventuallyEqSet.refl _ _)]
       have hb1 : |θ0 - w + β - (θ0 + β)| ≤ w2 := by
         rw [show θ0 - w + β - (θ0 + β) = -w by ring, abs_neg, abs_of_nonneg hw]
         exact hw2'
@@ -553,7 +553,7 @@ theorem measureReal_window_le [IsFiniteMeasure P] (hpm : Measurable p) (hp0 : �
     linarith [le_abs_self (densityPrimitive p (θ0 + w + γ) - densityPrimitive p (θ0 - w + γ))]
   constructor
   · rw [measureReal_eq_densityPrimitive_sub hpm hp0 hP (by linarith) measurableSet_Ioc
-      (ae_eq_refl _)]; exact h'
+      (Filter.EventuallyEqSet.refl _ _)]; exact h'
   · rw [measureReal_eq_densityPrimitive_sub hpm hp0 hP (by linarith) measurableSet_Ico
       Ico_ae_eq_Ioc]; exact h'
 
@@ -1009,7 +1009,7 @@ theorem weakConv_windowEstimator (hpm : Measurable p) (hp0 : ∀ x, 0 ≤ p x)
         fun θ => ∫ z, windowCrit α β θ z ∂P) θ| ≤ 2 := fun θ => by
       have h1 := abs_mean_windowCrit_le_one α β θ x
       have h2 := abs_integral_windowCrit_le_one P α β θ
-      exact (abs_sub _ _).trans (by linarith)
+      exact (abs_sub _ _).trans ((add_le_add h1 h2).trans (by norm_num))
     refine ⟨|((n : ℝ) ^ (1 / 3 : ℝ)) ^ 2| * (2 * 2), ?_⟩
     rintro _ ⟨h, rfl⟩
     exact (le_of_eq (Real.norm_eq_abs _)).trans (abs_localCrit_univ_le hb _ _ _ _)

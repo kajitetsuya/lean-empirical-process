@@ -100,6 +100,7 @@ theorem hBracketingIntegral_le_of_subset_singleton (μ : Measure 𝒳) {f : 𝒳
       ≤ ∫⁻ _ in Ioc (0 : ℝ) r, 1 := setLIntegral_mono measurable_const hN
     _ = ENNReal.ofReal r := by simp [Real.volume_Ioc]
 
+omit [MeasurableSpace 𝒳] in
 theorem logLikDeficit_self {n : ℕ} (x : Fin n → 𝒳) (p : 𝒳 → ℝ≥0) :
     logLikDeficit x p p = 0 := by
   unfold logLikDeficit; split_ifs <;> simp
@@ -570,7 +571,7 @@ theorem vdvw_isMLE_nonvacuous : ∃ (Ω : Type) (_ : MeasurableSpace Ω) (Pr : M
   rw [unitDensity_isProbDensity.lintegral_eq_one]
   exact ENNReal.one_lt_top
 
-/-- **Non-vacuity of `outerBigO_hdist_weakLaw`**: applied to uniform i.i.d. data,
+/-- **Non-vacuity of `outerBigO_hdist_of_weakLawTruncation`**: applied to uniform i.i.d. data,
 `Sₙ = {p₀}`, `p̂ₙ = pₙ = p₀`, `aₙ = n^{-1/2}`, `c = 1`, `D = 0`, and (W) with `Lₙ = ⊤`,
 `M = 0`. -/
 theorem weakLaw_nonvacuous : ∃ (Ω : Type) (_ : MeasurableSpace Ω) (Pr : Measure Ω)
@@ -580,11 +581,11 @@ theorem weakLaw_nonvacuous : ∃ (Ω : Type) (_ : MeasurableSpace Ω) (Pr : Meas
   have hW : WeakLawTruncation ref unitDensity (fun _ ↦ unitDensity)
       fun n ↦ (Real.sqrt n)⁻¹ := by
     refine ⟨fun _ ↦ ⊤, 0, fun ε _ ↦ ⟨0, fun n _ ↦ by simp⟩, 0, fun n _ ↦ ?_⟩
-    have h0 : ∀ x, truncTail unitDensity unitDensity ⊤ x = 0 := by
+    have h0 : ∀ x, logTailAt 4 unitDensity unitDensity x = 0 := by
       intro x
-      simp [truncTail, extTail, unitDensity]
+      simp [logTailAt, unitDensity]
     simp [h0]
-  exact ⟨Ω, mΩ, Pr, X, outerBigO_hdist_weakLaw hM
+  exact ⟨Ω, mΩ, Pr, X, outerBigO_hdist_of_weakLawTruncation hM
     (S := fun _ ↦ {unitDensity}) (phat := fun _ _ ↦ unitDensity)
     (fun _ p hp ↦ (mem_singleton_iff.1 hp) ▸ unitDensity_isProbDensity)
     (fun _ _ ↦ mem_singleton _)
@@ -609,7 +610,7 @@ theorem powerEnvelope_beta_zero_nonvacuous {𝒳 : Type*} [MeasurableSpace 𝒳]
     norm_num
   rw [hval]
   refine (hBracketingIntegral_le_of_subset_singleton μ hp₀.measurable ?_
-    (fun _ hp ↦ hp.1) r).trans (ENNReal.ofReal_le_ofReal hr2)
+    (by exact fun _ hp ↦ hp.1) r).trans (ENNReal.ofReal_le_ofReal hr2)
   rw [hp₀.lintegral_eq_one]
   exact ENNReal.one_lt_top
 

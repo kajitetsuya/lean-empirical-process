@@ -220,7 +220,7 @@ theorem isCyclicallyMonotone_support_of_isQuadOptimalPlan {P Q : Measure E}
   have hatop : ∀ i, a i ≠ ∞ := fun i => measure_ne_top _ _
   set ν : Fin (m + 1) → Measure (E × E) := fun i => (a i)⁻¹ • π.restrict (B i) with hν
   have hνprob : ∀ i, IsProbabilityMeasure (ν i) := fun i => ⟨by
-    rw [Measure.smul_apply, Measure.restrict_apply MeasurableSet.univ, univ_inter, smul_eq_mul,
+    rw [_root_.smul_apply, Measure.restrict_apply MeasurableSet.univ, univ_inter, smul_eq_mul,
       ENNReal.inv_mul_cancel (ha0 i) (hatop i)]⟩
   have hνB : ∀ i, ∀ᵐ z ∂(ν i), z ∈ B i := fun i =>
     Measure.ae_smul_measure (ae_restrict_mem (hBm i)) _
@@ -242,7 +242,7 @@ theorem isCyclicallyMonotone_support_of_isQuadOptimalPlan {P Q : Measure E}
   -- `A ≤ π`
   have hAle : A ≤ π := by
     refine Measure.le_iff.2 fun s hs => ?_
-    simp only [hA, Measure.smul_apply, Measure.coe_finsetSum, Finset.sum_apply, hν,
+    simp only [hA, _root_.smul_apply, FunLike.coe_sum, Finset.sum_apply, hν,
       Measure.restrict_apply hs, smul_eq_mul]
     calc κ * ∑ i, (a i)⁻¹ * π (s ∩ B i) ≤ κ * ∑ i, (a i)⁻¹ * π s := by
           gcongr with i
@@ -260,7 +260,7 @@ theorem isCyclicallyMonotone_support_of_isQuadOptimalPlan {P Q : Measure E}
       have := hνprob i
       rw [← prod_univ, hR, Measure.prod_prod, measure_univ, mul_one,
         Measure.map_apply measurable_fst hs, prod_univ]
-    simp only [hBmdef, hA, Measure.smul_apply, Measure.coe_finsetSum, Finset.sum_apply, hR1,
+    simp only [hBmdef, hA, _root_.smul_apply, FunLike.coe_sum, Finset.sum_apply, hR1,
       smul_eq_mul]
     congr 1
     exact Fintype.sum_equiv (Equiv.addRight 1) _ _ fun i => rfl
@@ -270,20 +270,20 @@ theorem isCyclicallyMonotone_support_of_isQuadOptimalPlan {P Q : Measure E}
       have := hνprob (i + 1)
       rw [← univ_prod, hR, Measure.prod_prod, measure_univ, one_mul,
         Measure.map_apply measurable_snd hs, univ_prod]
-    simp only [hBmdef, hA, Measure.smul_apply, Measure.coe_finsetSum, Finset.sum_apply, hR2,
+    simp only [hBmdef, hA, _root_.smul_apply, FunLike.coe_sum, Finset.sum_apply, hR2,
       smul_eq_mul]
   have hcoup : IsCoupling π' P Q := by
     constructor
     · ext s hs
       rw [← hπ.1.map_fst, Measure.map_apply measurable_fst hs,
-        Measure.map_apply measurable_fst hs, hπ', Measure.add_apply, hAfst s hs]
+        Measure.map_apply measurable_fst hs, hπ', _root_.add_apply, hAfst s hs]
       conv_rhs => rw [← hdec]
-      rw [Measure.add_apply]
+      rw [_root_.add_apply]
     · ext s hs
       rw [← hπ.1.map_snd, Measure.map_apply measurable_snd hs,
-        Measure.map_apply measurable_snd hs, hπ', Measure.add_apply, hAsnd s hs]
+        Measure.map_apply measurable_snd hs, hπ', _root_.add_apply, hAsnd s hs]
       conv_rhs => rw [← hdec]
-      rw [Measure.add_apply]
+      rw [_root_.add_apply]
   -- cost bounds
   set f : E × E → ℝ≥0∞ := fun z => ‖z.1 - z.2‖ₑ ^ 2 with hf
   set L : Fin (m + 1) → ℝ := fun i => c (x i, t i) - η with hL
@@ -415,7 +415,7 @@ private theorem subset_of_subset_closure_of_convex {D U : Set E} (hD : Convex �
   have hspan : affineSpan ℝ (closure D) = ⊤ :=
     hD.closure.interior_nonempty_iff_affineSpan_eq_top.1 ⟨u, hUi hu⟩
   have hcl : closure D ⊆ (affineSpan ℝ D : Set E) :=
-    closure_minimal (subset_affineSpan ℝ D) (AffineSubspace.closed_of_finiteDimensional _)
+    closure_minimal (subset_affineSpan ℝ D) (AffineSubspace.isClosed_of_finiteDimensional _)
   have hspanD : affineSpan ℝ D = ⊤ := by
     rw [eq_top_iff, ← hspan]
     exact affineSpan_le.2 hcl

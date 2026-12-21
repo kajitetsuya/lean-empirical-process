@@ -156,7 +156,9 @@ theorem tendsto_measure_eq_top_of_limsup_le {V : ∀ i, Ω i → EReal}
   intro η hη
   obtain ⟨k, hk⟩ := ((tendsto_measure_Ici_natCast L).eventually (gt_mem_nhds hη)).exists
   filter_upwards [eventually_lt_of_limsup_lt ((h1 k).trans_lt hk)] with i hi
-  refine (measure_mono fun ω (hω : V i ω = ⊤) => ?_).trans hi.le
+  refine le_trans (measure_mono ?_) hi.le
+  intro ω hω
+  change V i ω = ⊤ at hω
   show ((k : ℝ) : EReal) ≤ V i ω
   rw [hω]
   exact le_top
@@ -170,7 +172,9 @@ theorem tendsto_measure_eq_bot_of_limsup_le {U : ∀ i, Ω i → EReal}
   intro η hη
   obtain ⟨k, hk⟩ := ((tendsto_measure_Iic_neg_natCast L).eventually (gt_mem_nhds hη)).exists
   filter_upwards [eventually_lt_of_limsup_lt ((h2 (-(k : ℝ))).trans_lt hk)] with i hi
-  refine (measure_mono fun ω (hω : U i ω = ⊥) => ?_).trans hi.le
+  refine le_trans (measure_mono ?_) hi.le
+  intro ω hω
+  change U i ω = ⊥ at hω
   show U i ω ≤ ((-(k : ℝ) : ℝ) : EReal)
   rw [hω]
   exact bot_le
@@ -336,8 +340,9 @@ theorem distTendstoOuterProb_toReal_of_le {U V : ∀ i, Ω i → EReal}
   intro ε hε
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
     (by simpa using htop.add (hgap ε hε)) (fun _ => bot_le) fun i => ?_
-  refine (measure_mono fun ω (hω : ε < dist (X i ω) (V i ω).toReal) => ?_).trans
-    (measure_union_le _ _)
+  refine le_trans (measure_mono ?_) (measure_union_le _ _)
+  intro ω hω
+  change ε < dist (X i ω) (V i ω).toReal at hω
   by_cases htop' : V i ω = ⊤
   · exact Or.inl htop'
   refine Or.inr ?_
@@ -365,8 +370,9 @@ theorem distTendstoOuterProb_toReal_of_ge {U V : ∀ i, Ω i → EReal}
   intro ε hε
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
     (by simpa using hbot.add (hgap ε hε)) (fun _ => bot_le) fun i => ?_
-  refine (measure_mono fun ω (hω : ε < dist (X i ω) (U i ω).toReal) => ?_).trans
-    (measure_union_le _ _)
+  refine le_trans (measure_mono ?_) (measure_union_le _ _)
+  intro ω hω
+  change ε < dist (X i ω) (U i ω).toReal at hω
   by_cases hbot' : U i ω = ⊥
   · exact Or.inl hbot'
   refine Or.inr ?_
@@ -402,7 +408,7 @@ theorem WeakConv.limsup_measure_le_of_isClosed_of_measurable {D : Type*} [Topolo
   have h' : WeakConv μ Y l (L.map id) := by rwa [Measure.map_id]
   have hD := ((weakConv_iff_tendstoInDistribution hY measurable_id).1 h').tendsto
   have := ProbabilityMeasure.limsup_measure_closed_le_of_tendsto hD hK
-  simp only [ProbabilityMeasure.coe_mk, Measure.map_apply (hY _) hK.measurableSet,
+  simp only [Measure.coe_toProbabilityMeasure, Measure.map_apply (hY _) hK.measurableSet,
     Measure.map_id] at this
   exact this
 
@@ -430,8 +436,9 @@ theorem weakConv_ereal_iff_weakConv_toReal {Y : ∀ i, Ω i → EReal} (hY : ∀
         ≤ limsup ((fun i => μ i {ω | Y i ω ∈ K}) +
             fun i => μ i {ω | Y i ω = ⊥ ∨ Y i ω = ⊤}) l := by
           refine limsup_le_limsup (Eventually.of_forall fun i => ?_)
-          refine (measure_mono fun ω (hω : (Y i ω).toReal ∈ F) => ?_).trans
-            (measure_union_le _ _)
+          refine le_trans (measure_mono ?_) (measure_union_le _ _)
+          intro ω hω
+          change (Y i ω).toReal ∈ F at hω
           by_cases hb : Y i ω = ⊥ ∨ Y i ω = ⊤
           · exact Or.inr hb
           · refine Or.inl (subset_closure ⟨(Y i ω).toReal, hω, hfin i ω hb⟩)
@@ -448,7 +455,9 @@ theorem weakConv_ereal_iff_weakConv_toReal {Y : ∀ i, Ω i → EReal} (hY : ∀
         ≤ limsup ((fun i => μ i {ω | (Y i ω).toReal ∈ ((↑) : ℝ → EReal) ⁻¹' K}) +
             fun i => μ i {ω | Y i ω = ⊥ ∨ Y i ω = ⊤}) l := by
           refine limsup_le_limsup (Eventually.of_forall fun i => ?_)
-          refine (measure_mono fun ω (hω : Y i ω ∈ K) => ?_).trans (measure_union_le _ _)
+          refine le_trans (measure_mono ?_) (measure_union_le _ _)
+          intro ω hω
+          change Y i ω ∈ K at hω
           by_cases hb : Y i ω = ⊥ ∨ Y i ω = ⊤
           · exact Or.inr hb
           · refine Or.inl ?_

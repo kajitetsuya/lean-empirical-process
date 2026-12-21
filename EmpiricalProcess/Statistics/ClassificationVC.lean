@@ -469,7 +469,7 @@ theorem exists_forall_sum_zeroOneLoss_le (S : Set (X → Bool)) (hS : S.Nonempty
   have hfin : (p '' S).Finite := Set.toFinite _
   obtain ⟨b, hb, hmin⟩ := hfin.toFinset.exists_min_image
     (fun b => ∑ i, if (z i).2 = b i then (0 : ℝ) else 1)
-    (by simpa using hS.image p)
+    (by obtain ⟨b, hb⟩ := hS.image p; exact ⟨b, hfin.mem_toFinset.2 hb⟩)
   obtain ⟨θ, hθ, rfl⟩ := hfin.mem_toFinset.1 hb
   refine ⟨θ, hθ, fun θ' hθ' => ?_⟩
   simpa [zeroOneLoss, hp] using hmin (p θ') (hfin.mem_toFinset.2 ⟨θ', hθ', rfl⟩)
@@ -547,7 +547,7 @@ private noncomputable def boolLawVC (p : ℝ) : Measure Bool :=
 private theorem isProbabilityMeasure_boolLawVC {p : ℝ} (h0 : 0 ≤ p) (h1 : p ≤ 1) :
     IsProbabilityMeasure (boolLawVC p) := by
   refine ⟨?_⟩
-  simp only [boolLawVC, Measure.add_apply, Measure.smul_apply, measure_univ, smul_eq_mul,
+  simp only [boolLawVC, _root_.add_apply, _root_.smul_apply, measure_univ, smul_eq_mul,
     mul_one]
   rw [← ENNReal.ofReal_add h0 (by linarith)]
   norm_num
@@ -565,7 +565,7 @@ instance : IsMarkovKernel thresholdLabelKernel :=
 theorem condProb_thresholdLabelKernel (x : ℕ) :
     condProb thresholdLabelKernel x = if 1 ≤ x then 3 / 4 else 1 / 4 := by
   change (boolLawVC (if 1 ≤ x then 3 / 4 else 1 / 4) {true}).toReal = _
-  simp only [boolLawVC, Measure.add_apply, Measure.smul_apply, smul_eq_mul,
+  simp only [boolLawVC, _root_.add_apply, _root_.smul_apply, smul_eq_mul,
     Measure.dirac_apply_of_mem (mem_singleton true)]
   rw [Measure.dirac_apply' _ (measurableSet_singleton true)]
   simp only [Set.indicator, mem_singleton_iff, Bool.false_eq_true, ite_false, Pi.one_apply,

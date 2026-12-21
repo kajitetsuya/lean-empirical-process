@@ -320,7 +320,7 @@ theorem tendsto_one_add_pow_exp_of_tendsto_mul {ι : Type*} {l : Filter ι} {k :
     have : ‖g i‖ = 1 := by rw [show g i = -1 by linear_combination h]; simp
     linarith
   simp only [Function.comp_apply]
-  rw [Complex.exp_nat_mul, Complex.exp_log hne]
+  rw [Complex.exp_natCast_mul, Complex.exp_log hne]
 
 /-- **Triangular-array limit for `ψᵢ^{kᵢ}`** (the Lindeberg step for resampled means, the
 library's general form of `tendsto_mean_exp_pow`). Let `a i j` (`j < Nᵢ`) be real numbers with
@@ -658,7 +658,7 @@ theorem isProbabilityMeasure_twoSampleMix {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r ≤
     [IsProbabilityMeasure P] [IsProbabilityMeasure Q] :
     IsProbabilityMeasure (twoSampleMix r P Q) := by
   constructor
-  simp only [twoSampleMix, Measure.add_apply, Measure.smul_apply, measure_univ, smul_eq_mul,
+  simp only [twoSampleMix, _root_.add_apply, _root_.smul_apply, measure_univ, smul_eq_mul,
     mul_one]
   rw [← ENNReal.ofReal_add hr0 (by linarith), add_sub_cancel, ENNReal.ofReal_one]
 
@@ -1055,7 +1055,7 @@ theorem condWeakConvOuterProb_of_marginals_of_osc {Ω : Type*} [MeasurableSpace 
         linarith
       exact (ENNReal.ofReal_lt_iff_lt_toReal hε₃.le hne).2 hA
     · right
-      show ε / 3 < _
+      change ε / 3 < dBL ((κ i ω).map (coordVec (φ N))) (ν.map (coordVec (φ N)))
       have hA' := not_lt.1 hA
       linarith
   calc μ {ω | ε < dBL (κ i ω) ν} ≤ _ := measure_mono hsub

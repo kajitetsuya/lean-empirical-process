@@ -503,7 +503,7 @@ theorem tendstoInDistribution_sum_vecInfluence (hK : 0 < K) (hS : CrossFitSample
   have hYm : ∀ n, Measurable fun w : 𝒲 => WithLp.toLp 2 (s n • (A n *ᵥ ψ₀ n w)) := fun n => by
     refine (WithLp.measurable_toLp 2 _).comp (measurable_pi_iff.2 fun i => ?_)
     simp only [Pi.smul_apply, smul_eq_mul, mulVec, dotProduct]
-    exact measurable_const.mul (Finset.measurable_sum _ fun l _ =>
+    exact measurable_const.mul (Finset.measurable_sum Finset.univ fun l _ =>
       measurable_const.mul (hA.measurable_score (θ₀ n) l (η₀ n)))
   refine tendstoInDistribution_sum_of_lindeberg (E := EuclideanSpace ℝ (Fin d))
     (Ω := fun _ => Ω) (P := fun _ => μ) (κ := fun n => Fin K × Fin n)
@@ -592,7 +592,7 @@ theorem tendstoInDistribution_of_vecJacobian_expansion (hK : 0 < K)
       hD, hL, mulVec_smul, mulVec_sum, Finset.smul_sum]
   · refine ((WithLp.measurable_toLp 2 _).comp (measurable_pi_iff.2 fun i => ?_)).aemeasurable
     simp only [Pi.smul_apply, smul_eq_mul, mulVec, dotProduct, Pi.sub_apply]
-    exact measurable_const.mul (Finset.measurable_sum _ fun l _ => measurable_const.mul
+    exact measurable_const.mul (Finset.measurable_sum Finset.univ fun l _ => measurable_const.mul
       (((measurable_pi_apply l).comp (hθm n)).sub measurable_const))
 
 /-- **Theorem 3.1, DML2 case, vector parameter** (p. C26, display (3.10)): under the
@@ -933,9 +933,9 @@ theorem tendstoInDistribution_sqrt_mul_mean_signLawPi {d : ℕ}
   have h := tendstoInDistribution_dml2Vec hK (crossFitSample_of_iid hY hind hlaw K)
     (vecCLTAssumptions_signLawPi d) (fun k => by simp)
     (θh := fun n ω r => (K : ℝ)⁻¹ * ∑ k : Fin K, (n : ℝ)⁻¹ * ∑ i : Fin n, Y (n, k, i) ω r)
-    (fun n => measurable_pi_iff.2 fun r => measurable_const.mul (Finset.measurable_sum _
-      fun k _ => measurable_const.mul (Finset.measurable_sum _ fun i _ =>
-        (measurable_pi_apply r).comp (hY _))))
+    (fun n => measurable_pi_iff.2 fun r => measurable_const.mul (Finset.measurable_sum Finset.univ
+      fun k : Fin K => fun _ => measurable_const.mul (Finset.measurable_sum Finset.univ fun i : Fin n => fun _ =>
+        (measurable_pi_apply r).comp (hY (n, k, i)))))
     (ε := fun _ => 0) (by simp) (fun n ω => isDML2EstimateVec_signLawPi_mean hK n ω)
     (σ := fun _ => 1) hσ
   simpa using h
@@ -989,7 +989,7 @@ theorem tendstoInDistribution_dml1Vec_signLawPi {d : ℕ}
     (vecCLTAssumptions_signLawPi d) (fun k => by simp)
     (θc := fun n ω k r => (n : ℝ)⁻¹ * ∑ i : Fin n, Y (n, k, i) ω r)
     (fun n k => measurable_pi_iff.2 fun r => measurable_const.mul
-      (Finset.measurable_sum _ fun i _ => (measurable_pi_apply r).comp (hY _)))
+      (Finset.measurable_sum Finset.univ fun i : Fin n => fun _ => (measurable_pi_apply r).comp (hY (n, k, i))))
     (ε := fun _ => 0) (by simp) (fun n ω => isDML1EstimateVec_signLawPi_foldMean n ω)
     (σ := fun _ => 1) hσ
   simpa using h

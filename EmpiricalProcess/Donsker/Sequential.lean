@@ -219,15 +219,13 @@ end Blocks
 
 /-- The extended norm of `ℝ` satisfies the axioms of `IsSupNormLike`. -/
 theorem isSupNormLike_enorm_real : IsSupNormLike (fun x : ℝ => ‖x‖ₑ) where
-  measurable := measurable_enorm
-  map_zero := enorm_zero
-  add_le x y := enorm_add_le x y
-  neg x := enorm_neg x
+  measurable := measurable_eNorm
+  map_zero := eNorm_zero
+  add_le x y := eNorm_add_le x y
+  neg x := eNorm_neg x
   add_self x := by
-    rw [← two_mul, enorm_mul]
+    rw [← two_mul, eNorm_mul]
     congr 1
-    rw [Real.enorm_eq_ofReal (by norm_num)]
-    exact ENNReal.ofReal_ofNat 2
 
 /-! ### Partial sums of real i.i.d. variables: the time direction -/
 
@@ -386,7 +384,7 @@ theorem exists_truncation {Y : ℕ → Ω → ℝ} (hYm : ∀ i, Measurable (Y i
       (measurable_id.sub hclip.measurable).add_const m, fun i => ?_,
     fun i => ((hY2 i).sub (hclip2 i)).add (memLp_const m), fun i => ?_, fun i => ?_⟩
   · have : (0 : ℝ) < ((‖Mr - -Mr‖₊ / 2) ^ 2 : ℝ≥0) := by
-      rw [NNReal.coe_pow, NNReal.coe_div, coe_nnnorm, Real.norm_eq_abs, sub_neg_eq_add,
+      rw [NNReal.coe_pow, NNReal.coe_div, coe_nnNorm, Real.norm_eq_abs, sub_neg_eq_add,
         abs_of_pos (by linarith)]
       push_cast
       positivity
@@ -451,7 +449,7 @@ theorem block_dichotomy {y u v : ℕ → ℝ} (huv : ∀ i, y i = u i + v i) {a 
     rw [← ENNReal.ofReal_add hc8.le hc8.le]
     refine lt_of_lt_of_le ?_ (Finset.le_sup (f := fun k => ‖∑ i ∈ Ico a (a + k), u i‖ₑ)
       (mem_Icc.2 ⟨(by omega : 1 ≤ r - a), (by omega : r - a ≤ b - a)⟩))
-    simp only [Real.enorm_eq_ofReal_abs]
+    simp only [Real.eNorm_eq_ofReal_abs]
     rw [show a + (r - a) = r by omega]
     exact (ENNReal.ofReal_lt_ofReal_iff (by linarith)).2 (by linarith)
   · refine Or.inl ?_
@@ -475,7 +473,7 @@ theorem block_dichotomy {y u v : ℕ → ℝ} (huv : ∀ i, y i = u i + v i) {a 
     rw [← ENNReal.ofReal_add hc16.le hc16.le]
     refine lt_of_lt_of_le ?_ (Finset.le_sup (f := fun k => ‖∑ i ∈ Ico 0 (0 + k), v i‖ₑ)
       (mem_Icc.2 ⟨hr'1, hr'n⟩))
-    simp only [zero_add, ← Finset.range_eq_Ico, Real.enorm_eq_ofReal_abs]
+    simp only [zero_add, ← Finset.range_eq_Ico, Real.eNorm_eq_ofReal_abs]
     exact (ENNReal.ofReal_lt_ofReal_iff (by linarith)).2 (by linarith)
 
 /-- The remainder part of `exists_blocks_measure_le`: Ottaviani's inequality and Chebyshev's
@@ -494,7 +492,7 @@ theorem measure_remainder_le {V : ℕ → Ω → ℝ} (hVm : ∀ i, Measurable (
     refine (measure_mono fun ω hω => ?_).trans
       ((measure_le_abs_sum_le_of_iIndepFun hVind hV2 hV0 I hc16).trans
         (ENNReal.ofReal_le_ofReal ?_))
-    · simp only [Set.mem_ofPred_eq, Real.enorm_eq_ofReal_abs] at hω ⊢
+    · simp only [Set.mem_ofPred_eq, Real.eNorm_eq_ofReal_abs] at hω ⊢
       exact ((ENNReal.ofReal_lt_ofReal_iff'.1 hω).1).le
     · have hv0 : 0 ≤ v := (variance_nonneg _ _).trans (hv 0)
       have hsum : ∑ i ∈ I, variance (V i) μ ≤ n * v :=
@@ -528,7 +526,7 @@ theorem measure_block_le {U : ℕ → Ω → ℝ} (hUm : ∀ i, Measurable (U i)
     intro I hI
     refine (measure_mono fun ω hω => ?_).trans
       (measure_lt_abs_sum_le_of_subgaussian hUind hUsub I hc8.le hI hLr)
-    simp only [Set.mem_ofPred_eq, Real.enorm_eq_ofReal_abs] at hω ⊢
+    simp only [Set.mem_ofPred_eq, Real.eNorm_eq_ofReal_abs] at hω ⊢
     exact (ENNReal.ofReal_lt_ofReal_iff'.1 hω).1
   refine (measure_lt_sup_le_two_mul isSupNormLike_enorm_real hUm hUind a L _ _
     fun k hk => ?_).trans ?_
@@ -793,7 +791,7 @@ omit [MeasurableSpace 𝒳] in
 theorem ofReal_lt_supNorm_sum_iff {D : Type*} (φ : ℕ → D → ℝ) (I : Finset ℕ) {r : ℝ}
     (hr : 0 ≤ r) :
     ENNReal.ofReal r < supNorm (∑ i ∈ I, φ i) ↔ ∃ p, r < |∑ i ∈ I, φ i p| := by
-  simp only [supNorm, lt_iSup_iff, Finset.sum_apply, Real.enorm_eq_ofReal_abs]
+  simp only [supNorm, lt_iSup_iff, Finset.sum_apply, Real.eNorm_eq_ofReal_abs]
   exact exists_congr fun p => ENNReal.ofReal_lt_ofReal_iff_of_nonneg hr
 
 /-- The centred differences `(f - g)(x) - P(f - g)` indexed by the close pairs
@@ -909,7 +907,7 @@ theorem measure_tail_closePairDev_le (hX : ∀ i, Measurable (X i)) (hind : iInd
   · -- long tails: asymptotic equicontinuity
     refine (measure_mono fun ω hω => ?_).trans (hn0 m hm0)
     have hω' : ENNReal.ofReal (c / 2) < supNorm (Φ fun i : Fin m => X i ω) := hω
-    simp only [supNorm, lt_iSup_iff, Real.enorm_eq_ofReal_abs] at hω'
+    simp only [supNorm, lt_iSup_iff, Real.eNorm_eq_ofReal_abs] at hω'
     obtain ⟨p, hp⟩ := hω'
     rw [ENNReal.ofReal_lt_ofReal_iff_of_nonneg hc2.le, hΦval] at hp
     have hm1 : 1 ≤ m := by
@@ -938,13 +936,13 @@ theorem measure_tail_closePairDev_le (hX : ∀ i, Measurable (X i)) (hind : iInd
           convert hω' using 2
           simp only [hΦdef]
           rw [Fin.sum_univ_eq_sum_range (fun i => closePairDev P 𝓖 δ (X i ω))]
-          exact Finset.sum_congr rfl fun i hi => by rw [dif_pos (mem_range.1 hi)])
+          exact Finset.sum_congr rfl fun i hi => by rw [dite_eq_left (mem_range.1 hi)])
     have hp' : c / 2 < |centredPartialSum P ((p : (𝒳 → ℝ) × (𝒳 → ℝ)).1 -
         (p : (𝒳 → ℝ) × (𝒳 → ℝ)).2) (fun i => X i ω) m| := by
       rw [← sum_range_closePairDev]
       convert hp using 2
       refine Finset.sum_congr rfl fun i hi => ?_
-      simp [dif_pos (mem_range.1 hi)]
+      simp [dite_eq_left (mem_range.1 hi)]
     have hh : ∀ z, |((p : (𝒳 → ℝ) × (𝒳 → ℝ)).1 - (p : (𝒳 → ℝ) × (𝒳 → ℝ)).2) z| ≤
         2 * |G z| := fun z => by
       have h1 := hG _ (h𝓖 p.2.1) z

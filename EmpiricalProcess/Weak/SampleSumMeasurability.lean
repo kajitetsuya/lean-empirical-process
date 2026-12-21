@@ -516,7 +516,7 @@ theorem weakConv_sum_div_sqrt_pi_gaussian {X : Ω → ℝ} (hX : Measurable X) (
           ← Measure.map_map hX (measurable_pi_apply i),
           (measurePreserving_eval (fun _ : Fin n => P) i).map_eq]
     simp [hmap]
-  simp only [ProbabilityMeasure.coe_mk, hc, Measure.map_id, charFun_gaussianReal]
+  simp only [Measure.coe_toProbabilityMeasure, hc, Measure.map_id, charFun_gaussianReal]
   simpa [neg_div] using tendsto_charFun_inv_sqrt_mul_pow hX.aemeasurable h0 h1 t
 
 /-- Non-vacuity of `aemeasurable_of_weakConv_sum_div_sqrt_gaussian`: for `X` the identity under
@@ -583,7 +583,7 @@ theorem not_weakConv_sum_div_sqrt_indicator :
     have hSm : MeasurableSet S := hg (measurableSet_singleton 1)
     have hBS : B =ᵐ[volume.restrict (Icc (0 : ℝ) 1)] S := by
       filter_upwards [hgae] with x hx
-      simp only [hS, mem_preimage, mem_singleton_iff, ← hx, eq_iff_iff]
+      simp only [hS, mem_preimage, mem_singleton_iff, ← hx]
       by_cases hxB : x ∈ B <;> simp [hxB]
     have h1 : volume.restrict (Icc (0 : ℝ) 1) Bᶜ = 0 := by
       rw [measure_congr hBS.compl, prob_compl_eq_one_sub hSm, ← measure_congr hBS,

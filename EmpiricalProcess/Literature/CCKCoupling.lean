@@ -352,7 +352,9 @@ theorem measureReal_vmax_add_mem_le {n : ℕ} {X Y : Fin n → Ω → Fin p → 
     have hm := mul_meas_ge_le_integral_of_nonneg
       (ae_of_all _ fun ω => setSmooth_zero_nonneg B r _) (hint hSX) 1
     rw [one_mul] at hm
-    refine (measureReal_mono fun ω (hω : vmax (∑ i, X i ω + a) ∈ A) => ?_).trans hm
+    refine le_trans (measureReal_mono ?_) hm
+    intro ω hω
+    change vmax (∑ i, X i ω + a) ∈ A at hω
     show 1 ≤ h (∑ i, X i ω)
     have hB : softMax β (∑ i, X i ω + a) ∈ B :=
       mem_cthickening_of_dist_le _ _ e A hω (by rw [dist_comm]; exact dist_vmax_softMax_le hβ _)

@@ -202,7 +202,7 @@ theorem exists_coupling_fst_eq {π : Measure ((T × Y) × (T × Y))} [IsFiniteMe
   have h1 : π₁.map (fun z => z.1.1) = π₁.map (fun z => z.2.1) := by
     ext s hs
     have := congrArg (fun ρ : Measure T => ρ s) hfst
-    simp only [hsplit hf1, hsplit hf2, Measure.add_apply, h0] at this
+    simp only [hsplit hf1, hsplit hf2, _root_.add_apply, h0] at this
     exact (ENNReal.add_right_inj (measure_ne_top _ _)).1 this
   have hαβ : α.fst = β.fst := by
     rw [Measure.fst, Measure.fst, hα, hβ, Measure.map_map measurable_fst measurable_fst,
@@ -226,7 +226,7 @@ theorem exists_coupling_fst_eq {π : Measure ((T × Y) × (T × Y))} [IsFiniteMe
       hπ₀, hπ₁, Measure.restrict_add_restrict_compl hD0m]
   · rw [Measure.map_add _ _ measurable_snd, hγsnd, hβ, ← Measure.map_add _ _ measurable_snd,
       hπ₀, hπ₁, Measure.restrict_add_restrict_compl hD0m]
-  · rw [Measure.add_apply, hD0c, hπ₀, Measure.restrict_apply hD0m.compl, compl_inter_self,
+  · rw [_root_.add_apply, hD0c, hπ₀, Measure.restrict_apply hD0m.compl, compl_inter_self,
       measure_empty, zero_add, hγ, Measure.map_apply hg hD0m.compl]
     convert measure_empty (μ := γ₀)
     ext q
@@ -238,7 +238,7 @@ theorem exists_coupling_fst_eq {π : Measure ((T × Y) × (T × Y))} [IsFiniteMe
         Measure.compProd_apply_univ, hα, Measure.map_apply measurable_fst MeasurableSet.univ,
         preimage_univ, hπ₁, Measure.restrict_apply_univ]
     calc (π₀ + γ) {z | (z.1.2, z.2.2) ∈ H}
-        = π₀ {z | (z.1.2, z.2.2) ∈ H} + γ {z | (z.1.2, z.2.2) ∈ H} := Measure.add_apply _ _ _
+        = π₀ {z | (z.1.2, z.2.2) ∈ H} + γ {z | (z.1.2, z.2.2) ∈ H} := _root_.add_apply _ _ _
       _ ≤ π ({z | (z.1.2, z.2.2) ∈ H} ∩ D0) + π D0ᶜ := by
           refine add_le_add (le_of_eq ?_) ?_
           · rw [hπ₀, Measure.restrict_apply hHz]

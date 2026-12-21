@@ -196,7 +196,7 @@ private lemma lpPackingNumber_compImage_le {Q : Measure 𝒳} {𝓕 : Set (𝒳 
     rw [eLpNorm_const_smul] at h2
     have h3 : ε < 2 * eLpNorm (g c - g d) 2 Q := by
       refine h1.trans_le (h2.trans (le_of_eq ?_))
-      rw [Real.enorm_eq_ofReal (by norm_num : (0 : ℝ) ≤ 2), ENNReal.ofReal_ofNat]
+      rw [Real.eNorm_eq_ofReal (by norm_num : (0 : ℝ) ≤ 2), ENNReal.ofReal_ofNat]
     exact ENNReal.div_lt_of_lt_mul' h3
 
 /-- The sample entropy integral of `{φ ∘ f}` (envelope `F`) is at most twice that of `𝓕` at half
@@ -323,7 +323,7 @@ private lemma sqrt_mul_lintegral_symmetrizedSup_sq_le {𝓕 : Set (𝒳 → ℝ)
       refine Finset.sum_congr rfl fun i _ => ?_
       rw [← mul_clipSq hM (hfM f hf i)]
       ring
-    rw [heq, enorm_mul, Real.enorm_of_nonneg hM.le]
+    rw [heq, eNorm_mul, Real.eNorm_of_nonneg hM.le]
     gcongr
     exact le_iSup₂_of_le (f := fun g (_ : g ∈ 𝓖) =>
       ‖(n : ℝ)⁻¹ * ∑ i, boolSign (e i) * g (y i)‖ₑ) (fun z => clipSq M (f z)) ⟨f, hf, rfl⟩ le_rfl
@@ -400,10 +400,10 @@ private lemma lintegral_empiricalSup_sq_le (P : Measure 𝒳) [IsProbabilityMeas
     simp only [Pi.mul_apply, one_div] at h
     refine h.trans (mul_le_mul_left ?_ _)
     change _ ≤ eLpNorm (fun y : Fin n → 𝒳 => envelopeMax F y) 2 Pn
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
       hMm.aestronglyMeasurable, ENNReal.toReal_ofNat, one_div]
     gcongr with y
-    rw [Real.enorm_eq_ofReal_abs]
+    rw [Real.eNorm_eq_ofReal_abs]
     exact ENNReal.ofReal_le_ofReal (le_abs_self _)
   have hEc : (∫⁻ y, eLpNorm F 2 (empiricalMeasure y) ^ (2 : ℝ) ∂Pn) ^ (2 : ℝ)⁻¹ ≤
       eLpNorm F 2 P := by
@@ -910,7 +910,7 @@ section Example
 
 /-- The three-element class `{x, −x, x/2}` of functions on `ℝ`, used with the unbounded
 envelope `|x|` and standard Gaussian data in the non-vacuity examples of this file. -/
-def exampleClass : Set (ℝ → ℝ) := {fun x => x, fun x => -x, fun x => x / 2}
+noncomputable def exampleClass : Set (ℝ → ℝ) := {fun x => x, fun x => -x, fun x => x / 2}
 
 private lemma exampleClass_countable : exampleClass.Countable := by
   unfold exampleClass

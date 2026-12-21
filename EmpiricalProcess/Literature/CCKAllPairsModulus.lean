@@ -255,14 +255,14 @@ private theorem ae_bddAbove_netModulus [Countable T] {p : ℕ} [NeZero p]
     refine lt_of_le_of_lt (hE.trans (mul_le_mul_right hcov _)) ?_
     exact ENNReal.mul_lt_top (by simp) ENNReal.ofReal_lt_top
   have hmeas : AEMeasurable (fun ω => ⨆ t, ‖G' ω t - G' ω (τ' (pr t))‖ₑ) Q :=
-    AEMeasurable.iSup fun t => ((hGm t).sub (hGm _)).enorm
+    AEMeasurable.iSup fun t => ((hGm t).sub (hGm _)).eNorm
   filter_upwards [ae_lt_top' hmeas hE'.ne] with ω hω
   refine ⟨(⨆ t, ‖G' ω t - G' ω (τ' (pr t))‖ₑ).toReal, ?_⟩
   rintro _ ⟨t, rfl⟩
   have h1 : ‖G' ω t - G' ω (τ' (pr t))‖ₑ ≤ ⨆ t, ‖G' ω t - G' ω (τ' (pr t))‖ₑ :=
     le_iSup (fun t => ‖G' ω t - G' ω (τ' (pr t))‖ₑ) t
   have h2 := ENNReal.toReal_mono hω.ne h1
-  rwa [toReal_enorm, Real.norm_eq_abs] at h2
+  rwa [toReal_eNorm, Real.norm_eq_abs] at h2
 
 /-- Ordinary all-pairs increment suprema are finite almost surely under the
 countable Gaussian/VC assumptions of CCK (2016), Step 2, display (11), p. 3639.
@@ -313,7 +313,7 @@ theorem ae_bddAbove_allPairsIncrements [Countable T] [Nonempty T]
     simpa [h, d] using a.2.le
   have h2F : (eLpNorm (fun x => 2 * F x) 2 μ).toReal ≤ 2 * b := by
     rw [show (fun x => 2 * F x) = (2 : ℝ) • F by rfl, eLpNorm_const_smul,
-      ENNReal.toReal_mul, Real.enorm_eq_ofReal (by norm_num), ENNReal.toReal_ofReal
+      ENNReal.toReal_mul, Real.eNorm_eq_ofReal (by norm_num), ENNReal.toReal_ofReal
         (by norm_num : (0 : ℝ) ≤ 2)]
     exact mul_le_mul_of_nonneg_left hFb (by norm_num)
   have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast (Nat.succ_le_iff.mpr hn)
@@ -382,7 +382,7 @@ theorem measureReal_allPairsModulus_gt_cckKn_le [Countable T] [Nonempty T]
     simpa [h, d] using a.2.le
   have h2F : (eLpNorm (fun x => 2 * F x) 2 μ).toReal ≤ 2 * b := by
     rw [show (fun x => 2 * F x) = (2 : ℝ) • F by rfl, eLpNorm_const_smul,
-      ENNReal.toReal_mul, Real.enorm_eq_ofReal (by norm_num), ENNReal.toReal_ofReal
+      ENNReal.toReal_mul, Real.eNorm_eq_ofReal (by norm_num), ENNReal.toReal_ofReal
         (by norm_num : (0 : ℝ) ≤ 2)]
     exact mul_le_mul_of_nonneg_left hFb (by norm_num)
   have hp := measureReal_gaussModulus_sigma_gt_cckKn_le μ

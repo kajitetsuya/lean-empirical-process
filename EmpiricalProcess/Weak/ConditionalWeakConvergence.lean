@@ -44,15 +44,14 @@ established for the Efron bootstrap (`prodCondWeakConvOuterAS_bootProcLInf`,
 * Definition (p. 76, unnumbered): `CondWeakConvOuterProb` (in outer probability) and
   `CondWeakConvOuterAS` (almost uniformly, as in the book; for sequences equivalent to `→as*`
   by Lemma 1.9.2 (iii), `condWeakConvOuterAS_iff_tendstoOuterAS`).
-* **Theorem 1.13.1** (p. 76): (i) ⇔ (ii) in `condWeakConvOuterProb_iff_forall_lipschitz`, for
+* **Theorem 1.13.1** (pp. 76–77): (i) ⇔ (ii) in `condWeakConvOuterProb_iff_forall_lipschitz`, for
   random laws, any filter, and a tight limit `L`; the book's form with conditional expectations
   is `condWeakConvOuterProb_iff_condExp`; Polish `D`: `condWeakConvOuterProb_iff_condExp_polish`.
-  Statements (iii)–(vi) for `D = ℝᵏ` (for Markov kernels) are in
-  `Weak.ConditionalCriteriaEuclidean` ((vi) in the book's form:
-  `condWeakConvOuterProb_of_tendstoOuterProb_laplace_of_integrable`,
-  `Weak.ConditionalLaplaceOrthant`), through the reduction
-  `condWeakConvOuterProb_of_tendstoOuterProb_functionals_of_ae` there (generalizing
-  `condWeakConvOuterProb_of_tendstoOuterProb_functionals`, `Weak.ConditionalCriteria`).
+  The Euclidean criteria (iii)–(vi) are in `Weak.ConditionalCriteriaEuclidean`.
+  They use `condWeakConvOuterProb_of_tests` from `Weak.ConditionalCriteria`.
+  The characteristic-function argument requires measurable kernels.
+  For (vi) with integrability in place of the limit support hypothesis, see
+  `condWeakConvOuterProb_of_laplace_of_integrable` in `Weak.ConditionalLaplaceOrthant`.
 * **Lemma 1.13.2** (p. 78): `CondWeakConvOuterProb.tendsto_integral_mul` gives the convergence
   `∫∫ f dκₙ(ω) Z(ω) dμ → ∫ f dL ∫ Z dμ` for bounded **Lipschitz** `f`; the extension to all of
   `C_b(D)` for Markov kernels is `CondWeakConvOuterProb.tendsto_integral_mul_of_kernel`
@@ -124,7 +123,7 @@ theorem tendstoOuterProb_congr_ae {Ω : Type*} [MeasurableSpace Ω] {μ : Measur
     (h : ∀ i, X i =ᵐ[μ] Y i) : TendstoOuterProb μ X l X₀ ↔ TendstoOuterProb μ Y l X₀ := by
   have hs : ∀ ε : ℝ, ∀ i, μ {ω | ε < dist (X i ω) (X₀ ω)} = μ {ω | ε < dist (Y i ω) (X₀ ω)} :=
     fun ε i => measure_congr <| (h i).mono fun ω hω => by
-      change (ε < dist (X i ω) (X₀ ω)) = (ε < dist (Y i ω) (X₀ ω))
+      change (ε < dist (X i ω) (X₀ ω)) ↔ (ε < dist (Y i ω) (X₀ ω))
       rw [hω]
   exact ⟨fun H ε hε => (H ε hε).congr fun i => hs ε i,
     fun H ε hε => (H ε hε).congr fun i => (hs ε i).symm⟩

@@ -248,7 +248,7 @@ lemma ae_forall_eq_one_or_eq_neg_one {Y : ℕ × ℕ × ℕ → Ω → ℝ} (hY 
   have hSm : MeasurableSet S :=
     ((measurableSet_singleton 1).union (measurableSet_singleton (-1))).compl
   have h0 : signLaw S = 0 := by
-    simp only [signLaw, Measure.smul_apply, Measure.add_apply, hS, smul_eq_mul]
+    simp only [signLaw, _root_.smul_apply, _root_.add_apply, hS, smul_eq_mul]
     simp
   have h1 : μ (Y i ⁻¹' S) = 0 := by
     rw [← Measure.map_apply (hY i) hSm, hlaw i, h0]
@@ -308,8 +308,8 @@ theorem not_tendstoInMeasure_dmlVarianceEst_sub_div_varrho {Y : ℕ × ℕ × �
   have hX := tendstoInDistribution_sqrt_mul_mean_signLaw hY hind hlaw hK
   -- the sample mean tends to `0` in probability
   have hmeas : ∀ n, Measurable (m n) := fun n =>
-    measurable_const.mul (Finset.measurable_sum _ fun k _ =>
-      measurable_const.mul (Finset.measurable_sum _ fun i _ => hY _))
+    measurable_const.mul (Finset.measurable_sum Finset.univ fun k : Fin K => fun _ =>
+      measurable_const.mul (Finset.measurable_sum Finset.univ fun i : Fin n => fun _ => hY (n, k, i)))
   have hm0 : TendstoInMeasure μ m atTop 0 := by
     refine tendstoInMeasure_of_isBoundedInProbability_sqrt_mul hK ?_
     have hS := crossFitSample_of_iid hY hind hlaw K

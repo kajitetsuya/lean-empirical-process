@@ -332,7 +332,7 @@ theorem exists_measurable_approx_prod_weightedCoordMap {Ω : ℕ → Type*}
     refine (LipschitzWith.of_dist_le_mul fun f g => ?_).continuous (K := 1)
     rw [Real.dist_eq, NNReal.coe_one, one_mul, dist_eq_norm]
     have := hev (f - g)
-    rwa [lp.coeFn_sub, Pi.sub_apply] at this
+    rwa [FunLike.coe_sub, Pi.sub_apply] at this
   have hc : 0 < ‖b‖ + 1 := by positivity
   refine ⟨fun n x => ((‖b‖ + 1) * Y1 n x 0, Y2 n x),
     fun n => ((hevc.measurable.comp (hY1m n)).const_mul _).prodMk (hY2m n), fun ε hε => ?_⟩
@@ -354,7 +354,7 @@ theorem exists_measurable_approx_prod_weightedCoordMap {Ω : ℕ → Type*}
     rw [hb, Real.dist_eq, ← mul_sub, abs_mul, abs_of_pos hc] at hx
     rw [div_lt_iff₀ hc, dist_eq_norm]
     have := hev (Y1 n x - weightedCoordMap (fun _ => b) (Z n x))
-    rw [lp.coeFn_sub, Pi.sub_apply] at this
+    rw [FunLike.coe_sub, Pi.sub_apply] at this
     nlinarith
   · exact Or.inr hx
 
@@ -626,7 +626,7 @@ theorem convolutionConclusion_of_regularEstimator {P : ∀ n, H → Measure (�
     have hb0 : b.comp κdot = 0 := ContinuousLinearMap.ext hb
     have := hGlaw b
     have e : ((0 : ℝ≥0) ^ 2) = 0 := by norm_num
-    rw [hb0, nnnorm_zero, e, gaussianReal_zero_var] at this
+    rw [hb0, nnNorm_zero, e, gaussianReal_zero_var] at this
     have hm : Measurable fun ω => b (G ω) := b.continuous.measurable.comp hGm
     refine ae_of_ae_map hm.aemeasurable (p := fun t : ℝ => t = 0) ?_
     rw [this, ae_dirac_eq]
@@ -743,7 +743,9 @@ theorem Minimax.regularEstimator_coarseEstimator :
       tendsto_natCast_atTop_atTop)).eventually (gt_mem_nhds hε)
   refine tendsto_const_nhds.congr' ?_
   filter_upwards [hN] with n hn
-  refine (measure_mono_null (fun p (hp : ε < dist _ _) => ?_) measure_empty).symm
+  refine (measure_mono_null ?_ measure_empty).symm
+  intro p hp
+  simp only [Set.mem_ofPred_eq] at hp
   have hd : dist (FirstCoordSample.fst p - h)
       ((LinearMap.id : ℝ →ₗ[ℝ] ℝ) (coarseEstimator n p - h)) ≤ ((n : ℝ) + 1)⁻¹ := by
     rw [LinearMap.id_apply, coarseEstimator, Real.dist_eq]

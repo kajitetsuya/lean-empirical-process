@@ -347,7 +347,7 @@ theorem not_completeSpace_skorokhodSpace_Icc :
   -- contradiction with right-continuity at `0`
   have hrc := y.isCadlag.isRightContinuous A
   have hU : {s : Icc (0 : ℝ) 1 | dist (y s) (y A) < 1 / 2} ∈ 𝓝[>] A :=
-    hrc (Metric.ball_mem_nhds _ (by norm_num))
+    hrc (Metric.ball_mem_nhds (y A) (show (0 : ℝ) < 1 / 2 by norm_num))
   set B : Icc (0 : ℝ) 1 := ⟨1, right_mem_Icc.2 zero_le_one⟩
   have hAB : A < B := Subtype.coe_lt_coe.1 (show (0 : ℝ) < 1 from one_pos)
   obtain ⟨u, hu, hsub⟩ := (mem_nhdsGT_iff_exists_Ioo_subset' hAB).1 hU

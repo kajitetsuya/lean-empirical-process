@@ -209,7 +209,7 @@ theorem hilbertMatrix_det_ne_zero (m : ℕ) : (hilbertMatrix m).det ≠ 0 := by
     ((Set.Icc_infinite (zero_lt_one' ℝ)).mono fun x hx => by
       simp only [Set.mem_ofPred_eq, Polynomial.IsRoot, hPeval, hzero x hx])
   funext k
-  have := congrArg (fun p => Polynomial.coeff p k) hP0
+  have := congrArg (fun p : Polynomial ℝ => p.coeff k) hP0
   simpa [hP, Polynomial.finsetSum_coeff, Polynomial.coeff_C_mul_X_pow, Fin.val_inj] using this
 
 /-- `∑_{k,i} |(H⁻¹)_{ki}|` for the Hilbert matrix `H` of order `m`. -/
@@ -355,7 +355,7 @@ theorem abs_le_sobolevInterpConst_mul {m : ℕ} {D : ℕ → ℝ → ℝ}
         (ae_restrict_of_forall_mem measurableSet_Icc fun y hy => ?_)).trans h0
       simp only [hu, norm_mul, norm_pow, Real.norm_eq_abs, abs_of_nonneg hy.1]
       exact mul_le_of_le_one_left (abs_nonneg _) (pow_le_one₀ hy.1 hy.2)
-    have humem : MemLp u 2 μ := hule.trans_lt ENNReal.ofReal_lt_top
+    have humem : MemLp u 2 μ := (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 (hule.trans_lt ENNReal.ofReal_lt_top)
     have h1 : |∫ y in (0 : ℝ)..1, u y| ≤ A := abs_integral_zero_one_le_of_eLpNorm_le humem hA hule
     have hpi : IntervalIntegrable (fun y => y ^ (i : ℕ) * p y) volume 0 1 := by
       have : Continuous p := by
@@ -482,7 +482,7 @@ theorem sobolevPairBall_subset_sobolevBall {m : ℕ} (hm : 0 < m) {M : ℝ} (hM 
     sobolevPairBall m M ⊆ sobolevBall m (2 * sobolevInterpConst m * M) := by
   rintro f ⟨D, rfl, hd, h0, hmM⟩
   have hmem : MemLp (D m) 2 (volume.restrict (Icc (0 : ℝ) 1)) :=
-    hmM.trans_lt ENNReal.ofReal_lt_top
+    (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 (hmM.trans_lt ENNReal.ofReal_lt_top)
   refine ⟨D, rfl, hd, hmem, fun j hj => ?_⟩
   have h := eLpNorm_le_sobolevInterpConst_mul hm hd hmem hM hM h0 hmM hj
   convert h using 2; ring
@@ -578,7 +578,7 @@ theorem sobolevPairBall_subset_weakSobolevBall {m : ℕ} (hm : 0 < m) (M : ℝ) 
     sobolevPairBall m M ⊆ weakSobolevBall m M := by
   rintro f ⟨D, rfl, hd, h0, hmM⟩
   exact ⟨D, rfl, fun j hj => hd j (by omega),
-    sobolevChain_integral_rep hm hd (hmM.trans_lt ENNReal.ofReal_lt_top), h0, hmM⟩
+    sobolevChain_integral_rep hm hd ((memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 (hmM.trans_lt ENNReal.ofReal_lt_top)), h0, hmM⟩
 
 /-- **Absolutely continuous top derivative.** If `D₀ = f, …, D_{m−1}` is a chain of classical
 derivatives on `[0, 1]` (`j + 1 < m`), `D_{m−1}` is absolutely continuous on `[0, 1]`, and
@@ -650,7 +650,7 @@ theorem exists_mem_sobolevPairBall_eLpNorm_sub_le {m : ℕ} (hm : 0 < m) {M : �
       eLpNorm (f - g) 2 (volume.restrict (Icc (0 : ℝ) 1)) ≤ ENNReal.ofReal δ := by
   obtain ⟨D, rfl, hd, hrep, h0, hmM⟩ := hf
   set μ : Measure ℝ := volume.restrict (Icc (0 : ℝ) 1) with hμ
-  have hmem : MemLp (D m) 2 μ := hmM.trans_lt ENNReal.ofReal_lt_top
+  have hmem : MemLp (D m) 2 μ := (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 (hmM.trans_lt ENNReal.ofReal_lt_top)
   have : μ.Regular := Measure.Regular.restrict_of_measure_ne_top (by simp [Real.volume_Icc])
   obtain ⟨g, -, hgD, hgc, hgmem⟩ := hmem.exists_hasCompactSupport_eLpNorm_sub_le
     ENNReal.ofNat_ne_top (ENNReal.ofReal_pos.2 hδ).ne'
@@ -948,10 +948,10 @@ theorem abs_sub_half_not_mem_sobolevPairBall (M : ℝ) :
   have h := (hd 0 zero_lt_one (1 / 2) ⟨by norm_num, by norm_num⟩).differentiableAt
   rw [hD0] at h
   have h' : DifferentiableAt ℝ (fun x : ℝ => |x - 1 / 2|) (0 + 1 / 2) := by simpa using h
-  have := h'.comp (0 : ℝ) (differentiableAt_id.add_const (1 / 2 : ℝ))
+  have hg : DifferentiableAt ℝ (fun x : ℝ => x + 1 / 2) 0 :=
+    differentiableAt_id.add_const (1 / 2 : ℝ)
   apply not_differentiableAt_abs_zero
-  convert this using 1
-  funext y; simp
+  simpa only [Function.comp_def, add_sub_cancel_right] using h'.comp (0 : ℝ) hg
 
 /-- Non-vacuity: `weakSobolevBall m M` is infinite for `m ≥ 1`, `M > 0`. -/
 theorem weakSobolevBall_infinite {m : ℕ} (hm : 0 < m) {M : ℝ} (hM : 0 < M) :

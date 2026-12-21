@@ -80,7 +80,7 @@ variable {S T : Type*}
 theorem smul_measure_le_self {α : Type*} [MeasurableSpace α] {c : ℝ≥0∞} (hc : c ≤ 1)
     (ρ : Measure α) : c • ρ ≤ ρ :=
   Measure.le_iff'.2 fun s => by
-    rw [Measure.smul_apply, smul_eq_mul]
+    rw [_root_.smul_apply, smul_eq_mul]
     exact mul_le_of_le_one_left' hc
 
 /-- A measure below a measure that concentrates up to `ε` on compacts does too. -/
@@ -155,10 +155,10 @@ theorem indepFun_lInfPrecomp_inl_inr_of_isTight {ν : Measure (LInf (S ⊕ T))}
       have hcm := (continuous_coordVec c₁).measurable
       rw [Measure.map_apply hcm hD₁, Measure.map_apply hπ₁ (hcm hD₁),
         Measure.restrict_apply (hπ₁ (hcm hD₁)), Measure.map_apply hcm hD₁,
-        Measure.smul_apply, Measure.map_apply hπ₁ (hcm hD₁), smul_eq_mul, hEdef, hpre₁, hpre₂,
+        _root_.smul_apply, Measure.map_apply hπ₁ (hcm hD₁), smul_eq_mul, hEdef, hpre₁, hpre₂,
         (indepFun_iff_measure_inter_preimage_eq_mul.1 (hind k m c₁ c₂)) D₁ D₂ hD₁ hD₂, mul_comm]
     have h := congrArg (fun ρ : Measure (LInf S) => ρ A) heq
-    simp only [Measure.map_apply hπ₁ hA, Measure.restrict_apply (hπ₁ hA), Measure.smul_apply,
+    simp only [Measure.map_apply hπ₁ hA, Measure.restrict_apply (hπ₁ hA), _root_.smul_apply,
       smul_eq_mul] at h
     rw [h, mul_comm]
   -- Step 2: all Borel sets on the `T` side
@@ -174,10 +174,10 @@ theorem indepFun_lInfPrecomp_inl_inr_of_isTight {ν : Measure (LInf (S ⊕ T))}
     have hcm := (continuous_coordVec c₂).measurable
     rw [Measure.map_apply hcm hD₂, Measure.map_apply hπ₂ (hcm hD₂),
       Measure.restrict_apply (hπ₂ (hcm hD₂)), Measure.map_apply hcm hD₂,
-      Measure.smul_apply, Measure.map_apply hπ₂ (hcm hD₂), smul_eq_mul, inter_comm,
+      _root_.smul_apply, Measure.map_apply hπ₂ (hcm hD₂), smul_eq_mul, inter_comm,
       step1 c₂ D₂ hD₂ A hA]
   have h := congrArg (fun ρ : Measure (LInf T) => ρ B) heq
-  simp only [Measure.map_apply hπ₂ hB, Measure.restrict_apply (hπ₂ hB), Measure.smul_apply,
+  simp only [Measure.map_apply hπ₂ hB, Measure.restrict_apply (hπ₂ hB), _root_.smul_apply,
     smul_eq_mul] at h
   rw [inter_comm, h]
 

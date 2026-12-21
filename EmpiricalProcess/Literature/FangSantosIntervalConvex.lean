@@ -213,7 +213,9 @@ theorem intervalRegression_limsup_rejection_local_le_efron [NeZero d]
         ‖intervalRegCoef (regSampleGram zf y) p - b₀‖} ≤ ENNReal.ofReal η := by
     intro η hη
     obtain ⟨M, hM⟩ := EmpiricalProcess.WeakConv.exists_eventually_measure_norm_gt_le hconv hη
-    refine ⟨M, hM.mono fun n hn => (measure_mono fun y (hy : M < _) => ?_).trans hn⟩
+    refine ⟨M, hM.mono fun n hn => le_trans (measure_mono ?_) hn⟩
+    intro y hy
+    simp only [Set.mem_ofPred_eq] at hy
     show M < ‖Real.sqrt n • (intervalRegEstimator zf ylf yuf B hB p y -
       (b₀, intervalRegCritLInf P zf ylf yuf B hB hw))‖
     refine hy.trans_le (le_of_eq_of_le ?_ (norm_fst_le _))

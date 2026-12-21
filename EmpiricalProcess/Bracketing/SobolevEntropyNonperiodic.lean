@@ -160,7 +160,8 @@ theorem hasDerivAt_periodicCorrection (m : ℕ) (J : ℕ → ℝ) (i : ℕ) (x :
 
 theorem continuous_periodicCorrection (m : ℕ) (J : ℕ → ℝ) (i : ℕ) :
     Continuous (periodicCorrection m J i) := by
-  refine continuous_finsetSum _ fun j _ => continuous_const.mul ?_
+  unfold periodicCorrection
+  refine continuous_finsetSum (Finset.range m) fun j _ => (continuous_const (y := J j)).mul ?_
   split_ifs
   · exact continuous_scaledBernoulliFun _
   · exact continuous_const
@@ -267,7 +268,7 @@ theorem sub_periodicCorrection_mem_periodicSobolevBall {m : ℕ} (hm : 0 < m) {M
     linarith
   · have hlt : eLpNorm (periodicCorrection m J m) 2 μ < ⊤ :=
       (hPbd m).trans_lt ENNReal.ofReal_lt_top
-    exact hmem.sub hlt
+    exact hmem.sub ((memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 hlt)
   · refine (eLpNorm_sub_le one_le_two).trans ?_
     rw [← hsum]; exact add_le_add h0 (hPbd 0)
   · refine (eLpNorm_sub_le one_le_two).trans ?_
@@ -289,11 +290,11 @@ theorem abs_integral_zero_one_le_of_eLpNorm_le {u : ℝ → ℝ}
   have h1 : ∫ x in (0 : ℝ)..1, u x = ∫ x, u x ∂μ := by
     rw [intervalIntegral.integral_of_le zero_le_one, integral_Icc_eq_integral_Ioc]
   have h2 : ‖∫ x, u x ∂μ‖ₑ ≤ ENNReal.ofReal M := by
-    refine (enorm_integral_le_lintegral_enorm _).trans ?_
-    rw [← eLpNorm_one_eq_lintegral_enorm hu.aestronglyMeasurable]
+    refine (eNorm_integral_le_lintegral_eNorm _).trans ?_
+    rw [← eLpNorm_one_eq_lintegral_eNorm hu.aestronglyMeasurable]
     exact (eLpNorm_le_eLpNorm_of_exponent_le one_le_two).trans h
   rw [h1]
-  rwa [Real.enorm_eq_ofReal_abs, ENNReal.ofReal_le_ofReal_iff hM] at h2
+  rwa [Real.eNorm_eq_ofReal_abs, ENNReal.ofReal_le_ofReal_iff hM] at h2
 
 /-- The book's ball lies in the ball with boundary jumps: for `M ≥ 0`, a member of
 `sobolevBall m M` has jumps `|D_j(1) − D_j(0)| = |∫₀¹ D_{j+1}| ≤ ‖D_{j+1}‖₂ ≤ M`. -/
@@ -302,7 +303,7 @@ theorem sobolevBall_subset_sobolevJumpBall (m : ℕ) {M : ℝ} (hM : 0 ≤ M) :
   rintro f ⟨D, rfl, hd, hmem, hb⟩
   refine ⟨D, rfl, hd, hmem, hb 0 (Nat.zero_le _), hb m le_rfl, fun j hj => ?_⟩
   have hmemj : MemLp (D (j + 1)) 2 (volume.restrict (Icc (0 : ℝ) 1)) :=
-    (hb (j + 1) hj).trans_lt ENNReal.ofReal_lt_top
+    (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 ((hb (j + 1) hj).trans_lt ENNReal.ofReal_lt_top)
   have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt
     (fun x hx => hd j hj x (by rwa [uIcc_of_le zero_le_one] at hx))
     (intervalIntegrable_of_memLp_Icc hmemj)
@@ -588,7 +589,8 @@ theorem linear_mem_sobolevBall (m : ℕ) {M a : ℝ} (ha : |a| ≤ M) :
     · simpa using hM
   have hnorm : ∀ j, eLpNorm (D j) 2 (volume.restrict (Icc (0 : ℝ) 1)) ≤ ENNReal.ofReal M :=
     fun j => eLpNorm_restrict_Icc_zero_one_le_of_abs_le (hcont j).aestronglyMeasurable (hbd j)
-  refine ⟨D, by simp [hD], ?_, (hnorm m).trans_lt ENNReal.ofReal_lt_top, fun j _ => hnorm j⟩
+  refine ⟨D, by simp [hD], ?_, (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2
+    ((hnorm m).trans_lt ENNReal.ofReal_lt_top), fun j _ => hnorm j⟩
   intro j _ x _
   rcases Nat.lt_trichotomy j 1 with h | h | h
   · have hj : j = 0 := by omega
@@ -627,7 +629,8 @@ theorem quadratic_mem_sobolevBall (m : ℕ) {M a : ℝ} (ha : |a| ≤ M) :
     · simpa using hM
   have hnorm : ∀ j, eLpNorm (D j) 2 (volume.restrict (Icc (0 : ℝ) 1)) ≤ ENNReal.ofReal M :=
     fun j => eLpNorm_restrict_Icc_zero_one_le_of_abs_le (hcont j).aestronglyMeasurable (hbd j)
-  refine ⟨D, by simp [hD], ?_, (hnorm m).trans_lt ENNReal.ofReal_lt_top, fun j _ => hnorm j⟩
+  refine ⟨D, by simp [hD], ?_, (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2
+    ((hnorm m).trans_lt ENNReal.ofReal_lt_top), fun j _ => hnorm j⟩
   intro j _ x _
   rcases Nat.lt_or_ge j 3 with h | h
   · interval_cases j

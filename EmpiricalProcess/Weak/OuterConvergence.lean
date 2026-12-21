@@ -208,8 +208,8 @@ theorem TendstoAlmostUniformly.tendstoOuterProb (h : TendstoAlmostUniformly μ X
   obtain ⟨A, -, hA, hu⟩ := h δ.toReal (ENNReal.toReal_pos hδ.ne' hδt)
   rw [ENNReal.ofReal_toReal hδt] at hA
   filter_upwards [Metric.tendstoUniformlyOn_iff.1 hu ε hε] with i hi
-  refine (measure_mono fun ω (hω : ε < dist (X i ω) (X₀ ω)) => ?_).trans hA
-  intro hωA
+  refine (measure_mono ?_).trans hA
+  intro ω hω hωA
   have := hi ω hωA
   rw [dist_comm] at this
   exact lt_asymm this hω
@@ -304,7 +304,7 @@ theorem TendstoOuterAS.tendstoAlmostUniformly [IsFiniteMeasure μ]
   refine ⟨(⋃ k, B k (N k))ᶜ, (MeasurableSet.iUnion fun k => hBm k (N k)).compl, ?_, ?_⟩
   · rw [compl_compl]
     calc μ (⋃ k, B k (N k)) ≤ ∑' k, μ (B k (N k)) := measure_iUnion_le _
-      _ ≤ ∑' k, (δ k : ℝ≥0∞) := ENNReal.tsum_le_tsum fun k => (hN k).le
+      _ ≤ ∑' k, (δ k : ℝ≥0∞) := tsum_le_tsum fun k => (hN k).le
       _ ≤ ENNReal.ofReal ε := hδsum.le
   · rw [EMetric.tendstoUniformlyOn_iff]
     intro η hη
@@ -351,7 +351,7 @@ theorem tendstoOuterProb_iff_subseq [IsFiniteMeasure μ] :
     have hsum : ∑' j : ℕ, μ {ω | ENNReal.ofReal (1 / ((j : ℝ) + 1)) <
         measurableCover μ (fun ω => edist (X (φ (ψ j)) ω) (X₀ ω)) ω} ≠ ⊤ :=
       ne_top_of_le_ne_top (by rw [ENNReal.tsum_geometric_two]; exact ENNReal.ofNat_ne_top)
-        (ENNReal.tsum_le_tsum fun j => (hψj j).le)
+        (tsum_le_tsum fun j => (hψj j).le)
     filter_upwards [ae_eventually_notMem hsum] with ω hω
     rw [ENNReal.tendsto_nhds_zero]
     intro η hη
@@ -407,7 +407,7 @@ theorem tendstoAlmostUniformly_iff_sup :
       ?_, ?_⟩
     · rw [compl_compl]
       calc μ (⋃ k, S k) ≤ ∑' k, μ (S k) := measure_iUnion_le _
-        _ ≤ ∑' k, (δ k : ℝ≥0∞) := ENNReal.tsum_le_tsum fun k => by
+        _ ≤ ∑' k, (δ k : ℝ≥0∞) := tsum_le_tsum fun k => by
             rw [hS, measure_toMeasurable]
             exact (hα k).le
         _ ≤ ENNReal.ofReal ε := hδsum.le
@@ -729,7 +729,7 @@ theorem exists_addSubgroup_seq : ∃ C : ℕ → AddSubgroup ℝ, Monotone C ∧
   have hf : ∀ n, f (e n) = n := Function.leftInverse_invFun e.injective
   let C : ℕ → AddSubgroup ℝ := fun n => (Submodule.span ℚ (b '' {i | f i ≤ n})).toAddSubgroup
   have hmono : Monotone C := fun n m hnm x hx =>
-    Submodule.span_mono (image_mono fun i (hi : f i ≤ n) => hi.trans hnm) hx
+    Submodule.span_mono (image_mono (show {i | f i ≤ n} ⊆ {i | f i ≤ m} from fun _ hi => Nat.le_trans hi hnm)) hx
   refine ⟨C, hmono, fun n hn => ?_, fun x => ?_⟩
   · have hnot : b (e (n + 1)) ∉ Submodule.span ℚ (b '' {i | f i ≤ n}) :=
       b.linearIndependent.notMem_span_image fun h => by
@@ -745,7 +745,7 @@ theorem exists_addSubgroup_seq : ∃ C : ℕ → AddSubgroup ℝ, Monotone C ∧
       rw [this, image_univ, b.span_eq]
       exact Submodule.mem_top
     exact (Submodule.mem_iSup_of_directed _ (Monotone.directed_le fun n m hnm =>
-      Submodule.span_mono (image_mono fun i (hi : f i ≤ n) => hi.trans hnm))).1 hx
+      Submodule.span_mono (image_mono (show {i | f i ≤ n} ⊆ {i | f i ≤ m} from fun _ hi => Nat.le_trans hi hnm)))).1 hx
 
 /-- If `G` is a proper additive subgroup of `ℝ`, then `[0, 1] − G` has outer Lebesgue measure
 one (p. 54: `λ_*(Cₙ) = 0`, hence `λ*(Bₙ) = 1`). -/

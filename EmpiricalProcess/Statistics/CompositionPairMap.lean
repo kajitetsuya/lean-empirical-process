@@ -135,14 +135,14 @@ theorem hadamardDiff_compPairMap {A : LInfV X Y} {B : LInfV Y Z} {B' : Y → Y �
   have hlin_add : ∀ p q, compPairDeriv A B' (p + q) =
       compPairDeriv A B' p + compPairDeriv A B' q := fun p q => by
     refine lp.ext (funext fun x => ?_)
-    rw [lp.coeFn_add, Pi.add_apply, happ, happ, happ, Prod.fst_add, Prod.snd_add, lp.coeFn_add,
-      lp.coeFn_add, Pi.add_apply, Pi.add_apply, map_add]
+    rw [FunLike.coe_add, Pi.add_apply, happ, happ, happ, Prod.fst_add, Prod.snd_add, FunLike.coe_add,
+      FunLike.coe_add, Pi.add_apply, Pi.add_apply, map_add]
     abel
   have hlin_smul : ∀ (c : ℝ) p, compPairDeriv A B' (c • p) = c • compPairDeriv A B' p :=
     fun c p => by
       refine lp.ext (funext fun x => ?_)
-      rw [lp.coeFn_smul, Pi.smul_apply, happ, happ, Prod.smul_fst, Prod.smul_snd, lp.coeFn_smul,
-        lp.coeFn_smul, Pi.smul_apply, Pi.smul_apply, map_smul, smul_add]
+      rw [FunLike.coe_smul, Pi.smul_apply, happ, happ, Prod.smul_fst, Prod.smul_snd, FunLike.coe_smul,
+        FunLike.coe_smul, Pi.smul_apply, Pi.smul_apply, map_smul, smul_add]
   have hbound : ∀ p, ‖compPairDeriv A B' p‖ ≤ (1 + K) * ‖p‖ := fun p => by
     refine lp.norm_le_of_forall_le (by positivity) fun x => ?_
     rw [happ]
@@ -229,7 +229,7 @@ theorem hadamardDiff_compPairMap {A : LInfV X Y} {B : LInfV Y Z} {B' : Y → Y �
             ((B' y).le_opNorm _).trans (mul_le_mul_of_nonneg_right (hCK x) (norm_nonneg _))
         _ ≤ K * (e / (K + 1)) := by
           gcongr
-          rw [← Pi.sub_apply, ← lp.coeFn_sub]
+          rw [← Pi.sub_apply, ← FunLike.coe_sub]
           exact (norm_apply_le_linfV _ _).trans ha
         _ ≤ e := by
           rw [mul_div_assoc', div_le_iff₀ (by positivity)]
@@ -238,9 +238,9 @@ theorem hadamardDiff_compPairMap {A : LInfV X Y} {B : LInfV Y Z} {B' : Y → Y �
         compPairDeriv A B' (α, β)) : LInfV X Z) x =
         (b - β) (y + k) + (β (y + k) - β y) + s⁻¹ • (B (y + k) - B y - B' y k) +
           B' y (a x - α x) := by
-      simp only [lp.coeFn_sub, lp.coeFn_smul, Pi.sub_apply, Pi.smul_apply, compPairMap,
+      simp only [FunLike.coe_sub, FunLike.coe_smul, Pi.sub_apply, Pi.smul_apply, compPairMap,
         linfVOfBound_apply, happ, Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd,
-        lp.coeFn_add, Pi.add_apply, hk, map_sub, map_smul]
+        FunLike.coe_add, Pi.add_apply, hk, map_sub, map_smul]
       rw [smul_sub, smul_sub, smul_sub, smul_add, smul_smul, inv_mul_cancel₀ hs0, one_smul,
         smul_smul, inv_mul_cancel₀ hs0, one_smul]
       abel

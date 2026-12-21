@@ -113,7 +113,7 @@ theorem exists_coupling_of_map_le {μ : Measure X} {ν : Measure Y} [IsProbabili
   refine ⟨π₀ + m⁻¹ • α.prod β, ⟨?_⟩, hfst, hsnd, fun s => ?_⟩
   · have := congrArg (fun ρ : Measure X => ρ univ) hfst
     simpa [Measure.map_apply measurable_fst MeasurableSet.univ] using this
-  · rw [Measure.add_apply, Measure.smul_apply, smul_eq_mul]
+  · rw [_root_.add_apply, _root_.smul_apply, smul_eq_mul]
     gcongr
     rcases eq_or_ne m 0 with h0 | h0
     · have : α = 0 := Measure.measure_univ_eq_zero.mp (hα.trans h0)
@@ -276,7 +276,7 @@ theorem exists_coupling_of_strassenCondition_approx {μ ν : Measure X} [IsProba
     ∑ i, ∑ j, ENNReal.ofReal (g i j) • (μ[|c i]).prod (ν[|c j])
   have hπ₀ : ∀ t, π₀ t = ∑ i, ∑ j, ENNReal.ofReal (g i j) * (μ[|c i]).prod (ν[|c j]) t := by
     intro t
-    simp only [π₀, Measure.coe_finsetSum, Finset.sum_apply, Measure.smul_apply, smul_eq_mul]
+    simp only [π₀, FunLike.coe_sum, Finset.sum_apply, _root_.smul_apply, smul_eq_mul]
   have hrow : ∀ i, ∑ j, ENNReal.ofReal (g i j) ≤ μ (c i) := by
     intro i
     rw [← ENNReal.ofReal_sum_of_nonneg fun j _ => hg0 i j, ← ofReal_measureReal]

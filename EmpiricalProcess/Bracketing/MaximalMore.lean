@@ -68,7 +68,7 @@ theorem l2BracketingNumber_smul_image_le (P : Measure 𝒳) {a : ℝ} (ha : 0 < 
     · simp only [Pi.smul_apply, smul_eq_mul]
       exact mul_le_mul_of_nonneg_left (hlu x) ha.le
     · simp only [l2BracketSize] at hsize ⊢
-      rw [← smul_sub, eLpNorm_const_smul, Real.enorm_eq_ofReal ha.le]
+      rw [← smul_sub, eLpNorm_const_smul, Real.eNorm_eq_ofReal ha.le]
       calc ENNReal.ofReal a * eLpNorm ((b i).2 - (b i).1) 2 P < ENNReal.ofReal a * ε' := by
             rw [mul_comm (ENNReal.ofReal a), mul_comm (ENNReal.ofReal a)]
             exact ENNReal.mul_lt_mul_left (ENNReal.ofReal_pos.2 ha).ne' ENNReal.ofReal_ne_top
@@ -144,7 +144,7 @@ theorem outerLIntegral_empProcSup_le_l2Bracketing_of_abs_le (P : Measure 𝒳)
     · simp only [Pi.smul_apply, smul_eq_mul, abs_mul, abs_inv, abs_of_pos hc]
       rw [inv_mul_le_iff₀ hc, hcdef]
       linarith [hb x]
-    · rw [eLpNorm_const_smul, Real.enorm_eq_ofReal (inv_nonneg.2 hc.le), div_eq_inv_mul,
+    · rw [eLpNorm_const_smul, Real.eNorm_eq_ofReal (inv_nonneg.2 hc.le), div_eq_inv_mul,
         ENNReal.ofReal_mul (inv_nonneg.2 hc.le)]
       gcongr
   have hmax := outerLIntegral_empProcSup_le_l2Bracketing_of_bounded P H hn (div_pos hδ hc) hH

@@ -106,7 +106,9 @@ theorem det_diagEuclidean (σ : ι → ℝ) : LinearMap.det (diagEuclidean σ) =
   have := LinearMap.det_conj (Matrix.toLin' (Matrix.diagonal σ))
     (WithLp.linearEquiv 2 ℝ (ι → ℝ)).symm
   rw [LinearEquiv.symm_symm] at this
-  rw [diagEuclidean, this, LinearMap.det_toLin', Matrix.det_diagonal]
+  rw [diagEuclidean, this]
+  change LinearMap.det (Matrix.mulVecLin (Matrix.diagonal σ)) = _
+  rw [Matrix.det_mulVecLin, Matrix.det_diagonal]
 
 /-- **Volume bound for separated points of an ellipsoid.** Let `s : ι → ℝ` be positive
 semi-axes and `t` a finite set of points of the ellipsoid `∑ᵢ (θᵢ/sᵢ)² ≤ 1` in `ℝ^ι` (Euclidean
@@ -347,7 +349,7 @@ theorem prod_one_add_div_rpow_le {α u : ℝ} (hα : 0 ≤ α) (hu : 0 ≤ u) {K
         gcongr
         exact Real.pow_div_factorial_le_exp (K : ℝ) (Nat.cast_nonneg K) K
     _ = (2 * Real.exp α) ^ K := by
-        rw [mul_pow, ← Real.exp_mul, ← Real.exp_nat_mul, mul_comm]
+        rw [mul_pow, ← Real.exp_mul, ← Real.exp_natCast_mul, mul_comm]
 
 /-- **Entropy of a coefficient ellipsoid with polynomial weights** (the ellipsoid form of
 Lemma 2.7.8, van der Vaart and Wellner 2023, p. 236, for `p = r = 2`). In the setting of
@@ -450,7 +452,7 @@ theorem card_le_of_separated_coeffEllipsoid_rpow {Y ι : Type*} {T : Set Y} (c :
 /-- The complex Fourier coefficients `û(n) = ∫₀¹ e^{−2πinx} u(x) dx` of a real function `u`
 on `[0, 1]`. -/
 noncomputable def unitFourierCoeff (u : ℝ → ℝ) (n : ℤ) : ℂ :=
-  fourierCoeffOn zero_lt_one (fun x => (u x : ℂ)) n
+  AddCircle.fourierCoeffOn zero_lt_one (fun x => (u x : ℂ)) n
 
 /-- The real coefficient vector of `z : ℤ → ℂ`: real parts on `inl`, imaginary parts on `inr`. -/
 def reImCoeff (z : ℤ → ℂ) : ℤ ⊕ ℤ → ℝ :=
@@ -500,7 +502,7 @@ theorem eLpNorm_restrict_Icc_eq {u : ℝ → ℝ} (hu : MemLp u 2 (volume.restri
 theorem hasSum_sq_unitFourierCoeff {u : ℝ → ℝ}
     (hu : MemLp u 2 (volume.restrict (Icc (0 : ℝ) 1))) :
     HasSum (fun n => ‖unitFourierCoeff u n‖ ^ 2) (∫ x in (0 : ℝ)..1, u x ^ 2) := by
-  have h := hasSum_sq_fourierCoeffOn zero_lt_one (f := fun x => (u x : ℂ))
+  have h := AddCircle.hasSum_sq_fourierCoeffOn zero_lt_one (f := fun x => (u x : ℂ))
     ((hu.ofReal (K := ℂ)).mono_measure (Measure.restrict_mono Ioc_subset_Icc_self le_rfl))
   simpa [unitFourierCoeff, Complex.norm_real, sq_abs] using h
 
@@ -509,7 +511,7 @@ theorem unitFourierCoeff_sub {u v : ℝ → ℝ} (hu : IntervalIntegrable u volu
     (hv : IntervalIntegrable v volume 0 1) (n : ℤ) :
     unitFourierCoeff (u - v) n = unitFourierCoeff u n - unitFourierCoeff v n := by
   have key : ∀ w : ℝ → ℝ, IntervalIntegrable w volume 0 1 →
-      IntervalIntegrable (fun x : ℝ => fourier (-n) (x : AddCircle ((1 : ℝ) - 0)) •
+      IntervalIntegrable (fun x : ℝ => AddCircle.fourier (-n) (x : AddCircle ((1 : ℝ) - 0)) •
         ((w x : ℝ) : ℂ)) volume 0 1 := by
     intro w hw
     have hw' : IntervalIntegrable (fun x => (w x : ℂ)) volume 0 1 := by
@@ -517,7 +519,7 @@ theorem unitFourierCoeff_sub {u v : ℝ → ℝ} (hu : IntervalIntegrable u volu
     simp only [smul_eq_mul]
     exact hw'.continuousOn_mul
       ((map_continuous _).comp (AddCircle.continuous_mk' _)).continuousOn
-  simp only [unitFourierCoeff, fourierCoeffOn_eq_integral, Pi.sub_apply, Complex.ofReal_sub,
+  simp only [unitFourierCoeff, AddCircle.fourierCoeffOn_eq_integral, Pi.sub_apply, Complex.ofReal_sub,
     smul_sub]
   rw [intervalIntegral.integral_sub (key u hu) (key v hv), smul_sub]
 
@@ -528,7 +530,7 @@ theorem unitFourierCoeff_deriv {u u' : ℝ → ℝ} (hd : ∀ x ∈ Icc (0 : ℝ
     unitFourierCoeff u' n = 2 * Real.pi * Complex.I * n * unitFourierCoeff u n := by
   have hi' : IntervalIntegrable (fun x => (u' x : ℂ)) volume 0 1 := by
     rw [intervalIntegrable_iff] at hi ⊢; exact hi.ofReal
-  have h := fourierCoeffOn_of_hasDerivAt (a := 0) (b := 1) zero_lt_one
+  have h := AddCircle.fourierCoeffOn_of_hasDerivAt (a := 0) (b := 1) zero_lt_one
     (f := fun x => (u x : ℂ)) (f' := fun x => (u' x : ℂ)) hn
     (fun x hx => (hd x (by rwa [uIcc_of_le zero_le_one] at hx)).ofReal_comp) hi'
   simp only [unitFourierCoeff]
@@ -569,7 +571,8 @@ theorem intervalIntegrable_of_memLp_Icc {u : ℝ → ℝ}
 theorem memLp_of_mem_periodicSobolevBall {m : ℕ} {M : ℝ} {f : ℝ → ℝ}
     (hf : f ∈ periodicSobolevBall m M) : MemLp f 2 (volume.restrict (Icc (0 : ℝ) 1)) := by
   obtain ⟨D, rfl, -, -, -, hf0, -⟩ := hf
-  exact lt_of_le_of_lt hf0 ENNReal.ofReal_lt_top
+  exact (memLp_iff_eLpNorm_of_ne_zero (by norm_num)).2 <|
+        lt_of_le_of_lt hf0 ENNReal.ofReal_lt_top
 
 /-- The `m`-th derivative of a member of the periodic Sobolev ball multiplies its Fourier
 coefficients by `(2πin)^m`: `‖D̂_m(n)‖ = (2π|n|)^m ‖f̂(n)‖` for `n ≠ 0`. -/
@@ -819,12 +822,26 @@ theorem const_mem_periodicSobolevBall (m : ℕ) {M t : ℝ} (ht : |t| ≤ M) :
     by_cases hj : j = 0 <;> simp [hj]
   · by_cases hm : m = 0
     · simp only [hm, ite_true]
-      exact lt_of_le_of_lt (hconst t ht) ENNReal.ofReal_lt_top
+      exact (memLp_iff_eLpNorm_of_ne_zero (by norm_num)).2 <|
+        lt_of_le_of_lt (hconst t ht) ENNReal.ofReal_lt_top
     · simp only [hm, ite_false]
-      exact lt_of_le_of_lt (hconst 0 (by simpa using hM)) ENNReal.ofReal_lt_top
+      exact (memLp_iff_eLpNorm_of_ne_zero (by norm_num)).2 <|
+        lt_of_le_of_lt (hconst 0 (by simpa using hM)) ENNReal.ofReal_lt_top
   · by_cases hm : m = 0
     · simpa [hm] using hconst t ht
     · simp [hm]
+
+private lemma hasDerivAt_cos_shift (a c : ℝ) (j : ℕ) (x : ℝ) :
+    HasDerivAt (fun y : ℝ => a * c ^ j * Real.cos (c * y + j * (Real.pi / 2)))
+      (a * c ^ (j + 1) * Real.cos (c * x + ((j + 1 : ℕ) : ℝ) * (Real.pi / 2))) x := by
+  have h1 : HasDerivAt (fun y : ℝ => c * y + j * (Real.pi / 2)) c x := by
+    simpa using ((hasDerivAt_id x).const_mul c).add_const (j * (Real.pi / 2))
+  have h := h1.cos.const_mul (a * c ^ j)
+  refine h.congr_deriv ?_
+  push_cast
+  rw [show c * x + (j + 1) * (Real.pi / 2) = c * x + j * (Real.pi / 2) + Real.pi / 2 by ring,
+    Real.cos_add_pi_div_two]
+  ring
 
 /-- **Non-vacuity with nonconstant members**: for `k, m : ℕ`, the function
 `x ↦ a cos(2πkx)` belongs to `periodicSobolevBall m M` whenever `|a| ≤ M` and
@@ -849,19 +866,11 @@ theorem cos_mem_periodicSobolevBall (m k : ℕ) {M a : ℝ} (ha : |a| ≤ M)
       have : 0 ≤ |a| * c ^ j := by positivity
       nlinarith
     · rw [hvol, ENNReal.one_rpow, one_mul]
-  refine ⟨D, ?_, ?_, ?_, (hbd m).trans_lt ENNReal.ofReal_lt_top, ?_, ?_⟩
+  refine ⟨D, ?_, ?_, ?_, (memLp_iff_eLpNorm_of_ne_zero (by norm_num)).2
+    ((hbd m).trans_lt ENNReal.ofReal_lt_top), ?_, ?_⟩
   · funext x; simp [hD, hc]
   · intro j _ x _
-    have h1 : HasDerivAt (fun y : ℝ => c * y + j * (Real.pi / 2)) c x := by
-      simpa using ((hasDerivAt_id x).const_mul c).add_const (j * (Real.pi / 2))
-    have h := (Real.hasDerivAt_cos (c * x + j * (Real.pi / 2))).comp x h1 |>.const_mul
-      (a * c ^ j)
-    refine h.congr_deriv ?_
-    simp only [hD]
-    push_cast
-    rw [show c * x + (j + 1) * (Real.pi / 2) = c * x + j * (Real.pi / 2) + Real.pi / 2 by ring,
-      Real.cos_add_pi_div_two]
-    ring
+    exact hasDerivAt_cos_shift a c j x
   · intro j _
     simp only [hD, mul_zero, zero_add, mul_one]
     rw [show c + j * (Real.pi / 2) = j * (Real.pi / 2) + (k : ℕ) * (2 * Real.pi) by

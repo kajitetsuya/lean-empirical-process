@@ -88,7 +88,7 @@ instance (n : ℕ) : IsProbabilityMeasure (bernoulliNet n) := by
   have h1 : 0 ≤ 1 / ((n : ℝ) + 1) := by positivity
   have h2 : 1 / ((n : ℝ) + 1) ≤ 1 := by
     rw [div_le_one (by positivity)]; linarith [(n.cast_nonneg : (0 : ℝ) ≤ n)]
-  simp only [bernoulliNet, Measure.coe_add, Measure.coe_smul, Pi.add_apply, Pi.smul_apply,
+  simp only [bernoulliNet, FunLike.coe_add, FunLike.coe_smul, Pi.add_apply, Pi.smul_apply,
     measure_univ, smul_eq_mul, mul_one]
   rw [← ENNReal.ofReal_add h1 (by linarith), add_sub_cancel, ENNReal.ofReal_one]
 
@@ -274,7 +274,7 @@ theorem absolutelyContinuous_of_lintegral_likelihoodRatio_eq_one {α : Type*} [M
     (h : ∫⁻ ω, ENNReal.ofReal (likelihoodRatio Q' P' ω) ∂P' = 1) : Q' ≪ P' := by
   rw [← Measure.singularPart_eq_zero]
   have hdec := congrArg (fun m : Measure α => m univ) (Measure.singularPart_add_rnDeriv Q' P')
-  simp only [Measure.coe_add, Pi.add_apply, withDensity_apply _ MeasurableSet.univ,
+  simp only [FunLike.coe_add, Pi.add_apply, withDensity_apply _ MeasurableSet.univ,
     Measure.restrict_univ, measure_univ] at hdec
   rw [lintegral_congr_ae (ofReal_likelihoodRatio_ae_eq Q' P')] at h
   rw [h] at hdec
@@ -317,10 +317,10 @@ theorem exists_pair_map_likelihoodRatio (V : Measure ℝ) [IsProbabilityMeasure 
     isFiniteMeasure_withDensity (hV1.trans_lt ENNReal.one_lt_top).ne
   have hfinS : IsFiniteMeasure ((1 - c) • Measure.dirac (-1 : ℝ)) := by
     constructor
-    simp only [Measure.coe_smul, Pi.smul_apply, measure_univ, smul_eq_mul, mul_one]
+    simp only [FunLike.coe_smul, Pi.smul_apply, measure_univ, smul_eq_mul, mul_one]
     exact tsub_le_self.trans_lt ENNReal.one_lt_top
   refine ⟨Q', ⟨?_⟩, ?_, ?_⟩
-  · simp only [hQ', Measure.coe_add, Measure.coe_smul, Pi.add_apply, Pi.smul_apply,
+  · simp only [hQ', FunLike.coe_add, FunLike.coe_smul, Pi.add_apply, Pi.smul_apply,
       withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ, measure_univ, smul_eq_mul,
       mul_one]
     exact add_tsub_cancel_of_le hV1
@@ -347,9 +347,9 @@ theorem exists_pair_map_likelihoodRatio (V : Measure ℝ) [IsProbabilityMeasure 
   · intro hac
     have h1 : ((1 - c) • Measure.dirac (-1 : ℝ)) {(-1 : ℝ)} = 0 := by
       refine nonpos_iff_eq_zero.1 ((?_ : _ ≤ Q' {(-1 : ℝ)}).trans (hac hneg).le)
-      rw [hQ', Measure.add_apply]
+      rw [hQ', _root_.add_apply]
       exact le_add_self
-    simp only [Measure.coe_smul, Pi.smul_apply, Measure.dirac_apply_of_mem (mem_singleton _),
+    simp only [FunLike.coe_smul, Pi.smul_apply, Measure.dirac_apply_of_mem (mem_singleton _),
       smul_eq_mul, mul_one, tsub_eq_zero_iff_le] at h1
     exact le_antisymm hV1 h1
 

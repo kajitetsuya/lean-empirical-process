@@ -111,7 +111,7 @@ theorem supNorm_centredEval_pairDiff_le (P : Measure 𝒳) (𝓖 : Set (𝒳 →
 theorem measurable_pairDiffEnv (P : Measure 𝒳) {𝓖 : Set (𝒳 → ℝ)} (hc : 𝓖.Countable)
     (hm : ∀ f ∈ 𝓖, Measurable f) : Measurable (pairDiffEnv P 𝓖) :=
   Measurable.biSup _ hc fun f hf => Measurable.biSup _ hc fun g hg =>
-    (((hm f hf).sub (hm g hg)).sub_const _).enorm
+    (((hm f hf).sub (hm g hg)).sub_const _).eNorm
 
 /-- Under an envelope `G ∈ L₂(P)`, `E W(X₀)² < ∞`. -/
 theorem lintegral_pairDiffEnv_sq_ne_top (hX : ∀ i, Measurable (X i)) {𝓖 : Set (𝒳 → ℝ)}
@@ -122,7 +122,7 @@ theorem lintegral_pairDiffEnv_sq_ne_top (hX : ∀ i, Measurable (X i)) {𝓖 : S
   have hCt : C ≠ ⊤ := ((hG2.integrable one_le_two).const_mul 2).lintegral_lt_top.ne
   have h2G : ∀ f ∈ 𝓖, ∀ g ∈ 𝓖, ∀ z, ‖(f - g) z‖ₑ ≤ ENNReal.ofReal (2 * G z) := by
     intro f hf g hg z
-    rw [Real.enorm_eq_ofReal_abs]
+    rw [Real.eNorm_eq_ofReal_abs]
     refine ENNReal.ofReal_le_ofReal ?_
     have h1 := hG f hf z
     have h2 := hG g hg z
@@ -132,17 +132,17 @@ theorem lintegral_pairDiffEnv_sq_ne_top (hX : ∀ i, Measurable (X i)) {𝓖 : S
     intro z
     refine iSup₂_le fun f hf => iSup₂_le fun g hg => ?_
     calc ‖(f - g) z - ∫ y, (f - g) y ∂P‖ₑ ≤ ‖(f - g) z‖ₑ + ‖∫ y, (f - g) y ∂P‖ₑ :=
-          enorm_sub_le
+          eNorm_sub_le
       _ ≤ ENNReal.ofReal (2 * G z) + C := by
           gcongr
           · exact h2G f hf g hg z
-          · exact (enorm_integral_le_lintegral_enorm _).trans
+          · exact (eNorm_integral_le_lintegral_eNorm _).trans
               (lintegral_mono fun y => h2G f hf g hg y)
   have hGm : AEMeasurable (fun z => ENNReal.ofReal (2 * G z) ^ 2) P :=
     (ENNReal.measurable_ofReal.comp_aemeasurable
       (hG2.aestronglyMeasurable.aemeasurable.const_mul 2)).pow_const 2
   have hG2' : ∫⁻ z, ‖G z‖ₑ ^ 2 ∂P ≠ ⊤ := by
-    have := lintegral_rpow_enorm_lt_top_of_eLpNorm_lt_top two_ne_zero ENNReal.ofNat_ne_top
+    have := lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top two_ne_zero ENNReal.ofNat_ne_top
       hG2.eLpNorm_lt_top
     simp only [ENNReal.toReal_ofNat, ENNReal.rpow_two] at this
     exact this.ne
@@ -152,7 +152,7 @@ theorem lintegral_pairDiffEnv_sq_ne_top (hX : ∀ i, Measurable (X i)) {𝓖 : S
       exact ENNReal.mul_ne_top (by norm_num) hG2'
     · calc ENNReal.ofReal (2 * G z) ^ 2 ≤ (2 * ‖G z‖ₑ) ^ 2 := by
             gcongr
-            rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_ofNat 2,
+            rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_ofNat 2,
               ← ENNReal.ofReal_mul zero_le_two]
             exact ENNReal.ofReal_le_ofReal (by
               have := le_abs_self (G z)

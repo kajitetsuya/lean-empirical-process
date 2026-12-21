@@ -49,7 +49,7 @@ instance isProbabilityMeasure_realThresholdInputLaw :
   refine ⟨?_⟩
   calc
     realThresholdInputLaw univ = ENNReal.ofReal (1 / 2 : ℝ) * ENNReal.ofReal 2 := by
-      norm_num [realThresholdInputLaw, Measure.smul_apply, Real.volume_Icc]
+      norm_num [realThresholdInputLaw, _root_.smul_apply, Real.volume_Icc]
     _ = ENNReal.ofReal ((1 / 2 : ℝ) * 2) := (ENNReal.ofReal_mul (by norm_num)).symm
     _ = 1 := by norm_num
 
@@ -59,7 +59,7 @@ noncomputable def realThresholdLabelKernel : Kernel ℝ Bool where
     ENNReal.ofReal (1 - realThresholdRegression x) • Measure.dirac false
   measurable' := by
     refine Measure.measurable_measure.2 fun s hs => ?_
-    simp only [Measure.add_apply, Measure.smul_apply, smul_eq_mul]
+    simp only [_root_.add_apply, _root_.smul_apply, smul_eq_mul]
     exact (measurable_regression.ennreal_ofReal.mul_const _).add
       ((measurable_const.sub measurable_regression).ennreal_ofReal.mul_const _)
 
@@ -67,7 +67,7 @@ instance isMarkovKernel_realThresholdLabelKernel : IsMarkovKernel realThresholdL
   refine ⟨fun x => ⟨?_⟩⟩
   change (ENNReal.ofReal (realThresholdRegression x) • Measure.dirac true +
     ENNReal.ofReal (1 - realThresholdRegression x) • Measure.dirac false) univ = 1
-  simp only [Measure.add_apply, Measure.smul_apply, measure_univ, smul_eq_mul, mul_one]
+  simp only [_root_.add_apply, _root_.smul_apply, measure_univ, smul_eq_mul, mul_one]
   rw [← ENNReal.ofReal_add (by linarith [(regression_bounds x).1])
     (by linarith [(regression_bounds x).2])]
   norm_num
@@ -126,7 +126,7 @@ theorem realThreshold_margin_mass {t : ℝ} (_ht : 0 < t) (ht1 : t ≤ 1 / 4) :
       change |condProb realThresholdLabelKernel x - 1 / 2| < t
       rw [margin_on hx']
       linarith
-  rw [realThresholdInputLaw, Measure.smul_apply, Measure.restrict_apply hA, smul_eq_mul,
+  rw [realThresholdInputLaw, _root_.smul_apply, Measure.restrict_apply hA, smul_eq_mul,
     hset, Real.volume_Ioo, ← ENNReal.ofReal_mul (by norm_num)]
   congr 1
   ring

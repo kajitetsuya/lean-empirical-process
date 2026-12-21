@@ -243,7 +243,7 @@ theorem tendsto_measure_Ioi_add_inv (M : Measure ℝ) (c : ℝ) :
   have hmono : Monotone fun m : ℕ => Ioi (c + 1 / ((m : ℝ) + 1)) := by
     intro m k hmk x hx
     have : 1 / ((k : ℝ) + 1) ≤ 1 / ((m : ℝ) + 1) := Nat.one_div_le_one_div hmk
-    exact lt_of_le_of_lt (by linarith) (show c + 1 / ((m : ℝ) + 1) < x from hx)
+    exact lt_of_le_of_lt (add_le_add_right this c) (show c + 1 / ((m : ℝ) + 1) < x from hx)
   have hU : (⋃ m : ℕ, Ioi (c + 1 / ((m : ℝ) + 1))) = Ioi c := by
     ext x
     simp only [mem_iUnion, mem_Ioi]
@@ -338,7 +338,9 @@ theorem WeakConv.limsup_measure_lt_le_measure_Ici {T : ∀ n, Ω n → ℝ} {M :
       (fun n => μ n {ω | T n ω ∈ Ici (c - ε)})]
     refine limsup_le_limsup (Eventually.of_forall fun n => ?_)
     rw [Pi.add_apply]
-    refine (measure_mono fun ω (hω : ch n ω < T n ω) => ?_).trans (measure_union_le _ _)
+    refine le_trans (measure_mono ?_) (measure_union_le _ _)
+    intro ω hω
+    change ch n ω < T n ω at hω
     by_cases h2 : ε < |ch n ω - c|
     · exact Or.inr h2
     · refine Or.inl ?_
@@ -798,7 +800,7 @@ theorem isGaussian_map_of_isLinearOn (L : Measure D) [IsGaussian L] {D₀ : Subm
         simp only [Submodule.coe_add, hlin.1 x x.2 y y.2, map_add]
       map_smul' := fun c x => by
         simp only [Submodule.coe_smul, hlin.2 c x x.2, map_smul, smul_eq_mul, RingHom.id_apply]
-      cont := e.continuous.comp (hφ'.comp continuous_subtype_val) }
+      cont := e.continuous.comp (hφ'.comp continuous_subtypeVal) }
   obtain ⟨ℓ, hℓ, -⟩ := exists_extension_norm_eq D₀ g
   refine ⟨L[ℓ], Var[ℓ; L].toNNReal, ?_⟩
   rw [Measure.map_map e.continuous.measurable hφ'.measurable]

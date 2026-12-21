@@ -362,8 +362,9 @@ theorem exists_isSeparable_map_compl_eq_zero (hφ' : ContinuousOn φ' C₀) {Ω�
     exact measure_mono_null (preimage_mono (compl_subset_compl.2 subset_closure)) hs0
   · rw [Measure.map_apply (measurable_comp_of_continuousOn hφ' hX₀ hX₀C)
       isClosed_closure.measurableSet.compl]
-    refine measure_mono_null (fun ω (hω : φ' (X₀ ω) ∈ (closure (φ' '' (s ∩ C₀)))ᶜ)
-      (hωs : X₀ ω ∈ s) => hω ?_) hs0
+    refine measure_mono_null ?_ hs0
+    intro ω hω hωs
+    apply hω
     exact subset_closure ⟨X₀ ω, ⟨hωs, hX₀C ω⟩, rfl⟩
 
 /-- **The delta method for the almost sure bootstrap** (BZ18, Theorem A4) in the bounded
@@ -587,7 +588,7 @@ private theorem exSq : UniformQuasiHadamardDirDiff (fun x : ℝ => x ^ 2) univ
     convert this.hasDerivWithinAt using 1
     simp
   · exact ((show Continuous fun p : ℝ × ℝ => 2 * (1 + p.1) * p.2 by
-      fun_prop).tendsto _).mono_left nhdsWithin_le_nhds
+      fun_prop).tendsto (0, h)).mono_left nhdsWithin_le_nhds
 
 /-- Non-vacuity of `UniformQuasiHadamardDirDiff.deltaMethod_movingCenter` with a non-constant
 centre: the square map at the centres `θ_n = 1 + 1/(n + 1)` (a sequence of `quasiSeqsAt univ 1`,

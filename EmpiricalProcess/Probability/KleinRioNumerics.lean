@@ -248,10 +248,10 @@ theorem kleinRio_gamma_upper_le_one {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 9 / 2
 /-! ### Consequences in terms of `φ`, `ψ`, `ν`, `γ` -/
 
 theorem exp_three_mul (l : ℝ) : exp (3 * l) = exp l ^ 3 := by
-  rw [← Real.exp_nat_mul]; norm_num
+  rw [← Real.exp_natCast_mul]; norm_num
 
 theorem exp_two_mul_eq_sq (l : ℝ) : exp (2 * l) = exp l ^ 2 := by
-  rw [← Real.exp_nat_mul]; norm_num
+  rw [← Real.exp_natCast_mul]; norm_num
 
 /-- `ν(λ) = e^λ cosh λ`. -/
 theorem nu_eq (l : ℝ) : nuCosh l = exp l * cosh l := by

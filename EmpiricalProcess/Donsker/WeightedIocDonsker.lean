@@ -87,7 +87,7 @@ noncomputable def scaledIocIndicator (q : ℝ → ℝ) (t : ℝ) : ℝ → ℝ :
 
 /-- The class `{1_{(0,t]} / q(t) : 0 < t ≤ 1/2}` of Example 2.11.15 (van der Vaart and Wellner
 (2023), p. 305). -/
-def scaledIocClass (q : ℝ → ℝ) : Set (ℝ → ℝ) :=
+noncomputable def scaledIocClass (q : ℝ → ℝ) : Set (ℝ → ℝ) :=
   range fun t : Ioc (0 : ℝ) (1 / 2) => scaledIocIndicator q t
 
 theorem measurable_scaledIocIndicator (q : ℝ → ℝ) (t : ℝ) :
@@ -106,7 +106,7 @@ theorem memLp_scaledIocIndicator (P : Measure ℝ) [IsFiniteMeasure P] (q : ℝ 
 
 theorem scaledIocIndicator_eq_zero {q : ℝ → ℝ} {t y : ℝ} (ht : t ≤ 1 / 2)
     (hy : y ∉ Ioc (0 : ℝ) (1 / 2)) : scaledIocIndicator q t y = 0 :=
-  indicator_of_notMem (fun h => hy ⟨h.1, h.2.trans ht⟩) _
+  indicator_of_notMem (show y ∉ Ioc 0 t from fun h => hy ⟨h.1, h.2.trans ht⟩) _
 
 /-- `|a| P(A)^{1/2} ≤ ‖f‖_{P,2}` if `f = a` on a measurable set `A`. -/
 theorem abs_mul_sqrt_measure_le_eLpNorm {𝒳 : Type*} [MeasurableSpace 𝒳] {P : Measure 𝒳}
@@ -117,7 +117,7 @@ theorem abs_mul_sqrt_measure_le_eLpNorm {𝒳 : Type*} [MeasurableSpace 𝒳] {P
     h1 ▸ eLpNorm_indicator_le f hA.nullMeasurableSet
   rw [eLpNorm_indicator_const hA.nullMeasurableSet two_ne_zero ENNReal.ofNat_ne_top] at h2
   have h3 := ENNReal.toReal_mono hf.eLpNorm_ne_top h2
-  rw [ENNReal.toReal_mul, ← ENNReal.toReal_rpow, Real.enorm_eq_ofReal_abs,
+  rw [ENNReal.toReal_mul, ← ENNReal.toReal_rpow, Real.eNorm_eq_ofReal_abs,
     ENNReal.toReal_ofReal (abs_nonneg a)] at h3
   convert h3 using 2
   rw [Real.sqrt_eq_rpow]
@@ -145,15 +145,15 @@ theorem le_eLpNorm_scaledIocIndicator_sub {P : Measure ℝ} [IsFiniteMeasure P]
   · have h := abs_mul_sqrt_measure_le_eLpNorm hm measurableSet_Ioc (A := Ioc s t)
       (a := -(q t)⁻¹) fun y hy => by
         simp only [Pi.sub_apply, scaledIocIndicator]
-        rw [indicator_of_notMem (fun h => not_le.2 hy.1 h.2),
+        rw [indicator_of_notMem (show y ∉ Ioc 0 s from fun h => not_le.2 hy.1 h.2),
           indicator_of_mem (show y ∈ Ioc 0 t from ⟨hs.trans hy.1, hy.2⟩), zero_sub]
-    rwa [abs_neg, measure_eq_volume_of_subset hP fun y hy => ⟨hs.trans hy.1, hy.2.trans ht⟩,
+    rwa [abs_neg, measure_eq_volume_of_subset hP (A := Ioc s t) fun y hy => ⟨hs.trans hy.1, hy.2.trans ht⟩,
       Real.volume_Ioc, ENNReal.toReal_ofReal (sub_nonneg.2 hst)] at h
   · have h := abs_mul_sqrt_measure_le_eLpNorm hm measurableSet_Ioc (A := Ioc 0 s)
       (a := (q s)⁻¹ - (q t)⁻¹) fun y hy => by
         simp only [Pi.sub_apply, scaledIocIndicator]
         rw [indicator_of_mem hy, indicator_of_mem (show y ∈ Ioc 0 t from ⟨hy.1, hy.2.trans hst⟩)]
-    rwa [measure_eq_volume_of_subset hP fun y hy => ⟨hy.1, hy.2.trans (hst.trans ht)⟩,
+    rwa [measure_eq_volume_of_subset hP (A := Ioc 0 s) fun y hy => ⟨hy.1, hy.2.trans (hst.trans ht)⟩,
       Real.volume_Ioc, sub_zero, ENNReal.toReal_ofReal hs.le] at h
 
 /-- The lower bounds of `le_eLpNorm_scaledIocIndicator_sub` in symmetric form. -/
@@ -506,7 +506,7 @@ theorem IsDonsker.tendsto_sqrt_mul_inv_scaledIocClass {P : Measure ℝ} [IsProba
   set V : ℝ → ℝ≥0∞ := fun z => supNorm fun g : 𝓖 => (g : ℝ → ℝ) z - ∫ y, (g : ℝ → ℝ) y ∂P
     with hVdef
   have hVm : Measurable V :=
-    Measurable.iSup fun g => ((hFm g (h𝓖𝓕 g.2)).sub_const _).enorm
+    Measurable.iSup fun g => ((hFm g (h𝓖𝓕 g.2)).sub_const _).eNorm
   have hwmP : Tendsto (fun t : ℝ≥0 => (t : ℝ≥0∞) ^ 2 * P {z | (t : ℝ≥0∞) < V z}) atTop
       (𝓝 0) := by
     refine hwm.congr fun t => ?_
@@ -532,7 +532,7 @@ theorem IsDonsker.tendsto_sqrt_mul_inv_scaledIocClass {P : Measure ℝ} [IsProba
       ⟨_, ⟨s, hsI⟩, rfl⟩)
     show ENNReal.ofReal ((q t)⁻¹ / 2) ≤
       ‖scaledIocIndicator q s z - ∫ y, scaledIocIndicator q s y ∂P‖ₑ
-    rw [hval, hint, Real.enorm_eq_ofReal_abs]
+    rw [hval, hint, Real.eNorm_eq_ofReal_abs]
     refine ENNReal.ofReal_le_ofReal ?_
     have hw0 : 0 ≤ (q s)⁻¹ := inv_nonneg.2 (hq0 s hsI)
     have he : (q s)⁻¹ - s * (q s)⁻¹ = (q s)⁻¹ * (1 - s) := by ring
@@ -583,7 +583,7 @@ theorem IsDonsker.tendsto_sqrt_mul_inv_scaledIocClass {P : Measure ℝ} [IsProba
           rw [Real.volume_Ioo, sub_zero, hx, ← ENNReal.ofReal_pow (by positivity),
             ← ENNReal.ofReal_mul (by positivity)]
       _ = (x : ℝ≥0∞) ^ 2 * P (Ioo 0 t) := by
-          rw [measure_eq_volume_of_subset hP fun z hz => ⟨hz.1, hz.2.le.trans htI.2⟩]
+          rw [measure_eq_volume_of_subset hP (A := Ioo 0 t) fun z hz => ⟨hz.1, hz.2.le.trans htI.2⟩]
       _ ≤ (x : ℝ≥0∞) ^ 2 * P {z | (x : ℝ≥0∞) < V z} := mul_le_mul_right (measure_mono hsub) _
   have hfin := hge.trans (hT₀ x hxT)
   rw [ENNReal.ofReal_le_ofReal_iff (by positivity)] at hfin

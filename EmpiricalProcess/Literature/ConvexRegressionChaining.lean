@@ -252,7 +252,7 @@ theorem hasSubgaussianMGF_empInner (x : Fin n → 𝒳) (h : 𝒳 → ℝ) (σ :
 
 theorem continuous_empInner (x : Fin n → 𝒳) (h : 𝒳 → ℝ) :
     Continuous fun ξ : Fin n → ℝ => empInner x ξ h :=
-  continuous_const.mul (continuous_finsetSum _ fun i _ =>
+  continuous_const.mul (continuous_finsetSum Finset.univ fun i _ =>
     (continuous_apply i).mul continuous_const)
 
 theorem empInner_sub (x : Fin n → 𝒳) (ξ : Fin n → ℝ) (a b : 𝒳 → ℝ) :
@@ -307,22 +307,13 @@ theorem integral_sq_noiseLaw (σ : ℝ) (i : Fin n) :
   rw [hv]
   simp
 
-/-- `E ‖ξ‖ₙ ≤ σ` for `ξ ~ N(0, σ² I)`, `σ > 0` (Jensen's inequality, through
-`√a ≤ (a + σ²)/(2σ)`). -/
-theorem integral_noiseNorm_le {σ : ℝ} (hσ : 0 < σ) :
-    ∫ ξ, noiseNorm ξ ∂noiseLaw n σ ≤ σ := by
+private lemma noise_sq_integral_le (σ : ℝ) :
+    Integrable (fun ξ : Fin n → ℝ => (n : ℝ)⁻¹ * ∑ i, ξ i ^ 2) (noiseLaw n σ) ∧
+    (∫ ξ, (n : ℝ)⁻¹ * ∑ i, ξ i ^ 2 ∂noiseLaw n σ) ≤ σ ^ 2 := by
   have hsq : ∀ i, Integrable (fun ξ : Fin n → ℝ => ξ i ^ 2) (noiseLaw n σ) := fun i =>
     ((hasSubgaussianMGF_noiseLaw_apply σ i).memLp 2).integrable_sq
   have hQ : Integrable (fun ξ : Fin n → ℝ => (n : ℝ)⁻¹ * ∑ i, ξ i ^ 2) (noiseLaw n σ) :=
-    (integrable_finsetSum _ fun i _ => hsq i).const_mul _
-  have hpt : ∀ ξ : Fin n → ℝ, noiseNorm ξ ≤
-      ((n : ℝ)⁻¹ * ∑ i, ξ i ^ 2 + σ ^ 2) / (2 * σ) := by
-    intro ξ
-    rw [le_div_iff₀ (by positivity)]
-    have h0 : 0 ≤ (n : ℝ)⁻¹ * ∑ i, ξ i ^ 2 := by positivity
-    have hs := Real.sq_sqrt h0
-    unfold noiseNorm
-    nlinarith [sq_nonneg (√((n : ℝ)⁻¹ * ∑ i, ξ i ^ 2) - σ)]
+    (integrable_finsetSum Finset.univ fun i _ => hsq i).const_mul (n : ℝ)⁻¹
   have hint : ∫ ξ, (n : ℝ)⁻¹ * ∑ i, ξ i ^ 2 ∂noiseLaw n σ ≤ σ ^ 2 := by
     rw [integral_const_mul, integral_finsetSum _ fun i _ => hsq i]
     simp only [integral_sq_noiseLaw, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
@@ -330,14 +321,33 @@ theorem integral_noiseNorm_le {σ : ℝ} (hσ : 0 < σ) :
     rcases Nat.eq_zero_or_pos n with rfl | hn
     · simp; positivity
     · rw [inv_mul_cancel_left₀ (Nat.cast_pos.2 hn).ne']
-  calc ∫ ξ, noiseNorm ξ ∂noiseLaw n σ
-      ≤ ∫ ξ, ((n : ℝ)⁻¹ * ∑ i, ξ i ^ 2 + σ ^ 2) / (2 * σ) ∂noiseLaw n σ :=
-        integral_mono integrable_noiseNorm ((hQ.add (integrable_const _)).div_const _) hpt
-    _ = ((∫ ξ, (n : ℝ)⁻¹ * ∑ i, ξ i ^ 2 ∂noiseLaw n σ) + σ ^ 2) / (2 * σ) := by
-        rw [integral_div, integral_add hQ (integrable_const _), integral_const]
-        simp
+  exact ⟨hQ, hint⟩
+
+private lemma integral_sqrt_le_of_integral_le_sq {A : Type*} [MeasurableSpace A]
+    {μ : Measure A} [IsProbabilityMeasure μ] (f : A → ℝ) {σ : ℝ} (hσ : 0 < σ)
+    (hf : ∀ x, 0 ≤ f x) (hs : Integrable (fun x => √(f x)) μ)
+    (hQ : Integrable f μ) (hint : ∫ x, f x ∂μ ≤ σ ^ 2) : ∫ x, √(f x) ∂μ ≤ σ := by
+  have hpt : ∀ x, √(f x) ≤ (f x + σ ^ 2) / (2 * σ) := by
+    intro x
+    rw [le_div_iff₀ (by positivity)]
+    nlinarith [Real.sq_sqrt (hf x), sq_nonneg (√(f x) - σ)]
+  calc
+    _ ≤ ∫ x, (f x + σ ^ 2) / (2 * σ) ∂μ :=
+      integral_mono hs ((hQ.add (integrable_const (σ ^ 2))).div_const (2 * σ)) hpt
+    _ = ((∫ x, f x ∂μ) + σ ^ 2) / (2 * σ) := by
+      rw [integral_div, integral_add hQ (integrable_const _), integral_const]
+      simp
     _ ≤ (σ ^ 2 + σ ^ 2) / (2 * σ) := by gcongr
     _ = σ := by field_simp; ring
+
+/-- `E ‖ξ‖ₙ ≤ σ` for `ξ ~ N(0, σ² I)`, `σ > 0` (Jensen's inequality, through
+`√a ≤ (a + σ²)/(2σ)`). -/
+theorem integral_noiseNorm_le {σ : ℝ} (hσ : 0 < σ) :
+    ∫ ξ, noiseNorm ξ ∂noiseLaw n σ ≤ σ := by
+  obtain ⟨hQ, hint⟩ := noise_sq_integral_le (n := n) σ
+  exact integral_sqrt_le_of_integral_le_sq (μ := noiseLaw n σ)
+    (fun ξ => (n : ℝ)⁻¹ * ∑ i, ξ i ^ 2) hσ (fun _ => by positivity)
+    integrable_noiseNorm hQ hint
 
 end Process
 
@@ -354,8 +364,11 @@ noncomputable def pairMax (x : Fin n → 𝒳) (J : Finset ((𝒳 → ℝ) × (�
 
 theorem le_pairMax {J : Finset ((𝒳 → ℝ) × (𝒳 → ℝ))} {p : (𝒳 → ℝ) × (𝒳 → ℝ)} (hp : p ∈ J)
     (ξ : Fin n → ℝ) : empInner x ξ (fun z => p.1 z - p.2 z) ≤ pairMax x J ξ :=
-  (Real.le_coe_toNNReal _).trans (NNReal.coe_le_coe.2
-    (Finset.le_sup (f := fun p => (empInner x ξ (fun z => p.1 z - p.2 z)).toNNReal) hp))
+  by
+    have h := Finset.le_sup (s := J) (b := p)
+      (f := fun q : (𝒳 → ℝ) × (𝒳 → ℝ) => (empInner x ξ (fun z => q.1 z - q.2 z)).toNNReal) hp
+    exact (Real.le_coe_toNNReal (empInner x ξ (fun z => p.1 z - p.2 z))).trans
+      (NNReal.coe_le_coe.2 h)
 
 /-- **Gaussian maximal inequality for the empirical process**: if every pair in `J` is within
 `ℓ_{Pₙ}`-distance `ρ > 0`, then `E max_{(a,b) ∈ J} ⟨ξ, a − b⟩ₙ⁺ ≤ σρ/√n · (√(2(log |J| + 1)) + 1)`
@@ -673,7 +686,7 @@ theorem fixedDesignRisk_boundedLipschitzConvexClass_le (hd : 5 ≤ d) (hΩ : IsC
     have h2 : Real.log (S k).card ≤ A * a ^ (2 * (k + 1)) * ℓ := by
       refine (hlogS k (by omega)).trans ?_
       gcongr
-      all_goals omega
+      omega
     have h3 := gaussMaxFactor_le_of_log_le (m := (S (k + 1)).card * (S k).card)
       (h := 2 * (A * a ^ (2 * (k + 1)) * ℓ)) (by linarith)
       ((log_natCast_mul_le _ _).trans (by linarith))
@@ -693,7 +706,7 @@ theorem fixedDesignRisk_boundedLipschitzConvexClass_le (hd : 5 ≤ d) (hΩ : IsC
       exact Finset.sum_congr rfl fun k _ => by ring
     rw [e, mul_div_assoc']
     gcongr
-    all_goals linarith
+    linarith
   have hrK : r ^ K / √(n : ℝ) ≤ 1 / 2 ^ K := by
     rw [hr, div_pow, div_div, div_le_div_iff₀ (by positivity) (by positivity)]
     nlinarith [pow_pos (by norm_num : (0 : ℝ) < 2) K]

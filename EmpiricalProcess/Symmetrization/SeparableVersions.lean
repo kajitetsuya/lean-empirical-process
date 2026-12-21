@@ -106,7 +106,7 @@ theorem map_piMix_infinitePi (μ : (i : ι) → Measure (X i)) [∀ i, IsProbabi
       (fun q => piMix p q.1 q.2) = Measure.infinitePi μ := by
   classical
   refine Measure.eq_infinitePi μ fun s t ht => ?_
-  rw [Measure.map_apply (measurable_piMix p) (MeasurableSet.pi s.countable_toSet fun i _ => ht i)]
+  rw [Measure.map_apply (measurable_piMix p) (MeasurableSet.pi s.countable_toSet fun i hi => ht i hi)]
   have hpre : (fun q : ((i : ι) → X i) × ((i : ι) → X i) => piMix p q.1 q.2) ⁻¹'
       Set.pi (s : Set ι) t =
       Set.pi ((s.filter p : Finset ι) : Set ι) t ×ˢ
@@ -122,8 +122,8 @@ theorem map_piMix_infinitePi (μ : (i : ι) → Measure (X i)) [∀ i, IsProbabi
       by_cases hp : p i
       · simpa [hp] using h1 i ⟨hi, hp⟩
       · simpa [hp] using h2 i ⟨hi, hp⟩
-  rw [hpre, Measure.prod_prod, Measure.infinitePi_pi μ (fun i _ => ht i),
-    Measure.infinitePi_pi μ (fun i _ => ht i), Finset.prod_filter_mul_prod_filter_not]
+  rw [hpre, Measure.prod_prod, Measure.infinitePi_pi μ (fun i hi => ht i (Finset.mem_filter.mp hi).1),
+    Measure.infinitePi_pi μ (fun i hi => ht i (Finset.mem_filter.mp hi).1), Finset.prod_filter_mul_prod_filter_not]
 
 end Mix
 
@@ -612,7 +612,7 @@ theorem isDonskerL2_iff_of_isPointwiseSeparable {𝓕 : Set (𝒳 → ℝ)} {φ 
 /-! ### Illustration -/
 
 /-- The class `{c 1_{x₀} : c ∈ ℝ}` at a point with `P{x₀} = 0`. -/
-def atomlessSpikes (x₀ : 𝒳) : Set (𝒳 → ℝ) :=
+noncomputable def atomlessSpikes (x₀ : 𝒳) : Set (𝒳 → ℝ) :=
   Set.range fun c : ℝ => ({x₀} : Set 𝒳).indicator fun _ => c
 
 /-- **An illustration of the transfer lemma** (`isDonskerL2_image_iff_of_tendsto`, the transfer

@@ -343,7 +343,7 @@ theorem pi_measure_mean_le_half_le (R : Measure ℝ) [IsProbabilityMeasure R]
         ≤ Real.exp (l * n * m / 2) * Real.exp (-(l * m) + l ^ 2 * s' / 2) ^ n := by
           gcongr
       _ = Real.exp (-(lowerTailRate R * n)) := by
-          rw [← Real.exp_nat_mul, ← Real.exp_add, lowerTailRate, ← hmdef, ← hsdef, ← hs', hl]
+          rw [← Real.exp_natCast_mul, ← Real.exp_add, lowerTailRate, ← hmdef, ← hsdef, ← hs', hl]
           congr 1
           field_simp
           ring
@@ -614,7 +614,7 @@ theorem pow_natCast_sub_one_add_le (hn : 0 < n) {b : ℝ} (hb : 0 < b) (k : ℕ)
   calc (1 + (b - 1) / n) ^ k ≤ Real.exp ((b - 1) / n) ^ k :=
         pow_le_pow_left₀ h0 (by linarith [Real.add_one_le_exp ((b - 1) / n)]) k
     _ = Real.exp (k * (b - 1) / n) := by
-        rw [← Real.exp_nat_mul]
+        rw [← Real.exp_natCast_mul]
         congr 1
         ring
 
@@ -713,7 +713,7 @@ theorem subsampleWeightLaw_tail_le_of_le (hk : 0 < k) (hkn : k ≤ n) (i : Fin n
         nlinarith
       have hlM : l ^ M ≤ l := pow_le_of_le_one hl0.le hl1 hM1
       have he : Real.exp (r * t) ≤ Real.exp 1 ^ M := by
-        rw [← Real.exp_nat_mul, mul_one]
+        rw [← Real.exp_natCast_mul, mul_one]
         exact Real.exp_le_exp.2 hrt.le
       rw [div_pow, hc, mul_div_assoc', one_le_div (by positivity)]
       calc l ^ M ≤ l := hlM
@@ -814,7 +814,7 @@ theorem subsampleWeightLaw_tail_le_of_lt (hkn : n < k) (i : Fin n) {t : ℝ} :
     intro I
     rw [hF]
     simp only
-    rw [← Real.exp_nat_mul, ← Real.exp_nat_mul, ← Real.exp_add, ← Real.exp_add]
+    rw [← Real.exp_natCast_mul, ← Real.exp_natCast_mul, ← Real.exp_add, ← Real.exp_add]
     congr 2 <;> ring
   have hind : ∀ I : Fin k → Fin n, {w : Fin n → ℝ | t < |w i - √((k : ℝ) / n)|}.indicator 1
       (subsampleWeights I) ≤ ENNReal.ofReal (F I) := by
@@ -1452,7 +1452,7 @@ theorem lintegral_levelCount {ι : Type*} [Fintype ι] (w : ι → ℝ) :
   rw [lintegral_finsetSum _ fun i _ => measurable_one.indicator measurableSet_Iio]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [lintegral_indicator_one measurableSet_Iio, Measure.restrict_apply measurableSet_Iio,
-    Set.Iio_inter_Ioi, Real.volume_Ioo, sub_zero, Real.enorm_eq_ofReal_abs]
+    Set.Iio_inter_Ioi, Real.volume_Ioo, sub_zero, Real.eNorm_eq_ofReal_abs]
 
 /-- **The multiplier inequality for fixed nonnegative weights, Glivenko–Cantelli form** (the
 layer-cake argument of Lemmas 2.9.1 and 3.7.7, pp. 268, 499, with the normalization `k⁻¹` in
@@ -1525,7 +1525,7 @@ theorem weightedMean_le_of_nonneg_sum (hc : 𝓗.Countable) (hm : ∀ h ∈ 𝓗
                   omega
                 have hiM : |w i| ≤ (M : ℝ) := by
                   have := Finset.le_sup (f := fun i => ‖w i‖₊) (Finset.mem_univ i)
-                  rw [← NNReal.coe_le_coe, coe_nnnorm, Real.norm_eq_abs] at this
+                  rw [← NNReal.coe_le_coe, coe_nnNorm, Real.norm_eq_abs] at this
                   exact this
                 rw [Set.indicator_of_mem (show t ∈ Iio (M : ℝ) from hi.trans_le hiM)]
               · exact bot_le
@@ -1565,9 +1565,9 @@ theorem tendsto_lintegral_weightedMean_of_tendsto_sumMean (hc : 𝓗.Countable)
   have hR : (⨆ (k : ℕ) (_ : k ∈ Finset.Icc N n), (k : ℝ≥0∞)⁻¹ * sumMean P 𝓗 k) ≤ η :=
     iSup₂_le fun k hk => hN k (Finset.mem_Icc.1 hk).1
   have hmaxm : Measurable fun w : Fin n → ℝ => ⨆ i, ‖w i‖ₑ :=
-    Measurable.iSup fun i => (measurable_pi_apply i).enorm
+    Measurable.iSup fun i => (measurable_pi_apply i).eNorm
   have hsumm : Measurable fun w : Fin n → ℝ => ∑ i, ‖w i‖ₑ :=
-    Finset.measurable_sum _ fun i _ => (measurable_pi_apply i).enorm
+    Finset.measurable_sum _ fun i _ => (measurable_pi_apply i).eNorm
   calc ∫⁻ w, weightedMean P 𝓗 w ∂Q n
       ≤ ∫⁻ w, (C * (⨆ i, ‖w i‖ₑ) + (∑ i, ‖w i‖ₑ) * η) ∂Q n := by
         refine lintegral_mono_ae ?_
@@ -1605,7 +1605,7 @@ theorem tendsto_lintegral_iSup_of_sum_eq_one (Q : ∀ n : ℕ, Measure (Fin n �
         filter_upwards [hQ n] with w hw
         obtain ⟨h0, h1⟩ := hw
         refine iSup_le fun i => ?_
-        rw [Real.enorm_eq_ofReal (h0 i)]
+        rw [Real.eNorm_eq_ofReal (h0 i)]
         by_cases hwA : w ∈ A
         · rw [Set.indicator_of_mem hwA, Pi.one_apply]
           have : w i ≤ 1 := h1 ▸ Finset.single_le_sum (fun j _ => h0 j) (Finset.mem_univ i)
@@ -1657,7 +1657,7 @@ theorem tendsto_measure_measure_wSup_centredClass_gt {𝓕 : Set (𝒳 → ℝ)}
           refine lintegral_mono_ae ?_
           filter_upwards [hQ n] with w hw
           obtain ⟨h0, h1⟩ := hw
-          rw [Finset.sum_congr rfl fun i _ => Real.enorm_eq_ofReal (h0 i),
+          rw [Finset.sum_congr rfl fun i _ => Real.eNorm_eq_ofReal (h0 i),
             ← ENNReal.ofReal_sum_of_nonneg fun i _ => h0 i, h1, ENNReal.ofReal_one]
       _ = 1 := by rw [lintegral_const, measure_univ, mul_one]
   have hE := tendsto_lintegral_weightedMean_of_tendsto_sumMean hcH hmH henv hGC Q
@@ -1687,7 +1687,10 @@ theorem tendsto_measure_measure_wSup_centredClass_gt {𝓕 : Set (𝒳 → ℝ)}
     intro x hx
     simp only [mem_ofPred_eq] at hx ⊢
     have hQx : Q n {w | e < wSup 𝓗 w x} ≤ g x / e :=
-      (measure_mono fun w (hw : e < _) => show e ≤ _ from hw.le).trans
+      le_trans (measure_mono (by
+        intro w hw
+        simp only [Set.mem_ofPred_eq] at hw ⊢
+        exact hw.le))
         (meas_ge_le_lintegral_div (hjoint.comp measurable_prodMk_left).aemeasurable he0
           ENNReal.ofReal_ne_top)
     exact ((ENNReal.lt_div_iff_mul_lt (Or.inl he0) (Or.inl ENNReal.ofReal_ne_top)).1
@@ -1756,7 +1759,7 @@ theorem lintegral_enorm_sum_comp_le {g : 𝒳 → ℝ} (hg : Measurable g) {c : 
       rw [Real.sqrt_eq_rpow]
       norm_num
     rw [ENNReal.ofReal_rpow_of_nonneg (sq_nonneg _) (by norm_num), h2,
-      Real.sqrt_sq_eq_abs, Real.enorm_eq_ofReal_abs]
+      Real.sqrt_sq_eq_abs, Real.eNorm_eq_ofReal_abs]
   simp_rw [hpt]
   have hSm : Measurable fun x : Fin k → 𝒳 => (∑ i, g (x i)) ^ 2 :=
     (Finset.measurable_sum _ fun i _ => hgm i).pow_const 2
@@ -1811,7 +1814,7 @@ theorem tendsto_measure_measure_wSup_centredClass_singleton_gt {f : 𝒳 → ℝ
     rw [envMean, hcls]
     calc ∫⁻ x, ⨆ h ∈ ({g} : Set (𝒳 → ℝ)), ‖h x‖ₑ ∂P = ∫⁻ x, ‖g x‖ₑ ∂P := by simp
       _ ≤ ∫⁻ _x, ENNReal.ofReal 2 ∂P := lintegral_mono fun x => by
-          rw [Real.enorm_eq_ofReal_abs]
+          rw [Real.eNorm_eq_ofReal_abs]
           exact ENNReal.ofReal_le_ofReal (hg2 x)
       _ = ENNReal.ofReal 2 := by simp
   have hsm : ∀ k : ℕ, sumMean P (centredClass P {f}) k ≤ ENNReal.ofReal (√(k : ℝ) * 2) := by

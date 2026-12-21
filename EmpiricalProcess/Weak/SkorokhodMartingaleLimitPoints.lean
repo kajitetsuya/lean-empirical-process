@@ -386,7 +386,7 @@ private noncomputable def martLP (n k : ℕ) (ω : Bool) : ℝ :=
   if k = 0 then 0 else signLP ω * scaleLP n
 
 private theorem martLP_martingale (n : ℕ) : Martingale (martLP n) revealLP coinLP := by
-  refine ⟨fun k => ?_, fun i j hij => ?_⟩
+  refine ⟨fun k => ?_, fun {i j} hij => ?_⟩
   · by_cases hk : k = 0
     · have : martLP n k = fun _ => 0 := funext fun ω => by simp [martLP, hk]
       rw [this]

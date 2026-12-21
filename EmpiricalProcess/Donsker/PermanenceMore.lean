@@ -150,7 +150,7 @@ theorem measurable_weightedReduce {φ : (ι → ℝ) → ℝ} (hφ : Measurable 
 
 omit [MeasurableSpace 𝒳] in
 /-- The augmented classes of the reduction: `Lₗ𝓕ₗ`, `{unitEncode ∘ Lₗ}`, `{unitEncode ∘ f₀ₗ}`. -/
-def weightedAugClass (L : ι → 𝒳 → ℝ) (𝓕 : ι → Set (𝒳 → ℝ)) (f₀ : ι → 𝒳 → ℝ) :
+noncomputable def weightedAugClass (L : ι → 𝒳 → ℝ) (𝓕 : ι → Set (𝒳 → ℝ)) (f₀ : ι → 𝒳 → ℝ) :
     ι ⊕ ι ⊕ ι → Set (𝒳 → ℝ) :=
   Sum.elim (fun i => weightedClass (L i) (𝓕 i))
     (Sum.elim (fun i => {unitEncode ∘ L i}) fun i => {unitEncode ∘ f₀ i})
@@ -370,7 +370,7 @@ end WeightedLipschitz
 section WeightedExample
 
 /-- The unbounded class `{x ↦ (1 + x²) 1{x ≥ t} : t ∈ ℝ}`. -/
-def weightedHalfLineClass : Set (ℝ → ℝ) :=
+noncomputable def weightedHalfLineClass : Set (ℝ → ℝ) :=
   range fun t : ℝ => fun x => (1 + x ^ 2) * (Ici t).indicator (fun _ => (1 : ℝ)) x
 
 theorem weightedClass_weightedHalfLineClass :
@@ -429,8 +429,8 @@ theorem isDonsker_arctan_weightedHalfLineClass (P : Measure ℝ) [IsProbabilityM
   set f₀ : ℝ → ℝ := fun x => (1 + x ^ 2) * (Ici (0 : ℝ)).indicator (fun _ => (1 : ℝ)) x
   have hf₀ : f₀ ∈ weightedHalfLineClass := ⟨0, rfl⟩
   have hf₀m : Measurable f₀ := by
-    refine (measurable_const.add (measurable_id.pow_const 2)).mul ?_
-    exact measurable_const.indicator measurableSet_Ici
+    exact ((measurable_const (a := (1 : ℝ))).add (measurable_id.pow_const 2)).mul
+      ((measurable_const (a := (1 : ℝ))).indicator (measurableSet_Ici (a := (0 : ℝ))))
   refine isDonsker_compClass_of_weighted isWeightedLipschitzComp_arctan_weightedHalfLineClass
     ((Real.continuous_arctan.measurable.comp (measurable_pi_apply 0)).div_const 2)
     (fun _ => (measurable_const.add (measurable_id.pow_const 2)).inv) (fun _ => ?_)
@@ -638,7 +638,7 @@ section Truncation
 omit [MeasurableSpace 𝒳] in
 /-- The truncation indicators `{1{G ≤ M'} : M' ≤ M}` of Example 2.10.13 (p. 284), for a
 function `G` (the book takes `G = F`, the envelope). -/
-def truncIndicatorClass (G : 𝒳 → ℝ) (M : ℝ) : Set (𝒳 → ℝ) :=
+noncomputable def truncIndicatorClass (G : 𝒳 → ℝ) (M : ℝ) : Set (𝒳 → ℝ) :=
   (fun M' : ℝ => {x | G x ≤ M'}.indicator fun _ => (1 : ℝ)) '' Iic M
 
 omit [MeasurableSpace 𝒳] in
@@ -660,14 +660,14 @@ theorem isChain_subgraph_truncIndicatorClass (G : 𝒳 → ℝ) (M : ℝ) :
   rintro _ ⟨_, ⟨a, -, rfl⟩, rfl⟩ _ ⟨_, ⟨b, -, rfl⟩, rfl⟩ -
   have hmono : ∀ r r' : ℝ, r ≤ r' → ∀ x, {x | G x ≤ r}.indicator (fun _ => (1 : ℝ)) x ≤
       {x | G x ≤ r'}.indicator (fun _ => (1 : ℝ)) x := fun r r' h x =>
-    Set.indicator_le_indicator_of_subset (fun y (hy : G y ≤ r) => hy.trans h)
+    Set.indicator_le_indicator_of_subset (show {y | G y ≤ r} ⊆ {y | G y ≤ r'} from fun _ hy => le_trans hy h)
       (fun _ => zero_le_one) x
   rcases le_total a b with h | h
   · exact Or.inl fun p hp => lt_of_lt_of_le hp (hmono a b h p.1)
   · exact Or.inr fun p hp => lt_of_lt_of_le hp (hmono b a h p.1)
 
 /-- The countable subclass of truncation indicators at rational levels and at `M`. -/
-def truncIndicatorRatClass (G : 𝒳 → ℝ) (M : ℝ) : Set (𝒳 → ℝ) :=
+noncomputable def truncIndicatorRatClass (G : 𝒳 → ℝ) (M : ℝ) : Set (𝒳 → ℝ) :=
   (fun M' : ℝ => {x | G x ≤ M'}.indicator fun _ => (1 : ℝ)) ''
     insert M (range ((↑) : ℚ → ℝ) ∩ Iic M)
 
@@ -1162,7 +1162,7 @@ theorem ofReal_abs_le_tsum_of_hasSum {a : ℕ → ℝ} {s : ℝ} (h : HasSum a s
         ENNReal.ofReal_le_ofReal (Finset.abs_sum_le_sum_abs _ _)
     _ = ∑ j ∈ Finset.range m, ENNReal.ofReal |a j| :=
         ENNReal.ofReal_sum_of_nonneg fun j _ => abs_nonneg _
-    _ ≤ ∑' j, ENNReal.ofReal |a j| := ENNReal.sum_le_tsum _
+    _ ≤ ∑' j, ENNReal.ofReal |a j| := sum_le_tsum _
 
 omit [IsProbabilityMeasure P] in
 /-- Additivity of `𝔾ₙ` over finite sums of integrable functions. -/
@@ -1247,7 +1247,7 @@ theorem isDonskerL2_of_partition {𝓕 : Set (𝒳 → ℝ)} {X : ℕ → Set �
     rw [hc']
     refine (ofReal_abs_le_tsum_of_hasSum (hasSum_empProc_indicator (fun j => hXm (j + k))
       (fun i j hij => hdisj (show i + k ≠ j + k by omega)) (hint f hf) _)).trans ?_
-    exact ENNReal.tsum_le_tsum fun j => hDle (j + k) n ω f hf
+    exact tsum_le_tsum fun j => hDle (j + k) n ω f hf
   refine ⟨h2, fun ε hε => ?_, fun x hx η hη => ?_⟩
   · ---------------- total boundedness
     obtain ⟨k, hk⟩ := (htail.eventually (gt_mem_nhds
@@ -1414,7 +1414,7 @@ theorem isDonskerL2_of_partition {𝓕 : Set (𝒳 → ℝ)} {X : ℕ → Set �
       refine (meas_ge_le_lintegral_div hTm.aemeasurable hv0 ENNReal.ofReal_ne_top).trans ?_
       refine ENNReal.div_le_of_le_mul ?_
       rw [lintegral_tsum fun j => (hDm (j + k) n).aemeasurable]
-      exact (ENNReal.tsum_le_tsum fun j => hDc (j + k) n).trans hk.le
+      exact (tsum_le_tsum fun j => hDc (j + k) n).trans hk.le
     calc canonLaw P (⋃ j ∈ Finset.range k, E j) + canonLaw P {ω | v ≤ Tk ω} ≤ u + u :=
           add_le_add hhead htailm
       _ = η := ENNReal.add_halves η

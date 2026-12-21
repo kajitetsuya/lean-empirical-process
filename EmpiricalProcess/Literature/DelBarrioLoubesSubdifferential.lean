@@ -331,7 +331,7 @@ theorem exists_graphConverges_not_isMaxCyclicallyMonotone :
     have hgr : setGraph (fun _ : ℝ => (∅ : Set ℝ)) = ∅ := by ext p; simp
     refine ⟨hout.trans hgr.symm, ?_⟩
     rw [hgr]
-    exact Set.subset_eq_empty (innerLimit_subset_outerLimit _) hout
+    exact Set.eq_empty_of_subset (innerLimit_subset_outerLimit _) hout
   · rintro ⟨-, hmax⟩
     have hc : IsCyclicallyMonotone (fun x : ℝ => if x = 0 then ({0} : Set ℝ) else ∅) := by
       intro m x t ht
@@ -345,7 +345,7 @@ theorem exists_graphConverges_not_isMaxCyclicallyMonotone :
     have := hmax _ hc (fun x => Set.empty_subset _)
     have h0 := congrFun this 0
     simp only [↓reduceIte] at h0
-    exact (Set.singleton_ne_empty (0 : ℝ)) h0
+    exact (Set.singleton_nonempty (0 : ℝ)).ne_empty h0
 
 /-- Non-vacuity of the corrected second assertion of Theorem 2.6
 (`GraphConverges.isMaxCyclicallyMonotone`): the constant sequence `Tₙ = (x ↦ {c})` on `ℝ`

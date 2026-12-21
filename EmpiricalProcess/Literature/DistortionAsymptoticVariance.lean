@@ -148,6 +148,17 @@ theorem abs_indicator_sub_cdf_le (x y : ℝ) :
   rw [e]
   exact (abs_sub _ _).trans (add_le_add (abs_iicKernel_le x y) le_rfl)
 
+private lemma measurable_iic_product {c : ℝ → ℝ} (hc : Measurable c)
+    {m : ℝ → ℝ → ℝ} (hmm : Measurable fun p : ℝ × ℝ => m p.1 p.2) :
+    Measurable fun q : ℝ × (ℝ × ℝ) => c q.2.1 * m q.1 q.2.1 * (c q.2.2 * m q.1 q.2.2) := by
+  have h1 : Measurable fun q : ℝ × (ℝ × ℝ) => c q.2.1 * m q.1 q.2.1 :=
+    (hc.comp (measurable_fst.comp measurable_snd)).mul
+      (hmm.comp (measurable_fst.prodMk (measurable_fst.comp measurable_snd)))
+  have h2 : Measurable fun q : ℝ × (ℝ × ℝ) => c q.2.2 * m q.1 q.2.2 :=
+    (hc.comp (measurable_snd.comp measurable_snd)).mul
+      (hmm.comp (measurable_fst.prodMk (measurable_snd.comp measurable_snd)))
+  exact h1.mul h2
+
 /-- **The asymptotic variance as a double integral of the Brownian bridge covariance**: for a
 bounded measurable `c` and a law `P` with `∫ y² dP < ∞`, the function
 `(x₀, x₁) ↦ c(x₀) Γ(x₀, x₁) c(x₁)` is Lebesgue integrable on `ℝ²` and
@@ -221,14 +232,7 @@ theorem variance_iicKernelIntegral_eq (hc : Measurable c) (hC : ∀ x, |c x| ≤
     rw [e]
     exact ((hX2.integrable_sq.const_mul _).add (hX1.abs.const_mul _)).add (integrable_const _)
   set H : ℝ → ℝ × ℝ → ℝ := fun y z => c z.1 * m y z.1 * (c z.2 * m y z.2) with hH
-  have hHm : Measurable (Function.uncurry H) := by
-    have h1 : Measurable fun q : ℝ × (ℝ × ℝ) => c q.2.1 * m q.1 q.2.1 :=
-      (hc.comp (measurable_fst.comp measurable_snd)).mul
-        (hmm.comp (measurable_fst.prodMk (measurable_fst.comp measurable_snd)))
-    have h2 : Measurable fun q : ℝ × (ℝ × ℝ) => c q.2.2 * m q.1 q.2.2 :=
-      (hc.comp (measurable_snd.comp measurable_snd)).mul
-        (hmm.comp (measurable_fst.prodMk (measurable_snd.comp measurable_snd)))
-    exact h1.mul h2
+  have hHm : Measurable (Function.uncurry H) := measurable_iic_product (m := m) hc hmm
   have hHi : Integrable (Function.uncurry H) (P.prod (volume.prod volume)) := by
     refine hBf.mono' hHm.aestronglyMeasurable (ae_of_all _ fun q => ?_)
     simp only [Function.uncurry, hH, Real.norm_eq_abs]

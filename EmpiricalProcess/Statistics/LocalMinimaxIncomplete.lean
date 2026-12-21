@@ -85,7 +85,7 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 theorem Minimax.exists_riesz_completion (A : H →L[ℝ] F) :
     ∃ R : StrongDual ℝ F →ₗ[ℝ] UniformSpace.Completion H,
       ∀ b (h : H), ⟪R b, (h : UniformSpace.Completion H)⟫_ℝ = b (A h) := by
-  have : CompleteSpace F := FiniteDimensional.complete ℝ F
+  have : CompleteSpace F := FiniteDimensional.completeSpace ℝ F
   set A' : UniformSpace.Completion H →L[ℝ] F := A.fromCompletion
   have hA' : ∀ h : H, A' h = A h := fun h => A.fromCompletion_apply_coe h
   refine ⟨{ toFun := fun b => (InnerProductSpace.toDual ℝ _).symm (b.comp A')
@@ -247,7 +247,7 @@ theorem weakConv_linComb_of_tendsto_sum_sq {k : ℕ → ℕ} (V : ∀ n, Fin (k 
     simp_rw [hlin, map_stdNormalPi_sum_mul, hYlaw b, charFun_gaussianReal]
     have hc : Continuous fun s : ℝ => Complex.exp (((1 : ℝ) : ℂ) * ((0 : ℝ) : ℂ) * Complex.I -
         (s : ℂ) * ((1 : ℝ) : ℂ) ^ 2 / 2) := by
-      fun_prop
+      exact (continuous_const.sub ((Complex.continuous_ofReal.mul continuous_const).div_const 2)).cexp
     have hs : Tendsto (fun n => (((∑ j, b (V n j) ^ 2).toNNReal : ℝ≥0) : ℝ)) atTop
         (𝓝 (v b : ℝ)) := by
       simp_rw [Real.coe_toNNReal _ (Finset.sum_nonneg fun j _ => sq_nonneg _)]

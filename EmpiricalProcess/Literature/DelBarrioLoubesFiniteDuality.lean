@@ -107,10 +107,10 @@ theorem quadKantorovichDuality_finiteLaw {x : ι → E} (hx : Function.Injective
     integrable_finsetSum_measure.2 fun i _ => hint_i i,
     ⟨integrable_finsetSum_measure.2 fun i _ => hφi i, (integrable_cMin hcm hci g).neg, ?_⟩, ?_⟩
   · ext s hs
-    rw [Measure.map_apply measurable_fst hs, Measure.coe_finsetSum, Finset.sum_apply, finiteLaw,
-      Measure.coe_finsetSum, Finset.sum_apply]
+    rw [Measure.map_apply measurable_fst hs, FunLike.coe_sum, Finset.sum_apply, finiteLaw,
+      FunLike.coe_sum, Finset.sum_apply]
     refine Finset.sum_congr rfl fun i _ => ?_
-    rw [Measure.map_apply (hemb i) (measurable_fst hs), Measure.smul_apply,
+    rw [Measure.map_apply (hemb i) (measurable_fst hs), _root_.smul_apply,
       Measure.dirac_apply' _ hs, smul_eq_mul]
     by_cases hxi : x i ∈ s
     · have : emb i ⁻¹' (Prod.fst ⁻¹' s) = univ := by
@@ -122,15 +122,15 @@ theorem quadKantorovichDuality_finiteLaw {x : ι → E} (hx : Function.Injective
         simp [emb, hxi]
       rw [this, measure_empty, Set.indicator_of_notMem hxi, mul_zero]
   · ext s hs
-    rw [Measure.map_apply measurable_snd hs, Measure.coe_finsetSum, Finset.sum_apply,
-      ← hπ.sum, Measure.coe_finsetSum, Finset.sum_apply]
+    rw [Measure.map_apply measurable_snd hs, FunLike.coe_sum, Finset.sum_apply,
+      ← hπ.sum, FunLike.coe_sum, Finset.sum_apply]
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [Measure.map_apply (hemb i) (measurable_snd hs)]
     rfl
   · refine ⟨range x, univ, ?_, by simp, ?_⟩
-    · rw [finiteLaw, Measure.coe_finsetSum, Finset.sum_apply]
+    · rw [finiteLaw, FunLike.coe_sum, Finset.sum_apply]
       refine Finset.sum_eq_zero fun i _ => ?_
-      rw [Measure.smul_apply, Measure.dirac_apply' _ (finite_range x).measurableSet.compl,
+      rw [_root_.smul_apply, Measure.dirac_apply' _ (finite_range x).measurableSet.compl,
         Set.indicator_of_notMem (by simp), smul_zero]
     · rintro _ ⟨i, rfl⟩ y -
       rw [hφ i]

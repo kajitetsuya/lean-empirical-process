@@ -238,8 +238,8 @@ private theorem measurable_comap_coord_of_mem' {S : Set ℕ} {i : ℕ} (hi : i �
 /-- Along a residue class the coordinates of a stationary `m`-dependent sequence are
 independent with the common marginal: the product formula for cylinder sets. -/
 private theorem measure_biInter_bootResSub [IsProbabilityMeasure μ] (hs : IsStationarySeq μ)
-    (hm : IsMDependentSeq μ m) (r : ℕ) (t : ℕ → Set ℝ) (ht : ∀ k, MeasurableSet (t k))
-    (s : Finset ℕ) :
+    (hm : IsMDependentSeq μ m) (r : ℕ) (t : ℕ → Set ℝ) (s : Finset ℕ)
+    (ht : ∀ k ∈ s, MeasurableSet (t k)) :
     μ (⋂ k ∈ s, {ω : ℕ → ℝ | ω ((m + 1) * k + r) ∈ t k}) =
       ∏ k ∈ s, (μ.map fun ω : ℕ → ℝ => ω 0) (t k) := by
   have hcoord : ∀ j (T : Set ℝ), MeasurableSet T →
@@ -249,11 +249,13 @@ private theorem measure_biInter_bootResSub [IsProbabilityMeasure μ] (hs : IsSta
   induction s using Finset.induction_on_max with
   | empty => simp
   | insert a s hlt ih =>
+    have hta := ht a (Finset.mem_insert_self _ _)
+    have hts : ∀ k ∈ s, MeasurableSet (t k) := fun k hk => ht k (Finset.mem_insert_of_mem hk)
     rw [Finset.prod_insert fun ha => lt_irrefl a (hlt a ha), Finset.set_biInter_insert]
     rcases s.eq_empty_or_nonempty with rfl | hne
     · simp only [Finset.notMem_empty, iInter_of_empty, iInter_univ, inter_univ,
         Finset.prod_empty, mul_one]
-      exact hcoord _ _ (ht a)
+      exact hcoord _ _ hta
     obtain ⟨b, hb⟩ := hne
     have ha1 : 1 ≤ a := lt_of_le_of_lt (Nat.zero_le b) (hlt b hb)
     set N := (m + 1) * a + r - (m + 1) with hN
@@ -269,13 +271,13 @@ private theorem measure_biInter_bootResSub [IsProbabilityMeasure μ] (hs : IsSta
         simp only [mem_Iic]
         rw [mul_add, mul_one] at this
         omega
-      exact measurable_comap_coord_of_mem' hk' (ht k)
+      exact measurable_comap_coord_of_mem' hk' (hts k hk)
     have hB : MeasurableSet[⨆ j ∈ Ici (N + m + 1), MeasurableSpace.comap
         (fun ω : ℕ → ℝ => ω j) inferInstance] {ω : ℕ → ℝ | ω ((m + 1) * a + r) ∈ t a} :=
       measurable_comap_coord_of_mem' (show (m + 1) * a + r ∈ Ici (N + m + 1) by
-        rw [hNa]; exact mem_Ici.2 le_rfl) (ht a)
+        rw [hNa]; exact mem_Ici.2 le_rfl) hta
     have hind := (Indep_iff _ _ μ).1 (hm N) _ _ hA hB
-    rw [inter_comm, hind, ih, hcoord _ _ (ht a), mul_comm]
+    rw [inter_comm, hind, ih hts, hcoord _ _ hta, mul_comm]
 
 /-- The residue-class subsequences of a stationary `m`-dependent sequence are i.i.d. -/
 private theorem map_bootResSub [IsProbabilityMeasure μ] (hs : IsStationarySeq μ)
@@ -283,7 +285,7 @@ private theorem map_bootResSub [IsProbabilityMeasure μ] (hs : IsStationarySeq �
     μ.map (bootResSub m r) = Measure.infinitePi fun _ : ℕ => μ.map fun ω : ℕ → ℝ => ω 0 := by
   refine Measure.eq_infinitePi _ fun s t ht => ?_
   rw [Measure.map_apply (measurable_bootResSub m r) (MeasurableSet.pi s.countable_toSet
-    fun k _ => ht k), ← measure_biInter_bootResSub hs hm r t ht s]
+    fun k hk => ht k hk), ← measure_biInter_bootResSub hs hm r t s ht]
   congr 1
   ext ω
   simp [bootResSub]
@@ -298,17 +300,17 @@ private theorem map_reindex_infinitePi (P : Measure ℝ) [IsProbabilityMeasure P
   have hmeas : Measurable fun y : ℕ → ℝ => fun u => y (τ u) :=
     measurable_pi_iff.2 fun u => measurable_pi_apply (τ u)
   refine Measure.eq_infinitePi _ fun s t ht => ?_
-  have hext : ∀ i, MeasurableSet (Function.extend τ t (fun _ => (univ : Set ℝ)) i) := by
-    intro i
-    rw [Function.extend_def]
-    split_ifs
-    exacts [ht _, MeasurableSet.univ]
-  rw [Measure.map_apply hmeas (MeasurableSet.pi s.countable_toSet fun k _ => ht k)]
+  have hext : ∀ i ∈ s.image τ, MeasurableSet (Function.extend τ t (fun _ => (univ : Set ℝ)) i) := by
+    intro i hi
+    obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp hi
+    rw [hτ.extend_apply]
+    exact ht j hj
+  rw [Measure.map_apply hmeas (MeasurableSet.pi s.countable_toSet fun k hk => ht k hk)]
   have hset : (fun y : ℕ → ℝ => fun u => y (τ u)) ⁻¹' Set.pi (↑s) t =
       Set.pi ↑(s.image τ) (Function.extend τ t fun _ => univ) := by
     ext y
     simp [hτ.extend_apply]
-  rw [hset, Measure.infinitePi_pi (fun _ => P) (fun i _ => hext i),
+  rw [hset, Measure.infinitePi_pi (fun _ => P) hext,
     Finset.prod_image fun a _ b _ h => hτ h]
   simp only [hτ.extend_apply]
 
@@ -1081,7 +1083,7 @@ private theorem outerLIntegral_draw_le [IsProbabilityMeasure P] {μ : Measure (�
             else 4 * n₀ * PG))) +
         ENNReal.ofReal ((Real.sqrt n)⁻¹ * ℓ * (2 * PG)) := by
         gcongr with a
-        all_goals exact hS' _
+        exact hS' _
     _ = _ := by
         rw [drawBound, ENNReal.ofReal_add (mul_nonneg hsq0 (add_nonneg (by positivity)
           (Finset.sum_nonneg fun a _ => mul_nonneg (by positivity)
@@ -1309,7 +1311,7 @@ private theorem exists_delta_eventually_measure_osc_le (hs : IsStationarySeq μ)
               ((Finset.range n).filter fun i => a < winCount (ℓ n) I i) ω) +
           ENNReal.ofReal ((Real.sqrt n)⁻¹ * ℓ n * (2 * ∫ x, G x ∂P))) := fun ω => by
       simp only [hT]
-      rw [map_unifLaw _ measurable_subtype_coe, lintegral_unifLaw]
+      rw [map_unifLaw _ measurable_subtypeVal, lintegral_unifLaw]
       gcongr with I
       exact ofReal_min_oscSup_circBlockBootProc_le hφ hGi hG (hρ δ) hn hℓ0 hℓle ω I
     calc outerLIntegral μ T
@@ -1441,7 +1443,7 @@ theorem tendsto_measure_dBL_circBlockBootProc_of_mDep (hs : IsStationarySeq μ)
     rintro _ ⟨t, rfl⟩; exact memLp_weightedIndicator P φ t
   set ν : Measure (LInf ℝ) := L.map Subtype.val with hν
   have : IsProbabilityMeasure ν :=
-    (Measure.isProbabilityMeasure_map_iff measurable_subtype_coe.aemeasurable).2 inferInstance
+    (Measure.isProbabilityMeasure_map_iff measurable_subtypeVal.aemeasurable).2 inferInstance
   obtain ⟨htb, hUC⟩ := totallyBounded_and_ae_uniformContinuous_truncDist
     (isTight_map_val_of_compl hLt)
   set ρ : ℝ → ℝ → ℝ := fun s t =>
@@ -1460,7 +1462,7 @@ theorem tendsto_measure_dBL_circBlockBootProc_of_mDep (hs : IsStationarySeq μ)
       have : Nonempty (Fin (n / ℓ n) → Fin n) := ⟨fun _ => ⟨0, hn⟩⟩
       have := isProbabilityMeasure_unifLaw
         (fun I : Fin (n / ℓ n) → Fin n => circBlockBootProc φ n (ℓ n) (n / ℓ n) ω I)
-      exact (Measure.isProbabilityMeasure_map_iff measurable_subtype_coe.aemeasurable).2
+      exact (Measure.isProbabilityMeasure_map_iff measurable_subtypeVal.aemeasurable).2
         inferInstance
     · -- a finite `ρ`-net from a variance net and a `ρ_L`-net
       intro δ hδ
@@ -1513,8 +1515,8 @@ theorem tendsto_measure_dBL_circBlockBootProc_of_mDep (hs : IsStationarySeq μ)
             boundedMeasurableEval ℝ (circBlockBootProc φ n (ℓ n) (n / ℓ n) ω I) (c a) :
               EuclideanSpace ℝ (Fin d)) := fun n ω => by
         simp only [hκ]
-        rw [Measure.map_map (continuous_coordVec c).measurable measurable_subtype_coe,
-          map_unifLaw _ ((continuous_coordVec c).measurable.comp measurable_subtype_coe)]
+        rw [Measure.map_map (continuous_coordVec c).measurable measurable_subtypeVal,
+          map_unifLaw _ ((continuous_coordVec c).measurable.comp measurable_subtypeVal)]
         rfl
       simp_rw [hmap]
       rw [hν, map_coordVec_eq_of_weakConv_weightedEmpProc_of_mDep hs hm hφ hB hL c]
@@ -1534,7 +1536,7 @@ theorem tendsto_measure_dBL_circBlockBootProc_of_mDep (hs : IsStationarySeq μ)
   have : Nonempty (Fin (n / ℓ n) → Fin n) := ⟨fun _ => ⟨0, hn⟩⟩
   have := isProbabilityMeasure_unifLaw
     (fun I : Fin (n / ℓ n) → Fin n => circBlockBootProc φ n (ℓ n) (n / ℓ n) ω I)
-  rw [dBL_map_eq_of_isometry _ _ isometry_subtype_coe measurable_subtype_coe]
+  rw [dBL_map_eq_of_isometry _ _ isometry_subtypeVal measurable_subtypeVal]
 
 end Assembly
 

@@ -317,8 +317,8 @@ theorem tendsto_erealOuterExp_of_limsup_le {f : D → ℝ} (hc : ∀ x ∈ D0, C
       fun x hx => (hg x hx.1).continuousWithinAt
   have hZi : Integrable (fun ω => f (Z ω)) P := by
     refine ⟨(haem hc).aestronglyMeasurable, ?_⟩
-    rw [hasFiniteIntegral_iff_enorm]
-    simp only [Real.enorm_eq_ofReal_abs]
+    rw [hasFiniteIntegral_iff_eNorm]
+    simp only [Real.eNorm_eq_ofReal_abs]
     exact hfin.lt_top
   have hZai : Integrable (fun ω => |f (Z ω)|) P := hZi.abs
   -- truncation levels with small tails

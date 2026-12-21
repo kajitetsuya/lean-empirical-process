@@ -268,7 +268,7 @@ theorem DifferentiableInQuadraticMeanPath.tendsto_measure_logLikelihoodRatio
           ∏ i, likelihoodRatio (Pt (c / Real.sqrt n)) P (y i)} := by
     intro y hy
     by_contra hc
-    rw [mem_union, not_or, mem_compl_iff, not_not, mem_ofPred_eq, not_not] at hc
+    simp only [mem_union, not_or, mem_compl_iff, not_not, mem_ofPred_eq] at hc
     simp only [mem_ofPred_eq] at hy
     obtain ⟨hrs, hLR⟩ := hc
     obtain ⟨hpos, hle⟩ := hrs

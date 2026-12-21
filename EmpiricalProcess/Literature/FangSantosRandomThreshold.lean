@@ -64,7 +64,7 @@ theorem intervalRegMisclassWeight_mono (b₀ : F) {δ δ' : ℝ} (hδ : δ ≤ �
   unfold intervalRegMisclassWeight
   have h0 : 0 ≤ ‖z‖ * |d| := by positivity
   have hle : δ * ‖z‖ ≤ δ' * ‖z‖ := mul_le_mul_of_nonneg_right hδ (norm_nonneg z)
-  split_ifs with h1 h2 <;> try simp
+  split_ifs with h1 h2 <;> simp
   · exact absurd ⟨h1.1, h1.2.trans hle⟩ h2
   · positivity
 
@@ -121,7 +121,9 @@ theorem derivEstConsistent_intervalRegDerivEst_of_random {Ω 𝒳 : Type*} [Meas
   obtain ⟨M1, hM1⟩ := hO η' hη'
   have E1 : ∀ᶠ n in atTop, P {ω | ρ ≤ ‖bh n ω - b₀‖} ≤ ENNReal.ofReal η' := by
     filter_upwards [hM1, hrinf.eventually_gt_atTop (max (M1 / ρ) 0)] with n hn hrn
-    refine (measure_mono fun ω (hω : ρ ≤ _) => ?_).trans hn
+    refine le_trans (measure_mono ?_) hn
+    intro ω hω
+    change ρ ≤ _ at hω
     show M1 < r n * ‖bh n ω - b₀‖
     have h1 : M1 / ρ < r n := (le_max_left _ _).trans_lt hrn
     have h0 : 0 < r n := (le_max_right _ _).trans_lt hrn
@@ -133,7 +135,10 @@ theorem derivEstConsistent_intervalRegDerivEst_of_random {Ω 𝒳 : Type*} [Meas
   have hM : 0 ≤ M := le_max_right _ _
   have E2 : ∀ᶠ n in atTop, P {ω | M < r n * ‖bh n ω - b₀‖} ≤ ENNReal.ofReal η' :=
     hM0.mono fun n hn =>
-      (measure_mono fun ω (h : M < _) => (le_max_left M0 0).trans_lt h).trans hn
+      le_trans (measure_mono (by
+        intro ω h
+        simp only [Set.mem_ofPred_eq] at h ⊢
+        exact (le_max_left M0 0).trans_lt h)) hn
   -- (3) a deterministic band whose expected misclassification weight is small
   set t := ε / (8 * R) with htdef
   have ht : 0 < t := by positivity
@@ -210,7 +215,7 @@ theorem derivEstConsistent_intervalRegDerivEst_of_random {Ω 𝒳 : Type*} [Meas
           {ω | κh n ω ≤ M} ∪ {ω | τ * r n < κh n ω}) := by
         refine measure_mono fun ω ⟨h, hh, hlt⟩ => ?_
         by_contra hnot
-        simp only [mem_union, mem_ofPred_eq, not_or, not_le, not_lt, not_exists, not_and]
+        simp only [Set.mem_union, mem_ofPred_eq, not_or, not_le, not_lt, not_exists, not_and]
           at hnot
         obtain ⟨⟨⟨⟨⟨n1, n2⟩, n3⟩, n4⟩, n5⟩, n6⟩ := hnot
         obtain ⟨k', hk', hhk⟩ := mem_thickening_iff.1 hh
@@ -386,13 +391,14 @@ theorem derivEstConsistent_intervalRegDerivEst_of_random_example :
   · refine tendsto_const_nhds.congr' ?_
     filter_upwards [hinf.eventually_gt_atTop C] with n hn
     symm
-    convert measure_empty (μ := gaussianReal 0 1)
-    exact eq_empty_of_forall_notMem fun x (hx : _ ≤ C) => by linarith [(hb n x).1]
+    refine Eq.trans (congrArg (fun s => gaussianReal 0 1 s) ?_) (measure_empty (μ := gaussianReal 0 1))
+    exact eq_empty_of_forall_notMem fun x hx => by simp only [Set.mem_ofPred_eq] at hx; linarith [(hb n x).1]
   · refine tendsto_const_nhds.congr' ?_
     filter_upwards [hinf.eventually_gt_atTop (2 / τ)] with n hn
     symm
-    convert measure_empty (μ := gaussianReal 0 1)
-    refine eq_empty_of_forall_notMem fun x (hx : τ * ((n : ℝ) + 1) ^ 2 < _) => ?_
+    refine Eq.trans (congrArg (fun s => gaussianReal 0 1 s) ?_) (measure_empty (μ := gaussianReal 0 1))
+    refine Set.eq_empty_of_forall_notMem fun x hx => ?_
+    simp only [Set.mem_ofPred_eq] at hx
     have hn0 : (0 : ℝ) < (n : ℝ) + 1 := by positivity
     have h2 : 2 < τ * ((n : ℝ) + 1) := by rwa [div_lt_iff₀ hτ, mul_comm] at hn
     have := (hb n x).2

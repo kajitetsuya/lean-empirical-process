@@ -361,6 +361,14 @@ theorem integrable_coordEntropy (P : ∀ i, Measure (E i)) [∀ i, IsProbability
 
 end TensorPi
 
+private lemma integrable_section_entropy {A B : Type*} [MeasurableSpace A] [MeasurableSpace B]
+    (μ : Measure A) (ν : Measure B) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
+    {F : A × B → ℝ} (hF : Measurable F) {c C : ℝ} (hc : 0 < c) (hFc : ∀ x, F x ∈ Icc c C) :
+    Integrable (fun a => entropy ν fun b => F (a, b)) μ :=
+  integrable_of_measurable_abs_le (measurable_entropy_prod_right ν hF) fun a =>
+    abs_entropy_le (μ := ν) (Z := fun b => F (a, b)) (hF.comp measurable_prodMk_left)
+      hc fun b => hFc (a, b)
+
 /-- **Tensorization of entropy**, **Problem 2.15.5** (p. 376): for a measurable `Z` with values
 in `[c, C]` (`c > 0`) on a finite product of probability spaces,
 `Ent(Z) ≤ ∑ᵢ E Entᵢ(Z)`. -/
@@ -382,6 +390,8 @@ theorem entropy_pi_le :
     have hW : Measurable fun p => Z (e.symm p) := hZ.comp e.symm.measurable
     have hW' : ∀ a, Measurable fun y => Z (Fin.insertNth 0 a y) := fun a =>
       hW.comp measurable_prodMk_left
+    have hright := integrable_section_entropy (P 0) ν (F := fun p => Z (e.symm p))
+      hW hc (fun p => hZc (e.symm p))
     have h1 : entropy (Measure.pi P) Z = entropy ((P 0).prod ν) (fun p => Z (e.symm p)) := by
       simp only [entropy]
       rw [← hmp.integral_comp' (g := fun x => Z x * log (Z x)), ← hmp.integral_comp' (g := Z)]
@@ -405,10 +415,7 @@ theorem entropy_pi_le :
             (P 0) := fun j => (hGi _).integral_prod_left
       simp_rw [hGint]
       rw [← integral_finsetSum _ fun j _ => hIi j]
-      refine integral_mono
-        (integrable_of_measurable_abs_le (measurable_entropy_prod_right ν hW) fun a =>
-          abs_entropy_le (hW' a) hc fun y => hZc _)
-        (integrable_finsetSum _ fun j _ => hIi j) fun a => ?_
+      refine integral_mono hright (integrable_finsetSum Finset.univ fun j _ => hIi j) fun a => ?_
       have := entropy_pi_le (fun j => P (Fin.succAbove 0 j)) (hW' a) hc (fun y => hZc _)
       simp only [hkey] at this
       exact this

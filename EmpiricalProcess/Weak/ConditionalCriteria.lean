@@ -24,19 +24,13 @@ criterion (Example 1.3.5 (viii), (C), (B)) turns this into weak convergence for 
 * `tendstoOuterProb_geomDist`: convergence in outer probability of countably many
   coordinates gives convergence in outer probability of the weighted sum
   `Σₘ 2⁻ᵐ min(d(Tₘ(Xₙ), Tₘ(X)), 1)`.
-* `condWeakConvOuterProb_of_tendstoOuterProb_functionals`: the reduction, for random laws: if
-  `Tₘ(κₙ) → Tₘ(L)` in outer probability for countably many functionals `Tₘ` that determine
-  weak convergence to `L` in the sense of the deterministic hypothesis `hdet`, then
-  `κₙ → L` conditionally in outer probability.
+* `condWeakConvOuterProb_of_tests` gives the reduction along an arbitrary filter.
+  Use the predicate P to collect the side conditions of the deterministic
+  criterion. Their failure set may have vanishing outer measure.
 
-## Related files
-
-The deterministic criteria of Example 1.3.5 (viii), (B), (C) and a countable form of (ix) are
-in `EmpiricalProcess.Weak.DeterminingClasses` and
-`EmpiricalProcess.Weak.DeterminingClassesTransforms`. Theorem 1.13.1 (iii)–(vi) are in
-`EmpiricalProcess.Weak.ConditionalCriteriaEuclidean`, through
-`condWeakConvOuterProb_of_tendstoOuterProb_functionals_of_ae` (a countable index set and an
-almost sure side condition), with the measurability hypothesis discharged for Markov kernels.
+The Euclidean applications are in `Weak.ConditionalCriteriaEuclidean`.
+The proof here uses a deterministic tolerance at the target. This avoids
+a measurable subsequence argument for the random bounded Lipschitz distance.
 -/
 
 namespace EmpiricalProcess
@@ -149,46 +143,63 @@ theorem tendstoOuterProb_geomDist {ι : Type*} {l : Filter ι} {X : ι → Ω �
 
 variable {D : Type*} [PseudoMetricSpace D] [MeasurableSpace D]
 
-/-- **The reduction in the proof of Theorem 1.13.1, (iii), (v), (vi) ⇒ (i)** (pp. 77–78), for
-random laws `κₙ(ω)`. Let `Tₘ`, `m ∈ ℕ`, be functionals on laws with values in a pseudometric
-space, such that for deterministic sequences of probability measures `νₙ`, convergence
-`Tₘ(νₙ) → Tₘ(L)` for every `m` implies `d_BL(νₙ, L) → 0` (`hdet`). If `Tₘ(κₙ) → Tₘ(L)` in outer
-probability for every `m` and each `ω ↦ d_BL(κₙ(ω), L)` is measurable, then `κₙ → L`
-conditionally in outer probability. The book's countable families (distribution functions at
-a countable dense set of continuity points, moment generating functions at a countable set)
-are indexed by `ℕ`. The measurability hypothesis `hm` is the one used for the passage from
-almost sure to outer almost sure convergence (p. 55); the book leaves it implicit. -/
-theorem condWeakConvOuterProb_of_tendstoOuterProb_functionals [IsFiniteMeasure μ]
-    {κ : ℕ → Ω → Measure D} {L : Measure D} (T : ℕ → Measure D → F)
-    (hT : ∀ m, TendstoOuterProb μ (fun n ω => T m (κ n ω)) atTop fun _ => T m L)
-    (hdet : ∀ ν : ℕ → Measure D, (∀ n, IsProbabilityMeasure (ν n)) →
-      (∀ m, Tendsto (fun n => T m (ν n)) atTop (𝓝 (T m L))) →
+/-- A determining sequence of tests controls the distance at the target on admissible laws. -/
+private theorem test_tolerance (P : Measure D → Prop) (T : ℕ → Measure D → F) (L : Measure D)
+    (hdet : ∀ ν : ℕ → Measure D, (∀ n, P (ν n)) →
+      (∀ j, Tendsto (fun n => T j (ν n)) atTop (𝓝 (T j L))) →
       Tendsto (fun n => dBL (ν n) L) atTop (𝓝 0))
-    [∀ n ω, IsProbabilityMeasure (κ n ω)]
-    (hm : ∀ n, Measurable fun ω => dBL (κ n ω) L) :
-    CondWeakConvOuterProb μ κ atTop L := by
-  have hG := tendstoOuterProb_geomDist (μ := μ) (X := fun n ω m => T m (κ n ω))
-    (X₀ := fun _ m => T m L) hT
-  rw [condWeakConvOuterProb_iff_subseq]
-  intro φ hφ
-  have hGφ : TendstoOuterProb μ (fun n ω => geomDist (fun m => T m (κ (φ n) ω)) fun m => T m L)
-      atTop fun _ => 0 := fun ε hε => (hG ε hε).comp hφ.tendsto_atTop
-  obtain ⟨ψ, hψ, hψas⟩ := (tendstoOuterProb_iff_subseq.1 hGφ) id strictMono_id
-  refine ⟨ψ, hψ, condWeakConvOuterAS_of_ae_tendsto ?_ fun n => hm _⟩
-  filter_upwards [hψas.tendstoAS] with ω hω
-  exact hdet (fun n => κ (φ (ψ n)) ω) (fun n => inferInstance)
-    (tendsto_of_tendsto_geomDist (x := fun n m => T m (κ (φ (ψ n)) ω)) hω)
+    {ε : ℝ} (hε : 0 < ε) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ ν, P ν →
+      geomDist (fun j => T j ν) (fun j => T j L) ≤ δ → dBL ν L ≤ ε := by
+  by_contra! h
+  obtain ⟨u, hu⟩ := exists_seq_tendsto (𝓝[>] (0 : ℝ))
+  have hpos : ∀ᶠ n in atTop, 0 < u n := hu.eventually self_mem_nhdsWithin
+  obtain ⟨N, hN⟩ := eventually_atTop.1 hpos
+  choose ν hP hsmall hlarge using fun n : ℕ => h (u (n + N)) (hN _ (Nat.le_add_left _ _))
+  have hlim : Tendsto (fun n => geomDist (fun j => T j (ν n)) (fun j => T j L))
+      atTop (𝓝 0) :=
+    tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
+      ((tendsto_nhdsWithin_iff.1 hu).1.comp (tendsto_add_atTop_nat N))
+      (fun _ => geomDist_nonneg _ _) hsmall
+  have hd := hdet ν hP (tendsto_of_tendsto_geomDist
+    (x := fun n j => T j (ν n)) (y := fun j => T j L) hlim)
+  obtain ⟨n, hn⟩ := (hd.eventually (gt_mem_nhds hε)).exists
+  exact (not_lt_of_ge (hlarge n).le) hn
 
-/-- Non-vacuity of `condWeakConvOuterProb_of_tendstoOuterProb_functionals`: the functionals
-`Tₘ(ν) = d_BL(ν, L)` satisfy `hdet` trivially, and a constant random law `κₙ = L` satisfies the
-remaining hypotheses. The conclusion is trivial here (`d_BL(L, L) = 0`); nontrivial instances of
-the reduction (in its generalization `condWeakConvOuterProb_of_tendstoOuterProb_functionals_of_ae`)
-are the non-vacuity examples of `EmpiricalProcess.Weak.ConditionalCriteriaEuclidean`. -/
-example [IsProbabilityMeasure μ] (L : Measure D) [IsProbabilityMeasure L] :
-    CondWeakConvOuterProb μ (fun (_ : ℕ) (_ : Ω) => L) atTop L := by
-  refine condWeakConvOuterProb_of_tendstoOuterProb_functionals (F := ℝ)
-    (fun _ ν => dBL ν L) (fun m ε hε => ?_)
-    (fun ν _ h => by simpa [show dBL L L = 0 by simp [dBL]] using h 0) (fun _ => measurable_const)
-  simp [dist_self, not_lt.2 hε.le]
+/-- A filter version of van der Vaart and Wellner (2023), Theorem 1.13.1, pp. 76–78.
+The side condition may fail on events of vanishing outer measure.
+Use P to record every restriction needed in the deterministic criterion, including mass one. -/
+theorem condWeakConvOuterProb_of_tests {Ω ι J : Type*}
+    [MeasurableSpace Ω] {μ : Measure Ω} {l : Filter ι}
+    [Countable J] [Nonempty J] {κ : ι → Ω → Measure D} {L : Measure D}
+    (P : Measure D → Prop) (T : J → Measure D → F)
+    (hT : ∀ j, TendstoOuterProb μ (fun i ω => T j (κ i ω)) l fun _ => T j L)
+    (hP : Tendsto (fun i => μ {ω | ¬ P (κ i ω)}) l (𝓝 0))
+    (hdet : ∀ ν : ℕ → Measure D, (∀ n, P (ν n)) →
+      (∀ j, Tendsto (fun n => T j (ν n)) atTop (𝓝 (T j L))) →
+      Tendsto (fun n => dBL (ν n) L) atTop (𝓝 0)) :
+    CondWeakConvOuterProb μ κ l L := by
+  obtain ⟨e, he⟩ := exists_surjective_nat J
+  have hG := tendstoOuterProb_geomDist (μ := μ) (X := fun i ω j => T (e j) (κ i ω))
+    (X₀ := fun _ j => T (e j) L) fun j => hT (e j)
+  rw [condWeakConvOuterProb_iff]
+  intro ε hε
+  obtain ⟨δ, hδ, h⟩ := test_tolerance P (fun j => T (e j)) L (by
+    intro ν hν ht
+    apply hdet ν hν
+    intro j
+    obtain ⟨k, rfl⟩ := he j
+    exact ht k) hε
+  have hsum := hP.add (hG δ hδ)
+  rw [zero_add] at hsum
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hsum
+    (fun _ => zero_le) fun i => ?_
+  refine le_trans (measure_mono ?_) (measure_union_le _ _)
+  intro ω hω
+  by_cases hgood : P (κ i ω)
+  · right
+    simp only [mem_ofPred_eq, Real.dist_eq, sub_zero, abs_of_nonneg (geomDist_nonneg _ _)]
+    exact lt_of_not_ge fun hle => (not_lt_of_ge (h _ hgood hle)) hω
+  · exact Or.inl hgood
 
 end EmpiricalProcess

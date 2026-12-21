@@ -191,7 +191,7 @@ theorem indicator_le_tsum_dyadic {c : ℝ≥0∞} (hc0 : c ≠ 0) (hct : c ≠ �
   · rw [Set.indicator_of_mem (show v ∈ {x | c < x} from hv), id]
     rcases eq_or_ne v ⊤ with rfl | hvt
     · calc (⊤ : ℝ≥0∞) = ∑' _ : ℕ, c := (ENNReal.tsum_const_eq_top_of_ne_zero hc0).symm
-        _ ≤ _ := ENNReal.tsum_le_tsum fun j => by
+        _ ≤ _ := tsum_le_tsum fun j => by
             rw [Set.indicator_of_mem (show (⊤ : ℝ≥0∞) ∈ {x | 2 ^ j * c < x} from
               lt_top_iff_ne_top.2 (ENNReal.mul_ne_top (ENNReal.pow_ne_top ENNReal.ofNat_ne_top)
                 hct)), Pi.one_apply, mul_one]
@@ -215,7 +215,7 @@ theorem indicator_le_tsum_dyadic {c : ℝ≥0∞} (hc0 : c ≠ 0) (hct : c ≠ �
         _ = 2 ^ (j + 1) * c * {x | 2 ^ j * c < x}.indicator 1 v := by
             rw [Set.indicator_of_mem (show v ∈ {x | 2 ^ j * c < x} from hlow), Pi.one_apply,
               mul_one]
-        _ ≤ _ := ENNReal.le_tsum (f := fun j => 2 ^ (j + 1) * c *
+        _ ≤ _ := le_tsum (f := fun j => 2 ^ (j + 1) * c *
             {x | 2 ^ j * c < x}.indicator 1 v) j
   · rw [Set.indicator_of_notMem (show v ∉ {x | c < x} from hv)]
     exact zero_le
@@ -266,7 +266,7 @@ theorem lintegral_indicator_le_of_tail {V : Ω → ℝ≥0∞} (hV : Measurable 
           (measurable_one.indicator (measurableSet_lt measurable_const measurable_id)).comp hV
         rw [lintegral_const_mul _ hm, hset,
           lintegral_indicator_one (measurableSet_lt measurable_const hV)]
-    _ ≤ ∑' j : ℕ, 2 * η * c⁻¹ * 2⁻¹ ^ j := ENNReal.tsum_le_tsum hterm
+    _ ≤ ∑' j : ℕ, 2 * η * c⁻¹ * 2⁻¹ ^ j := tsum_le_tsum hterm
     _ = 4 * η * c⁻¹ := by
         rw [ENNReal.tsum_mul_left, ENNReal.tsum_geometric_two]
         ring
@@ -647,7 +647,7 @@ theorem tendsto_sq_mul_measure_le_enorm {E : Type*} [NormedAddCommGroup E] [Meas
     [OpensMeasurableSpace E] {ν : Measure E} (hν2 : ∫⁻ z, ‖z‖ₑ ^ 2 ∂ν ≠ ⊤) :
     Tendsto (fun x : ℝ≥0 => (x : ℝ≥0∞) ^ 2 * ν {z | (x : ℝ≥0∞) ≤ ‖z‖ₑ}) atTop (𝓝 0) := by
   have hmeas : ∀ x : ℝ≥0, MeasurableSet {z : E | (x : ℝ≥0∞) ≤ ‖z‖ₑ} := fun x =>
-    measurableSet_le measurable_const measurable_enorm
+    measurableSet_le measurable_const measurable_eNorm
   have hle : ∀ x : ℝ≥0, (x : ℝ≥0∞) ^ 2 * ν {z | (x : ℝ≥0∞) ≤ ‖z‖ₑ} ≤
       ∫⁻ z, {z : E | (x : ℝ≥0∞) ≤ ‖z‖ₑ}.indicator (fun z => ‖z‖ₑ ^ 2) z ∂ν := fun x => by
     rw [← lintegral_indicator_const (hmeas x)]
@@ -663,13 +663,13 @@ theorem tendsto_sq_mul_measure_le_enorm {E : Type*} [NormedAddCommGroup E] [Meas
     have h0 : (0 : ℝ≥0∞) = ∫⁻ _, 0 ∂ν := by simp
     rw [h0]
     refine tendsto_lintegral_filter_of_dominated_convergence (fun z => ‖z‖ₑ ^ 2)
-      (Eventually.of_forall fun x => (measurable_enorm.pow_const 2).indicator (hmeas x))
+      (Eventually.of_forall fun x => (measurable_eNorm.pow_const 2).indicator (hmeas x))
       (Eventually.of_forall fun x => ae_of_all _ fun z => Set.indicator_le_self _ _ _) hν2
       (ae_of_all _ fun z => ?_)
     refine tendsto_const_nhds.congr' ?_
     filter_upwards [eventually_gt_atTop (‖z‖₊)] with x hx
     refine (Set.indicator_of_notMem ?_ _).symm
-    simp only [Set.mem_ofPred_eq, not_le, enorm]
+    simp only [Set.mem_ofPred_eq, not_le]
     exact_mod_cast hx
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun _ => zero_le) hle
 
@@ -696,7 +696,7 @@ theorem eventually_sq_mul_measure_lt_enorm_le_of_weakConv {E : Type*} [NormedAdd
   obtain ⟨x₀, hx₀⟩ := eventually_atTop.1
     ((ENNReal.tendsto_nhds_zero.1 (tendsto_sq_mul_measure_le_enorm hν2)) (ε / 2) hε2)
   refine ⟨x₀, fun x hx => ?_⟩
-  have hF : IsClosed {z : E | (x : ℝ≥0∞) ≤ ‖z‖ₑ} := isClosed_le continuous_const continuous_enorm
+  have hF : IsClosed {z : E | (x : ℝ≥0∞) ≤ ‖z‖ₑ} := isClosed_le continuous_const continuous_eNorm
   have hlim := hY.limsup_measure_le_of_isClosed hF
   have hxt : ((x : ℝ≥0∞) ^ 2) ≠ ⊤ := ENNReal.pow_ne_top ENNReal.coe_ne_top
   have hlt : limsup (fun n => (x : ℝ≥0∞) ^ 2 * μ {ω | Y n ω ∈ {z : E | (x : ℝ≥0∞) ≤ ‖z‖ₑ}})
@@ -759,7 +759,7 @@ theorem enorm_sub_integral_le {P : Measure 𝒳} {G : 𝒳 → ℝ} (hGi : Integ
   have h := abs_empProc_le_envelope hGi hf (fun _ : Fin 1 => z)
   simp only [empProc, Nat.cast_one, Real.sqrt_one, inv_one, one_mul, Finset.univ_unique,
     Finset.sum_singleton] at h
-  rw [Real.enorm_eq_ofReal_abs]
+  rw [Real.eNorm_eq_ofReal_abs]
   exact ENNReal.ofReal_le_ofReal h
 
 /-- **Lemma 2.3.9 for the empirical process** (van der Vaart and Wellner (2023), p. 177, second
@@ -939,7 +939,7 @@ theorem exists_eventually_lintegral_empProcSup_pairDiff_le_of_weakConv
       rw [integral_sub (hi𝓖 f hf) (hi𝓖 g hg)]
       ring
     rw [heq, two_mul]
-    exact enorm_sub_le.trans (add_le_add (hle f hf) (hle g hg))
+    exact eNorm_sub_le.trans (add_le_add (hle f hf) (hle g hg))
   · intro x hx η hη
     obtain ⟨δ, hδ, hev⟩ := haec x hx η hη
     refine ⟨δ, hδ, hev.mono fun n hn => (measure_mono fun ω hω => ?_).trans hn⟩

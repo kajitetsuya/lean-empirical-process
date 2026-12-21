@@ -104,8 +104,8 @@ theorem msCov_cauchy {f : E2 → ℝ → ℝ} (hfm : Measurable (Function.uncurr
   have hgt : Measurable (fun v : E2 ↦ ⟪v, t⟫) := (continuous_id.inner continuous_const).measurable
   have hg : Measurable g := by
     refine (hfm.comp (measurable_id.prodMk measurable_const)).mul ?_
-    exact measurable_const.mul (((hgs.min hgt).sub (hgs.min measurable_const)).sub
-      (measurable_const.min hgt))
+    exact measurable_const.mul (((hgs.min hgt).sub (hgs.min (measurable_const (a := (0 : ℝ))))).sub
+      ((measurable_const (a := (0 : ℝ))).min hgt))
   have hx : Measurable (fun z : Bool × ℝ × E2 ↦ z.2.2) := measurable_snd.comp measurable_snd
   have hQ : cauchyMsLaw.map (fun z : Bool × ℝ × E2 ↦ z.2.2) = cauchyFeatureLaw :=
     observedLaw_feature_map _ _ _ _
@@ -217,8 +217,8 @@ theorem exists_measurable_cauchySample :
         (n : ℝ)⁻¹ * ∑ i : Fin n, msTiltCrit 0 θ (x i))
       (fun _ ↦ measurable_const) (fun k _ ↦ hdΘ k) (fun k ↦ ?_)
       (fun x θ hθ τ hτ ↦ ?_) (fun x ↦ ⟨1, ?_⟩) (ermBootTol_pos n)
-    · exact measurable_const.mul (Finset.measurable_sum _ fun i _ ↦
-        (measurable_msTiltCrit 0 (d k)).comp (measurable_pi_apply _))
+    · exact measurable_const.mul (Finset.measurable_sum (Finset.univ : Finset (Fin n)) fun i _ ↦
+        (measurable_msTiltCrit 0 (d k)).comp (measurable_pi_apply i))
     · obtain ⟨u, -, hu⟩ := hdapprox θ hθ
       obtain ⟨j, hj⟩ := (eventually_all.2 fun i : Fin n ↦ hu (x i)).exists
       refine ⟨u j, ?_⟩

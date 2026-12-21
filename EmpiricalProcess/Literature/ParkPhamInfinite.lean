@@ -417,7 +417,7 @@ theorem multisetFamilyCoverCostBound_of_multisetMeanBound {A : ℝ} {K : ℕ} {c
   have hsmall : IsMultisetSmall (A * N) μ F := by
     by_contra hns
     have hΛ : Λ.Nonempty := by
-      rw [nonempty_iff_ne_empty]
+      rw [← Finset.ne_empty_iff_nonempty]
       rintro rfl
       simp [hEdef, sampleSupMean, sampleSup] at hE
     have hτ : ∀ r : Ω → ℕ, ∃ l ∈ Λ, multisetSup Λ r = ∑ x, (r x : ℝ≥0) * l x :=
@@ -569,7 +569,7 @@ lemma empZ_le_empZ_add {N : ℕ} (hN : 0 < N) {f f' : T → ℝ≥0} {δ : ℝ}
 lemma measurable_empZ [MeasurableSpace T] {N : ℕ} {g : T → ℝ≥0} (hg : Measurable g) :
     Measurable (empZ N g) := by
   unfold empZ
-  exact measurable_const.mul (Finset.measurable_sum _ fun i _ =>
+  exact measurable_const.mul (Finset.measurable_sum Finset.univ fun i _ =>
     measurable_coe_nnreal_real.comp (hg.comp (measurable_pi_apply i)))
 
 /-- The supremum over a finite class of measurable functions is measurable. -/

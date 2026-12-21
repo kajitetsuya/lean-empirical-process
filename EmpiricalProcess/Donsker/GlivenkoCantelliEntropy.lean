@@ -100,7 +100,7 @@ variable {𝒳 : Type*} [MeasurableSpace 𝒳]
 /-! ### Definitions -/
 
 /-- The truncated class `𝓕_M = {f 1{F ≤ M} : f ∈ 𝓕}` (p. 186). -/
-def truncClass (𝓕 : Set (𝒳 → ℝ)) (F : 𝒳 → ℝ) (M : ℝ) : Set (𝒳 → ℝ) :=
+noncomputable def truncClass (𝓕 : Set (𝒳 → ℝ)) (F : 𝒳 → ℝ) (M : ℝ) : Set (𝒳 → ℝ) :=
   (fun f => {z | F z ≤ M}.indicator f) '' 𝓕
 
 /-- **The random `L₁` entropy condition** (p. 186): for every `ε, δ > 0`,
@@ -127,10 +127,10 @@ theorem HasRandomL1Entropy.mono {P : Measure 𝒳} {𝓕 𝓖 : Set (𝒳 → �
 theorem eLpNorm_one_empiricalMeasure {n : ℕ} (hn : 0 < n) (x : Fin n → 𝒳) {f : 𝒳 → ℝ}
     (hf : Measurable f) :
     eLpNorm f 1 (empiricalMeasure x) = ENNReal.ofReal ((n : ℝ)⁻¹ * ∑ i, |f (x i)|) := by
-  rw [eLpNorm_one_eq_lintegral_enorm, lintegral_empiricalMeasure x hf.enorm,
+  rw [eLpNorm_one_eq_lintegral_eNorm, lintegral_empiricalMeasure x hf.eNorm,
     ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_inv_of_pos (by exact_mod_cast hn),
     ENNReal.ofReal_natCast, ENNReal.ofReal_sum_of_nonneg fun i _ => abs_nonneg _]
-  · simp only [Real.enorm_eq_ofReal_abs]
+  · simp only [Real.eNorm_eq_ofReal_abs]
   · exact hf.aestronglyMeasurable
 
 variable {α : Type*} [MeasurableSpace α]
@@ -199,7 +199,7 @@ theorem symmetrizedSup_le_of_net {n : ℕ} (hn : 0 < n) (x : Fin n → 𝒳) {�
     rw [← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun i _ => by ring
   show ‖(n : ℝ)⁻¹ * ∑ i, boolSign (e i) * f (x i)‖ₑ ≤ _
-  rw [Real.enorm_eq_ofReal_abs]
+  rw [Real.eNorm_eq_ofReal_abs]
   refine ENNReal.ofReal_le_ofReal ?_
   have hinv : (0 : ℝ) ≤ (n : ℝ)⁻¹ := by positivity
   rw [abs_mul, abs_of_nonneg hinv, hsplit]
@@ -307,7 +307,7 @@ theorem symmetrizedSup_le_of_abs_le {n : ℕ} (hn : 0 < n) {𝓑 : Set (𝒳 →
   unfold symmetrizedSup
   refine iSup₂_le fun f hf => ?_
   show ‖(n : ℝ)⁻¹ * ∑ i, boolSign (e i) * f (x i)‖ₑ ≤ _
-  rw [Real.enorm_eq_ofReal_abs]
+  rw [Real.eNorm_eq_ofReal_abs]
   refine ENNReal.ofReal_le_ofReal ?_
   have hnR : (0 : ℝ) < n := by exact_mod_cast hn
   have hsgn : ∀ i, |boolSign (e i)| = 1 := fun i => by cases e i <;> simp [boolSign]
@@ -493,7 +493,7 @@ theorem empiricalSup_eq_ofReal (P : Measure 𝒳) [IsProbabilityMeasure P] {𝓑
         (BoundedDifference.abs_empProc_le (h𝓑m g g.2) (hr g g.2) y) (by positivity)⟩
   have hterm : ∀ f : 𝒳 → ℝ, ‖(n : ℝ)⁻¹ * ∑ i, (f (y i) - ∫ z, f z ∂P)‖ₑ =
       ENNReal.ofReal ((√n)⁻¹ * |empProc P f y|) := fun f => by
-    rw [Real.enorm_eq_ofReal_abs]
+    rw [Real.eNorm_eq_ofReal_abs]
     congr 1
     rw [empProc, abs_mul, abs_mul, abs_of_nonneg (inv_nonneg.2 (Nat.cast_nonneg n)),
       abs_of_nonneg (inv_nonneg.2 (Real.sqrt_nonneg _)), ← mul_assoc, ← mul_inv,
@@ -529,7 +529,7 @@ theorem ae_tendsto_empiricalSup_of_bounded (P : Measure 𝒳) [IsProbabilityMeas
     rw [hT]
     refine Measurable.iSup fun g => continuous_abs.measurable.comp ?_
     unfold empProc
-    exact measurable_const.mul (Finset.measurable_sum _ fun i _ =>
+    exact measurable_const.mul (Finset.measurable_sum Finset.univ fun i _ =>
       ((h𝓑m g g.2).comp (measurable_pi_apply i)).sub measurable_const)
   have hT0 : ∀ n y, 0 ≤ T n y := fun n y => by
     rw [hT]; exact Real.iSup_nonneg fun g => abs_nonneg _
@@ -567,7 +567,7 @@ theorem ae_tendsto_empiricalSup_of_bounded (P : Measure 𝒳) [IsProbabilityMeas
     set κ : ℝ := t ^ 2 / (2 * M ^ 2) with hκdef
     have hκ : 0 < κ := by positivity
     refine ae_eventually_notMem (ne_top_of_le_ne_top (b := ∑' n : ℕ,
-      ENNReal.ofReal (2 * Real.exp (n * -κ))) ?_ (ENNReal.tsum_le_tsum fun n => ?_))
+      ENNReal.ofReal (2 * Real.exp (n * -κ))) ?_ (tsum_le_tsum fun n => ?_))
     · rw [← ENNReal.ofReal_tsum_of_nonneg (fun n => by positivity)
         ((Real.summable_exp_nat_mul_iff.2 (neg_neg_of_pos hκ)).mul_left 2)]
       exact ENNReal.ofReal_ne_top
@@ -662,11 +662,11 @@ theorem empiricalSup_le_indicator_add (P : Measure 𝒳) {𝓕 : Set (𝒳 → �
     gcongr
     exact (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i _ => hbd (y i))
   rw [hdecomp]
-  refine (enorm_add_le _ _).trans (add_le_add ?_ ?_)
+  refine (eNorm_add_le _ _).trans (add_le_add ?_ ?_)
   · exact le_iSup₂_of_le (f := fun g (_ : g ∈ (fun f => A.indicator f) '' 𝓕) =>
       ‖(n : ℝ)⁻¹ * ∑ i, (g (y i) - ∫ z, g z ∂P)‖ₑ) (A.indicator f) (mem_image_of_mem _ hf)
       le_rfl
-  · rw [Real.enorm_eq_ofReal_abs]
+  · rw [Real.eNorm_eq_ofReal_abs]
     exact ENNReal.ofReal_le_ofReal hrest
 
 /-- A sequence dominated, for every `k`, by `vₖ + wₖ` with `vₖ → 0` and `wₖ → cₖ`, `cₖ → 0`,
@@ -860,7 +860,7 @@ theorem enorm_mean_le_empiricalSup_of_tendsto (P : Measure 𝒳) {𝓖 : Set (�
     ‖(n : ℝ)⁻¹ * ∑ i, (f (y i) - ∫ z, f z ∂P)‖ₑ ≤ empiricalSup P 𝓖 n y := by
   have ht : Tendsto (fun m => ‖(n : ℝ)⁻¹ * ∑ i, (g m (y i) - ∫ z, g m z ∂P)‖ₑ) atTop
       (𝓝 ‖(n : ℝ)⁻¹ * ∑ i, (f (y i) - ∫ z, f z ∂P)‖ₑ) :=
-    (continuous_enorm.tendsto _).comp (tendsto_const_nhds.mul
+    (continuous_eNorm.tendsto _).comp (tendsto_const_nhds.mul
       (tendsto_finsetSum _ fun i _ => (hpt (y i)).sub hint))
   exact le_of_tendsto' ht fun m => le_iSup₂_of_le (f := fun h (_ : h ∈ 𝓖) =>
     ‖(n : ℝ)⁻¹ * ∑ i, (h (y i) - ∫ z, h z ∂P)‖ₑ) (g m) (hg m) le_rfl
@@ -886,7 +886,7 @@ theorem ofReal_abs_empDev_eq (P : Measure 𝒳) {n : ℕ} (hn : 0 < n) (f : 𝒳
     (ω : ℕ → 𝒳) :
     ENNReal.ofReal |empDev P canonSample n f ω| =
       ‖(n : ℝ)⁻¹ * ∑ i : Fin n, (f (ω i) - ∫ z, f z ∂P)‖ₑ := by
-  rw [Real.enorm_eq_ofReal_abs]
+  rw [Real.eNorm_eq_ofReal_abs]
   congr 2
   unfold empDev canonSample
   rw [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
@@ -1086,7 +1086,8 @@ theorem hasRandomL1Entropy_of_forall_lpPackingNumber_le (P : Measure 𝒳) {𝓕
   refine tendsto_const_nhds.congr' ?_
   filter_upwards [hev] with n hn
   symm
-  convert measure_empty (μ := Measure.pi fun _ : Fin n => P)
+  refine Eq.trans ?_ (measure_empty (μ := Measure.pi fun _ : Fin n => P))
+  apply congrArg (fun s => (Measure.pi fun _ : Fin n => P) s)
   ext x
   simp only [mem_ofPred_eq, mem_empty_iff_false, iff_false, not_lt]
   calc (lpPackingNumber 1 (empiricalMeasure x) (ENNReal.ofReal ε) 𝓕 : ℝ≥0∞)

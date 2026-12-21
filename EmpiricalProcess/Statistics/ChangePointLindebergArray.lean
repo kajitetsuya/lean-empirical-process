@@ -123,7 +123,9 @@ private theorem integral_quadTilt_sq {g : 𝒳 → ℝ} (hg2 : MemLp g 2 P) (hg0
 private theorem memLp_quadTilt {g : 𝒳 → ℝ} (hg2 : MemLp g 2 P) (n : ℕ) :
     MemLp (fun x => 1 + g x / (2 * Real.sqrt n)) 2 P :=
   (memLp_const 1).add ((hg2.const_mul (2 * Real.sqrt n)⁻¹).ae_eq
-    (ae_of_all _ fun x => by simp only [div_eq_inv_mul]))
+    (ae_of_all _ fun x => by
+      change (2 * Real.sqrt n)⁻¹ * g x = g x / (2 * Real.sqrt n)
+      rw [div_eq_inv_mul]))
 
 /-- The quadratic-tilt array consists of probability measures when the slices `h(·, t)`,
 `t ∈ [0, 1]`, are square integrable and `P`-centred. -/
@@ -285,7 +287,7 @@ theorem ratSpikeIndex_injective (n : ℕ) : Function.Injective (ratSpikeIndex n)
   have h1 : ((((i : ℕ) : ℚ) + 1) / n : ℚ) = ((((j : ℕ) : ℚ) + 1) / n : ℚ) :=
     (Denumerable.eqv ℚ).injective hij
   have hn : (n : ℚ) ≠ 0 := by exact_mod_cast i.pos.ne'
-  rw [div_left_inj' hn, add_left_inj] at h1
+  rw [div_left_inj₀ hn, add_left_inj] at h1
   exact Fin.ext (by exact_mod_cast h1)
 
 /-- At most `K` grid times have index below `K`. -/
@@ -564,8 +566,8 @@ theorem tendsto_measure_pi_ratSpikeFun_sq :
             (if K ≤ m then Ico 0 (spikeWidth m) else ∅))
             fun i _ j _ hij => ratSpikeIndex_injective n hij).symm
       _ ≤ ∑' m, spikeUniform (if K ≤ m then Ico 0 (spikeWidth m) else ∅) :=
-          ENNReal.sum_le_tsum _
-      _ ≤ ∑' m : ℕ, (2⁻¹ : ℝ≥0∞) ^ K * (2⁻¹ : ℝ≥0∞) ^ m := ENNReal.tsum_le_tsum hf
+          sum_le_tsum _
+      _ ≤ ∑' m : ℕ, (2⁻¹ : ℝ≥0∞) ^ K * (2⁻¹ : ℝ≥0∞) ^ m := tsum_le_tsum hf
       _ = (2⁻¹ : ℝ≥0∞) ^ K * 2 := by
           rw [ENNReal.tsum_mul_left, ENNReal.tsum_geometric, ENNReal.one_sub_inv_two, inv_inv]
       _ ≤ η := hK1.le
@@ -628,7 +630,7 @@ theorem tendstoInMeasure_stepApprox_ratSpikeFun :
       simp only [ν, Measure.prod_prod]
       calc ∑' k, spikeUniform (Ico 0 (spikeWidth k)) * spikeUniform (S n k)
           ≤ ∑' k : ℕ, (2⁻¹ : ℝ≥0∞) ^ k * ENNReal.ofReal (1 / n) := by
-            refine ENNReal.tsum_le_tsum fun k => mul_le_mul' ?_
+            refine tsum_le_tsum fun k => mul_le_mul' ?_
               (spikeUniform_natCeil_div_eq_le hn _)
             refine (spikeUniform_spikeSet_le k).trans ?_
             exact mul_le_of_le_one_right' (pow_le_one₀ zero_le (by norm_num))

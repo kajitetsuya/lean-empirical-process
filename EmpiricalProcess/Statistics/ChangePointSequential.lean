@@ -795,7 +795,7 @@ theorem integral_prod_natCeil_eq_of_integrable {n : ℕ} (hn : 0 < n) {G : 𝒳 
   have hci : Integrable (fun z : 𝒳 × ℝ => G z.1 (⌈(n : ℝ) * z.2⌉₊ / n)) ν₂ := by
     refine ⟨hcm.aestronglyMeasurable, ?_⟩
     rw [hasFiniteIntegral_def]
-    have := lintegral_prod_natCeil_eq (P := P) hn (F := fun x t => ‖G x t‖ₑ) hG.enorm
+    have := lintegral_prod_natCeil_eq (P := P) hn (F := fun x t => ‖G x t‖ₑ) hG.eNorm
     exact (le_of_eq this).trans_lt (ENNReal.mul_lt_top (ENNReal.inv_lt_top.2
       (by exact_mod_cast hn)) (ENNReal.sum_lt_top.2 fun i _ => (hGi i).2))
   have hp := integral_prod_natCeil_eq (P := P) hn (G := fun x t => max (G x t) 0)
@@ -1214,7 +1214,7 @@ theorem exists_weakConv_seqEmpProcPi_changePointArray_ratHalfLine :
   -- the law, the score and the path
   set P : Measure ℝ := (2 : ℝ≥0∞)⁻¹ • (Measure.dirac 0 + Measure.dirac 1) with hPdef
   have hP : IsProbabilityMeasure P := ⟨by
-    simp only [P, Measure.smul_apply, Measure.add_apply, measure_univ, smul_eq_mul]
+    simp only [P, _root_.smul_apply, _root_.add_apply, measure_univ, smul_eq_mul]
     rw [one_add_one_eq_two, ENNReal.inv_mul_cancel two_ne_zero ENNReal.ofNat_ne_top]⟩
   set g : ℝ → ℝ := fun x => if x ≤ 1 / 2 then -1 else 1 with hgdef
   have hgm : Measurable g := measurable_const.ite measurableSet_Iic measurable_const

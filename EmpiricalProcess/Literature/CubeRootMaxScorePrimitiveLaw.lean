@@ -508,15 +508,12 @@ private theorem measurable_boundary_quotient (k : Kernel (E × ℝ) ℝ)
         kernelCDF k (v, -⟪v, θ0⟫) 0) / (1 / ((n : ℝ) + 1))) := by
   have ha : Measurable (fun v : E ↦ (v, -⟪v, θ0⟫)) :=
     measurable_id.prodMk (continuous_id.inner continuous_const).neg.measurable
-  have h1 : Measurable (fun v : E ↦
-      kernelCDF k (v, -⟪v, θ0⟫) (1 / ((n : ℝ) + 1))) :=
-    (measurable_kernelCDF k).comp (ha.prodMk measurable_const)
-  have h0k : Measurable (fun p : E × ℝ ↦ k p (Iic (0 : ℝ))) :=
-    Kernel.measurable_coe k measurableSet_Iic
-  have h0 : Measurable (fun v : E ↦ kernelCDF k (v, -⟪v, θ0⟫) 0) := by
+  have hm (r : ℝ) : Measurable (fun v : E ↦ kernelCDF k (v, -⟪v, θ0⟫) r) := by
+    have hkr : Measurable (fun p : E × ℝ ↦ k p (Iic r)) :=
+      Kernel.measurable_coe k measurableSet_Iic
     simpa only [kernelCDF, cdf_eq_real, measureReal_def, Function.comp_def] using
-      h0k.ennreal_toReal.comp ha
-  exact (measurable_const.mul (h1.sub h0)).div_const _
+      hkr.ennreal_toReal.comp ha
+  exact ((hm (1 / ((n : ℝ) + 1))).sub (hm 0) |>.const_mul 2).div_const (1 / ((n : ℝ) + 1))
 
 /-- A measurable version of the actual error-CDF boundary slope is DERIVED
 from forward quotients. Only selected actual CDF C1 is assumed on full feature

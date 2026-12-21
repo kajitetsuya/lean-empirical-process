@@ -289,7 +289,7 @@ theorem weakConv_argmax_of_eventually {H : Type*} [TopologicalSpace H] [Measurab
     _ ≤ P {ω | hl ω ∈ F ∪ Kᶜ} + ENNReal.ofReal (ε / 2) := add_le_add hlem hout
     _ ≤ P (hl ⁻¹' F) + P {ω | hl ω ∉ K} + ENNReal.ofReal (ε / 2) := by
         gcongr
-        exact (measure_mono fun ω hω => hω).trans (measure_union_le _ _)
+        exact measure_union_le (hl ⁻¹' F) {ω | hl ω ∉ K}
     _ ≤ P (hl ⁻¹' F) + ENNReal.ofReal (ε / 2) + ENNReal.ofReal (ε / 2) := by gcongr
     _ = P (hl ⁻¹' F) + ε := by
         rw [add_assoc, ← ENNReal.ofReal_add hε2.le hε2.le, add_halves, ENNReal.ofReal_coe_nnreal]
@@ -348,9 +348,9 @@ theorem weakConv_argmax_add_drift_of_uniform {T : Type*} [TopologicalSpace T]
     hltight hntight hnear
   · intro K hK
     filter_upwards [hqb K hK] with i hi ω t
-    rw [lp.coeFn_add, Pi.add_apply, hGK K hK, CubeRoot.toLInf_apply hi]
+    rw [FunLike.coe_add, Pi.add_apply, hGK K hK, CubeRoot.toLInf_apply hi]
   · intro K hK ω t
-    rw [lp.coeFn_add, Pi.add_apply, hGK' K hK, CubeRoot.toLInf_apply (hq'b K hK)]
+    rw [FunLike.coe_add, Pi.add_apply, hGK' K hK, CubeRoot.toLInf_apply (hq'b K hK)]
   · intro K hK
     exact (continuous_id.add continuous_const).measurable.comp_aemeasurable (hGK'm K hK)
   · intro K hK

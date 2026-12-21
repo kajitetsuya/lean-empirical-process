@@ -609,11 +609,16 @@ of the limit. -/
 example : Tendsto (fun n => halfJumpMarginal
       ⟨rightJumpTime n, Ioo_subset_Icc_self (rightJumpTime_mem n).1⟩) atTop
     (𝓝 (halfJumpMarginal ⟨1 / 2, by norm_num, by norm_num⟩)) :=
-  weakConv_rightJumpNet.tendsto_marginal_limits (t := fun _ => ⟨1 / 2, by norm_num, by norm_num⟩)
+  weakConv_rightJumpNet.tendsto_marginal_limits (k := 1)
+    (P := fun n => halfJumpMarginal ⟨rightJumpTime n, Ioo_subset_Icc_self (rightJumpTime_mem n).1⟩)
+    (Q := halfJumpMarginal ⟨1 / 2, by norm_num, by norm_num⟩)
+    (t := fun _ => ⟨1 / 2, by norm_num, by norm_num⟩)
     (s := fun n _ => ⟨rightJumpTime n, Ioo_subset_Icc_self (rightJumpTime_mem n).1⟩)
     (fun _ => tendsto_subtype_rng.2 tendsto_rightJumpTime)
     (fun n _ => Or.inl (Subtype.coe_lt_coe.1 (rightJumpTime_mem n).2.2))
-    (fun n => weakConv_rightJumpNet_marginal _ fun _ => (rightJumpTime_mem n).2.2.ne') rfl
+    (fun n => weakConv_rightJumpNet_marginal
+      (fun _ : Fin 1 => ⟨rightJumpTime n, Ioo_subset_Icc_self (rightJumpTime_mem n).1⟩)
+      fun _ => (rightJumpTime_mem n).2.2.ne') rfl
 
 /-- **The strict approach `sⁿ > t` is needed** in `WeakConv.tendsto_marginal_limits`: at
 `t = 1/2` the marginals of the jumps at `1/2 + 1/(n + 8)` converge weakly to `δ₀`. -/

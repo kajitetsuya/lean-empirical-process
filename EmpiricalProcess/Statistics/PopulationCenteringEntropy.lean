@@ -54,7 +54,7 @@ private theorem packing_intervalConstants_le (Q : Measure X) {M : ℝ} (hM : 0 �
     funext x
     have hx := congrFun h x
     change f x / M = g x / M at hx
-    exact (div_left_inj' hM0).1 hx
+    exact (div_left_inj₀ hM0).1 hx
   refine iSup_le fun S => iSup_le fun hS => iSup_le fun hsep => ?_
   rw [← hinj.injOn.encard_image]
   refine le_iSup_of_le (v '' S) (le_iSup_of_le ?_ (le_iSup_of_le ?_ le_rfl))
@@ -73,7 +73,7 @@ private theorem packing_intervalConstants_le (Q : Measure X) {M : ℝ} (hM : 0 �
       simp only [v, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
       field_simp [hM0]
     change ε * ENNReal.ofReal M < eLpNorm (f - g) 2 Q at h
-    rw [he, eLpNorm_const_smul, Real.enorm_eq_ofReal hM] at h
+    rw [he, eLpNorm_const_smul, Real.eNorm_eq_ofReal hM] at h
     rw [mul_comm ε (ENNReal.ofReal M)] at h
     exact (ENNReal.mul_lt_mul_iff_right (ENNReal.ofReal_pos.2 hMp).ne'
       ENNReal.ofReal_ne_top).1 h

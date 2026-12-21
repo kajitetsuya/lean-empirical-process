@@ -395,7 +395,7 @@ theorem cdf_lt_of_hasDerivAt_pos {P : Measure ℝ} [IsProbabilityMeasure P] {f t
   have hev : ∀ᶠ y in 𝓝[≠] t, 0 < slope (cdf P) t y := hs.eventually (lt_mem_nhds hf)
   constructor
   · have hl : ∀ᶠ y in 𝓝[<] t, 0 < slope (cdf P) t y :=
-      hev.filter_mono (nhdsWithin_mono _ fun y (hy : y < t) => ne_of_lt hy)
+      hev.filter_mono (nhdsWithin_mono _ (show Iio t ⊆ {t}ᶜ from fun _ hy => ne_of_lt hy))
     obtain ⟨y, hy, hyI⟩ := (hl.and (Ioo_mem_nhdsLT (show t - ε < t by linarith))).exists
     rw [slope_def_field] at hy
     have hyt : y - t < 0 := sub_neg.2 hyI.2
@@ -406,7 +406,7 @@ theorem cdf_lt_of_hasDerivAt_pos {P : Measure ℝ} [IsProbabilityMeasure P] {f t
       linarith
     linarith [(cdf P).mono hyI.1.le]
   · have hr : ∀ᶠ y in 𝓝[>] t, 0 < slope (cdf P) t y :=
-      hev.filter_mono (nhdsWithin_mono _ fun y (hy : t < y) => ne_of_gt hy)
+      hev.filter_mono (nhdsWithin_mono _ (show Ioi t ⊆ {t}ᶜ from fun _ hy => ne_of_gt hy))
     obtain ⟨y, hy, hyI⟩ := (hr.and (Ioo_mem_nhdsGT (show t < t + ε by linarith))).exists
     rw [slope_def_field, div_pos_iff_of_pos_right (sub_pos.2 hyI.1)] at hy
     linarith [(cdf P).mono hyI.2.le]

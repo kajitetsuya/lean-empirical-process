@@ -445,7 +445,7 @@ theorem measurable_iSup_enorm_sub_integral_of_pointwise {P : Measure 𝒳} {𝓕
     funext fun z => iSup_enorm_sub_integral_eq_of_pointwise h𝓖𝓕
       (fun f hf => (h𝓕m f hf).aestronglyMeasurable) happrox hGi hG z
   rw [heq]
-  exact Measurable.biSup _ h𝓖c fun g hg => ((h𝓕m g (h𝓖𝓕 hg)).sub_const _).enorm
+  exact Measurable.biSup _ h𝓖c fun g hg => ((h𝓕m g (h𝓖𝓕 hg)).sub_const _).eNorm
 
 /-- **Corollary 2.3.13, second assertion** (p. 179: "if `‖Pf‖_𝓕 < ∞`, then `𝓕` possesses an
 envelope function `F` with `P(F > x) = o(x⁻²)`"), from the weak second moment of
@@ -478,7 +478,7 @@ theorem exists_envelope_tendsto_sq_mul_measure_lt_of_weakMoment {P : Measure �
     simp only [Pi.add_apply]
     linarith
   · have h1 : |f z - ∫ y, f y ∂P| ≤ (W z).toReal := by
-      rw [← Real.norm_eq_abs, ← toReal_enorm]
+      rw [← Real.norm_eq_abs, ← toReal_eNorm]
       exact ENNReal.toReal_mono (hWne z) (le_iSup₂_of_le f hf le_rfl)
     have h2 : |∫ y, f y ∂P| ≤ r :=
       (abs_integral_le_integral_of_envelope hGi hG hf).trans (le_abs_self _)

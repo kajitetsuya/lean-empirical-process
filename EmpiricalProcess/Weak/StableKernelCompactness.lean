@@ -153,6 +153,13 @@ section Compactness
 variable {Ω D : Type*} [mΩ : MeasurableSpace Ω] [TopologicalSpace D] [PolishSpace D]
   [MeasurableSpace D] [BorelSpace D]
 
+private lemma integral_disintegrated {U V : Type*} [MeasurableSpace U] [MeasurableSpace V]
+    (R : Measure (U × V)) [IsFiniteMeasure R] (η : Kernel U V) [IsMarkovKernel η]
+    (h : R.fst ⊗ₘ η = R) (g : U × V → ℝ) (hg : Integrable g R) :
+    (∫ y, ∫ x, g (y, x) ∂(η y) ∂R.fst) = ∫ p, g p ∂R := by
+  have hi : Integrable g (R.fst ⊗ₘ η) := by rw [h]; exact hg
+  exact (Measure.integral_compProd hi).symm.trans (by rw [h])
+
 /-- **Problem 1.15.4** (pp. 119–120; Häusler and Luschgy (2015), Theorem 2.7): for a probability
 measure `ν` on an arbitrary measurable space `Ω` and a Polish space `D`, every sequence of Markov
 kernels from `Ω` into `D` whose averaged laws `∫ κₙ(ω) dν(ω)` form a tight set has a subsequence
@@ -298,11 +305,9 @@ theorem markovKernelSeqCompact (ν : Measure Ω) [IsProbabilityMeasure ν] :
       _ = ∫ y, ∫ x, w₁ y * f x ∂(η y) ∂((R : Measure (Y × D)).fst) := by
           rw [hRfst]
           exact integral_congr_ae (ae_of_all _ fun y => (integral_const_mul _ _).symm)
-      _ = ∫ p, w₁ p.1 * f p.2 ∂((R : Measure (Y × D)).fst ⊗ₘ η) :=
-          (Measure.integral_compProd (by
-            rw [Measure.disintegrate (R : Measure (Y × D)) η]; exact hFi _)).symm
-      _ = ∫ p, w₁ p.1 * f p.2 ∂(R : Measure (Y × D)) := by
-          rw [Measure.disintegrate (R : Measure (Y × D)) η]
+      _ = ∫ p, w₁ p.1 * f p.2 ∂(R : Measure (Y × D)) :=
+        integral_disintegrated (R : Measure (Y × D)) η
+          (Measure.disintegrate (R : Measure (Y × D)) η) (fun p => w₁ p.1 * f p.2) (hFi _)
   simp only [Kernel.comap_apply] at hlim ⊢
   rw [hlim]
   refine (tendsto_congr fun k => hseq (φ k)).2 ?_

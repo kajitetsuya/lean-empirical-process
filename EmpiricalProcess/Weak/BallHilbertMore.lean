@@ -148,7 +148,7 @@ theorem exists_outerExp_sub_innerExp_mul_le (f g : D →ᵇ ℝ) {ε : ℝ} (hε
   have hcomp := outerExp_sub_innerExp_comp_le (μ := μ i) U hU hφc hφM hδ0 hφ
   have hfg : (fun ω => φ fun j => U j ω) = fun ω => (f * g) (X i ω) := by
     funext ω
-    simp only [φ, U, Matrix.cons_val_zero, Matrix.cons_val_one, BoundedContinuousFunction.coe_mul,
+    simp only [φ, U, Matrix.cons_val_zero, Matrix.cons_val_one, FunLike.coe_mul,
       Pi.mul_apply, truncSym_eq (hfa _), truncSym_eq (hga _)]
   rw [hfg, Fin.sum_univ_two] at hcomp
   simpa [U] using hcomp
@@ -160,12 +160,12 @@ def asymptoticallyMeasurableSubalgebra : NonUnitalSubalgebra ℝ (D →ᵇ ℝ) 
   carrier := {f | Tendsto (fun i => outerExp (μ i) (fun ω => f (X i ω)) -
     innerExp (μ i) fun ω => f (X i ω)) l (𝓝 0)}
   zero_mem' := by
-    simp only [mem_ofPred_eq, BoundedContinuousFunction.coe_zero, Pi.zero_apply, innerExp,
+    simp only [mem_ofPred_eq, FunLike.coe_zero, Pi.zero_apply, innerExp,
       neg_zero, outerExp_const, sub_zero]
     exact tendsto_const_nhds
   add_mem' := by
     intro f g hf hg
-    simp only [mem_ofPred_eq, BoundedContinuousFunction.coe_add, Pi.add_apply] at hf hg ⊢
+    simp only [mem_ofPred_eq, FunLike.coe_add, Pi.add_apply] at hf hg ⊢
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
       (by simpa using hf.add hg) (fun i => ?_) fun i => ?_
     · exact (outerExp_sub_innerExp_comp_nonneg (μ := μ) (X := X) (f + g) i)
@@ -186,8 +186,8 @@ def asymptoticallyMeasurableSubalgebra : NonUnitalSubalgebra ℝ (D →ᵇ ℝ) 
     linarith [hC i]
   smul_mem' := by
     intro c f hf
-    simp only [mem_ofPred_eq, BoundedContinuousFunction.coe_smul,
-      smul_eq_mul] at hf ⊢
+    simp only [mem_ofPred_eq, FunLike.coe_smul,
+      Pi.smul_apply, smul_eq_mul] at hf ⊢
     have := hf.const_mul |c|
     rw [mul_zero] at this
     refine this.congr fun i => ?_
@@ -444,7 +444,7 @@ theorem ballSigma_le_iSup_comap_of_pointwise {T : Type*} {T₀ : Set T} (hT₀ :
   · intro hxy
     refine lp.norm_le_of_forall_le hc fun t => ?_
     obtain ⟨u, hu⟩ := hD t
-    rw [lp.coeFn_sub, Pi.sub_apply, Real.norm_eq_abs]
+    rw [FunLike.coe_sub, Pi.sub_apply, Real.norm_eq_abs]
     have hlim : Tendsto (fun m => |(x : LInf T) (u m) - (y : LInf T) (u m)|) atTop
         (𝓝 |(x : LInf T) t - (y : LInf T) t|) :=
       ((hu x x.2).sub (hu y y.2)).abs
@@ -561,7 +561,7 @@ theorem weakConv_iff_asymptoticallyFiniteDim_inner [CompleteSpace H] [l.NeBot] {
   have hnorm : AsymptoticallyTight μ (fun i ω => ‖X i ω‖) l := by
     refine asymptoticallyTight_of_forall_limsup_lt_abs_le fun ε hε => ?_
     obtain ⟨V, hV, hVl⟩ := hfd (ε / 2) 1 (half_pos hε) one_pos
-    have : CompleteSpace V := FiniteDimensional.complete ℝ V
+    have : CompleteSpace V := FiniteDimensional.completeSpace ℝ V
     set W : {V : Submodule ℝ H // FiniteDimensional ℝ V} := ⟨V, hV⟩
     let b := stdOrthonormalBasis ℝ V
     set n := Module.finrank ℝ V

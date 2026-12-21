@@ -580,7 +580,9 @@ theorem measure_iSup_empProc_ge_le_finite {f : Fin (K + 1) → 𝒳 → ℝ}
     set C : ℕ → Set (Fin n → 𝒳) := fun K => ⋂ M ≥ K, {y | mM M + s ≤ ZM M y} with hC
     have hCmono : Monotone C := fun K L hKL => by
       simp only [hC]
-      exact biInter_mono (fun k hk => le_trans hKL hk) fun _ _ => le_rfl
+      intro y hy
+      simp only [mem_iInter] at hy ⊢
+      exact fun k hk => hy k (le_trans hKL hk)
     have hsub : {y | m + t ≤ Z y} ⊆ ⋃ K, C K := by
       intro y hy
       have htend : Tendsto (fun M => ZM M y - mM M) atTop (𝓝 (Z y - m)) :=
@@ -596,7 +598,10 @@ theorem measure_iSup_empProc_ge_le_finite {f : Fin (K + 1) → 𝒳 → ℝ}
       _ ≤ ENNReal.ofReal (Bf w s) := iSup_le fun K => by
           refine ge_of_tendsto (hcontw s hs.le) ?_
           filter_upwards [eventually_ge_atTop K] with M hM
-          exact (measure_mono (biInter_subset_of_mem hM)).trans (hfin M s hs.le)
+          refine le_trans (measure_mono ?_) (hfin M s hs.le)
+          intro y hy
+          simp only [hC, mem_iInter] at hy
+          exact hy M hM
   -- let `s ↑ t`
   have hcont : ContinuousAt (fun s => ENNReal.ofReal (Bf w s)) t :=
     ENNReal.continuous_ofReal.continuousAt.comp
@@ -614,6 +619,37 @@ end FiniteL2
 section CountableL2
 
 variable {𝒳 : Type*} [MeasurableSpace 𝒳] {P : Measure 𝒳} [IsProbabilityMeasure P] {n : ℕ}
+
+private lemma measure_upper_tail_of_convergent {X : Type*} [MeasurableSpace X]
+    (μ : Measure X) (Zk : ℕ → X → ℝ) (Z : X → ℝ) (B : ℝ → ℝ) (m t : ℝ)
+    (hZk_tend : ∀ y, Tendsto (fun k => Zk k y) atTop (𝓝 (Z y)))
+    (hmk : Tendsto (fun k => ∫ y, Zk k y ∂μ) atTop (𝓝 m))
+    (hfin : ∀ k s, 0 ≤ s → μ {y | (∫ y', Zk k y' ∂μ) + s ≤ Zk k y} ≤ ENNReal.ofReal (B s)) :
+    ∀ s, 0 < s → s < t → μ {y | m + t ≤ Z y} ≤ ENNReal.ofReal (B s) := fun s hs hst => by
+  set C : ℕ → Set X := fun K => ⋂ k ≥ K, {y | (∫ y', Zk k y' ∂μ) + s ≤ Zk k y}
+    with hC
+  have hCmono : Monotone C := fun K L hKL => by
+    simp only [hC]
+    intro y hy
+    simp only [mem_iInter] at hy ⊢
+    exact fun k hk => hy k (le_trans hKL hk)
+  have hsub : {y | m + t ≤ Z y} ⊆ ⋃ K, C K := by
+    intro y hy
+    have htend : Tendsto (fun k => Zk k y - ∫ y', Zk k y' ∂μ) atTop (𝓝 (Z y - m)) :=
+      (hZk_tend y).sub hmk
+    have hev := htend.eventually (lt_mem_nhds (show s < Z y - m by
+      simp only [mem_ofPred_eq] at hy; linarith))
+    obtain ⟨K, hK⟩ := eventually_atTop.1 hev
+    refine mem_iUnion.2 ⟨K, mem_iInter₂.2 fun k hk => ?_⟩
+    have := hK k hk
+    simp only [mem_ofPred_eq]; linarith
+  calc μ {y | m + t ≤ Z y} ≤ μ (⋃ K, C K) := measure_mono hsub
+    _ = ⨆ K, μ (C K) := hCmono.measure_iUnion
+    _ ≤ ENNReal.ofReal (B s) := iSup_le fun K =>
+        le_trans (measure_mono (by
+        intro y hy
+        simp only [hC, mem_iInter] at hy
+        exact hy K le_rfl)) (hfin K s hs.le)
 
 /-- **Theorem 2.15.5** (Bousquet–Talagrand inequality, p. 366) for a countable class of
 measurable functions in `L₂(P)`, in the form of the hypothesis `Talagrand.BousquetBound`: for
@@ -721,26 +757,7 @@ theorem measure_iSup_empProc_ge_le (F : Set (𝒳 → ℝ)) (hF : F.Countable)
         (f := fun j : Fin (k + 1) => e j) (fun j => hFm _ (heF j)) (fun j => hFL2 _ (heF j)) hb
         (fun j => hFb _ (heF j)) (fun j => hvar _ (heF j)) hn hw hwk hs
   -- the limit
-  have hA : ∀ s, 0 < s → s < t → μ {y | m + t ≤ Z y} ≤ ENNReal.ofReal (B s) := fun s hs hst => by
-    set C : ℕ → Set (Fin n → 𝒳) := fun K => ⋂ k ≥ K, {y | (∫ y', Zk k y' ∂μ) + s ≤ Zk k y}
-      with hC
-    have hCmono : Monotone C := fun K L hKL => by
-      simp only [hC]
-      exact biInter_mono (fun k hk => le_trans hKL hk) fun _ _ => le_rfl
-    have hsub : {y | m + t ≤ Z y} ⊆ ⋃ K, C K := by
-      intro y hy
-      have htend : Tendsto (fun k => Zk k y - ∫ y', Zk k y' ∂μ) atTop (𝓝 (Z y - m)) :=
-        (hZk_tend y).sub hmk
-      have hev := htend.eventually (lt_mem_nhds (show s < Z y - m by
-        simp only [mem_ofPred_eq] at hy; linarith))
-      obtain ⟨K, hK⟩ := eventually_atTop.1 hev
-      refine mem_iUnion.2 ⟨K, mem_iInter₂.2 fun k hk => ?_⟩
-      have := hK k hk
-      simp only [mem_ofPred_eq]; linarith
-    calc μ {y | m + t ≤ Z y} ≤ μ (⋃ K, C K) := measure_mono hsub
-      _ = ⨆ K, μ (C K) := hCmono.measure_iUnion
-      _ ≤ ENNReal.ofReal (B s) := iSup_le fun K =>
-          (measure_mono (biInter_subset_of_mem (le_refl K))).trans (hfin K s hs.le)
+  have hA := measure_upper_tail_of_convergent μ Zk Z B m t hZk_tend hmk hfin
   -- let `s ↑ t`
   have hcont : ContinuousAt (fun s => ENNReal.ofReal (B s)) t :=
     ENNReal.continuous_ofReal.continuousAt.comp

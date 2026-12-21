@@ -80,8 +80,8 @@ theorem integral_sub_le_of_l1BracketSize_lt {P : Measure 𝒳} {l u : 𝒳 → �
   calc ∫ z, (u z - l z) ∂P ≤ ∫ z, ‖(u - l) z‖ ∂P :=
         integral_mono hi hi.norm fun z => by rw [Real.norm_eq_abs]; exact le_abs_self _
     _ = (eLpNorm (u - l) 1 P).toReal := by
-        rw [integral_norm_eq_lintegral_enorm hi.aestronglyMeasurable,
-          eLpNorm_one_eq_lintegral_enorm]
+        rw [integral_norm_eq_lintegral_eNorm hi.aestronglyMeasurable,
+          eLpNorm_one_eq_lintegral_eNorm]
         exact hi.aestronglyMeasurable
     _ ≤ ε := by
         rw [← ENNReal.toReal_ofReal hε]

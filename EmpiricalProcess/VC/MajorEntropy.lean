@@ -405,7 +405,7 @@ theorem lpPackingNumber_le_of_isVCMajor [IsProbabilityMeasure Q] {𝓕 : Set (α
             eLpNorm (fun _ : α => η) (ENNReal.ofReal r) Q := eLpNorm_add_le hp1
       _ = ENNReal.ofReal (2 * η) := by
           rw [eLpNorm_const_smul, eLpNorm_const' _ hp0 hptop, measure_univ, ENNReal.one_rpow,
-            mul_one, hLeq, Real.enorm_eq_ofReal hε'0.le, Real.enorm_eq_ofReal hη0.le,
+            mul_one, hLeq, Real.eNorm_eq_ofReal hε'0.le, Real.eNorm_eq_ofReal hη0.le,
             ← ENNReal.ofReal_mul hε'0.le, ← ENNReal.ofReal_add (by positivity) hη0.le]
           congr 1; rw [hη]; ring
   have hclose := lpPackingNumber_add_two_mul_le (r := ENNReal.ofReal r) hp1 (A := 𝓕) (B := 𝓖)

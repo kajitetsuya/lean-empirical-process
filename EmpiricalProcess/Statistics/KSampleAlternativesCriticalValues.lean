@@ -75,6 +75,11 @@ section SqSum
 
 variable {T : Type*} [Nonempty T]
 
+private lemma continuous_restrict_first {A B C : Type*} [TopologicalSpace A]
+    [TopologicalSpace B] [TopologicalSpace C] (f : A → B → C)
+    (hf : Continuous fun p : A × B => f p.1 p.2) (a : A) : Continuous (f a) := by
+  exact hf.comp (show Continuous (fun x : B => (a, x)) from continuous_const.prodMk continuous_id)
+
 /-- **The law of `∑_{j<k} 𝔾ⱼ²` for i.i.d. copies of a tight Gaussian law**: if `ν_P` is a tight
 Borel law on `ℓ^∞(T)` with centred Gaussian marginals `N(0, S c)`, then for every `k` there is a
 tight Borel law on `ℓ^∞(T)` whose marginal at `c = (t₁, …, t_d)` is the law of `∑_{j<k} Zⱼ²`
@@ -109,7 +114,8 @@ theorem exists_kSampleSqSum_limit_of_isTight {νP : Measure (LInf T)} [IsProbabi
     asymptoticallyTight_pi (X := fun j _ (ω : Fin (k + 1) → LInf T) => ω j) hATj
   have htight : AsymptoticallyTight μ (fun _ ω => kSampleChiSqMap u₀ ω) atTop :=
     hvec.comp_continuous (g := fun g => kSampleChiSqMap u₀ g)
-      (continuous_kSampleChiSqMap.comp (continuous_const.prodMk continuous_id))
+      (continuous_restrict_first (fun u (z : Fin (k + 1) → LInf T) => kSampleChiSqMap u z)
+        continuous_kSampleChiSqMap u₀)
   have hmarg : ∀ d (c : Fin d → T),
       WeakConv μ (fun _ ω => coordVec c (kSampleChiSqMap u₀ ω)) atTop
       ((Measure.pi fun _ : Fin k => multivariateGaussian 0 (S d c)).map kSampleSqSum) := by
@@ -131,6 +137,76 @@ theorem exists_kSampleSqSum_limit_of_isTight {νP : Measure (LInf T)} [IsProbabi
   exact ⟨ν, hν, htν, fun d c => map_coordVec_eq (hint d c)⟩
 
 end SqSum
+
+/-! ### The pairwise limit from the law of one bridge -/
+
+section PairLimit
+
+variable {I : Type*} {k : ℕ}
+
+/-- **The pairwise limit law from a tight Gaussian law**: if `ν_P` is a tight Borel law on
+`ℓ^∞(I)` with centred normal marginals `N(0, S c)`, then for every weight vector `u` there is a
+tight Borel law on `ℓ^∞(Fin k × Fin k × I)` whose marginal at `(iₐ, jₐ, tₐ)ₐ` is the law of
+`(u(jₐ) Z_{iₐ}(a) − u(iₐ) Z_{jₐ}(a))ₐ` for i.i.d. `Zⱼ ∼ N(0, S (tₐ)ₐ)` (the law of
+`kSamplePairMap u` of `k` i.i.d. copies of `𝔾 ∼ ν_P`). -/
+theorem exists_kSamplePairMap_limit_of_isTight [NeZero k] [Nonempty I]
+    {νP : Measure (LInf I)} [IsProbabilityMeasure νP]
+    (htP : ∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf I), IsCompact K ∧ ENNReal.ofReal (1 - ε) ≤ νP K)
+    {S : ∀ d : ℕ, (Fin d → I) → Matrix (Fin d) (Fin d) ℝ}
+    (hmP : ∀ d (c : Fin d → I), νP.map (coordVec c) = multivariateGaussian 0 (S d c))
+    (u : Fin k → ℝ) :
+    ∃ ν : Measure (LInf (Fin k × Fin k × I)), IsProbabilityMeasure ν ∧
+      (∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf (Fin k × Fin k × I)), IsCompact K ∧
+        ENNReal.ofReal (1 - ε) ≤ ν K) ∧
+      ∀ d (c : Fin d → Fin k × Fin k × I), ν.map (coordVec c) =
+        (Measure.pi fun _ : Fin k => multivariateGaussian 0 (S d fun a => (c a).2.2)).map
+          (kSamplePairVec u (fun a => (c a).1) (fun a => (c a).2.1)) := by
+  obtain ⟨μ, hμ⟩ : ∃ μ : ℕ → Measure (Fin k → LInf I),
+      μ = fun _ => Measure.pi fun _ : Fin k => νP := ⟨_, rfl⟩
+  have : ∀ i, IsProbabilityMeasure (μ i) := fun i => by rw [hμ]; infer_instance
+  have hid : WeakConv (fun _ : ℕ => νP) (fun _ x => x) atTop νP := fun f => by
+    have e : outerExp νP (fun x => f x) = ∫ x, f x ∂νP := by
+      simpa using outerExp_comp_eq_integral_map (μ' := νP) measurable_id f
+    exact (tendsto_const_nhds (x := ∫ x, f x ∂νP)).congr fun _ => e.symm
+  have hAT : AsymptoticallyTight (fun _ : ℕ => νP) (fun _ x => x) atTop :=
+    hid.asymptoticallyTight_of_isTight htP
+  have hATj : ∀ j : Fin k, AsymptoticallyTight μ (fun _ ω => ω j) atTop := fun j => by
+    rw [hμ]
+    exact AsymptoticallyTight.comp_eval_pi (fun _ : Fin k => νP) j
+      (X := fun (_ : ℕ) (x : LInf I) => x) hAT
+  have hvec : AsymptoticallyTight μ (fun _ ω (j : Fin k) => ω j) atTop :=
+    asymptoticallyTight_pi (X := fun j _ (ω : Fin k → LInf I) => ω j) hATj
+  have hY : AsymptoticallyTight μ (fun _ ω => kSamplePairMap u ω) atTop :=
+    hvec.comp_continuous (g := fun g => kSamplePairMap u g)
+      (continuous_restrict_first (fun u (z : Fin k → LInf I) => kSamplePairMap u z)
+        continuous_kSamplePairMap u)
+  have hmY : ∀ d (c : Fin d → Fin k × Fin k × I),
+      WeakConv μ (fun _ ω => coordVec c (kSamplePairMap u ω)) atTop
+        ((Measure.pi fun _ : Fin k => multivariateGaussian 0 (S d fun a => (c a).2.2)).map
+          (kSamplePairVec u (fun a => (c a).1) (fun a => (c a).2.1))) := by
+    intro d c
+    have hYc : ∀ _ : Fin k, WeakConv (fun _ : ℕ => νP)
+        (fun _ x => coordVec (fun a => (c a).2.2) x) atTop
+        (multivariateGaussian 0 (S d fun a => (c a).2.2)) := fun _ => by
+      rw [← hmP]
+      exact hid.map (continuous_coordVec _)
+    have hcore := weakConv_pi_map_of_tendsto (fun _ : Fin k => νP)
+      (fun _ _ => (continuous_coordVec (fun a => (c a).2.2)).measurable) hYc
+      (tendsto_const_nhds (x := (0 : ℝ)))
+      (Φ := fun p : ℝ × (Fin k → EuclideanSpace ℝ (Fin d)) =>
+        kSamplePairVec u (fun a => (c a).1) (fun a => (c a).2.1) p.2)
+      ((continuous_restrict_first
+        (fun w (z : Fin k → EuclideanSpace ℝ (Fin d)) =>
+          kSamplePairVec w (fun a => (c a).1) (fun a => (c a).2.1) z)
+        (continuous_kSamplePairVec _ _) u).comp continuous_snd)
+    rw [hμ]
+    refine fun f => (hcore f).congr fun i => ?_
+    simp only [coordVec_kSamplePairMap]
+  obtain ⟨ν, hν, htν, -, hint⟩ :=
+    exists_weakConv_of_asymptoticallyTight (T := Fin k × Fin k × I) _ hY hmY
+  exact ⟨ν, hν, htν, fun d c => map_coordVec_eq (hint d c)⟩
+
+end PairLimit
 
 /-! ### The strict crossing for the norm of `∑_{j<k} 𝔾ⱼ²` -/
 
@@ -218,7 +294,7 @@ private theorem continuous_ballLin : Continuous (ballLin (T := T) (k := k)) := b
   rw [dist_eq_norm]
   refine lp.norm_le_of_forall_le (by positivity) fun p => ?_
   have e : (ballLin g - ballLin h) p = ∑ j, (p.2 : EuclideanSpace ℝ (Fin k)) j * (g - h) j p.1 := by
-    simp only [lp.coeFn_sub, Pi.sub_apply, ballLin_apply, ← Finset.sum_sub_distrib, mul_sub]
+    simp only [FunLike.coe_sub, Pi.sub_apply, ballLin_apply, ← Finset.sum_sub_distrib, mul_sub]
   rw [e, Real.norm_eq_abs]
   refine (abs_sum_mul_le_of_ball (g - h) p).trans ?_
   calc ∑ j, ‖(g - h) j‖ ≤ ∑ _j : Fin k, dist g h := Finset.sum_le_sum fun j _ => by
@@ -229,7 +305,7 @@ private theorem continuous_ballLin : Continuous (ballLin (T := T) (k := k)) := b
 private theorem norm_ballLin_sq (g : Fin k → LInf T) :
     ‖ballLin g‖ ^ 2 = ‖∑ j, g j * g j‖ := by
   have hsum : ∀ t, (∑ j, g j * g j) t = ∑ j, g j t ^ 2 := fun t => by
-    simp only [lp.coeFn_sum, Finset.sum_apply, lp.infty_coeFn_mul, Pi.mul_apply, sq]
+    simp only [FunLike.coe_sum, Finset.sum_apply, FunLike.coe_mul, Pi.mul_apply, sq]
   set x : T → EuclideanSpace ℝ (Fin k) := fun t => WithLp.toLp 2 fun j => g j t with hx
   have hxn : ∀ t, ‖x t‖ ^ 2 = ∑ j, g j t ^ 2 := fun t => by
     rw [EuclideanSpace.norm_eq, Real.sq_sqrt (Finset.sum_nonneg fun j _ => sq_nonneg _)]
@@ -332,9 +408,7 @@ private theorem exists_ballLin_limit [Nonempty T]
     funext ω
     congr 1
     ext a
-    simp [coordVec, kSampleSqSum, lp.infty_coeFn_mul, sq]
-    exact (Finset.sum_apply (c a) Finset.univ
-      (fun i => (⇑(ω i) * ⇑(ω i) : T → ℝ))).symm
+    simp [coordVec, kSampleSqSum, sq]
   set Lm : ∀ d, (Fin d → T × KSampleUnitBall k) → Measure (EuclideanSpace ℝ (Fin d)) := fun d c =>
     (Measure.pi fun _ : Fin k => multivariateGaussian 0 (S d (Prod.fst ∘ c))).map
       fun y => (WithLp.toLp 2 fun a => ∑ j, ((c a).2 : EuclideanSpace ℝ (Fin k)) j * y j a :

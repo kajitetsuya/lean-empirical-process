@@ -163,7 +163,8 @@ private theorem exists_entropyBand_below (𝓕 : Set (𝒳 → ℝ)) {F : 𝒳 �
       (∫⁻ u in Ioc 0 l, measureEntropyIntegrand 𝓕 F Q u) +
         ∫⁻ u in Ioc l r, measureEntropyIntegrand 𝓕 F Q u
     rw [← lintegral_union measurableSet_Ioc
-      (disjoint_left.2 fun u h1 h2 => (not_lt_of_ge h1.2) h2.1),
+      (show Disjoint (Ioc 0 l) (Ioc l r) from
+        disjoint_left.2 fun u h1 h2 => (not_lt_of_ge h1.2) h2.1),
       Ioc_union_Ioc_eq_Ioc hl.1.le hl.2.le]
   have hmass : ε / 2 < ∫⁻ u in Ioc l r, measureEntropyIntegrand 𝓕 F Q u := by
     by_contra hn

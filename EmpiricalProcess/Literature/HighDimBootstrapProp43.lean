@@ -292,7 +292,7 @@ theorem measure_exists_truncCube_gt_le (hn : 0 < n) {X : Fin n → Ω → Fin p 
     have hi : ∀ i, ENNReal.ofReal (∫ ω, g j (X i ω) ∂P) ≤ ∫⁻ ω, ‖X i ω j‖ₑ ^ 3 ∂P := fun i => by
       rw [ofReal_integral_eq_lintegral_ofReal (hgi j i) (ae_of_all _ fun ω => hg0 j _)]
       refine lintegral_mono fun ω => ?_
-      rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _)]
+      rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _)]
       exact ENNReal.ofReal_le_ofReal (hgx j _)
     have hle : ENNReal.ofReal ((n : ℝ)⁻¹ * ∑ i, ∫ ω, g j (X i ω) ∂P) ≤ ENNReal.ofReal B := by
       rw [ENNReal.ofReal_mul (by positivity), hninv,
@@ -305,7 +305,7 @@ theorem measure_exists_truncCube_gt_le (hn : 0 < n) {X : Fin n → Ω → Fin p 
         ≤ ENNReal.ofReal (s ^ 3) * ∫⁻ ω, ‖X i ω j‖ₑ ^ 3 ∂P := fun i => by
       rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
       refine lintegral_mono fun ω => ?_
-      rw [Real.enorm_eq_ofReal_abs, Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _),
+      rw [Real.eNorm_eq_ofReal_abs, Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _),
         ← ENNReal.ofReal_pow (abs_nonneg _), ← ENNReal.ofReal_mul (by positivity)]
       refine ENNReal.ofReal_le_ofReal ?_
       rw [abs_of_nonneg (hg0 j _), sq]
@@ -397,8 +397,8 @@ lemma tailMoment_ebVec_zero_eq_zero [NeZero n] (x : Fin n → Fin p → ℝ) {T 
   have h : ∀ i, (ebMeasure x) {ω | T < ‖ebVec 0 i ω‖} = 0 := fun i => by
     rw [show {ω | T < ‖ebVec 0 i ω‖} = ebVec 0 i ⁻¹' {y : Fin p → ℝ | T < ‖y‖} from rfl,
       (measurePreserving_ebVec x 0 i).measure_preimage hS.nullMeasurableSet]
-    rw [show ebLaw x 0 = centredEmpLaw x by simp [ebLaw], centredEmpLaw, Measure.smul_apply,
-      Measure.coe_finsetSum, Finset.sum_apply, smul_eq_mul, Finset.sum_eq_zero fun k _ => ?_,
+    rw [show ebLaw x 0 = centredEmpLaw x by simp [ebLaw], centredEmpLaw, _root_.smul_apply,
+      FunLike.coe_sum, Finset.sum_apply, smul_eq_mul, Finset.sum_eq_zero fun k _ => ?_,
       mul_zero]
     rw [Measure.dirac_apply' _ hS, indicator_of_notMem]
     exact not_lt.2 (hx k)
@@ -472,7 +472,7 @@ lemma lintegral_third_le_of_integral {X : Fin n → Ω → Fin p → ℝ}
   have hi : ∀ i, ∫⁻ ω, ‖X i ω j‖ₑ ^ 3 ∂P = ENNReal.ofReal (∫ ω, |X i ω j| ^ 3 ∂P) := fun i => by
     rw [ofReal_integral_eq_lintegral_ofReal (hi3 i j) (ae_of_all _ fun ω => by positivity)]
     refine lintegral_congr fun ω => ?_
-    rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _)]
+    rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _)]
   simp only [hi]
   rw [← ENNReal.ofReal_sum_of_nonneg fun i _ => integral_nonneg fun ω => by positivity,
     ← ENNReal.ofReal_natCast, ← ENNReal.ofReal_inv_of_pos hn', ← ENNReal.ofReal_mul

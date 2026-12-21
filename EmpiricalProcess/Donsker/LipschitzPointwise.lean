@@ -283,11 +283,11 @@ section Example
 
 /-- All upper half-line indicators `{1{x ≥ t} : t ∈ ℝ}` (an uncountable class,
 `not_countable_realHalfLineClass`). -/
-def realHalfLineClass : Set (ℝ → ℝ) := range fun t : ℝ => (Ici t).indicator fun _ => 1
+noncomputable def realHalfLineClass : Set (ℝ → ℝ) := range fun t : ℝ => (Ici t).indicator fun _ => 1
 
 /-- All lower half-line indicators `{1{x < t} : t ∈ ℝ}` (an uncountable class,
 `not_countable_realLowerHalfLineClass`). -/
-def realLowerHalfLineClass : Set (ℝ → ℝ) := range fun t : ℝ => (Iio t).indicator fun _ => 1
+noncomputable def realLowerHalfLineClass : Set (ℝ → ℝ) := range fun t : ℝ => (Iio t).indicator fun _ => 1
 
 /-- `realHalfLineClass` is uncountable: `t ↦ 1{· ≥ t}` is injective. -/
 theorem not_countable_realHalfLineClass : ¬ realHalfLineClass.Countable := by

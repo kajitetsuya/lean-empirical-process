@@ -820,7 +820,7 @@ lemma nonempty_and_card_mul_gt {p : ℝ} {F : Finset (Finset α)} {lam : Finset 
     (hlam : ∀ S ∈ F, 1 ≤ ∑ i ∈ S, lam S i) (hF : ¬ IsPSmall p F) :
     F.Nonempty ∧ 1 / 2 < (Fintype.card α : ℝ) * p := by
   refine ⟨?_, ?_⟩
-  · rw [nonempty_iff_ne_empty]
+  · rw [← Finset.ne_empty_iff_nonempty]
     rintro rfl
     exact hF ⟨∅, fun T hT => absurd hT (notMem_empty T), by simp [coverCost]⟩
   · have hempty : ∅ ∉ F := fun h => by simpa using hlam ∅ h
@@ -1175,7 +1175,7 @@ theorem sum_prod_witnessEvent_le {μ : Ω → ℝ} (hμ0 : ∀ x, 0 ≤ μ x) (h
       positivity
     calc (1 + t / N) ^ N ≤ (Real.exp (t / N)) ^ N :=
           pow_le_pow_left₀ h0 (by linarith [Real.add_one_le_exp (t / N)]) N
-      _ = Real.exp t := by rw [← Real.exp_nat_mul]; congr 1; field_simp
+      _ = Real.exp t := by rw [← Real.exp_natCast_mul]; congr 1; field_simp
   -- the factorwise bound
   have h4 : ∀ x, Real.exp ((G x : ℝ) - G x * g x) ≤
       (Real.exp 1 * N * μ x) ^ (G x) / ((G x).factorial : ℝ) := by

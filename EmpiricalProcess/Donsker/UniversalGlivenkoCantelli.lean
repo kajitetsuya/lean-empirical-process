@@ -302,7 +302,7 @@ theorem HasUniversalL1Bracketing.exists_approx (hB : HasUniversalL1Bracketing �
       ENNReal.ofReal_one]
   set Q : Measure 𝒳 := c⁻¹ • (P + ∑ z ∈ s, Measure.dirac z) with hQ
   have : IsProbabilityMeasure Q := ⟨by
-    rw [hQ, Measure.smul_apply, Measure.add_apply, Measure.coe_finsetSum, Finset.sum_apply]
+    rw [hQ, _root_.smul_apply, _root_.add_apply, FunLike.coe_sum, Finset.sum_apply]
     simp only [measure_univ, Finset.sum_const, nsmul_eq_mul, mul_one, smul_eq_mul]
     rw [add_comm]
     exact ENNReal.inv_mul_cancel hc0 hctop⟩
@@ -319,11 +319,11 @@ theorem HasUniversalL1Bracketing.exists_approx (hB : HasUniversalL1Bracketing �
   have hsize' : eLpNorm ((b i).2 - (b i).1) 1 Q < ENNReal.ofReal ε' := hsize
   set l := (b i).1
   set u := (b i).2
-  have hmeas : Measurable fun z => ‖(u - l) z‖ₑ := (hum.sub hlm).enorm
+  have hmeas : Measurable fun z => ‖(u - l) z‖ₑ := (hum.sub hlm).eNorm
   have hkey : ∫⁻ z, ‖(u - l) z‖ₑ ∂P + ∑ z ∈ s, ‖(u - l) z‖ₑ ≤ ENNReal.ofReal η := by
     have h1 : eLpNorm (u - l) 1 Q =
         c⁻¹ * (∫⁻ z, ‖(u - l) z‖ₑ ∂P + ∑ z ∈ s, ‖(u - l) z‖ₑ) := by
-      rw [eLpNorm_one_eq_lintegral_enorm (hum.sub hlm).aestronglyMeasurable, hQ,
+      rw [eLpNorm_one_eq_lintegral_eNorm (hum.sub hlm).aestronglyMeasurable, hQ,
         lintegral_smul_measure, lintegral_add_measure,
         lintegral_finsetSum_measure]
       congr 2
@@ -354,7 +354,7 @@ theorem HasUniversalL1Bracketing.exists_approx (hB : HasUniversalL1Bracketing �
           (Eventually.of_forall fun z => hul z)]
         refine le_trans ?_ (le_self_add.trans hkey)
         refine lintegral_mono fun z => ?_
-        simp only [Pi.sub_apply, Real.enorm_eq_ofReal_abs]
+        simp only [Pi.sub_apply, Real.eNorm_eq_ofReal_abs]
         exact ENNReal.ofReal_le_ofReal (le_abs_self _)
       exact (ENNReal.ofReal_le_ofReal_iff hη.le).1 hofr
     rw [integral_sub hui hli] at hP
@@ -367,7 +367,7 @@ theorem HasUniversalL1Bracketing.exists_approx (hB : HasUniversalL1Bracketing �
   · have hz' : ‖(u - l) z‖ₑ ≤ ENNReal.ofReal η :=
       le_trans (Finset.single_le_sum (f := fun j => ‖(u - l) j‖ₑ) (fun _ _ => bot_le) hz)
         (le_add_self.trans hkey)
-    rw [Pi.sub_apply, Real.enorm_eq_ofReal_abs, ENNReal.ofReal_le_ofReal_iff hη.le] at hz'
+    rw [Pi.sub_apply, Real.eNorm_eq_ofReal_abs, ENNReal.ofReal_le_ofReal_iff hη.le] at hz'
     exact (abs_sub_le_width_of_mem_bracket hfi hdi z).trans ((le_abs_self _).trans hz')
 
 /-- **The supremum over a dense countable subset** (the measurability assertion of
@@ -395,7 +395,7 @@ theorem HasUniversalL1Bracketing.empiricalSup_eq (hB : HasUniversalL1Bracketing 
     simpa [Finset.card_univ, Fintype.card_fin] using h
   calc ‖(n : ℝ)⁻¹ * ∑ i, (f (x i) - ∫ y, f y ∂P)‖ₑ
       ≤ ‖(n : ℝ)⁻¹ * ∑ i, (d (x i) - ∫ y, d y ∂P)‖ₑ + (η : ℝ≥0∞) := by
-        rw [Real.enorm_eq_ofReal_abs, Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_coe_nnreal,
+        rw [Real.eNorm_eq_ofReal_abs, Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_coe_nnreal,
           ← ENNReal.ofReal_add (abs_nonneg _) η.coe_nonneg]
         refine ENNReal.ofReal_le_ofReal ?_
         have := abs_sub_abs_le_abs_sub ((n : ℝ)⁻¹ * ∑ i, (f (x i) - ∫ y, f y ∂P))

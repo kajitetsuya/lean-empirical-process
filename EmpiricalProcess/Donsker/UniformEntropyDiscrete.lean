@@ -116,13 +116,13 @@ theorem IsFinitelyDiscrete.eLpNorm_ne_top {Q : Measure 𝒳} (hQ : IsFinitelyDis
     {F : 𝒳 → ℝ} (hF : Measurable F) {r : ℝ≥0∞} (hr0 : r ≠ 0) (hr : r ≠ ⊤) :
     eLpNorm F r Q ≠ ⊤ := by
   obtain ⟨m, x, w, rfl⟩ := hQ
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hr0 hr hF.aestronglyMeasurable]
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hr0 hr hF.aestronglyMeasurable]
   refine ENNReal.rpow_ne_top_of_nonneg (by positivity) ?_
   rw [lintegral_finsetSum_measure]
   refine ENNReal.sum_ne_top.2 fun j _ => ?_
-  rw [lintegral_smul_measure, lintegral_dirac' _ (hF.enorm.pow_const _), smul_eq_mul]
+  rw [lintegral_smul_measure, lintegral_dirac' _ (hF.eNorm.pow_const _), smul_eq_mul]
   exact ENNReal.mul_ne_top ENNReal.coe_ne_top
-    (ENNReal.rpow_ne_top_of_nonneg ENNReal.toReal_nonneg enorm_ne_top)
+    (ENNReal.rpow_ne_top_of_nonneg ENNReal.toReal_nonneg eNorm_ne_top)
 
 /-! ### Comparison of standardized packing numbers -/
 
@@ -180,7 +180,7 @@ theorem sum_smul_dirac_le_sum_smul_dirac {m : ℕ} (x : Fin m → 𝒳) {c d : F
     (h : ∀ j, c j ≤ d j) :
     ∑ j, c j • Measure.dirac (x j) ≤ ∑ j, d j • Measure.dirac (x j) := by
   refine Measure.le_iff'.2 fun s => ?_
-  simp only [Measure.coe_finsetSum, Finset.sum_apply, Measure.smul_apply, smul_eq_mul]
+  simp only [FunLike.coe_sum, Finset.sum_apply, _root_.smul_apply, smul_eq_mul]
   exact Finset.sum_le_sum fun j _ => mul_le_mul_left (h j) _
 
 /-- The empirical measure of the sample listing each `xⱼ` exactly `kⱼ` times is
@@ -280,7 +280,7 @@ theorem exists_empiricalMeasure_le_smul {Q : Measure 𝒳} (hQ : IsFinitelyDiscr
     calc K⁻¹ • ∑ j, (k j : ℝ≥0∞) • Measure.dirac (x j)
         ≤ K⁻¹ • ∑ j, ((κ : ℝ≥0∞) * N * w j) • Measure.dirac (x j) := by
           refine Measure.le_iff'.2 fun s => ?_
-          simp only [Measure.smul_apply, smul_eq_mul]
+          simp only [_root_.smul_apply, smul_eq_mul]
           gcongr
       _ = (κ * N / K) • ∑ j, (w j : ℝ≥0∞) • Measure.dirac (x j) := by
           rw [Finset.smul_sum, Finset.smul_sum]

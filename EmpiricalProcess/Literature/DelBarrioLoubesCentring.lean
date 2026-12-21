@@ -126,7 +126,7 @@ theorem le_empiricalTransportCost_of_measureReal_ball_le {Q : Measure E}
     have hfin : ∀ i ∈ range n, π i G ≠ ∞ := fun i hi =>
       ne_top_of_le_ne_top (measure_ne_top Q G) (hπ.le (mem_range.1 hi) G)
     have hsum := congrArg (fun m : Measure E => m G) hπ.sum
-    simp only [Measure.coe_finsetSum, Finset.sum_apply] at hsum
+    simp only [FunLike.coe_sum, Finset.sum_apply] at hsum
     simp only [measureReal_def]
     rw [← ENNReal.toReal_sum hfin, hsum]
   calc (2 * n * c) ^ (-(2 / s)) / 2 = r ^ 2 * (1 / 2) := by
@@ -205,7 +205,8 @@ theorem not_tendstoInMeasure_sqrt_mul_empiricalTransportCost {Ω : Type*} [Measu
   have hone : ∀ n : ℕ, 0 < n → ℙ {ω | ENNReal.ofReal k ≤
       edist (Real.sqrt n * empiricalTransportCost Q n (X ω)) 0} = 1 := by
     intro n hn
-    convert measure_univ (μ := ℙ)
+    rw [← measure_univ (μ := ℙ)]
+    apply congrArg (fun s => ℙ s)
     ext ω
     simp only [Set.mem_ofPred_eq, Set.mem_univ, iff_true]
     rw [edist_dist, Real.dist_eq, sub_zero]

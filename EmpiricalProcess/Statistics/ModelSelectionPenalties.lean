@@ -126,7 +126,7 @@ variable {𝒳 : Type*} [MeasurableSpace 𝒳] {P : Measure 𝒳} {n : ℕ}
 theorem measurable_empProc_sample {f : 𝒳 → ℝ} (hf : Measurable f) :
     Measurable fun y : Fin n → 𝒳 => empProc P f y := by
   unfold empProc
-  exact measurable_const.mul (Finset.measurable_sum _ fun i _ =>
+  exact measurable_const.mul (Finset.measurable_sum Finset.univ fun i _ =>
     (hf.comp (measurable_pi_apply i)).sub measurable_const)
 
 /-- `E 𝔾ₙ f = 0` for integrable `f`. -/
@@ -317,7 +317,7 @@ omit [IsProbabilityMeasure P] in
 /-- `|𝔾ₙ f| ≤ √n |n⁻¹ ∑ (f(yᵢ) − P f)|`, the bridge between `empProc` and `empiricalSup`. -/
 theorem abs_empProc_le_sqrt_mul (f : 𝒳 → ℝ) (y : Fin n → 𝒳) :
     |empProc P f y| ≤ √(n : ℝ) * ‖(n : ℝ)⁻¹ * ∑ i, (f (y i) - ∫ z, f z ∂P)‖ₑ.toReal := by
-  rw [toReal_enorm, Real.norm_eq_abs]
+  rw [toReal_eNorm, Real.norm_eq_abs]
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · simp [empProc]
   have hs : (√(n : ℝ))⁻¹ = √(n : ℝ) * (n : ℝ)⁻¹ := by
@@ -325,17 +325,28 @@ theorem abs_empProc_le_sqrt_mul (f : 𝒳 → ℝ) (y : Fin n → 𝒳) :
   unfold empProc
   rw [hs, mul_assoc, abs_mul, abs_of_nonneg (Real.sqrt_nonneg _)]
 
-/-- The mean `E* sup_{θ ∈ S} 𝔾ₙ(−m_θ)` is at most `E ‖𝔾ₙ‖_𝓕` for any countable class `𝓕` of
-measurable functions bounded by `D` such that every contrast `m_θ`, `θ ∈ S`, is a member of `𝓕`
-plus a constant. Here `E ‖𝔾ₙ‖_𝓕 = E √n ‖ℙₙ − P‖_𝓕`, as in
-`EmpiricalProcess.Maximal.VCLemma`. -/
-theorem negContrastSupMean_le_of_shift {S : Set Θ} {m : Θ → 𝒳 → ℝ} {B : ℝ} (hB : 0 ≤ B)
-    (hmB : ∀ θ ∈ S, ∀ z, |m θ z| ≤ B) {𝓕 : Set (𝒳 → ℝ)} (h𝓕c : 𝓕.Countable)
+private lemma negContrast_pointwise {𝓕 : Set (𝒳 → ℝ)} {f m : 𝒳 → ℝ}
+    (hf : f ∈ 𝓕) (hi : Integrable f P) (a : ℝ) (hm : m = fun z => f z + a)
+    (y : Fin n → 𝒳) (ht : empiricalSup P 𝓕 n y ≠ ⊤) :
+    empProc P (fun z => -m z) y ≤
+      (ENNReal.ofReal √(n : ℝ) * empiricalSup P 𝓕 n y).toReal := by
+  rw [empProc_neg', hm, empProc_add_const hi a]
+  refine (neg_le_abs _).trans ((abs_empProc_le_sqrt_mul f y).trans ?_)
+  rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (Real.sqrt_nonneg _)]
+  refine mul_le_mul_of_nonneg_left ?_ (Real.sqrt_nonneg _)
+  exact ENNReal.toReal_mono ht
+    (le_iSup₂ (f := fun g (_ : g ∈ 𝓕) =>
+      ‖(n : ℝ)⁻¹ * ∑ i, (g (y i) - ∫ z, g z ∂P)‖ₑ) f hf)
+
+private theorem negContrast_empProc_bound {S : Set Θ} {m : Θ → 𝒳 → ℝ}
+    {𝓕 : Set (𝒳 → ℝ)} (h𝓕c : 𝓕.Countable)
     (h𝓕m : ∀ f ∈ 𝓕, Measurable f) {D : ℝ} (hD : 0 ≤ D) (h𝓕D : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ D)
     (hshift : ∀ θ ∈ S, ∃ f ∈ 𝓕, ∃ a : ℝ, ∀ z, m θ z = f z + a) {b : ℝ} (hb : 0 ≤ b)
     (hbound : ∫⁻ y, ENNReal.ofReal (√(n : ℝ)) * empiricalSup P 𝓕 n y
         ∂(Measure.pi fun _ : Fin n => P) ≤ ENNReal.ofReal b) :
-    negContrastSupMean P n S m ≤ b := by
+    ∃ U : (Fin n → 𝒳) → ℝ, Measurable U ∧ Integrable U (Measure.pi fun _ => P) ∧
+      (∫ y, U y ∂(Measure.pi fun _ => P)) ≤ b ∧ (∀ y, 0 ≤ U y) ∧
+      ∀ θ ∈ S, ∀ y, empProc P (fun z => -m θ z) y ≤ U y := by
   set Pn := Measure.pi fun _ : Fin n => P with hPn
   set G : (Fin n → 𝒳) → ℝ≥0∞ := fun y => ENNReal.ofReal (√(n : ℝ)) * empiricalSup P 𝓕 n y
     with hG
@@ -343,8 +354,8 @@ theorem negContrastSupMean_le_of_shift {S : Set Θ} {m : Θ → 𝒳 → ℝ} {B
     (integrable_const D).mono' (h𝓕m f hf).aestronglyMeasurable
       (Filter.Eventually.of_forall fun z => by simpa [Real.norm_eq_abs] using h𝓕D f hf z)
   have hempm : Measurable (empiricalSup P 𝓕 n) :=
-    Measurable.biSup _ h𝓕c fun g hg => (measurable_const.mul (Finset.measurable_sum _ fun i _ =>
-      ((h𝓕m g hg).comp (measurable_pi_apply i)).sub measurable_const)).enorm
+    Measurable.biSup _ h𝓕c fun g hg => (measurable_const.mul (Finset.measurable_sum Finset.univ fun i _ =>
+      ((h𝓕m g hg).comp (measurable_pi_apply i)).sub measurable_const)).eNorm
   have hGm : Measurable G := measurable_const.mul hempm
   -- `‖ℙₙ − P‖_𝓕 ≤ 2D`
   have hterm : ∀ f ∈ 𝓕, ∀ y : Fin n → 𝒳,
@@ -352,7 +363,7 @@ theorem negContrastSupMean_le_of_shift {S : Set Θ} {m : Θ → 𝒳 → ℝ} {B
     abs_mean_sub_integral_le (h𝓕D f hf) hD y
   have hemp_le : ∀ y, empiricalSup P 𝓕 n y ≤ ENNReal.ofReal (2 * D) := fun y =>
     iSup₂_le fun f hf => by
-      rw [Real.enorm_eq_ofReal_abs]
+      rw [Real.eNorm_eq_ofReal_abs]
       exact ENNReal.ofReal_le_ofReal (hterm f hf y)
   have hG_le : ∀ y, G y ≤ ENNReal.ofReal (√(n : ℝ) * (2 * D)) := fun y => by
     rw [ENNReal.ofReal_mul (Real.sqrt_nonneg _)]
@@ -372,19 +383,30 @@ theorem negContrastSupMean_le_of_shift {S : Set Θ} {m : Θ → 𝒳 → ℝ} {B
   have hpt : ∀ θ ∈ S, ∀ y, empProc P (fun z => -m θ z) y ≤ U y := fun θ hθ y => by
     obtain ⟨f, hf, a, hfa⟩ := hshift θ hθ
     have hmf : m θ = fun z => f z + a := funext hfa
-    rw [empProc_neg', hmf, empProc_add_const (hfi f hf) a]
-    refine (neg_le_abs _).trans ((abs_empProc_le_sqrt_mul f y).trans ?_)
-    show _ ≤ (ENNReal.ofReal √(n : ℝ) * empiricalSup P 𝓕 n y).toReal
-    rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (Real.sqrt_nonneg _)]
-    refine mul_le_mul_of_nonneg_left ?_ (Real.sqrt_nonneg _)
-    exact ENNReal.toReal_mono (ne_top_of_le_ne_top ENNReal.ofReal_ne_top (hemp_le y))
-      (le_iSup₂ (f := fun g _ => ‖(n : ℝ)⁻¹ * ∑ i, (g (y i) - ∫ z, g z ∂P)‖ₑ) f hf)
+    exact negContrast_pointwise hf (hfi f hf) a hmf y
+      (ne_top_of_le_ne_top ENNReal.ofReal_ne_top (hemp_le y))
+  exact ⟨U, hUm, hUi, hUint, fun _ => ENNReal.toReal_nonneg, hpt⟩
+
+/-- The mean `E* sup_{θ ∈ S} 𝔾ₙ(−m_θ)` is at most `E ‖𝔾ₙ‖_𝓕` for any countable class `𝓕` of
+measurable functions bounded by `D` such that every contrast `m_θ`, `θ ∈ S`, is a member of `𝓕`
+plus a constant. Here `E ‖𝔾ₙ‖_𝓕 = E √n ‖ℙₙ − P‖_𝓕`, as in
+`EmpiricalProcess.Maximal.VCLemma`. -/
+theorem negContrastSupMean_le_of_shift {S : Set Θ} {m : Θ → 𝒳 → ℝ} {B : ℝ} (hB : 0 ≤ B)
+    (hmB : ∀ θ ∈ S, ∀ z, |m θ z| ≤ B) {𝓕 : Set (𝒳 → ℝ)} (h𝓕c : 𝓕.Countable)
+    (h𝓕m : ∀ f ∈ 𝓕, Measurable f) {D : ℝ} (hD : 0 ≤ D) (h𝓕D : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ D)
+    (hshift : ∀ θ ∈ S, ∃ f ∈ 𝓕, ∃ a : ℝ, ∀ z, m θ z = f z + a) {b : ℝ} (hb : 0 ≤ b)
+    (hbound : ∫⁻ y, ENNReal.ofReal (√(n : ℝ)) * empiricalSup P 𝓕 n y
+        ∂(Measure.pi fun _ : Fin n => P) ≤ ENNReal.ofReal b) :
+    negContrastSupMean P n S m ≤ b := by
+  set Pn := Measure.pi fun _ : Fin n => P with hPn
+  obtain ⟨U, hUm, hUi, hUint, hUnn, hpt⟩ :=
+    negContrast_empProc_bound (S := S) (m := m) h𝓕c h𝓕m hD h𝓕D hshift hb hbound
   have hTB : ∀ y, ∀ g : ((fun θ x => -m θ x) '' S), |empProc P (g : 𝒳 → ℝ) y| ≤ √n * (2 * B) :=
     fun y g => by
       obtain ⟨g, θ, hθ, rfl⟩ := g
       refine (abs_empProc_le_sqrt_mul _ y).trans (mul_le_mul_of_nonneg_left ?_
         (Real.sqrt_nonneg _))
-      rw [toReal_enorm, Real.norm_eq_abs]
+      rw [toReal_eNorm, Real.norm_eq_abs]
       exact abs_mean_sub_integral_le (fun z => by rw [abs_neg]; exact hmB θ hθ z) hB y
   set T : (Fin n → 𝒳) → ℝ := fun y => ⨆ g : ((fun θ x => -m θ x) '' S), empProc P (g : 𝒳 → ℝ) y
     with hT
@@ -400,7 +422,7 @@ theorem negContrastSupMean_le_of_shift {S : Set Θ} {m : Θ → 𝒳 → ℝ} {B
     exact (neg_le_of_abs_le (hTB y g₀)).trans (le_ciSup (hbdd y) g₀)
   have hTU : T ≤ U := fun y => by
     rcases isEmpty_or_nonempty ((fun θ x => -m θ x) '' S) with he | hne
-    · simp only [hT, Real.iSup_of_isEmpty]; exact ENNReal.toReal_nonneg
+    · simp only [hT, Real.iSup_of_isEmpty]; exact hUnn y
     refine ciSup_le fun g => ?_
     obtain ⟨g, θ, hθ, rfl⟩ := g
     exact hpt θ hθ y

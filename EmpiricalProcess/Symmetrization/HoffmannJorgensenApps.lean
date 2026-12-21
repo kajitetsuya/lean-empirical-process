@@ -204,7 +204,7 @@ theorem supNorm_partialSum_le_lintegral [IsProbabilityMeasure μ]
   calc ‖partialSum X n ω₀ t‖ₑ = ‖∫ ω₁, (partialSum X n ω₀ t - partialSum X n ω₁ t) ∂μ‖ₑ := by
         rw [hkey]
     _ ≤ ∫⁻ ω₁, ‖partialSum X n ω₀ t - partialSum X n ω₁ t‖ₑ ∂μ :=
-        enorm_integral_le_lintegral_enorm _
+        eNorm_integral_le_lintegral_eNorm _
     _ ≤ _ := lintegral_mono fun ω₁ =>
         le_iSup (fun t => ‖(partialSum X n ω₀ - partialSum X n ω₁) t‖ₑ) t
 
@@ -503,7 +503,7 @@ theorem empProcSup_succ_eq (𝓗 : Set (𝒳 → ℝ)) (n : ℕ) (ω : Ω) :
   rw [iSup_subtype']
   refine iSup_congr fun h => ?_
   rw [abs_mul, ENNReal.ofReal_mul (abs_nonneg _),
-    abs_of_nonneg (inv_nonneg.2 (Real.sqrt_nonneg _)), ← Real.enorm_eq_ofReal_abs]
+    abs_of_nonneg (inv_nonneg.2 (Real.sqrt_nonneg _)), ← Real.eNorm_eq_ofReal_abs]
   congr 2
   simp only [partialSum, seqSum, Finset.sum_apply, centredEval]
   rw [sum_Ioc_zero_eq_sum_fin (fun i => (h : 𝒳 → ℝ) (X i ω) - ∫ z, (h : 𝒳 → ℝ) z ∂P) n]
@@ -512,9 +512,11 @@ omit [IsProbabilityMeasure μ] [MeasurableSpace Ω] in
 theorem measurable_empProcSup {𝓗 : Set (𝒳 → ℝ)} (hc : 𝓗.Countable)
     (hm : ∀ h ∈ 𝓗, Measurable h) (n : ℕ) :
     Measurable fun y : Fin n → 𝒳 => empProcSup P 𝓗 y :=
-  Measurable.biSup _ hc fun h hh => ENNReal.measurable_ofReal.comp
-    (continuous_abs.measurable.comp (measurable_const.mul
-      (Finset.measurable_sum _ fun i _ => ((hm h hh).comp (measurable_pi_apply i)).sub_const _)))
+  Measurable.biSup _ hc fun h hh => by
+    have hsum : Measurable fun y : Fin n → 𝒳 => ∑ i, (h (y i) - ∫ z, h z ∂P) :=
+      Finset.measurable_fun_sum _ fun i _ =>
+        ((hm h hh).comp (measurable_pi_apply i)).sub_const _
+    exact (continuous_abs.measurable.comp (hsum.const_mul (√(n : ℝ))⁻¹)).ennreal_ofReal
 
 /-- The observations `X₁, …, Xₙ` and `X₀, …, X_{n−1}` of an i.i.d. sequence have the same law. -/
 theorem lintegral_sample_succ_eq (hX : ∀ i, Measurable (X i)) (hind : iIndepFun X μ)

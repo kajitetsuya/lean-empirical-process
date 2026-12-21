@@ -407,7 +407,7 @@ theorem eq_map_diag_of_isQuadOptimalPlan {Q : Measure E} {π : Measure (E × E)}
   rw [lintegral_eq_zero_iff (by fun_prop)] at h0
   have hdiag : (fun p : E × E => p) =ᵐ[π] fun p => (p.1, p.1) := by
     filter_upwards [h0] with p hp
-    simp only [Pi.zero_apply, pow_eq_zero_iff two_ne_zero, enorm_eq_zero, sub_eq_zero] at hp
+    simp only [Pi.zero_apply, pow_eq_zero_iff two_ne_zero, eNorm_eq_zero, sub_eq_zero] at hp
     exact Prod.ext rfl hp.symm
   calc π = π.map (fun p : E × E => p) := Measure.map_id.symm
     _ = π.map (fun p : E × E => (p.1, p.1)) :=
@@ -526,7 +526,7 @@ theorem ofReal_sq_sub_integral_le_quadPlanCost {A B : Measure ℝ} [IsProbabilit
   have hi : Integrable (fun p => f p ^ 2) π := by
     refine ⟨hfm.pow 2, ?_⟩
     rw [HasFiniteIntegral]
-    simpa [enorm_pow, hfdef, quadPlanCost] using lt_top_iff_ne_top.2 hfin
+    simpa [eNorm_pow, hfdef, quadPlanCost] using lt_top_iff_ne_top.2 hfin
   have hf2 : MemLp f 2 π := (memLp_two_iff_integrable_sq hfm).2 hi
   obtain ⟨h1i, h1⟩ := hπ.integral_fst (φ := id) hA
   obtain ⟨h2i, h2⟩ := hπ.integral_snd (ψ := id) hB
@@ -549,7 +549,7 @@ theorem ofReal_sq_sub_integral_le_quadPlanCost {A B : Measure ℝ} [IsProbabilit
         rw [quadPlanCost]
         congr 1
         funext p
-        rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs]
+        rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs]
 
 /-- On `ℝ`, the translated diagonal plan `(Id + t, Id + u)_# Q` is optimal from `Q + t` to
 `Q + u` (`Q` with a finite first moment), with cost `(t − u)²`. -/
@@ -573,7 +573,7 @@ theorem isQuadOptimalPlan_shiftPlan (Q : Measure ℝ) [IsProbabilityMeasure Q]
     have h := ofReal_sq_sub_integral_le_quadPlanCost (hint t).1 (hint u).1 hπ
     rw [(hint t).2, (hint u).2] at h
     refine le_of_eq_of_le ?_ h
-    rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs]
+    rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs]
     congr 1
     ring
   · unfold quadTransportCost
@@ -586,7 +586,7 @@ theorem integrable_id_uniformIcc01 : Integrable id uniformIcc01 :=
 theorem tendsto_enorm_sq_zero {s : ℕ → ℝ} (hs : Tendsto s atTop (𝓝 0)) :
     Tendsto (fun n => ‖s n‖ₑ ^ 2) atTop (𝓝 0) := by
   have h1 : Tendsto (fun n => ‖s n‖ₑ) atTop (𝓝 ‖(0 : ℝ)‖ₑ) :=
-    (continuous_enorm.tendsto 0).comp hs
+    (continuous_eNorm.tendsto 0).comp hs
   have h2 := ((ENNReal.continuous_pow 2).tendsto _).comp h1
   simpa [Function.comp_def] using h2
 

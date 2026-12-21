@@ -198,7 +198,7 @@ theorem boundedOuterProb_sieve_rate_uniformEntropy_radius {Ω : Type*} [Measurab
         {θ | θ ∈ S n ∧ d n θ < δ'} := by
       ext θ; simp [hδn.trans hδ']
     have hFc : F.Countable :=
-      ((hSc n).mono fun θ hθ => hθ.1).image _
+      ((hSc n).mono (show {θ | θ ∈ S n ∧ d n θ < δ'} ⊆ S n from fun _ hθ => hθ.1)).image _
     have hFm : ∀ f ∈ F, Measurable f := by
       rintro f ⟨θ, ⟨hθS, -⟩, rfl⟩; exact (hBn θ hθS).1
     have hF1 : ∀ f ∈ F, ∀ z, |f z| ≤ 1 := by
@@ -275,7 +275,7 @@ theorem eLpNorm_zeroOneLoss_sub_le (P : Measure (X × Bool)) [IsFiniteMeasure P]
         eLpNorm_indicator_const (measurable_fst hAm).nullMeasurableSet two_ne_zero
           ENNReal.ofNat_ne_top
     _ = _ := by
-        rw [enorm_one, one_mul, ← Measure.map_apply measurable_fst hAm, Real.sqrt_eq_rpow,
+        rw [eNorm_one, one_mul, ← Measure.map_apply measurable_fst hAm, Real.sqrt_eq_rpow,
           ← ENNReal.ofReal_rpow_of_nonneg measureReal_nonneg (by norm_num), ofReal_measureReal]
         norm_num
 

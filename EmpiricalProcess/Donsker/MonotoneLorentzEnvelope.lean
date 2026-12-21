@@ -75,7 +75,7 @@ theorem tsum_dyadic_rpow_half_le (q : ℝ≥0∞) :
   have hj₀ : (2⁻¹ : ℝ≥0∞) ^ (j₀ + 1) ≤ q := Nat.find_spec h
   have hlt : ∀ i < j₀, g i = 0 := fun i hi => by simp [hgdef, Nat.find_min h hi]
   have hshift : ∑' j, g j = ∑' j, g (j + j₀) := by
-    have := (ENNReal.summable (f := fun j => g (j + j₀))).hasSum.sum_range_add
+    have := (CompleteLattice.summable (f := fun j => g (j + j₀))).hasSum.sum_range_add
     rw [this.tsum_eq, Finset.sum_eq_zero (fun i hi => hlt i (Finset.mem_range.1 hi)), zero_add]
   have h2 : ((2⁻¹ : ℝ≥0∞) ^ j₀) = 2 * (2⁻¹ : ℝ≥0∞) ^ (j₀ + 1) := by
     rw [pow_succ, mul_comm, mul_assoc, ENNReal.inv_mul_cancel two_ne_zero ENNReal.ofNat_ne_top,
@@ -96,7 +96,7 @@ theorem tsum_dyadic_rpow_half_le (q : ℝ≥0∞) :
           ← ENNReal.rpow_mul, mul_comm]
     · exact zero_le
   rw [hshift]
-  calc ∑' j, g (j + j₀) ≤ ∑' j, (2 * q ^ (2⁻¹ : ℝ)) * s ^ j := ENNReal.tsum_le_tsum hterm
+  calc ∑' j, g (j + j₀) ≤ ∑' j, (2 * q ^ (2⁻¹ : ℝ)) * s ^ j := tsum_le_tsum hterm
     _ = 2 * (1 - s)⁻¹ * q ^ (2⁻¹ : ℝ) := by
         rw [ENNReal.tsum_mul_left, ENNReal.tsum_geometric]
         ring
@@ -166,7 +166,7 @@ theorem exists_dyadic_upperQuantiles (P : Measure ℝ) [IsProbabilityMeasure P]
     rw [← hunion] at hlim
     exact le_of_tendsto' hlim fun m => hm m
   refine ⟨y, fun j k hjk => csInf_le_csInf (hbdd j) (hne k) fun x hx =>
-    hx.trans (pow_le_pow_right_of_le_one' (a := (2⁻¹ : ℝ≥0∞)) (by norm_num) (by omega)), ?_,
+    hx.trans (pow_le_pow_right_of_le_one (a := (2⁻¹ : ℝ≥0∞)) (by norm_num) (by omega)), ?_,
     hmem, fun j => ?_⟩
   · refine tendsto_atTop.2 fun c => ?_
     obtain ⟨n, hn⟩ := ENNReal.exists_inv_two_pow_lt (hP c)
@@ -175,7 +175,7 @@ theorem exists_dyadic_upperQuantiles (P : Measure ℝ) [IsProbabilityMeasure P]
     push Not at hxc
     have h1 : P (Ioi c) ≤ P (Ioi x) := measure_mono (Ioi_subset_Ioi hxc.le)
     have h2 : (2⁻¹ : ℝ≥0∞) ^ (k + 1) ≤ 2⁻¹ ^ n :=
-      pow_le_pow_right_of_le_one' (a := (2⁻¹ : ℝ≥0∞)) (by norm_num) (by omega)
+      pow_le_pow_right_of_le_one (a := (2⁻¹ : ℝ≥0∞)) (by norm_num) (by omega)
     exact absurd (hn.trans_le (h1.trans (hx.trans h2))) (lt_irrefl _)
   · -- `P[yⱼ, ∞) ≥ 2^{−j−1}` by continuity from above
     have hm : ∀ m : ℕ, (2⁻¹ : ℝ≥0∞) ^ (j + 1) ≤ P (Ioi (y j - 1 / ((m : ℝ) + 1))) := by
@@ -237,7 +237,7 @@ theorem tsum_ofReal_mul_rpow_le_lorentzNorm (P : Measure ℝ) [IsProbabilityMeas
     refine (hy j).trans (measure_mono fun z hz => ?_)
     show t < |F z|
     exact ht.trans_le ((hFmono hz).trans (le_abs_self _))
-  refine (ENNReal.tsum_le_tsum fun j => ?_).trans
+  refine (tsum_le_tsum fun j => ?_).trans
     (tsum_dyadic_rpow_half_le ((P.map F) {x | t < |x|}))
   by_cases ht : t < F (y j)
   · rw [indicator_of_mem (show t ∈ Iio (F (y j)) from ht)]
@@ -304,11 +304,11 @@ theorem isDonskerL2_monotoneEnvelopeClass_of_lorentzNorm (P : Measure ℝ)
       (tsub_pos_of_lt (ENNReal.rpow_lt_one (by norm_num) (by norm_num))).ne')) hL)
     (tsum_ofReal_mul_rpow_le_lorentzNorm P hFmono hyIci)
   have hsplit : ∀ v : ℕ → ℝ≥0∞, ∑' j, v j = v 0 + ∑' j, v (j + 1) := fun v => by
-    have := (ENNReal.summable (f := fun j => v (j + 1))).hasSum.sum_range_add
+    have := (CompleteLattice.summable (f := fun j => v (j + 1))).hasSum.sum_range_add
     rw [this.tsum_eq, Finset.sum_range_one]
   rw [hsplit]
   refine ENNReal.add_ne_top.2 ⟨ENNReal.ofReal_ne_top, ne_top_of_le_ne_top ?_
-    (ENNReal.tsum_le_tsum hsucc)⟩
+    (tsum_le_tsum hsucc)⟩
   rw [hsplit u] at hu
   exact (ENNReal.add_ne_top.1 hu).2
 
@@ -345,12 +345,12 @@ theorem geometricPointMasses_Ioi_le (m : ℕ) :
       rw [not_lt]; exact_mod_cast Nat.lt_succ_iff.1 hk
     simp [hgdef, Measure.dirac_apply' _ measurableSet_Ioi, hk']
   have hshift : ∑' k, g k = ∑' j, g (j + (m + 1)) := by
-    have := (ENNReal.summable (f := fun j => g (j + (m + 1)))).hasSum.sum_range_add
+    have := (CompleteLattice.summable (f := fun j => g (j + (m + 1)))).hasSum.sum_range_add
     rw [this.tsum_eq, Finset.sum_eq_zero (fun i hi => hlow i (Finset.mem_range.1 hi)), zero_add]
   rw [hshift]
   calc ∑' j, g (j + (m + 1)) ≤ ∑' j, (2⁻¹ : ℝ≥0∞) ^ (m + 2) * (2⁻¹ : ℝ≥0∞) ^ j := by
-        refine ENNReal.tsum_le_tsum fun j => ?_
-        simp only [hgdef, Measure.smul_apply, smul_eq_mul]
+        refine tsum_le_tsum fun j => ?_
+        simp only [hgdef, _root_.smul_apply, smul_eq_mul]
         calc (2⁻¹ : ℝ≥0∞) ^ (j + (m + 1) + 1) * Measure.dirac _ (Ioi (m : ℝ))
             ≤ (2⁻¹ : ℝ≥0∞) ^ (j + (m + 1) + 1) * 1 := by gcongr; exact prob_le_one
           _ = (2⁻¹ : ℝ≥0∞) ^ (m + 2) * (2⁻¹ : ℝ≥0∞) ^ j := by
@@ -406,7 +406,7 @@ example : IsDonskerL2 geometricPointMasses (monotoneEnvelopeClass fun y => max y
     exact ENNReal.mul_ne_top (hs.trans ENNReal.one_lt_top).ne
       (ENNReal.inv_ne_top.2 (tsub_pos_of_lt hs).ne')
   · refine (lintegral_mono_set hcover).trans ((lintegral_iUnion_le _ _).trans
-      (ENNReal.tsum_le_tsum fun m => ?_))
+      (tsum_le_tsum fun m => ?_))
     calc ∫⁻ t in Ioc (m : ℝ) ((m : ℝ) + 1),
           (geometricPointMasses.map fun y : ℝ => max y 0) {x | t < |x|} ^ (2 : ℝ)⁻¹
         ≤ ∫⁻ _ in Ioc (m : ℝ) ((m : ℝ) + 1), s ^ (m + 1) :=

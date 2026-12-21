@@ -140,7 +140,7 @@ lemma gaussSupMean_mono {A B : Finset (Fin d → ℝ)} (hA : A.Nonempty) (hAB : 
   have hB : B.Nonempty := hA.mono hAB
   rw [gaussSupMean_of_nonempty hA, gaussSupMean_of_nonempty hB]
   refine integral_mono (integrable_sup'_lin A hA) (integrable_sup'_lin B hB) fun x => ?_
-  exact sup'_le _ _ fun v hv => le_sup' (fun v => ∑ l, v l * x l) (hAB hv)
+  exact Finset.sup'_mono (fun v : Fin d → ℝ => ∑ l, v l * x l) hAB hA
 
 lemma gaussSupMean_nonneg {A : Finset (Fin d → ℝ)} (hA : A.Nonempty) : 0 ≤ gaussSupMean A := by
   obtain ⟨v, hv⟩ := hA
@@ -170,7 +170,7 @@ lemma supDev_sub_le {H : Finset (Fin d → ℝ)} (h : H.Nonempty) {s : Fin d →
     supDev H h s x - supDev H h s y ≤ σ * √(∑ l, (x l - y l) ^ 2) := by
   obtain ⟨u, hu, hmax⟩ := exists_mem_eq_sup' h (fun u => ∑ l, u l * x l)
   have h1 : ∑ l, u l * y l ≤ H.sup' h (fun u => ∑ l, u l * y l) :=
-    le_sup' (fun u => ∑ l, u l * y l) hu
+    le_sup' (s := H) (b := u) (fun u : Fin d → ℝ => ∑ l, u l * y l) hu
   have h2 : ∑ l, u l * x l - ∑ l, s l * x l - (∑ l, u l * y l - ∑ l, s l * y l) =
       ∑ l, (u l - s l) * (x l - y l) := by
     simp only [← sum_sub_distrib]; refine sum_congr rfl fun l _ => ?_; ring
@@ -181,7 +181,7 @@ lemma supDev_sub_le {H : Finset (Fin d → ℝ)} (h : H.Nonempty) {s : Fin d →
   have h5 : √(∑ l, (u l - s l) ^ 2) * √(∑ l, (x l - y l) ^ 2) ≤
       σ * √(∑ l, (x l - y l) ^ 2) := mul_le_mul_of_nonneg_right h4 (Real.sqrt_nonneg _)
   simp only [supDev, hmax]
-  linarith [le_abs_self (∑ l, (u l - s l) * (x l - y l))]
+  linarith only [h1, h2, h3, h5, le_abs_self (∑ l, (u l - s l) * (x l - y l))]
 
 lemma lipschitzWith_supDev {H : Finset (Fin d → ℝ)} (h : H.Nonempty) {s : Fin d → ℝ} {σ : ℝ}
     (hrad : ∀ u ∈ H, ∑ l, (u l - s l) ^ 2 ≤ σ ^ 2) (hσ : 0 ≤ σ) :
@@ -393,8 +393,8 @@ theorem le_gaussSupMean_biUnion {p : ℕ} (hp : Real.exp 1 * √(2 * π) + 1 ≤
       rw [mulVec_apply_eq_lin s x i]
       have h1 : (H i).sup' (hHne i) (fun v => ∑ l, v l * x l) ≤
           (univ.biUnion H).sup' hUne (fun v => ∑ l, v l * x l) :=
-        sup'_le _ _ fun v hv => le_sup' (fun v => ∑ l, v l * x l)
-          (mem_biUnion.2 ⟨i, mem_univ _, hv⟩)
+        Finset.sup'_mono (s₂ := univ.biUnion H) (fun v : Fin d → ℝ => ∑ l, v l * x l)
+          (fun _ hv => mem_biUnion.2 ⟨i, mem_univ _, hv⟩) (hHne i)
       have h2 : |Z i x| ≤ Mx x := le_sup' (fun i => |Z i x|) (mem_univ i)
       have h3 : Y i x = (H i).sup' (hHne i) (fun v => ∑ l, v l * x l) - ∑ l, s i l * x l := rfl
       have h4 : Z i x = Y i x - gaussSupMean (H i) := by simp only [Z, hYint]
@@ -515,8 +515,8 @@ theorem sqrt_sum_sq_sub_le_gaussSupMean {A : Finset (Fin d → ℝ)} {u v : Fin 
     refine sup'_le _ _ fun i _ => ?_
     rw [mulVec_apply_eq_lin s x i]
     fin_cases i
-    · exact le_sup' (fun w => ∑ l, w l * x l) hu
-    · exact le_sup' (fun w => ∑ l, w l * x l) hv
+    · exact le_sup' (s := A) (b := u) (fun w : Fin d → ℝ => ∑ l, w l * x l) hu
+    · exact le_sup' (s := A) (b := v) (fun w : Fin d → ℝ => ∑ l, w l * x l) hv
   -- numerics: `1 − exp(−φ(2)) ≥ 1/22` and `1/(22√2) ≥ 1/32`
   have hφ : 1 / 21 ≤ gaussianPDFReal 0 1 (1 + 1) := by
     rw [gaussianPDFReal]
@@ -575,7 +575,7 @@ lemma prod_two_pow_two_pow_le (n : ℕ) :
   have h2 : (2 : ℝ) ^ (2 ^ n : ℕ) ≤ Real.exp (2 ^ n) := by
     have he : (2 : ℝ) ≤ Real.exp 1 := by linarith [Real.add_one_le_exp (1 : ℝ)]
     calc (2 : ℝ) ^ (2 ^ n : ℕ) ≤ Real.exp 1 ^ (2 ^ n : ℕ) := pow_le_pow_left₀ (by norm_num) he _
-      _ = Real.exp (2 ^ n) := by rw [← Real.exp_nat_mul]; push_cast; ring_nf
+      _ = Real.exp (2 ^ n) := by rw [← Real.exp_natCast_mul]; push_cast; ring_nf
   have := hprod n
   linarith
 
@@ -703,7 +703,7 @@ theorem gammaFunctional_le_of_isometry {T T' : Type*} [PseudoEMetricSpace T]
       rintro _ ⟨t, rfl⟩
       exact ⟨_, rfl⟩
     exact_mod_cast Set.encard_le_encard hr
-  · refine iSup_le fun t ↦ le_iSup_of_le (f t) (ENNReal.tsum_le_tsum fun j ↦ ?_)
+  · refine iSup_le fun t ↦ le_iSup_of_le (f t) (tsum_le_tsum fun j ↦ ?_)
     gcongr
     rw [← hf.ediam_image]
     exact Metric.ediam_mono (by rintro _ ⟨s, hs, rfl⟩; exact hs)

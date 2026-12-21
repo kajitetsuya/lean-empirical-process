@@ -294,7 +294,8 @@ theorem component_sandwich {ε₀ : ℝ} (hB : BarvinokAt 1 ε₀) (hFac : Polyt
       _ = ε ^ 2 := by rw [← hrc]; ring
   set D := closure C with hDdef
   have hDbound : ∀ z' ∈ D, ∑ j, z' j ^ 2 ≤ ρ ^ 2 :=
-    closure_minimal hboundC (isClosed_le (continuous_finsetSum _ fun j _ =>
+    closure_minimal (show C ⊆ {z | ∑ j, z j ^ 2 ≤ ρ ^ 2} from hboundC)
+      (isClosed_le (continuous_finsetSum Finset.univ fun j _ =>
       (continuous_apply j).pow 2) continuous_const)
   have hDcpt : IsCompact D := by
     refine Metric.isCompact_of_isClosed_isBounded isClosed_closure
@@ -1455,6 +1456,265 @@ lemma le_rpow_sixth {x y : ℝ} (hx : 0 ≤ x) (hx1 : x ≤ 1) (hy : 1 ≤ y) :
     _ ≤ (x * y) ^ (1 / 6 : ℝ) :=
         Real.rpow_le_rpow hx (le_mul_of_one_le_right hx hy) (by norm_num)
 
+private lemma one_div_le_sixth {x y Bn D : ℝ} (hx : 0 < x) (hx1 : 1 ≤ x)
+    (hBn : 1 ≤ Bn) (hDy : 1 ≤ y) (hDe : D = (Bn ^ 2 / x * y) ^ (1 / 6 : ℝ)) :
+    1 / x ≤ D := by
+  have h1 : 1 / x ≤ 1 := by rw [div_le_one hx]; exact hx1
+  have hle : 1 / x * y ≤ Bn ^ 2 / x * y :=
+    mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_right (by nlinarith) hx.le)
+      (zero_le_one.trans hDy)
+  rw [hDe]
+  exact (le_rpow_sixth (by positivity) h1 hDy).trans
+    (Real.rpow_le_rpow (by positivity) hle (by norm_num))
+
+private lemma transfer_sparse_truncation {U V Z : Type*} [MeasurableSpace U] [MeasurableSpace V]
+    (P : Measure U) (Q : Measure V) [IsProbabilityMeasure P] [IsProbabilityMeasure Q]
+    (S : U → Z) (T : V → Z) (A K : Set Z) {c d x y D : ℝ}
+    (hc : 0 ≤ c) (hd : 0 ≤ d) (hx : 0 ≤ x) (hy : 1 ≤ y) (hD : D = (x * y) ^ (1 / 6 : ℝ))
+    (hS : MeasurableSet {u | S u ∈ K}) (hT : MeasurableSet {v | T v ∈ K})
+    (htail : Q.real {v | T v ∉ K} ≤ 2 * x)
+    (hK : |P.real {u | S u ∈ K} - Q.real {v | T v ∈ K}| ≤ d * D)
+    (hA : |P.real {u | S u ∈ A ∩ K} - Q.real {v | T v ∈ A ∩ K}| ≤ c * D) :
+    |P.real {u | S u ∈ A} - Q.real {v | T v ∈ A}| ≤ (c + d + 4) * D := by
+  rcases le_total x 1 with h | h
+  · have hxD : x ≤ D := hD ▸ le_rpow_sixth hx h hy
+    have hcS : P.real {u | S u ∉ K} = 1 - P.real {u | S u ∈ K} := by
+      rw [← probReal_compl_eq_one_sub hS]; rfl
+    have hcT : Q.real {v | T v ∉ K} = 1 - Q.real {v | T v ∈ K} := by
+      rw [← probReal_compl_eq_one_sub hT]; rfl
+    refine (abs_measureReal_sub_le_inter (P := P) (Q := Q) (S := S) (T := T) A K).trans ?_
+    linarith only [hcS, hcT, (abs_le.mp hK).1, htail, hxD, hA]
+  · have hD1 : 1 ≤ D := by
+      rw [hD]
+      exact Real.one_le_rpow (one_le_mul_of_one_le_of_one_le h hy) (by norm_num)
+    exact (abs_measureReal_sub_measureReal_le_one _ _ _ _).trans
+      (one_le_mul_of_one_le_of_one_le (by linarith) hD1)
+
+omit [IsProbabilityMeasure P] in
+private theorem sparseConvex_truncated_E1 {ε₀ : ℝ} (hε₀ : 0 < ε₀) (hBar : BarvinokAt 1 ε₀)
+    (hFac : PolytopeFacetCount) (hp : 1 ≤ Real.log p)
+    {X : Fin n → Ω → Fin p → ℝ} (hX : ∀ i, Measurable (X i))
+    (B : Matrix (Fin p) κ ℝ) (hB : ∀ j k, (B * B.transpose) j k = popCov P X j k)
+    {Bn : ℝ} (hBn : 1 ≤ Bn)
+    (hE1i : ∀ i j, Integrable (fun ω => rexp (|X i ω j| / Bn)) P)
+    {b : ℝ} (hb : 0 < b) {s : ℕ} (hs : 1 ≤ s)
+    (hM1 : ∀ u : Fin p → ℝ, (Finset.univ.filter fun j => u j ≠ 0).card ≤ s →
+      ∑ j, u j ^ 2 = 1 → b ≤ (n : ℝ)⁻¹ * ∑ i, ∫ ω, (u ⬝ᵥ X i ω) ^ 2 ∂P)
+    {α : ℝ} (ω : Ω) (A : Set (Fin p → ℝ)) (hA : IsSparselyConvex s A)
+    (hG : ∀ (a b d : ℝ) (m s : ℕ)
+      (v : Matrix (Fin m) (Fin p) ℝ), 0 ≤ a → 0 < b → 0 < m → (m : ℝ) ≤ ((p : ℝ) * n) ^ d →
+      (∀ k, (rowSupp v k).card ≤ s) → (∀ k j, |v k j| ≤ 1) →
+      (∀ k, b ≤ (n : ℝ)⁻¹ * ∑ i, ∫ ω', HighDimCLTConvex.linData v X i ω' k ^ 2 ∂P) →
+      ∀ (A : Set (Fin p → ℝ)) (c : Fin m → ℝ),
+      polySet v c ⊆ A → A ⊆ polySet v (fun k => c k + a / n) →
+      |(gaussPi (Fin n)).real {e | multStat (fun i => X i ω) e ∈ A}
+          - (gaussPi κ).real {y | B *ᵥ y ∈ A}|
+        ≤ bootSimpleConvexConstE1 a b d s * cckD1 n p Bn α)
+    (hDn : 1 / (n : ℝ) ≤ cckD1 n p Bn α) :
+    let K := {w : Fin p → ℝ | ‖w‖ ≤ (p : ℝ) * n ^ 3}
+    let c0 := bootSimpleConvexConstE1 0 b 1 s + 8 * s / √b * (√(2 * Real.log 2) + 2)
+    let c1 := bootSimpleConvexConstE1 1 b (prop32Dim s) s
+    |(gaussPi (Fin n)).real {e | multStat (fun i => X i ω) e ∈ A ∩ K}
+      - (gaussPi κ).real {y | B *ᵥ y ∈ A ∩ K}| ≤
+        (c0 + c1 + ε₀⁻¹) * cckD1 n p Bn α := by
+  dsimp only
+  have hp3 := three_le_of_one_le_log hp
+  have hp0 : 0 < p := by omega
+  have hn := pos_of_sparse_M1_coord hp0 hb hs hM1
+  have hn0 : (0 : ℝ) < n := Nat.cast_pos.2 hn
+  have hBn0 : 0 < Bn := by linarith
+  set D := cckD1 n p Bn α with hD
+  have hD0 : 0 ≤ D := (by positivity : (0 : ℝ) ≤ 1 / n).trans hDn
+  set x : Fin n → Fin p → ℝ := fun i => X i ω with hx
+  set R : ℝ := p * n ^ 3 with hR
+  have hR0 : 0 < R := by positivity
+  set cube : Set (Fin p → ℝ) := {w | ‖w‖ ≤ R} with hcube
+  -- Proposition 4.1 on the cube
+  have hM1v : ∀ {m : ℕ} (v : Matrix (Fin m) (Fin p) ℝ), (∀ k, (rowSupp v k).card ≤ s) →
+      (∀ k, ∑ j, v k j ^ 2 = 1) →
+      ∀ k, b ≤ (n : ℝ)⁻¹ * ∑ i, ∫ ω', HighDimCLTConvex.linData v X i ω' k ^ 2 ∂P :=
+    fun v hsupp hv1 k => hM1 (v k) (hsupp k) (hv1 k)
+  set A' := A ∩ cube with hA'
+  set c0 := bootSimpleConvexConstE1 0 b 1 s + 8 * s / √b * (√(2 * Real.log 2) + 2) with hc0
+  set c1 := bootSimpleConvexConstE1 1 b (prop32Dim s) s with hc1
+  have hk0 : 0 ≤ 8 * (s : ℝ) / √b * (√(2 * Real.log 2) + 2) := by positivity
+  have hc00 : 0 ≤ c0 := by
+    have := le_max_left 1 ((stepC₂ / 2 + stepC₁ + 2) * (43200 * ((1 : ℝ) + 3) ^ 2 * (s : ℝ) ^ 2
+      / b) ^ (1 / 3 : ℝ) + 0 / √b * (√(2 * ((1 : ℝ) + 2)) + 2))
+    rw [hc0, bootSimpleConvexConstE1]; linarith
+  have hc10 : 0 ≤ c1 := by
+    rw [hc1, bootSimpleConvexConstE1]; exact zero_le_one.trans (le_max_left _ _)
+  have hε₀' : 0 ≤ ε₀⁻¹ := inv_nonneg.2 hε₀.le
+  have hA'b : |(gaussPi (Fin n)).real {e | multStat x e ∈ A'}
+      - (gaussPi κ).real {y | B *ᵥ y ∈ A'}| ≤ (c0 + c1 + ε₀⁻¹) * D := by
+    by_cases ht : 1 / (3 * (2 * s * (p * n ^ 3)) * n) < ε₀
+    · rcases sparse_cases hBar hFac hp3 hn hs hA ht with
+        ⟨K', hK', J', hJ', hJ's, hcyl', hball', hsub'⟩ |
+        ⟨m, v, c, hm0, hmd, hv1, hsupp, hlow, hup⟩
+      · have hbdd : ∀ z ∈ A', ∀ j, |z j| ≤ R := fun z hz j =>
+          (Real.norm_eq_abs (z j) ▸ norm_le_pi_norm z j).trans hz.2
+        have hε : (0 : ℝ) < 1 / n := by positivity
+        obtain ⟨u, hu0, hu1, c, hc⟩ :=
+          exists_sparse_slab_of_subset hK' hJ' hcyl' hbdd hε hball' hsub'
+        have hsJ : (J'.card : ℝ) ≤ s := by exact_mod_cast hJ's
+        have hJ0 : (0 : ℝ) < J'.card := by exact_mod_cast hJ'.card_pos
+        have hw : 0 < 8 * (s : ℝ) * (1 / n) := by
+          have : (0 : ℝ) < s := hJ0.trans_le hsJ
+          positivity
+        obtain ⟨hus, hsupp, hv1, hslab, hempty⟩ := sparseSlab_facts hu0 hu1 hJ's c hw
+        have hup : A' ⊆ polySet (sparseSlabMat u) ![c + 8 * s * (1 / n), -c] := fun z hz =>
+          hslab ⟨(hc z hz).1, (hc z hz).2.trans (by gcongr)⟩
+        have hM1s := sparseSlab_M1 hus hu1 hM1
+        have hU := hG 0 b 1 2 s (sparseSlabMat u) le_rfl hb two_pos (two_le_rpow_one hp hn)
+          hsupp hv1 hM1s _ ![c + 8 * s * (1 / n), -c] subset_rfl
+          (fun w hw k => by simpa using hw k)
+        have hX2 := memLp_two_of_E1 hX hBn0 hE1i
+        have hvar : ∀ k, b ≤ ∑ l, (sparseSlabMat u * B) k l ^ 2 := fun k =>
+          (hM1s k).trans_eq (sum_mul_sq_eq_linData B hB hX2 (sparseSlabMat u) k).symm
+        have hN := gaussPi_mulVec_mem_polySet_le B (sparseSlabMat u) hb hvar hw.le hempty
+        simp only [Nat.cast_ofNat] at hN
+        have h := (HighDimCorollaries.abs_measureReal_sub_le_of_subset hup).trans
+          (add_le_add hU hN)
+        refine h.trans ?_
+        have e : 8 * (s : ℝ) * (1 / n) / √b * (√(2 * Real.log 2) + 2)
+            = 8 * (s : ℝ) / √b * (√(2 * Real.log 2) + 2) * (1 / n) := by ring
+        rw [e]
+        have h3 := mul_le_mul_of_nonneg_left hDn hk0
+        have h4 : 0 ≤ (c1 + ε₀⁻¹) * D := by positivity
+        have e2 : (c0 + c1 + ε₀⁻¹) * D = bootSimpleConvexConstE1 0 b 1 s * D
+            + 8 * (s : ℝ) / √b * (√(2 * Real.log 2) + 2) * D + (c1 + ε₀⁻¹) * D := by
+          rw [hc0]; ring
+        rw [e2]
+        linarith
+      · have h := hG 1 b (prop32Dim s) m s v zero_le_one hb hm0 hmd hsupp
+          (abs_le_one_of_sum_sq hv1) (hM1v v hsupp hv1) A' c hlow hup
+        refine h.trans ?_
+        have h4 : 0 ≤ (c0 + ε₀⁻¹) * D := by positivity
+        have e2 : (c0 + c1 + ε₀⁻¹) * D = c1 * D + (c0 + ε₀⁻¹) * D := by ring
+        rw [e2]
+        linarith
+    · push Not at ht
+      have htn := barvinok_t_le hn hp0 hs
+      have h1 : 1 ≤ ε₀⁻¹ * D := by
+        rw [← inv_mul_cancel₀ hε₀.ne']
+        exact mul_le_mul_of_nonneg_left (ht.trans (htn.trans hDn)) hε₀'
+      refine (abs_measureReal_sub_measureReal_le_one _ _ _ _).trans (h1.trans ?_)
+      have : 0 ≤ (c0 + c1) * D := by positivity
+      linarith [show (c0 + c1 + ε₀⁻¹) * D = (c0 + c1) * D + ε₀⁻¹ * D by ring]
+  exact hA'b
+
+omit [DecidableEq κ] [IsProbabilityMeasure P] in
+private theorem sparse_cube_comparison (hp : 1 ≤ Real.log p)
+    {X : Fin n → Ω → Fin p → ℝ} (B : Matrix (Fin p) κ ℝ)
+    {Bn α : ℝ} (ω : Ω)
+    {b : ℝ} (hb : 0 < b) {s : ℕ} (hs : 1 ≤ s)
+    (hM1 : ∀ u : Fin p → ℝ, (Finset.univ.filter fun j => u j ≠ 0).card ≤ s →
+      ∑ j, u j ^ 2 = 1 → b ≤ (n : ℝ)⁻¹ * ∑ i, ∫ ω, (u ⬝ᵥ X i ω) ^ 2 ∂P)
+    (hG : ∀ (a b d : ℝ) (m s : ℕ)
+      (v : Matrix (Fin m) (Fin p) ℝ), 0 ≤ a → 0 < b → 0 < m → (m : ℝ) ≤ ((p : ℝ) * n) ^ d →
+      (∀ k, (rowSupp v k).card ≤ s) → (∀ k j, |v k j| ≤ 1) →
+      (∀ k, b ≤ (n : ℝ)⁻¹ * ∑ i, ∫ ω', HighDimCLTConvex.linData v X i ω' k ^ 2 ∂P) →
+      ∀ (A : Set (Fin p → ℝ)) (c : Fin m → ℝ),
+      polySet v c ⊆ A → A ⊆ polySet v (fun k => c k + a / n) →
+      |(gaussPi (Fin n)).real {e | multStat (fun i => X i ω) e ∈ A}
+          - (gaussPi κ).real {y | B *ᵥ y ∈ A}|
+        ≤ bootSimpleConvexConstE1 a b d s * cckD1 n p Bn α)
+    {R : ℝ} (hR0 : 0 < R) :
+    let cube := {w : Fin p → ℝ | ‖w‖ ≤ R}
+    |(gaussPi (Fin n)).real {e | multStat (fun i => X i ω) e ∈ cube}
+        - (gaussPi κ).real {y | B *ᵥ y ∈ cube}| ≤
+      bootSimpleConvexConstE1 0 b 2 1 * cckD1 n p Bn α := by
+  intro cube
+  have hp3 := three_le_of_one_le_log hp
+  have hp0 : 0 < p := by omega
+  have hn := pos_of_sparse_M1_coord hp0 hb hs hM1
+  have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
+  -- Proposition 4.1 on the cube
+  have hM1v : ∀ {m : ℕ} (v : Matrix (Fin m) (Fin p) ℝ), (∀ k, (rowSupp v k).card ≤ s) →
+      (∀ k, ∑ j, v k j ^ 2 = 1) →
+      ∀ k, b ≤ (n : ℝ)⁻¹ * ∑ i, ∫ ω', HighDimCLTConvex.linData v X i ω' k ^ 2 ∂P :=
+    fun v hsupp hv1 k => hM1 (v k) (hsupp k) (hv1 k)
+  have hmd2 : ((p * 2 : ℕ) : ℝ) ≤ ((p : ℝ) * n) ^ (2 : ℝ) := by
+    rw [show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
+    push_cast
+    have hp3' : (3 : ℝ) ≤ p := by exact_mod_cast hp3
+    have h := le_mul_of_one_le_right (by positivity : (0 : ℝ) ≤ p) hn1
+    nlinarith [mul_le_mul h h (by positivity) (by positivity)]
+  have hcubeb := hG 0 b 2 (p * 2) 1 (cubeMat p) le_rfl hb (by omega) hmd2 cubeMat_rowSupp
+    (abs_le_one_of_sum_sq cubeMat_sq)
+    (hM1v (cubeMat p) (fun r => (cubeMat_rowSupp r).trans hs) cubeMat_sq) cube (fun _ => R)
+    (polySet_cubeMat hR0.le).subset (fun w hw r => by
+      have := ((polySet_cubeMat (p := p) hR0.le).symm.subset hw) r
+      simpa using this)
+  rw [Nat.cast_one] at hcubeb
+  exact hcubeb
+
+private lemma prop42_constants {ε₀ b : ℝ} (hε₀ : 0 < ε₀) (hb : 0 < b) (s : ℕ) :
+    let c0 := bootSimpleConvexConstE1 0 b 1 s + 8 * s / √b * (√(2 * Real.log 2) + 2)
+    let c1 := bootSimpleConvexConstE1 1 b (prop32Dim s) s
+    let c2 := bootSimpleConvexConstE1 0 b 2 1
+    0 ≤ c0 + c1 + ε₀⁻¹ ∧ 0 ≤ c2 ∧ prop42ConstE1 b s ε₀ = c0 + c1 + ε₀⁻¹ + c2 + 4 := by
+  dsimp only
+  set c0 := bootSimpleConvexConstE1 0 b 1 s + 8 * s / √b * (√(2 * Real.log 2) + 2) with hc0
+  set c1 := bootSimpleConvexConstE1 1 b (prop32Dim s) s with hc1
+  set c2 := bootSimpleConvexConstE1 0 b 2 1 with hc2
+  have hk0 : 0 ≤ 8 * (s : ℝ) / √b * (√(2 * Real.log 2) + 2) := by positivity
+  have hc00 : 0 ≤ c0 := by
+    rw [hc0, bootSimpleConvexConstE1]
+    exact add_nonneg (zero_le_one.trans (le_max_left _ _)) hk0
+  have hc10 : 0 ≤ c1 := by
+    rw [hc1, bootSimpleConvexConstE1]; exact zero_le_one.trans (le_max_left _ _)
+  have hc20 : 0 ≤ c2 := by
+    rw [hc2, bootSimpleConvexConstE1]; exact zero_le_one.trans (le_max_left _ _)
+  have hε₀' : 0 ≤ ε₀⁻¹ := inv_nonneg.2 hε₀.le
+  have hC : prop42ConstE1 b s ε₀ = c0 + c1 + ε₀⁻¹ + c2 + 4 := by
+    rw [prop42ConstE1, hc0, hc1, hc2]
+  exact ⟨add_nonneg (add_nonneg hc00 hc10) hε₀', hc20, hC⟩
+
+omit [DecidableEq κ] in
+private lemma measurable_truncation_events (x : Fin n → Fin p → ℝ)
+    (B : Matrix (Fin p) κ ℝ) (R : ℝ) :
+    MeasurableSet {e : Fin n → ℝ | multStat x e ∈ {w : Fin p → ℝ | ‖w‖ ≤ R}} ∧
+    MeasurableSet {y : κ → ℝ | B *ᵥ y ∈ {w : Fin p → ℝ | ‖w‖ ≤ R}} := by
+  set cube : Set (Fin p → ℝ) := {w | ‖w‖ ≤ R} with hcube
+  -- measurability
+  have hSc : Continuous fun e : Fin n → ℝ => multStat x e :=
+    by unfold multStat; fun_prop
+  have hcl : IsClosed cube := isClosed_le continuous_norm continuous_const
+  have hmS : MeasurableSet {e : Fin n → ℝ | multStat x e ∈ cube} :=
+    (hcl.preimage hSc).measurableSet
+  have hmT : MeasurableSet {y : κ → ℝ | B *ᵥ y ∈ cube} :=
+    (hcl.preimage (continuous_mulVec B)).measurableSet
+  exact ⟨hmS, hmT⟩
+
+omit [DecidableEq κ] in
+private theorem prop42_transfer {ε₀ b : ℝ} (hε₀ : 0 < ε₀) (hb : 0 < b) (s : ℕ)
+    {Bn α : ℝ} {D : ℝ} (hDy : 1 ≤ Real.log (p * (n : ℝ)) ^ 5 * Real.log (1 / α) ^ 2)
+    (hDe : D = (Bn ^ 2 / n * (Real.log (p * n) ^ 5 * Real.log (1 / α) ^ 2)) ^ (1 / 6 : ℝ))
+    (x : Fin n → Fin p → ℝ) (B : Matrix (Fin p) κ ℝ) (A : Set (Fin p → ℝ)) {R : ℝ}
+    (htail : (gaussPi κ).real {y | B *ᵥ y ∉ {w : Fin p → ℝ | ‖w‖ ≤ R}} ≤ 2 * (Bn ^ 2 / n))
+    (hcmp : |(gaussPi (Fin n)).real {e | multStat x e ∈ {w : Fin p → ℝ | ‖w‖ ≤ R}}
+        - (gaussPi κ).real {y | B *ᵥ y ∈ {w : Fin p → ℝ | ‖w‖ ≤ R}}| ≤
+          bootSimpleConvexConstE1 0 b 2 1 * D)
+    (hcut : let K := {w : Fin p → ℝ | ‖w‖ ≤ R}
+            let c0 := bootSimpleConvexConstE1 0 b 1 s + 8 * s / √b * (√(2 * Real.log 2) + 2)
+            let c1 := bootSimpleConvexConstE1 1 b (prop32Dim s) s
+            |(gaussPi (Fin n)).real {e | multStat x e ∈ A ∩ K}
+              - (gaussPi κ).real {y | B *ᵥ y ∈ A ∩ K}| ≤ (c0 + c1 + ε₀⁻¹) * D) :
+    |(gaussPi (Fin n)).real {e | multStat x e ∈ A}
+      - (gaussPi κ).real {y | B *ᵥ y ∈ A}| ≤ prop42ConstE1 b s ε₀ * D := by
+  let cube := {w : Fin p → ℝ | ‖w‖ ≤ R}
+  obtain ⟨hmS, hmT⟩ := measurable_truncation_events x B R
+  set c0 := bootSimpleConvexConstE1 0 b 1 s + 8 * s / √b * (√(2 * Real.log 2) + 2) with hc0
+  set c1 := bootSimpleConvexConstE1 1 b (prop32Dim s) s with hc1
+  set c2 := bootSimpleConvexConstE1 0 b 2 1 with hc2
+  obtain ⟨hpos, hc20, hC⟩ := prop42_constants hε₀ hb s
+  rw [hC]
+  exact transfer_sparse_truncation (gaussPi (Fin n)) (gaussPi κ) (multStat x)
+    (fun y => B *ᵥ y) A cube (c := c0 + c1 + ε₀⁻¹) (d := c2)
+    (x := Bn ^ 2 / n) (y := Real.log (p * n) ^ 5 * Real.log (1 / α) ^ 2) (D := D)
+    hpos hc20 (by positivity) hDy hDe hmS hmT htail hcmp hcut
+
 /-- **[CCK17], Proposition 4.2, (14), p. 2321, over the whole class `A^{sp}(s)`** (multiplier
 bootstrap, case (E.1)). Let `X₁, …, Xₙ` be independent centred random vectors in `ℝᵖ` with (E.1)
 `E e^{|Xᵢⱼ|/Bₙ} ≤ 2`, the `k = 2` part of (M.2) `n⁻¹ ∑ᵢ E Xᵢⱼ⁴ ≤ Bₙ²`, `Bₙ ≥ 1`, `log p ≥ 1`,
@@ -1507,149 +1767,17 @@ theorem multiplierBootstrap_sparseConvex_E1 {ε₀ : ℝ} (hε₀ : 0 < ε₀) (
   have hDe : D = (Bn ^ 2 / n * (Real.log (p * n) ^ 5 * Real.log (1 / α) ^ 2)) ^ (1 / 6 : ℝ) := by
     rw [hD, cckD1]; congr 1; ring
   have hD0 : 0 ≤ D := by rw [hD, cckD1]; exact Real.rpow_nonneg (by positivity) _
-  have hDn : 1 / (n : ℝ) ≤ D := by
-    have h1 : 1 / (n : ℝ) ≤ 1 := by rw [div_le_one hn0]; exact hn1
-    have hle : 1 / (n : ℝ) * (Real.log (p * n) ^ 5 * Real.log (1 / α) ^ 2)
-        ≤ Bn ^ 2 / n * (Real.log (p * n) ^ 5 * Real.log (1 / α) ^ 2) :=
-      mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_right (by nlinarith) hn0.le)
-        (by positivity)
-    rw [hDe]
-    exact (le_rpow_sixth (by positivity) h1 hDy).trans
-      (Real.rpow_le_rpow (by positivity) hle (by norm_num))
+  have hDn : 1 / (n : ℝ) ≤ D := one_div_le_sixth hn0 hn1 hBn hDy hDe
   set x : Fin n → Fin p → ℝ := fun i => X i ω with hx
   set R : ℝ := p * n ^ 3 with hR
   have hR0 : 0 < R := by positivity
   set cube : Set (Fin p → ℝ) := {w | ‖w‖ ≤ R} with hcube
-  -- Proposition 4.1 on the cube
-  have hM1v : ∀ {m : ℕ} (v : Matrix (Fin m) (Fin p) ℝ), (∀ k, (rowSupp v k).card ≤ s) →
-      (∀ k, ∑ j, v k j ^ 2 = 1) →
-      ∀ k, b ≤ (n : ℝ)⁻¹ * ∑ i, ∫ ω', HighDimCLTConvex.linData v X i ω' k ^ 2 ∂P :=
-    fun v hsupp hv1 k => hM1 (v k) (hsupp k) (hv1 k)
-  have hmd2 : ((p * 2 : ℕ) : ℝ) ≤ ((p : ℝ) * n) ^ (2 : ℝ) := by
-    rw [show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
-    push_cast
-    have hp3' : (3 : ℝ) ≤ p := by exact_mod_cast hp3
-    have h := le_mul_of_one_le_right (by positivity : (0 : ℝ) ≤ p) hn1
-    nlinarith [mul_le_mul h h (by positivity) (by positivity)]
-  have hcubeb := hG ω hω 0 b 2 (p * 2) 1 (cubeMat p) le_rfl hb (by omega) hmd2 cubeMat_rowSupp
-    (abs_le_one_of_sum_sq cubeMat_sq)
-    (hM1v (cubeMat p) (fun r => (cubeMat_rowSupp r).trans hs) cubeMat_sq) cube (fun _ => R)
-    (polySet_cubeMat hR0.le).subset (fun w hw r => by
-      have := ((polySet_cubeMat (p := p) hR0.le).symm.subset hw) r
-      simpa using this)
-  -- measurability
-  have hSc : Continuous fun e : Fin n → ℝ => multStat x e :=
-    continuous_multStat.comp (continuous_const.prodMk continuous_id)
-  have hcl : IsClosed cube := isClosed_le continuous_norm continuous_const
-  have hmS : MeasurableSet {e : Fin n → ℝ | multStat x e ∈ cube} :=
-    (hcl.preimage hSc).measurableSet
-  have hmT : MeasurableSet {y : κ → ℝ | B *ᵥ y ∈ cube} :=
-    (hcl.preimage (continuous_mulVec B)).measurableSet
-  have hcS : (gaussPi (Fin n)).real {e | multStat x e ∉ cube}
-      = 1 - (gaussPi (Fin n)).real {e | multStat x e ∈ cube} := by
-    rw [← probReal_compl_eq_one_sub hmS]; rfl
-  have hcT : (gaussPi κ).real {y | B *ᵥ y ∉ cube}
-      = 1 - (gaussPi κ).real {y | B *ᵥ y ∈ cube} := by
-    rw [← probReal_compl_eq_one_sub hmT]; rfl
   have htail : (gaussPi κ).real {y | B *ᵥ y ∉ cube} ≤ 2 * (Bn ^ 2 / n) :=
     gaussPi_cube_tail_le hp0 hn hX B hB hBn hE1i hM22
-  -- the truncated set
-  set A' := A ∩ cube with hA'
-  set c0 := bootSimpleConvexConstE1 0 b 1 s + 8 * s / √b * (√(2 * Real.log 2) + 2) with hc0
-  set c1 := bootSimpleConvexConstE1 1 b (prop32Dim s) s with hc1
-  set c2 := bootSimpleConvexConstE1 0 b 2 1 with hc2
-  have hk0 : 0 ≤ 8 * (s : ℝ) / √b * (√(2 * Real.log 2) + 2) := by positivity
-  have hc00 : 0 ≤ c0 := by
-    have := le_max_left 1 ((stepC₂ / 2 + stepC₁ + 2) * (43200 * ((1 : ℝ) + 3) ^ 2 * (s : ℝ) ^ 2
-      / b) ^ (1 / 3 : ℝ) + 0 / √b * (√(2 * ((1 : ℝ) + 2)) + 2))
-    rw [hc0, bootSimpleConvexConstE1]; linarith
-  have hc10 : 0 ≤ c1 := by
-    rw [hc1, bootSimpleConvexConstE1]; exact zero_le_one.trans (le_max_left _ _)
-  have hc20 : 0 ≤ c2 := by
-    rw [hc2, bootSimpleConvexConstE1]; exact zero_le_one.trans (le_max_left _ _)
-  have hε₀' : 0 ≤ ε₀⁻¹ := inv_nonneg.2 hε₀.le
-  have hA'b : |(gaussPi (Fin n)).real {e | multStat x e ∈ A'}
-      - (gaussPi κ).real {y | B *ᵥ y ∈ A'}| ≤ (c0 + c1 + ε₀⁻¹) * D := by
-    by_cases ht : 1 / (3 * (2 * s * (p * n ^ 3)) * n) < ε₀
-    · rcases sparse_cases hBar hFac hp3 hn hs hA ht with
-        ⟨K', hK', J', hJ', hJ's, hcyl', hball', hsub'⟩ |
-        ⟨m, v, c, hm0, hmd, hv1, hsupp, hlow, hup⟩
-      · have hbdd : ∀ z ∈ A', ∀ j, |z j| ≤ R := fun z hz j =>
-          (Real.norm_eq_abs (z j) ▸ norm_le_pi_norm z j).trans hz.2
-        have hε : (0 : ℝ) < 1 / n := by positivity
-        obtain ⟨u, hu0, hu1, c, hc⟩ :=
-          exists_sparse_slab_of_subset hK' hJ' hcyl' hbdd hε hball' hsub'
-        have hsJ : (J'.card : ℝ) ≤ s := by exact_mod_cast hJ's
-        have hJ0 : (0 : ℝ) < J'.card := by exact_mod_cast hJ'.card_pos
-        have hw : 0 < 8 * (s : ℝ) * (1 / n) := by
-          have : (0 : ℝ) < s := hJ0.trans_le hsJ
-          positivity
-        obtain ⟨hus, hsupp, hv1, hslab, hempty⟩ := sparseSlab_facts hu0 hu1 hJ's c hw
-        have hup : A' ⊆ polySet (sparseSlabMat u) ![c + 8 * s * (1 / n), -c] := fun z hz =>
-          hslab ⟨(hc z hz).1, (hc z hz).2.trans (by gcongr)⟩
-        have hM1s := sparseSlab_M1 hus hu1 hM1
-        have hU := hG ω hω 0 b 1 2 s (sparseSlabMat u) le_rfl hb two_pos (two_le_rpow_one hp hn)
-          hsupp hv1 hM1s _ ![c + 8 * s * (1 / n), -c] subset_rfl
-          (fun w hw k => by simpa using hw k)
-        have hX2 := memLp_two_of_E1 hX hBn0 hE1i
-        have hvar : ∀ k, b ≤ ∑ l, (sparseSlabMat u * B) k l ^ 2 := fun k =>
-          (hM1s k).trans_eq (sum_mul_sq_eq_linData B hB hX2 (sparseSlabMat u) k).symm
-        have hN := gaussPi_mulVec_mem_polySet_le B (sparseSlabMat u) hb hvar hw.le hempty
-        simp only [Nat.cast_ofNat] at hN
-        have h := (HighDimCorollaries.abs_measureReal_sub_le_of_subset hup).trans
-          (add_le_add hU hN)
-        refine h.trans ?_
-        have e : 8 * (s : ℝ) * (1 / n) / √b * (√(2 * Real.log 2) + 2)
-            = 8 * (s : ℝ) / √b * (√(2 * Real.log 2) + 2) * (1 / n) := by ring
-        rw [e]
-        have h3 := mul_le_mul_of_nonneg_left hDn hk0
-        have h4 : 0 ≤ (c1 + ε₀⁻¹) * D := by positivity
-        have e2 : (c0 + c1 + ε₀⁻¹) * D = bootSimpleConvexConstE1 0 b 1 s * D
-            + 8 * (s : ℝ) / √b * (√(2 * Real.log 2) + 2) * D + (c1 + ε₀⁻¹) * D := by
-          rw [hc0]; ring
-        rw [e2]
-        linarith
-      · have h := hG ω hω 1 b (prop32Dim s) m s v zero_le_one hb hm0 hmd hsupp
-          (abs_le_one_of_sum_sq hv1) (hM1v v hsupp hv1) A' c hlow hup
-        refine h.trans ?_
-        have h4 : 0 ≤ (c0 + ε₀⁻¹) * D := by positivity
-        have e2 : (c0 + c1 + ε₀⁻¹) * D = c1 * D + (c0 + ε₀⁻¹) * D := by ring
-        rw [e2]
-        linarith
-    · push Not at ht
-      have htn := barvinok_t_le hn hp0 hs
-      have h1 : 1 ≤ ε₀⁻¹ * D := by
-        rw [← inv_mul_cancel₀ hε₀.ne']
-        exact mul_le_mul_of_nonneg_left (ht.trans (htn.trans hDn)) hε₀'
-      refine (abs_measureReal_sub_measureReal_le_one _ _ _ _).trans (h1.trans ?_)
-      have : 0 ≤ (c0 + c1) * D := by positivity
-      linarith [show (c0 + c1 + ε₀⁻¹) * D = (c0 + c1) * D + ε₀⁻¹ * D by ring]
-  have hC : prop42ConstE1 b s ε₀ = c0 + c1 + ε₀⁻¹ + c2 + 4 := by
-    rw [prop42ConstE1, hc0, hc1, hc2]
-  rw [hC]
-  by_cases hBn2 : Bn ^ 2 ≤ n
-  · have hx1 : Bn ^ 2 / n ≤ 1 := by rw [div_le_one hn0]; exact hBn2
-    have hxD : Bn ^ 2 / n ≤ D := hDe ▸ le_rpow_sixth (by positivity) hx1 hDy
-    have hT := abs_measureReal_sub_le_inter (P := gaussPi (Fin n)) (Q := gaussPi κ)
-      (S := multStat x) (T := fun y => B *ᵥ y) A cube
-    have hcubeb' : |(gaussPi (Fin n)).real {e | multStat x e ∈ cube}
-        - (gaussPi κ).real {y | B *ᵥ y ∈ cube}| ≤ c2 * D := by
-      have := hcubeb; rw [Nat.cast_one] at this; exact this
-    rw [abs_le] at hcubeb'
-    refine hT.trans ?_
-    have e3 : (c0 + c1 + ε₀⁻¹ + c2 + 4) * D = (c0 + c1 + ε₀⁻¹) * D + c2 * D + 4 * D := by ring
-    rw [e3]
-    linarith [hcS, hcT, hcubeb'.1, htail, hxD, hA'b]
-  · push Not at hBn2
-    have hD1 : 1 ≤ D := by
-      rw [hDe]
-      refine Real.one_le_rpow ?_ (by norm_num)
-      have : 1 ≤ Bn ^ 2 / n := by rw [le_div_iff₀ hn0, one_mul]; exact hBn2.le
-      nlinarith
-    have hc : 0 ≤ c0 + c1 + ε₀⁻¹ + c2 := by positivity
-    calc _ ≤ 1 := abs_measureReal_sub_measureReal_le_one _ _ _ _
-      _ ≤ (c0 + c1 + ε₀⁻¹ + c2 + 4) * 1 := by linarith
-      _ ≤ _ := mul_le_mul_of_nonneg_left hD1 (by linarith)
+  have hA'b := sparseConvex_truncated_E1 hε₀ hBar hFac hp hX B hB hBn hE1i hb hs hM1
+    (α := α) ω A hA (hG ω hω) hDn
+  exact prop42_transfer hε₀ hb s hDy hDe x B A (R := R) htail
+    (sparse_cube_comparison hp B ω hb hs hM1 (α := α) (Bn := Bn) (hG ω hω) hR0) hA'b
 
 end Prop42
 

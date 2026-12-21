@@ -138,7 +138,7 @@ variable {Ω' : Type*} [MeasurableSpace Ω'] {ν : Measure Ω'}
 
 /-- The **measurable kernel** `(toMeasurable ν sᶜ)ᶜ` of a set `s`: a measurable subset of `s`
 whose measure is the inner measure `ν_*(s) = 1 − ν*(sᶜ)` (p. 6). The library's own name. -/
-def kernelSet (ν : Measure Ω') (s : Set Ω') : Set Ω' := (toMeasurable ν sᶜ)ᶜ
+noncomputable def kernelSet (ν : Measure Ω') (s : Set Ω') : Set Ω' := (toMeasurable ν sᶜ)ᶜ
 
 theorem measurableSet_kernelSet (ν : Measure Ω') (s : Set Ω') :
     MeasurableSet (kernelSet ν s) :=
@@ -276,7 +276,7 @@ theorem exists_continuity_partition [IsFiniteMeasure L]
   set J : D → ℕ := fun x => ∑ n ∈ Finset.range k, (D' n).indicator (fun _ => n + 1) x
     with hJ
   have hJ0 : ∀ x ∈ U k, J x = 0 := fun x hx => Finset.sum_eq_zero fun n hn =>
-    indicator_of_notMem (fun h => hx n (Finset.mem_range.1 hn) h.1) _
+    indicator_of_notMem (show x ∉ D' n from fun h => hx n (Finset.mem_range.1 hn) h.1) _
   have hJn : ∀ x, x ∉ U k → ∃ n < k, x ∈ D' n ∧ J x = n + 1 := by
     intro x hx
     have hex : ∃ n, n < k ∧ x ∈ B n := by
@@ -533,7 +533,7 @@ variable {Ω' : Type*} [MeasurableSpace Ω'] {ν : Measure Ω'}
 /-- `s` if `ν(s) > 0`, and the whole space otherwise: the set on which the conditional measure
 `ν(· | s)` of the proof of Theorem 1.10.4 (p. 60) is taken. When `ν(s) = 0` the book's
 conditional measure is undefined; the library's convention uses `ν` itself. -/
-def posSet (ν : Measure Ω') (s : Set Ω') : Set Ω' := by
+noncomputable def posSet (ν : Measure Ω') (s : Set Ω') : Set Ω' := by
   classical exact if ν s = 0 then univ else s
 
 theorem measurableSet_posSet {s : Set Ω'} (hs : MeasurableSet s) :
@@ -574,8 +574,8 @@ theorem mixMeasure_identity (hA : ∀ j, MeasurableSet (A j))
     e * mixMeasure ν A w e S + (1 - e) * ∑' j, w j * ν[S | posSet ν (A j)] = ν S := by
   have hetop : e ≠ ⊤ := ne_top_of_le_ne_top ENNReal.one_ne_top he1
   rw [mixMeasure, Measure.sum_apply _ hS]
-  simp only [Measure.smul_apply, smul_eq_mul]
-  rw [← ENNReal.tsum_mul_left, ← ENNReal.tsum_mul_left, ← ENNReal.tsum_add]
+  simp only [_root_.smul_apply, smul_eq_mul]
+  rw [← ENNReal.tsum_mul_left, ← ENNReal.tsum_mul_left, ← tsum_add]
   have key : ∀ j, e * (e⁻¹ * (ν (A j) - (1 - e) * w j) * ν[S | posSet ν (A j)]) +
       (1 - e) * (w j * ν[S | posSet ν (A j)]) = ν (A j ∩ S) := by
     intro j
@@ -790,8 +790,8 @@ theorem exists_measurePreserving_almostUniform {ι : Type u} {Ω : ι → Type v
       ν i j (Subtype.val ⁻¹' S) = (μ i)[S | A' i j] := by
     intro i j S hS
     rw [hνdef, Measure.comap_apply _ Subtype.val_injective
-      (fun s hs => (MeasurableEmbedding.subtype_coe (hA'm i j)).measurableSet_image' hs) _
-      (measurable_subtype_coe hS), Subtype.image_preimage_coe, cond_inter_self (hA'm i j)]
+      (fun s hs => (MeasurableEmbedding.subtypeVal (hA'm i j)).measurableSet_image' hs) _
+      (measurable_subtypeVal hS), Subtype.image_preimage_coe, cond_inter_self (hA'm i j)]
   have : ∀ i j, IsProbabilityMeasure (ν i j) := fun i j => by
     have h1 := hνS i j univ MeasurableSet.univ
     rw [preimage_univ] at h1
@@ -810,7 +810,7 @@ theorem exists_measurePreserving_almostUniform {ι : Type u} {Ω : ι → Type v
     if ω.2.1 ∈ Ioi (1 - εr i) then ω.2.2.1 i else (ω.2.2.2 i (J (M i) (Xinf ω.1))).val
     with hφdef
   have hcoord : ∀ i j, Measurable fun x : (∀ i, ∀ j, A' i j) => (x i j).val := fun i j =>
-    measurable_subtype_coe.comp ((measurable_pi_apply j).comp (measurable_pi_apply i))
+    measurable_subtypeVal.comp ((measurable_pi_apply j).comp (measurable_pi_apply i))
   have hφm : ∀ i, Measurable (φ i) := by
     intro i
     have hF : Measurable fun q : (∀ i, ∀ j, A' i j) × ℕ => (q.1 i q.2).val := by
@@ -871,9 +871,9 @@ theorem exists_measurePreserving_almostUniform {ι : Type u} {Ω : ι → Type v
     have hQ₂S : ∀ j, Q₂ ((fun ω₂ : ∀ i, ∀ j, A' i j => (ω₂ i j).val) ⁻¹' S) =
         (μ i)[S | posSet (μ i) (A i j)] := fun j => by
       have h1 := (measurePreserving_eval_infinitePi (fun i => Measure.infinitePi (ν i)) i
-        ).measure_preimage (((measurable_pi_apply j).subtype_val) hS).nullMeasurableSet
+        ).measure_preimage (((measurable_pi_apply j).subtypeVal) hS).nullMeasurableSet
       have h2 := (measurePreserving_eval_infinitePi (ν i) j).measure_preimage
-        (measurable_subtype_coe hS).nullMeasurableSet
+        (measurable_subtypeVal hS).nullMeasurableSet
       rw [hνS i j S hS] at h2
       exact h1.trans h2
     rw [hset, measure_union hdisj (MeasurableSet.iUnion hR₂m), measure_iUnion hdisj₂ hR₂m]
@@ -888,7 +888,7 @@ theorem exists_measurePreserving_almostUniform {ι : Type u} {Ω : ι → Type v
     inferInstance, hpres, measurePreserving_fst, fun δ hδ => ?_⟩
   set a : ℕ → ℝ≥0∞ := fun m => L (B m 0) with hadef
   have ha : ∑' m, a m ≠ ⊤ := by
-    refine ne_top_of_le_ne_top ?_ (ENNReal.tsum_le_tsum fun m => (hJ0 m).le)
+    refine ne_top_of_le_ne_top ?_ (tsum_le_tsum fun m => (hJ0 m).le)
     rw [ENNReal.tsum_geometric]
     exact ENNReal.inv_ne_top.2 (tsub_pos_of_lt (ENNReal.inv_lt_one.2 ENNReal.one_lt_two)).ne'
   have hinv : Tendsto (fun n : ℕ => ((n : ℝ≥0∞) + 1)⁻¹) atTop (𝓝 0) := by

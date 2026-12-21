@@ -139,7 +139,7 @@ theorem integral_sq_influenceJump : ∫ x, influenceJump x ^ 2 ∂law = 49 / 484
 /-- The limiting influence jump has strictly positive variance. -/
 theorem variance_influenceJump : Var[influenceJump; law] = 49 / 484 := by
   rw [variance_eq_sub memLp_influenceJump]
-  change (∫ x, influenceJump x ^ 2 ∂law) - (∫ x, influenceJump x ∂law) ^ 2 = _
+  rw [show influenceJump ^ 2 = fun x => influenceJump x ^ 2 from by funext x; rw [Pi.pow_apply]]
   rw [integral_sq_influenceJump, integral_influenceJump]
   norm_num
 
@@ -390,7 +390,7 @@ private theorem indicator_Ici_eq_Iic (x y : Fin 2 → ℝ) :
 
 private theorem finite_smul_dirac_apply (c : ℝ) (y : Fin 2 → ℝ) (S : Set (Fin 2 → ℝ)) :
     (ENNReal.ofReal c • Measure.dirac y) S ≠ ∞ := by
-  rw [Measure.smul_apply, smul_eq_mul]
+  rw [_root_.smul_apply, smul_eq_mul]
   exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top (measure_ne_top _ _)
 
 private theorem kernel_real_Ici_lower {r : ℝ} (hr : r ∈ Ioo (1 / 4 : ℝ) (3 / 8))
@@ -400,7 +400,7 @@ private theorem kernel_real_Ici_lower {r : ℝ} (hr : r ∈ Ioo (1 / 4 : ℝ) (3
       (11 / 29 : ℝ) * (Iic (dLevel r)).indicator 1 x := by
   have h12 : (ENNReal.ofReal (7 / 29) • Measure.dirac (aLow r) +
       ENNReal.ofReal (11 / 29) • Measure.dirac (bLevel r)) (Ici x) ≠ ∞ := by
-    rw [Measure.add_apply]
+    rw [_root_.add_apply]
     exact ENNReal.add_ne_top.mpr ⟨finite_smul_dirac_apply _ _ _, finite_smul_dirac_apply _ _ _⟩
   rw [kernel_apply_lower hr, measureReal_add_apply h12 (finite_smul_dirac_apply _ _ _),
     measureReal_add_apply (finite_smul_dirac_apply _ _ _) (finite_smul_dirac_apply _ _ _)]

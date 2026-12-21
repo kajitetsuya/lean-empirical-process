@@ -236,7 +236,7 @@ private theorem nKer_mul_pow_le {a b s M x z : ℝ} (ha : 0 < a) (has : a ≤ s)
   have e : gEnv (1 / (2 * b ^ 2)) (M / b ^ 2) x * Real.exp (|x| + M) ^ 4 =
       Real.exp (4 * M) * gEnv (1 / (2 * b ^ 2)) (M / b ^ 2 + 4) x := by
     unfold gEnv
-    rw [← Real.exp_nat_mul, ← Real.exp_add, ← Real.exp_add]
+    rw [← Real.exp_natCast_mul, ← Real.exp_add, ← Real.exp_add]
     congr 1
     push_cast
     ring
@@ -538,7 +538,7 @@ theorem eq_of_forall_integral_lipUnitClass_eq {η η' : Measure ℝ} [IsProbabil
     intro n
     have := h _ (hmem n)
     rw [integral_div, integral_div] at this
-    exact (div_left_inj' (by positivity)).1 this
+    exact (div_left_inj₀ (by positivity)).1 this
   have hlim : ∀ (μ : Measure ℝ) [IsProbabilityMeasure μ],
       Tendsto (fun n => ∫ z, f n z ∂μ) atTop (𝓝 (μ.real (Iic a))) := by
     intro μ _
@@ -699,7 +699,7 @@ private theorem abs_gaussianScaleScore_le_gEnv {v : ℝ≥0} (hv : v ≠ 0) {M :
   set E := Real.exp (2 * M) * gEnv 0 2 x
   have hE : E = Real.exp (|x| + M) ^ 2 := by
     simp only [E, gEnv]
-    rw [← Real.exp_nat_mul, ← Real.exp_add]
+    rw [← Real.exp_natCast_mul, ← Real.exp_add]
     congr 1; push_cast; ring
   have h1 : (|x| + M) ^ 2 ≤ E := by
     rw [hE]
@@ -1519,7 +1519,7 @@ theorem frechetDirDiff_gaussianMixture {v₁ M : ℝ} (hv₁ : 0 < v₁)
   refine ⟨ΨE, fun q => ⟨?_, fun h => ?_⟩, _, hmain, fun q => ⟨?_, fun h => ?_⟩⟩
   · simp only [hΨEdef, hinv, hΨ₁def]
   · simp only [hΨEdef, hinv, hΨ₂def, lInfOfBound_apply]
-  · rw [mixtureDerivCLM_apply_fst, Prod.fst_sub, Prod.snd_sub, lp.coeFn_sub, Pi.sub_apply,
+  · rw [mixtureDerivCLM_apply_fst, Prod.fst_sub, Prod.snd_sub, FunLike.coe_sub, Pi.sub_apply,
       gaussianMixtureEmb_snd_apply, gaussianMixtureEmb_snd_apply, gaussianMixtureEmb_fst,
       gaussianMixtureEmb_fst]
     simp only
@@ -1529,7 +1529,7 @@ theorem frechetDirDiff_gaussianMixture {v₁ M : ℝ} (hv₁ : 0 < v₁)
       integral_congr_ae (Eventually.of_forall fun x => by simp only; rw [hd₀eq]; ring)
     rw [e]
     ring
-  · rw [mixtureDerivCLM_apply_snd, Prod.fst_sub, Prod.snd_sub, lp.coeFn_sub, Pi.sub_apply,
+  · rw [mixtureDerivCLM_apply_snd, Prod.fst_sub, Prod.snd_sub, FunLike.coe_sub, Pi.sub_apply,
       Pi.sub_apply, gaussianMixtureEmb_snd_apply, gaussianMixtureEmb_snd_apply,
       gaussianMixtureEmb_snd_apply, gaussianMixtureEmb_snd_apply, gaussianMixtureEmb_fst,
       gaussianMixtureEmb_fst]
@@ -1544,7 +1544,7 @@ private noncomputable def twoPointMixingLaw : Measure ℝ :=
 
 private instance : IsProbabilityMeasure twoPointMixingLaw := by
   constructor
-  simp only [twoPointMixingLaw, Measure.smul_apply, Measure.add_apply, measure_univ, smul_eq_mul,
+  simp only [twoPointMixingLaw, _root_.smul_apply, _root_.add_apply, measure_univ, smul_eq_mul,
     one_add_one_eq_two]
   exact ENNReal.inv_mul_cancel two_ne_zero ENNReal.ofNat_ne_top
 

@@ -505,7 +505,7 @@ theorem IsWeakGlivenkoCantelli.tendsto_outerLIntegral_canonEmpiricalSup
   set B : ℕ → ℕ → (ℕ → 𝒳) → ℝ≥0∞ := fun K n ω =>
     ENNReal.ofReal ((n : ℝ)⁻¹ * ∑ i ∈ range n, h K (ω i)) + ENNReal.ofReal (K + c) with hBdef
   have hBm : ∀ K n, Measurable (B K n) := fun K n =>
-    (ENNReal.measurable_ofReal.comp (measurable_const.mul (Finset.measurable_sum _ fun i _ =>
+    (ENNReal.measurable_ofReal.comp (measurable_const.mul (Finset.measurable_sum (Finset.range n) fun i _ =>
       (hhm K).comp (measurable_pi_apply i)))).add measurable_const
   have hTB : ∀ K n, canonEmpiricalSup P 𝓕 n ≤ᵐ[canonLaw P] B K n := fun K n => by
     filter_upwards [ae_forall_coord_of_ae hFF'] with ω hω
@@ -558,7 +558,7 @@ theorem IsWeakGlivenkoCantelli.tendsto_outerLIntegral_canonEmpiricalSup
         rw [measure_lt_eq_measure_lt_measurableCover (T := canonEmpiricalSup P 𝓕 n)]
         refine measure_congr ?_
         filter_upwards [canonEmpiricalSupCover_ae_eq P 𝓕 n] with ω hω
-        show (ENNReal.ofReal δ < canonEmpiricalSupCover P 𝓕 n ω) = _
+        show (ENNReal.ofReal δ < canonEmpiricalSupCover P 𝓕 n ω) ↔ _
         rw [hω]
       rw [h1]
       refine measure_mono fun ω hω => ?_
@@ -652,10 +652,10 @@ theorem symmetrizedSup_le_truncClass_add {F : 𝒳 → ℝ} (hF : ∀ f ∈ 𝓕
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [← mul_add, indicator_self_add_compl_apply]
   rw [hsplit]
-  refine (enorm_add_le _ _).trans (add_le_add (le_iSup₂_of_le
+  refine (eNorm_add_le _ _).trans (add_le_add (le_iSup₂_of_le
     (f := fun h (_ : h ∈ truncClass 𝓕 F M) => ‖(n : ℝ)⁻¹ * ∑ i, boolSign (p.2 i) * h (p.1 i)‖ₑ)
     (A.indicator f) ⟨f, hf, rfl⟩ le_rfl) ?_)
-  rw [Real.enorm_eq_ofReal_abs]
+  rw [Real.eNorm_eq_ofReal_abs]
   refine ENNReal.ofReal_le_ofReal ?_
   have hn : (0 : ℝ) ≤ (n : ℝ)⁻¹ := by positivity
   rw [abs_mul, abs_of_nonneg hn]
@@ -711,7 +711,7 @@ theorem IsPMeasurableClass.tendsto_outerLIntegral_empiricalSup_of_hasRandomL1Ent
     set B : (Fin n → 𝒳) → ℝ≥0∞ := fun x =>
       ENNReal.ofReal ((n : ℝ)⁻¹ * ∑ i, tail k (x i)) with hBdef
     have hBm : Measurable B := ENNReal.measurable_ofReal.comp (measurable_const.mul
-      (Finset.measurable_sum _ fun i _ => (htailm k).comp (measurable_pi_apply i)))
+      (Finset.measurable_sum Finset.univ fun i _ => (htailm k).comp (measurable_pi_apply i)))
     have hBint : ∫⁻ x, B x ∂Pn = L k := by
       have hnR : (0 : ℝ) < n := by exact_mod_cast hn
       have he : ∀ x : Fin n → 𝒳, B x = ENNReal.ofReal (n : ℝ)⁻¹ *
@@ -798,7 +798,7 @@ theorem IsPMeasurableClass.lintegral_symmetrizedSup_le_two_mul_add (h : IsPMeasu
   have hUm : Measurable fun p : (Fin n → 𝒳) × (Fin n → Bool) =>
       ‖(n : ℝ)⁻¹ * ∑ i, boolSign (p.2 i)‖ₑ :=
     (measurable_const.mul (Finset.measurable_sum _ fun i _ =>
-      hb.comp ((measurable_pi_apply i).comp measurable_snd))).enorm
+      hb.comp ((measurable_pi_apply i).comp measurable_snd))).eNorm
   have hTm : Measurable fun p : (Fin n → 𝒳) × (Fin n → Bool) =>
       ENNReal.ofReal c * ‖(n : ℝ)⁻¹ * ∑ i, boolSign (p.2 i)‖ₑ := measurable_const.mul hUm
   have hT : ∫⁻ p, ENNReal.ofReal c * ‖(n : ℝ)⁻¹ * ∑ i, boolSign (p.2 i)‖ₑ ∂(Pn.prod ρ) ≤

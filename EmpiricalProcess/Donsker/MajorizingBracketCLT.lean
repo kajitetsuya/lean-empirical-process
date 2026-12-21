@@ -266,7 +266,7 @@ theorem exists_weakBracketChain_envTrunc (Q : Fin m → Measure 𝒳)
       refine le_trans (Finset.sum_le_sum fun i _ => lintegral_mono fun y => ?_)
         ((hL2 j s t h).trans (ENNReal.ofReal_le_ofReal ?_))
       · gcongr
-        rw [Real.enorm_eq_ofReal_abs, Real.enorm_eq_ofReal_abs]
+        rw [Real.eNorm_eq_ofReal_abs, Real.eNorm_eq_ofReal_abs]
         exact ENNReal.ofReal_le_ofReal (abs_envTrunc_sub_le F Z K i y s t)
       · have := hr j t
         nlinarith }, rfl, fun j t => rfl, fun j i y t => ?_⟩

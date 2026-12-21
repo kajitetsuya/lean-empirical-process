@@ -96,6 +96,8 @@ theorem measurableSet_ratMaxRightSet (q : ℝ → ℝ) (x : ℝ) :
   rw [h]
   refine MeasurableSet.iUnion fun r => MeasurableSet.iUnion fun n => MeasurableSet.iInter
     fun r' => ?_
+  change MeasurableSet ({_f : ℚ → ℝ | x < r} ∩
+    {f | (r' : ℝ) ≤ x → f r' + q r' + 1 / ((n : ℝ) + 1) ≤ f r + q r})
   refine (MeasurableSet.const (x < (r : ℝ))).inter ?_
   by_cases hr' : (r' : ℝ) ≤ x
   · simp only [hr', true_implies]
@@ -181,8 +183,8 @@ theorem lt_iff_mem_ratMaxRightSet {X q : ℝ → ℝ} (hF : Continuous fun t => 
       have := hpmax ⟨hge, hr'x⟩
       simp only [mem_ofPred_eq] at this
       linarith
-    exact htie ⟨⟨_, hU.1⟩, ⟨_, hV.1⟩, (hU.csSup_eq hU.nonempty).trans
-      (hV.csSup_eq hV.nonempty).symm⟩
+    exact htie ⟨⟨_, hU.1⟩, ⟨_, hV.1⟩, hU.sSup_eq.trans
+      hV.sSup_eq.symm⟩
   · rintro ⟨r, hr, n, hn⟩
     by_contra hle
     push Not at hle

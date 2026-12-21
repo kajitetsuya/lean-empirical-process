@@ -550,7 +550,8 @@ theorem tendsto_measure_dBL_bootLawLInf_of_integrable (hX : ∀ i, Measurable (X
         linarith
       exact (ENNReal.ofReal_lt_iff_lt_toReal hε₃.le hne).2 hA
     · right
-      show ε / 3 < _
+      change ε / 3 < dBL ((bootLawLInf hG (fun i : Fin n => X i ω)).map (coordVec (φ N)))
+        (ν.map (coordVec (φ N)))
       have hA' := not_lt.1 hA
       linarith
   calc μ {ω | ε < dBL (bootLawLInf hG (fun i : Fin n => X i ω)) ν}
@@ -755,7 +756,7 @@ theorem exists_eventually_lintegral_empProcSup_pairDiff_le_of_weakMoment
       rw [integral_sub (hi𝓖 f hf) (hi𝓖 g hg)]
       ring
     rw [heq, two_mul]
-    exact enorm_sub_le.trans (add_le_add (hle f hf) (hle g hg))
+    exact eNorm_sub_le.trans (add_le_add (hle f hf) (hle g hg))
   · intro x hx η hη
     obtain ⟨δ, hδ, hev⟩ := haec x hx η hη
     refine ⟨δ, hδ, hev.mono fun n hn => (measure_mono fun ω hω => ?_).trans hn⟩

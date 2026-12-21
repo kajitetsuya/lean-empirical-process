@@ -55,7 +55,7 @@ paths `t ↦ Z(t)` of a stochastic process indexed by `[a, b]` are nondecreasing
 namespace EmpiricalProcess
 
 open MeasureTheory Set Filter Real
-open scoped ENNReal NNReal Topology
+open scoped ENNReal NNReal Topology Pointwise
 
 /-! ### Cofinal monotone sequences -/
 
@@ -198,13 +198,13 @@ theorem exists_bracket_of_monotoneOn (hZm : ∀ t, Measurable fun y => Z y t)
   -- Fatou along the sequences
   have hlim : ∀ y, Tendsto (fun n => ‖Z y (u n) - Z y (l n)‖ₑ ^ (2 : ℝ)) atTop
       (𝓝 (‖U y - L y‖ₑ ^ (2 : ℝ))) := fun y =>
-    ((ENNReal.continuous_rpow_const.comp continuous_enorm).tendsto _).comp
+    ((ENNReal.continuous_rpow_const.comp continuous_eNorm).tendsto _).comp
       ((hUt y).sub (hLt y))
   calc ∫⁻ y, ‖U y - L y‖ₑ ^ (2 : ℝ) ∂P
       = ∫⁻ y, liminf (fun n => ‖Z y (u n) - Z y (l n)‖ₑ ^ (2 : ℝ)) atTop ∂P := by
         refine lintegral_congr fun y => (hlim y).liminf_eq.symm
     _ ≤ liminf (fun n => ∫⁻ y, ‖Z y (u n) - Z y (l n)‖ₑ ^ (2 : ℝ) ∂P) atTop :=
-        lintegral_liminf_le fun n => (((hZm _).sub (hZm _)).enorm).pow_const _
+        lintegral_liminf_le fun n => (((hZm _).sub (hZm _)).eNorm).pow_const _
     _ ≤ ENNReal.ofReal h := by
         refine liminf_le_of_le (by isBoundedDefault) fun c hc => ?_
         obtain ⟨n, hn⟩ := hc.exists
@@ -266,7 +266,7 @@ theorem l2BracketingNumber_monotoneOn_le (hab : a ≤ b) (hZm : ∀ t, Measurabl
     rw [hGsub s hs t ht, ofReal_integral_eq_lintegral_ofReal hi
       (ae_of_all _ fun y => mul_nonneg (hd0 y) (hW0 y))]
     refine lintegral_mono fun y => ?_
-    rw [Real.enorm_eq_ofReal_abs, abs_of_nonneg (hd0 y),
+    rw [Real.eNorm_eq_ofReal_abs, abs_of_nonneg (hd0 y),
       ENNReal.ofReal_rpow_of_nonneg (hd0 y) (by norm_num)]
     refine ENNReal.ofReal_le_ofReal ?_
     rw [show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast, sq]
@@ -322,9 +322,9 @@ theorem l2BracketingNumber_monotoneOn_le (hab : a ≤ b) (hZm : ∀ t, Measurabl
           (ENNReal.ofReal_le_ofReal (hlevel k s hs t ht).le)
       · have := (hinc t ht.1 s hs.1 hts).trans
           (ENNReal.ofReal_le_ofReal (hlevel k t ht s hs).le)
-        simpa only [enorm_sub_rev] using this
+        simpa only [eNorm_sub_rev] using this
     obtain ⟨L, U, hLm, hUm, hAL, hUB, hcov, hsz⟩ :=
-      exists_bracket_of_monotoneOn (P := P) hZm hmono (fun t ht => ht.1) hI hpair
+      exists_bracket_of_monotoneOn (P := P) hZm hmono (by exact fun t ht => ht.1) hI hpair
     obtain ⟨t₀, ht₀⟩ := hI
     have hLb : ∀ y, L y ≤ Z y b := fun y => (hcov t₀ ht₀ y).1.trans (hZB t₀ ht₀.1 y)
     have hUa : ∀ y, Z y a ≤ U y := fun y => (hAZ t₀ ht₀.1 y).trans (hcov t₀ ht₀ y).2
@@ -333,7 +333,7 @@ theorem l2BracketingNumber_monotoneOn_le (hab : a ≤ b) (hZm : ∀ t, Measurabl
       ?_, fun t ht => ⟨fun y => (hcov t ht y).1, fun y => (hcov t ht y).2⟩⟩
     have hmeas : AEStronglyMeasurable (U - L) P := (hUm.sub hLm).aestronglyMeasurable
     simp only [l2BracketSize]
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top hmeas]
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top hmeas]
     simp only [ENNReal.toReal_ofNat, Pi.sub_apply]
     calc (∫⁻ y, ‖U y - L y‖ₑ ^ (2 : ℝ) ∂P) ^ (1 / 2 : ℝ)
         ≤ ENNReal.ofReal hh ^ (1 / 2 : ℝ) := ENNReal.rpow_le_rpow hsz (by norm_num)

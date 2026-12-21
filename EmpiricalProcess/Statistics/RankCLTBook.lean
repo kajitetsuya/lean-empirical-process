@@ -223,9 +223,9 @@ theorem charFun_rankStdLaw (hN : 2 ≤ N) {a b : Fin N → ℝ}
   have hsP : 0 < √P := Real.sqrt_pos.2 hAB
   have hsN : 0 < √((N : ℝ) - 1) := Real.sqrt_pos.2 hN1
   rw [rankStdLaw, charFun_unifLaw, rankCharFun, Fintype.card_perm, Fintype.card_fin]
-  congr 1
+  apply congrArg (fun z : ℂ => (N.factorial : ℂ)⁻¹ * z)
   refine Finset.sum_congr rfl fun σ _ => ?_
-  congr 3
+  apply congrArg (fun z : ℝ => Complex.exp ((z : ℂ) * Complex.I))
   rw [hsd, integral_rankLaw, rankStat_sub_eq, Real.inner_apply, rankStat]
   field_simp
 

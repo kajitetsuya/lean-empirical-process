@@ -269,13 +269,15 @@ lemma remainderBound_nonneg (F : S → ℝ) {M : ℝ} (hM : 0 ≤ M) (y : Fin n 
 lemma measurable_remainderBound {F : S → ℝ} (hFm : Measurable F) (M : ℝ) :
     Measurable (remainderBound (n := n) μ F M) := by
   unfold remainderBound
-  refine measurable_const.mul (Finset.measurable_sum _ fun i _ => ?_)
+  refine measurable_const.mul (Finset.measurable_sum Finset.univ
+    (f := fun i (y : Fin n → S) => envelopeTail F M (y i) + envelopeTailMean μ F M) fun i _ => ?_)
   exact ((measurable_envelopeTail hFm M).comp (measurable_pi_apply i)).add measurable_const
 
 lemma measurable_envelopeBound {F : S → ℝ} (hFm : Measurable F) :
     Measurable (envelopeBound (n := n) μ F) := by
   unfold envelopeBound
-  refine measurable_const.mul (Finset.measurable_sum _ fun i _ => ?_)
+  refine measurable_const.mul (Finset.measurable_sum Finset.univ
+    (f := fun i (y : Fin n → S) => F (y i) + ∫ x, F x ∂μ) fun i _ => ?_)
   exact (hFm.comp (measurable_pi_apply i)).add measurable_const
 
 variable [IsProbabilityMeasure μ]
@@ -283,7 +285,8 @@ variable [IsProbabilityMeasure μ]
 lemma integrable_remainderBound {F : S → ℝ} (hFm : Measurable F) (hFi : Integrable F μ)
     (M : ℝ) : Integrable (remainderBound (n := n) μ F M) (Measure.pi fun _ : Fin n => μ) := by
   unfold remainderBound
-  refine Integrable.const_mul (integrable_finsetSum _ fun i _ => ?_) _
+  refine Integrable.const_mul (integrable_finsetSum Finset.univ
+    (f := fun i (y : Fin n → S) => envelopeTail F M (y i) + envelopeTailMean μ F M) fun i _ => ?_) _
   refine Integrable.add ?_ (integrable_const _)
   exact (measurePreserving_eval (fun _ : Fin n => μ) i).integrable_comp_of_integrable
     (integrable_envelopeTail hFm hFi M)
@@ -354,7 +357,8 @@ lemma empProcNorm_trunc_le_add [Nonempty T] {f : T → S → ℝ} {F : S → ℝ
 lemma integrable_envelopeBound [IsProbabilityMeasure μ] {F : S → ℝ} (hFi : Integrable F μ) :
     Integrable (envelopeBound (n := n) μ F) (Measure.pi fun _ : Fin n => μ) := by
   unfold envelopeBound
-  refine Integrable.const_mul (integrable_finsetSum _ fun i _ => ?_) _
+  refine Integrable.const_mul (integrable_finsetSum Finset.univ
+    (f := fun i (y : Fin n → S) => F (y i) + ∫ x, F x ∂μ) fun i _ => ?_) _
   exact ((measurePreserving_eval (fun _ : Fin n => μ) i).integrable_comp_of_integrable
     hFi).add (integrable_const _)
 
@@ -728,8 +732,8 @@ lemma exists_empiricalMeasure_restrict_eq {n : ℕ} (y : Fin n → S) {A : Set S
   set e : Fin s.card ≃ s := s.equivFin.symm
   refine ⟨s.card, fun j => y (e j), ?_⟩
   ext B hB
-  rw [Measure.restrict_apply hB, Measure.smul_apply, smul_eq_mul]
-  simp only [empiricalMeasure, Measure.smul_apply, Measure.coe_finsetSum, Finset.sum_apply,
+  rw [Measure.restrict_apply hB, _root_.smul_apply, smul_eq_mul]
+  simp only [empiricalMeasure, _root_.smul_apply, FunLike.coe_sum, Finset.sum_apply,
     smul_eq_mul, Measure.dirac_apply' _ (hB.inter hA), Measure.dirac_apply' _ hB]
   have hsum : ∑ i, (B ∩ A).indicator (1 : S → ℝ≥0∞) (y i) =
       ∑ j : Fin s.card, B.indicator (1 : S → ℝ≥0∞) (y (e j)) := by
@@ -1303,8 +1307,8 @@ theorem exists_shiftedSup_coupled_of_isVCType_of_moment (hS : StrassenTheorem �
       centredEmpProc Pn (fun i y => y i) f s y)) := by
     unfold shiftedSup centredEmpProc
     refine Measurable.iSup fun s => measurable_const.add (measurable_const.mul ?_)
-    exact Finset.measurable_sum _ fun i _ =>
-      ((hfm s).comp (measurable_pi_apply i)).sub measurable_const
+    exact Finset.measurable_sum (Finset.univ : Finset (Fin n)) fun i _ =>
+      ((hfm s).comp (measurable_pi_apply i)).sub (measurable_const (a := ∫ y, f s (y i) ∂Pn))
   exact exists_shiftedSup_coupled_of_uniform hS hc hX hY hind hX3 hY3 h1 h2 hGm' hGlaw hD hD'
     hr₁ hr₂ hρ₁ hρ₂ hβ hr hZ hZ' hU hUlaw hZU
 

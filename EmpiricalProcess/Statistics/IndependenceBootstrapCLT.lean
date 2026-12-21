@@ -107,9 +107,9 @@ theorem integral_prod_empiricalMeasure {n m : ℕ} (x : Fin n → 𝒳) (y : Fin
       (n : ℝ)⁻¹ * (m : ℝ)⁻¹ * ∑ i, ∑ j, φ (x i, y j) := by
   rw [prod_empiricalMeasure, integral_smul_measure, integral_finsetSum_measure
     (fun i _ => integrable_finsetSum_measure.2 fun j _ =>
-      integrable_dirac' hφ.stronglyMeasurable enorm_lt_top)]
+      integrable_dirac' hφ.stronglyMeasurable eNorm_lt_top)]
   simp_rw [integral_finsetSum_measure (fun j _ =>
-      integrable_dirac' hφ.stronglyMeasurable enorm_lt_top),
+      integrable_dirac' hφ.stronglyMeasurable eNorm_lt_top),
     integral_dirac' _ _ hφ.stronglyMeasurable]
   rw [smul_eq_mul, ENNReal.toReal_mul, ENNReal.toReal_inv, ENNReal.toReal_inv,
     ENNReal.toReal_natCast, ENNReal.toReal_natCast]
@@ -185,7 +185,7 @@ theorem integrable_indepBootMarginalFst (z : ℕ → 𝒳 × 𝒴) (n : ℕ) {φ
     (hφ : Measurable φ) : Integrable φ (indepBootMarginalFst z n) := by
   unfold indepBootMarginalFst
   split_ifs
-  · exact integrable_dirac' hφ.stronglyMeasurable enorm_lt_top
+  · exact integrable_dirac' hφ.stronglyMeasurable eNorm_lt_top
   · exact integrable_empiricalMeasure _ hφ
 
 omit [MeasurableSpace 𝒳] in
@@ -193,7 +193,7 @@ theorem integrable_indepBootMarginalSnd (z : ℕ → 𝒳 × 𝒴) (n : ℕ) {φ
     (hφ : Measurable φ) : Integrable φ (indepBootMarginalSnd z n) := by
   unfold indepBootMarginalSnd
   split_ifs
-  · exact integrable_dirac' hφ.stronglyMeasurable enorm_lt_top
+  · exact integrable_dirac' hφ.stronglyMeasurable eNorm_lt_top
   · exact integrable_empiricalMeasure _ hφ
 
 omit [MeasurableSpace 𝒴] in
@@ -803,7 +803,7 @@ theorem ae_weakConv_indepBoot_indicator_example (H : Measure (ℝ × ℝ)) [IsPr
     (fun n δ _ e => by
       simp only [indepSignedSup, closePairIncr]
       exact Measurable.iSup fun p => (Finset.measurable_sum _ fun i _ =>
-        (((hhm.const_mul _).sub (hhm.const_mul _)).comp (measurable_pi_apply i)).const_mul _).enorm)
+        (((hhm.const_mul _).sub (hhm.const_mul _)).comp (measurable_pi_apply i)).const_mul _).eNorm)
     (hGC (finite_range _) (by rintro _ ⟨q, rfl⟩; exact hm1) (by rintro _ ⟨q, rfl⟩ p; exact hb1 p))
     (hGC (finite_range _) (by rintro _ ⟨q, rfl⟩; exact hm2) (by rintro _ ⟨q, rfl⟩ p; exact hb2 p))
     (hGC (finite_range _) (by rintro _ ⟨q, rfl⟩; exact hιm.comp measurable_fst)

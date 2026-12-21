@@ -128,7 +128,7 @@ theorem tendsto_integral_mul_of_lipschitz_weight {Z : ∀ i, Ω i → D}
     linarith
   set Λn : Measure D := (Λ univ)⁻¹ • Λ with hΛndef
   have hΛn : IsProbabilityMeasure Λn := ⟨by
-    rw [hΛndef, Measure.smul_apply, smul_eq_mul, ENNReal.inv_mul_cancel hΛ0 (measure_ne_top _ _)]⟩
+    rw [hΛndef, _root_.smul_apply, smul_eq_mul, ENNReal.inv_mul_cancel hΛ0 (measure_ne_top _ _)]⟩
   have hΛnint : ∀ g : D → ℝ, ∫ x, g x ∂Λn = M⁻¹ * ∫ x, g x ∂Λ := fun g => by
     rw [hΛndef, integral_smul_measure, smul_eq_mul, ENNReal.toReal_inv, hMdef, measureReal_def]
   -- the integrals under the tilted measures

@@ -86,7 +86,7 @@ def IsSubWeibull (α : ℝ) (X : Ω → ℝ) (μ : Measure Ω) : Prop :=
 theorem youngExt_enorm_div (ψ : ℝ → ℝ) (x : ℝ) {C : ℝ≥0} (hC : 0 < C) :
     youngExt ψ (‖x‖ₑ / C) = ENNReal.ofReal (ψ (|x| / C)) := by
   have h1 : ‖x‖ₑ / (C : ℝ≥0∞) = ENNReal.ofReal (|x| / C) := by
-    rw [Real.enorm_eq_ofReal_abs, ENNReal.ofReal_div_of_pos (by exact_mod_cast hC),
+    rw [Real.eNorm_eq_ofReal_abs, ENNReal.ofReal_div_of_pos (by exact_mod_cast hC),
       ENNReal.ofReal_coe_nnreal]
   rw [h1, youngExt_of_ne_top _ ENNReal.ofReal_ne_top,
     ENNReal.toReal_ofReal (div_nonneg (abs_nonneg _) C.coe_nonneg)]
@@ -203,7 +203,7 @@ theorem isSubWeibull_abs_rpow_iff {α : ℝ} (hα : 0 < α) (X : Ω → ℝ) :
 /-! ### The quasi-norm property for `α ≤ 1` -/
 
 theorem enorm_abs_rpow (x r : ℝ) : ‖|x| ^ r‖ₑ = ENNReal.ofReal (|x| ^ r) := by
-  rw [Real.enorm_eq_ofReal_abs, abs_of_nonneg (Real.rpow_nonneg (abs_nonneg _) _)]
+  rw [Real.eNorm_eq_ofReal_abs, abs_of_nonneg (Real.rpow_nonneg (abs_nonneg _) _)]
 
 /-- **Quasi-norm property** for `0 < α ≤ 1`: `‖X + Y‖_{ψ_α} ^ α ≤ ‖X‖_{ψ_α} ^ α + ‖Y‖_{ψ_α} ^ α`.
 Only one summand needs to be measurable. -/
@@ -314,7 +314,9 @@ theorem meas_le_abs_le [IsProbabilityMeasure μ] {α : ℝ} (hα : 0 < α) {X : 
   have hδ : 0 < δ := ENNReal.toReal_pos h0.ne' htop.ne
   have hg : ContinuousAt (fun ε => 2 * Real.exp (-((t / (δ + ε)) ^ α))) 0 := by
     have h1 : ContinuousAt (fun ε : ℝ => t / (δ + ε)) 0 :=
-      continuousAt_const.div (continuousAt_const.add continuousAt_id) (by simpa using hδ.ne')
+      continuousAt_const.div (continuousAt_const.add continuousAt_id) (by
+        change δ + 0 ≠ 0
+        rw [add_zero]; exact hδ.ne')
     exact continuousAt_const.mul ((h1.rpow_const (Or.inr hα.le)).neg.rexp)
   have := le_ofReal_of_forall_pos hg fun ε hε =>
     meas_le_abs_le_of_lt hα hX (lt_ofReal_toReal_add htop hε) ht
@@ -342,7 +344,7 @@ theorem orliczNorm_psiExp_le_of_tail_of_pos [IsProbabilityMeasure μ] {p K C : �
       ENNReal.ofReal (∫ s in (0 : ℝ)..|X ω| ^ p, D * Real.exp (D * s)) := by
     intro ω
     have h1 : ‖X ω‖ₑ / (r.toNNReal : ℝ≥0∞) = ENNReal.ofReal (|X ω| / r) := by
-      rw [Real.enorm_eq_ofReal_abs, ENNReal.ofReal_div_of_pos hr]
+      rw [Real.eNorm_eq_ofReal_abs, ENNReal.ofReal_div_of_pos hr]
       rfl
     rw [h1, youngExt_of_ne_top _ ENNReal.ofReal_ne_top,
       ENNReal.toReal_ofReal (div_nonneg (abs_nonneg _) hr.le), integral_mul_exp_mul, psiExp,

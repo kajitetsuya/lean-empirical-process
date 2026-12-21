@@ -83,7 +83,7 @@ theorem gammaFunctional_mono {E : Type*} [PseudoEMetricSpace E] {A B : Set E} (h
       exact ⟨_, rfl⟩
     exact_mod_cast Set.encard_le_encard hr
   · refine iSup_le fun a ↦ le_iSup_of_le (Set.inclusion hAB a)
-      (ENNReal.tsum_le_tsum fun j ↦ ?_)
+      (tsum_le_tsum fun j ↦ ?_)
     gcongr
     have hiso : Isometry (Set.inclusion hAB) := fun x y ↦ rfl
     rw [← hiso.ediam_image]
@@ -334,7 +334,7 @@ theorem ofReal_finSupMean_gauss_le (F : Finset (Fin n → ℝ)) :
     refine le_trans ?_ (le_iSup_of_le ⟨_, hu₁⟩ (le_iSup_of_le ⟨_, hu₀⟩ le_rfl))
     have hXe : ∀ t (ht : WithLp.toLp 2 t ∈ A), X ⟨_, ht⟩ g = gaussProc t g := fun t ht ↦ by
       simp [X, eucGaussProc, gaussProc]
-    rw [hXe, hXe, Real.enorm_eq_ofReal_abs]
+    rw [hXe, hXe, Real.eNorm_eq_ofReal_abs]
     refine ENNReal.ofReal_le_ofReal (le_trans (le_of_eq ?_) (le_abs_self _))
     show F.sup' _ (fun t ↦ ∑ i, t i * g i) - gaussProc t₀ g = gaussProc t₁ g - gaussProc t₀ g
     rw [hmax]

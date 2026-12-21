@@ -282,7 +282,7 @@ theorem norm_gaussianMixtureEmb_sub_le {v₁ M : ℝ} (q q₀ : gaussianMixtureP
     rw [← NNReal.dist_eq, div_eq_mul_inv, mul_comm] at h1
     nlinarith
   · refine lp.norm_le_of_forall_le (by positivity) fun h => ?_
-    rw [Prod.snd_sub, lp.coeFn_sub, Pi.sub_apply, gaussianMixtureEmb_snd_apply,
+    rw [Prod.snd_sub, FunLike.coe_sub, Pi.sub_apply, gaussianMixtureEmb_snd_apply,
       gaussianMixtureEmb_snd_apply, Real.norm_eq_abs]
     have h2 := abs_integral_sub_le_lipUnitDist (η := q.1.2) (η₀ := q₀.1.2) h.2
     nlinarith
@@ -1456,7 +1456,7 @@ private noncomputable def twoPointMixingNormality : Measure ℝ :=
 
 private instance : IsProbabilityMeasure twoPointMixingNormality := by
   constructor
-  simp only [twoPointMixingNormality, Measure.smul_apply, Measure.add_apply, measure_univ,
+  simp only [twoPointMixingNormality, _root_.smul_apply, _root_.add_apply, measure_univ,
     smul_eq_mul, one_add_one_eq_two]
   exact ENNReal.inv_mul_cancel two_ne_zero ENNReal.ofNat_ne_top
 

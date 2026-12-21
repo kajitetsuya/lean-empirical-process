@@ -216,7 +216,7 @@ the constant envelope of a class bounded by `B`). -/
 theorem eLpNorm_two_const_of_nonneg (P : Measure 𝒳) [IsProbabilityMeasure P] {B : ℝ} (hB : 0 ≤ B) :
     eLpNorm (fun _ : 𝒳 => B) 2 P = ENNReal.ofReal B := by
   rw [eLpNorm_const _ two_ne_zero (IsProbabilityMeasure.ne_zero P), measure_univ,
-    ENNReal.one_rpow, mul_one, Real.enorm_eq_ofReal hB]
+    ENNReal.one_rpow, mul_one, Real.eNorm_eq_ofReal hB]
 
 /-- **Example 3.5.13** (p. 484), the mean of the supremum of the empirical process over a model:
 for a countable model `S` with measurable contrasts `|m_θ| ≤ B` whose subgraphs shatter no set
@@ -298,7 +298,7 @@ theorem negContrastSupMean_nonneg {Θ : Type*} (P : Measure 𝒳) [IsProbability
       obtain ⟨g, θ, hθ, rfl⟩ := g
       refine (abs_empProc_le_sqrt_mul _ y).trans (mul_le_mul_of_nonneg_left ?_
         (Real.sqrt_nonneg _))
-      rw [toReal_enorm, Real.norm_eq_abs]
+      rw [toReal_eNorm, Real.norm_eq_abs]
       exact abs_mean_sub_integral_le (fun z => by rw [abs_neg]; exact hmB θ hθ z) hB y
   have hbdd : ∀ y, BddAbove (range fun g : ((fun θ x => -m θ x) '' S) =>
       empProc P (g : 𝒳 → ℝ) y) := fun y =>

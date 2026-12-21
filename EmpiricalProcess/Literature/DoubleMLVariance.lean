@@ -1120,10 +1120,10 @@ theorem tendsto_measure_abs_sub_le_of_expansion (hK : 0 < K)
     have : NullSingletonClass (gaussianReal 0 1) := nullSingletonClass_gaussianReal one_ne_zero
     have h := ProbabilityMeasure.tendsto_measure_of_null_frontier_of_tendsto' hT.tendsto
       (E := Set.Icc (-z) z) (by
-        simp only [ProbabilityMeasure.coe_mk, Measure.map_id]
+        simp only [Measure.coe_toProbabilityMeasure, Measure.map_id]
         rw [frontier_Icc (by linarith)]
         exact (Set.toFinite _).measure_zero _)
-    simp only [ProbabilityMeasure.coe_mk, Measure.map_id] at h
+    simp only [Measure.coe_toProbabilityMeasure, Measure.map_id] at h
     refine h.congr fun n => ?_
     rw [Measure.map_apply (htSm n) measurableSet_Icc]
   set E : ℕ → Set Ω := fun n => {ω | V n ω ≤ 0} with hEdef
@@ -1265,7 +1265,7 @@ theorem tendstoInDistribution_studentized_dml1 (hK : 0 < K) (hS : CrossFitSample
         ((K : ℝ)⁻¹ * ∑ k, θc n ω k))) atTop id (fun _ => μ) (gaussianReal 0 1) :=
   tendstoInDistribution_studentized_of_expansion hK hS hA hZT
     (θh := fun n ω => (K : ℝ)⁻¹ * ∑ k, θc n ω k)
-    (fun n => measurable_const.mul (Finset.measurable_sum _ fun k _ => hθm n k))
+    (fun n => measurable_const.mul (Finset.measurable_sum Finset.univ fun k _ => hθm n k))
     (tendstoInMeasure_sqrt_mul_dml1_sub hK hS hA hZT hε hθ)
 
 /-- **Corollary 3.1** (p. C27), scalar case, DML2: `Pr(|θ̃ − θ₀| ≤ z (σ̂²/N)^{1/2}) →
@@ -1298,7 +1298,7 @@ theorem tendsto_measure_abs_sub_le_dml1 (hK : 0 < K) (hS : CrossFitSample μ K X
       atTop (𝓝 (gaussianReal 0 1 (Set.Icc (-z) z))) :=
   tendsto_measure_abs_sub_le_of_expansion hK hS hA hZT
     (θh := fun n ω => (K : ℝ)⁻¹ * ∑ k, θc n ω k)
-    (fun n => measurable_const.mul (Finset.measurable_sum _ fun k _ => hθm n k))
+    (fun n => measurable_const.mul (Finset.measurable_sum Finset.univ fun k _ => hθm n k))
     (tendstoInMeasure_sqrt_mul_dml1_sub hK hS hA hZT hε hθ) hz
 
 end Studentized
@@ -1371,8 +1371,8 @@ theorem tendsto_measure_abs_mean_le_signLaw {Y : ℕ × ℕ × ℕ → Ω → �
   have h := tendsto_measure_abs_sub_le_dml2 hK (crossFitSample_of_iid hY hind hlaw K)
     linearScoreAssumptions_signLaw (fun k => by simp)
     (θh := fun n ω => (K : ℝ)⁻¹ * ∑ k : Fin K, (n : ℝ)⁻¹ * ∑ i : Fin n, Y (n, k, i) ω)
-    (fun n => measurable_const.mul (Finset.measurable_sum _ fun k _ =>
-      measurable_const.mul (Finset.measurable_sum _ fun i _ => hY _)))
+    (fun n => measurable_const.mul (Finset.measurable_sum Finset.univ fun k : Fin K => fun _ =>
+      measurable_const.mul (Finset.measurable_sum Finset.univ fun i : Fin n => fun _ => hY (n, k, i))))
     (ε := fun _ => 0) (by simp) (fun n ω => isDML2Estimate_signLaw_mean hK n ω) hz
   simpa only [sub_zero] using h
 

@@ -188,7 +188,9 @@ theorem eventually_canonLaw_exists_supNorm_sum_le {D : Type*} (φ : 𝒳 → D �
       exact Iff.rfl
     refine (canonLaw_preimage_seqShift_le (P := P) k _).trans_eq' (by rw [hset]) |>.trans ?_
     by_cases hm0 : n0 ≤ m
-    · refine (measure_mono fun ω (hω : ENNReal.ofReal (c / 2) < _) => ?_).trans (hn0 m hm0)
+    · refine le_trans (measure_mono ?_) (hn0 m hm0)
+      intro ω hω
+      change ENNReal.ofReal (c / 2) < _ at hω
       show ENNReal.ofReal (ε / 2 * √(m : ℝ)) < _
       refine lt_of_le_of_lt (ENNReal.ofReal_le_ofReal ?_) hω
       have hmn : √(m : ℝ) ≤ √(n : ℝ) := Real.sqrt_le_sqrt (by exact_mod_cast Nat.sub_le n k)
@@ -279,10 +281,10 @@ theorem IsDonsker.tendsto_canonLaw_lt_centredSup {𝓕 : Set (𝒳 → ℝ)} (hD
     by_contra hcon
     simp only [Set.mem_union, Set.mem_ofPred_eq, Set.mem_preimage, not_or, not_lt] at hcon
     have hz1 : ‖empProcLInfOf P hB (fun i : Fin (N + 1) => canonSample i ω)‖ ≤ M := by
-      have := enorm_le_coe.1 hcon.1
+      have := eNorm_le_coe.1 hcon.1
       exact_mod_cast this
     have hz2 : ‖empProcLInfOf P hB (fun i : Fin N => canonSample i (seqShift 1 ω))‖ ≤ M := by
-      have := enorm_le_coe.1 hcon.2
+      have := eNorm_le_coe.1 hcon.2
       exact_mod_cast this
     have hf : ∀ f ∈ 𝓕, ‖f (ω 0) - ∫ y, f y ∂P‖ₑ ≤ ENNReal.ofReal t := by
       intro f hf
@@ -309,7 +311,7 @@ theorem IsDonsker.tendsto_canonLaw_lt_centredSup {𝓕 : Set (𝒳 → ℝ)} (hD
         rw [e2, abs_mul, abs_inv, abs_of_pos hs, inv_mul_le_iff₀ hs] at this
         have := mul_le_mul_of_nonneg_left hs2 (NNReal.coe_nonneg M)
         linarith
-      rw [Real.enorm_eq_ofReal_abs]
+      rw [Real.eNorm_eq_ofReal_abs]
       refine ENNReal.ofReal_le_ofReal ?_
       have : f (ω 0) - ∫ y, f y ∂P = centredPartialSum P f ω (N + 1) -
           centredPartialSum P f (seqShift 1 ω) N := by rw [hdec]; ring
@@ -393,7 +395,7 @@ theorem IsDonsker.eventually_canonLaw_centredPartialSum_le {𝓕 : Set (𝒳 →
       simp only [hφdef, ← hfg, Pi.sub_apply, integral_sub (hint f hf) (hint g hg)]
       ring
     rw [he, two_mul]
-    exact (enorm_sub_le).trans (add_le_add (enorm_sub_integral_le_centredSup hf x)
+    exact (eNorm_sub_le).trans (add_le_add (enorm_sub_integral_le_centredSup hf x)
       (enorm_sub_integral_le_centredSup hg x))
   have htail : Tendsto (fun t : ℝ => canonLaw P {ω | ENNReal.ofReal t < supNorm (φ (ω 0))})
       atTop (𝓝 0) := by
@@ -401,7 +403,9 @@ theorem IsDonsker.eventually_canonLaw_centredPartialSum_le {𝓕 : Set (𝒳 →
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds h
       (Eventually.of_forall fun _ => zero_le) ?_
     filter_upwards [eventually_ge_atTop 0] with t ht
-    refine measure_mono fun ω (hω : ENNReal.ofReal t < supNorm (φ (ω 0))) => ?_
+    refine measure_mono ?_
+    intro ω hω
+    change ENNReal.ofReal t < supNorm (φ (ω 0)) at hω
     show ENNReal.ofReal (t / 2) < centredSup P 𝓕 (ω 0)
     by_contra hle
     rw [not_lt] at hle
@@ -803,7 +807,7 @@ noncomputable def halfStep (μ : ℝ) (x : ℝ) : ℝ :=
   ((Set.Ioi μ).indicator (fun _ => (1 : ℝ)) x + (Set.Ici μ).indicator (fun _ => (1 : ℝ)) x) / 2
 
 /-- The class of half-value steps `{halfStep μ : μ ∈ ℝ}`. -/
-def halfStepClass : Set (ℝ → ℝ) := Set.range halfStep
+noncomputable def halfStepClass : Set (ℝ → ℝ) := Set.range halfStep
 
 theorem measurable_halfStep (μ : ℝ) : Measurable (halfStep μ) :=
   ((measurable_const.indicator measurableSet_Ioi).add

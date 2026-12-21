@@ -172,6 +172,7 @@ theorem copula_partial_bound_pi {C Cj : (ι → ℝ) → ℝ} {j : ι} {a : ℝ 
       rwa [Real.dist_eq, ha1, sub_zero] at this
   set S := {w | w ∈ piUnitCube ι ∧ w j ∈ Icc (ρ / 2) (1 - ρ / 2)} with hS
   have hSc : IsCompact S := by
+    change IsCompact (piUnitCube ι ∩ {w | w j ∈ Icc (ρ / 2) (1 - ρ / 2)})
     refine isCompact_piUnitCube.inter_right ?_
     exact isClosed_Icc.preimage (continuous_apply j)
   have hSsub : S ⊆ {w | w ∈ piUnitCube ι ∧ w j ∈ Ioo (0 : ℝ) 1} := fun x hx =>
@@ -388,12 +389,12 @@ def copulaTangentPi (F : ∀ i, X i → ℝ) : Submodule ℝ (LInf (∀ i, X i))
     ∀ x, h x = k fun i => F i (x i)}
   add_mem' := by
     rintro a b ⟨k, hk, hak⟩ ⟨l, hl, hbl⟩
-    exact ⟨k + l, hk.add hl, fun x => by rw [lp.coeFn_add, Pi.add_apply, hak, hbl, Pi.add_apply]⟩
-  zero_mem' := ⟨0, continuousOn_const, fun x => by rw [lp.coeFn_zero]; rfl⟩
+    exact ⟨k + l, hk.add hl, fun x => by rw [FunLike.coe_add, Pi.add_apply, hak, hbl, Pi.add_apply]⟩
+  zero_mem' := ⟨0, continuousOn_const, fun x => by rw [FunLike.coe_zero]; rfl⟩
   smul_mem' := by
     rintro c a ⟨k, hk, hak⟩
     exact ⟨c • k, hk.const_smul c, fun x => by
-      rw [lp.coeFn_smul, Pi.smul_apply, hak, Pi.smul_apply]⟩
+      rw [FunLike.coe_smul, Pi.smul_apply, hak, Pi.smul_apply]⟩
 
 /-- **The derivative** of the `d`-variate copula map:
 `φ'(h)(u) = h(F⁻¹(u)) − Σ_i Ċ_i(u) h(⊤, …, F_i⁻¹(u_i), …, ⊤)`. -/
@@ -439,7 +440,7 @@ theorem copulaDerivPi_sub (hM : ∀ i, ∀ w ∈ piUnitCube ι, w i ∈ Ioo (0 :
     (h h' : LInf (∀ i, X i)) :
     copulaDerivPi F Cd h - copulaDerivPi F Cd h' = copulaDerivPi F Cd (h - h') := by
   ext z
-  simp only [lp.coeFn_sub, Pi.sub_apply, copulaDerivPi_apply hM, mul_sub,
+  simp only [FunLike.coe_sub, Pi.sub_apply, copulaDerivPi_apply hM, mul_sub,
     Finset.sum_sub_distrib]
   ring
 
@@ -481,11 +482,11 @@ theorem isLinearOn_copulaDerivPi
     (D₀ : Set (LInf (∀ i, X i))) : IsLinearOn (copulaDerivPi F Cd) D₀ := by
   refine ⟨fun x _ y _ => ?_, fun c x _ => ?_⟩
   · ext w
-    simp only [lp.coeFn_add, Pi.add_apply, copulaDerivPi_apply hM, mul_add,
+    simp only [FunLike.coe_add, Pi.add_apply, copulaDerivPi_apply hM, mul_add,
       Finset.sum_add_distrib]
     ring
   · ext w
-    simp only [lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, copulaDerivPi_apply hM]
+    simp only [FunLike.coe_smul, Pi.smul_apply, smul_eq_mul, copulaDerivPi_apply hM]
     rw [mul_sub, Finset.mul_sum]
     congr 1
     exact Finset.sum_congr rfl fun i _ => by ring
@@ -647,7 +648,7 @@ theorem hadamardDirDiff_copulaMapPi {H : LInf (∀ i, X i)}
   refine lt_of_le_of_lt (lp.norm_le_of_forall_le (by positivity : (0 : ℝ) ≤ 3 * ε / 4) ?_)
     (by linarith)
   intro z
-  rw [lp.coeFn_sub, lp.coeFn_smul, lp.coeFn_sub, Pi.sub_apply, Pi.smul_apply, Pi.sub_apply,
+  rw [FunLike.coe_sub, FunLike.coe_smul, FunLike.coe_sub, Pi.sub_apply, Pi.smul_apply, Pi.sub_apply,
     copulaMapPi_apply, copulaMapPi_apply, copulaDerivPi_apply hM, smul_eq_mul,
     Real.norm_eq_abs]
   simp only [hmarg_eq, hmargH, linf_add_smul_apply]

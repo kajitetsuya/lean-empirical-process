@@ -186,7 +186,7 @@ theorem poisson_mul_fiberCount_eq (lam : ℝ≥0) (c : W → ℕ) :
   have hprod0 : ∏ w, ((c w)! : ℝ) ≠ 0 := Finset.prod_ne_zero_iff.2 fun w _ => by positivity
   have hm0 : (m ! : ℝ) ≠ 0 := by positivity
   rw [Finset.prod_div_distrib, Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ,
-    ← hd, ← Real.exp_nat_mul, Finset.prod_pow_eq_pow_sum, ← hm, NNReal.coe_div,
+    ← hd, ← Real.exp_natCast_mul, Finset.prod_pow_eq_pow_sum, ← hm, NNReal.coe_div,
     NNReal.coe_natCast]
   have hexp : (d : ℝ) * -((lam : ℝ) / d) = -lam := by field_simp
   rw [hexp, div_pow]
@@ -219,7 +219,7 @@ theorem lintegral_poisson_unifAvg_countVec (lam : ℝ≥0) (G : (W → ℕ) → 
         simp_rw [h]
         rw [tsum_ite_eq]
       simp_rw [this]
-      rw [← Summable.tsum_finsetSum fun _ _ => ENNReal.summable]
+      rw [← Summable.tsum_finsetSum fun _ _ => CompleteLattice.summable]
       refine tsum_congr fun c => ?_
       rw [fiberCount, Nat.cast_sum, Finset.sum_mul]
       refine Finset.sum_congr rfl fun J _ => ?_
@@ -242,7 +242,7 @@ theorem lintegral_poisson_unifAvg_countVec (lam : ℝ≥0) (G : (W → ℕ) → 
     ring
   rw [lintegral_countable', lintegral_countable']
   simp_rw [hsum]
-  rw [ENNReal.tsum_comm]
+  rw [tsum_comm]
   refine tsum_congr fun c => ?_
   rw [ENNReal.tsum_mul_right, hcoef_c, Measure.pi_singleton, mul_comm]
 
@@ -260,13 +260,13 @@ noncomputable def unifMeasure (W : Type*) [Fintype W] [MeasurableSpace W] : Meas
 
 instance : IsProbabilityMeasure (unifMeasure W) := by
   constructor
-  rw [unifMeasure, Measure.smul_apply, Measure.count_univ, smul_eq_mul,
+  rw [unifMeasure, _root_.smul_apply, Measure.count_univ, smul_eq_mul,
     ENat.card_eq_coe_fintype_card]
   simp [ENNReal.inv_mul_cancel]
 
 omit [Nonempty W] in
 theorem unifMeasure_singleton (w : W) : unifMeasure W {w} = (Fintype.card W : ℝ≥0∞)⁻¹ := by
-  rw [unifMeasure, Measure.smul_apply, Measure.count_singleton, smul_eq_mul, mul_one]
+  rw [unifMeasure, _root_.smul_apply, Measure.count_singleton, smul_eq_mul, mul_one]
 
 /-- Integrals over the product of uniform laws are uniform averages. -/
 theorem lintegral_pi_unifMeasure {ι : Type*} [Fintype ι] [DecidableEq ι] (f : (ι → W) → ℝ≥0∞) :
@@ -382,7 +382,7 @@ variable {𝒳 : Type*} {n : ℕ}
 theorem supAbs_eq_iSup_enorm (𝓗 : Set (𝒳 → ℝ)) (F : (𝒳 → ℝ) → ℝ) :
     supAbs 𝓗 F = ⨆ t : 𝓗, ‖F t.1‖ₑ := by
   rw [supAbs, iSup_subtype']
-  simp [Real.enorm_eq_ofReal_abs]
+  simp [Real.eNorm_eq_ofReal_abs]
 
 /-- The signed processes `Z_{(i, b)}(h) = ±h(xᵢ)` of the symmetrized bootstrap sample. -/
 noncomputable def signedPointProc (𝓗 : Set (𝒳 → ℝ)) (x : Fin n → 𝒳) :

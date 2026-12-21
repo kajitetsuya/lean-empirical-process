@@ -707,7 +707,7 @@ theorem kSamplePermTest_two_ratHalfLine (P : Measure ℝ) [IsProbabilityMeasure 
 instance isProbabilityMeasure_half_dirac_zero_add_dirac_one :
     IsProbabilityMeasure ((2 : ℝ≥0∞)⁻¹ • (Measure.dirac (0 : ℝ) + Measure.dirac 1)) := by
   constructor
-  simp only [Measure.smul_apply, Measure.add_apply, measure_univ, smul_eq_mul]
+  simp only [_root_.smul_apply, _root_.add_apply, measure_univ, smul_eq_mul]
   rw [one_add_one_eq_two, ENNReal.inv_mul_cancel two_ne_zero ENNReal.ofNat_ne_top]
 
 /-- **A fully concrete instance of the permutation test**: two samples of sizes `i + 1` and

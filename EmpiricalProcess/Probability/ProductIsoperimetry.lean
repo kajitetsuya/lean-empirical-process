@@ -381,7 +381,7 @@ theorem mul_pow_le_one_of_add_le {q : ℕ} {a b : ℝ} (hb : 0 ≤ b)
   have ha' : a ≤ Real.exp (a - 1) := by linarith [Real.add_one_le_exp (a - 1)]
   have hb' : b ≤ Real.exp (b - 1) := by linarith [Real.add_one_le_exp (b - 1)]
   have hbq : b ^ q ≤ Real.exp (q * (b - 1)) := by
-    rw [Real.exp_nat_mul]
+    rw [Real.exp_natCast_mul]
     exact pow_le_pow_left₀ hb hb' q
   calc a * b ^ q ≤ Real.exp (a - 1) * Real.exp (q * (b - 1)) :=
         mul_le_mul ha' hbq (pow_nonneg hb q) (Real.exp_pos _).le
@@ -511,7 +511,7 @@ theorem lintegral_pi_succ [SigmaFinite μ] {n : ℕ} {g : (Fin (n + 1) → 𝒳)
   have hsymm := MeasurePreserving.symm _ hmp
   have he : ∀ p : 𝒳 × (Fin n → 𝒳),
       (MeasurableEquiv.piFinSuccAbove (fun _ : Fin (n + 1) => 𝒳) 0).symm p = Fin.cons p.1 p.2 :=
-    fun p => by simp [MeasurableEquiv.piFinSuccAbove]; rfl
+    fun p => by simp [MeasurableEquiv.piFinSuccAbove]
   rw [← hsymm.lintegral_comp hg]
   simp only [he]
   exact lintegral_prod _ (hg.comp measurable_finCons).aemeasurable

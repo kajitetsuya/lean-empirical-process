@@ -772,7 +772,7 @@ theorem IsDonsker.weakConv_empProcLInfOf_randomIndex {𝓕 : Set (𝒳 → ℝ)}
               centredPartialSum P f (fun i => ω.1 i) q'| ≤ x * √(m : ℝ) :=
         fun j' hj' p' hp' q' hq' => h3 j' hj' p' hp' q' hq' f f.2
       have := abs_empProc_sub_le_of_block hK2 hb hpm hqm hq0 hpq hmq
-      simp only [hGpdef, lp.coeFn_sub, Pi.sub_apply, empProcLInfOf_apply, Real.norm_eq_abs]
+      simp only [hGpdef, FunLike.coe_sub, Pi.sub_apply, empProcLInfOf_apply, Real.norm_eq_abs]
       rw [abs_sub_comm]
       exact this.trans hxD
     -- the bound

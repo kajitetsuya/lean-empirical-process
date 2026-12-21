@@ -406,7 +406,8 @@ theorem tendsto_lintegral_sqDev_of_uniformEntropy_lindeberg (P : Measure 𝒳)
     eventually_gt_atTop 0] with n hnT hnJ hn
   have hsn : 0 < Real.sqrt n := Real.sqrt_pos.2 (by exact_mod_cast hn)
   have hM : 0 < e * Real.sqrt n := mul_pos he hsn
-  have hF2n : MemLp (F n) 2 P := (hF2 n).trans_lt ENNReal.ofReal_lt_top
+  have hF2n : MemLp (F n) 2 P := (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2
+    ((hF2 n).trans_lt ENNReal.ofReal_lt_top)
   have hbound := lintegral_sqDev_le_of_uniformEntropy P (h𝓖c n) (h𝓖m n) (hFm n) (hF0 n)
     (h𝓖F n) hF2n hM hn
   have hmul : ENNReal.ofReal (Real.sqrt n)⁻¹ * ENNReal.ofReal (16 * (e * Real.sqrt n)) =
@@ -547,7 +548,8 @@ theorem eventually_measure_empModulus_le_of_uniformEntropy_envelope (P : Measure
     hev2] with n hn hn0 hnτ hn2
   set Pn := Measure.pi fun _ : Fin n => P
   set E := ∫⁻ y, sqDev P (𝓖 n) y ∂Pn
-  have hF2n : MemLp (F n) 2 P := (hF2 n).trans_lt ENNReal.ofReal_lt_top
+  have hF2n : MemLp (F n) 2 P := (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2
+    ((hF2 n).trans_lt ENNReal.ofReal_lt_top)
   have hper : ∀ {m : ℕ} (y : Fin m → 𝒳), 0 < m → ∀ (S : Set ((𝒳 → ℝ) × (𝒳 → ℝ))),
       (∀ p ∈ S, p.1 ∈ 𝓖 n ∧ p.2 ∈ 𝓖 n) →
       ∀ θ : ℝ≥0∞, (∀ p ∈ S, edist (evalVec y p.1) (evalVec y p.2) ≤ θ) →
@@ -619,7 +621,7 @@ theorem asympL2NullModulus_of_uniformEntropy_envelope [IsProbabilityMeasure μ]
   obtain ⟨f, hf, g, hg, rfl⟩ := hD n hh
   show ENNReal.ofReal x < empModulus (μ.map (X 0)) (𝓖 n) δ (fun i : Fin n => X i ω)
   refine lt_of_lt_of_le ?_ (le_iSup₂_of_le f hf (le_iSup₂_of_le g hg (le_iSup_of_le hhδ le_rfl)))
-  rw [Real.enorm_eq_ofReal_abs]
+  rw [Real.eNorm_eq_ofReal_abs]
   exact (ENNReal.ofReal_lt_ofReal_iff (hx.trans hhx)).2 hhx
 
 /-- `J(δₙ, 𝓕ₙ ∪ {0} | Fₙ) → 0` along every `δₙ → 0` when `J(δₙ, 𝓕ₙ | Fₙ) → 0`. -/
@@ -790,7 +792,7 @@ theorem tendsto_measure_exists_empProc_gt_of_uniformEntropy_rate (P : Measure �
   set Φ := ENNReal.ofReal δ + K * uniformEntropyIntegral Dr (fun _ => 1) (2 * δ) with hΦ
   have hJle : uniformEntropyIntegral Dr (fun _ => 1) (2 * δ) ≤
       ENNReal.ofReal a * uniformEntropyIntegral (D n) (fun _ => 1) (r n) := by
-    refine (uniformEntropyIntegral_mono_set (fun f hf => hf.1) _ _).trans ?_
+    refine (uniformEntropyIntegral_mono_set (show Dr ⊆ D n from fun _ hf => hf.1) _ _).trans ?_
     refine (uniformEntropyIntegral_mono _ _ ?_).trans
       (uniformEntropyIntegral_mul_le _ _ ha1 (r n))
     rw [hδdef, ← mul_assoc]
@@ -830,7 +832,7 @@ theorem tendsto_measure_exists_empProc_gt_of_uniformEntropy_rate (P : Measure �
       ENNReal.ofReal (Real.sqrt n) * empiricalSup P Dr n y := by
     refine Measurable.const_mul ?_ _
     exact Measurable.biSup _ hDrc fun g hg => (measurable_const.mul (Finset.measurable_sum _
-      fun i _ => ((hDrm g hg).comp (measurable_pi_apply i)).sub measurable_const)).enorm
+      fun i _ => ((hDrm g hg).comp (measurable_pi_apply i)).sub measurable_const)).eNorm
   calc Pn {y | ∃ f ∈ D n, eLpNorm f 2 P < ENNReal.ofReal δ ∧ x < |empProc P f y|}
       ≤ Pn {y | ENNReal.ofReal x ≤ ENNReal.ofReal (Real.sqrt n) * empiricalSup P Dr n y} := by
         refine measure_mono fun y hy => ?_
@@ -966,7 +968,7 @@ theorem eLpNorm_rationalMixture_le {P : Measure 𝒳} [IsProbabilityMeasure P] {
           fun z => by rw [Real.norm_eq_abs]; exact abs_rationalMixture_le hb₁ hb₂ θ hη z
     _ = ENNReal.ofReal (η : ℝ) := by
         rw [eLpNorm_const _ two_ne_zero (IsProbabilityMeasure.ne_zero P)]
-        simp [Real.enorm_eq_ofReal hη0]
+        simp [Real.eNorm_eq_ofReal hη0]
 
 theorem tendsto_uniformEntropyIntegral_rationalMixtureClass {g₁ g₂ : 𝒳 → ℝ}
     (hg₁ : Measurable g₁) (hg₂ : Measurable g₂) (hb₁ : ∀ z, |g₁ z| ≤ 1)
@@ -1419,7 +1421,7 @@ theorem tendsto_measure_sup_empProc_comp_rationalMixture [IsProbabilityMeasure �
         refine (abs_rationalMixture_sub_le hL₁ hL₂ hφ _ _).trans (le_of_eq ?_)
         rw [add_sub_cancel_left, abs_mul, abs_of_nonneg hs]
     _ = ENNReal.ofReal (Real.sqrt n)⁻¹ * eLpNorm h₀ 2 P := by
-        rw [eLpNorm_const_smul, eLpNorm_norm, Real.enorm_eq_ofReal
+        rw [eLpNorm_const_smul, eLpNorm_norm, Real.eNorm_eq_ofReal
           (inv_nonneg.2 (Real.sqrt_nonneg _))]
         exact hh₀.aestronglyMeasurable
 

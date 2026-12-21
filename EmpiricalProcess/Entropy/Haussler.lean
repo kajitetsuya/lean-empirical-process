@@ -647,7 +647,7 @@ theorem card_le_of_separated_haussler (Q : Measure α) [IsProbabilityMeasure Q]
     linarith
   obtain ⟨C₀, hC₀, D₀, hD₀, hCD₀⟩ := Finset.one_lt_card.1 h1
   have hne : (C₀ ∆ D₀).Nonempty := by
-    rw [Set.nonempty_iff_ne_empty]
+    rw [← Set.ne_empty_iff_nonempty]
     intro h
     have := hsep C₀ hC₀ D₀ hD₀ hCD₀
     rw [h, measure_empty] at this

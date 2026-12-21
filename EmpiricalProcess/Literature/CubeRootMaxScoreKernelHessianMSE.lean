@@ -95,6 +95,16 @@ theorem add_pow_three_le_four_mul {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
     (a + b) ^ 3 ≤ 4 * (a ^ 3 + b ^ 3) := by
   nlinarith [sq_nonneg (a - b), mul_nonneg ha hb, mul_nonneg (mul_nonneg ha hb) (add_nonneg ha hb)]
 
+private lemma integral_four_terms {f g k l : ℝ → ℝ} (hf : Integrable f)
+    (hg : Integrable g) (hk : Integrable k) (hl : Integrable l) (a b c d : ℝ) :
+    (∫ s, a * f s + b * g s + c * k s + d * l s) =
+      a * (∫ s, f s) + b * (∫ s, g s) + c * (∫ s, k s) + d * ∫ s, l s := by
+  have i1 : Integrable (fun s => a * f s + b * g s) := (hf.const_mul a).add (hg.const_mul b)
+  have i2 : Integrable (fun s => a * f s + b * g s + c * k s) := i1.add (hk.const_mul c)
+  rw [integral_add i2 (hl.const_mul d), integral_add i1 (hk.const_mul c),
+    integral_add (hf.const_mul a) (hg.const_mul b)]
+  simp only [integral_const_mul]
+
 /-- **Kernel moments of a cubic**: if `∫ K̇ = 0`, `∫ s K̇(s) ds = −1`, `∫ s² K̇(s) ds = 0` and
 `μ₃ = ∫ s³ K̇(s) ds`, then for `h ≠ 0`
 `h⁻¹ ∫ p(d + hs) K̇(s) ds = −a₁ − a₂ d − a₃ d²/2 + a₃ h² μ₃/6`, where
@@ -115,17 +125,7 @@ theorem integral_cubic_mul_kernel {Kd : ℝ → ℝ} (hKd1 : Integrable Kd)
       Kd s = α0 * Kd s + α1 * (s * Kd s) + α2 * (s ^ 2 * Kd s) + α3 * (s ^ 3 * Kd s) := by
     intro s; ring
   simp_rw [e]
-  have i3 := integral_add (μ := volume)
-    (f := fun s => α0 * Kd s + α1 * (s * Kd s) + α2 * (s ^ 2 * Kd s))
-    (g := fun s => α3 * (s ^ 3 * Kd s))
-    (((hKd1.const_mul _).add (hKdu.const_mul _)).add (hKdu2.const_mul _)) (hKdu3.const_mul _)
-  have i2 := integral_add (μ := volume) (f := fun s => α0 * Kd s + α1 * (s * Kd s))
-    (g := fun s => α2 * (s ^ 2 * Kd s)) ((hKd1.const_mul _).add (hKdu.const_mul _))
-    (hKdu2.const_mul _)
-  have i1 := integral_add (μ := volume) (f := fun s => α0 * Kd s)
-    (g := fun s => α1 * (s * Kd s)) (hKd1.const_mul _) (hKdu.const_mul _)
-  rw [i3, i2, i1, integral_const_mul, integral_const_mul, integral_const_mul,
-    integral_const_mul, hK0, hK1, hK2]
+  rw [integral_four_terms hKd1 hKdu hKdu2 hKdu3 α0 α1 α2 α3, hK0, hK1, hK2]
   field_simp
   ring
 
@@ -760,7 +760,7 @@ theorem HasMsCondDensity.integral_eq_of_nonneg {P : Measure (Bool × ℝ × E)} 
       unfold HasFiniteIntegral
       have e : ∀ t, ‖g (z.2.2, t) * f z.2.2 t‖ₑ = ENNReal.ofReal (g (z.2.2, t) * f z.2.2 t) :=
         fun t => by
-          rw [Real.enorm_eq_ofReal_abs, abs_of_nonneg (mul_nonneg (hg0 _) (hf0 _ _))]
+          rw [Real.eNorm_eq_ofReal_abs, abs_of_nonneg (mul_nonneg (hg0 _) (hf0 _ _))]
       simp_rw [e]
       exact hz
     exact ofReal_integral_eq_lintegral_ofReal hiz

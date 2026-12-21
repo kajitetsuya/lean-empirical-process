@@ -157,7 +157,7 @@ theorem exists_totallyBounded_of_isSeparable (L : Measure D) [IsFiniteMeasure L]
     exact mem_biUnion (mem_image_of_mem x hm) (ball_subset_ball hj.le hym)
   · rw [compl_iInter]
     calc L (⋃ j, (U j (N j))ᶜ) ≤ ∑' j, L (U j (N j))ᶜ := measure_iUnion_le _
-      _ ≤ ∑' j, (ε' j : ℝ≥0∞) := ENNReal.tsum_le_tsum hN
+      _ ≤ ∑' j, (ε' j : ℝ≥0∞) := tsum_le_tsum hN
       _ ≤ ε := hε'sum.le
 
 omit [OpensMeasurableSpace D] in
@@ -698,7 +698,7 @@ theorem nullMeasurable_of_ae_continuousAt {D E : Type*} [TopologicalSpace D] [Me
   refine (isClosed_closure.measurableSet.nullMeasurableSet :
     NullMeasurableSet (closure (g ⁻¹' F)) L).congr ?_
   filter_upwards [hg] with x hx
-  exact propext ⟨fun h => (closure_preimage_subset_union hF h).resolve_right fun h' => h' hx,
+  exact ⟨fun h => (closure_preimage_subset_union hF h).resolve_right fun h' => h' hx,
     fun h => subset_closure h⟩
 
 /-- A map that is continuous `L`-almost everywhere into a space with countably generated Borel
@@ -809,13 +809,13 @@ book's proof uses (ii) of the portmanteau theorem; this one uses (iii). -/
 theorem weakConv_subtype_iff {D : Type*} [PseudoMetricSpace D] [MeasurableSpace D]
     [BorelSpace D] {D₀ : Set D} {X : ∀ i, Ω i → D₀} {L : Measure D₀} [IsProbabilityMeasure L] :
     WeakConv μ X l L ↔ WeakConv μ (fun i ω => (X i ω : D)) l (L.map Subtype.val) := by
-  refine ⟨fun h => h.map continuous_subtype_val, fun h => ?_⟩
+  refine ⟨fun h => h.map continuous_subtypeVal, fun h => ?_⟩
   refine weakConv_of_forall_isClosed fun F hF => ?_
   have hFeq : Subtype.val ⁻¹' closure (Subtype.val '' F) = F :=
     (Topology.IsInducing.subtypeVal.closure_eq_preimage_closure_image F).symm.trans
       hF.closure_eq
   have := h.limsup_measure_le_of_isClosed (F := closure (Subtype.val '' F)) isClosed_closure
-  rw [Measure.map_apply measurable_subtype_coe isClosed_closure.measurableSet, hFeq] at this
+  rw [Measure.map_apply measurable_subtypeVal isClosed_closure.measurableSet, hFeq] at this
   have e : ∀ i, {ω | (X i ω : D) ∈ closure (Subtype.val '' F)} = {ω | X i ω ∈ F} := fun i => by
     ext ω
     exact Set.ext_iff.1 hFeq (X i ω)

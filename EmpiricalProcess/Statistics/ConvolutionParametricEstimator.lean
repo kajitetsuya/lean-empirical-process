@@ -124,7 +124,7 @@ theorem exists_gaussian_add_sampleMean :
         simp [mul_comm])
       (q := id) (hasFDerivAt_id (0 : ℝ)) regularEstimator_sampleMean
   refine ⟨regularEstimator_sampleMean, Ω', mΩ, μ, G, W, hμ, ?_, hind, hlaw⟩
-  rw [hG, ContinuousLinearMap.nnnorm_id]
+  rw [hG, ContinuousLinearMap.nnNorm_id]
   simp
 
 end EmpiricalProcess

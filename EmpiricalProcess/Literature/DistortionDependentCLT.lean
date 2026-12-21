@@ -804,7 +804,7 @@ theorem map_coordVec_eq_of_weakConv_weightedEmpProc_of_mDep (hs : IsStationarySe
       multivariateGaussian 0 (mDepLongRunCovMatrix μ m fun j => weightedIndicator φ (c j)) := by
   have : IsProbabilityMeasure (μ.map fun ω : ℕ → ℝ => ω 0) :=
     (Measure.isProbabilityMeasure_map_iff (measurable_pi_apply 0).aemeasurable).2 inferInstance
-  have h1 := (hL.map continuous_subtype_val).map (continuous_coordVec c)
+  have h1 := (hL.map continuous_subtypeVal).map (continuous_coordVec c)
   have hf : ∀ a, Measurable (weightedIndicator φ (c a)) := fun a =>
     measurable_weightedIndicator φ (c a)
   have h2 := tendstoInDistribution_mDepSumVec hs hm hf (abs_weightedIndicator_le_sum φ c)
@@ -839,7 +839,7 @@ theorem isCenteredGaussianProcess_of_weakConv_weightedEmpProc_of_mDep (hs : IsSt
     (fun _ c => posSemidef_mDepLongRunCovMatrix hs hm
       (fun a => measurable_weightedIndicator φ (c a)) (abs_weightedIndicator_le_sum φ c))
     (fun _ c => map_coordVec_eq_of_weakConv_weightedEmpProc_of_mDep hs hm hφ hB hL c)
-  exact h.comp_of_map measurable_subtype_coe fun t => (continuous_apply_linf t).measurable
+  exact h.comp_of_map measurable_subtypeVal fun t => (continuous_apply_linf t).measurable
 
 end Identification
 
@@ -907,7 +907,7 @@ theorem tendsto_measure_dBL_circBlockBootProc_of_osc (hs : IsStationarySeq μ)
   have hB := isPointwiseCentredBounded_weightedIndicatorClass _ hG hGi
   set ν : Measure (LInf ℝ) := L.map Subtype.val with hν
   have : IsProbabilityMeasure ν :=
-    (Measure.isProbabilityMeasure_map_iff measurable_subtype_coe.aemeasurable).2 inferInstance
+    (Measure.isProbabilityMeasure_map_iff measurable_subtypeVal.aemeasurable).2 inferInstance
   obtain ⟨htb, hUC⟩ := totallyBounded_and_ae_uniformContinuous_truncDist
     (isTight_map_val_of_compl hLt)
   set κ : ℕ → (ℕ → ℝ) → Measure (LInf ℝ) := fun n ω =>
@@ -920,7 +920,7 @@ theorem tendsto_measure_dBL_circBlockBootProc_of_osc (hs : IsStationarySeq μ)
       have : Nonempty (Fin (n / ℓ n) → Fin n) := ⟨fun _ => ⟨0, hn⟩⟩
       have := isProbabilityMeasure_unifLaw
         (fun I : Fin (n / ℓ n) → Fin n => circBlockBootProc φ n (ℓ n) (n / ℓ n) ω I)
-      exact (Measure.isProbabilityMeasure_map_iff measurable_subtype_coe.aemeasurable).2
+      exact (Measure.isProbabilityMeasure_map_iff measurable_subtypeVal.aemeasurable).2
         inferInstance
     · intro δ hδ
       let _ := truncPseudoMetric ν
@@ -944,8 +944,8 @@ theorem tendsto_measure_dBL_circBlockBootProc_of_osc (hs : IsStationarySeq μ)
             boundedMeasurableEval ℝ (circBlockBootProc φ n (ℓ n) (n / ℓ n) ω I) (c a) :
               EuclideanSpace ℝ (Fin d)) := fun n ω => by
         simp only [hκ]
-        rw [Measure.map_map (continuous_coordVec c).measurable measurable_subtype_coe,
-          map_unifLaw _ ((continuous_coordVec c).measurable.comp measurable_subtype_coe)]
+        rw [Measure.map_map (continuous_coordVec c).measurable measurable_subtypeVal,
+          map_unifLaw _ ((continuous_coordVec c).measurable.comp measurable_subtypeVal)]
         rfl
       simp_rw [hmap]
       rw [hν, map_coordVec_eq_of_weakConv_weightedEmpProc_of_mDep hs hm hφ hB hL c]
@@ -959,7 +959,7 @@ theorem tendsto_measure_dBL_circBlockBootProc_of_osc (hs : IsStationarySeq μ)
   have : Nonempty (Fin (n / ℓ n) → Fin n) := ⟨fun _ => ⟨0, hn⟩⟩
   have := isProbabilityMeasure_unifLaw
     (fun I : Fin (n / ℓ n) → Fin n => circBlockBootProc φ n (ℓ n) (n / ℓ n) ω I)
-  rw [dBL_map_eq_of_isometry _ _ isometry_subtype_coe measurable_subtype_coe]
+  rw [dBL_map_eq_of_isometry _ _ isometry_subtypeVal measurable_subtypeVal]
 
 end Assembly
 
@@ -1010,7 +1010,7 @@ private theorem oscSup_le_oscSup_add {T : Type*} (ρ : T → T → ℝ) (δ : �
   have h1 := abs_sub_le_oscSup z' q.2
   have h2 := abs_apply_le_norm (z - z') q.1.1
   have h3 := abs_apply_le_norm (z - z') q.1.2
-  simp only [lp.coeFn_sub, Pi.sub_apply] at h2 h3
+  simp only [FunLike.coe_sub, Pi.sub_apply] at h2 h3
   rw [abs_le] at h1 h2 h3 ⊢
   constructor <;> linarith [h1.1, h1.2, h2.1, h2.2, h3.1, h3.2]
 
@@ -1060,7 +1060,7 @@ theorem mDependentCircBlockBootOsc_of_circBlockBootstrap (h : MDependentCircBloc
   have hLL : L' = L := hL'.unique hL
   rw [hLL] at hboot
   have hνp : IsProbabilityMeasure (L.map Subtype.val) :=
-    (Measure.isProbabilityMeasure_map_iff measurable_subtype_coe.aemeasurable).2 inferInstance
+    (Measure.isProbabilityMeasure_map_iff measurable_subtypeVal.aemeasurable).2 inferInstance
   obtain ⟨-, hUC⟩ := totallyBounded_and_ae_uniformContinuous_truncDist
     (isTight_map_val_of_compl hLt)
   have hlim : Tendsto (fun k : ℕ => ∫ z, min 2 (oscSup (truncDist (L.map Subtype.val))
@@ -1102,11 +1102,11 @@ theorem mDependentCircBlockBootOsc_of_circBlockBootstrap (h : MDependentCircBloc
     (fun I : Fin (n / ℓ n) → Fin n => circBlockBootProc φ n (ℓ n) (n / ℓ n) ω I)
   have hUp : IsProbabilityMeasure ((unifLaw fun I : Fin (n / ℓ n) → Fin n =>
       circBlockBootProc φ n (ℓ n) (n / ℓ n) ω I).map Subtype.val) :=
-    (Measure.isProbabilityMeasure_map_iff measurable_subtype_coe.aemeasurable).2 inferInstance
+    (Measure.isProbabilityMeasure_map_iff measurable_subtypeVal.aemeasurable).2 inferInstance
   have hd := abs_integral_sub_le_dBL (μ := (unifLaw fun I : Fin (n / ℓ n) → Fin n =>
       circBlockBootProc φ n (ℓ n) (n / ℓ n) ω I).map Subtype.val) (ν := L.map Subtype.val)
     (half_min_two_oscSup_mem_BL1 (truncDist (L.map Subtype.val)) (1 / ((K : ℝ) + 1)))
-  rw [dBL_map_eq_of_isometry _ _ isometry_subtype_coe measurable_subtype_coe, integral_div,
+  rw [dBL_map_eq_of_isometry _ _ isometry_subtypeVal measurable_subtypeVal, integral_div,
     integral_div] at hd
   have hint' : Integrable (fun z => min 2 (oscSup (truncDist (L.map Subtype.val))
       (1 / ((K : ℝ) + 1)) z)) ((unifLaw fun I : Fin (n / ℓ n) → Fin n =>

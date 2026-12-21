@@ -219,7 +219,7 @@ theorem exists_seq_abs_le_iff_of_isSeparable (B' : Submodule ℝ (B →L[ℝ] �
   have := hS.separableSpace
   set O : {x : B // x ∈ S ∧ x ∉ C} → Set S := fun x => {y : S | u x < |f x y|} with hO
   obtain ⟨T, hTc, hTU⟩ := TopologicalSpace.isOpen_iUnion_countable O fun x =>
-    isOpen_lt continuous_const (continuous_abs.comp ((f x).continuous.comp continuous_subtype_val))
+    isOpen_lt continuous_const (continuous_abs.comp ((f x).continuous.comp continuous_subtypeVal))
   have hcover : ∀ y ∈ S, y ∉ C → ∃ x ∈ T, u x < |f x y| := by
     intro y hyS hyC
     have : (⟨y, hyS⟩ : S) ∈ ⋃ x, O x :=

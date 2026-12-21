@@ -317,7 +317,7 @@ instance isProbabilityMeasure_half_add {α : Type*} [MeasurableSpace α] (P' Q' 
     [IsProbabilityMeasure P'] [IsProbabilityMeasure Q'] :
     IsProbabilityMeasure ((2 : ℝ≥0∞)⁻¹ • (P' + Q')) := by
   constructor
-  simp only [Measure.coe_smul, Measure.coe_add, Pi.smul_apply, Pi.add_apply, measure_univ,
+  simp only [FunLike.coe_smul, FunLike.coe_add, Pi.smul_apply, Pi.add_apply, measure_univ,
     smul_eq_mul]
   rw [one_add_one_eq_two, ENNReal.inv_mul_cancel two_ne_zero ENNReal.ofNat_ne_top]
 
@@ -378,7 +378,7 @@ theorem pair_weakConv_likelihoodRatio_of_weakConv_mixtureWeight {l : Filter ι} 
       IsProbabilityMeasure R := by
     intro R _ g h
     have h1 := tendsto_nhds_unique tendsto_const_nhds h
-    simp only [BoundedContinuousFunction.coe_one, Pi.one_apply, integral_const, smul_eq_mul,
+    simp only [FunLike.coe_one, Pi.one_apply, integral_const, smul_eq_mul,
       mul_one] at h1
     constructor
     rw [← ENNReal.ofReal_toReal (measure_ne_top R univ), ← measureReal_def, ← h1,

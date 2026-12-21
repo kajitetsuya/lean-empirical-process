@@ -155,7 +155,7 @@ omit [PseudoMetricSpace E] in
 theorem isProbabilityMeasure_seqEmpiricalMeasure {m : ℕ} (hm : 0 < m) (y : ℕ → E) :
     IsProbabilityMeasure (seqEmpiricalMeasure m y) := by
   constructor
-  simp only [seqEmpiricalMeasure, Measure.coe_finsetSum, Finset.sum_apply, Measure.smul_apply,
+  simp only [seqEmpiricalMeasure, FunLike.coe_sum, Finset.sum_apply, _root_.smul_apply,
     measure_univ, smul_eq_mul, mul_one, sum_const, card_range, nsmul_eq_mul]
   exact ENNReal.mul_inv_cancel (by exact_mod_cast hm.ne') (ENNReal.natCast_ne_top m)
 
@@ -164,7 +164,7 @@ theorem isTransportPlan_matrixPlan {n m : ℕ} {M : ℕ → ℕ → ℝ} (hM : I
     (hn : 0 < n) (y : ℕ → E) :
     IsTransportPlan (seqEmpiricalMeasure m y) n (matrixPlan m M y) where
   mass i hi := by
-    simp only [matrixPlan, Measure.coe_finsetSum, Finset.sum_apply, Measure.smul_apply,
+    simp only [matrixPlan, FunLike.coe_sum, Finset.sum_apply, _root_.smul_apply,
       measure_univ, smul_eq_mul, mul_one]
     rw [← ENNReal.ofReal_sum_of_nonneg fun j _ => hM.nonneg i j, hM.row i hi,
       ENNReal.ofReal_inv_of_pos (by exact_mod_cast hn), ENNReal.ofReal_natCast]

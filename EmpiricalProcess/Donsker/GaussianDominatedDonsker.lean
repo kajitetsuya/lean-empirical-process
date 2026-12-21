@@ -156,7 +156,7 @@ theorem exists_cellTail_of_isGaussianDominatedBy (hcrit : GaussianContinuityMajo
   simp only [hterm]
   rw [← ENNReal.toReal_sum fun k _ => ENNReal.mul_ne_top (hfin _ _) ENNReal.ofReal_ne_top]
   refine ENNReal.toReal_le_of_le_ofReal hη.le (le_trans ?_ (hj₀ t))
-  exact ENNReal.sum_le_tsum (f := fun k => Metric.ediam {s | c (j₀ + k) s = c (j₀ + k) t} *
+  exact sum_le_tsum (f := fun k => Metric.ediam {s | c (j₀ + k) s = c (j₀ + k) t} *
     ENNReal.ofReal (2 ^ (((j₀ + k : ℕ) : ℝ) / 2))) _
 
 end Dominated
@@ -512,16 +512,16 @@ theorem sum_lintegral_enorm_div_sqrt_sq_le {f g : 𝒳 → ℝ} (hfg : AEStrongl
   have hpt : ∀ y, ‖f y / √n - g y / √n‖ₑ ^ 2 =
       ENNReal.ofReal (1 / n) * ENNReal.ofReal ((f y - g y) ^ 2) := by
     intro y
-    rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs,
+    rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs,
       ← ENNReal.ofReal_mul (by positivity), ← sub_div, div_pow, Real.sq_sqrt hn0.le]
     congr 1
     ring
   have hL2 : ∫⁻ y, ENNReal.ofReal ((f y - g y) ^ 2) ∂P = eLpNorm (f - g) 2 P ^ (2 : ℝ) := by
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top hfg,
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top hfg,
       ← ENNReal.rpow_mul]
     norm_num
     refine lintegral_congr fun z => ?_
-    rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs]
+    rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs]
   simp_rw [hpt]
   rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, Finset.sum_const, Finset.card_univ,
     Fintype.card_fin,

@@ -208,7 +208,7 @@ theorem measurable_indepSignedSup_closePairIncr_of_isPathSeparant {𝒳' : Type*
   simp_rw [indepSignedSup_closePairIncr_eq_of_isPathSeparant hsep δ e]
   refine Measurable.biSup _ hT₀ fun s _ => Measurable.biSup _ hT₀ fun t _ =>
     Measurable.iSup_Prop _ ?_
-  refine (Finset.measurable_sum _ fun i _ => ?_).enorm
+  refine (Finset.measurable_sum _ fun i _ => ?_).eNorm
   exact (((hWm i s).comp (measurable_pi_apply i)).sub
     ((hWm i t).comp (measurable_pi_apply i))).const_mul _
 
@@ -492,7 +492,7 @@ theorem exists_weakConv_unitInterval_randomEntropy_separant_example (Q : Measure
     (Z := fun n _ y t => c n * y * t)
     (X := fun n x => unitLinearPath (c n * ∑ i, (x i - a)))
     (totallyBounded_of_coveringIntegral_ne_top one_pos (coveringIntegral_Icc_ne_top 1))
-    (fun n i y => continuous_const.mul continuous_subtype_val) hZm ?_
+    (fun n i y => continuous_const.mul continuous_subtypeVal) hZm ?_
     (fun n _ y => |c n * y|) hMm hG2 hG ?_
     (fun δ _ _ hδ0 => tendsto_iSup_sum_integral_sq_of_lipschitz hZ2 _ hM hQl hMC hδ0)
     (fun δ _ _ hδ0 η hη => tendsto_measure_coveringIntegral_range_of_lipschitz _ hM hC' hMC'
@@ -510,10 +510,10 @@ theorem exists_weakConv_unitInterval_randomEntropy_separant_example (Q : Measure
     refine integral_congr_ae (ae_of_all _ fun y => ?_)
     simp only [hcdef]
     by_cases h : ε < |(√(n : ℝ))⁻¹ * y|
-    · rw [indicator_of_mem (show _ ∈ {y : ℝ | ε < |y|} from h),
-        indicator_of_mem (show _ ∈ {x : ℝ | ε < x} from h), sq_abs]
-    · rw [indicator_of_notMem (show _ ∉ {y : ℝ | ε < |y|} from h),
-        indicator_of_notMem (show _ ∉ {x : ℝ | ε < x} from h)]
+    · rw [indicator_of_mem (show (√(n : ℝ))⁻¹ * y ∈ {y : ℝ | ε < |y|} from h),
+        indicator_of_mem (show |(√(n : ℝ))⁻¹ * y| ∈ {x : ℝ | ε < x} from h), sq_abs]
+    · rw [indicator_of_notMem (show (√(n : ℝ))⁻¹ * y ∉ {y : ℝ | ε < |y|} from h),
+        indicator_of_notMem (show |(√(n : ℝ))⁻¹ * y| ∉ {x : ℝ | ε < x} from h)]
   · intro s t
     refine tendsto_const_nhds.congr' ?_
     filter_upwards [eventually_ge_atTop 1] with n hn
@@ -639,10 +639,10 @@ theorem exists_weakConv_iid_of_randomEntropy [Nonempty T] (P : Measure 𝒳)
     refine integral_congr_ae (ae_of_all _ fun y => ?_)
     simp only [hcdef]
     by_cases h : ε < |(√(n : ℝ))⁻¹ * F y|
-    · rw [indicator_of_mem (show _ ∈ {y : ℝ | ε < |y|} from h),
-        indicator_of_mem (show _ ∈ {x : ℝ | ε < x} from h), sq_abs]
-    · rw [indicator_of_notMem (show _ ∉ {y : ℝ | ε < |y|} from h),
-        indicator_of_notMem (show _ ∉ {x : ℝ | ε < x} from h)]
+    · rw [indicator_of_mem (show (√(n : ℝ))⁻¹ * F y ∈ {y : ℝ | ε < |y|} from h),
+        indicator_of_mem (show |(√(n : ℝ))⁻¹ * F y| ∈ {x : ℝ | ε < x} from h), sq_abs]
+    · rw [indicator_of_notMem (show (√(n : ℝ))⁻¹ * F y ∉ {y : ℝ | ε < |y|} from h),
+        indicator_of_notMem (show |(√(n : ℝ))⁻¹ * F y| ∉ {x : ℝ | ε < x} from h)]
   · intro δ h1 h2 h3
     refine (hL2 δ h1 h2 h3).congr' ?_
     filter_upwards [eventually_ge_atTop 1] with n hn
@@ -728,7 +728,7 @@ theorem exists_weakConv_iid_unitInterval_example (Q : Measure ℝ) [IsProbabilit
   · intro t
     obtain ⟨u, huD, hut⟩ := mem_closure_iff_seq_limit.1 (hD (mem_univ t))
     refine ⟨u, huD, tendsto_iff_dist_tendsto_zero.1 hut, fun y => ?_⟩
-    exact ((continuous_subtype_val.tendsto t).comp hut).const_mul y
+    exact ((continuous_subtypeVal.tendsto t).comp hut).const_mul y
   · intro δ _ _ hδ0
     have hlim : Tendsto (fun n => C * ENNReal.ofReal ((δ n : ℝ) ^ 2)) atTop (𝓝 0) := by
       have h1 : Tendsto (fun n => ENNReal.ofReal ((δ n : ℝ) ^ 2)) atTop (𝓝 0) := by

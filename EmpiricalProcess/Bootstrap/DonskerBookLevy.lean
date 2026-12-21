@@ -106,7 +106,7 @@ theorem unifLaw_id_singleton {W : Type*} [Fintype W] [MeasurableSpace W]
     [MeasurableSingletonClass W] (w : W) :
     unifLaw (id : W → W) {w} = (Fintype.card W : ℝ≥0∞)⁻¹ := by
   classical
-  simp only [unifLaw, Measure.smul_apply, Measure.coe_finsetSum, Finset.sum_apply,
+  simp only [unifLaw, _root_.smul_apply, FunLike.coe_sum, Finset.sum_apply,
     Measure.dirac_apply' _ (measurableSet_singleton w), id, smul_eq_mul]
   rw [Finset.sum_eq_single w (fun b _ hb => by simp [hb]) (by simp)]
   simp
@@ -250,8 +250,8 @@ theorem measure_lt_sup_resample_le (hN : IsSupNormLike N) (v : Fin n → E) (c :
     (identDistrib_pairDiffSeq_neg v) n c
   convert h using 3
   · ext ω
-    simp only [mem_preimage, mem_ofPred_eq, resamplePairs, maxTerm, pairDiffSeq]
-    rw [← sup_fin_add_one_eq_sup_Icc (fun k => N (v (ω k).1 - v (ω k).2))]
+    simp only [maxTerm, pairDiffSeq]
+    rw [← sup_fin_add_one_eq_sup_Icc (fun k => N (v (ω k).1 - v (ω k).2))]; rfl
   · ext ω
     simp only [mem_preimage, mem_ofPred_eq, resamplePairs, partialSum, pairDiffSeq]
     rw [← sum_fin_add_one_eq_seqSum (fun k => v (ω k).1 - v (ω k).2)]
@@ -338,7 +338,7 @@ theorem forall_le_two_mul_of_measure_lt_sum_resample (hN : IsSupNormLike N) (v :
     exact absurd (h1.trans ((add_le_add hle hb).trans (two_mul c).symm.le)) (not_le.2 ha0)
   have hρ : unifMeasure (Fin n × Fin n) (↑(({a0} : Finset (Fin n)) ×ˢ Bf)) =
       ((n : ℝ≥0∞) * n)⁻¹ * Bf.card := by
-    rw [unifMeasure, Measure.smul_apply, Measure.count_apply_finset, Finset.card_product,
+    rw [unifMeasure, _root_.smul_apply, Measure.count_apply_finset, Finset.card_product,
       Finset.card_singleton, one_mul, smul_eq_mul, Fintype.card_prod, Fintype.card_fin]
     push_cast; rfl
   have hn0 : (n : ℝ≥0∞) ≠ 0 := by simp [NeZero.ne n]
@@ -415,12 +415,12 @@ omit [MeasurableSpace 𝒳] in
 theorem envSup_le_ofReal {𝓕 : Set (𝒳 → ℝ)} (h𝓖𝓕 : 𝓖 ⊆ 𝓕) {G : 𝒳 → ℝ}
     (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) (z : 𝒳) : envSup 𝓖 z ≤ ENNReal.ofReal (G z) :=
   iSup₂_le fun g hg => by
-    rw [Real.enorm_eq_ofReal_abs]
+    rw [Real.eNorm_eq_ofReal_abs]
     exact ENNReal.ofReal_le_ofReal (hG g (h𝓖𝓕 hg) z)
 
 theorem measurable_envSup (h𝓖c : 𝓖.Countable) (h𝓖m : ∀ g ∈ 𝓖, Measurable g) :
     Measurable (envSup 𝓖) :=
-  Measurable.biSup _ h𝓖c fun g hg => (h𝓖m g hg).enorm
+  Measurable.biSup _ h𝓖c fun g hg => (h𝓖m g hg).eNorm
 
 /-- The values `(g(x_k))_{g ∈ 𝓖}` of the class at the `k`-th observation. -/
 def classVals (𝓖 : Set (𝒳 → ℝ)) {n : ℕ} (x : Fin n → 𝒳) (k : Fin n) : 𝓖 → ℝ :=
@@ -444,7 +444,7 @@ theorem supNorm_sum_classVals_sub_le {n : ℕ} (x : Fin n → 𝒳) (I J : Fin n
     simp only [Finset.sum_apply, Pi.sub_apply, classVals, ← Finset.sum_sub_distrib]
     exact Finset.sum_congr rfl fun j _ => by ring
   rw [h]
-  refine enorm_sub_le.trans (add_le_add ?_ ?_)
+  refine eNorm_sub_le.trans (add_le_add ?_ ?_)
   · exact le_iSup₂_of_le (f := fun (g : 𝒳 → ℝ) (_ : g ∈ 𝓖) =>
       ‖∑ j, (g (x (I j)) - (n : ℝ)⁻¹ * ∑ i, g (x i))‖ₑ) (g : 𝒳 → ℝ) g.2 le_rfl
   · exact le_iSup₂_of_le (f := fun (g : 𝒳 → ℝ) (_ : g ∈ 𝓖) =>
@@ -609,7 +609,7 @@ theorem lintegral_rpow_ne_top_of_tail [IsFiniteMeasure μ] {V : Ω → ℝ≥0�
     · have hcp : c ^ p ≠ 0 := (ENNReal.rpow_pos (pos_iff_ne_zero.2 hc0) hct).ne'
       calc V ω ^ p ≤ ⊤ := le_top
         _ = ∑' _ : ℕ, c ^ p := (ENNReal.tsum_const_eq_top_of_ne_zero hcp).symm
-        _ ≤ _ := ENNReal.tsum_le_tsum fun j => by
+        _ ≤ _ := tsum_le_tsum fun j => by
             rw [Set.indicator_of_mem (show V ω ∈ {x | u j < x} from by
               rw [hvt]; exact lt_top_iff_ne_top.2 (hut j)), Pi.one_apply, mul_one]
             exact ENNReal.rpow_le_rpow ((hcu j).trans (le_mul_of_one_le_left' one_le_two))
@@ -619,7 +619,7 @@ theorem lintegral_rpow_ne_top_of_tail [IsFiniteMeasure μ] {V : Ω → ℝ≥0�
             rw [← hsucc]; exact ENNReal.rpow_le_rpow hj2 hp0.le
         _ = (2 * u j) ^ p * {x | u j < x}.indicator 1 (V ω) := by
             rw [Set.indicator_of_mem (show V ω ∈ {x | u j < x} from hj1), Pi.one_apply, mul_one]
-        _ ≤ _ := ENNReal.le_tsum (f := fun j => (2 * u j) ^ p * {x | u j < x}.indicator 1 (V ω)) j
+        _ ≤ _ := le_tsum (f := fun j => (2 * u j) ^ p * {x | u j < x}.indicator 1 (V ω)) j
   -- the terms of the geometric series
   set r : ℝ≥0∞ := 2 ^ (p - 2) with hr
   have hr1 : r < 1 := ENNReal.rpow_lt_one_of_one_lt_of_neg (by norm_num) (by linarith)
@@ -671,7 +671,7 @@ theorem lintegral_rpow_ne_top_of_tail [IsFiniteMeasure μ] {V : Ω → ℝ≥0�
           refine tsum_congr fun j => ?_
           rw [lintegral_const_mul _ (hind j), hset]
       _ ≤ c ^ p * μ Set.univ + ∑' j : ℕ, (2 ^ p * η * c ^ (p - 2)) * r ^ j := by
-          exact add_le_add le_rfl (ENNReal.tsum_le_tsum hterm)
+          exact add_le_add le_rfl (tsum_le_tsum hterm)
       _ = _ := by rw [ENNReal.tsum_mul_left, ENNReal.tsum_geometric]
   refine ne_top_of_le_ne_top (ENNReal.add_ne_top.2 ⟨ENNReal.mul_ne_top
     (ENNReal.rpow_ne_top_of_nonneg hp0.le hct) (measure_ne_top _ _), ENNReal.mul_ne_top
@@ -1249,7 +1249,7 @@ theorem exists_integrable_envelope_of_weakConv_bootProcLInf (hpm : IsPointwiseMe
   · exact (ENNReal.toReal_mono ENNReal.ofReal_ne_top (envSup_le_ofReal h𝓖𝓕 hG z)).trans
       (by rw [ENNReal.toReal_ofReal']; exact max_le (le_abs_self _) (abs_nonneg _))
   · have hg : ∀ g ∈ 𝓖, |g z| ≤ (envSup 𝓖 z).toReal := fun g hg => by
-      rw [← Real.norm_eq_abs, ← toReal_enorm]
+      rw [← Real.norm_eq_abs, ← toReal_eNorm]
       exact ENNReal.toReal_mono (hfin z)
         (le_iSup₂_of_le (f := fun g (_ : g ∈ 𝓖) => ‖g z‖ₑ) g hg le_rfl)
     obtain ⟨g, hg𝓖, hgf⟩ := happrox f hf
@@ -1301,13 +1301,13 @@ theorem isGlivenkoCantelli_of_weakConv_bootProcLInf_of_envelope (hpm : IsPointwi
     intro n hn ω
     simp only [canonEmpiricalSup, ofReal_abs_empDev_eq P hn, ENNReal.mul_iSup]
     refine iSup_congr fun g => iSup_congr fun _ => ?_
-    rw [enorm_mul, Real.enorm_of_nonneg (inv_nonneg.2 (Nat.cast_nonneg _))]
+    rw [eNorm_mul, Real.eNorm_of_nonneg (inv_nonneg.2 (Nat.cast_nonneg _))]
     rfl
   have hint : ∀ n, 0 < n → ∫⁻ ω, canonEmpiricalSup P 𝓖 n ω ∂canonLaw P = D n := by
     intro n hn
     have hΦ : Measurable fun x : Fin n → 𝒳 => ⨆ g ∈ 𝓖, ‖∑ i, (g (x i) - ∫ z, g z ∂P)‖ₑ :=
       Measurable.biSup _ h𝓖c fun g hg => (Finset.measurable_sum _ fun i _ =>
-        ((h𝓖m g hg).comp (measurable_pi_apply i)).sub_const _).enorm
+        ((h𝓖m g hg).comp (measurable_pi_apply i)).sub_const _).eNorm
     have hseqm : Measurable (seqTake (𝒳 := 𝒳) n) :=
       measurable_pi_iff.2 fun i => measurable_pi_apply _
     simp only [hsup n hn]

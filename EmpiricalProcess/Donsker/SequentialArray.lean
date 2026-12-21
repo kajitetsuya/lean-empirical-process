@@ -91,12 +91,11 @@ theorem seqEmpArray_apply (n : ℕ) (i : Fin n) (y : 𝒳) (s : ℝ) (g : 𝒳 �
 theorem measurable_seqEmpArray {g : 𝒳 → ℝ} (hg : Measurable g) (n : ℕ) (i : Fin n) (s : ℝ) :
     Measurable fun y => seqEmpArray n i y (s, g) := by
   simp only [seqEmpArray_apply]
-  refine measurable_const.mul ?_
   by_cases h : (i : ℕ) < ⌊(n : ℝ) * s⌋₊
   · simp only [h, ite_true]
-    exact hg
+    exact measurable_const.mul hg
   · simp only [h, ite_false]
-    exact measurable_const
+    exact measurable_const.mul measurable_const
 
 omit [MeasurableSpace 𝒳] in
 theorem sum_fin_ite_lt (k n : ℕ) :
@@ -297,30 +296,30 @@ theorem l2BracketingNumber_arrayClass_seqEmpArrayOf_le [IsProbabilityMeasure P]
       else if (p.1 : ℕ) < j * L + L - 1 then max (cl (b i₀).2 p.2) 0 else 0) with hupdef
   have hlm : ∀ i₀ j, Measurable (lo i₀ j) := fun i₀ j =>
     measurable_from_prod_countable_right fun i => by
-      refine measurable_const.mul ?_
+      simp only [hlodef]
       by_cases h1 : (i : ℕ) < j * L
       · simp only [h1, ite_true]
-        exact hclm _ (hb.1 i₀).1.1
+        exact measurable_const.mul (hclm _ (hb.1 i₀).1.1)
       · by_cases h2 : (i : ℕ) < j * L + L - 1
         · simp only [h1, h2, ite_true, ite_false]
-          exact (hclm _ (hb.1 i₀).1.1).min measurable_const
+          exact measurable_const.mul ((hclm _ (hb.1 i₀).1.1).min measurable_const)
         · simp only [h1, h2, ite_false]
-          exact measurable_const
+          exact measurable_const.mul (measurable_const)
   have hum : ∀ i₀ j, Measurable (up i₀ j) := fun i₀ j =>
     measurable_from_prod_countable_right fun i => by
-      refine measurable_const.mul ?_
+      simp only [hupdef]
       by_cases h1 : (i : ℕ) < j * L
       · simp only [h1, ite_true]
-        exact hclm _ (hb.1 i₀).1.2.1
+        exact measurable_const.mul (hclm _ (hb.1 i₀).1.2.1)
       · by_cases h2 : (i : ℕ) < j * L + L - 1
         · simp only [h1, h2, ite_true, ite_false]
-          exact (hclm _ (hb.1 i₀).1.2.1).max measurable_const
+          exact measurable_const.mul ((hclm _ (hb.1 i₀).1.2.1).max measurable_const)
         · simp only [h1, h2, ite_false]
-          exact measurable_const
+          exact measurable_const.mul (measurable_const)
   -- the dominating function
   have hGm : MemLp (fun p : Fin n × 𝒳 => (√(n : ℝ))⁻¹ * F p.2) 2
       (arrayMeasure fun _ : Fin n => P) := by
-    rw [memLp_iff, eLpNorm_arrayMeasure_inv_sqrt_mul hn P hFm]
+    rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero, eLpNorm_arrayMeasure_inv_sqrt_mul hn P hFm]
     exact hF2.eLpNorm_lt_top
   have hlo_le : ∀ i₀ j p, |lo i₀ j p| ≤ (√(n : ℝ))⁻¹ * F p.2 := by
     intro i₀ j p

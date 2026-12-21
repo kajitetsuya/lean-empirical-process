@@ -129,7 +129,7 @@ theorem isCadlag_indicator_of_isUpperSet [Zero E] {U : Set T} (hU : IsUpperSet U
 one observation `x` (with `c = 1`). -/
 theorem isCadlag_indicator_Ici [Zero E] (x : T) (c : E) :
     IsCadlag ((Ici x).indicator fun _ => c) :=
-  isCadlag_indicator_of_isUpperSet (isUpperSet_Ici x) isClosed_Ici c
+  isCadlag_indicator_of_isUpperSet (IsUpperSet.Ici x) isClosed_Ici c
 
 /-- The indicator `c · 1_{[x, y)}` is cadlag. -/
 theorem isCadlag_indicator_Ico [AddGroup E] [ContinuousSub E] (x y : T) (c : E) :
@@ -254,7 +254,7 @@ theorem IsCadlag.of_tendstoUniformly [CompleteSpace E] {ι : Type*} {l : Filter 
     obtain ⟨i, hi⟩ := (Metric.tendstoUniformly_iff.1 h (ε / 4) (by linarith)).exists
     obtain ⟨L, hL⟩ := (hF i).tendsto_nhdsLT t
     refine ⟨z '' {x | dist (F i x) L < ε / 4}, image_mem_map (hL (ball_mem_nhds L
-      (by linarith))), ?_⟩
+      (div_pos hε (by norm_num : (0:ℝ) < 4)))), ?_⟩
     rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
     have h1 := hi x
     have h2 := hi y

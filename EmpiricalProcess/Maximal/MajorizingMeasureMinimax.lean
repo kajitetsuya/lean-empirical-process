@@ -287,7 +287,7 @@ theorem majorizingIntegralWith_minorant_convex {μ₁ μ₂ : Measure T} [IsFini
     ← lintegral_const_mul _ (measurable_youngInvMinorant_ball μ₂ t),
     ← lintegral_add_left ((measurable_youngInvMinorant_ball μ₁ t).const_mul _)]
   refine lintegral_mono fun ε => ?_
-  simp only [Measure.add_apply, Measure.smul_apply, smul_eq_mul]
+  simp only [_root_.add_apply, _root_.smul_apply, smul_eq_mul]
   exact youngInvMinorant_convex hpq (measure_ne_top _ _) (measure_ne_top _ _)
 
 end WithIntegrand
@@ -305,7 +305,7 @@ noncomputable def weightMeasure (w : T → ℝ) : Measure T :=
 theorem weightMeasure_singleton (w : T → ℝ) (s : T) :
     weightMeasure w {s} = ENNReal.ofReal (w s) := by
   classical
-  simp only [weightMeasure, Measure.coe_finsetSum, Finset.sum_apply, Measure.smul_apply,
+  simp only [weightMeasure, FunLike.coe_sum, Finset.sum_apply, _root_.smul_apply,
     smul_eq_mul, Measure.dirac_apply' _ (measurableSet_singleton s)]
   rw [Finset.sum_eq_single s]
   · simp
@@ -317,7 +317,7 @@ omit [MeasurableSingletonClass T] in
 theorem weightMeasure_univ (w : T → ℝ) (hw : ∀ t, 0 ≤ w t) :
     weightMeasure w univ = ENNReal.ofReal (∑ t, w t) := by
   rw [ENNReal.ofReal_sum_of_nonneg fun t _ => hw t]
-  simp [weightMeasure, Measure.coe_finsetSum, Finset.sum_apply]
+  simp [weightMeasure]
 
 omit [MeasurableSingletonClass T] in
 theorem isProbabilityMeasure_weightMeasure (w : T → ℝ) (hw : ∀ t, 0 ≤ w t)
@@ -329,6 +329,153 @@ theorem isProbabilityMeasure_mix {μ₁ μ₂ : Measure T} [IsProbabilityMeasure
     [IsProbabilityMeasure μ₂] {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : a + b = 1) :
     IsProbabilityMeasure (ENNReal.ofReal a • μ₁ + ENNReal.ofReal b • μ₂) :=
   ⟨by simp [← ENNReal.ofReal_add ha hb, hab]⟩
+
+omit [MeasurableSingletonClass T] in
+private theorem separating_weights (Φ : Measure T → T → ℝ≥0∞) (U : Measure T)
+    (p : T → ℝ) :
+    let F : Set (T → ℝ) := {f | 0 ≤ f ∧ ∃ μ : Measure T, IsProbabilityMeasure μ ∧
+      ∀ t, Φ μ t ≤ ENNReal.ofReal (f t)}
+    Convex ℝ F → (fun t => (Φ U t).toReal) ∈ F → p ∉ closure F →
+      ∃ w : T → ℝ, (∀ t, 0 ≤ w t) ∧ 0 < ∑ t, w t ∧
+        ∀ f ∈ F, ∑ t, p t * w t < ∑ t, f t * w t := by
+  classical
+  intro F hFconv hf₀ hpF
+  obtain ⟨ν, u, hνp, hνF⟩ :=
+    geometric_hahn_banach_point_closed hFconv.closure isClosed_closure hpF
+  have hνF' : ∀ f ∈ F, u < ν f := fun f hf => hνF f (subset_closure hf)
+  set w : T → ℝ := fun t => ν (Pi.single t 1) with hw
+  have hνsum : ∀ f : T → ℝ, ν f = ∑ t, f t * w t := by
+    intro f
+    conv_lhs => rw [← Finset.univ_sum_single f]
+    rw [map_sum]
+    refine Finset.sum_congr rfl fun t _ => ?_
+    have : (Pi.single t (f t) : T → ℝ) = f t • (Pi.single t (1 : ℝ) : T → ℝ) := by
+      ext s; by_cases h : s = t <;> simp [h]
+    rw [this, map_smul, smul_eq_mul]
+  -- the weights are nonnegative
+  have hw0 : ∀ t, 0 ≤ w t := by
+    intro t₀
+    by_contra hneg
+    push Not at hneg
+    set f₀ : T → ℝ := fun t => (Φ U t).toReal
+    set c : ℝ := (ν f₀ - u) / (-w t₀) + 1
+    have hc : 0 ≤ c := by
+      have : 0 < ν f₀ - u := by linarith [hνF' f₀ hf₀]
+      have : 0 < -w t₀ := by linarith
+      positivity
+    have hmem : f₀ + c • (Pi.single t₀ (1 : ℝ) : T → ℝ) ∈ F := by
+      obtain ⟨h0, μ, hμ, hμf⟩ := hf₀
+      refine ⟨fun t => ?_, μ, hμ, fun t => (hμf t).trans (ENNReal.ofReal_le_ofReal ?_)⟩
+      · have : 0 ≤ f₀ t := h0 t
+        have : 0 ≤ c * (Pi.single t₀ (1 : ℝ) : T → ℝ) t := by
+          by_cases h : t = t₀ <;> simp [h, hc]
+        simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply]
+        linarith
+      · have : 0 ≤ c * (Pi.single t₀ (1 : ℝ) : T → ℝ) t := by
+          by_cases h : t = t₀ <;> simp [h, hc]
+        simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+        linarith
+    have h1 := hνF' _ hmem
+    rw [map_add, map_smul, smul_eq_mul] at h1
+    have h2 : c * ν (Pi.single t₀ 1) = -(ν f₀ - u) + w t₀ := by
+      change c * w t₀ = _
+      have hw' : w t₀ ≠ 0 := hneg.ne
+      simp only [c]
+      field_simp
+    linarith
+  set W := ∑ t, w t with hW
+  have hW0 : 0 < W := by
+    rcases (Finset.sum_nonneg fun t _ => hw0 t).lt_or_eq with h | h
+    · exact h
+    · exfalso
+      have hz : ∀ t, w t = 0 := fun t =>
+        (Finset.sum_eq_zero_iff_of_nonneg fun t _ => hw0 t).1 h.symm t (Finset.mem_univ t)
+      have h1 := hνF' _ hf₀
+      rw [hνsum] at h1 hνp
+      simp only [hz, mul_zero, Finset.sum_const_zero] at h1 hνp
+      linarith
+  refine ⟨w, hw0, hW0, fun f hf => ?_⟩
+  rw [← hνsum, ← hνsum]
+  exact hνp.trans (hνF' f hf)
+
+private lemma no_separating_weights (Φ : Measure T → T → ℝ≥0∞)
+    (hfin : ∀ μ : Measure T, IsProbabilityMeasure μ → (∀ s, μ {s} ≠ 0) → ∀ t, Φ μ t ≠ ⊤)
+    (U : Measure T) [IsProbabilityMeasure U] (hUpos : ∀ s, U {s} ≠ 0)
+    {Mbar : ℝ≥0∞} (htop : Mbar ≠ ⊤)
+    (hle : ∀ μ : Measure T, IsProbabilityMeasure μ → ∫⁻ s, Φ μ s ∂μ ≤ Mbar)
+    {d : ℝ} (hd : 0 < d) (w : T → ℝ) (hw0 : ∀ t, 0 ≤ w t) (hW0 : 0 < ∑ t, w t)
+    (hsep : ∀ μ : Measure T, IsProbabilityMeasure μ → (∀ s, μ {s} ≠ 0) →
+      ∑ t, (Mbar.toReal + d / 2) * w t < ∑ t, (Φ μ t).toReal * w t) : False := by
+  classical
+  set m := Mbar.toReal
+  have hm0 : 0 ≤ m := ENNReal.toReal_nonneg
+  set p : T → ℝ := fun _ => m + d / 2 with hp
+  set W := ∑ t, w t with hW
+  -- the normalized weights and the mixed measure
+  set π : T → ℝ := fun t => w t / W with hπ
+  have hπ0 : ∀ t, 0 ≤ π t := fun t => div_nonneg (hw0 t) hW0.le
+  have hπ1 : ∑ t, π t = 1 := by
+    simp only [hπ, ← Finset.sum_div, ← hW]; exact div_self hW0.ne'
+  set η : ℝ := (d / 2) / (m + d) with hη
+  have hη0 : 0 < η := by positivity
+  have hη1 : η < 1 := by rw [hη, div_lt_one (by linarith)]; linarith
+  set P := weightMeasure π with hP
+  have hPprob : IsProbabilityMeasure P := isProbabilityMeasure_weightMeasure π hπ0 hπ1
+  set μ' := ENNReal.ofReal (1 - η) • P + ENNReal.ofReal η • U with hμ'
+  have hμ'prob : IsProbabilityMeasure μ' :=
+    isProbabilityMeasure_mix (by linarith) hη0.le (by ring)
+  have hμ'pos : ∀ s, μ' {s} ≠ 0 := fun s => by
+    rw [hμ']
+    simp only [_root_.add_apply, _root_.smul_apply, smul_eq_mul]
+    refine ne_of_gt (lt_of_lt_of_le ?_ le_add_self)
+    exact ENNReal.mul_pos (by simpa using hη0) (hUpos s)
+  have hμ'ge : ∀ s, (1 - η) * π s ≤ (μ' {s}).toReal := fun s => by
+    have hle' : ENNReal.ofReal ((1 - η) * π s) ≤ μ' {s} := by
+      rw [hμ']
+      simp only [_root_.add_apply, _root_.smul_apply, smul_eq_mul]
+      refine le_trans ?_ le_self_add
+      rw [hP, weightMeasure_singleton, ← ENNReal.ofReal_mul (by linarith)]
+    have := ENNReal.toReal_mono (measure_ne_top μ' {s}) hle'
+    rwa [ENNReal.toReal_ofReal (mul_nonneg (by linarith) (hπ0 s))] at this
+  set f' : T → ℝ := fun t => (Φ μ' t).toReal
+  have h1 : ∑ t, p t * w t < ∑ t, f' t * w t := hsep μ' hμ'prob hμ'pos
+  -- the upper bound `∑ f' π (1 − η) ≤ m`
+  have hsum_le : ∑ t, f' t * (μ' {t}).toReal ≤ m := by
+    have hfin' : ∀ t ∈ Finset.univ, Φ μ' t * μ' {t} ≠ ⊤ := fun t _ =>
+      ENNReal.mul_ne_top (hfin μ' hμ'prob hμ'pos t) (measure_ne_top _ _)
+    have : ∑ t, f' t * (μ' {t}).toReal = (∑ t, Φ μ' t * μ' {t}).toReal := by
+      rw [ENNReal.toReal_sum hfin']
+      simp [f', ENNReal.toReal_mul]
+    rw [this, ← lintegral_fintype]
+    exact ENNReal.toReal_mono htop (hle μ' hμ'prob)
+  have hbound : (1 - η) * ∑ t, f' t * w t ≤ W * m := by
+    calc (1 - η) * ∑ t, f' t * w t = W * ∑ t, f' t * ((1 - η) * π t) := by
+          rw [Finset.mul_sum, Finset.mul_sum]
+          refine Finset.sum_congr rfl fun t _ => ?_
+          simp only [hπ]; field_simp
+      _ ≤ W * ∑ t, f' t * (μ' {t}).toReal := by
+          refine mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun t _ => ?_) hW0.le
+          exact mul_le_mul_of_nonneg_left (hμ'ge t) ENNReal.toReal_nonneg
+      _ ≤ W * m := by gcongr
+  have hpW : ∑ t, p t * w t = (m + d / 2) * W := by
+    simp [hp, hW, Finset.mul_sum]
+  rw [hpW] at h1
+  -- `(1 − η)(m + d/2) W < W m`, impossible for `η = (d/2)/(m + d)`
+  have h3 : (1 - η) * ((m + d / 2) * W) < W * m := by
+    have : (1 - η) * ((m + d / 2) * W) < (1 - η) * ∑ t, f' t * w t :=
+      mul_lt_mul_of_pos_left h1 (by linarith)
+    linarith
+  have h4 : (1 - η) * (m + d / 2) = (m + d / 2) ^ 2 / (m + d) := by
+    rw [hη]; field_simp; ring
+  have h5 : m ≤ (1 - η) * (m + d / 2) := by
+    rw [h4, le_div_iff₀ (by linarith)]
+    nlinarith [sq_nonneg (d / 2)]
+  nlinarith
+
+private lemma le_prob_sup {E : Type*} [MeasurableSpace E]
+    (F : Measure E → ℝ≥0∞) (μ : Measure E) (hμ : IsProbabilityMeasure μ) :
+    F μ ≤ ⨆ ν : ProbabilityMeasure E, F ν :=
+  le_iSup (fun ν : ProbabilityMeasure E => F ν) (⟨μ, hμ⟩ : ProbabilityMeasure E)
 
 /-- **Min-max on a finite space.** Let `Φ μ t ∈ [0, ∞]` be defined for probability measures `μ`
 on a finite space `T`, convex in `μ` and finite when `μ` charges every point. Then for every
@@ -347,7 +494,7 @@ theorem exists_forall_le_iSup_lintegral_add [Nonempty T] (Φ : Measure T → T �
   classical
   set Mbar := ⨆ ν : ProbabilityMeasure T, ∫⁻ s, Φ ν s ∂ν with hMbar
   have hle : ∀ (μ : Measure T) (hμ : IsProbabilityMeasure μ), ∫⁻ s, Φ μ s ∂μ ≤ Mbar :=
-    fun μ hμ => le_iSup (fun ν : ProbabilityMeasure T => ∫⁻ s, Φ ν s ∂ν) ⟨μ, hμ⟩
+    le_prob_sup (fun μ => ∫⁻ s, Φ μ s ∂μ)
   rcases eq_or_ne Mbar ⊤ with htop | htop
   · obtain ⟨t₀⟩ := ‹Nonempty T›
     exact ⟨⟨Measure.dirac t₀, inferInstance⟩, fun t => by rw [htop, top_add]; exact le_top⟩
@@ -388,122 +535,9 @@ theorem exists_forall_le_iSup_lintegral_add [Nonempty T] (Φ : Measure T → T �
   set p : T → ℝ := fun _ => m + d / 2 with hp
   have hpcl : p ∈ closure F := by
     by_contra hpF
-    obtain ⟨ν, u, hνp, hνF⟩ :=
-      geometric_hahn_banach_point_closed hFconv.closure isClosed_closure hpF
-    have hνF' : ∀ f ∈ F, u < ν f := fun f hf => hνF f (subset_closure hf)
-    set w : T → ℝ := fun t => ν (Pi.single t 1) with hw
-    have hνsum : ∀ f : T → ℝ, ν f = ∑ t, f t * w t := by
-      intro f
-      conv_lhs => rw [← Finset.univ_sum_single f]
-      rw [map_sum]
-      refine Finset.sum_congr rfl fun t _ => ?_
-      have : (Pi.single t (f t) : T → ℝ) = f t • (Pi.single t (1 : ℝ) : T → ℝ) := by
-        ext s; by_cases h : s = t <;> simp [h]
-      rw [this, map_smul, smul_eq_mul]
-    -- the weights are nonnegative
-    have hw0 : ∀ t, 0 ≤ w t := by
-      intro t₀
-      by_contra hneg
-      push Not at hneg
-      set f₀ : T → ℝ := fun t => (Φ U t).toReal
-      set c : ℝ := (ν f₀ - u) / (-w t₀) + 1
-      have hc : 0 ≤ c := by
-        have : 0 < ν f₀ - u := by linarith [hνF' f₀ hf₀]
-        have : 0 < -w t₀ := by linarith
-        positivity
-      have hmem : f₀ + c • (Pi.single t₀ (1 : ℝ) : T → ℝ) ∈ F := by
-        obtain ⟨h0, μ, hμ, hμf⟩ := hf₀
-        refine ⟨fun t => ?_, μ, hμ, fun t => (hμf t).trans (ENNReal.ofReal_le_ofReal ?_)⟩
-        · have : 0 ≤ f₀ t := h0 t
-          have : 0 ≤ c * (Pi.single t₀ (1 : ℝ) : T → ℝ) t := by
-            by_cases h : t = t₀ <;> simp [h, hc]
-          simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply]
-          linarith
-        · have : 0 ≤ c * (Pi.single t₀ (1 : ℝ) : T → ℝ) t := by
-            by_cases h : t = t₀ <;> simp [h, hc]
-          simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-          linarith
-      have h1 := hνF' _ hmem
-      rw [map_add, map_smul, smul_eq_mul] at h1
-      have h2 : c * ν (Pi.single t₀ 1) = -(ν f₀ - u) + w t₀ := by
-        change c * w t₀ = _
-        have hw' : w t₀ ≠ 0 := hneg.ne
-        simp only [c]
-        field_simp
-      linarith
-    set W := ∑ t, w t with hW
-    have hW0 : 0 < W := by
-      rcases (Finset.sum_nonneg fun t _ => hw0 t).lt_or_eq with h | h
-      · exact h
-      · exfalso
-        have hz : ∀ t, w t = 0 := fun t =>
-          (Finset.sum_eq_zero_iff_of_nonneg fun t _ => hw0 t).1 h.symm t (Finset.mem_univ t)
-        have h1 := hνF' _ hf₀
-        rw [hνsum] at h1 hνp
-        simp only [hz, mul_zero, Finset.sum_const_zero] at h1 hνp
-        linarith
-    -- the normalized weights and the mixed measure
-    set π : T → ℝ := fun t => w t / W with hπ
-    have hπ0 : ∀ t, 0 ≤ π t := fun t => div_nonneg (hw0 t) hW0.le
-    have hπ1 : ∑ t, π t = 1 := by
-      simp only [hπ, ← Finset.sum_div, ← hW]; exact div_self hW0.ne'
-    set η : ℝ := (d / 2) / (m + d) with hη
-    have hη0 : 0 < η := by positivity
-    have hη1 : η < 1 := by rw [hη, div_lt_one (by linarith)]; linarith
-    set P := weightMeasure π with hP
-    have hPprob : IsProbabilityMeasure P := isProbabilityMeasure_weightMeasure π hπ0 hπ1
-    set μ' := ENNReal.ofReal (1 - η) • P + ENNReal.ofReal η • U with hμ'
-    have hμ'prob : IsProbabilityMeasure μ' :=
-      isProbabilityMeasure_mix (by linarith) hη0.le (by ring)
-    have hμ'pos : ∀ s, μ' {s} ≠ 0 := fun s => by
-      rw [hμ']
-      simp only [Measure.add_apply, Measure.smul_apply, smul_eq_mul]
-      refine ne_of_gt (lt_of_lt_of_le ?_ le_add_self)
-      exact ENNReal.mul_pos (by simpa using hη0) (hUpos s)
-    have hμ'ge : ∀ s, (1 - η) * π s ≤ (μ' {s}).toReal := fun s => by
-      have hle' : ENNReal.ofReal ((1 - η) * π s) ≤ μ' {s} := by
-        rw [hμ']
-        simp only [Measure.add_apply, Measure.smul_apply, smul_eq_mul]
-        refine le_trans ?_ le_self_add
-        rw [hP, weightMeasure_singleton, ← ENNReal.ofReal_mul (by linarith)]
-      have := ENNReal.toReal_mono (measure_ne_top μ' {s}) hle'
-      rwa [ENNReal.toReal_ofReal (mul_nonneg (by linarith) (hπ0 s))] at this
-    set f' : T → ℝ := fun t => (Φ μ' t).toReal
-    have hf' := mem_of μ' hμ'prob hμ'pos
-    have h1 := hνF' _ hf'
-    rw [hνsum] at h1 hνp
-    -- the upper bound `∑ f' π (1 − η) ≤ m`
-    have hsum_le : ∑ t, f' t * (μ' {t}).toReal ≤ m := by
-      have hfin' : ∀ t ∈ Finset.univ, Φ μ' t * μ' {t} ≠ ⊤ := fun t _ =>
-        ENNReal.mul_ne_top (hfin μ' hμ'prob hμ'pos t) (measure_ne_top _ _)
-      have : ∑ t, f' t * (μ' {t}).toReal = (∑ t, Φ μ' t * μ' {t}).toReal := by
-        rw [ENNReal.toReal_sum hfin']
-        simp [f', ENNReal.toReal_mul]
-      rw [this, ← lintegral_fintype]
-      exact ENNReal.toReal_mono htop (hle μ' hμ'prob)
-    have hbound : (1 - η) * ∑ t, f' t * w t ≤ W * m := by
-      calc (1 - η) * ∑ t, f' t * w t = W * ∑ t, f' t * ((1 - η) * π t) := by
-            rw [Finset.mul_sum, Finset.mul_sum]
-            refine Finset.sum_congr rfl fun t _ => ?_
-            simp only [hπ]; field_simp
-        _ ≤ W * ∑ t, f' t * (μ' {t}).toReal := by
-            refine mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun t _ => ?_) hW0.le
-            exact mul_le_mul_of_nonneg_left (hμ'ge t) ENNReal.toReal_nonneg
-        _ ≤ W * m := by gcongr
-    have hpW : ∑ t, p t * w t = (m + d / 2) * W := by
-      simp [hp, hW, Finset.mul_sum]
-    rw [hpW] at hνp
-    -- `(1 − η)(m + d/2) W < W m`, impossible for `η = (d/2)/(m + d)`
-    have h3 : (1 - η) * ((m + d / 2) * W) < W * m := by
-      have : (1 - η) * ((m + d / 2) * W) < (1 - η) * ∑ t, f' t * w t :=
-        mul_lt_mul_of_pos_left (hνp.trans h1) (by linarith)
-      linarith
-    have h4 : (1 - η) * (m + d / 2) = (m + d / 2) ^ 2 / (m + d) := by
-      rw [hη]; field_simp; ring
-    have h5 : m ≤ (1 - η) * (m + d / 2) := by
-      rw [h4, le_div_iff₀ (by linarith)]
-      nlinarith [sq_nonneg (d / 2)]
-    nlinarith
+    obtain ⟨w, hw0, hW0, hsep⟩ := separating_weights Φ U p hFconv hf₀ hpF
+    exact no_separating_weights Φ hfin U hUpos htop hle hd w hw0 hW0
+      (fun μ hμ hpos => hsep _ (mem_of μ hμ hpos))
   -- conclude
   obtain ⟨f, hfF, hdist⟩ := Metric.mem_closure_iff.1 hpcl (d / 2) (by positivity)
   obtain ⟨_, μ, hμ, hμf⟩ := hfF
@@ -720,6 +754,25 @@ section CompactMain
 
 variable {T : Type*} [MetricSpace T] [CompactSpace T] [MeasurableSpace T] [BorelSpace T]
 
+
+private lemma IsYoung.minorant_integral_subtype_le (hψ : IsYoung ψ) (S : Finset T)
+    (ν : ProbabilityMeasure S) :
+    let ι : S → T := Subtype.val
+    (∫⁻ s, majorizingIntegralWith (youngInvMinorant ψ) ((ν : Measure S).map ι) (ι s) ∂ν) ≤
+      ⨆ ρ : ProbabilityMeasure T, ∫⁻ s, majorizingIntegral ψ (ρ : Measure T) s ∂ρ := by
+  intro ι
+  have hι : MeasurableEmbedding ι := MeasurableEmbedding.subtypeVal S.finite_toSet.measurableSet
+  have : IsProbabilityMeasure ((ν : Measure S).map ι) := by
+    exact (Measure.isProbabilityMeasure_map_iff hι.measurable.aemeasurable).2 inferInstance
+  calc
+    _ = ∫⁻ x, majorizingIntegralWith (youngInvMinorant ψ) ((ν : Measure S).map ι) x
+          ∂((ν : Measure S).map ι) := (hι.lintegral_map (μ := (ν : Measure S))
+            (fun x => majorizingIntegralWith (youngInvMinorant ψ) ((ν : Measure S).map ι) x)).symm
+    _ ≤ ∫⁻ x, majorizingIntegral ψ ((ν : Measure S).map ι) x ∂((ν : Measure S).map ι) :=
+        lintegral_mono fun x => majorizingIntegralWith_minorant_le hψ _ x
+    _ ≤ _ := le_prob_sup (fun μ : Measure T => ∫⁻ s, majorizingIntegral ψ μ s ∂μ)
+      ((ν : Measure S).map ι) this
+
 /-- The finite step of the hint: for a finite nonempty `S ⊆ T` some probability measure `μ` on
 `T` satisfies `∫₀^{D(t,T)} ξ(μ(B(t, ε))) dε ≤ M̄(T, d, ψ) + δ` for every `t ∈ S`. -/
 theorem IsYoung.exists_forall_mem_majorizingIntegralWith_le (hψ : IsYoung ψ) (S : Finset T)
@@ -730,7 +783,7 @@ theorem IsYoung.exists_forall_mem_majorizingIntegralWith_le (hψ : IsYoung ψ) (
   classical
   have : Nonempty S := hS.coe_sort
   set ι : S → T := Subtype.val
-  have hι : MeasurableEmbedding ι := MeasurableEmbedding.subtype_coe S.finite_toSet.measurableSet
+  have hι : MeasurableEmbedding ι := MeasurableEmbedding.subtypeVal S.finite_toSet.measurableSet
   set Φ : Measure S → S → ℝ≥0∞ := fun ν s =>
     majorizingIntegralWith (youngInvMinorant ψ) (ν.map ι) (s : T) with hΦ
   have hconv : ∀ (μ₁ μ₂ : Measure S), IsProbabilityMeasure μ₁ → IsProbabilityMeasure μ₂ →
@@ -760,19 +813,10 @@ theorem IsYoung.exists_forall_mem_majorizingIntegralWith_le (hψ : IsYoung ψ) (
       (eccDist_ne_top_of_compactSpace hdist _)
   set Mbar := ⨆ ν : ProbabilityMeasure T, ∫⁻ s, majorizingIntegral ψ (ν : Measure T) s ∂ν
   have hΦM : (⨆ ν : ProbabilityMeasure S, ∫⁻ s, Φ ν s ∂ν) ≤ Mbar := by
-    refine iSup_le fun ν => ?_
-    have : IsProbabilityMeasure ((ν : Measure S).map ι) := inferInstance
-    calc ∫⁻ s, Φ ν s ∂ν
-        = ∫⁻ x, majorizingIntegralWith (youngInvMinorant ψ) ((ν : Measure S).map ι) x
-            ∂((ν : Measure S).map ι) := (hι.lintegral_map (μ := (ν : Measure S))
-              (fun x => majorizingIntegralWith (youngInvMinorant ψ) ((ν : Measure S).map ι) x)).symm
-      _ ≤ ∫⁻ x, majorizingIntegral ψ ((ν : Measure S).map ι) x ∂((ν : Measure S).map ι) :=
-          lintegral_mono fun x => majorizingIntegralWith_minorant_le hψ _ x
-      _ ≤ Mbar := le_iSup (fun ν : ProbabilityMeasure T =>
-          ∫⁻ s, majorizingIntegral ψ (ν : Measure T) s ∂ν) ⟨_, inferInstance⟩
+    exact iSup_le fun ν => hψ.minorant_integral_subtype_le S ν
   obtain ⟨ν, hν⟩ := exists_forall_le_iSup_lintegral_add Φ hconv hfin hd
   have : IsProbabilityMeasure ((ν : Measure S).map ι) := inferInstance
-  exact ⟨⟨_, inferInstance⟩, fun t ht => (hν ⟨t, ht⟩).trans (by gcongr)⟩
+  exact ⟨⟨(ν : Measure S).map ι, inferInstance⟩, fun t ht => (hν ⟨t, ht⟩).trans (by gcongr)⟩
 
 /-- **Problem 2.2.21** (p. 169): for a Young function `ψ` and a compact metric space `(T, d)`,
 `M(T, d, ψ) ≤ 2 M̄(T, d, ψ)`, i.e.

@@ -54,7 +54,7 @@ variable {α β : Type*}
 noncomputable def levelIndicator (F : α → ℝ) (t : ℝ) : α → ℝ := fun x => if t ≤ F x then t else 0
 
 /-- The class `{x ↦ t 1{F(x) ≥ t} : t ∈ ℝ}` of Lemma 2.6.18 (p. 213). -/
-def levelIndicatorClass (F : α → ℝ) : Set (α → ℝ) := Set.range (levelIndicator F)
+noncomputable def levelIndicatorClass (F : α → ℝ) : Set (α → ℝ) := Set.range (levelIndicator F)
 
 /-- `levelIndicator F t` is the book's `x ↦ t 1{F(x) ≥ t}`. -/
 theorem levelIndicator_eq_mul_indicator (F : α → ℝ) (t : ℝ) :

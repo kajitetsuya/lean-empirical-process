@@ -272,7 +272,7 @@ theorem tendsto_sq_mul_log_packingNumber {A : Set T}
   obtain ⟨ε₀, hε₀, hb⟩ := h (√(r / 2)) (by positivity)
   have hmem : {ε : ℝ≥0 | (ε : ℝ) < ε₀} ∈ 𝓝[>] (0 : ℝ≥0) :=
     mem_of_superset (nhdsWithin_le_nhds (Iio_mem_nhds
-      (show (0 : ℝ≥0) < ⟨ε₀, hε₀.le⟩ from hε₀))) fun x hx => NNReal.coe_lt_coe.2 hx
+      (show (0 : ℝ≥0) < ⟨ε₀, hε₀.le⟩ from hε₀))) fun _ hx => hx
   filter_upwards [hmem, self_mem_nhdsWithin] with ε hεlt hεpos
   have hεpos' : 0 < ε := hεpos
   have hP := hb ε hεpos' hεlt
@@ -349,7 +349,7 @@ theorem enorm_apply_sub_le (z : LInf T) (s t : T) : ‖z s - z t‖ₑ ≤ 2 * �
   have h1 : ∀ u, ‖z u‖ₑ ≤ ‖z‖ₑ := fun u => by
     rw [← ofReal_norm, ← ofReal_norm]
     exact ENNReal.ofReal_le_ofReal (lp.norm_apply_le_norm ENNReal.top_ne_zero z u)
-  calc ‖z s - z t‖ₑ ≤ ‖z s‖ₑ + ‖z t‖ₑ := enorm_sub_le
+  calc ‖z s - z t‖ₑ ≤ ‖z s‖ₑ + ‖z t‖ₑ := eNorm_sub_le
     _ ≤ ‖z‖ₑ + ‖z‖ₑ := add_le_add (h1 s) (h1 t)
     _ = 2 * ‖z‖ₑ := (two_mul _).symm
 
@@ -371,7 +371,7 @@ theorem measurable_pathOsc [PseudoEMetricSpace T] (δ : ℝ≥0) :
   refine lowerSemicontinuous_iSup fun s => lowerSemicontinuous_iSup fun t =>
     lowerSemicontinuous_iSup fun _ => ?_
   exact (((lp.evalCLM ℝ (fun _ : T => ℝ) ∞ s).continuous.sub
-    (lp.evalCLM ℝ (fun _ : T => ℝ) ∞ t).continuous).enorm).lowerSemicontinuous
+    (lp.evalCLM ℝ (fun _ : T => ℝ) ∞ t).continuous).eNorm).lowerSemicontinuous
 
 /-- The path modulus is monotone in the radius. -/
 theorem pathOsc_mono [PseudoEMetricSpace T] {δ δ' : ℝ≥0} (h : δ ≤ δ') (z : LInf T) :
@@ -415,7 +415,7 @@ theorem exists_lintegral_pathOsc_lt [PseudoEMetricSpace T] {ν : Measure (LInf T
       rw [ENNReal.coe_inv (by positivity)]
       push_cast
       exact ENNReal.inv_le_inv.2 le_self_add
-    rw [← edist_eq_enorm_sub]
+    rw [← eDist_eq_eNorm_sub]
     exact hzδ hd
   rw [hzero] at hlim
   obtain ⟨n, hn⟩ := iInf_lt_iff.1 (hlim ▸ hη)
@@ -532,7 +532,7 @@ theorem sudakovBound_gaussIncrSup {Γ : T → T → ℝ}
           simp only [coordVec, PiLp.toLp_apply]
           refine le_trans ?_ (le_iSup₂_of_le (c i) (hFS (hcF i))
             (le_iSup₂_of_le (c 0) (hFS (hcF 0)) le_rfl))
-          rw [Real.enorm_eq_ofReal_abs]
+          rw [Real.eNorm_eq_ofReal_abs]
           exact ENNReal.ofReal_le_ofReal (le_abs_self _)
   -- combine
   have hlogsplit : √(Real.log F.card) ≤ √(Real.log (n / cst)) + √(Real.log 16) := by
@@ -638,7 +638,7 @@ example : ∃ ε₀ : ℝ, 0 < ε₀ ∧ ∀ ε : ℝ≥0, 0 < ε → (ε : ℝ)
     rw [h0, hc0, multivariateGaussian, CFC.sqrt_zero]
     simp
   · exact Matrix.PosSemidef.zero
-  · rw [lintegral_dirac' _ (measurable_enorm)]
+  · rw [lintegral_dirac' _ (measurable_eNorm)]
     simp
   · exact Metric.uniformContinuous_iff.2 fun ε hε => ⟨1, one_pos, fun {a b} _ => by
       rw [Subsingleton.elim a b, dist_self]; exact hε⟩

@@ -108,7 +108,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {μ : Measure Ω
 reindexed filtration. -/
 theorem martingale_reindex {f : ι → Ω → E} {ℱ : Filtration ι m0} (hf : Martingale f ℱ μ)
     {c : κ → ι} (hc : Monotone c) : Martingale (fun j => f (c j)) (reindexFiltration ℱ hc) μ :=
-  ⟨fun j => hf.stronglyAdapted (c j), fun _ _ hij => hf.condExp_ae_eq (hc hij)⟩
+  ⟨fun j => hf.stronglyAdapted (c j), fun {_ _} hij => hf.condExp_ae_eq (hc hij)⟩
 
 end Reindex
 
@@ -615,11 +615,12 @@ private theorem abs_walkC_le (n k : ℕ) (ω : ℕ → Bool) : |walkC n k ω| �
   simp [stepC, abs_signC]
 
 private theorem measurable_walkC (n k : ℕ) : Measurable (walkC n k) :=
-  measurable_const.mul (Finset.measurable_sum _ fun j _ => measurable_stepC (j + 1))
+  measurable_const.mul (Finset.measurable_sum (Finset.range k) fun j _ => measurable_stepC (j + 1))
 
 private theorem martingale_walkC (n : ℕ) : Martingale (walkC n) filtrationC coinsC := by
   have hadp : StronglyAdapted filtrationC (walkC n) := fun k => by
-    refine (stronglyMeasurable_const.mul (Finset.stronglyMeasurable_fun_sum _ fun j hj => ?_))
+    refine (stronglyMeasurable_const.mul (Finset.stronglyMeasurable_fun_sum
+      (Finset.range k) (f := fun j => stepC (j + 1)) fun j hj => ?_))
     exact (Filtration.stronglyAdapted_natural (u := stepC)
       (fun j => (measurable_stepC j).stronglyMeasurable) (j + 1)).mono
       (filtrationC.mono (Nat.succ_le_of_lt (Finset.mem_range.1 hj)))

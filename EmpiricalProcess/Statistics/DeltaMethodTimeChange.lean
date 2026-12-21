@@ -77,7 +77,7 @@ theorem continuous_timeChangeMap {a C : T → ℝ} {A : ℝ} (ha : ∀ t, |a t| 
     (LipschitzWith.of_dist_le_mul fun z w => ?_)
   rw [dist_eq_norm, dist_eq_norm, Real.coe_toNNReal _ (le_max_right A 0)]
   refine lp.norm_le_of_forall_le (by positivity) fun t => ?_
-  rw [lp.coeFn_sub, Pi.sub_apply, timeChangeMap_apply ha, timeChangeMap_apply ha,
+  rw [FunLike.coe_sub, Pi.sub_apply, timeChangeMap_apply ha, timeChangeMap_apply ha,
     Real.norm_eq_abs, ← mul_sub, abs_mul]
   exact mul_le_mul ((ha t).trans (le_max_left _ _)) (abs_apply_sub_le z w _) (abs_nonneg _)
     (le_max_right _ _)

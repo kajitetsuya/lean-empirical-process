@@ -122,8 +122,8 @@ private lemma abs_integral_le_of_integral_sq_le {g : S → ℝ} (hg : MemLp g 2 
     (hsig : 0 ≤ sig) (h : ∫ x, g x ^ 2 ∂μ ≤ sig ^ 2) : |∫ x, g x ∂μ| ≤ sig := by
   have h2 := eLpNorm_two_le_ofReal_of_integral_sq_le hg hsig h
   have h1 : ENNReal.ofReal |∫ x, g x ∂μ| ≤ eLpNorm g 1 μ := by
-    rw [← Real.enorm_eq_ofReal_abs, eLpNorm_one_eq_lintegral_enorm]
-    all_goals first | exact enorm_integral_le_lintegral_enorm _ | exact hg.aestronglyMeasurable
+    rw [← Real.eNorm_eq_ofReal_abs, eLpNorm_one_eq_lintegral_eNorm]
+    all_goals first | exact eNorm_integral_le_lintegral_eNorm _ | exact hg.aestronglyMeasurable
   have h12 : eLpNorm g 1 μ ≤ eLpNorm g 2 μ :=
     eLpNorm_le_eLpNorm_of_exponent_le (by norm_num)
   exact (ENNReal.ofReal_le_ofReal_iff hsig).1 (h1.trans (h12.trans h2))

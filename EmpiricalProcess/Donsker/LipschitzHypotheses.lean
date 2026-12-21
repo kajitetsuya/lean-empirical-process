@@ -117,7 +117,7 @@ theorem enorm_closeDiffs_le {𝓖 : Set (𝒳 → ℝ)} {G : 𝒳 → ℝ} (hG :
     {δ : ℝ} {h : 𝒳 → ℝ} (hh : h ∈ closeDiffs P 𝓖 δ) (z : 𝒳) :
     ‖h z‖ₑ ≤ ENNReal.ofReal (2 * G z) := by
   obtain ⟨p, ⟨hp1, hp2, -⟩, rfl⟩ := hh
-  rw [Real.enorm_eq_ofReal_abs]
+  rw [Real.eNorm_eq_ofReal_abs]
   refine ENNReal.ofReal_le_ofReal ?_
   have h1 := hG _ hp1 z
   have h2 := hG _ hp2 z
@@ -131,7 +131,7 @@ theorem envMean_closeDiffs_ne_top {𝓖 : Set (𝒳 → ℝ)} {G : 𝒳 → ℝ}
     (hG : ∀ f ∈ 𝓖, ∀ z, |f z| ≤ G z) (δ : ℝ) : envMean P (closeDiffs P 𝓖 δ) ≠ ∞ := by
   refine ne_top_of_le_ne_top (hGi.const_mul 2).2.ne (lintegral_mono fun z => ?_)
   refine iSup₂_le fun h hh => (enorm_closeDiffs_le hG hh z).trans ?_
-  rw [Real.enorm_eq_ofReal_abs]
+  rw [Real.eNorm_eq_ofReal_abs]
   exact ENNReal.ofReal_le_ofReal (le_abs_self _)
 
 omit [IsProbabilityMeasure P] in
@@ -345,7 +345,7 @@ theorem le_sqDiffEnv {𝓖 : Set (𝒳 → ℝ)} {f g : 𝒳 → ℝ} (hf : f �
 theorem measurable_sqDiffEnv {𝓖 : Set (𝒳 → ℝ)} (hc : 𝓖.Countable)
     (hm : ∀ f ∈ 𝓖, Measurable f) : Measurable (sqDiffEnv 𝓖) :=
   Measurable.biSup _ hc fun f hf => Measurable.biSup _ hc fun g hg =>
-    ((hm f hf).sub (hm g hg)).enorm.pow_const 2
+    ((hm f hf).sub (hm g hg)).eNorm.pow_const 2
 
 omit [IsProbabilityMeasure P] in
 /-- Under an envelope `G ∈ L₂(P)`, `P H ≤ 4 P G² < ∞`. -/
@@ -359,25 +359,25 @@ theorem lintegral_sqDiffEnv_ne_top {𝓖 : Set (𝒳 → ℝ)} {G : 𝒳 → ℝ
   have hsq : (f z - g z) ^ 2 ≤ 4 * G z ^ 2 := by
     rw [← sq_abs]
     nlinarith [abs_nonneg (f z - g z)]
-  rw [← enorm_pow, Real.enorm_of_nonneg (sq_nonneg _), Real.enorm_eq_ofReal_abs]
+  rw [← eNorm_pow, Real.eNorm_of_nonneg (sq_nonneg _), Real.eNorm_eq_ofReal_abs]
   exact ENNReal.ofReal_le_ofReal (hsq.trans (le_abs_self _))
 
 omit [IsProbabilityMeasure P] in
 /-- `sup_{f,g} |ℙₙ(f − g)² − P(f − g)²| ≤ ℙₙ H + P H`. -/
 theorem sqDev_le_mean_sqDiffEnv {𝓖 : Set (𝒳 → ℝ)} {n : ℕ} (y : Fin n → 𝒳) :
     sqDev P 𝓖 y ≤ (n : ℝ≥0∞)⁻¹ * ∑ i, sqDiffEnv 𝓖 (y i) + ∫⁻ z, sqDiffEnv 𝓖 z ∂P := by
-  refine iSup₂_le fun f hf => iSup₂_le fun g hg => enorm_sub_le.trans (add_le_add ?_ ?_)
-  · rw [enorm_mul]
+  refine iSup₂_le fun f hf => iSup₂_le fun g hg => eNorm_sub_le.trans (add_le_add ?_ ?_)
+  · rw [eNorm_mul]
     gcongr
     · rcases Nat.eq_zero_or_pos n with rfl | hn
       · simp
-      · rw [Real.enorm_eq_ofReal_abs, abs_inv, Nat.abs_cast,
+      · rw [Real.eNorm_eq_ofReal_abs, abs_inv, Nat.abs_cast,
           ENNReal.ofReal_inv_of_pos (by exact_mod_cast hn), ENNReal.ofReal_natCast]
-    · refine (enorm_sum_le _ _).trans (Finset.sum_le_sum fun i _ => ?_)
-      rw [enorm_pow]
+    · refine (eNorm_sum_le _ _).trans (Finset.sum_le_sum fun i _ => ?_)
+      rw [eNorm_pow]
       exact le_sqDiffEnv hf hg _
-  · refine (enorm_integral_le_lintegral_enorm _).trans (lintegral_mono fun z => ?_)
-    rw [enorm_pow]
+  · refine (eNorm_integral_le_lintegral_eNorm _).trans (lintegral_mono fun z => ?_)
+    rw [eNorm_pow]
     exact le_sqDiffEnv hf hg z
 
 /-- **(B) from convergence in probability.** For a countable class of measurable functions
@@ -478,7 +478,7 @@ theorem IsDonskerL2.tendsto_measure_sqDev {𝓖 : Set (𝒳 → ℝ)} (hD : IsDo
   rw [← ENNReal.ofReal_toReal hηt] at hω
   obtain ⟨f, hf, hlt⟩ := lt_biSup_iff.1 hω
   obtain ⟨g, hg, hlt⟩ := lt_biSup_iff.1 hlt
-  rw [Real.enorm_eq_ofReal_abs, ENNReal.ofReal_lt_ofReal_iff'] at hlt
+  rw [Real.eNorm_eq_ofReal_abs, ENNReal.ofReal_lt_ofReal_iff'] at hlt
   have hmem : f + -g ∈ D := mem_image2_of_mem hf (mem_image_of_mem _ hg)
   have he : f + -g = fun x => f x - g x := by
     funext x
@@ -548,7 +548,7 @@ theorem ofReal_sudakov_le_lintegral_wSup {𝓗 : Set (𝒳 → ℝ)} {n m : ℕ}
     rw [hj]
     refine le_trans ?_ (le_iSup₂ (f := fun h (_ : h ∈ 𝓗) => ‖∑ i, ξ i * h (y i)‖ₑ)
       (c j - c 0) (hc𝓗 j))
-    rw [Real.enorm_eq_ofReal_abs]
+    rw [Real.eNorm_eq_ofReal_abs]
     refine ENNReal.ofReal_le_ofReal (le_trans (le_of_eq ?_) (le_abs_self _))
     simp only [A, Matrix.mulVec, dotProduct, Pi.sub_apply]
     exact Finset.sum_congr rfl fun i _ => mul_comm _ _
@@ -634,7 +634,7 @@ theorem mul_sqrt_log_card_le_of_gaussMult {𝓖 : Set (𝒳 → ℝ)} (hc : 𝓖
         (c j) (hF (hcF j)) (le_iSup₂ (f := fun g (_ : g ∈ 𝓖) =>
           ‖(n : ℝ)⁻¹ * ∑ i, (c j (y i) - g (y i)) ^ 2 - ∫ z, (c j z - g z) ^ 2 ∂P‖ₑ)
           (c k) (hF (hcF k)))) hy'
-    rw [Real.enorm_eq_ofReal_abs, ENNReal.ofReal_le_ofReal_iff (by positivity)] at hfg
+    rw [Real.eNorm_eq_ofReal_abs, ENNReal.ofReal_le_ofReal_iff (by positivity)] at hfg
     have hP : ε ^ 2 < ∫ z, (c j z - c k z) ^ 2 ∂P :=
       sq_lt_integral_sq_of_lt_eLpNorm ((h2 _ (hF (hcF j))).sub (h2 _ (hF (hcF k)))) hε.le
         (hsep _ (hcF j) _ (hcF k) (hcinj.ne hjk))
@@ -1020,7 +1020,7 @@ theorem isDonsker_max_ratHalfLineClass (P : Measure ℝ) [IsProbabilityMeasure P
     exact hD.1 f₁ hf₁m
 
 /-- The indicators `1{x < q}` of the open lower half-lines at rational points. -/
-def ratLowerHalfLineClass : Set (ℝ → ℝ) := range fun q : ℚ => (Iio (q : ℝ)).indicator fun _ => 1
+noncomputable def ratLowerHalfLineClass : Set (ℝ → ℝ) := range fun q : ℚ => (Iio (q : ℝ)).indicator fun _ => 1
 
 /-- Each `1{x < q}` is antitone with values in `[0, 1]`. -/
 theorem ratLowerHalfLineClass_subset : ratLowerHalfLineClass ⊆ monotoneUnitClass := by

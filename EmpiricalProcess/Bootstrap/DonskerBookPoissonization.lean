@@ -276,7 +276,7 @@ theorem measurable_centredSumSup (h𝓖c : 𝓖.Countable) (h𝓖m : ∀ g ∈ �
     {Ω ι : Type*} [MeasurableSpace Ω] (s : Finset ι) {y : Ω → ι → 𝒳}
     (hy : ∀ j, Measurable fun ω => y ω j) : Measurable fun ω => centredSumSup P 𝓖 s (y ω) :=
   Measurable.biSup _ h𝓖c fun g hg => (Finset.measurable_sum _ fun j _ =>
-    ((h𝓖m g hg).comp (hy j)).sub_const _).enorm
+    ((h𝓖m g hg).comp (hy j)).sub_const _).eNorm
 
 /-- **Pointwise approximation passes to centred sums** (Example 2.3.4, p. 174): if every
 `f ∈ 𝓕` is a pointwise limit of members of `𝓖 ⊆ 𝓕` and `𝓕` has an integrable envelope, then
@@ -298,7 +298,7 @@ theorem enorm_sum_sub_integral_le_centredSumSup {𝓕 : Set (𝒳 → ℝ)} (h�
   have hsum : Tendsto (fun k => ∑ j ∈ s, (g k (y j) - ∫ z, g k z ∂P)) atTop
       (𝓝 (∑ j ∈ s, (f (y j) - ∫ z, f z ∂P))) :=
     tendsto_finsetSum _ fun j _ => (hgf (y j)).sub hint
-  exact le_of_tendsto' ((continuous_enorm.tendsto _).comp hsum) fun k =>
+  exact le_of_tendsto' ((continuous_eNorm.tendsto _).comp hsum) fun k =>
     le_iSup₂_of_le (f := fun g (_ : g ∈ 𝓖) => ‖∑ j ∈ s, (g (y j) - ∫ z, g z ∂P)‖ₑ) (g k)
       (hg𝓖 k) le_rfl
 
@@ -334,12 +334,12 @@ theorem lintegral_centredSumSup_univ_le (h𝓖c : 𝓖.Countable) (h𝓖m : ∀ 
     ∫⁻ y, centredSumSup P 𝓖 Finset.univ y ∂(Measure.pi fun _ : Fin L => P) ≤
       L * ∫⁻ z, ⨆ g ∈ 𝓖, ‖g z - ∫ w, g w ∂P‖ₑ ∂P := by
   have hHm : Measurable fun z => ⨆ g ∈ 𝓖, ‖g z - ∫ w, g w ∂P‖ₑ :=
-    Measurable.biSup _ h𝓖c fun g hg => ((h𝓖m g hg).sub_const _).enorm
+    Measurable.biSup _ h𝓖c fun g hg => ((h𝓖m g hg).sub_const _).eNorm
   calc ∫⁻ y, centredSumSup P 𝓖 Finset.univ y ∂(Measure.pi fun _ : Fin L => P)
       ≤ ∫⁻ y, ∑ i : Fin L, ⨆ g ∈ 𝓖, ‖g (y i) - ∫ w, g w ∂P‖ₑ
           ∂(Measure.pi fun _ : Fin L => P) := by
         refine lintegral_mono fun y => iSup₂_le fun g hg => ?_
-        refine (enorm_sum_le _ _).trans (Finset.sum_le_sum fun i _ => ?_)
+        refine (eNorm_sum_le _ _).trans (Finset.sum_le_sum fun i _ => ?_)
         exact le_iSup₂_of_le (f := fun g (_ : g ∈ 𝓖) => ‖g (y i) - ∫ w, g w ∂P‖ₑ) g hg le_rfl
     _ = L * ∫⁻ z, ⨆ g ∈ 𝓖, ‖g z - ∫ w, g w ∂P‖ₑ ∂P := by
         rw [lintegral_finsetSum _ fun i _ => (show Measurable fun y : Fin L → 𝒳 =>
@@ -362,7 +362,7 @@ theorem lintegral_centredSumSup_comp_le (h𝓖c : 𝓖.Countable) (h𝓖m : ∀ 
         ∑ j ∈ E, ∑ j' ∈ E.filter (· < j), if Z j' = Z j then 1 else 0 := by
   classical
   set H : 𝒳 → ℝ≥0∞ := fun z => ⨆ g ∈ 𝓖, ‖g z - ∫ w, g w ∂P‖ₑ with hHdef
-  have hHm : Measurable H := Measurable.biSup _ h𝓖c fun g hg => ((h𝓖m g hg).sub_const _).enorm
+  have hHm : Measurable H := Measurable.biSup _ h𝓖c fun g hg => ((h𝓖m g hg).sub_const _).eNorm
   set p : ℕ → Prop := fun j => ∀ j' ∈ E, j' < j → Z j' ≠ Z j with hp
   set F := E.filter p
   set R := E.filter fun j => ¬p j
@@ -379,11 +379,11 @@ theorem lintegral_centredSumSup_comp_le (h𝓖c : 𝓖.Countable) (h𝓖m : ∀ 
     intro x
     refine iSup₂_le fun g hg => ?_
     rw [← Finset.sum_filter_add_sum_filter_not E p]
-    refine (enorm_add_le _ _).trans (add_le_add ?_ ?_)
+    refine (eNorm_add_le _ _).trans (add_le_add ?_ ?_)
     · rw [← Finset.sum_image (f := fun i => g (x i) - ∫ w, g w ∂P) hinj]
       exact le_iSup₂_of_le (f := fun g (_ : g ∈ 𝓖) =>
         ‖∑ i ∈ F.image Z, (g (x i) - ∫ w, g w ∂P)‖ₑ) g hg le_rfl
-    · refine (enorm_sum_le _ _).trans (Finset.sum_le_sum fun j _ => ?_)
+    · refine (eNorm_sum_le _ _).trans (Finset.sum_le_sum fun j _ => ?_)
       exact le_iSup₂_of_le (f := fun g (_ : g ∈ 𝓖) => ‖g (x (Z j)) - ∫ w, g w ∂P‖ₑ) g hg
         le_rfl
   have hR : (R.card : ℝ≥0∞) ≤ ∑ j ∈ E, ∑ j' ∈ E.filter (· < j),
@@ -617,7 +617,7 @@ theorem multProcCentredLInf_countVec_sub_bootProcLInf (hHi : Integrable H P)
       bootProcLInf hG (fun i : Fin n => canonSample i ω) (seqTake (𝒳 := Fin n) n Z)) f =
       (√(n : ℝ))⁻¹ * (∑ j ∈ Finset.range m, ((f : 𝒳 → ℝ) (ω (Z j)) - ∫ z, (f : 𝒳 → ℝ) z ∂P) -
         ∑ j ∈ Finset.range n, ((f : 𝒳 → ℝ) (ω (Z j)) - ∫ z, (f : 𝒳 → ℝ) z ∂P)) := by
-  rw [lp.coeFn_sub, Pi.sub_apply, multProcCentredLInf_apply, bootProcLInf_apply]
+  rw [FunLike.coe_sub, Pi.sub_apply, multProcCentredLInf_apply, bootProcLInf_apply]
   simp only [canonSample, seqTake]
   set c := ∫ z, (f : 𝒳 → ℝ) z ∂P
   have hn : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (NeZero.ne n)
@@ -658,7 +658,7 @@ theorem ofReal_dist_multProcCentredLInf_bootProcLInf_le (h𝓖𝓕 : 𝓖 ⊆ �
   refine ofReal_norm_le_of_forall _ fun f => ?_
   rw [multProcCentredLInf_countVec_sub_bootProcLInf, abs_mul,
     abs_of_nonneg (inv_nonneg.2 (Real.sqrt_nonneg _)), abs_sum_range_sub_sum_range,
-    ENNReal.ofReal_mul (inv_nonneg.2 (Real.sqrt_nonneg _)), ← Real.enorm_eq_ofReal_abs]
+    ENNReal.ofReal_mul (inv_nonneg.2 (Real.sqrt_nonneg _)), ← Real.eNorm_eq_ofReal_abs]
   gcongr
   exact enorm_sum_sub_integral_le_centredSumSup h𝓖𝓕 h𝓖m happrox hHi hH f.2 _ _
 
@@ -837,7 +837,7 @@ theorem tendsto_outerExp_poissonMultProc_sub_bootProcLInf (h𝓖𝓕 : 𝓖 ⊆ 
     refine ne_top_of_le_ne_top
       (hHi.abs.add (integrable_const (∫ x, |H x| ∂P))).lintegral_lt_top.ne
       (lintegral_mono fun z => iSup₂_le fun g hg => ?_)
-    rw [Real.enorm_eq_ofReal_abs]
+    rw [Real.eNorm_eq_ofReal_abs]
     refine ENNReal.ofReal_le_ofReal ?_
     have hgH : ∀ x, |g x| ≤ H x := hH g (h𝓖𝓕 hg)
     have hgi : Integrable g P := hHi.mono' (h𝓖m g hg).aestronglyMeasurable

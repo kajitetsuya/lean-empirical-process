@@ -33,7 +33,7 @@ noncomputable def unifLaw (f : W → B) : Measure B :=
   ((Fintype.card W : ENNReal)⁻¹) • ∑ w, Measure.dirac (f w)
 
 theorem unifLaw_univ [Nonempty W] (f : W → B) : unifLaw f Set.univ = 1 := by
-  simp only [unifLaw, Measure.smul_apply, Measure.coe_finsetSum, Finset.sum_apply,
+  simp only [unifLaw, _root_.smul_apply, FunLike.coe_sum, Finset.sum_apply,
     Measure.dirac_apply_of_mem (Set.mem_univ _), Finset.sum_const, Finset.card_univ,
     nsmul_eq_mul, mul_one, smul_eq_mul]
   exact ENNReal.inv_mul_cancel (by simp) (by simp)

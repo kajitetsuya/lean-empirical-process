@@ -501,11 +501,12 @@ private theorem abs_walkG_le (n k : ℕ) (ω : ℕ → Bool) : |walkG n k ω| �
   simp [stepG, abs_signG]
 
 private theorem measurable_walkG (n k : ℕ) : Measurable (walkG n k) :=
-  measurable_const.mul (Finset.measurable_sum _ fun j _ => measurable_stepG (j + 1))
+  measurable_const.mul (Finset.measurable_sum (Finset.range k) fun j _ => measurable_stepG (j + 1))
 
 private theorem martingale_walkG (n : ℕ) : Martingale (walkG n) filtrationG coinsG := by
   have hadp : StronglyAdapted filtrationG (walkG n) := fun k => by
-    refine (stronglyMeasurable_const.mul (Finset.stronglyMeasurable_fun_sum _ fun j hj => ?_))
+    refine (stronglyMeasurable_const.mul (Finset.stronglyMeasurable_fun_sum
+      (Finset.range k) (f := fun j => stepG (j + 1)) fun j hj => ?_))
     exact (Filtration.stronglyAdapted_natural (u := stepG)
       (fun j => (measurable_stepG j).stronglyMeasurable) (j + 1)).mono
       (filtrationG.mono (Nat.succ_le_of_lt (Finset.mem_range.1 hj)))

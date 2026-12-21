@@ -276,7 +276,7 @@ theorem HasRandomL1Entropy.indicator_compClass {P : Measure 𝒳} {𝓖 : ι →
     _ ≤ ENNReal.ofReal (Real.exp (δ' * n) ^ Fintype.card ι) :=
         ENNReal.ofReal_le_ofReal (pow_le_pow_left₀ (Nat.cast_nonneg _) hm _)
     _ = ENNReal.ofReal (Real.exp (((Fintype.card ι : ℝ) * δ') * n)) := by
-        rw [← Real.exp_nat_mul]
+        rw [← Real.exp_natCast_mul]
         ring_nf
     _ ≤ ENNReal.ofReal (Real.exp (δ * n)) :=
         ENNReal.ofReal_le_ofReal (Real.exp_le_exp.2

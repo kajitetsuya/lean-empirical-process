@@ -87,7 +87,7 @@ open Classical in
 theorem unifLaw_Ioi {W : Type*} [Fintype W] (f : W → ℝ) (t : ℝ) :
     unifLaw f (Ioi t) = (Fintype.card W : ℝ≥0∞)⁻¹ *
       ((Finset.univ.filter fun w => t < f w).card : ℝ≥0∞) := by
-  simp only [unifLaw, Measure.smul_apply, Measure.coe_finsetSum, Finset.sum_apply,
+  simp only [unifLaw, _root_.smul_apply, FunLike.coe_sum, Finset.sum_apply,
     Measure.dirac_apply' _ measurableSet_Ioi, smul_eq_mul, indicator_apply, mem_Ioi,
     Pi.one_apply, Finset.sum_boole]
 
@@ -341,7 +341,7 @@ theorem twoSampleProc_add_smul_apply (hBP : IsPointwiseCentredBounded P 𝓕)
     (twoSampleProc hBP hBQ m n ω + √((m : ℝ) * n / (m + n)) • d) f =
       √((m : ℝ) * n / (m + n)) * ((m : ℝ)⁻¹ * ∑ i : Fin m, (f : 𝒳 → ℝ) (ω.1 i) -
         (n : ℝ)⁻¹ * ∑ i : Fin n, (f : 𝒳 → ℝ) (ω.2 i)) := by
-  rw [lp.coeFn_add, lp.coeFn_smul, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
+  rw [FunLike.coe_add, FunLike.coe_smul, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
     twoSampleProc_apply, hd]
   ring
 
@@ -477,7 +477,7 @@ theorem indepProc_add_smul_apply (hBC : IsPointwiseCentredBounded H (centredProd
     (indepProc hBC hBA hBB y + √(n : ℝ) • δ) p = √(n : ℝ) *
       ((n : ℝ)⁻¹ * ∑ i, (p.1 : 𝒳 → ℝ) (y i).1 * (p.2 : 𝒴 → ℝ) (y i).2 -
         ((n : ℝ)⁻¹ * ∑ i, (p.1 : 𝒳 → ℝ) (y i).1) * ((n : ℝ)⁻¹ * ∑ i, (p.2 : 𝒴 → ℝ) (y i).2)) := by
-  rw [lp.coeFn_add, lp.coeFn_smul, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
+  rw [FunLike.coe_add, FunLike.coe_smul, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
     indepProc_apply hBC hBA hBB y p hf hg hfg, hδ]
   ring
 

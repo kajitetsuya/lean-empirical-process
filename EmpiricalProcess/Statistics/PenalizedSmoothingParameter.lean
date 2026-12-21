@@ -59,10 +59,10 @@ theorem coveringNumber_smul {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ 
     coveringNumber (c * ε) ((c : ℝ) • A) = coveringNumber ε A := by
   have hf : LipschitzWith c (fun x : E => (c : ℝ) • x) := by
     have := lipschitzWith_smul (β := E) (c : ℝ)
-    simpa [Real.nnnorm_of_nonneg c.2] using this
+    simpa [Real.nnNorm_of_nonneg c.2] using this
   have hg : LipschitzWith c⁻¹ (fun x : E => ((c : ℝ))⁻¹ • x) := by
     have := lipschitzWith_smul (β := E) ((c : ℝ))⁻¹
-    simpa [nnnorm_inv, Real.nnnorm_of_nonneg c.2] using this
+    simpa [nnNorm_inv, Real.nnNorm_of_nonneg c.2] using this
   have himg : (c : ℝ) • A = (fun x : E => (c : ℝ) • x) '' A := (image_smul).symm
   apply le_antisymm
   · rw [himg]; exact coveringNumber_image_le_of_lipschitzWith hf ε A

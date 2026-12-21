@@ -409,13 +409,13 @@ theorem halfDiracDiag_real (S : Set (ℝ × ℝ)) :
     halfDiracDiag.real S = ((if ((0 : ℝ), (0 : ℝ)) ∈ S then 1 else 0) +
       (if ((1 : ℝ), (1 : ℝ)) ∈ S then 1 else 0)) / 2 := by
   classical
-  simp only [measureReal_def, halfDiracDiag, Measure.smul_apply, Measure.add_apply,
+  simp only [measureReal_def, halfDiracDiag, _root_.smul_apply, _root_.add_apply,
     Measure.dirac_apply, Set.indicator, Pi.one_apply, smul_eq_mul]
   split_ifs <;> norm_num [ENNReal.toReal_mul, ENNReal.toReal_add]
 
 instance : IsProbabilityMeasure halfDiracDiag := by
   refine ⟨?_⟩
-  simp only [halfDiracDiag, Measure.smul_apply, Measure.add_apply, measure_univ, smul_eq_mul]
+  simp only [halfDiracDiag, _root_.smul_apply, _root_.add_apply, measure_univ, smul_eq_mul]
   rw [one_add_one_eq_two, one_div, ENNReal.inv_mul_cancel (by norm_num) (by norm_num)]
 
 theorem cdf_halfDiracDiag_fst (x : ℝ) :

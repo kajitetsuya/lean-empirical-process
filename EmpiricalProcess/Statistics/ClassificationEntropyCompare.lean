@@ -113,6 +113,6 @@ theorem classification_rate_uniformEntropy_bayes_classifiers {Ω : Type*} [Measu
   refine le_trans ?_ (hn δ' hδ')
   gcongr
   exact uniformEntropyIntegral_lossDiff_le_classifiers S hSm _
-    (image_mono fun θ hθ => hθ.1) _
+    (image_mono (by exact fun θ hθ => hθ.1)) _
 
 end EmpiricalProcess.RateApplications

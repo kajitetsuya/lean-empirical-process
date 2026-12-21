@@ -106,14 +106,14 @@ theorem tendsto_sq_mul_measure_lt_enorm_of_memLp_two {P : Measure 𝒳} {G : �
   have hGm : AEMeasurable G P := hG.aestronglyMeasurable.aemeasurable
   set ν := P.map G
   have hν2 : ∫⁻ z, ‖z‖ₑ ^ 2 ∂ν ≠ ⊤ := by
-    rw [lintegral_map' (measurable_enorm.pow_const 2).aemeasurable hGm]
-    have h := lintegral_rpow_enorm_lt_top_of_eLpNorm_lt_top two_ne_zero ENNReal.ofNat_ne_top
+    rw [lintegral_map' (measurable_eNorm.pow_const 2).aemeasurable hGm]
+    have h := lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top two_ne_zero ENNReal.ofNat_ne_top
       hG.eLpNorm_lt_top
     simpa [ENNReal.rpow_two] using h.ne
   have hlim := tendsto_sq_mul_measure_le_enorm (ν := ν) hν2
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun _ => zero_le)
     fun t => mul_le_mul_right ?_ _
-  rw [Measure.map_apply_of_aemeasurable hGm (measurableSet_le measurable_const measurable_enorm)]
+  rw [Measure.map_apply_of_aemeasurable hGm (measurableSet_le measurable_const measurable_eNorm)]
   exact measure_mono fun z (hz : (t : ℝ≥0∞) < ‖G z‖ₑ) =>
     (show (t : ℝ≥0∞) ≤ ‖G z‖ₑ from hz.le)
 
@@ -167,7 +167,7 @@ theorem tendsto_sq_mul_measure_lt_iSup_centred_of_memLp {Ω : Type*} [Measurable
     fun t => mul_le_mul_right (measure_mono fun z hz => ?_) _
   simp only [Set.mem_ofPred_eq] at hz ⊢
   refine hz.trans_le ?_
-  rw [Real.enorm_eq_ofReal_abs]
+  rw [Real.eNorm_eq_ofReal_abs]
   exact ENNReal.ofReal_le_ofReal (le_abs_self _)
 
 end Envelope
@@ -220,7 +220,7 @@ theorem iSup_enorm_sub_integral_eq_of_pointwise {𝓕 𝓖 : Set (𝒳 → ℝ)}
   have h1 : ∀ 𝓗 : Set (𝒳 → ℝ), (⨆ f ∈ 𝓗, ‖f z - ∫ y, f y ∂P‖ₑ) =
       empProcSup P 𝓗 (fun _ : Fin 1 => z) := fun 𝓗 => by
     simp only [empProcSup, empProc, Nat.cast_one, Real.sqrt_one, inv_one, one_mul,
-      Finset.univ_unique, Finset.sum_singleton, Real.enorm_eq_ofReal_abs]
+      Finset.univ_unique, Finset.sum_singleton, Real.eNorm_eq_ofReal_abs]
   rw [h1, h1]
   exact empProcSup_eq_of_pointwise h𝓖 h𝓕m happrox hGi hG _
 
@@ -278,12 +278,12 @@ theorem lintegral_ofReal_abs_empProc_le (hX : ∀ i, Measurable (X i)) (hind : i
   have hmap := map_sample_eq_pi hX hind hlaw n
   have hF : AEMeasurable (fun y => ‖empProc P g y‖ₑ) (μ.map fun ω (i : Fin n) => X i ω) := by
     rw [hmap]
-    exact hY.aestronglyMeasurable.aemeasurable.enorm
+    exact hY.aestronglyMeasurable.aemeasurable.eNorm
   have heq : ∫⁻ y, ‖empProc P g y‖ₑ ∂(Measure.pi fun _ : Fin n => P) =
       ∫⁻ ω, ENNReal.ofReal |empProc P g (fun i : Fin n => X i ω)| ∂μ := by
     rw [← hmap, lintegral_map' hF hXn.aemeasurable]
-    simp_rw [Real.enorm_eq_ofReal_abs]
-  rw [← heq, ← eLpNorm_one_eq_lintegral_enorm]
+    simp_rw [Real.eNorm_eq_ofReal_abs]
+  rw [← heq, ← eLpNorm_one_eq_lintegral_eNorm]
   refine (eLpNorm_le_eLpNorm_of_exponent_le one_le_two).trans ?_
   rw [eLpNorm_two_eq_ofReal_sqrt hY]
   · exact ENNReal.ofReal_le_ofReal (Real.sqrt_le_sqrt (integral_empProc_sq_le hg n))
@@ -309,18 +309,18 @@ theorem lintegral_empProcSup_ne_top_of_envelope (hX : ∀ i, Measurable (X i))
       add_le_add (le_abs_self (G (X i ω))) (le_abs_self (∫ z, G z ∂P)))).trans ?_
     rw [ENNReal.ofReal_sum_of_nonneg (fun i _ => by positivity)]
     refine Finset.sum_le_sum fun i _ => ?_
-    rw [ENNReal.ofReal_add (abs_nonneg _) (abs_nonneg _), ← Real.enorm_eq_ofReal_abs,
-      ← Real.enorm_eq_ofReal_abs]
+    rw [ENNReal.ofReal_add (abs_nonneg _) (abs_nonneg _), ← Real.eNorm_eq_ofReal_abs,
+      ← Real.eNorm_eq_ofReal_abs]
   have hGm : ∀ i : Fin n, AEMeasurable (fun ω => ‖G (X i ω)‖ₑ + c) μ := fun i => by
     have h : AEStronglyMeasurable G (μ.map (X i)) := by rw [hlaw i]; exact hGi.1
-    exact (h.comp_aemeasurable (hX i).aemeasurable).aemeasurable.enorm.add_const c
+    exact (h.comp_aemeasurable (hX i).aemeasurable).aemeasurable.eNorm.add_const c
   refine ne_top_of_le_ne_top ?_ (lintegral_mono hpt)
   rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, lintegral_finsetSum' _ fun i _ => hGm i]
   refine ENNReal.mul_ne_top ENNReal.ofReal_ne_top (ENNReal.sum_ne_top.2 fun i _ => ?_)
   rw [lintegral_add_right' _ aemeasurable_const, lintegral_const, measure_univ, mul_one]
-  refine ENNReal.add_ne_top.2 ⟨?_, enorm_ne_top⟩
+  refine ENNReal.add_ne_top.2 ⟨?_, eNorm_ne_top⟩
   have h : AEMeasurable (fun z => ‖G z‖ₑ) (μ.map (X i)) := by
-    rw [hlaw i]; exact hGi.1.aemeasurable.enorm
+    rw [hlaw i]; exact hGi.1.aemeasurable.eNorm
   rw [← lintegral_map' h (hX i).aemeasurable, hlaw i]
   exact hGi.2.ne
 

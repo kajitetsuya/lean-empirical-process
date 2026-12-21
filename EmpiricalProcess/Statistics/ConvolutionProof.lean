@@ -102,9 +102,11 @@ theorem analyticOnNhd_integral_cexp_mul_I_mul_cexp [IsFiniteMeasure μ] {X V : �
   let f₁ : Ω → ℝ≥0 := fun ω => ⟨1 + Real.cos (X ω), by linarith [Real.neg_one_le_cos (X ω)]⟩
   let f₂ : Ω → ℝ≥0 := fun ω => ⟨1 + Real.sin (X ω), by linarith [Real.neg_one_le_sin (X ω)]⟩
   have hf₁ : Measurable f₁ :=
-    (measurable_const.add (Real.measurable_cos.comp hX)).subtype_mk
+    measurable_coe_nnreal_real_iff.mp ((measurable_const (a := (1 : ℝ))).add
+      (Real.measurable_cos.comp hX))
   have hf₂ : Measurable f₂ :=
-    (measurable_const.add (Real.measurable_sin.comp hX)).subtype_mk
+    measurable_coe_nnreal_real_iff.mp ((measurable_const (a := (1 : ℝ))).add
+      (Real.measurable_sin.comp hX))
   have hle : ∀ f : Ω → ℝ≥0, (∀ ω, f ω ≤ 2) → ∀ t : ℝ,
       Integrable (fun ω => Real.exp (t * V ω)) (μ.withDensity fun ω => (f ω : ℝ≥0∞)) := by
     intro f hf2 t
@@ -463,7 +465,7 @@ theorem tiltIdentity_of_weakConv {P : ∀ n, H → Measure (𝒳 n)}
       ← Measure.map_map (by fun_prop) (by fun_prop), ← Measure.map_map (by fun_prop)
       measurable_snd, hsnd, hνlaw, gaussianReal_map_sub_const]
     congr 2
-    simp only [NNReal.coe_pow, coe_nnnorm, zero_sub]
+    simp only [NNReal.coe_pow, coe_nnNorm, zero_sub]
     ring
   have hcontig : Contiguous (fun n => P n h) (fun n => P n 0) l := by
     have h3' : WeakConv (fun n => P n 0) (fun n => likelihoodRatio (P n h) (P n 0)) l
@@ -562,7 +564,7 @@ theorem eq_conv_of_weakConv {P : ∀ n, H → Measure (𝒳 n)}
     rw [this, ← Measure.map_map (by fun_prop) measurable_snd, hsnd, hνlaw]
     congr 1
     ext
-    rw [NNReal.coe_pow, coe_nnnorm, norm_sum_smul_sq_of_orthonormal hhs]
+    rw [NNReal.coe_pow, coe_nnNorm, norm_sum_smul_sq_of_orthonormal hhs]
     rfl
   refine ⟨eq_conv_of_tiltIdentity measurable_fst measurable_snd hT _
     (charFunDual_map_sum_smul measurable_snd hlaw _), fun b => ?_⟩
@@ -616,7 +618,7 @@ theorem convolutionConclusion_of_weakConv [FiniteDimensional ℝ H] {P : ∀ n, 
       measure_univ, one_smul, hγ b]
     congr 1
     ext
-    simp only [NNReal.coe_pow, coe_nnnorm]
+    simp only [NNReal.coe_pow, coe_nnNorm]
     rw [e.norm_dual (b.comp κdot)]
     rfl
   · rw [Measure.map_snd_prod, measure_univ, one_smul]

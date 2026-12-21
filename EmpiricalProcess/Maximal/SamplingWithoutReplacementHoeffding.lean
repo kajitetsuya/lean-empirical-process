@@ -104,7 +104,7 @@ theorem sum_exp_blocks_le_of_mem_Icc (x : Fin n → Fin m → ℝ) (hm : 0 < m) 
           fun k _ => sum_exp_le_of_mem_Icc (x k) hm (hx k) (s / n)
     _ = (m : ℝ) ^ n * exp (s ^ 2 * (b - a) ^ 2 / (8 * n)) := by
         rw [Finset.prod_mul_distrib, Finset.prod_const, Finset.prod_const, Finset.card_univ,
-          Fintype.card_fin, ← Real.exp_nat_mul]
+          Fintype.card_fin, ← Real.exp_natCast_mul]
         congr 2
         field_simp
 

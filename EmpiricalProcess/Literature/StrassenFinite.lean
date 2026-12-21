@@ -148,7 +148,7 @@ theorem exists_subflow_of_hall (R : ι → κ → Prop) [DecidableRel R] {a : ι
   · -- support
     intro i j hij
     have hne : (univ.filter fun x : (Σ i, Fin (A i)) => x.1 = i ∧ h x = some j).Nonempty := by
-      rw [nonempty_iff_ne_empty]
+      rw [← Finset.ne_empty_iff_nonempty]
       intro he
       apply hij
       simp only [cnt, he, card_empty, Nat.cast_zero, zero_div]

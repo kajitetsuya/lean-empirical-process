@@ -532,7 +532,7 @@ private noncomputable def exLaw : Measure ℝ := (2 : ℝ≥0∞)⁻¹ • (Meas
 private noncomputable def exSign : ℝ → ℝ := fun x => if x ≤ 1 / 2 then -1 else 1
 
 private theorem isProbabilityMeasure_exLaw : IsProbabilityMeasure exLaw := ⟨by
-  simp only [exLaw, Measure.smul_apply, Measure.add_apply, measure_univ, smul_eq_mul]
+  simp only [exLaw, _root_.smul_apply, _root_.add_apply, measure_univ, smul_eq_mul]
   rw [one_add_one_eq_two, ENNReal.inv_mul_cancel two_ne_zero ENNReal.ofNat_ne_top]⟩
 
 attribute [local instance] isProbabilityMeasure_exLaw
@@ -636,7 +636,7 @@ private theorem exShift_ne_zero {Δ : LInf (({exSign} : Set (ℝ → ℝ)) × ({
     Δ ≠ 0 := fun h0 => by
   have h1 := hΔ (⟨exSign, rfl⟩, ⟨exSign, rfl⟩)
   rw [h0] at h1
-  simp only [lp.coeFn_zero, Pi.zero_apply] at h1
+  simp only [FunLike.coe_zero, Pi.zero_apply] at h1
   exact zero_ne_one (h1.trans exHyps.2.2.2.2.2.2.2)
 
 /-- **Non-vacuity of `tendsto_measure_norm_indepProc_gt_of_differentiableInQuadraticMean`**,

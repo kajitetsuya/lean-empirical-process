@@ -73,7 +73,7 @@ theorem variation_Iic_eq_zero_of_const (hD : BoundedVariationOn D univ) {s c : �
     refine leftLim_eq_of_tendsto (tendsto_const_nhds.congr' ?_)
     filter_upwards [self_mem_nhdsWithin] with x (hx : x < s)
     exact (hc x hx.le).symm
-  rw [h0, hR, hL, sub_self, enorm_zero, add_zero]
+  rw [h0, hR, hL, sub_self, eNorm_zero, add_zero]
 
 variable {A : LInf ℝ}
 
@@ -299,24 +299,24 @@ series, so it is not of bounded variation. -/
 section NonVacuity
 
 private theorem bv_zero' : BoundedVariationOn (⇑(0 : LInf ℝ) : ℝ → ℝ) univ := by
-  rw [lp.coeFn_zero]; exact boundedVariationOn_const 0
+  rw [FunLike.coe_zero]; exact boundedVariationOn_const 0
 
 private theorem stieltjesInt_zeroLInf_integrator (E : Set ℝ) (f : ℝ → ℝ) :
     stieltjesInt E f (⇑(0 : LInf ℝ)) = 0 := by
   have h0 : bv_zero'.vectorMeasure = 0 := by
     refine VectorMeasure.ext_of_Icc _ _ fun a b hab => ?_
     have hr : rightLim (⇑(0 : LInf ℝ) : ℝ → ℝ) b = 0 := by
-      rw [lp.coeFn_zero]
+      rw [FunLike.coe_zero]
       exact rightLim_eq_of_tendsto tendsto_const_nhds
     have hl : leftLim (⇑(0 : LInf ℝ) : ℝ → ℝ) a = 0 := by
-      rw [lp.coeFn_zero]
+      rw [FunLike.coe_zero]
       exact leftLim_eq_of_tendsto tendsto_const_nhds
     rw [bv_zero'.vectorMeasure_Icc hab, hr, hl, sub_zero]; rfl
   rw [stieltjesInt_of_bv bv_zero', h0, VectorMeasure.restrict_zero,
     VectorMeasure.integral_zero_vectorMeasure]
 
 /-- The bumps `[1/(2k+3), 1/(2k+2))`. -/
-private def harmBump (k : ℕ) : Set ℝ := Ico (1 / (2 * k + 3)) (1 / (2 * k + 2))
+private noncomputable def harmBump (k : ℕ) : Set ℝ := Ico (1 / (2 * k + 3)) (1 / (2 * k + 2))
 
 /-- The direction `Σ_k (k + 1)⁻¹ 1_{harmBump k}`. -/
 private noncomputable def harmBumpFun (x : ℝ) : ℝ :=
@@ -383,9 +383,9 @@ private theorem harmBumpPartial_mem (N : ℕ) : harmBumpPartial N ∈ stepSpan :
 private theorem harmBumpPartial_apply (N : ℕ) (x : ℝ) :
     harmBumpPartial N x =
       ∑ k ∈ Finset.range N, (harmBump k).indicator (fun _ => 1 / ((k : ℝ) + 1)) x := by
-  rw [harmBumpPartial, lp.coeFn_sum, Finset.sum_apply]
+  rw [harmBumpPartial, FunLike.coe_sum, Finset.sum_apply]
   refine Finset.sum_congr rfl fun k _ => ?_
-  rw [lp.coeFn_smul, lp.coeFn_sub, coe_indLInf, coe_indLInf, Pi.smul_apply, Pi.sub_apply,
+  rw [FunLike.coe_smul, FunLike.coe_sub, coe_indLInf, coe_indLInf, Pi.smul_apply, Pi.sub_apply,
     smul_eq_mul]
   have hab : (1 : ℝ) / (2 * k + 3) < 1 / (2 * k + 2) :=
     one_div_lt_one_div_of_lt (by positivity) (by linarith)
@@ -433,7 +433,7 @@ private theorem harmBumpDir_mem_regLInf : harmBumpDir ∈ regLInf := by
     refine ⟨harmBumpPartial N, harmBumpPartial_mem N, lt_of_le_of_lt ?_ hN⟩
     rw [dist_eq_norm]
     refine lp.norm_le_of_forall_le (by positivity) fun x => ?_
-    rw [lp.coeFn_sub, Pi.sub_apply, Real.norm_eq_abs, coe_bumpDir]
+    rw [FunLike.coe_sub, Pi.sub_apply, Real.norm_eq_abs, coe_bumpDir]
     exact abs_bumpFun_sub_bumpPartial_le N x
   have h : harmBumpDir ∈ stepClosure := hcl
   rwa [stepClosure_eq_regLInf] at h
@@ -509,7 +509,7 @@ example : ¬ BoundedVariationOn (⇑harmBumpDir) univ ∧ prodIntDeriv 0 harmBum
   refine ⟨by rw [coe_bumpDir]; exact not_bv_bumpFun, ?_⟩
   have hAc : ∀ x ≤ (0 : ℝ), (0 : LInf ℝ) x = (0 : LInf ℝ) 0 := fun x _ => by simp
   have hAr : Tendsto (⇑(0 : LInf ℝ)) (𝓝[>] 0) (𝓝 ((0 : LInf ℝ) 0)) := by
-    rw [lp.coeFn_zero]; exact tendsto_const_nhds
+    rw [FunLike.coe_zero]; exact tendsto_const_nhds
   have hαc : ∀ x ≤ (0 : ℝ), harmBumpDir x = harmBumpDir 0 := fun x hx => by
     rw [coe_bumpDir, harmBumpFun_of_nonpos hx, harmBumpFun_of_nonpos le_rfl]
   have hαr : Tendsto (⇑harmBumpDir) (𝓝[>] 0) (𝓝 (harmBumpDir 0)) := by
@@ -553,7 +553,7 @@ example : prodIntDeriv 0 (linfOfFun fun x => min (max x 0) 1) 1 = 1 := by
       simp only [hf, max_eq_left (zero_le_one.trans hx), min_eq_right hx]
   have hAc : ∀ x ≤ (0 : ℝ), (0 : LInf ℝ) x = (0 : LInf ℝ) 0 := fun x _ => by simp
   have hAr : Tendsto (⇑(0 : LInf ℝ)) (𝓝[>] 0) (𝓝 ((0 : LInf ℝ) 0)) := by
-    rw [lp.coeFn_zero]; exact tendsto_const_nhds
+    rw [FunLike.coe_zero]; exact tendsto_const_nhds
   have hαc : ∀ x ≤ (0 : ℝ), linfOfFun f x = linfOfFun f 0 := fun x hx => by
     rw [hcoe, hzero x hx, hzero 0 le_rfl]
   have hαr : Tendsto (⇑(linfOfFun f)) (𝓝[>] 0) (𝓝 (linfOfFun f 0)) := by
@@ -578,7 +578,7 @@ example : prodIntKernelBook 0 0 1 oneLInf = 1 ∧ prodIntKernelIbp 0 0 1 oneLInf
       sub_self]
   have hAc : ∀ x ≤ (0 : ℝ), (0 : LInf ℝ) x = (0 : LInf ℝ) 0 := fun x _ => by simp
   have hAr : Tendsto (⇑(0 : LInf ℝ)) (𝓝[>] 0) (𝓝 ((0 : LInf ℝ) 0)) := by
-    rw [lp.coeFn_zero]; exact tendsto_const_nhds
+    rw [FunLike.coe_zero]; exact tendsto_const_nhds
   have hαc : ∀ x ≤ (0 : ℝ), oneLInf x = oneLInf 0 := fun x _ => by simp [coe_oneLInf]
   have hαr : Tendsto (⇑oneLInf) (𝓝[>] 0) (𝓝 (oneLInf 0)) := by
     rw [coe_oneLInf]; exact tendsto_const_nhds

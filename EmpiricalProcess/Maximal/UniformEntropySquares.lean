@@ -194,15 +194,15 @@ noncomputable def sqDensityMeasure (F : 𝒳 → ℝ) (Q : Measure 𝒳) : Measu
 theorem eLpNorm_sqDensityMeasure {F : 𝒳 → ℝ} (hF : Measurable F) (Q : Measure 𝒳)
     {h : 𝒳 → ℝ} (hh : Measurable h) :
     eLpNorm h 2 (sqDensityMeasure F Q) = eLpNorm (fun x => F x * h x) 2 Q := by
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
       hh.aestronglyMeasurable,
-    eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
       (show Measurable fun x => F x * h x from hF.mul hh).aestronglyMeasurable,
     sqDensityMeasure,
     lintegral_withDensity_eq_lintegral_mul _ (by fun_prop) (by fun_prop)]
   congr 1
   refine lintegral_congr fun x => ?_
-  simp only [Pi.mul_apply, ENNReal.toReal_ofNat, enorm_mul]
+  simp only [Pi.mul_apply, ENNReal.toReal_ofNat, eNorm_mul]
   rw [ENNReal.mul_rpow_of_nonneg _ _ (by norm_num : (0 : ℝ) ≤ 2)]
   congr 1
   rw [ENNReal.coe_pow, ENNReal.rpow_two]
@@ -261,7 +261,7 @@ theorem lpPackingNumber_sqImage_le_sqDensity {Q : Measure 𝒳} {𝓕 : Set (�
     rw [eLpNorm_const_smul, ← eLpNorm_sqDensityMeasure hFm Q (hcm.sub hdm)] at h2
     have h3 : ε < 2 * eLpNorm (φ c - φ d) 2 (sqDensityMeasure F Q) := by
       refine h1.trans_le (h2.trans (le_of_eq ?_))
-      rw [Real.enorm_eq_ofReal (by norm_num : (0 : ℝ) ≤ 2), ENNReal.ofReal_ofNat]
+      rw [Real.eNorm_eq_ofReal (by norm_num : (0 : ℝ) ≤ 2), ENNReal.ofReal_ofNat]
     exact ENNReal.div_lt_of_lt_mul' h3
 
 /-- The entropy integral of `𝓕²` (envelope `F²`) for `Q` is at most twice that of `𝓕`
@@ -304,7 +304,7 @@ theorem sampleEntropyIntegral_sqImage_le_discrete {𝓕 : Set (𝒳 → ℝ)} {F
   rw [sampleEntropyIntegral_eq_measureEntropyIntegral]
   refine (measureEntropyIntegral_sqImage_le hFm hm hb t).trans ?_
   gcongr
-  refine measureEntropyIntegral_le_discrete 𝓕 F y (hFm.nnnorm.pow_const 2) ?_ _
+  refine measureEntropyIntegral_le_discrete 𝓕 F y (hFm.nnNorm.pow_const 2) ?_ _
   change eLpNorm F 2 (sqDensityMeasure F (empiricalMeasure y)) ≠ 0
   rwa [eLpNorm_self_sqDensityMeasure hFm]
 
@@ -541,8 +541,8 @@ theorem lintegral_sq_supNorm_empirical_le_of_integrable (P : Measure 𝒳)
       exact ENNReal.rpow_le_rpow (hvar f hf) (by norm_num)
     have hsup : ‖(n : ℝ)⁻¹ * ∑ i, (f (y i) ^ 2 - m)‖ₑ ≤
         empiricalSup P ((fun f z => f z ^ 2) '' 𝓕) n y :=
-      le_iSup₂_of_le (f := fun g (_ : g ∈ (fun f z => f z ^ 2) '' 𝓕) =>
-        ‖(n : ℝ)⁻¹ * ∑ i, (g (y i) - ∫ x, g x ∂P)‖ₑ) (fun z => f z ^ 2) ⟨f, hf, rfl⟩ le_rfl
+      eNorm_centeredMean_le_empiricalSup P (F := (fun f z => f z ^ 2) '' 𝓕)
+        (g := fun z => f z ^ 2) ⟨f, hf, rfl⟩ y
     have heq : (n : ℝ)⁻¹ * ∑ i, f (y i) ^ 2 = (n : ℝ)⁻¹ * ∑ i, (f (y i) ^ 2 - m) + m := by
       rw [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
         nsmul_eq_mul, mul_sub, ← mul_assoc, inv_mul_cancel₀ hn', one_mul, sub_add_cancel]
@@ -552,7 +552,7 @@ theorem lintegral_sq_supNorm_empirical_le_of_integrable (P : Measure 𝒳)
           ENNReal.ofReal_add_le
       _ ≤ ‖(n : ℝ)⁻¹ * ∑ i, (f (y i) ^ 2 - m)‖ₑ + B ^ (2 : ℝ) := by
           gcongr
-          rw [Real.enorm_eq_ofReal_abs]
+          rw [Real.eNorm_eq_ofReal_abs]
           exact ENNReal.ofReal_le_ofReal (le_abs_self _)
       _ ≤ X := by rw [add_comm]; exact add_le_add le_rfl hsup
   have hs0 : ENNReal.ofReal (Real.sqrt n) ≠ 0 :=
@@ -573,7 +573,7 @@ theorem lintegral_sq_supNorm_empirical_le_sq (P : Measure 𝒳) [IsProbabilityMe
     (h𝓕F : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ F z) {n : ℕ} (hn : 0 < n) :
     ∫⁻ y, (⨆ f ∈ 𝓕, eLpNorm f 2 (empiricalMeasure y)) ^ (2 : ℝ)
         ∂(Measure.pi fun _ : Fin n => P) ≤ eLpNorm F 2 P ^ (2 : ℝ) := by
-  have hq : Measurable fun z => ‖F z‖ₑ ^ (2 : ℝ) := hFm.enorm.pow_const _
+  have hq : Measurable fun z => ‖F z‖ₑ ^ (2 : ℝ) := hFm.eNorm.pow_const _
   calc _ ≤ ∫⁻ y, eLpNorm F 2 (empiricalMeasure y) ^ (2 : ℝ) ∂(Measure.pi fun _ : Fin n => P) :=
         lintegral_mono fun y => ENNReal.rpow_le_rpow (iSup₂_le fun f hf =>
           eLpNorm_mono_real (hm f hf).aestronglyMeasurable fun z => by
@@ -584,7 +584,7 @@ theorem lintegral_sq_supNorm_empirical_le_sq (P : Measure 𝒳) [IsProbabilityMe
         norm_num
     _ = ∫⁻ z, ‖F z‖ₑ ^ (2 : ℝ) ∂P := lintegral_pi_mean P hq hn
     _ = _ := by
-        rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top
+        rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
           hFm.aestronglyMeasurable, ← ENNReal.rpow_mul]
         norm_num
 
@@ -608,11 +608,11 @@ theorem eLpNorm_sq_le_rpow_mul_rpow {μ : Measure 𝒳} {p q : ℝ} (hpq : p.Hol
   set a : 𝒳 → ℝ≥0∞ := fun x => ‖f x‖ₑ ^ (2 / p) with hadef
   set b : 𝒳 → ℝ≥0∞ := fun x => ‖F x‖ₑ ^ (4 - 2 / p) with hbdef
   have hH := ENNReal.lintegral_mul_le_Lp_mul_Lq μ hpq (f := a) (g := b)
-    (hf.enorm.pow_const _).aemeasurable (hF.enorm.pow_const _).aemeasurable
+    (hf.eNorm.pow_const _).aemeasurable (hF.eNorm.pow_const _).aemeasurable
   have hpt : ∀ x, ‖f x ^ 2‖ₑ ^ (2 : ℝ) ≤ (a * b) x := by
     intro x
     have h4 : ‖f x ^ 2‖ₑ ^ (2 : ℝ) = ‖f x‖ₑ ^ (2 / p + (4 - 2 / p)) := by
-      rw [show 2 / p + (4 - 2 / p) = (2 : ℝ) * 2 by ring, ENNReal.rpow_mul, enorm_pow,
+      rw [show 2 / p + (4 - 2 / p) = (2 : ℝ) * 2 by ring, ENNReal.rpow_mul, eNorm_pow,
         ENNReal.rpow_two]
       norm_cast
     have h42 : 0 ≤ 4 - 2 / p := by
@@ -621,21 +621,21 @@ theorem eLpNorm_sq_le_rpow_mul_rpow {μ : Measure 𝒳} {p q : ℝ} (hpq : p.Hol
     rw [h4, ENNReal.rpow_add_of_nonneg _ _ (by positivity) h42]
     simp only [Pi.mul_apply, hadef, hbdef]
     refine mul_le_mul_right (ENNReal.rpow_le_rpow ?_ h42) _
-    rw [Real.enorm_eq_ofReal_abs, Real.enorm_eq_ofReal_abs]
+    rw [Real.eNorm_eq_ofReal_abs, Real.eNorm_eq_ofReal_abs]
     exact ENNReal.ofReal_le_ofReal (hfF x)
   have hap : ∀ x, a x ^ p = ‖f x‖ₑ ^ (2 : ℝ) := fun x => by
     rw [hadef, ← ENNReal.rpow_mul, div_mul_cancel₀ _ hp0.ne']
   have hbq : ∀ x, b x ^ q = ‖‖F x‖ ^ e‖ₑ ^ (2 : ℝ) := fun x => by
-    rw [hbdef, ← ENNReal.rpow_mul, Real.enorm_rpow_of_nonneg (norm_nonneg _) he0, enorm_norm,
+    rw [hbdef, ← ENNReal.rpow_mul, Real.eNorm_rpow_of_nonneg (norm_nonneg _) he0, eNorm_norm,
       ← ENNReal.rpow_mul, hedef]
     congr 1
     ring
   simp only [hap, hbq] at hH
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
       (hf.pow_const 2).aestronglyMeasurable,
-    eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
       hf.aestronglyMeasurable,
-    eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
       ((hF.norm.pow_const e).aestronglyMeasurable)]
   simp only [ENNReal.toReal_ofNat]
   rw [← ENNReal.rpow_mul, ← ENNReal.rpow_mul,
@@ -1038,7 +1038,7 @@ theorem eLpNorm_sq_le_mul_add_envelopeSqTail {μ : Measure 𝒳} {f F : 𝒳 →
     _ = _ := by
         congr 1
         rw [show (fun x => M * ‖f x‖) = M • fun x => ‖f x‖ from rfl, eLpNorm_const_smul,
-          eLpNorm_norm, Real.enorm_eq_ofReal hM]
+          eLpNorm_norm, Real.eNorm_eq_ofReal hM]
         exact hf.aestronglyMeasurable
 
 /-- The expectation step of the truncation form: for a countable class with measurable envelope
@@ -1352,13 +1352,13 @@ theorem eLpNorm_envelopeSqTail_rpow_two_le {μ : Measure 𝒳} {F : 𝒳 → ℝ
     eLpNorm (envelopeSqTail F M) 2 μ ^ (2 : ℝ) ≤
       ENNReal.ofReal (expMomentKappa β * Real.exp (-(M ^ β / 2))) *
         ∫⁻ x, ENNReal.ofReal (Real.exp (|F x| ^ β)) ∂μ := by
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
       (measurable_envelopeSqTail hFm M).aestronglyMeasurable, ← ENNReal.rpow_mul]
   simp only [ENNReal.toReal_ofNat]
   rw [show (1 / 2 : ℝ) * 2 = 1 by norm_num, ENNReal.rpow_one, ← lintegral_const_mul' _ _
     ENNReal.ofReal_ne_top]
   refine lintegral_mono fun x => ?_
-  rw [Real.enorm_eq_ofReal_abs, ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _) (by norm_num),
+  rw [Real.eNorm_eq_ofReal_abs, ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _) (by norm_num),
     ← ENNReal.ofReal_mul (by
       have := one_le_expMomentKappa β
       positivity)]
@@ -1431,13 +1431,13 @@ theorem lintegral_empiricalSup_le_of_uniformEntropy_exp (P : Measure 𝒳)
   have hκ1 : 1 ≤ κ := one_le_expMomentKappa β
   -- `P F⁴ < ∞`
   have hF4lt : eLpNorm F 4 P < ⊤ := by
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by norm_num) (by norm_num)
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by norm_num) (by norm_num)
       hFm.aestronglyMeasurable]
     refine ENNReal.rpow_lt_top_of_nonneg (by norm_num) (ne_top_of_le_ne_top
       (ENNReal.mul_ne_top (ENNReal.ofReal_ne_top (r := κ)) hexp) ?_)
     rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
     refine lintegral_mono fun x => ?_
-    rw [Real.enorm_eq_ofReal_abs, ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _) (by norm_num),
+    rw [Real.eNorm_eq_ofReal_abs, ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _) (by norm_num),
       ← ENNReal.ofReal_mul (by positivity)]
     refine ENNReal.ofReal_le_ofReal ?_
     have h1 := pow_four_le_expMomentKappa_mul_exp hβ (abs_nonneg (F x))
@@ -1448,7 +1448,7 @@ theorem lintegral_empiricalSup_le_of_uniformEntropy_exp (P : Measure 𝒳)
     calc |F x| ^ (ENNReal.toReal 4) = |F x| ^ 4 := by norm_num
       _ ≤ κ * Real.exp (|F x| ^ β / 2) := h1
       _ ≤ _ := by gcongr
-  have hF4 : MemLp F 4 P := hF4lt
+  have hF4 : MemLp F 4 P := (memLp_iff_eLpNorm_of_ne_zero (by norm_num)).2 hF4lt
   have hF2 : MemLp F 2 P := hF4.mono_exponent (by norm_num)
   have hAt : A ≠ ⊤ := hF2.eLpNorm_ne_top
   have hc₀4 : c₀ = eLpNorm F 4 P ^ (2 : ℝ) := by
@@ -1580,7 +1580,7 @@ theorem rescaledEnvelope_hypotheses (P : Measure 𝒳) {F : 𝒳 → ℝ} (hFm :
     exact mul_le_of_le_one_left (hF z) hδ1
   · rintro _ rfl
     rw [show (fun x => δ * F x) = δ • F from rfl, eLpNorm_const_smul,
-      Real.enorm_eq_ofReal hδ0.le]
+      Real.eNorm_eq_ofReal hδ0.le]
 
 /-- **Non-vacuity** of Theorems 2.14.8 and 2.14.9
 (`lintegral_empiricalSup_le_of_uniformEntropy_moment`,

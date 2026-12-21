@@ -1051,6 +1051,18 @@ theorem map_radGaussX_apply (n p : ℕ) (i : Fin n) (j : Fin p) :
     (radGaussMeasure n p).map (fun ω => radGaussX n p i ω j) = rademacherReal :=
   ((measurePreserving_eval _ j).comp (measurePreserving_radGaussX n p i)).map_eq
 
+private lemma radGaussX_integrable_three (n p : ℕ) (i : Fin n) :
+    Integrable (fun ω => ‖radGaussX n p i ω‖ ^ 3) (radGaussMeasure n p) := by
+  exact (measurePreserving_radGaussX n p i).integrable_comp_of_integrable
+      (g := fun x => ‖x‖ ^ 3)
+      (integrable_norm_pow_three_pi (p := p) rademacherReal (integrable_rademacherReal _))
+
+private lemma radGaussY_integrable_three (n p : ℕ) (i : Fin n) :
+    Integrable (fun ω => ‖radGaussY n p i ω‖ ^ 3) (radGaussMeasure n p) := by
+  exact (measurePreserving_radGaussY n p i).integrable_comp_of_integrable
+      (g := fun x => ‖x‖ ^ 3)
+      (integrable_norm_pow_three_pi (p := p) (gaussianReal 0 1) integrable_abs_pow_three_gaussianReal)
+
 /-- **Non-vacuity of the Lindeberg hypotheses with non-Gaussian summands.** The vectors `Xᵢ`
 with i.i.d. Rademacher coordinates and the standard Gaussian vectors `Yᵢ` under
 `radGaussMeasure n p` satisfy every hypothesis of `abs_rect_sum_sub_le` (and of
@@ -1075,15 +1087,11 @@ theorem radGauss_hypotheses (n p : ℕ) :
     rw [← hZ.map_eq, integral_map hZ.measurable.aemeasurable hg.aestronglyMeasurable]
   have rmean : ∫ t, t ∂rademacherReal = 0 := by rw [integral_rademacherReal]; ring
   have rvar : ∫ t, t ^ 2 ∂rademacherReal = 1 := by rw [integral_rademacherReal]; ring
-  refine ⟨fun i => (mpX i).measurable, fun i => (mpY i).measurable, ?_, fun i => ?_,
-    fun i => ?_, fun i j => ?_, fun i j k => ?_⟩
+  refine ⟨fun i => (mpX i).measurable, fun i => (mpY i).measurable, ?_, radGaussX_integrable_three n p,
+    radGaussY_integrable_three n p, fun i j => ?_, fun i j k => ?_⟩
   · exact iIndepFun_pi
       (μ := fun _ : Fin n => (Measure.pi fun _ : Fin p => rademacherReal).prod (gaussPi (Fin p)))
       (X := fun _ => id) (fun _ => aemeasurable_id)
-  · exact (mpX i).integrable_comp_of_integrable
-      (integrable_norm_pow_three_pi rademacherReal (integrable_rademacherReal _))
-  · exact (mpY i).integrable_comp_of_integrable
-      (integrable_norm_pow_three_pi (gaussianReal 0 1) integrable_abs_pow_three_gaussianReal)
   · rw [hint (mpX i) (g := fun x => x j) (by fun_prop),
       hint (mpY i) (g := fun x => x j) (by fun_prop),
       integral_coord_pi _ rmean, integral_coord_pi _ integral_id_gaussianReal]

@@ -236,8 +236,8 @@ theorem eLpNorm_comp_sub_rpow_two_le {Q : Measure 𝒳} {φ : (ι → ℝ) → �
     eLpNorm ((fun x => φ fun i => f i x) - fun x => φ fun i => g i x) 2 Q ^ (2 : ℝ) ≤
       ∑ i, eLpNorm (f i - g i) (ENNReal.ofReal (p i)) (Q.withDensity (L i)) ^ p i := by
   have hmeas : ∀ i, Measurable fun x => ‖f i x - g i x‖ₑ ^ p i := fun i =>
-    ((hf i).sub (hg i)).enorm.pow_const _
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top hcomp]
+    ((hf i).sub (hg i)).eNorm.pow_const _
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top hcomp]
   rw [← ENNReal.rpow_mul]
   simp only [ENNReal.toReal_ofNat, Pi.sub_apply]
   rw [show (1 / 2 : ℝ) * 2 = 1 by norm_num, ENNReal.rpow_one]
@@ -248,7 +248,7 @@ theorem eLpNorm_comp_sub_rpow_two_le {Q : Measure 𝒳} {φ : (ι → ℝ) → �
     _ = ∑ i, eLpNorm (f i - g i) (ENNReal.ofReal (p i)) (Q.withDensity (L i)) ^ p i := by
         refine Finset.sum_congr rfl fun i _ => ?_
         have hp0 : ENNReal.ofReal (p i) ≠ 0 := by simpa using hp i
-        rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 ENNReal.ofReal_ne_top
+        rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 ENNReal.ofReal_ne_top
           ((hf i).sub (hg i)).aestronglyMeasurable, ← ENNReal.rpow_mul,
           ENNReal.toReal_ofReal (hp i).le, one_div, inv_mul_cancel₀ (hp i).ne',
           ENNReal.rpow_one]
@@ -346,14 +346,14 @@ theorem lpPackingNumber_compClass_le_envelope (Q : Measure 𝒳) {𝓕 : ι → 
       ∏ i, lpPackingNumber (ENNReal.ofReal (p i)) (Q.withDensity (L i))
         (ε ^ (2 / p i) * eLpNorm (F i) (ENNReal.ofReal (p i)) (Q.withDensity (L i))) (𝓕 i) := by
   refine lpPackingNumber_compClass_le Q h𝓕 hL hp hLip hm _ ?_
-  have hmeas : ∀ i, Measurable fun x => ‖F i x‖ₑ ^ p i := fun i => (hF i).enorm.pow_const _
+  have hmeas : ∀ i, Measurable fun x => ‖F i x‖ₑ ^ p i := fun i => (hF i).eNorm.pow_const _
   have hterm : ∀ i, (ε ^ (2 / p i) * eLpNorm (F i) (ENNReal.ofReal (p i))
       (Q.withDensity (L i))) ^ p i = ε ^ (2 : ℝ) * ∫⁻ x, L i x * ‖F i x‖ₑ ^ p i ∂Q := by
     intro i
     have hp0 : ENNReal.ofReal (p i) ≠ 0 := by simpa using hp i
     rw [ENNReal.mul_rpow_of_nonneg _ _ (hp i).le, ← ENNReal.rpow_mul,
       div_mul_cancel₀ _ (hp i).ne',
-      eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 ENNReal.ofReal_ne_top
+      eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 ENNReal.ofReal_ne_top
         (hF i).aestronglyMeasurable, ← ENNReal.rpow_mul, ENNReal.toReal_ofReal (hp i).le,
       one_div, inv_mul_cancel₀ (hp i).ne', ENNReal.rpow_one,
       lintegral_withDensity_eq_lintegral_mul _ (hL i) (hmeas i)]
@@ -368,7 +368,7 @@ theorem lpPackingNumber_compClass_le_envelope (Q : Measure 𝒳) {𝓕 : ι → 
 
 /-- `‖x‖ₑ²` as `ofReal (x²)`. -/
 theorem enorm_rpow_two_eq_ofReal_sq (x : ℝ) : ‖x‖ₑ ^ (2 : ℝ) = ENNReal.ofReal (x ^ 2) := by
-  rw [Real.enorm_eq_ofReal_abs, ENNReal.ofReal_rpow_of_nonneg (abs_nonneg x) zero_le_two,
+  rw [Real.eNorm_eq_ofReal_abs, ENNReal.ofReal_rpow_of_nonneg (abs_nonneg x) zero_le_two,
     Real.rpow_two, sq_abs]
 
 /-- **Example 2.10.25** (p. 291), the condition (2.10.21) for products: if `|a'| ≤ F` and
@@ -474,7 +474,7 @@ theorem exists_lintegral_sup_le_of_tail :
   refine ⟨κ * NNReal.sqrt 6, κ * K * NNReal.sqrt 6, fun {Ω} _ μ _ {ι} I Y M σ hY htail => ?_⟩
   set s6 : ℝ≥0∞ := (NNReal.sqrt 6 : ℝ≥0∞) with hs6
   set Z : ι → Ω → ℝ≥0∞ := fun i ω => ‖Y i ω - M i‖ₑ with hZdef
-  have hZm : ∀ i ∈ I, AEMeasurable (Z i) μ := fun i hi => ((hY i hi).sub_const _).enorm
+  have hZm : ∀ i ∈ I, AEMeasurable (Z i) μ := fun i hi => ((hY i hi).sub_const _).eNorm
   have hZψ : ∀ i ∈ I, orliczNormENN (psiExp 2) (Z i) μ ≤ s6 * σ i := fun i hi =>
     orliczNorm_sub_const_le_of_subGaussianTail (hY i hi) (htail i hi)
   have hEZ : ∀ i ∈ I, ∫⁻ ω, Z i ω ∂μ ≤ κ * (s6 * σ i) := fun i hi =>
@@ -486,7 +486,7 @@ theorem exists_lintegral_sup_le_of_tail :
     have hpt : ∀ ω, ENNReal.ofReal (M i) ≤ ENNReal.ofReal (Y i ω) + Z i ω := by
       intro ω
       simp only [hZdef]
-      rw [Real.enorm_eq_ofReal_abs]
+      rw [Real.eNorm_eq_ofReal_abs]
       refine (ENNReal.ofReal_le_ofReal ?_).trans ENNReal.ofReal_add_le
       have := neg_abs_le (Y i ω - M i)
       linarith
@@ -502,7 +502,7 @@ theorem exists_lintegral_sup_le_of_tail :
     refine Finset.sup_le fun i hi => ?_
     have hpt : ENNReal.ofReal (Y i ω) ≤ ENNReal.ofReal (M i) + Z i ω := by
       simp only [hZdef]
-      rw [Real.enorm_eq_ofReal_abs]
+      rw [Real.eNorm_eq_ofReal_abs]
       refine (ENNReal.ofReal_le_ofReal ?_).trans ENNReal.ofReal_add_le
       have := le_abs_self (Y i ω - M i)
       linarith
@@ -690,11 +690,11 @@ theorem memLp_of_mem_lpPointwiseClosure {r : ℝ≥0∞} (hr : 1 ≤ r) {𝓕 : 
     MemLp f r P := by
   obtain ⟨u, hu, -, hL⟩ := hf
   obtain ⟨m, hm1⟩ := (hL.eventually (gt_mem_nhds zero_lt_one)).exists
-  refine memLp_iff.2 ?_
+  refine (memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le hr).ne').2 ?_
   have he : f = u m - (u m - f) := by abel
   rw [he]
   exact (eLpNorm_sub_le hr).trans_lt
-    (ENNReal.add_lt_top.2 ⟨memLp_iff.1 (h _ (hu m)), hm1.trans ENNReal.one_lt_top⟩)
+    (ENNReal.add_lt_top.2 ⟨(h _ (hu m)).eLpNorm_lt_top, hm1.trans ENNReal.one_lt_top⟩)
 
 omit [IsProbabilityMeasure P] in
 /-- An `ε`-net of `𝓕` (centres anywhere) is a `2ε`-net of `𝓕̄_r`. -/
@@ -793,7 +793,7 @@ theorem IsGlivenkoCantelli.lpPointwiseClosure {𝓕 : Set (𝒳 → ℝ)} (h : I
   have hint : Tendsto (fun m => ∫ z, u m z ∂P) atTop (𝓝 (∫ z, f z ∂P)) := by
     refine tendsto_integral_of_L1 f hfm (Eventually.of_forall fun m => h1 _ (hu m)) ?_
     have he : ∀ m, eLpNorm (u m - f) 1 P = ∫⁻ z, ‖u m z - f z‖ₑ ∂P := fun m => by
-      rw [eLpNorm_one_eq_lintegral_enorm ((h1 _ (hu m)).aestronglyMeasurable.sub hfm)]
+      rw [eLpNorm_one_eq_lintegral_eNorm ((h1 _ (hu m)).aestronglyMeasurable.sub hfm)]
       rfl
     simpa only [he] using huL
   have ht : Tendsto (fun m => ENNReal.ofReal |empDev P canonSample n (u m) ω|) atTop

@@ -61,16 +61,16 @@ def continuousOnSubmodule (S : Set ℝ) : Submodule ℝ (LInf ℝ) where
   add_mem' := by
     intro h g hh hg
     show ContinuousOn (fun x => (h + g) x) S
-    simp only [lp.coeFn_add, Pi.add_apply]
+    simp only [FunLike.coe_add, Pi.add_apply]
     exact hh.add hg
   zero_mem' := by
     show ContinuousOn (fun x => (0 : LInf ℝ) x) S
-    simp only [lp.coeFn_zero, Pi.zero_apply]
+    simp only [FunLike.coe_zero, Pi.zero_apply]
     exact continuousOn_const
   smul_mem' := by
     intro c h hh
     show ContinuousOn (fun x => (c • h) x) S
-    simp only [lp.coeFn_smul, Pi.smul_apply, smul_eq_mul]
+    simp only [FunLike.coe_smul, Pi.smul_apply, smul_eq_mul]
     exact continuousOn_const.mul hh
 
 /-- The generalized inverse of a function in `D₂` at a level `p ∈ (0, 1)`: it lies in `[a, b]`,
@@ -380,7 +380,7 @@ theorem hadamardDirDiff_genInvLInf_Ioo {F : LInf ℝ} (hF : F ∈ cdfSupportedOn
   have htn := ht n
   rw [dist_eq_norm]
   refine lt_of_le_of_lt (lp.norm_le_of_forall_le (by positivity) fun p => ?_) (half_lt_self hε)
-  rw [lp.coeFn_sub, lp.coeFn_smul, lp.coeFn_sub, Pi.sub_apply, Pi.smul_apply, Pi.sub_apply,
+  rw [FunLike.coe_sub, FunLike.coe_smul, FunLike.coe_sub, Pi.sub_apply, Pi.smul_apply, Pi.sub_apply,
     hGval, hFval, genInvDeriv_apply hf₀ ha, smul_eq_mul, Real.norm_eq_abs]
   have e1 := hn p p.2
   have : (t n)⁻¹ * (genInv (fun x => F x + t n * h n x) p - ξ p) - -h₀ (ξ p) / f (ξ p) =

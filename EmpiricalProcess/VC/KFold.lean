@@ -185,7 +185,7 @@ theorem sum_choose_le_exp_mul_div_pow {m d : ℕ} (hd : 1 ≤ d) (hdm : d ≤ m)
             fun _ _ _ => by positivity
       _ = (r + 1) ^ m := by rw [add_pow]; simp only [one_pow, mul_one]
       _ ≤ exp r ^ m := pow_le_pow_left₀ (by positivity) (by linarith [add_one_le_exp r]) m
-      _ = exp d := by rw [← exp_nat_mul, hr]; congr 1; field_simp
+      _ = exp d := by rw [← exp_natCast_mul, hr]; congr 1; field_simp
   have heq : (exp 1 * m / d) ^ d = exp d / r ^ d := by
     rw [← exp_one_pow, hr, div_pow, div_pow, mul_pow]
     field_simp

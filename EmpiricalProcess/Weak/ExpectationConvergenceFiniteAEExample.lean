@@ -125,7 +125,7 @@ theorem weight_not_continuousAt_zero : ¬ContinuousAt weight 0 := by
 theorem input_atom (n : ℕ) :
     varyingLaw n {0} = (FiniteWeightedExample.smallMass n : ℝ≥0∞) := by
   have hδ : (Measure.dirac (0 : ℝ)) {0} = 1 := Measure.dirac_apply_of_mem (by simp)
-  simp only [varyingLaw, FiniteWeightedExample.varyingLaw, Measure.add_apply,
+  simp only [varyingLaw, FiniteWeightedExample.varyingLaw, _root_.add_apply,
     Measure.coe_nnreal_smul_apply, normal_atom_zero, hδ, mul_zero, mul_one, zero_add]
 
 theorem input_atom_pos (n : ℕ) : 0 < varyingLaw n {0} := by
@@ -135,14 +135,14 @@ theorem input_atom_pos (n : ℕ) : 0 < varyingLaw n {0} := by
   exact step_pos n
 
 theorem limit_atom : limitLaw {0} = 0 := by
-  simp [limitLaw, FiniteWeightedExample.limitLaw, Measure.smul_apply, normal_atom_zero]
+  simp [limitLaw, FiniteWeightedExample.limitLaw, normal_atom_zero]
 
 theorem varying_total_mass (n : ℕ) :
     (varyingLaw n).real univ = 2 + 2 * FiniteWeightedExample.step n := by
   have hm : varyingLaw n univ =
       ((FiniteWeightedExample.varyingMass n + FiniteWeightedExample.smallMass n : ℝ≥0) :
         ℝ≥0∞) := by
-    simp only [varyingLaw, FiniteWeightedExample.varyingLaw, Measure.add_apply,
+    simp only [varyingLaw, FiniteWeightedExample.varyingLaw, _root_.add_apply,
       Measure.coe_nnreal_smul_apply, measure_univ, mul_one, ENNReal.coe_add]
   have hr := congrArg ENNReal.toReal hm
   simp only [ENNReal.coe_toReal, NNReal.coe_add] at hr
@@ -337,7 +337,7 @@ theorem weighted_test_zero_exact (n : ℕ) :
       FiniteWeightedExample.step n := by
   rw [actual_weighted_reciprocal]
   have ha : (vanishingLaw n).real {0} = 0 := by
-    simp [vanishingLaw, FiniteWeightedExample.smallLaw, Measure.real, Measure.smul_apply,
+    simp [vanishingLaw, FiniteWeightedExample.smallLaw, Measure.real,
       normal_atom_zero]
   rw [ha, add_zero]
   exact FiniteWeightedExample.small_total_mass n

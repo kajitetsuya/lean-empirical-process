@@ -676,7 +676,7 @@ theorem tendstoZero_sqrt_mul_sub_add_localScore_of_bracketing (Θ : Set E) (θ0 
     TendstoZeroOuterProb (fun n => Measure.pi fun _ : Fin n => P) fun n y =>
       ‖Real.sqrt n • (θh n y - θ0) + Vinv (localScore P m θ0 b y)‖ :=
   have hM2 : ∀ δ, 0 < δ → δ < δ0 → MemLp (M δ) 2 P := fun δ hδ hδ0' =>
-    memLp_iff.2 (lt_of_le_of_lt (hML2 δ hδ hδ0') ENNReal.ofReal_lt_top)
+    (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 (lt_of_le_of_lt (hML2 δ hδ hδ0') ENNReal.ofReal_lt_top)
   tendstoZero_sqrt_mul_sub_add_localScore Θ θ0 hΘ m hint b (half_pos hδ0)
     (memLp_sub_of_envelope_lt m θ0 hm hδ0 M hM2 hmM) S hcov X hX
     (fun K => asymptoticallyEquicontinuous_localDiff_of_bracketing m θ0 hm hδ0 M hMm hM2 hmM

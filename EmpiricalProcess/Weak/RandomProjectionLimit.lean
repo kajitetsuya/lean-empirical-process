@@ -474,13 +474,13 @@ theorem integral_coordMul_map_prod {L : Measure ℝ} [IsProbabilityMeasure L] {f
 
 theorem lipschitzWith_cos_mul (s : ℝ) : LipschitzWith ‖s‖₊ fun a : ℝ => Real.cos (a * s) :=
   LipschitzWith.of_dist_le_mul fun a b => by
-    simp only [Real.dist_eq, coe_nnnorm, Real.norm_eq_abs]
+    simp only [Real.dist_eq, coe_nnNorm, Real.norm_eq_abs]
     calc |Real.cos (a * s) - Real.cos (b * s)| ≤ |a * s - b * s| := Real.abs_cos_sub_cos_le _ _
       _ = |s| * |a - b| := by rw [← sub_mul, abs_mul, mul_comm]
 
 theorem lipschitzWith_sin_mul (s : ℝ) : LipschitzWith ‖s‖₊ fun a : ℝ => Real.sin (a * s) :=
   LipschitzWith.of_dist_le_mul fun a b => by
-    simp only [Real.dist_eq, coe_nnnorm, Real.norm_eq_abs]
+    simp only [Real.dist_eq, coe_nnNorm, Real.norm_eq_abs]
     calc |Real.sin (a * s) - Real.sin (b * s)| ≤ |a * s - b * s| := Real.abs_sin_sub_sin_le _ _
       _ = |s| * |a - b| := by rw [← sub_mul, abs_mul, mul_comm]
 
@@ -759,8 +759,8 @@ example : CondWeakConvOuterProb
     simp [hUdef, Measure.uniformOfFinset_apply_singleton_of_mem (Finset.mem_univ i)]
   have hU : ∀ n, IsProbabilityMeasure (U n) := fun n => by
     refine ⟨?_⟩
-    simp only [hUdef, Measure.uniformOfFinset, Measure.coe_finsetSum, Finset.sum_apply,
-      Measure.smul_apply, measure_univ, smul_eq_mul, mul_one, Finset.sum_const,
+    simp only [hUdef, Measure.uniformOfFinset, FunLike.coe_sum, Finset.sum_apply,
+      _root_.smul_apply, measure_univ, smul_eq_mul, mul_one, Finset.sum_const,
       Finset.card_univ, nsmul_eq_mul]
     exact ENNReal.mul_inv_cancel (by simp) (by simp)
   set e : ∀ n, Fin (n + 1) → EuclideanSpace ℝ (Fin (n + 1)) :=

@@ -275,7 +275,7 @@ theorem empiricalMean_hyps (ha₀m : Measurable a₀) {K : ℝ}
   refine ⟨fun n => ?_, fun n x => abs_inv_mul_sum_le ha₀K n x, fun n x y hxy => ?_,
     fun n i _ => ?_, ?_⟩
   · exact measurable_const.mul
-      (Finset.measurable_sum _ fun j _ => ha₀m.comp (measurable_pi_apply j))
+      (Finset.measurable_sum (range n) fun j _ => ha₀m.comp (measurable_pi_apply j))
   · simp only [empiricalMean]
     rw [sum_congr rfl fun j hj => by rw [hxy j (by simpa using hj)]]
   · simp only [incr_empiricalMean]

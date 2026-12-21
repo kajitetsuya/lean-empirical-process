@@ -148,7 +148,7 @@ theorem IsYoung.exists_expectedSupBound_le_admissibleInf (hψ : IsYoung ψ) (hψ
       fun s t => by simpa using hinc s t
     have hmeas : AEMeasurable (fun ω => ⨆ s ∈ D, ⨆ t ∈ D, ‖X s ω - X t ω‖ₑ) P :=
       AEMeasurable.biSup D hD fun s _ => AEMeasurable.biSup D hD fun t _ =>
-        ((hX s).sub (hX t)).enorm
+        ((hX s).sub (hX t)).eNorm
     calc ∫⁻ ω, ⨆ s, ⨆ t, ‖X s ω - X t ω‖ₑ ∂P
         ≤ ∫⁻ ω, ⨆ s ∈ D, ⨆ t ∈ D, ‖X s ω - X t ω‖ₑ ∂P := lintegral_mono_ae hsep
       _ ≤ κ * orliczNormENN (fun x : ℝ => x) (fun ω => ⨆ s ∈ D, ⨆ t ∈ D, ‖X s ω - X t ω‖ₑ) P :=
@@ -170,7 +170,7 @@ theorem IsYoung.exists_expectedSupBound_le_admissibleInf (hψ : IsYoung ψ) (hψ
     rcases isEmpty_or_nonempty T with hT | ⟨⟨t₀⟩⟩
     · simp
     have htop : chainSum S t₀ = ⊤ := by
-      refine eq_top_iff.2 ((le_of_eq ?_).trans (ENNReal.le_tsum j))
+      refine eq_top_iff.2 ((le_of_eq ?_).trans (le_tsum _ j))
       rw [hj, infEDist_empty, ENNReal.top_mul (by simp)]
     rw [show (⨆ t, chainSum S t) = ⊤ from eq_top_iff.2 (htop ▸ le_iSup _ t₀), top_add,
       ENNReal.mul_top (by simp)]
@@ -190,7 +190,7 @@ theorem one_le_of_admissibleInf_ne_top {T : Type*} [PseudoEMetricSpace T] [Nonem
     exact Set.encard_eq_zero.1 (Order.lt_one_iff.1 this)
   obtain ⟨t₀⟩ := ‹Nonempty T›
   have htop : chainSum S t₀ = ⊤ := by
-    refine eq_top_iff.2 ((le_of_eq ?_).trans (ENNReal.le_tsum 1))
+    refine eq_top_iff.2 ((le_of_eq ?_).trans (le_tsum _ 1))
     rw [hS1, infEDist_empty, ENNReal.top_mul (by simp)]
   exact le_add_right (htop ▸ le_iSup (fun t => chainSum S t) t₀)
 

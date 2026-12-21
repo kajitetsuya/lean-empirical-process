@@ -160,8 +160,8 @@ private theorem exists_biweightSelections (bw : ℕ → ℝ) :
       (f := fun (ω : ℕ → Z) θ => (n : ℝ)⁻¹ * ∑ i : Fin n, msTiltCrit θ0 θ (ω i))
       (fun k => measurable_const) (fun k _ => hdΘ k) (fun k => ?_) (fun ω θ hθ τ hτ => ?_)
       (fun ω => ⟨1, ?_⟩) (ermBootTol_pos n)
-    · exact measurable_const.mul (Finset.measurable_sum _ fun i _ =>
-        (measurable_msTiltCrit θ0 (d k)).comp (measurable_pi_apply _))
+    · exact measurable_const.mul (Finset.measurable_sum (Finset.univ : Finset (Fin n)) fun i _ =>
+        (measurable_msTiltCrit θ0 (d k)).comp (measurable_pi_apply (i : ℕ)))
     · obtain ⟨u, -, hu⟩ := hdapprox θ hθ
       obtain ⟨j, hj⟩ := (eventually_all.2 fun i : Fin n => hu (ω i)).exists
       refine ⟨u j, ?_⟩
@@ -183,8 +183,11 @@ private theorem exists_biweightSelections (bw : ℕ → ℝ) :
       (hθhatm n).comp measurable_fst
     have hWm : ∀ i : Fin n, Measurable fun p : (ℕ → Z) × (Fin n → Fin n) =>
         msKernelWeight biweightDeriv (bw n) (θhat n p.1) (p.1 i) :=
-      fun i => (measurable_msKernelWeight_uncurry hKdm _).comp
-        (hθm.prodMk ((measurable_pi_apply (i : ℕ)).comp measurable_fst))
+      fun i => by
+        have him : Measurable fun p : (ℕ → Z) × (Fin n → Fin n) => (θhat n p.1, p.1 i) :=
+          hθm.prodMk ((measurable_pi_apply (i : ℕ)).comp measurable_fst)
+        have h := (measurable_msKernelWeight_uncurry hKdm (bw n)).comp him
+        exact h
     have hIm : ∀ i : Fin n, Measurable fun p : (ℕ → Z) × (Fin n → Fin n) =>
         ⟪(p.1 i).2.2, d k - θhat n p.1⟫ := fun i => by
       have h1 : Measurable fun p : (ℕ → Z) × (Fin n → Fin n) => (p.1 i).2.2 :=
@@ -192,10 +195,9 @@ private theorem exists_biweightSelections (bw : ℕ → ℝ) :
           ((measurable_pi_apply (i : ℕ)).comp measurable_fst)
       have h2 : Measurable fun p : (ℕ → Z) × (Fin n → Fin n) => d k - θhat n p.1 :=
         measurable_const.sub hθm
-      exact (continuous_inner : Continuous fun q : E2 × E2 => ⟪q.1, q.2⟫).measurable.comp
-        (h1.prodMk h2)
+      exact h1.inner h2
     simp only [quadDrift, hHt, msKernelHess_apply]
-    exact measurable_const.mul (measurable_const.mul (Finset.measurable_sum _ fun i _ =>
+    exact measurable_const.mul (measurable_const.mul (Finset.measurable_sum (Finset.univ : Finset (Fin n)) fun i _ =>
       (hWm i).mul ((hIm i).mul (hIm i)))).neg
   have hsel2 : ∀ n : ℕ, ∃ g : (ℕ → Z) × (Fin n → Fin n) → E2, Measurable g ∧ (∀ p, g p ∈ Θ) ∧
       ∀ p, ∀ θ ∈ Θ,
@@ -214,10 +216,10 @@ private theorem exists_biweightSelections (bw : ℕ → ℝ) :
       (fun k => measurable_const) (fun k _ => hdΘ k) (fun k => ?_) (fun p θ hθ τ hτ => ?_)
       (fun p => ⟨2 + ‖Ht n p.1 (θhat n p.1)‖ / 2, ?_⟩) (ermBootTol_pos n)
     · simp only [reshape, sampleMean]
-      exact ((measurable_const.mul (Finset.measurable_sum _ fun j _ =>
+      exact ((measurable_const.mul (Finset.measurable_sum (Finset.univ : Finset (Fin n)) fun j _ =>
         (measurable_msTiltCrit θ0 (d k)).comp (hboot n j))).sub
-        (measurable_const.mul (Finset.measurable_sum _ fun i _ =>
-          (measurable_msTiltCrit θ0 (d k)).comp ((measurable_pi_apply _).comp
+        (measurable_const.mul (Finset.measurable_sum (Finset.univ : Finset (Fin n)) fun i _ =>
+          (measurable_msTiltCrit θ0 (d k)).comp ((measurable_pi_apply (i : ℕ)).comp
             measurable_fst)))).add (hqm n k)
     · obtain ⟨u, hut, hu⟩ := hdapprox θ hθ
       have hev : ∀ᶠ j in atTop, (∀ i : Fin n, msTiltCrit θ0 (d (u j)) (p.1 (p.2 i)) =
@@ -366,7 +368,7 @@ theorem condWeakConvOuterProb_msVecExample_bootstrap_argmax_biweightSeventh :
         (measurable_snd.comp measurable_snd)
     have hnull' : msVecExample {z : Bool × ℝ × E2 | z.2.2 ∉ ({msVecBasis 0, msVecBasis 1} :
         Set E2)} = 0 := by
-      rw [msVecExample, Measure.add_apply, Measure.smul_apply, Measure.smul_apply,
+      rw [msVecExample, _root_.add_apply, _root_.smul_apply, _root_.smul_apply,
         Measure.map_apply (measurable_msVecEmbed _) hS,
         Measure.map_apply (measurable_msVecEmbed _) hS]
       have e : ∀ j : Fin 2, msVecEmbed (msVecBasis j) ⁻¹' {z : Bool × ℝ × E2 |

@@ -466,8 +466,9 @@ theorem eventually_outerBLDist_lInf_le (ρ : ι → T → T → ℝ≥0∞)
   refine ⟨fun a i ω => lInfComp (π i) (X a i ω), fun i f => ∫ z, f (lInfComp (π i) z) ∂L i,
     hfd' η hη, ?_, ?_⟩
   · filter_upwards [h₁] with a ha i
-    refine (measure_mono fun ω (hω : η < dist (X a i ω) (lInfComp (π i) (X a i ω))) => ?_).trans
-      (ha i)
+    refine le_trans (measure_mono ?_) (ha i)
+    intro ω hω
+    change η < dist (X a i ω) (lInfComp (π i) (X a i ω)) at hω
     rw [dist_comm] at hω
     exact lt_of_lt_of_le (ofReal_lt_lInfModulus_of_lt_dist (hπ i) hη.le hω)
       (lInfModulus_mono (ρ i) (min_le_left _ _) _)
@@ -650,7 +651,7 @@ theorem memLp_two_of_lintegral_sq_ne_top {Q : Measure 𝒳} {F : 𝒳 → ℝ} (
   refine (memLp_two_iff_integrable_sq hFm.aestronglyMeasurable).2
     ⟨(hFm.pow_const 2).aestronglyMeasurable, ?_⟩
   unfold HasFiniteIntegral
-  simp_rw [Real.enorm_eq_ofReal (sq_nonneg _)]
+  simp_rw [Real.eNorm_eq_ofReal (sq_nonneg _)]
   exact lt_top_iff_ne_top.2 h
 
 /-- Under uniform square integrability, `F ∈ L₂(P)` for every `P` and `sup_P P F² ≤ B`. -/
@@ -1006,7 +1007,7 @@ section Examples
 
 /-- The countable class `{x ↦ q 1{x ≥ q} : q ∈ ℚ ∩ [0, 1]}` on `ℝ` (a subclass of the class
 `{x ↦ t 1{F(x) ≥ t}}` of Lemma 2.6.18, p. 213, with `F = id`), with envelope `1`. -/
-def unitLevelClass : Set (ℝ → ℝ) :=
+noncomputable def unitLevelClass : Set (ℝ → ℝ) :=
   (fun q : ℚ => levelIndicator id (q : ℝ)) '' {q : ℚ | 0 ≤ q ∧ q ≤ 1}
 
 theorem unitLevelClass_countable : unitLevelClass.Countable :=

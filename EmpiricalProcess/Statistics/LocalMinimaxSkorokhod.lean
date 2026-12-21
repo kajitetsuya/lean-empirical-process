@@ -117,8 +117,11 @@ theorem dyadicUp_le (hab : a ≤ b) (m : ℕ) (t : Icc a b) :
 
 theorem measurable_dyadicUp (hab : a ≤ b) (m : ℕ) : Measurable (dyadicUp hab m) :=
   (continuous_projIcc (h := hab)).measurable.comp
-    (measurable_const.add ((measurable_from_nat.comp ((Nat.measurable_ceil (R := ℝ)).comp
-      ((measurable_subtype_coe.sub_const a).mul_const _))).div_const _))
+    ((measurable_const (a := a)).add
+      (((show Measurable fun n : ℕ => (n : ℝ) from measurable_from_nat).comp
+        ((Nat.measurable_ceil (R := ℝ)).comp
+          ((measurable_subtypeVal.sub_const a).mul_const ((2 : ℝ) ^ m)))).div_const
+        ((2 : ℝ) ^ m)))
 
 /-- Rounding up to the dyadic grid converges to the point from the right. -/
 theorem tendsto_dyadicUp (hab : a ≤ b) (t : Icc a b) :
@@ -507,7 +510,7 @@ theorem subconvex_integral_rpow (μ : Measure (Icc a b)) [IsFiniteMeasure μ] {p
   · have : ℓ (-z) = ℓ z := by
       simp only [hℓ]
       refine integral_congr_ae (ae_of_all _ fun t => ?_)
-      simp only [Submodule.coe_neg, lp.coeFn_neg, Pi.neg_apply, abs_neg]
+      simp only [Submodule.coe_neg, FunLike.coe_neg, Pi.neg_apply, abs_neg]
     exact this.le.trans hz
 
 /-- `z ↦ ℓ₀(‖z‖)` is subconvex for the weak topology `τ(B')` on `D[a, b]` of every subspace `B'`
@@ -638,10 +641,10 @@ section Example
 
 /-- The constant function `1` in `D[0, 1]` (library notation, for the examples). -/
 noncomputable def cadlagOne : cadlagLInf (Icc (0 : ℝ) 1) :=
-  ⟨1, by rw [mem_cadlagLInf, lp.infty_coeFn_one]; exact IsCadlag.const⟩
+  ⟨1, by rw [mem_cadlagLInf, FunLike.coe_one]; exact IsCadlag.const⟩
 
 theorem cadlagOne_apply (t : Icc (0 : ℝ) 1) : (cadlagOne : LInf (Icc (0 : ℝ) 1)) t = 1 := by
-  simp [cadlagOne, lp.infty_coeFn_one]
+  simp [cadlagOne]
 
 /-- Non-vacuity of `minimax_skorokhod_supNorm`: in `D[0, 1]`, in the Gaussian shift
 `Pₙ,ₕ = N(h, 1)` with `κₙ(h) = h e` (`e = 1`), `rₙ = id`, `Tₙ(x) = x e`, `G = ω e` and
@@ -651,7 +654,9 @@ example :
       ⨆ I : Finset ℝ, liminf (fun _n : ℕ => ⨆ h ∈ I, ∫⁻ x, ENNReal.ofReal
         (max ‖(LinearMap.id : cadlagLInf (Icc (0 : ℝ) 1) →ₗ[ℝ] cadlagLInf (Icc (0 : ℝ) 1))
           (x • cadlagOne - h • cadlagOne)‖ 0) ∂gaussianReal h 1) atTop :=
-  minimax_skorokhod_supNorm (P := fun (_ : ℕ) (h : ℝ) => gaussianReal h 1)
+  minimax_skorokhod_supNorm (a := 0) (b := 1) (𝒳 := fun _ => ℝ)
+    (ℓ₀ := fun t => max t 0) (μ := gaussianReal 0 1)
+    (P := fun (_ : ℕ) (h : ℝ) => gaussianReal h 1)
     (κ := fun _ h => h • cadlagOne) (r := fun _ => LinearMap.id)
     (T := fun _ x => x • cadlagOne) (G := fun ω : ℝ => ω • cadlagOne)
     (fun _ _ => inferInstance) asymptoticallyNormal_gaussianShift
@@ -660,7 +665,7 @@ example :
       have : (fun x : ℝ => ((LinearMap.id : cadlagLInf (Icc (0 : ℝ) 1) →ₗ[ℝ] _)
           (x • cadlagOne - (0 : ℝ) • cadlagOne) : LInf (Icc (0 : ℝ) 1)) t) = fun x => x := by
         funext x
-        simp [lp.coeFn_smul, cadlagOne_apply]
+        simp [cadlagOne_apply]
       rw [this]
       exact measurable_id)
     (fun a b hab => max_le_max hab le_rfl)
@@ -684,7 +689,7 @@ example (hrep : SkorokhodDualRepresentation 0 1) :
       have : (fun x : ℝ => ((x • cadlagOne : cadlagLInf (Icc (0 : ℝ) 1)) :
           LInf (Icc (0 : ℝ) 1)) t) = fun x => x := by
         funext x
-        simp [lp.coeFn_smul, cadlagOne_apply]
+        simp [cadlagOne_apply]
       rw [this]
       exact measurable_id)
     subconvex_norm

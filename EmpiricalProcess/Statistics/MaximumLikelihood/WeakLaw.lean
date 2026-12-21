@@ -18,17 +18,17 @@ moment, and not even absolute continuity of `P₀` with respect to `Pₙ = pₙ 
   point where `p₀, pₙ > 0` outside a measurable set `Bₙ`, `n P₀(Bₙ ∪ {pₙ = 0}) → 0`, the
   likelihood deficit and `(ℙₙ gₙ)⁺` are `O*_P(aₙ²)`, and (D) holds at `aₙ`, then
   `h(p₀, p̂ₙ) = O*_P(aₙ)`.
-* `outerBigO_hdist_weakLaw`: **weak-law form.** With the extended log tail `Tₙ = extTail p₀ pₙ`
+* `outerBigO_hdist_of_weakLawTruncation`: **weak-law form.** With the extended log tail `Tₙ = extTail p₀ pₙ`
   (`⊤` on the singular set `{p₀ > 0 = pₙ}`, `log(p₀/pₙ)` on `{p₀ > 4pₙ > 0}`, `0` elsewhere),
   condition (W) (`WeakLawTruncation`): thresholds `Lₙ ∈ [0, ∞]` with `n P₀(Tₙ > Lₙ) → 0` and
   `P₀[Tₙ 1{Tₙ ≤ Lₙ}] ≤ M aₙ²` eventually; together with `h(p₀, pₙ) ≤ D aₙ`, `n^{-1/2} ≤ c aₙ`, a
   likelihood deficit `O*_P(aₙ²)` and (D), `h(p₀, p̂ₙ) = O*_P(aₙ)`.
-* `weakLawTruncation_of_firstMoment`: the first-moment log tail
+* `weakLawTruncation_of_firstLogTail`: the first-moment log tail
   `P₀[log(p₀/pₙ); p₀ > 4pₙ] ≤ M aₙ²` plus `P₀(pₙ = 0) = 0` gives (W) with `Lₙ = ⊤`;
   `firstLogTail_le_of_sqLogTail`: the squared log tail bounds the first-moment one.
-* `outerBigO_hdist_firstMoment`, and the sieve-MLE forms at `aₙ = max(δₙ, n^{-1/2})`:
-  `outerBigO_hdist_sieveMLE_weakLaw` (with `_of_powerEnvelope`, `_of_wholeSieve`) and
-  `outerBigO_hdist_sieveMLE_firstMoment`.
+* `outerBigO_hdist_of_firstLogTail`, and the sieve-MLE forms at `aₙ = max(δₙ, n^{-1/2})`:
+  `outerBigO_hdist_sieveMLE_of_weakLawTruncation` (with `_of_powerEnvelope`, `_of_wholeSieve`) and
+  `outerBigO_hdist_sieveMLE_of_firstLogTail`.
 
 ## Proof idea
 
@@ -163,7 +163,7 @@ theorem outerBigO_sampleMean_of_nonneg {Ω : Type*} [MeasurableSpace Ω] {Pr : M
       rw [sampleMean, ENNReal.ofReal_mul (inv_nonneg.2 hn0.le),
         ENNReal.ofReal_sum_of_nonneg fun i _ ↦ hf0 n _]
     simp_rw [hpt]
-    rw [lintegral_const_mul _ hs', lintegral_finset_sum _ fun i _ ↦ hmi i]
+    rw [lintegral_const_mul _ hs', lintegral_finsetSum _ fun i _ ↦ hmi i]
     have hi : ∀ i : Fin n, ∫⁻ ω, ENNReal.ofReal (f n (X i ω)) ∂Pr =
         ∫⁻ x, ENNReal.ofReal (f n x) ∂P := by
       intro i
@@ -194,26 +194,37 @@ theorem outerBigO_sampleMean_of_nonneg {Ω : Type*} [MeasurableSpace Ω] {Pr : M
 
 /-! ### The truncated log tail -/
 
+/-- Extended log tail at cutoff c, for the weak-law variant of VW (2023),
+Theorem 3.4.12, p. 443. At c = 4 this is extTail. -/
+noncomputable def logTailAt (c : ℝ) (p q : 𝒳 → ℝ≥0) (x : 𝒳) : ℝ≥0∞ :=
+  if 0 < p x ∧ q x = 0 then ⊤
+  else if c * (q x : ℝ) < p x then ENNReal.ofReal (logRatio p q x) else 0
+
 /-- The extended log tail: `⊤` where `p₀ > 0 = q`, `log(p₀/q)` where `p₀ > 4q > 0`, and `0`
 otherwise. -/
 noncomputable def extTail (p₀ q : 𝒳 → ℝ≥0) (x : 𝒳) : ℝ≥0∞ :=
-  if 0 < p₀ x ∧ q x = 0 then ⊤
-  else if 4 * (q x : ℝ) < p₀ x then ENNReal.ofReal (logRatio p₀ q x) else 0
+  logTailAt 4 p₀ q x
 
 /-- The truncated tail `T 1{T ≤ L}`. -/
 noncomputable def truncTail (p₀ q : 𝒳 → ℝ≥0) (L : ℝ≥0∞) (x : 𝒳) : ℝ≥0∞ :=
   if extTail p₀ q x ≤ L then extTail p₀ q x else 0
+
+/-- The truncation condition from the weak-law version of VW (2023), Theorem 3.4.12,
+p. 443, at arbitrary fixed cutoff c. The condition at 4 is WeakLawTruncation. -/
+def WeakLawTruncationAt (c : ℝ) (μ : Measure 𝒳) (p : 𝒳 → ℝ≥0) (q : ℕ → 𝒳 → ℝ≥0) (a : ℕ → ℝ) : Prop :=
+  ∃ L : ℕ → ℝ≥0∞, ∃ M : ℝ,
+    (∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ n ≥ N,
+      (n : ℝ≥0∞) * law μ p {x | L n < logTailAt c p (q n) x} ≤ ENNReal.ofReal ε) ∧
+    ∃ N : ℕ, ∀ n ≥ N,
+      ∫⁻ x, (if logTailAt c p (q n) x ≤ L n then logTailAt c p (q n) x else 0)
+        ∂law μ p ≤ ENNReal.ofReal (M * a n ^ 2)
 
 /-- Condition (W), the weak-law truncation of the log tail at the rates `aₙ`: thresholds
 `Lₙ ∈ [0, ∞]` and a constant `M` with `n P₀(Tₙ > Lₙ) → 0` and, eventually,
 `P₀[Tₙ 1{Tₙ ≤ Lₙ}] ≤ M aₙ²`, where `Tₙ = extTail p₀ pₙ`. -/
 def WeakLawTruncation (μ : Measure 𝒳) (p₀ : 𝒳 → ℝ≥0) (pn : ℕ → 𝒳 → ℝ≥0) (a : ℕ → ℝ) :
     Prop :=
-  ∃ L : ℕ → ℝ≥0∞, ∃ M : ℝ,
-    (∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ n ≥ N,
-      (n : ℝ≥0∞) * law μ p₀ {x | L n < extTail p₀ (pn n) x} ≤ ENNReal.ofReal ε) ∧
-    ∃ N : ℕ, ∀ n ≥ N,
-      ∫⁻ x, truncTail p₀ (pn n) (L n) x ∂(law μ p₀) ≤ ENNReal.ofReal (M * a n ^ 2)
+  WeakLawTruncationAt 4 μ p₀ pn a
 
 /-- The first-moment log tail `∫ p₀ log(p₀/q) 1{p₀ > 4q} dμ` (Lean's `log(p₀/0) = 0`). -/
 noncomputable def firstLogTail (μ : Measure 𝒳) (p₀ q : 𝒳 → ℝ≥0) : ℝ≥0∞ :=
@@ -236,8 +247,8 @@ theorem measurable_extTail (hp₀ : Measurable p₀) (hq : Measurable q) :
     Measurable (extTail p₀ q) := by
   have hp₀r := measurable_coe_nnreal_real.comp hp₀
   have hqr := measurable_coe_nnreal_real.comp hq
-  exact Measurable.ite ((measurableSet_lt measurable_const hp₀).inter
-      (measurableSet_eq_fun hq measurable_const)) measurable_const
+  exact Measurable.ite ((measurableSet_lt (measurable_const (a := 0)) hp₀).inter
+      (measurableSet_eq_fun hq (measurable_const (a := 0)))) measurable_const
     (Measurable.ite (measurableSet_lt (measurable_const.mul hqr) hp₀r)
       (measurable_logRatio hp₀ hq).ennreal_ofReal measurable_const)
 
@@ -285,6 +296,7 @@ theorem log_div_le_dev {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (h : a ≤ 4 * b) :
   rw [hl]
   nlinarith
 
+omit [MeasurableSpace 𝒳] in
 /-- Off `{p₀ > 4q, T > L}`, where `p₀, q > 0`: `log(p₀/q) ≤ 2w + 4w² + τ`. -/
 theorem logRatio_le_dev (L : ℝ≥0∞) {x : 𝒳} (hp : 0 < p₀ x) (hq : 0 < q x)
     (hL : extTail p₀ q x ≤ L) :
@@ -292,10 +304,11 @@ theorem logRatio_le_dev (L : ℝ≥0∞) {x : 𝒳} (hp : 0 < p₀ x) (hq : 0 < 
       truncLogTail p₀ q L x := by
   unfold sqrtRatioDev truncLogTail
   by_cases h4 : 4 * (q x : ℝ) < p₀ x
-  · rw [if_pos h4, if_pos ⟨h4, hL⟩]; simp
-  · rw [if_neg h4, if_neg (fun h ↦ h4 h.1), add_zero]
+  · rw [ite_eq_left h4, ite_eq_left ⟨h4, hL⟩]; simp
+  · rw [ite_eq_right h4, ite_eq_right (fun h ↦ h4 h.1), add_zero]
     exact log_div_le_dev (by exact_mod_cast hp) (by exact_mod_cast hq) (not_lt.1 h4)
 
+omit [MeasurableSpace 𝒳] in
 theorem truncLogTail_nonneg (L : ℝ≥0∞) (x : 𝒳) : 0 ≤ truncLogTail p₀ q L x := by
   unfold truncLogTail
   split_ifs with h
@@ -305,11 +318,12 @@ theorem truncLogTail_nonneg (L : ℝ≥0∞) (x : 𝒳) : 0 ≤ truncLogTail p�
     · exact Real.log_nonneg (by rw [le_div_iff₀ hq]; linarith [h.1])
   · exact le_rfl
 
+omit [MeasurableSpace 𝒳] in
 theorem ofReal_truncLogTail_le (L : ℝ≥0∞) (x : 𝒳) :
     ENNReal.ofReal (truncLogTail p₀ q L x) ≤ truncTail p₀ q L x := by
   unfold truncLogTail truncTail
   split_ifs with h1 h2
-  · unfold extTail
+  · unfold extTail logTailAt
     split_ifs with h3 h4
     · exact le_top
     · exact le_rfl
@@ -318,6 +332,7 @@ theorem ofReal_truncLogTail_le (L : ℝ≥0∞) (x : 𝒳) :
   · simp
   · simp
 
+omit [MeasurableSpace 𝒳] in
 /-- `p₀ w² ≤ (√p₀ − √q)²`. -/
 theorem mul_sqrtRatioDev_sq_le (x : 𝒳) :
     (p₀ x : ℝ) * sqrtRatioDev p₀ q x ^ 2 ≤ (Real.sqrt (p₀ x) - Real.sqrt (q x)) ^ 2 := by
@@ -336,6 +351,7 @@ theorem mul_sqrtRatioDev_sq_le (x : 𝒳) :
   refine le_of_eq ?_
   linear_combination (-2 * s * y + y ^ 2 * (s * s⁻¹ + 1)) * hu
 
+omit [MeasurableSpace 𝒳] in
 /-- `p₀ w ≤ ((√p₀ − √q)² + (p₀ − q))/2`. -/
 theorem mul_sqrtRatioDev_le (x : 𝒳) :
     (p₀ x : ℝ) * sqrtRatioDev p₀ q x ≤
@@ -433,8 +449,8 @@ theorem law_zero_le_of_truncTail (hp₀ : IsProbDensity μ p₀) (hq : Measurabl
   have hT := measurable_extTail hp₀.measurable hq
   have hB : MeasurableSet {x | L < extTail p₀ q x} := measurableSet_lt measurable_const hT
   have hSg : MeasurableSet {x | 0 < p₀ x ∧ q x = 0} :=
-    (measurableSet_lt measurable_const hp₀.measurable).inter
-      (measurableSet_eq_fun hq measurable_const)
+    (measurableSet_lt (measurable_const (a := 0)) hp₀.measurable).inter
+      (measurableSet_eq_fun hq (measurable_const (a := 0)))
   have hz : MeasurableSet {x | p₀ x = 0} := measurableSet_eq_fun hp₀.measurable measurable_const
   have h0 : law μ p₀ {x | p₀ x = 0} = 0 := by
     rw [law_apply _ _ hz]
@@ -452,10 +468,10 @@ theorem law_zero_le_of_truncTail (hp₀ : IsProbDensity μ p₀) (hq : Measurabl
       by_cases hx : x ∈ {x | 0 < p₀ x ∧ q x = 0} \ {x | L < extTail p₀ q x}
       · rw [indicator_of_mem hx]
         have hTx : extTail p₀ q x = ⊤ := by
-          unfold extTail; rw [if_pos (show 0 < p₀ x ∧ q x = 0 from hx.1)]
+          unfold extTail logTailAt; rw [ite_eq_left (show 0 < p₀ x ∧ q x = 0 from hx.1)]
         have hTL : extTail p₀ q x ≤ L := not_lt.1 hx.2
         unfold truncTail
-        rw [if_pos hTL, hTx]
+        rw [ite_eq_left hTL, hTx]
       · rw [indicator_of_notMem hx]; exact zero_le
     rw [ENNReal.top_mul hne] at hle
     exact hfin (top_le_iff.1 hle)
@@ -510,6 +526,7 @@ section WeakLaw
 variable {μ : Measure 𝒳} {Ω : Type*} [MeasurableSpace Ω] {Pr : Measure Ω} {X : ℕ → Ω → 𝒳}
   {p₀ : 𝒳 → ℝ≥0} {S : ℕ → Set (𝒳 → ℝ≥0)} {phat : ℕ → Ω → 𝒳 → ℝ≥0} {a : ℕ → ℝ}
 
+omit [MeasurableSpace 𝒳] [MeasurableSpace Ω] in
 theorem sampleMean_dev (X : ℕ → Ω → 𝒳) (n : ℕ) (f h k : 𝒳 → ℝ) (ω : Ω) :
     sampleMean X n (fun x ↦ 2 * f x + 4 * h x + k x) ω =
       2 * sampleMean X n f ω + 4 * sampleMean X n h ω + sampleMean X n k ω := by
@@ -519,7 +536,7 @@ theorem sampleMean_dev (X : ℕ → Ω → 𝒳) (n : ℕ) (f h k : 𝒳 → ℝ
 /-- **Weak-law rate theorem** (see the module docstring): under (W) at the rates `aₙ`,
 `h(p₀, pₙ) ≤ D aₙ`, `n^{-1/2} ≤ c aₙ`, a likelihood deficit `O*_P(aₙ²)` and (D),
 `h(p₀, p̂ₙ) = O*_P(aₙ)`. No absolute continuity and no second log moment are assumed. -/
-theorem outerBigO_hdist_weakLaw (hM : IIDDensityModel μ Pr X p₀)
+theorem outerBigO_hdist_of_weakLawTruncation (hM : IIDDensityModel μ Pr X p₀)
     (hS : ∀ n, ∀ p ∈ S n, IsProbDensity μ p) (hphat : ∀ n ω, phat n ω ∈ S n)
     (ha : ∃ N, ∀ n ≥ N, 0 < a n) {pn : ℕ → 𝒳 → ℝ≥0} (hpn : ∀ n, IsProbDensity μ (pn n))
     {c D : ℝ} (hD0 : 0 ≤ D) (hsqrt : ∃ N : ℕ, ∀ n ≥ N, (Real.sqrt n)⁻¹ ≤ c * a n)
@@ -644,7 +661,7 @@ theorem outerBigO_hdist_weakLaw (hM : IIDDensityModel μ Pr X p₀)
 
 /-- **(First moment ⇒ (W)).** A first-moment log tail `≤ M aₙ²` and `P₀(pₙ = 0) = 0`
 (eventually) give (W) with `Lₙ = ⊤`. -/
-theorem weakLawTruncation_of_firstMoment (hp₀ : IsProbDensity μ p₀) {pn : ℕ → 𝒳 → ℝ≥0}
+theorem weakLawTruncation_of_firstLogTail (hp₀ : IsProbDensity μ p₀) {pn : ℕ → 𝒳 → ℝ≥0}
     (hpn : ∀ n, Measurable (pn n)) {M : ℝ}
     (hfirst : ∃ N, ∀ n ≥ N, firstLogTail μ p₀ (pn n) ≤ ENNReal.ofReal (M * a n ^ 2))
     (hac : ∃ N, ∀ n ≥ N, law μ p₀ {x | pn n x = 0} = 0) :
@@ -668,8 +685,8 @@ theorem weakLawTruncation_of_firstMoment (hp₀ : IsProbDensity μ p₀) {pn : �
           (if 4 * (pn n x : ℝ) < p₀ x then logRatio p₀ (pn n) x else 0) ∂(law μ p₀) := by
         refine lintegral_congr_ae ?_
         filter_upwards [hnull] with x hx
-        simp only [truncTail, le_top, ↓reduceIte, extTail]
-        rw [if_neg fun h ↦ hx h.2]
+        simp only [truncTail, le_top, ↓reduceIte, extTail, logTailAt]
+        rw [ite_eq_right fun h ↦ hx h.2]
         split_ifs <;> simp
     _ = firstLogTail μ p₀ (pn n) := by
         rw [lintegral_law hp₀.measurable hgm, firstLogTail]
@@ -692,7 +709,7 @@ theorem weakLawTruncation_of_sqLogTail (hp₀ : IsProbDensity μ p₀) {pn : ℕ
   obtain ⟨N₁, hN₁⟩ := ha
   obtain ⟨N₂, hN₂⟩ := happrox
   obtain ⟨N₃, hN₃⟩ := htail
-  refine weakLawTruncation_of_firstMoment hp₀ hpn (M := m + D ^ 2)
+  refine weakLawTruncation_of_firstLogTail hp₀ hpn (M := m + D ^ 2)
     ⟨max (max N₁ N₂) N₃, fun n hn ↦ ?_⟩ hac
   have hn' := hn
   simp only [ge_iff_le, max_le_iff] at hn'
@@ -705,9 +722,9 @@ theorem weakLawTruncation_of_sqLogTail (hp₀ : IsProbDensity μ p₀) {pn : ℕ
     _ = ENNReal.ofReal ((m + D ^ 2) * a n ^ 2) := by
         rw [← ENNReal.ofReal_add (by positivity) (sq_nonneg _)]; ring_nf
 
-/-- **First-moment rate theorem**: as `outerBigO_hdist_weakLaw`, with (W) replaced by a
+/-- **First-moment rate theorem**: as `outerBigO_hdist_of_weakLawTruncation`, with (W) replaced by a
 first-moment log tail `≤ M aₙ²` and eventual absolute continuity `P₀(pₙ = 0) = 0`. -/
-theorem outerBigO_hdist_firstMoment (hM : IIDDensityModel μ Pr X p₀)
+theorem outerBigO_hdist_of_firstLogTail (hM : IIDDensityModel μ Pr X p₀)
     (hS : ∀ n, ∀ p ∈ S n, IsProbDensity μ p) (hphat : ∀ n ω, phat n ω ∈ S n)
     (ha : ∃ N, ∀ n ≥ N, 0 < a n) {pn : ℕ → 𝒳 → ℝ≥0} (hpn : ∀ n, IsProbDensity μ (pn n))
     {c D M : ℝ} (hD0 : 0 ≤ D) (hsqrt : ∃ N : ℕ, ∀ n ≥ N, (Real.sqrt n)⁻¹ ≤ c * a n)
@@ -718,8 +735,8 @@ theorem outerBigO_hdist_firstMoment (hM : IIDDensityModel μ Pr X p₀)
       fun n ↦ a n ^ 2)
     (hD : AnnularTailCondition μ p₀ S a) :
     OuterBigO Pr (fun n ω ↦ hdist μ p₀ (phat n ω)) a :=
-  outerBigO_hdist_weakLaw hM hS hphat ha hpn hD0 hsqrt happrox
-    (weakLawTruncation_of_firstMoment hM.density (fun n ↦ (hpn n).measurable) hfirst hac)
+  outerBigO_hdist_of_weakLawTruncation hM hS hphat ha hpn hD0 hsqrt happrox
+    (weakLawTruncation_of_firstLogTail hM.density (fun n ↦ (hpn n).measurable) hfirst hac)
     hdef hD
 
 /-! ### Sieve maximum likelihood at `aₙ = max(δₙ, n^{-1/2})` -/
@@ -727,7 +744,7 @@ theorem outerBigO_hdist_firstMoment (hM : IIDDensityModel μ Pr X p₀)
 /-- The sieve-MLE rate theorem in weak-law form: `h(p₀, pₙ) ≤ D δₙ`, (W) at
 `aₙ = max(δₙ, n^{-1/2})`, a likelihood deficit `O*_P(δₙ²)` and (D) give
 `h(p₀, p̂ₙ) = O*_P(aₙ)`. -/
-theorem outerBigO_hdist_sieveMLE_weakLaw (hM : IIDDensityModel μ Pr X p₀)
+theorem outerBigO_hdist_sieveMLE_of_weakLawTruncation (hM : IIDDensityModel μ Pr X p₀)
     (hS : ∀ n, ∀ p ∈ S n, IsProbDensity μ p) (hphat : ∀ n ω, phat n ω ∈ S n)
     {pn : ℕ → 𝒳 → ℝ≥0} (hpn : ∀ n, IsProbDensity μ (pn n)) {δ : ℕ → ℝ}
     (hδ : ∀ n, 0 ≤ δ n) {D : ℝ} (hD0 : 0 ≤ D)
@@ -738,7 +755,7 @@ theorem outerBigO_hdist_sieveMLE_weakLaw (hM : IIDDensityModel μ Pr X p₀)
     (hD : AnnularTailCondition μ p₀ S (mleRate δ)) :
     OuterBigO Pr (fun n ω ↦ hdist μ p₀ (phat n ω)) (mleRate δ) := by
   have hδa : ∀ n, δ n ≤ mleRate δ n := fun n ↦ le_max_left _ _
-  refine outerBigO_hdist_weakLaw hM hS hphat ⟨1, fun _ hn ↦ rate_pos_of_le hn⟩ hpn
+  refine outerBigO_hdist_of_weakLawTruncation hM hS hphat ⟨1, fun _ hn ↦ rate_pos_of_le hn⟩ hpn
     (c := 1) hD0 ⟨0, fun n _ ↦ by rw [one_mul]; exact le_max_right _ _⟩ ?_ hW
     (hdef.rate_mono ⟨0, fun n _ ↦ pow_le_pow_left₀ (hδ n) (hδa n) 2⟩) hD
   obtain ⟨N, hN⟩ := happrox
@@ -746,7 +763,7 @@ theorem outerBigO_hdist_sieveMLE_weakLaw (hM : IIDDensityModel μ Pr X p₀)
     (ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_left (hδa n) hD0))⟩
 
 /-- The weak-law sieve-MLE theorem under the power envelope (H). -/
-theorem outerBigO_hdist_sieveMLE_weakLaw_of_powerEnvelope (hM : IIDDensityModel μ Pr X p₀)
+theorem outerBigO_hdist_sieveMLE_of_weakLawTruncation_of_powerEnvelope (hM : IIDDensityModel μ Pr X p₀)
     (hS : ∀ n, ∀ p ∈ S n, IsProbDensity μ p) (hphat : ∀ n ω, phat n ω ∈ S n)
     {pn : ℕ → 𝒳 → ℝ≥0} (hpn : ∀ n, IsProbDensity μ (pn n)) {δ : ℕ → ℝ}
     (hδ : ∀ n, 0 ≤ δ n) {D : ℝ} (hD0 : 0 ≤ D)
@@ -756,11 +773,11 @@ theorem outerBigO_hdist_sieveMLE_weakLaw_of_powerEnvelope (hM : IIDDensityModel 
       fun n ↦ δ n ^ 2)
     (hH : PowerEnvelopeCondition μ p₀ S (mleRate δ)) :
     OuterBigO Pr (fun n ω ↦ hdist μ p₀ (phat n ω)) (mleRate δ) :=
-  outerBigO_hdist_sieveMLE_weakLaw hM hS hphat hpn hδ hD0 happrox hW hdef
+  outerBigO_hdist_sieveMLE_of_weakLawTruncation hM hS hphat hpn hδ hD0 happrox hW hdef
     (annularTail_of_powerEnvelope ⟨1, fun _ hn ↦ rate_pos_of_le hn⟩ hH)
 
 /-- The weak-law sieve-MLE theorem under the whole-sieve bound (G). -/
-theorem outerBigO_hdist_sieveMLE_weakLaw_of_wholeSieve (hM : IIDDensityModel μ Pr X p₀)
+theorem outerBigO_hdist_sieveMLE_of_weakLawTruncation_of_wholeSieve (hM : IIDDensityModel μ Pr X p₀)
     (hS : ∀ n, ∀ p ∈ S n, IsProbDensity μ p) (hphat : ∀ n ω, phat n ω ∈ S n)
     {pn : ℕ → 𝒳 → ℝ≥0} (hpn : ∀ n, IsProbDensity μ (pn n)) {δ : ℕ → ℝ}
     (hδ : ∀ n, 0 ≤ δ n) {D : ℝ} (hD0 : 0 ≤ D)
@@ -770,12 +787,12 @@ theorem outerBigO_hdist_sieveMLE_weakLaw_of_wholeSieve (hM : IIDDensityModel μ 
       fun n ↦ δ n ^ 2)
     (hG : WholeSieveCondition μ S (mleRate δ)) :
     OuterBigO Pr (fun n ω ↦ hdist μ p₀ (phat n ω)) (mleRate δ) :=
-  outerBigO_hdist_sieveMLE_weakLaw_of_powerEnvelope hM hS hphat hpn hδ hD0 happrox hW hdef
+  outerBigO_hdist_sieveMLE_of_weakLawTruncation_of_powerEnvelope hM hS hphat hpn hδ hD0 happrox hW hdef
     (powerEnvelope_of_wholeSieve ⟨1, fun _ hn ↦ rate_pos_of_le hn⟩ hG)
 
 /-- The sieve-MLE theorem with a first-moment log tail `≤ M δₙ²` (`M ≥ 0`) and eventual
 absolute continuity in place of the squared log tail. -/
-theorem outerBigO_hdist_sieveMLE_firstMoment (hM : IIDDensityModel μ Pr X p₀)
+theorem outerBigO_hdist_sieveMLE_of_firstLogTail (hM : IIDDensityModel μ Pr X p₀)
     (hS : ∀ n, ∀ p ∈ S n, IsProbDensity μ p) (hphat : ∀ n ω, phat n ω ∈ S n)
     {pn : ℕ → 𝒳 → ℝ≥0} (hpn : ∀ n, IsProbDensity μ (pn n)) {δ : ℕ → ℝ}
     (hδ : ∀ n, 0 ≤ δ n) {D M : ℝ} (hD0 : 0 ≤ D) (hM0 : 0 ≤ M)
@@ -786,8 +803,8 @@ theorem outerBigO_hdist_sieveMLE_firstMoment (hM : IIDDensityModel μ Pr X p₀)
       fun n ↦ δ n ^ 2)
     (hD : AnnularTailCondition μ p₀ S (mleRate δ)) :
     OuterBigO Pr (fun n ω ↦ hdist μ p₀ (phat n ω)) (mleRate δ) := by
-  refine outerBigO_hdist_sieveMLE_weakLaw hM hS hphat hpn hδ hD0 happrox
-    (weakLawTruncation_of_firstMoment hM.density (fun n ↦ (hpn n).measurable) (M := M) ?_ hac)
+  refine outerBigO_hdist_sieveMLE_of_weakLawTruncation hM hS hphat hpn hδ hD0 happrox
+    (weakLawTruncation_of_firstLogTail hM.density (fun n ↦ (hpn n).measurable) (M := M) ?_ hac)
     hdef hD
   obtain ⟨N, hN⟩ := hfirst
   exact ⟨N, fun n hn ↦ (hN n hn).trans (ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_left

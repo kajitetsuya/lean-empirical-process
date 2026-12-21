@@ -89,14 +89,13 @@ namespace EmpiricalProcess
 /-- The norm of a real normed space satisfies `IsSupNormLike`. -/
 theorem isSupNormLike_enorm {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [MeasurableSpace E] [OpensMeasurableSpace E] : IsSupNormLike (fun x : E => ‖x‖ₑ) where
-  measurable := continuous_enorm.measurable
-  map_zero := enorm_zero
-  add_le x y := enorm_add_le x y
-  neg x := enorm_neg x
+  measurable := continuous_eNorm.measurable
+  map_zero := eNorm_zero
+  add_le x y := eNorm_add_le x y
+  neg x := eNorm_neg x
   add_self x := by
-    rw [← two_smul ℝ x, enorm_smul]
+    rw [← two_smul ℝ x, eNorm_smul]
     congr 1
-    rw [Real.enorm_eq_ofReal_abs, abs_two, ENNReal.ofReal_ofNat]
 
 section Sums
 
@@ -174,8 +173,9 @@ theorem tendsto_measure_lt_of_ae_ne_top {V : Ω → ℝ≥0∞} (hV : Measurable
   intro ε hε
   obtain ⟨K, hK⟩ := (hlim ε hε).exists_forall_of_atTop
   filter_upwards [hc.eventually (Ioi_mem_nhds (ENNReal.natCast_lt_top K))] with n hn
-  exact (measure_mono fun ω (h : c n < V ω) =>
-    (show (K : ℝ≥0∞) < V ω from lt_trans hn h)).trans (hK K le_rfl)
+  refine le_trans (measure_mono ?_) (hK K le_rfl)
+  intro ω h
+  exact lt_trans (show (K : ℝ≥0∞) < c n from hn) (show c n < V ω from h)
 
 end Sums
 
@@ -254,9 +254,10 @@ theorem exists_eventually_measure_lt_maxSum_le (hN : IsSupNormLike N)
     rw [measure_lt_norm_partialSum_sub_eq hN.measurable hZm hZ hid hkn]
     rcases lt_or_ge (n - k) N₂ with hm | hm
     · exact h2 (n - k) (mem_range.2 hm)
-    · refine (measure_mono fun ω (hω : (M₃ : ℝ≥0∞) * s n < N (partialSum Z (n - k) ω)) =>
-        (show (M₂ : ℝ≥0∞) * s (n - k) < N (partialSum Z (n - k) ω) from
-          lt_of_le_of_lt ?_ hω)).trans (hN₂ (n - k) hm)
+    · refine le_trans (measure_mono ?_) (hN₂ (n - k) hm)
+      intro ω hω
+      simp only [Set.mem_ofPred_eq] at hω ⊢
+      refine lt_of_le_of_lt ?_ hω
       exact mul_le_mul' (by exact_mod_cast le_max_left M₂ 1) (hsmono (Nat.sub_le n k))
   have hott := ottaviani hN hZm hZ n ((M₁ : ℝ≥0∞) * s n) ((M₃ : ℝ≥0∞) * s n)
   have hlam : (M₁ : ℝ≥0∞) * s n + (M₃ : ℝ≥0∞) * s n = ((M₁ + M₃ : ℝ≥0) : ℝ≥0∞) * s n := by
@@ -311,7 +312,9 @@ theorem exists_eventually_sq_mul_measure_lt_le (hN : IsSupNormLike N)
     intro n hn
     set x := (a : ℝ≥0∞) * ENNReal.ofReal √(n : ℝ)
     have hmax : μ {ω | x < maxTerm N Z n ω} ≤ 4⁻¹ := by
-      refine (measure_mono fun ω (hω : x < maxTerm N Z n ω) => ?_).trans (hN₀ n hn)
+      refine le_trans (measure_mono ?_) (hN₀ n hn)
+      intro ω hω
+      change x < maxTerm N Z n ω at hω
       show (M : ℝ≥0∞) * ENNReal.ofReal √(n : ℝ) < maxSum N Z n ω
       have hx : x = 2 * ((M' : ℝ≥0∞) * ENNReal.ofReal √(n : ℝ)) := by
         simp only [x, a]; push_cast; ring
@@ -1051,7 +1054,7 @@ theorem enorm_empProcLInf_eq {P : Measure 𝒳} {𝓕 : Set (𝒳 → ℝ)} {G :
     ‖empProcLInf P hGi hG y‖ₑ = empProcSup P 𝓕 y := by
   have hle := empProcSup_le_enorm_empProcLInf subset_rfl hGi hG y
   refine le_antisymm ?_ hle
-  have hne : empProcSup P 𝓕 y ≠ ⊤ := ne_top_of_le_ne_top enorm_ne_top hle
+  have hne : empProcSup P 𝓕 y ≠ ⊤ := ne_top_of_le_ne_top eNorm_ne_top hle
   rw [← ofReal_norm, ← ENNReal.ofReal_toReal hne]
   refine ENNReal.ofReal_le_ofReal (lp.norm_le_of_forall_le ENNReal.toReal_nonneg fun f => ?_)
   rw [empProcLInf_apply, Real.norm_eq_abs, ← ENNReal.ofReal_le_iff_le_toReal hne]
@@ -1113,11 +1116,11 @@ theorem tendsto_lintegral_enorm_empProcLInf_rpow (hX : ∀ i, Measurable (X i))
     have hpt : ∀ ω, supNorm (Z 0 ω) ≤ ‖G (X 0 ω)‖ₑ + c := fun ω => by
       refine iSup_le fun h => (enorm_sub_integral_le hGi (hG𝓖 h h.2) (X 0 ω)).trans ?_
       refine ENNReal.ofReal_add_le.trans (add_le_add ?_ ?_)
-      · rw [Real.enorm_eq_ofReal_abs]; exact ENNReal.ofReal_le_ofReal (le_abs_self _)
+      · rw [Real.eNorm_eq_ofReal_abs]; exact ENNReal.ofReal_le_ofReal (le_abs_self _)
       · show _ ≤ ‖∫ y, G y ∂P‖ₑ
-        rw [Real.enorm_eq_ofReal_abs]; exact ENNReal.ofReal_le_ofReal (le_abs_self _)
+        rw [Real.eNorm_eq_ofReal_abs]; exact ENNReal.ofReal_le_ofReal (le_abs_self _)
     have hGX : AEMeasurable (fun z => ‖G z‖ₑ ^ p) (μ.map (X 0)) :=
-      hGi.1.aemeasurable.enorm.pow_const p
+      hGi.1.aemeasurable.eNorm.pow_const p
     have hint : ∫⁻ ω, ‖G (X 0 ω)‖ₑ ^ p ∂μ ≠ ⊤ := by
       rwa [← lintegral_map' hGX (hX 0).aemeasurable]
     have hGm : AEMeasurable (fun ω => ‖G (X 0 ω)‖ₑ ^ p) μ :=
@@ -1129,7 +1132,7 @@ theorem tendsto_lintegral_enorm_empProcLInf_rpow (hX : ∀ i, Measurable (X i))
       ENNReal.ofNat_ne_top), lintegral_add_right' _ aemeasurable_const, lintegral_const,
       measure_univ, mul_one]
     exact ENNReal.mul_ne_top (ENNReal.rpow_ne_top_of_nonneg (by linarith) ENNReal.ofNat_ne_top)
-      (ENNReal.add_ne_top.2 ⟨hint, ENNReal.rpow_ne_top_of_nonneg hp0.le enorm_ne_top⟩)
+      (ENNReal.add_ne_top.2 ⟨hint, ENNReal.rpow_ne_top_of_nonneg hp0.le eNorm_ne_top⟩)
   -- uniform integrability
   have hUI : Tendsto (fun M : ℝ => limsup (fun n => outerLIntegral μ fun ω =>
       {ω' | M < |‖Y n ω'‖ ^ r|}.indicator (fun ω' => ENNReal.ofReal |‖Y n ω'‖ ^ r|) ω) atTop)
@@ -1215,7 +1218,7 @@ theorem tendsto_lintegral_enorm_empProcLInf_sq (hX : ∀ i, Measurable (X i))
         (fun i : Fin n => X i ω)‖ₑ ^ 2 ∂μ) atTop (𝓝 (∫⁻ z, ‖z‖ₑ ^ 2 ∂ν)) ∧
       ∫⁻ z, ‖z‖ₑ ^ 2 ∂ν < ⊤ := by
   have hGp : ∫⁻ z, ‖G z‖ₑ ^ (2 : ℝ) ∂(μ.map (X 0)) ≠ ⊤ :=
-    (lintegral_rpow_enorm_lt_top_of_eLpNorm_lt_top two_ne_zero ENNReal.ofNat_ne_top
+    (lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top two_ne_zero ENNReal.ofNat_ne_top
       hG2.eLpNorm_lt_top).ne
   have h := tendsto_lintegral_enorm_empProcLInf_rpow hX hind hid hpm hGi hG le_rfl hGp hw
     two_pos le_rfl

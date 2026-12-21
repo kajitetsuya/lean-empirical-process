@@ -186,7 +186,7 @@ private theorem coordVec_wilcoxon_fst (P : Measure ℝ) [IsProbabilityMeasure P]
       Real.sqrt ((n : ℝ) / (m + n)) • coordVec (wilcoxonFn ∘ s)
         (empProcLInfOf P hB fun j : Fin m => canonSample j x) := by
   refine PiLp.ext fun j => ?_
-  simp only [coordVec, PiLp.smul_apply, PiLp.toLp_apply, lp.coeFn_smul, lp.coeFn_sub,
+  simp only [coordVec, PiLp.smul_apply, PiLp.toLp_apply, FunLike.coe_smul, FunLike.coe_sub,
     Pi.smul_apply, Pi.sub_apply, smul_eq_mul, empProcLInfOf_apply, Function.comp_apply,
     coe_wilcoxonFn]
   rw [sqrt_mul_empProc_Iic, wilcoxonRate]
@@ -352,7 +352,7 @@ theorem map_cdf_eq_unifUnitIcc : P.map (cdf P) = unifUnitIcc := by
   change P.real {x | cdf P x ≤ u} = _
   rcases le_or_gt u 0 with hu0 | hu0
   · have h1 : P.real {x | cdf P x ≤ u} = 0 :=
-      le_antisymm ((measureReal_mono fun x (hx : cdf P x ≤ u) => hx.trans hu0).trans
+      le_antisymm ((measureReal_mono (show {x | cdf P x ≤ u} ⊆ {x | cdf P x ≤ 0} from fun _ hx => le_trans hx hu0)).trans
         (measureReal_setOf_cdf_le P le_rfl)) measureReal_nonneg
     have h2 : cdf unifUnitIcc u = 0 :=
       le_antisymm ((cdf unifUnitIcc).mono hu0 |>.trans_eq

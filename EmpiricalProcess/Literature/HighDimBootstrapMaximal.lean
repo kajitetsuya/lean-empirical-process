@@ -150,7 +150,7 @@ lemma bernsteinMoment_of_bounded_of_sq {Y : Fin n → Ω → ℝ} {K v : ℝ} (h
         rw [← pow_add, Nat.sub_add_cancel hm]
       rw [e]
       gcongr
-      rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _)]
+      rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _)]
       exact ENNReal.ofReal_le_ofReal (pow_le_pow_left₀ (abs_nonneg _) hω _)
   have hf : (1 : ℝ) ≤ m ! / 2 := by
     have : (2 : ℝ) ≤ m ! := by
@@ -478,7 +478,7 @@ lemma lintegral_mul_sq_le_of_fourth {X : Fin n → Ω → Fin p → ℝ}
     rw [← integral_add (hi4 i j) (hi4 i k), ← integral_div,
       ofReal_integral_eq_lintegral_ofReal hint (ae_of_all _ fun ω => by positivity)]
     refine lintegral_mono fun ω => ?_
-    rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _)]
+    rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _)]
     refine ENNReal.ofReal_le_ofReal ?_
     rw [sq_abs, mul_pow]
     nlinarith [sq_nonneg (X i ω j ^ 2 - X i ω k ^ 2)]
@@ -511,9 +511,9 @@ lemma lintegral_mul_sq_le_of_lintegral_fourth {X : Fin n → Ω → Fin p → �
     ((n : ℝ≥0∞))⁻¹ * ∑ i, ∫⁻ ω, ‖X i ω j * X i ω k‖ₑ ^ 2 ∂P ≤ ENNReal.ofReal V := by
   have hpt : ∀ x y : ℝ, ‖x * y‖ₑ ^ 2 ≤ 2⁻¹ * (‖x‖ₑ ^ 4 + ‖y‖ₑ ^ 4) := fun x y => by
     have e : ∀ z : ℝ, ‖z‖ₑ ^ 4 = ENNReal.ofReal (z ^ 4) := fun z => by
-      rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _),
+      rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _),
         Even.pow_abs (show Even 4 by decide)]
-    rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), e, e,
+    rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), e, e,
       ← ENNReal.ofReal_add (by positivity) (by positivity),
       show (2 : ℝ≥0∞)⁻¹ = ENNReal.ofReal 2⁻¹ by
         rw [ENNReal.ofReal_inv_of_pos (by norm_num)]; simp,
@@ -548,7 +548,7 @@ lemma lintegral_fourth_le_of_integral {X : Fin n → Ω → Fin p → ℝ}
   have hi : ∀ i, ∫⁻ ω, ‖X i ω j‖ₑ ^ 4 ∂P = ENNReal.ofReal (∫ ω, X i ω j ^ 4 ∂P) := fun i => by
     rw [ofReal_integral_eq_lintegral_ofReal (hi4 i j) (ae_of_all _ fun ω => by positivity)]
     refine lintegral_congr fun ω => ?_
-    rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _),
+    rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _),
       Even.pow_abs (show Even 4 by decide)]
   simp only [hi]
   rw [← ENNReal.ofReal_sum_of_nonneg fun i _ => integral_nonneg fun ω => by positivity,
@@ -613,7 +613,7 @@ theorem measureReal_le_exceedSum_le_chernoff [NeZero p] {X : Fin n → Ω → Fi
       have : 0 ≤ c * ∑ j, rexp (|x j| / B) := by positivity
       linarith
   have hRint : ∀ i, Integrable (fun ω => 1 + c * ∑ j, rexp (|X i ω j| / B)) P := fun i =>
-    (integrable_const 1).add ((integrable_finsetSum _ fun j _ => hE1i i j).const_mul c)
+    (integrable_const 1).add ((integrable_finsetSum Finset.univ fun j _ => hE1i i j).const_mul c)
   have hVint : ∀ i, Integrable (fun ω => rexp (1 / (2 * B) * V i ω)) P := fun i =>
     (hRint i).mono' (by have := hVm i; fun_prop) (ae_of_all _ fun ω => by
       rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]; exact hpt (X i ω))
@@ -623,7 +623,7 @@ theorem measureReal_le_exceedSum_le_chernoff [NeZero p] {X : Fin n → Ω → Fi
           integral_mono (hVint i) (hRint i) fun ω => hpt (X i ω)
       _ = 1 + c * ∑ j, ∫ ω, rexp (|X i ω j| / B) ∂P := by
           rw [integral_add (integrable_const 1)
-            ((integrable_finsetSum _ fun j _ => hE1i i j).const_mul c), integral_const_mul,
+            ((integrable_finsetSum Finset.univ fun j _ => hE1i i j).const_mul c), integral_const_mul,
             integral_finsetSum _ fun j _ => hE1i i j]
           simp
       _ ≤ 1 + c * ∑ _j : Fin p, (2 : ℝ) := by
@@ -675,7 +675,7 @@ lemma truncBias_le_of_exp [NeZero p] (hn : 0 < n) {X : Fin n → Ω → Fin p �
     · rw [Set.indicator_of_notMem (show x ∉ {x : Fin p → ℝ | s < ‖x‖} from hx)]
       positivity
   have hRint : Integrable (fun ω => κ * c * ∑ j, rexp (|X i ω j| / B)) P :=
-    (integrable_finsetSum _ fun j _ => hE1i i j).const_mul _
+    (integrable_finsetSum Finset.univ fun j _ => hE1i i j).const_mul _
   calc ∫ ω, {x : Fin p → ℝ | s < ‖x‖}.indicator f (X i ω) ∂P
       ≤ ∫ ω, κ * c * ∑ j, rexp (|X i ω j| / B) ∂P :=
         integral_mono_of_nonneg (ae_of_all _ fun ω => Set.indicator_nonneg (fun x _ => hf0 x) _)
@@ -732,7 +732,7 @@ lemma one_add_inv_pow_le_exp_one (n : ℕ) : (1 + (n : ℝ)⁻¹) ^ n ≤ rexp 1
   have hn' : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.2 hn.ne'
   calc (1 + (n : ℝ)⁻¹) ^ n ≤ rexp ((n : ℝ)⁻¹) ^ n :=
         pow_le_pow_left₀ (by positivity) (by linarith [Real.add_one_le_exp (n : ℝ)⁻¹]) n
-    _ = rexp 1 := by rw [← Real.exp_nat_mul, mul_inv_cancel₀ hn']
+    _ = rexp 1 := by rw [← Real.exp_natCast_mul, mul_inv_cancel₀ hn']
 
 /-- **The event `{Δ̂ ≤ Δₙ^{E1}(α)}` has probability at least `1 − α` under (E.1) and (M.2)**
 (the library's form of [CCK17], proof of Proposition 4.1, case (E.1), pp. 2343–2344, which
@@ -1549,7 +1549,7 @@ lemma lintegral_sq_le_of_rpow {X : Fin n → Ω → Fin p → ℝ} {B q : ℝ} (
       ((integrable_const 1).add (hE2i i)).const_mul _
     have hpt : ∀ ω, ‖X i ω j‖ₑ ^ 2 ≤ ENNReal.ofReal (B ^ 2 * (1 + (‖X i ω‖ / B) ^ q)) :=
       fun ω => by
-        rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _)]
+        rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _)]
         refine ENNReal.ofReal_le_ofReal ?_
         have h1 : |X i ω j| ^ 2 ≤ ‖X i ω‖ ^ 2 :=
           pow_le_pow_left₀ (abs_nonneg _) (abs_coord_le_norm _ _) 2

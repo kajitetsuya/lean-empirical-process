@@ -34,7 +34,9 @@ theorem measurable_msKernelHess_comp {Ω : Type*} [MeasurableSpace Ω]
     (hX : ∀ i, Measurable (X i)) {Kd : ℝ → ℝ} (hKd : Measurable Kd) (h : ℝ) :
     Measurable (fun ω ↦ msKernelHess Kd h (θ ω) (fun i ↦ X i ω)) := by
   have hw : ∀ i, Measurable fun ω ↦ msKernelWeight Kd h (θ ω) (X i ω) :=
-    fun i ↦ (measurable_msKernelWeight_uncurry hKd h).comp (hθ.prodMk (hX i))
+    fun i ↦ by
+      have hit := (measurable_msKernelWeight_uncurry hKd h).comp (hθ.prodMk (hX i))
+      exact hit
   have hx2 : ∀ i, Measurable fun ω ↦ (X i ω).2.2 :=
     fun i ↦ (measurable_snd.comp measurable_snd).comp (hX i)
   have hrank : ∀ i, Measurable fun ω ↦ innerRankOne (X i ω).2.2 :=
@@ -42,7 +44,7 @@ theorem measurable_msKernelHess_comp {Ω : Type*} [MeasurableSpace Ω]
   change Measurable (fun ω ↦ -((n : ℝ)⁻¹ • ∑ i : Fin n,
     msKernelWeight Kd h (θ ω) (X i ω) • innerRankOne (X i ω).2.2))
   exact ((measurable_const : Measurable fun _ : Ω ↦ (n : ℝ)⁻¹).smul
-    (Finset.measurable_sum _ fun i _ ↦ (hw i).smul (hrank i))).neg
+    (Finset.measurable_sum Finset.univ fun i _ ↦ (hw i).smul (hrank i))).neg
 
 private theorem continuous_kernelQuadDrift_left (θ : E2) :
     Continuous (fun p : E2 × Bilin ↦ quadDrift p.1 p.2 θ) := by

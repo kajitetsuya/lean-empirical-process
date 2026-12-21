@@ -70,8 +70,9 @@ theorem lpBracketingNumber_comp_le {Q : Measure 𝒳} {e : 𝒳 → 𝒴} (he : 
   refine le_iInf₂ fun n ⟨b, hb⟩ => iInf₂_le_of_le n
     ⟨fun i => ((b i).1 ∘ e, (b i).2 ∘ e), fun i => ?_, ?_⟩ le_rfl
   · obtain ⟨⟨hl, hu, hlp, hup⟩, hle, hsz⟩ := hb.1 i
-    refine ⟨⟨hl.comp he, hu.comp he, hlp.comp_of_map he.aemeasurable,
-      hup.comp_of_map he.aemeasurable⟩, fun x => hle (e x), ?_⟩
+    rw [eLpNorm_map_measure hl.aestronglyMeasurable he.aemeasurable] at hlp
+    rw [eLpNorm_map_measure hu.aestronglyMeasurable he.aemeasurable] at hup
+    refine ⟨⟨hl.comp he, hu.comp he, hlp, hup⟩, fun x => hle (e x), ?_⟩
     have h := eLpNorm_map_measure (p := p) (μ := Q) (hu.sub hl).aestronglyMeasurable
       he.aemeasurable
     simp only [lpBracketSize] at hsz ⊢
@@ -92,8 +93,8 @@ theorem lpBracketingNumber_indicator_le_restrict {Q : Measure 𝒳} {X : Set �
     ⟨fun i => (X.indicator (b i).1, X.indicator (b i).2), fun i => ?_, ?_⟩ le_rfl
   · obtain ⟨⟨hl, hu, hlp, hup⟩, hle, hsz⟩ := hb.1 i
     refine ⟨⟨hl.indicator hX, hu.indicator hX,
-      (memLp_indicator_iff_restrict hX.nullMeasurableSet).2 hlp,
-      (memLp_indicator_iff_restrict hX.nullMeasurableSet).2 hup⟩,
+      by rw [eLpNorm_indicator_eq_eLpNorm_restrict hX.nullMeasurableSet]; exact hlp,
+      by rw [eLpNorm_indicator_eq_eLpNorm_restrict hX.nullMeasurableSet]; exact hup⟩,
       fun x => Set.indicator_le_indicator (hle x), ?_⟩
     simp only [lpBracketSize] at hsz ⊢
     rw [← Set.indicator_sub', eLpNorm_indicator_eq_eLpNorm_restrict hX.nullMeasurableSet]
@@ -222,13 +223,13 @@ theorem log_l2BracketingNumber_convexInter_le_bronstein {P : Measure (ℝ × ℝ
         · rw [indicator_of_notMem (fun h => hzC (hiff.1 h).1),
             indicator_of_notMem (show z ∉ C ∩ X from fun h => hzC h.1)]
       · simp only [indicator_of_notMem hz]
-        exact (indicator_of_notMem (fun h => hz h.2) _).symm
+        exact (indicator_of_notMem (show z ∉ C ∩ X from fun h => hz h.2) _).symm
   have hN : l2BracketingNumber P (ENNReal.ofReal η) 𝒞 ≤
       lpBracketingNumber Q 2 (ENNReal.ofReal η) 𝒦 :=
     calc l2BracketingNumber P (ENNReal.ofReal η) 𝒞
         ≤ lpBracketingNumber P 2 (ENNReal.ofReal η)
             ((fun g => X.indicator g) '' ((fun g => g ∘ φ) '' 𝒦)) :=
-          bracketingNumber_mono_set hsub
+          by rw [l2BracketingNumber_eq_lpBracketingNumber]; exact bracketingNumber_mono_set hsub
       _ ≤ lpBracketingNumber (P.restrict X) 2 (ENNReal.ofReal η) ((fun g => g ∘ φ) '' 𝒦) :=
           lpBracketingNumber_indicator_le_restrict hX 2 _ _
       _ ≤ lpBracketingNumber Q 2 (ENNReal.ofReal η) 𝒦 :=
@@ -387,7 +388,7 @@ theorem isDonskerL2_closedConvex_of_partition (P : Measure (ℝ × ℝ)) [IsProb
     by_cases hz : z ∈ C <;> simp [hz]
   · -- the envelope on a cell
     rw [eLpNorm_indicator_const (hXm k).nullMeasurableSet two_ne_zero ENNReal.ofNat_ne_top,
-      enorm_one, one_mul]
+      eNorm_one, one_mul]
     have hvol : volume (X k) ≤ ENNReal.ofReal (s ^ 2) := by
       refine (measure_mono (hXsq k)).trans_eq ?_
       rw [Measure.volume_eq_prod, Measure.prod_prod, Real.volume_Icc, Real.volume_Icc,

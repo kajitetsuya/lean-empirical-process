@@ -127,8 +127,8 @@ theorem exists_indepSum_of_isTight {ν₁ ν₂ : Measure (LInf T)} [IsProbabili
   have hmap₂ := map_comap_subtype_eq_of_measure_compl hA₂c.measurableSet hνA₂
   set Φ : A₁ × A₂ → LInf T := fun p => a • (p.1 : LInf T) + b • (p.2 : LInf T) with hΦdef
   have hΦc : Continuous Φ :=
-    ((continuous_const_smul a).comp (continuous_subtype_val.comp continuous_fst)).add
-      ((continuous_const_smul b).comp (continuous_subtype_val.comp continuous_snd))
+    ((continuous_const_smul a).comp (continuous_subtypeVal.comp continuous_fst)).add
+      ((continuous_const_smul b).comp (continuous_subtypeVal.comp continuous_snd))
   have hΦ : Measurable Φ := hΦc.measurable
   have hprob : IsProbabilityMeasure ((ν₁S.prod ν₂S).map Φ) :=
     (Measure.isProbabilityMeasure_map_iff hΦ.aemeasurable).2 inferInstance
@@ -143,12 +143,12 @@ theorem exists_indepSum_of_isTight {ν₁ ν₂ : Measure (LInf T)} [IsProbabili
     have hK₂' : IsCompact K₂' :=
       hA₂c.isClosedEmbedding_subtypeVal.isCompact_preimage (hK₂.inter_right hC)
     have hν₁K : ν₁S K₁' = ν₁ K₁ := by
-      rw [hν₁S, (MeasurableEmbedding.subtype_coe hA₁c.measurableSet).comap_apply,
+      rw [hν₁S, (MeasurableEmbedding.subtypeVal hA₁c.measurableSet).comap_apply,
         Subtype.image_preimage_coe, show A₁ ∩ (K₁ ∩ C) = K₁ ∩ C by
           rw [hA₁]; exact inter_eq_right.2 (inter_subset_inter_left C hK₁S)]
       exact measure_inter_conull h₁
     have hν₂K : ν₂S K₂' = ν₂ K₂ := by
-      rw [hν₂S, (MeasurableEmbedding.subtype_coe hA₂c.measurableSet).comap_apply,
+      rw [hν₂S, (MeasurableEmbedding.subtypeVal hA₂c.measurableSet).comap_apply,
         Subtype.image_preimage_coe, show A₂ ∩ (K₂ ∩ C) = K₂ ∩ C by
           rw [hA₂]; exact inter_eq_right.2 (inter_subset_inter_left C hK₂S)]
       exact measure_inter_conull h₂
@@ -177,21 +177,21 @@ theorem exists_indepSum_of_isTight {ν₁ ν₂ : Measure (LInf T)} [IsProbabili
     have hcv := (continuous_coordVec c).measurable
     have hf₁ : Measurable fun x : A₁ => a • coordVec c (x : LInf T) :=
       ((continuous_const_smul a).comp ((continuous_coordVec c).comp
-        continuous_subtype_val)).measurable
+        continuous_subtypeVal)).measurable
     have hf₂ : Measurable fun x : A₂ => b • coordVec c (x : LInf T) :=
       ((continuous_const_smul b).comp ((continuous_coordVec c).comp
-        continuous_subtype_val)).measurable
+        continuous_subtypeVal)).measurable
     have hν₁f : ν₁S.map (fun x : A₁ => a • coordVec c (x : LInf T)) =
         (ν₁.map (coordVec c)).map (a • ·) := by
       conv_rhs => rw [← hmap₁]
-      rw [Measure.map_map hcv measurable_subtype_coe,
-        Measure.map_map (measurable_const_smul a) (hcv.comp measurable_subtype_coe)]
+      rw [Measure.map_map hcv measurable_subtypeVal,
+        Measure.map_map (measurable_const_smul a) (hcv.comp measurable_subtypeVal)]
       rfl
     have hν₂f : ν₂S.map (fun x : A₂ => b • coordVec c (x : LInf T)) =
         (ν₂.map (coordVec c)).map (b • ·) := by
       conv_rhs => rw [← hmap₂]
-      rw [Measure.map_map hcv measurable_subtype_coe,
-        Measure.map_map (measurable_const_smul b) (hcv.comp measurable_subtype_coe)]
+      rw [Measure.map_map hcv measurable_subtypeVal,
+        Measure.map_map (measurable_const_smul b) (hcv.comp measurable_subtypeVal)]
       rfl
     have hcomp : coordVec c ∘ Φ =
         (fun x : EuclideanSpace ℝ (Fin k) × EuclideanSpace ℝ (Fin k) => x.1 + x.2) ∘
@@ -301,7 +301,7 @@ theorem smul_add_smul_mem_setOf_uniformContinuousWrt {ρ : T → T → ℝ} (a b
   obtain ⟨δ₂, hδ₂, h₂⟩ := hv (ε / (2 * (|b| + 1))) (by positivity)
   refine ⟨min δ₁ δ₂, lt_min hδ₁ hδ₂, fun s t hst => ?_⟩
   have e : (a • u + b • v) s - (a • u + b • v) t = a * (u s - u t) + b * (v s - v t) := by
-    simp only [lp.coeFn_add, lp.coeFn_smul, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+    simp only [FunLike.coe_add, FunLike.coe_smul, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
     ring
   have ha : |a| * (ε / (2 * (|a| + 1))) ≤ ε / 2 := by
     rw [mul_div_assoc', div_le_div_iff₀ (by positivity) (by positivity)]

@@ -173,7 +173,7 @@ theorem lipschitzWith_indepLimitMap (a b c : T → S) (U V : LInf T) :
   rw [Real.norm_eq_abs]
   have e : (indepLimitMap a b c U V w - indepLimitMap a b c U V w') t =
       (w (a t) - w' (a t)) - (w (b t) - w' (b t)) * U t - (w (c t) - w' (c t)) * V t := by
-    rw [lp.coeFn_sub, Pi.sub_apply, indepLimitMap_apply, indepLimitMap_apply]
+    rw [FunLike.coe_sub, Pi.sub_apply, indepLimitMap_apply, indepLimitMap_apply]
     ring
   rw [e]
   calc |(w (a t) - w' (a t)) - (w (b t) - w' (b t)) * U t - (w (c t) - w' (c t)) * V t|
@@ -291,7 +291,7 @@ theorem indepBootProc_apply {f' : S → 𝒳 → ℝ} {g' : S → 𝒴 → ℝ} 
     rw [← Real.norm_eq_abs]
     exact norm_integral_le_of_norm_le hI (Eventually.of_forall fun p => by
       rw [Real.norm_eq_abs]; exact hpt s p)
-  simp only [indepBootProc, hb, ↓reduceDIte]
+  simp only [indepBootProc, hb, ↓reduceDIte]; rfl
 
 /-- **The decomposition of `Ẑₙ`** (proof of Theorem 3.9.3, p. 515), in terms of the bootstrap
 process `Ĝₙ` (`indepBootProc`) on a class containing `f_t × g_t`, `f_t × 1` and `1 × g_t`
@@ -564,7 +564,7 @@ theorem ae_weakConv_indepBootZ [Nonempty S] (hS : TotallyBounded (univ : Set S))
       positivity)), eventually_gt_atTop 0] with n hAn hBn hsqn hn x hx
     rw [dist_eq_norm]
     refine lp.norm_le_of_forall_le hε.le fun t => ?_
-    rw [Real.norm_eq_abs, lp.coeFn_sub, Pi.sub_apply, hZb,
+    rw [Real.norm_eq_abs, FunLike.coe_sub, Pi.sub_apply, hZb,
       sqrt_mul_bootIndep_eq hfm hgm hFm hGm hfF hgG hfa hga hfb hgb hfc hgc z hn x t]
     simp only [Φ, indepLimitMap_apply]
     set Xb := indepBootProc f' g' z n x (jf t)
@@ -628,7 +628,9 @@ theorem outerUpperQuantile_mem_Icc {μ : Measure Ω} {K : Ω → ℝ} {α a b : 
     intro t ht
     by_contra h
     push Not at h
-    exact absurd ((measure_mono fun ω (hω : a < K ω) => h.trans hω).trans ht) (not_le.2 ha)
+    refine absurd (le_trans (measure_mono ?_) ht) (not_le.2 ha)
+    intro ω hω
+    exact h.trans (show a < K ω from hω)
   exact ⟨le_csInf ⟨b, hb⟩ hlow, csInf_le ⟨a, hlow⟩ hb⟩
 
 /-- **Convergence of critical values from weak convergence of the statistics** (the step
@@ -655,8 +657,10 @@ theorem tendsto_outerUpperQuantile_of_weakConv {ι : Type*} {Ω : ι → Type*}
     (hc (ε / 2) hε2).2.trans_le (hK.le_liminf_one_sub_measure_of_isOpen isOpen_Ioi)
   filter_upwards [eventually_lt_of_limsup_lt hup, eventually_lt_of_lt_liminf hlo] with i h1 h2
   have hb : μ i {ω | c + ε / 2 < K i ω} ≤ ENNReal.ofReal α :=
-    (measure_mono fun ω (hω : c + ε / 2 < K i ω) => show K i ω ∈ Ici (c + ε / 2) from
-      hω.le).trans h1.le
+    by
+      refine le_trans (measure_mono ?_) h1.le
+      intro ω hω
+      exact (show c + ε / 2 < K i ω from hω).le
   have ha : ENNReal.ofReal α < μ i {ω | c - ε / 2 < K i ω} := by
     refine h2.trans_le ?_
     rw [tsub_le_iff_right]
@@ -910,7 +914,7 @@ theorem ae_weakConv_indepBootZ_indicator_example (H : Measure (ℝ × ℝ)) [IsP
       simp only [indepSignedSup, closePairIncr]
       exact Measurable.iSup fun p => (Finset.measurable_sum _ fun i _ =>
         ((((hhm _).const_mul _).sub ((hhm _).const_mul _)).comp
-          (measurable_pi_apply i)).const_mul _).enorm)
+          (measurable_pi_apply i)).const_mul _).eNorm)
     (hGC (finite_range _) (by rintro _ ⟨q, rfl⟩; exact hff q)
       (by rintro _ ⟨q, rfl⟩ p; exact hff1 q p))
     (hGC (finite_range _) (by rintro _ ⟨q, rfl⟩; exact hgg q)

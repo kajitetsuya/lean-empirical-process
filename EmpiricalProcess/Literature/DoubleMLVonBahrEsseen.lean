@@ -123,7 +123,7 @@ theorem integral_abs_sum_rpow_le {ι : Type*} {X : ι → Ω → ℝ} (hX : ∀ 
           rw [Real.norm_eq_abs]; exact abs_abs_rpow_sub_two_mul_le hp (S ω))
     have hindg : IndepFun g (X a) μ :=
       hind'.comp (φ := fun t : ℝ => |t| ^ (p - 2) * t) (ψ := id)
-        ((continuous_abs.measurable.pow_const _).mul measurable_id) measurable_id
+        ((continuous_abs.measurable.pow_const (p - 2)).mul measurable_id) measurable_id
     have hXa : Integrable (X a) μ := (hmem a).integrable (by
       rw [← ENNReal.ofReal_one]; exact ENNReal.ofReal_le_ofReal hp)
     have hgX : Integrable (fun ω => g ω * X a ω) μ := hindg.integrable_mul hgint hXa

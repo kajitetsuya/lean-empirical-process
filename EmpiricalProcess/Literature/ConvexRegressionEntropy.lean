@@ -141,7 +141,7 @@ noncomputable def epiEmb (Ω : Set (EuclideanSpace ℝ (Fin d))) (z : Ω × ℝ)
   snocLift ((z.1 : EuclideanSpace ℝ (Fin d)), z.2)
 
 theorem continuous_epiEmb (Ω : Set (EuclideanSpace ℝ (Fin d))) : Continuous (epiEmb Ω) :=
-  continuous_snocLift.comp ((continuous_subtype_val.comp continuous_fst).prodMk continuous_snd)
+  continuous_snocLift.comp ((continuous_subtypeVal.comp continuous_fst).prodMk continuous_snd)
 
 theorem edist_le_edist_epiEmb (Ω : Set (EuclideanSpace ℝ (Fin d))) (z w : Ω × ℝ) :
     edist z w ≤ edist (epiEmb Ω z) (epiEmb Ω w) := by
@@ -168,7 +168,7 @@ def truncEpi (Ω : Set (EuclideanSpace ℝ (Fin d))) (B : ℝ) (f : EuclideanSpa
   {z | f z.1 ≤ z.2 ∧ z.2 ≤ B}
 
 /-- The truncated epigraph as a subset of `ℝ^{d+1}`. -/
-def epiBody (Ω : Set (EuclideanSpace ℝ (Fin d))) (B : ℝ) (f : EuclideanSpace ℝ (Fin d) → ℝ) :
+noncomputable def epiBody (Ω : Set (EuclideanSpace ℝ (Fin d))) (B : ℝ) (f : EuclideanSpace ℝ (Fin d) → ℝ) :
     Set (EuclideanSpace ℝ (Fin (d + 1))) :=
   snocLift '' {z | z.1 ∈ Ω ∧ f z.1 ≤ z.2 ∧ z.2 ≤ B}
 

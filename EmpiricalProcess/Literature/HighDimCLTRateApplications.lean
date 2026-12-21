@@ -676,7 +676,7 @@ lemma ae_norm_le_one_rademacher_pi {p : ℕ} :
   have hs : MeasurableSet {t : ℝ | 1 < |t|} :=
     measurableSet_lt measurable_const continuous_abs.measurable
   have h0 : rademacherReal {t : ℝ | 1 < |t|} = 0 := by
-    rw [rademacherReal, Measure.smul_apply, Measure.add_apply, Measure.dirac_apply' _ hs,
+    rw [rademacherReal, _root_.smul_apply, _root_.add_apply, Measure.dirac_apply' _ hs,
       Measure.dirac_apply' _ hs]
     simp
   have h1 : ∀ᵐ t ∂rademacherReal, |t| ≤ 1 := by

@@ -207,7 +207,7 @@ theorem exists_isCompact_forall_measure_compl_le_of_cauchy [OpensMeasurableSpace
     _ = P n (⋃ m, (A m)ᶜ) := by rw [compl_iInter]
     _ ≤ ∑' m, P n (A m)ᶜ := measure_iUnion_le _
     _ ≤ ∑' m, ENNReal.ofReal (ε / 2 / 2 ^ m) := by
-        refine ENNReal.tsum_le_tsum fun m => ?_
+        refine tsum_le_tsum fun m => ?_
         exact (measure_compl_le_ofReal isOpen_thickening.measurableSet (hPA m n)).trans
           (ENNReal.ofReal_le_ofReal (he2 m))
     _ = ENNReal.ofReal ε := by
@@ -254,7 +254,7 @@ theorem exists_tendsto_dBL_of_cauchy [BorelSpace D] [CompleteSpace D] (P : ℕ �
     have hcl : MapClusterPt (∫ x, g x ∂(Q : Measure D)) atTop
         (fun m => ∫ x, g x ∂(Pp m : Measure D)) :=
       hQ'.continuousAt_comp
-        (ProbabilityMeasure.continuous_integral_boundedContinuousFunction g).continuousAt
+        (ProbabilityMeasure.continuous_integral g).continuousAt
     by_contra hgt
     push Not at hgt
     have hev : ∀ᶠ m in atTop,

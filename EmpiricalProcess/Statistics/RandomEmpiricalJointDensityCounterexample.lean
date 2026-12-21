@@ -301,6 +301,8 @@ def tailRegion (j : ℕ) : Set (ℝ × ℝ) :=
   {z | 0 < z.1 ∧ z.1 ≤ 2 * width j ∧ z.2 ≤ 0}
 
 theorem measurableSet_tailRegion (j : ℕ) : MeasurableSet (tailRegion j) := by
+  change MeasurableSet ({z : ℝ × ℝ | 0 < z.1} ∩
+    ({z | z.1 ≤ 2 * width j} ∩ {z | z.2 ≤ 0}))
   exact (measurableSet_lt measurable_const measurable_fst).inter
     ((measurableSet_le measurable_fst measurable_const).inter
       (measurableSet_le measurable_snd measurable_const))
@@ -490,7 +492,7 @@ private theorem componentLaw_le_jointLaw (j : ℕ) : componentLaw j ≤ jointLaw
   intro z
   change ENNReal.ofReal (component j z) ≤ ENNReal.ofReal (density z)
   rw [ofReal_density_eq_tsum]
-  exact ENNReal.le_tsum (f := fun k : ℕ ↦ ENNReal.ofReal (component k z)) j
+  exact le_tsum (f := fun k : ℕ ↦ ENNReal.ofReal (component k z)) j
 
 /-- Positive actual mass occurs below every finite second-coordinate bound. Thus an
 ordinary or essential bounded RAW-baseline reading excludes this law. -/

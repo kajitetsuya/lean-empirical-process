@@ -898,8 +898,8 @@ theorem lpBracketingNumber_indicator_le_one [IsFiniteMeasure Q] {A : Set (Fin d 
         (by rw [Real.norm_eq_abs, abs_of_nonneg hM]))
   have := lpBracketingNumber_le_of_net (Q := Q) (p := p)
     (F := (fun g => A.indicator g) '' 𝓖) (Finset.univ : Finset Unit) (g := fun _ => 0)
-    (w := A.indicator fun _ => M) (fun _ _ => measurable_const) (fun _ _ => MemLp.zero)
-    (measurable_const.indicator hAm) hw
+    (w := A.indicator fun _ => M) (fun _ _ => measurable_const) (fun _ _ => by simp)
+    (measurable_const.indicator hAm) hw.eLpNorm_lt_top
     (fun x => by by_cases hx : x ∈ A <;> simp [hx, hM]) ?_ (η := ENNReal.ofReal ε) ?_
   · simpa using this
   · rintro _ ⟨g, hg, rfl⟩
@@ -909,7 +909,7 @@ theorem lpBracketingNumber_indicator_le_one [IsFiniteMeasure Q] {A : Set (Fin d 
     · simp [hx]
   · refine lt_of_le_of_lt (mul_le_mul_right (eLpNorm_indicator_const_le M p
       hAm.nullMeasurableSet) 2) ?_
-    rw [rpow_measure_eq_ofReal_toReal, Real.enorm_eq_ofReal hM,
+    rw [rpow_measure_eq_ofReal_toReal, Real.eNorm_eq_ofReal hM,
       ← ENNReal.ofReal_mul hM, ← ENNReal.ofReal_ofNat 2, ← ENNReal.ofReal_mul (by norm_num)]
     have : 0 ≤ M * (Q A ^ (1 / p.toReal)).toReal := mul_nonneg hM ENNReal.toReal_nonneg
     exact (ENNReal.ofReal_lt_ofReal_iff (by linarith [hε])).2 hε
@@ -981,12 +981,12 @@ theorem lpBracketingNumber_indicator_jetClass_le [IsFiniteMeasure Q] {A : Set (F
   have hN := lpBracketingNumber_le_of_net (Q := Q) (p := p)
     (F := (fun g => A.indicator g) '' 𝓖) S (g := fun g => A.indicator g)
     (w := A.indicator fun _ => ε / (4 * q)) (fun g hg => hmeas g (hS𝓖 hg))
-    (fun g hg => MemLp.of_bound (hmeas g (hS𝓖 hg)).aestronglyMeasurable M
+    (fun g hg => (MemLp.of_bound (p := p) (hmeas g (hS𝓖 hg)).aestronglyMeasurable M
       (Eventually.of_forall fun x => by
         by_cases hx : x ∈ A
         · simpa [hx] using hbd g (hS𝓖 hg) x hx
-        · simp [hx, hM]))
-    (measurable_const.indicator hAm) hw
+        · simp [hx, hM])).eLpNorm_lt_top)
+    (measurable_const.indicator hAm) hw.eLpNorm_lt_top
     (fun x => by by_cases hx : x ∈ A <;> simp [hx]; positivity) ?_ (η := ENNReal.ofReal ε) ?_
   · refine ⟨S.card, hSc.trans (le_of_eq ?_), hN⟩
     unfold jetBracketBound
@@ -1005,7 +1005,7 @@ theorem lpBracketingNumber_indicator_jetClass_le [IsFiniteMeasure Q] {A : Set (F
   · refine lt_of_le_of_lt (mul_le_mul_right (eLpNorm_indicator_const_le (ε / (4 * q)) p
       hAm.nullMeasurableSet) 2) ?_
     rw [rpow_measure_eq_ofReal_toReal, ← hqdef,
-      Real.enorm_eq_ofReal (by positivity), ← ENNReal.ofReal_mul (by positivity),
+      Real.eNorm_eq_ofReal (by positivity), ← ENNReal.ofReal_mul (by positivity),
       ← ENNReal.ofReal_ofNat 2, ← ENNReal.ofReal_mul (by norm_num)]
     refine (ENNReal.ofReal_lt_ofReal_iff hε).2 ?_
     have : 2 * (ε / (4 * q) * q) = ε / 2 := by field_simp; ring

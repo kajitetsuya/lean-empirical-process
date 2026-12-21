@@ -173,7 +173,7 @@ theorem isDonskerL2_sqrt_of_uniformEntropy_holder {P : Measure 𝒳} [IsProbabil
   · -- the Hölder condition
     intro f hf f' hf' x
     show _ ≤ ENNReal.ofReal (Lr x) * _
-    rw [enorm_rpow_two_eq_ofReal_sq, Real.enorm_eq_ofReal_abs,
+    rw [enorm_rpow_two_eq_ofReal_sq, Real.eNorm_eq_ofReal_abs,
       ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _) hp.le, ← ENNReal.ofReal_mul (hLr0 x)]
     exact ENNReal.ofReal_le_ofReal
       (sq_sqrt_sub_sqrt_le_rpow hα1 hα2 (hFl0 x) (hFl f hf x) (hFl f' hf' x))
@@ -188,7 +188,7 @@ theorem isDonskerL2_sqrt_of_uniformEntropy_holder {P : Measure 𝒳} [IsProbabil
   · -- `4 L F^p ≤ H²`
     intro x
     show 4 * (ENNReal.ofReal (Lr x) * _) ≤ _
-    rw [enorm_rpow_two_eq_ofReal_sq, Real.enorm_eq_ofReal_abs,
+    rw [enorm_rpow_two_eq_ofReal_sq, Real.eNorm_eq_ofReal_abs,
       ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _) hp.le, ← ENNReal.ofReal_mul (hLr0 x),
       ← ENNReal.ofReal_ofNat 4, ← ENNReal.ofReal_mul (by norm_num)]
     refine ENNReal.ofReal_le_ofReal ?_

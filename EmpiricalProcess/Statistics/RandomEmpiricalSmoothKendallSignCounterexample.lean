@@ -446,7 +446,7 @@ theorem modelPopulationDerivative_apply (h : ModelProfile) :
 
 /-- The actual admitted raw domain contains ALL bounded Borel profiles and no
 unmeasurable ambient profiles, vdV--Wellner (2023), Lemma 3.13.15, p. 576. -/
-def modelProfileDomain : Set (ℝ → ℝ) := range (boundedMeasurableEval ℝ)
+noncomputable def modelProfileDomain : Set (ℝ → ℝ) := range (boundedMeasurableEval ℝ)
 
 /-- The ACTUAL baseline belongs to the admitted domain; the p. 576 derivative
 statement is not made vacuous by an empty model.
@@ -552,7 +552,7 @@ theorem quasiHadamard_modelPopulationUnit :
 
 /-- Restrictions of the actual Unit criterion family form a singleton on
 EVERY compact domain (indeed every domain), vdV--Wellner (2023), p. 576. -/
-def unitRestrictionClass (K : Set ℝ) : Set (K → ℝ) :=
+noncomputable def unitRestrictionClass (K : Set ℝ) : Set (K → ℝ) :=
   range (fun t : Unit ↦ fun x : K ↦ unitCriterion t x)
 
 /-- Exact restriction-family identity, with no nonempty-domain assumption,
@@ -650,7 +650,7 @@ theorem exists_modelRawCDFLaw :
     funext n ω
     exact modelNormalizedProfile_eq_weightedEmpProc n ω
   rw [← he] at hweak
-  have hambient := hweak.map (continuous_subtype_val :
+  have hambient := hweak.map (continuous_subtypeVal :
     Continuous (Subtype.val : ModelProfile → LInf ℝ))
   have hT : IsTightMeasureSet ({W} : Set (Measure ModelProfile)) := by
     rw [isTightMeasureSet_iff_exists_isCompact_measure_compl_le]
@@ -922,11 +922,11 @@ theorem exists_coupled_modelLaws :
   obtain ⟨W, hW, hWt, hGW, hweakW, hambientW, hcarrier, _hunique⟩ := exists_modelRawCDFLaw
   let : IsProbabilityMeasure W := hW
   have : IsProbabilityMeasure (W.map (Subtype.val : ModelProfile → LInf ℝ)) :=
-    (Measure.isProbabilityMeasure_map_iff measurable_subtype_coe.aemeasurable).2 hW
+    (Measure.isProbabilityMeasure_map_iff measurable_subtypeVal.aemeasurable).2 hW
   have hmap : W.map (Subtype.val : ModelProfile → LInf ℝ) = ν.map modelJointCDFProjection :=
     WeakConv.unique hambientW hwRaw
   have hEmbed : MeasurableEmbedding (Subtype.val : ModelProfile → LInf ℝ) :=
-    MeasurableEmbedding.subtype_coe isClosed_boundedMeasurableSubmodule.measurableSet
+    MeasurableEmbedding.subtypeVal isClosed_boundedMeasurableSubmodule.measurableSet
   have hcomap : W = (ν.map modelJointCDFProjection).comap
       (Subtype.val : ModelProfile → LInf ℝ) := by
     rw [← hmap]
@@ -1334,7 +1334,7 @@ theorem exists_exact_modelPrediction :
   let S : Set (LInf ℝ) := (boundedMeasurableSubmodule ℝ : Set (LInf ℝ))
   have hSc : IsClosed S := isClosed_boundedMeasurableSubmodule
   have hBmap : ∀ᵐ r ∂W.map (Subtype.val : ModelProfile → LInf ℝ), r ∈ S :=
-    (ae_map_iff measurable_subtype_coe.aemeasurable hSc.measurableSet).2
+    (ae_map_iff measurable_subtypeVal.aemeasurable hSc.measurableSet).2
       (Eventually.of_forall fun h : ModelProfile ↦ h.property)
   have hB : ∀ᵐ z ∂ν, modelJointCDFProjection z ∈ S := by
     apply ae_of_ae_map continuous_modelJointCDFProjection.measurable.aemeasurable
@@ -1348,7 +1348,7 @@ theorem exists_exact_modelPrediction :
     refine ⟨h, rfl, ?_⟩
     rw [← modelPopulationExtension_apply h]
     exact hrel.symm
-  have hambient := hweakW.map (continuous_subtype_val :
+  have hambient := hweakW.map (continuous_subtypeVal :
     Continuous (Subtype.val : ModelProfile → LInf ℝ))
   exact ⟨ν, hν, modelJointLaw_full_carrier htν, hGν, hweakν, hMinus,
     hPred, hPredUnit, modelJointLaw_predictedPlus_map hweakν, hActual,

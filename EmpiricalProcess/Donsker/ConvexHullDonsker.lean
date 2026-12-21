@@ -136,7 +136,7 @@ theorem lipschitzWith_lInfSeriesComb (a : T → ℕ → ℝ) (h : T → ℕ → 
     have hw := summable_mul_of_sum_range_abs_le (hM t) fun i => abs_apply_le_norm w (h t i)
     have heq : (lInfSeriesComb a h hM z - lInfSeriesComb a h hM w) t =
         ∑' i, a t i * (z - w) (h t i) := by
-      simp only [lp.coeFn_sub, Pi.sub_apply, lInfSeriesComb_apply, mul_sub]
+      simp only [FunLike.coe_sub, Pi.sub_apply, lInfSeriesComb_apply, mul_sub]
       exact (hz.tsum_sub hw).symm
     rw [heq, Real.norm_eq_abs]
     exact (abs_tsum_mul_le_of_sum_range_abs_le (hM t) fun i =>
@@ -183,14 +183,36 @@ theorem IsDonsker.of_seriesRep {𝓗 𝓒 : Set (𝒳 → ℝ)} (hD : IsDonsker 
   exact ((tendsto_finsetSum _ fun j _ => (hpt c (y j)).sub (hmean c)).const_mul _)
 
 omit [IsProbabilityMeasure P] in
-/-- If `‖F_m − g‖_{P,p} → 0` with `F_m ∈ L_p(P)`, then `g ∈ L_p(P)`. -/
-theorem memLp_of_tendsto_eLpNorm_sub {p : ℝ≥0∞} {F : ℕ → 𝒳 → ℝ} {g : 𝒳 → ℝ}
+/-- Finiteness of the homogeneous seminorm passes to limits, even for `p = 0` on
+infinite measure spaces. In that case it only expresses a.e. strong measurability. -/
+theorem eLpNorm_lt_top_of_tendsto_eLpNorm_sub {p : ℝ≥0∞} {F : ℕ → 𝒳 → ℝ} {g : 𝒳 → ℝ}
+    (hF : ∀ m, eLpNorm (F m) p P < ∞)
+    (hL : Tendsto (fun m => eLpNorm (F m - g) p P) atTop (𝓝 0)) : eLpNorm g p P < ∞ := by
+  obtain ⟨m, hm⟩ := (hL.eventually (gt_mem_nhds zero_lt_one)).exists
+  have hd : eLpNorm (F m - g) p P < ∞ := hm.trans ENNReal.one_lt_top
+  have h := (eLpNorm_sub_le' (μ := P) (f := F m) (g := F m - g) p).trans_lt
+    (ENNReal.mul_lt_top (ENNReal.LpAddConst_lt_top p) (ENNReal.add_lt_top.2 ⟨hF m, hd⟩))
+  rwa [sub_sub_cancel] at h
+
+omit [IsProbabilityMeasure P] in
+/-- Convergence of the inhomogeneous seminorm preserves `MemLp` for every exponent
+and measure, including the finite-support-measure condition at `p = 0`. -/
+theorem memLp_of_tendsto_inhmgELpNorm_sub {p : ℝ≥0∞} {F : ℕ → 𝒳 → ℝ} {g : 𝒳 → ℝ}
     (hF : ∀ m, MemLp (F m) p P)
-    (hL : Tendsto (fun m => eLpNorm (F m - g) p P) atTop (𝓝 0)) : MemLp g p P := by
+    (hL : Tendsto (fun m => inhmgELpNorm (F m - g) p P) atTop (𝓝 0)) : MemLp g p P := by
   obtain ⟨m, hm⟩ := (hL.eventually (gt_mem_nhds zero_lt_one)).exists
   have hd : MemLp (F m - g) p P := memLp_iff.2 (hm.trans ENNReal.one_lt_top)
   have := (hF m).sub hd
   rwa [sub_sub_cancel] at this
+
+omit [IsProbabilityMeasure P] in
+/-- On a finite measure space, if `‖F_m − g‖_{P,p} → 0` with `F_m ∈ L_p(P)`,
+then `g ∈ L_p(P)` for any `p`, including zero. -/
+theorem memLp_of_tendsto_eLpNorm_sub [IsFiniteMeasure P] {p : ℝ≥0∞} {F : ℕ → 𝒳 → ℝ}
+    {g : 𝒳 → ℝ} (hF : ∀ m, MemLp (F m) p P)
+    (hL : Tendsto (fun m => eLpNorm (F m - g) p P) atTop (𝓝 0)) : MemLp g p P :=
+  memLp_iff_eLpNorm_of_isFiniteMeasure.2
+    (eLpNorm_lt_top_of_tendsto_eLpNorm_sub (fun m => (hF m).eLpNorm_lt_top) hL)
 
 /-- `L_r(P)` convergence with `r ≥ 1` of integrable `F_m` to `g` gives
 `∫ F_m dP → ∫ g dP` (and `g` is integrable, by `memLp_of_tendsto_eLpNorm_sub`). -/
@@ -360,7 +382,7 @@ theorem pointwiseSeriesHull_subset_seriesHullClass {𝓕 : Set (𝒳 → ℝ)}
   set e : ℕ → ℝ≥0∞ := fun i => ‖c i‖ₑ with hedef
   have he : ∑' i, e i ≠ ∞ := by
     have hs := summable_abs_of_sum_range_abs_le hc
-    simp only [hedef, Real.enorm_eq_ofReal_abs]
+    simp only [hedef, Real.eNorm_eq_ofReal_abs]
     rw [← ENNReal.ofReal_tsum_of_nonneg (fun i => abs_nonneg _) hs]
     exact ENNReal.ofReal_ne_top
   -- the tail bound at every point
@@ -370,36 +392,36 @@ theorem pointwiseSeriesHull_subset_seriesHullClass {𝓕 : Set (𝒳 → ℝ)}
     have hlim : Tendsto (fun N => ‖(∑ i ∈ Finset.range m, c i * f i x) -
         ∑ i ∈ Finset.range (m + N), c i * f i x‖ₑ) atTop
         (𝓝 ‖(∑ i ∈ Finset.range m, c i * f i x) - g x‖ₑ) :=
-      (continuous_enorm.tendsto _).comp
+      (continuous_eNorm.tendsto _).comp
         (tendsto_const_nhds.sub ((hpt x).comp
           (tendsto_atTop_mono (fun N => Nat.le_add_left N m) tendsto_id)))
     refine le_of_tendsto' hlim fun N => ?_
     rw [Finset.sum_range_add, sub_add_cancel_left (a := ∑ i ∈ Finset.range m, c i * f i x),
-      enorm_neg]
+      eNorm_neg]
     calc ‖∑ k ∈ Finset.range N, c (m + k) * f (m + k) x‖ₑ
-        ≤ ∑ k ∈ Finset.range N, ‖c (m + k) * f (m + k) x‖ₑ := enorm_sum_le _ _
+        ≤ ∑ k ∈ Finset.range N, ‖c (m + k) * f (m + k) x‖ₑ := eNorm_sum_le _ _
       _ = ∑ k ∈ Finset.range N, e (k + m) * ‖f (k + m) x‖ₑ := by
           refine Finset.sum_congr rfl fun k _ => ?_
-          rw [enorm_mul, add_comm k m]
-      _ ≤ ∑' k, e (k + m) * ‖f (k + m) x‖ₑ := ENNReal.sum_le_tsum _
+          rw [eNorm_mul, add_comm k m]
+      _ ≤ ∑' k, e (k + m) * ‖f (k + m) x‖ₑ := sum_le_tsum _
   have hbound : ∀ m, eLpNorm ((fun x => ∑ i ∈ Finset.range m, c i * f i x) - g) 1 P ≤
       (∑' k, e (k + m)) * B := by
     intro m
     have hgm : AEStronglyMeasurable g P :=
       aestronglyMeasurable_of_tendsto_ae atTop (fun m => Finset.aestronglyMeasurable_fun_sum _
         fun i _ => (hm (f i) (hf i)).const_mul (c i)) (ae_of_all _ hpt)
-    rw [eLpNorm_one_eq_lintegral_enorm ((Finset.aestronglyMeasurable_fun_sum _
+    rw [eLpNorm_one_eq_lintegral_eNorm ((Finset.aestronglyMeasurable_fun_sum _
       fun i _ => (hm (f i) (hf i)).const_mul (c i)).sub hgm)]
     calc ∫⁻ x, ‖((fun x => ∑ i ∈ Finset.range m, c i * f i x) - g) x‖ₑ ∂P
         ≤ ∫⁻ x, ∑' k, e (k + m) * ‖f (k + m) x‖ₑ ∂P := lintegral_mono fun x => htail m x
       _ = ∑' k, ∫⁻ x, e (k + m) * ‖f (k + m) x‖ₑ ∂P :=
-          lintegral_tsum fun k => (hm (f (k + m)) (hf (k + m))).aemeasurable.enorm.const_mul _
+          lintegral_tsum fun k => (hm (f (k + m)) (hf (k + m))).aemeasurable.eNorm.const_mul _
       _ = ∑' k, e (k + m) * ∫⁻ x, ‖f (k + m) x‖ₑ ∂P := by
           congr 1; funext k
-          exact lintegral_const_mul'' _ (hm (f (k + m)) (hf (k + m))).aemeasurable.enorm
-      _ ≤ ∑' k, e (k + m) * B := ENNReal.tsum_le_tsum fun k => by
+          exact lintegral_const_mul'' _ (hm (f (k + m)) (hf (k + m))).aemeasurable.eNorm
+      _ ≤ ∑' k, e (k + m) * B := tsum_le_tsum fun k => by
           gcongr
-          rw [← eLpNorm_one_eq_lintegral_enorm (hm (f (k + m)) (hf (k + m)))]
+          rw [← eLpNorm_one_eq_lintegral_eNorm (hm (f (k + m)) (hf (k + m)))]
           exact hB _ (hf _)
       _ = (∑' k, e (k + m)) * B := ENNReal.tsum_mul_right
   have hlim : Tendsto (fun m => (∑' k, e (k + m)) * B) atTop (𝓝 0) := by
@@ -646,7 +668,7 @@ theorem signedCdfClass_subset_sconv : signedCdfClass ⊆ sconv monotoneUnitClass
   · have htv : (μ.totalVariation univ).toReal ≤ 1 := by
       have := ENNReal.toReal_mono ENNReal.one_ne_top hμ
       simpa using this
-    rw [SignedMeasure.totalVariation, Measure.add_apply,
+    rw [SignedMeasure.totalVariation, _root_.add_apply,
       ENNReal.toReal_add (measure_ne_top _ _) (measure_ne_top _ _)] at htv
     simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, abs_neg,
       abs_of_nonneg ENNReal.toReal_nonneg]

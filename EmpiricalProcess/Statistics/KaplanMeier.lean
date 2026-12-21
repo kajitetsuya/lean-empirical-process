@@ -227,7 +227,7 @@ theorem nelsonAalenDeriv_mem_regLInf (hδ : 0 < δ) (hB : ∀ x, δ ≤ |B x|)
     have h1 : nelsonAalenDeriv lc A B h t = stieltjesDerivAt lc (fun x => (B x)⁻¹) A t h' :=
       linfOfFun_apply hb t
     have h3 : ibpProc lc W h.1 t = ibpDeriv lc W t h.1 := by rw [coe_ibpProc hW hh.1]
-    rw [lp.coeFn_add, Pi.add_apply, h1, h3, h4, stieltjesDerivAt, cutSet_coe, h'2, hcoe]
+    rw [FunLike.coe_add, Pi.add_apply, h1, h3, h4, stieltjesDerivAt, cutSet_coe, h'2, hcoe]
   rw [e]
   refine regLInf.add_mem (ibpProc_mem_regLInf hW hWc hh.1) ?_
   change IsRegulated _
@@ -334,9 +334,9 @@ theorem zero_oneLInf_mem_kaplanMeierDom : ((0 : LInf ℝ), oneLInf) ∈ kaplanMe
     fun f hf => by
       rw [show f = fun _ => 0 from funext hf, eVariationOn.constant_on (by simp [Set.Subsingleton])]
       exact zero_le
-  refine ⟨⟨hc _ fun t => by rw [lp.coeFn_zero]; rfl, ?_⟩, hc _ fun t => ?_⟩
+  refine ⟨⟨hc _ fun t => by rw [FunLike.coe_zero]; rfl, ?_⟩, hc _ fun t => ?_⟩
   · rw [coe_oneLInf]; exact measurable_const
-  · rw [lp.coeFn_neg, Pi.neg_apply, h0, neg_zero]
+  · rw [FunLike.coe_neg, Pi.neg_apply, h0, neg_zero]
 
 /-- Example 3.10.33 at `A = 1_{(−∞, 0]}` and `B = 1` (with `lc = true`). -/
 example : HadamardDiff kaplanMeierMap (kaplanMeierDom 1 1) (indLInf (Iic 0), oneLInf)

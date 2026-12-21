@@ -1206,7 +1206,7 @@ theorem exists_measurableSet_subset_preimage_add {Ω : Type*} [MeasurableSpace �
       P.real (X ⁻¹' C) = gaussianSeq.real (seriesPreimage h C) := by
     intro C hC
     have he : (X ⁻¹' C : Set Ω) =ᵐ[P] (Ψ' ⁻¹' seriesPreimage h C : Set Ω) := by
-      refine hX.mono fun ω hω => propext ⟨fun hxC => ⟨X ω, hxC, hω⟩, ?_⟩
+      refine hX.mono fun ω hω => ⟨fun hxC => ⟨X ω, hxC, hω⟩, ?_⟩
       rintro ⟨y, hy, hyt⟩
       change X ω ∈ C
       rwa [tendsto_nhds_unique hω hyt]

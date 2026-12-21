@@ -673,7 +673,7 @@ theorem eventually_measure_empProc_le_of_weakL2Bracketing (hFm : ∀ f ∈ F, Me
     rw [hT, ← ENNReal.ofReal_le_iff_le_toReal hne',
       ENNReal.ofReal_sum_of_nonneg fun r _ => mul_nonneg (by positivity) (L.beta_nonneg _)]
     refine le_trans (le_of_eq (Finset.sum_congr rfl fun r _ => by rw [add_comm q₀ r]))
-      (ENNReal.sum_le_tsum _)
+      (sum_le_tsum _)
   set c : ℝ := 4 / 2 ^ q₀ with hc
   have hc0 : 0 < c := by positivity
   -- the number of root cells, and `δ`

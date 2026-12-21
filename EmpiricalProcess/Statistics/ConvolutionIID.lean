@@ -580,7 +580,7 @@ theorem exists_comp_eq_iff_ker_le (L : E →ₗ[ℝ] F) (qdot : E →ₗ[ℝ] �
   · intro h
     refine ⟨((LinearMap.ker L).liftQ qdot h).comp L.quotKerEquivRange.symm.toLinearMap,
       fun c => ?_⟩
-    simp only [LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply]
+    simp only [LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply]
     have : L.quotKerEquivRange.symm ⟨L c, LinearMap.mem_range_self L c⟩ =
         Submodule.Quotient.mk c := by
       rw [LinearEquiv.symm_apply_eq]

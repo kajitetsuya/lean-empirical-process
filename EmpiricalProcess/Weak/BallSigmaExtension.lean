@@ -314,7 +314,7 @@ theorem measurable_borel_of_isCompletelyRegularPoint {Ω : Type*} [MeasurableSpa
   choose f hfm hfu hf0 hfG hfx using hf
   set U : ↥(S ∩ G) → Set S := fun x => Subtype.val ⁻¹' {y | 1 / 2 < f x y}
   have hU : ∀ x, IsOpen (U x) := fun x =>
-    (isOpen_lt continuous_const (hfu x).continuous).preimage continuous_subtype_val
+    (isOpen_lt continuous_const (hfu x).continuous).preimage continuous_subtypeVal
   obtain ⟨T, hTc, hTU⟩ := TopologicalSpace.isOpen_iUnion_countable U hU
   have heq : X ⁻¹' G = ⋃ x ∈ T, X ⁻¹' {y | 1 / 2 < f x y} := by
     ext ω
@@ -333,7 +333,7 @@ theorem measurable_borel_of_isCompletelyRegularPoint {Ω : Type*} [MeasurableSpa
       linarith
   rw [heq]
   exact MeasurableSet.biUnion hTc fun x _ =>
-    hX ((hfm x) measurableSet_Ioi)
+    hX ((hfm x) (measurableSet_Ioi (a := (1 / 2 : ℝ))))
 
 /-- The pointwise maximum of two uniformly continuous real functions on a pseudometric space is
 uniformly continuous. -/
@@ -367,7 +367,7 @@ theorem exists_seq_of_isCompletelyRegularPoint {𝒜 : MeasurableSpace D} {S : S
   set U : ℕ → ↥(S ∩ G) → Set S := fun n x =>
     Subtype.val ⁻¹' {y | 1 - 1 / ((n : ℝ) + 1) < g x y}
   have hU : ∀ n x, IsOpen (U n x) := fun n x =>
-    (isOpen_lt continuous_const (hgu x).continuous).preimage continuous_subtype_val
+    (isOpen_lt continuous_const (hgu x).continuous).preimage continuous_subtypeVal
   choose T hTc hTU using fun n => TopologicalSpace.isOpen_iUnion_countable (U n) (hU n)
   -- every point of `S ∩ G` is covered at every level
   have hcov : ∀ y ∈ S ∩ G, ∀ n : ℕ, ∃ x ∈ T n, 1 - 1 / ((n : ℝ) + 1) < g x y := by

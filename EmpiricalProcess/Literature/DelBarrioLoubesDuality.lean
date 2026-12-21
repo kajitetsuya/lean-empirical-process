@@ -85,7 +85,7 @@ theorem tieSlope_injective : Function.Injective (tieSlope ι) := by
     have : 0 < Fintype.card ι := Fintype.card_pos_iff.2 ⟨i⟩
     exact_mod_cast this.ne'
   unfold tieSlope at h
-  rw [div_left_inj' hc] at h
+  rw [div_left_inj₀ hc] at h
   exact (Fintype.equivFin ι).injective (Fin.ext (by exact_mod_cast h))
 
 variable {𝒴 : Type*}
@@ -117,7 +117,7 @@ variable [MeasurableSpace 𝒴]
 
 theorem measurable_perturbedCost (hcm : ∀ i, Measurable (c i)) (ε : ℝ) (i : ι) :
     Measurable (perturbedCost c ε i) :=
-  ((hcm i).comp measurable_fst).add (measurable_const.mul (measurable_subtype_coe.comp
+  ((hcm i).comp measurable_fst).add (measurable_const.mul (measurable_subtypeVal.comp
     measurable_snd))
 
 theorem integrable_perturbedCost {Q : Measure 𝒴} [IsFiniteMeasure Q]
@@ -125,7 +125,7 @@ theorem integrable_perturbedCost {Q : Measure 𝒴} [IsFiniteMeasure Q]
     Integrable (perturbedCost c ε i) (Q.prod volume) := by
   have hb : Integrable (fun z : 𝒴 × I => ε * tieSlope ι i * (z.2 : ℝ)) (Q.prod volume) := by
     refine Integrable.of_bound
-      (measurable_const.mul (measurable_subtype_coe.comp measurable_snd)).aestronglyMeasurable
+      (measurable_const.mul (measurable_subtypeVal.comp measurable_snd)).aestronglyMeasurable
       (|ε * tieSlope ι i|) (Eventually.of_forall fun z => ?_)
     rw [Real.norm_eq_abs, abs_mul]
     have : |(z.2 : ℝ)| ≤ 1 := abs_le.2 ⟨by linarith [z.2.2.1], z.2.2.2⟩
@@ -170,10 +170,10 @@ theorem isSemiDiscretePlan_map_fst [IsProbabilityMeasure Q] {π : ι → Measure
     rw [Measure.map_apply measurable_fst MeasurableSet.univ, Set.preimage_univ, hπ.mass i]
   sum := by
     ext s hs
-    rw [Measure.coe_finsetSum, Finset.sum_apply]
+    rw [FunLike.coe_sum, Finset.sum_apply]
     simp only [Measure.map_apply measurable_fst hs]
     have h := congrArg (fun μ : Measure (𝒴 × I) => μ (Prod.fst ⁻¹' s)) hπ.sum
-    simp only [Measure.coe_finsetSum, Finset.sum_apply] at h
+    simp only [FunLike.coe_sum, Finset.sum_apply] at h
     rw [h, ← Set.prod_univ, Measure.prod_prod, measure_univ, mul_one]
 
 omit [Nonempty ι] in

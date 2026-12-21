@@ -147,13 +147,13 @@ theorem tendsto_measure_sup_empProc_comp_of_lipschitz [IsProbabilityMeasure μ]
   have hone : ∀ c : ℝ, 0 ≤ c → eLpNorm (fun _ : 𝒳 => c) 2 P = ENNReal.ofReal c := by
     intro c hc
     rw [eLpNorm_const _ two_ne_zero (IsProbabilityMeasure.ne_zero P)]
-    simp [Real.enorm_eq_ofReal hc]
+    simp [Real.eNorm_eq_ofReal hc]
   have hrate : Tendsto (fun n : ℕ => L * |R₁| * (Real.sqrt n)⁻¹) atTop (𝓝 0) := by
     simpa using (tendsto_inv_atTop_zero.comp
       (Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop)).const_mul (L * |R₁|)
   have key := tendsto_measure_sup_empProc_comp_of_uniformEntropy hX hind hid
     (Φ := range fun t => fun u : closedBall (0 : V) R => θ t u) (countable_range _)
-    (by rintro _ ⟨t, rfl⟩; exact (hθc t).measurable.comp measurable_subtype_coe)
+    (by rintro _ ⟨t, rfl⟩; exact (hθc t).measurable.comp measurable_subtypeVal)
     (env := fun _ => B) measurable_const (fun _ => hB) (by rintro _ ⟨t, rfl⟩ u; exact hθB t u)
     (hJ R) (g₀ := g₀) (g := g) (hη₀.subtype_mk) (fun n => (hgm n h₀).subtype_mk)
     (show eLpNorm (fun _ : 𝒳 => B) 2 P ≠ ⊤ by rw [hone B hB]; exact ENNReal.ofReal_ne_top)
@@ -236,8 +236,8 @@ theorem tendsto_measure_sup_empProc_comp_sinCosMixture [IsProbabilityMeasure μ]
     have hm : ∀ f ∈ rationalMixtureClass (Real.sin ∘ Subtype.val : closedBall (0 : ℝ) R → ℝ)
         (Real.cos ∘ Subtype.val), Measurable f := by
       rintro _ ⟨θ, η, -, rfl⟩
-      exact measurable_rationalMixture (Real.measurable_sin.comp measurable_subtype_coe)
-        (Real.measurable_cos.comp measurable_subtype_coe) θ η
+      exact measurable_rationalMixture (Real.measurable_sin.comp measurable_subtypeVal)
+        (Real.measurable_cos.comp measurable_subtypeVal) θ η
     have hb : ∀ f ∈ rationalMixtureClass (Real.sin ∘ Subtype.val : closedBall (0 : ℝ) R → ℝ)
         (Real.cos ∘ Subtype.val), ∀ u, |f u| ≤ (fun _ => (1 : ℝ)) u := by
       rintro _ ⟨θ, η, hη, rfl⟩ u
@@ -269,7 +269,8 @@ theorem tendsto_measure_sup_empProc_comp_sinCosMixture_canon (P : Measure ℝ)
         (fun (_ : ℕ) (ω : ℕ → ℝ) => Real.sin (ω 0)) n ω ∉ thickening δ (Icc (-1) 1)}) =
         fun _ => 0 := by
       funext n
-      convert measure_empty (μ := canonLaw P)
+      refine Eq.trans ?_ (measure_empty (μ := canonLaw P))
+      apply congrArg (fun s => (canonLaw P) s)
       ext ω
       simp only [mem_ofPred_eq, mem_empty_iff_false, iff_false, not_not]
       exact self_subset_thickening hδ _ ⟨Real.neg_one_le_sin _, Real.sin_le_one _⟩

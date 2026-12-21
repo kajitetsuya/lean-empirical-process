@@ -203,7 +203,9 @@ theorem HadamardDirDiff.limsup_lowerRejection_local_le_of_forall_le_genInv
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hcons
     (Eventually.of_forall fun _ => bot_le) ?_
   filter_upwards [hch] with n hn
-  refine measure_mono fun ω (hω : c + ε < ch n ω) => ?_
+  refine measure_mono ?_
+  intro ω hω
+  change c + ε < ch n ω at hω
   have h1 := hn ω v hv
   show ε / 2 < |genInv (fun x => ((ξ n).map fun w => Wh v n ω (Gs n ω w)).real (Iic x)) α - q v|
   exact lt_of_lt_of_le (by linarith) (le_abs_self _)
@@ -475,7 +477,7 @@ theorem intervalRegression_limsup_lowerRejection_sInf_genInv_example {a : ℝ} (
     rw [ZEstimator.mem_evalContSubmodule_linfEval_iff (by norm_num)]
     have : ⇑g = Subtype.val := funext hg
     rw [this]
-    exact continuous_subtype_val.continuousAt
+    exact continuous_subtypeVal.continuousAt
   have hXc : Continuous X :=
     ((fstLineMap _).continuous.comp (continuous_const.max (continuous_id.min
       continuous_const))).add continuous_const

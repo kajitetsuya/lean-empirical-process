@@ -152,7 +152,8 @@ theorem tendsto_measure_dBL_efron_finMean (P : Measure ℝ) [IsProbabilityMeasur
     (Gs := fun n y I => Real.sqrt n * (finMean (y ∘ I) - finMean y)) (fun ε' hε' η hη => by
       refine tendsto_const_nhds.congr fun n => ?_
       symm
-      convert measure_empty (μ := Measure.pi fun _ : Fin n => P)
+      refine Eq.trans (congrArg (fun s => (Measure.pi fun _ : Fin n => P) s) ?_)
+        (measure_empty (μ := Measure.pi fun _ : Fin n => P))
       refine eq_empty_of_forall_notMem fun y hy => ?_
       simp only [mem_ofPred_eq, hzero n y ε' hε', measure_empty] at hy
       exact absurd hy (not_lt.2 bot_le)) ε hε

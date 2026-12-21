@@ -164,7 +164,7 @@ private theorem isStoppingTime_firstGeBefore {X : ℕ → Ω → ℝ} (hX : Adap
   rw [hset]
   refine (hσ k).union (MeasurableSet.biUnion (Finset.range (k + 1)).countable_toSet
     fun j hj => ?_)
-  have hjk : j ≤ k := by simp only [Finset.coe_range, mem_Iio] at hj; omega
+  have hjk : j ≤ k := Nat.le_of_lt_succ (Finset.mem_range.mp hj)
   exact ℱ.mono hjk _ (hX j measurableSet_Ici)
 
 /-- **The maximal inequality of Lenglart domination**: if `X` is Lenglart-dominated by a
@@ -234,7 +234,7 @@ private theorem isStoppingTime_firstNextGeBefore {A : ℕ → Ω → ℝ}
   rw [hset]
   refine (hτ k).union (MeasurableSet.biUnion (Finset.range (k + 1)).countable_toSet
     fun j hj => ?_)
-  have hjk : j ≤ k := by simp only [Finset.coe_range, mem_Iio] at hj; omega
+  have hjk : j ≤ k := Nat.le_of_lt_succ (Finset.mem_range.mp hj)
   exact ℱ.mono hjk _ ((hA j measurableSet_Ici).inter (hτ j).compl)
 
 private theorem apply_firstNextGeBefore_le {A : ℕ → Ω → ℝ} {η : ℝ} (hη : 0 ≤ η) {τ : Ω → ℕ}
@@ -476,6 +476,22 @@ theorem memLp_martingaleTransform (hf2 : ∀ k, MemLp (f k) 2 μ)
     (f := fun j ω => H j ω * (f (j + 1) ω - f j ω)) fun j _ => memLp_mul_sub_of_abs_le
     ((hH j).mono (ℱ.le j)).aestronglyMeasurable (hHb j) (hf2 (j + 1)) (hf2 j)
 
+private theorem mt_last_term (hf : Martingale f ℱ μ) (hf2 : ∀ k, MemLp (f k) 2 μ)
+    {H : ℕ → Ω → ℝ} (hH : ∀ j, StronglyMeasurable[ℱ j] (H j)) (K : ℕ)
+    (I3 : Integrable (H K ^ 2 * (f (K + 1) - f K) ^ 2) μ)
+    (hΔ2 : Integrable ((f (K + 1) - f K) ^ 2) μ) :
+    ∫ ω, (H K ^ 2 * (f (K + 1) - f K) ^ 2) ω ∂μ =
+    ∫ ω, H K ω ^ 2 * (predictableQuadVar f ℱ μ (K + 1) ω - predictableQuadVar f ℱ μ K ω) ∂μ := by
+    calc ∫ ω, (H K ^ 2 * (f (K + 1) - f K) ^ 2) ω ∂μ
+        = ∫ ω, (μ[H K ^ 2 * (f (K + 1) - f K) ^ 2 | ℱ K]) ω ∂μ :=
+          (integral_condExp (μ := μ) (f := H K ^ 2 * (f (K + 1) - f K) ^ 2) (ℱ.le K)).symm
+      _ = ∫ ω, H K ω ^ 2 * (μ[(f (K + 1) - f K) ^ 2 | ℱ K]) ω ∂μ :=
+          integral_congr_ae (condExp_mul_of_stronglyMeasurable_left ((hH K).pow 2) I3 hΔ2)
+      _ = _ := by
+          refine integral_congr_ae ?_
+          filter_upwards [condExp_sq_sub_ae_eq_of_martingale hf hf2 K] with ω h
+          rw [h, ← predictableQuadVar_add_one_sub, Pi.sub_apply]
+
 /-- **The isometry of discrete martingale transforms**: for a square-integrable martingale `f` and
 a bounded predictable `H` (`H_j` is `ℱ_j`-measurable),
 `E(∑_{j < K} H_j (f_{j+1} − f_j))² = ∑_{j < K} E H_j² (⟨f⟩_{j+1} − ⟨f⟩_j)`. -/
@@ -523,15 +539,7 @@ theorem integral_sq_martingaleTransform (hf : Martingale f ℱ μ)
       integral_mul_sub_eq_zero_of_martingale hf hgm I2
     rw [hcross, add_zero]
     congr 1
-    calc ∫ ω, (H K ^ 2 * (f (K + 1) - f K) ^ 2) ω ∂μ
-        = ∫ ω, (μ[H K ^ 2 * (f (K + 1) - f K) ^ 2 | ℱ K]) ω ∂μ :=
-          (integral_condExp (ℱ.le K)).symm
-      _ = ∫ ω, H K ω ^ 2 * (μ[(f (K + 1) - f K) ^ 2 | ℱ K]) ω ∂μ :=
-          integral_congr_ae (condExp_mul_of_stronglyMeasurable_left ((hH K).pow 2) I3 hΔ2)
-      _ = _ := by
-          refine integral_congr_ae ?_
-          filter_upwards [condExp_sq_sub_ae_eq_of_martingale hf hf2 K] with ω h
-          rw [h, ← predictableQuadVar_add_one_sub, Pi.sub_apply]
+    exact mt_last_term hf hf2 hH K I3 hΔ2
 
 private theorem sum_range_ite_lt {g : ℕ → ℝ} {a K : ℕ} (h : a ≤ K) :
     ∑ j ∈ Finset.range K, (if j < a then g j else 0) = ∑ j ∈ Finset.range a, g j := by

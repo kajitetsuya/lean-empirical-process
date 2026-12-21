@@ -163,7 +163,7 @@ theorem indepDiffSup_le_add (g : Fin m → 𝒳 → ι → ℝ) (e : Fin m → B
         rw [← Finset.sum_sub_distrib]
         simp only [mul_sub]
     _ ≤ ‖∑ i, boolSign (e i) * g i (x i) k‖ₑ + ‖∑ i, boolSign (e i) * g i (y i) k‖ₑ :=
-        enorm_sub_le
+        eNorm_sub_le
     _ ≤ indepSignedSup g (x, e) + indepSignedSup g (y, e) :=
         add_le_add (le_iSup_of_le k le_rfl) (le_iSup_of_le k le_rfl)
 
@@ -316,7 +316,7 @@ theorem measure_iSup_enorm_sum_sub_lt_le (P : Fin m → Measure 𝒳)
           calc ‖∑ i, (g i (x i) k - a i k)‖ₑ
               = ‖∑ i, boolSign true * (g i (x i) k - g i (y i) k) +
                   ∑ i, (g i (y i) k - a i k)‖ₑ := by rw [hsum]
-            _ ≤ _ := enorm_add_le _ _
+            _ ≤ _ := eNorm_add_le _ _
             _ ≤ c / 2 + c / 2 := add_le_add (hle.trans hD) hy
             _ = c := ENNReal.add_halves c
       _ = outerLIntegral Pn (fun y => Φ (D (x, y))) := by
@@ -566,9 +566,11 @@ theorem asymptoticallyEquicontinuous_of_entropyModulus_prob
             outerLIntegral_of_measurable measurable_const, lintegral_const, measure_univ,
             mul_one]
   have hD : Pn {x | ENNReal.ofReal η' < E x} ≤ ENNReal.ofReal η' :=
-    (measure_mono fun x (hx : ENNReal.ofReal η' < E x) =>
-      show ENNReal.ofReal η' < entropyModulus (pathVec (Z n) x) δ₂ from
-        hx.trans_le (entropyModulus_mono _ (min_le_right _ _))).trans hn₂
+    by
+      refine le_trans (measure_mono ?_) hn₂
+      intro x hx
+      change ENNReal.ofReal η' < E x at hx
+      exact hx.trans_le (entropyModulus_mono (pathVec (Z n) x) (min_le_right δ₁ δ₂))
   have hfin : (Pn.prod ρ) {p | c / 4 < indepSignedSup g p} ≤ ENNReal.ofReal η' + Kη :=
     hC.trans (add_le_add hD le_rfl)
   calc Pn {x | ∃ s t, dist s t < δ ∧ ε < |X n x s - X n x t|}
@@ -1113,10 +1115,10 @@ theorem exists_weakConv_unitInterval_randomEntropy_example (Q : Measure ℝ)
     refine integral_congr_ae (ae_of_all _ fun y => ?_)
     simp only [hcdef]
     by_cases h : ε < |(√(n : ℝ))⁻¹ * y|
-    · rw [indicator_of_mem (show _ ∈ {y : ℝ | ε < |y|} from h),
-        indicator_of_mem (show _ ∈ {x : ℝ | ε < x} from h), sq_abs]
-    · rw [indicator_of_notMem (show _ ∉ {y : ℝ | ε < |y|} from h),
-        indicator_of_notMem (show _ ∉ {x : ℝ | ε < x} from h)]
+    · rw [indicator_of_mem (show (√(n : ℝ))⁻¹ * y ∈ {y : ℝ | ε < |y|} from h),
+        indicator_of_mem (show |(√(n : ℝ))⁻¹ * y| ∈ {x : ℝ | ε < x} from h), sq_abs]
+    · rw [indicator_of_notMem (show (√(n : ℝ))⁻¹ * y ∉ {y : ℝ | ε < |y|} from h),
+        indicator_of_notMem (show |(√(n : ℝ))⁻¹ * y| ∉ {x : ℝ | ε < x} from h)]
   · intro s t
     refine tendsto_const_nhds.congr' ?_
     filter_upwards [eventually_ge_atTop 1] with n hn

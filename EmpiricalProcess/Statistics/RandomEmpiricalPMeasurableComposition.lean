@@ -76,10 +76,10 @@ private theorem lpPackingNumber_pairDiff_le {G : Set (𝒳 → ℝ)}
           ∀ p' ∈ evalVec y '' G, ∀ q' ∈ evalVec y '' G,
           edist (p - q) (p' - q') ≤ (1 : ℝ≥0) * (edist p p' + edist q q') := by
         intro p _ q _ p' _ q' _
-        simp only [ENNReal.coe_one, one_mul, edist_eq_enorm_sub]
+        simp only [ENNReal.coe_one, one_mul, eDist_eq_eNorm_sub]
         have he : (p - q) - (p' - q') = (p - p') + -(q - q') := by abel
         rw [he]
-        simpa only [enorm_neg] using enorm_add_le (p - p') (-(q - q'))
+        simpa only [eNorm_neg] using eNorm_add_le (p - p') (-(q - q'))
       simpa using packingNumber_image2_le (by norm_num : (0 : ℝ≥0) < 1) hLip ε
     _ ≤ lpPackingNumber 2 (empiricalMeasure y) (ε / 4 : ℝ≥0) G ^ 2 := by
       gcongr
@@ -211,7 +211,7 @@ theorem tendsto_measure_sup_empProc_comp_of_pMeasurable_uniformEntropy
     have hlim4 : Tendsto (fun n => δ n / 4) atTop (𝓝 0) := by
       simpa using hlim.div_const 4
     have hΦJ := hJ0.comp (tendsto_nhdsWithin_iff.2
-      ⟨hlim4, Eventually.of_forall fun n => div_pos (hδ n) (by norm_num)⟩)
+      ⟨hlim4, Eventually.of_forall fun n => div_pos (hδ n) (show (0 : ℝ) < 4 by norm_num)⟩)
     have hδR : Tendsto (fun n => ENNReal.ofReal (δ n / 4)) atTop (𝓝 0) := by
       simpa using ENNReal.tendsto_ofReal hlim4
     have hψ := youngInv_psiExp_two_one_ne_top

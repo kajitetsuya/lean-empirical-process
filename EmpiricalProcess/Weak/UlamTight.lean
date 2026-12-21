@@ -75,7 +75,7 @@ theorem exists_isCompact_subset_measure_compl_le_of_measure_compl_eq_zero {μ : 
   have : IsFiniteMeasure ν := ⟨by
     rw [hνapp univ MeasurableSet.univ]; exact measure_lt_top _ _⟩
   obtain ⟨K, hK, hKν⟩ := exists_isCompact_closure_measure_compl_lt ν ε hε
-  refine ⟨Subtype.val '' closure K, hK.image continuous_subtype_val,
+  refine ⟨Subtype.val '' closure K, hK.image continuous_subtypeVal,
     image_subset_iff.2 fun x _ => x.2, ?_⟩
   have hsub : (Subtype.val '' closure K)ᶜ ⊆ D₀ᶜ ∪ Subtype.val '' (closure K)ᶜ := by
     intro x hx

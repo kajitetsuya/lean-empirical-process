@@ -152,7 +152,7 @@ theorem iSup_enorm_smul_sub_smul (a b : ℝ) (x : T → E) :
     (⨆ t, ‖a • x t - b • x t‖ₑ) = ENNReal.ofReal |a - b| * ⨆ t, ‖x t‖ₑ := by
   rw [ENNReal.mul_iSup]
   refine iSup_congr fun t => ?_
-  rw [← sub_smul, enorm_smul, Real.enorm_eq_ofReal_abs]
+  rw [← sub_smul, eNorm_smul, Real.eNorm_eq_ofReal_abs]
 
 /-- **The normalization step of Theorem 3.6.6** (p. 491, the last sentence of the first part
 of the proof:
@@ -265,14 +265,14 @@ theorem measure_lt_randomNormalizedSum_sub_le (hZi : ∀ t, Integrable (fun x =>
         ((Real.sqrt p.2)⁻¹ • a - (Real.sqrt n)⁻¹ • a) + (Real.sqrt n)⁻¹ • (a - b) := by
       rw [smul_sub]; abel
     rw [e]
-    refine (enorm_add_le _ _).trans ?_
+    refine (eNorm_add_le _ _).trans ?_
     have ha : ‖(Real.sqrt p.2)⁻¹ • a - (Real.sqrt n)⁻¹ • a‖ₑ ≤
         ENNReal.ofReal (K / Real.sqrt (Real.sqrt n)) :=
       ((le_iSup (fun t => ‖(Real.sqrt p.2)⁻¹ • ∑ i ∈ range p.2, Z (p.1 i) t -
         (Real.sqrt n)⁻¹ • ∑ i ∈ range p.2, Z (p.1 i) t‖ₑ) t).trans h1).trans
         (ENNReal.ofReal_le_ofReal hKle)
     have hb : ‖(Real.sqrt n)⁻¹ • (a - b)‖ₑ ≤ ENNReal.ofReal (K / Real.sqrt (Real.sqrt n)) := by
-      rw [enorm_smul, Real.enorm_eq_ofReal_abs, abs_of_pos (inv_pos.2 hs)]
+      rw [eNorm_smul, Real.eNorm_eq_ofReal_abs, abs_of_pos (inv_pos.2 hs)]
       calc ENNReal.ofReal (Real.sqrt n)⁻¹ * ‖a - b‖ₑ
           ≤ ENNReal.ofReal (Real.sqrt n)⁻¹ * ENNReal.ofReal (K * Real.sqrt (Real.sqrt n)) :=
             mul_le_mul_of_nonneg_left ((le_iSup (fun t =>
@@ -577,7 +577,7 @@ theorem empProcLInfOf_add_sub_kacProcLInf_apply (hB : IsPointwiseCentredBounded 
         ((Real.sqrt n)⁻¹ * ((k : ℝ) - n)) • meanLInfOf P hP - kacProcLInf P hB hP n k ω) f =
       (Real.sqrt n)⁻¹ * (∑ i ∈ range n, ((f : 𝒳 → ℝ) (ω i) - ∫ z, (f : 𝒳 → ℝ) z ∂P) -
         ∑ i ∈ range k, ((f : 𝒳 → ℝ) (ω i) - ∫ z, (f : 𝒳 → ℝ) z ∂P)) := by
-  simp only [lp.coeFn_sub, lp.coeFn_add, lp.coeFn_smul, Pi.sub_apply, Pi.add_apply,
+  simp only [FunLike.coe_sub, FunLike.coe_add, FunLike.coe_smul, Pi.sub_apply, Pi.add_apply,
     Pi.smul_apply, smul_eq_mul, empProcLInfOf_apply, meanLInfOf_apply, kacProcLInf_apply,
     empProc]
   simp only [canonSample, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ,
@@ -654,7 +654,7 @@ theorem exists_weakConv_kacProcLInf [Nonempty 𝓕] (hFm : ∀ f ∈ 𝓕, Measu
     have h1 := (le_iSup (fun f : 𝓕 => ‖∑ i ∈ range p.2, ((f : 𝒳 → ℝ) (p.1 i) -
         ∫ z, (f : 𝒳 → ℝ) z ∂P) - ∑ i ∈ range n, ((f : 𝒳 → ℝ) (p.1 i) -
           ∫ z, (f : 𝒳 → ℝ) z ∂P)‖ₑ) f).trans hcon
-    rw [Real.enorm_eq_ofReal_abs, ENNReal.ofReal_le_ofReal_iff (by positivity)] at h1
+    rw [Real.eNorm_eq_ofReal_abs, ENNReal.ofReal_le_ofReal_iff (by positivity)] at h1
     calc (Real.sqrt n)⁻¹ * |∑ i ∈ range p.2, ((f : 𝒳 → ℝ) (p.1 i) - ∫ z, (f : 𝒳 → ℝ) z ∂P) -
           ∑ i ∈ range n, ((f : 𝒳 → ℝ) (p.1 i) - ∫ z, (f : 𝒳 → ℝ) z ∂P)|
         ≤ (Real.sqrt n)⁻¹ * (ε * Real.sqrt n) :=

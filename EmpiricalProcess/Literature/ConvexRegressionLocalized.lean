@@ -311,25 +311,25 @@ theorem volume_affineCell_inter_le (ℓ : Fin m → 𝔼 →ᵃ[ℝ] ℝ) (j : F
 
 theorem volume_comap_val_preimage {U : Set 𝔼} (hU : MeasurableSet U) {S : Set 𝔼} (hSU : S ⊆ U) :
     volume.comap (Subtype.val : U → 𝔼) (Subtype.val ⁻¹' S) = volume S := by
-  rw [(MeasurableEmbedding.subtype_coe hU).comap_apply, Subtype.image_preimage_coe,
+  rw [(MeasurableEmbedding.subtypeVal hU).comap_apply, Subtype.image_preimage_coe,
     inter_eq_right.2 hSU]
 
 theorem setLIntegral_comap_val {U : Set 𝔼} (hU : MeasurableSet U) {S : Set 𝔼} (hS : MeasurableSet S)
     (hSU : S ⊆ U) (F : 𝔼 → ℝ≥0∞) :
     ∫⁻ y in Subtype.val ⁻¹' S, F y ∂(volume.comap (Subtype.val : U → 𝔼)) = ∫⁻ x in S, F x := by
-  have hemb := MeasurableEmbedding.subtype_coe hU
-  rw [← lintegral_indicator (hS.preimage measurable_subtype_coe)]
+  have hemb := MeasurableEmbedding.subtypeVal hU
+  rw [← lintegral_indicator (hS.preimage measurable_subtypeVal)]
   have : (Subtype.val ⁻¹' S).indicator (fun y : U => F y) = fun y : U => S.indicator F y := by
     funext y
     by_cases hy : (y : 𝔼) ∈ S
     · rw [indicator_of_mem (show y ∈ Subtype.val ⁻¹' S from hy), indicator_of_mem hy]
     · rw [indicator_of_notMem (show y ∉ Subtype.val ⁻¹' S from hy), indicator_of_notMem hy]
-  rw [this, ← hemb.lintegral_map (fun x => S.indicator F x), map_comap_subtype_coe hU,
+  rw [this, ← hemb.lintegral_map (fun x => S.indicator F x), map_comap_subtypeVal hU,
     lintegral_indicator hS, Measure.restrict_restrict hS, inter_eq_left.2 hSU]
 
 theorem lintegral_comap_val {U : Set 𝔼} (hU : MeasurableSet U) (F : 𝔼 → ℝ≥0∞) :
     ∫⁻ y, F y ∂(volume.comap (Subtype.val : U → 𝔼)) = ∫⁻ x in U, F x := by
-  rw [← (MeasurableEmbedding.subtype_coe hU).lintegral_map, map_comap_subtype_coe hU]
+  rw [← (MeasurableEmbedding.subtypeVal hU).lintegral_map, map_comap_subtypeVal hU]
 
 end Volume
 
@@ -426,7 +426,7 @@ theorem lpBracketingNumber_localizedConvexBall_le {p : ℝ} (hp : 1 ≤ p) {C : 
   have hUΩ : U ⊆ Ω := iUnion_subset hΩ
   have hcellfin : ∀ i, volume (affineCell (ℓ i)) ≠ ⊤ := fun i => (hbdd i).measure_lt_top.ne
   set μ : Measure U := volume.comap Subtype.val with hμdef
-  have hemb := MeasurableEmbedding.subtype_coe hUm
+  have hemb := MeasurableEmbedding.subtypeVal hUm
   have hμuniv : μ univ ≤ ∑ i, volume (affineCell (ℓ i)) := by
     rw [hemb.comap_apply, image_univ, Subtype.range_coe]
     exact measure_iUnion_fintype_le _ _
@@ -459,9 +459,9 @@ theorem lpBracketingNumber_localizedConvexBall_le {p : ℝ} (hp : 1 ≤ p) {C : 
       slabPolytope (ℓ q.1) (lo q.2) (hi q.2) ⊆ affineCell (ℓ q.1) := fun q =>
     (slabPolytope_dyadic_subset (ℓ q.1) (fun j => (q.2 j : ℕ))).trans (hPcell q)
   have hAm : ∀ q, MeasurableSet (A q) := fun q =>
-    (measurableSet_dyadicCellPiece _ _).preimage measurable_subtype_coe
+    (measurableSet_dyadicCellPiece _ _).preimage measurable_subtypeVal
   have hÃm : ∀ q, MeasurableSet (Ã q) := fun q =>
-    (isClosed_slabPolytope _ _ _).measurableSet.preimage measurable_subtype_coe
+    (isClosed_slabPolytope _ _ _).measurableSet.preimage measurable_subtypeVal
   have hAAbar : ∀ q, A q ⊆ Abar q := fun q y hy =>
     dyadicCellPiece_subset (ℓ q.1) (fun j => (q.2 j : ℕ)) hy
   have hAbarÃ : ∀ q, Abar q ⊆ Ã q := fun q y hy =>
@@ -517,7 +517,7 @@ theorem lpBracketingNumber_localizedConvexBall_le {p : ℝ} (hp : 1 ≤ p) {C : 
   -- the class on `U`
   set F : Set (U → ℝ) := (fun f (y : U) => f y) '' localizedConvexBall Ω Γ f₀ p t
   set g₀ : U → ℝ := fun y => f₀ y
-  have hg₀ : Measurable g₀ := hf₀m.comp measurable_subtype_coe
+  have hg₀ : Measurable g₀ := hf₀m.comp measurable_subtypeVal
   have hg₀b : ∀ y : U, |g₀ y| ≤ Γ := fun y => hf₀Γ y (hUΩ y.2)
   have hg₀L : MemLp g₀ (ENNReal.ofReal p) μ :=
     MemLp.of_bound hg₀.aestronglyMeasurable Γ (ae_of_all _ fun y => by
@@ -583,9 +583,9 @@ theorem lpBracketingNumber_localizedConvexBall_le {p : ℝ} (hp : 1 ≤ p) {C : 
       obtain ⟨b₀, hb₀, rfl⟩ := Finset.mem_image.1 hb
       obtain ⟨h1, h2, h3, h4, h5, h6⟩ := hT₀b b₀ hb₀
       have hm1 : Measurable fun y : U => f₀ y + b₀.1 y :=
-        hg₀.add (h1.comp measurable_subtype_coe)
+        hg₀.add (h1.comp measurable_subtypeVal)
       have hm2 : Measurable fun y : U => f₀ y + b₀.2 y :=
-        hg₀.add (h2.comp measurable_subtype_coe)
+        hg₀.add (h2.comp measurable_subtypeVal)
       refine ⟨hm1, hm2, ?_, ?_, fun y hy => ?_, ?_⟩
       · exact MemLp.of_bound hm1.aestronglyMeasurable (Γ + B) (ae_of_all _ fun y => by
           rw [Real.norm_eq_abs]
@@ -872,7 +872,7 @@ theorem not_bracketing_bound_of_eps_near_Gamma (C : ℝ) :
   -- the bracketing number is at least `2`
   set μ : Measure I := volume.comap Subtype.val
   have hμ : μ univ = 1 := by
-    rw [(MeasurableEmbedding.subtype_coe hIm).comap_apply, image_univ, Subtype.range_coe, hvol]
+    rw [(MeasurableEmbedding.subtypeVal hIm).comap_apply, image_univ, Subtype.range_coe, hvol]
   have hmem : ∀ c : ℝ, |c| ≤ 1 → (fun _ : I => c) ∈ (fun f (y : I) => f y) ''
       localizedConvexBall I 1 0 1 2 := by
     intro c hc
@@ -907,11 +907,11 @@ theorem not_bracketing_bound_of_eps_near_Gamma (C : ℝ) :
       linarith
     have hbig : (2 : ℝ≥0∞) ≤ lpBracketSize μ (ENNReal.ofReal 1) (b i).1 (b i).2 := by
       unfold lpBracketSize
-      rw [ENNReal.ofReal_one, eLpNorm_one_eq_lintegral_enorm
+      rw [ENNReal.ofReal_one, eLpNorm_one_eq_lintegral_eNorm
         (hadm.2.1.sub hadm.1).aestronglyMeasurable]
       calc (2 : ℝ≥0∞) = ∫⁻ _, 2 ∂μ := by rw [lintegral_const, hμ, mul_one]
         _ ≤ ∫⁻ y, ‖((b i).2 - (b i).1) y‖ₑ ∂μ := lintegral_mono fun y => by
-            rw [Pi.sub_apply, Real.enorm_eq_ofReal_abs, abs_of_nonneg (by linarith [hgap y])]
+            rw [Pi.sub_apply, Real.eNorm_eq_ofReal_abs, abs_of_nonneg (by linarith [hgap y])]
             calc (2 : ℝ≥0∞) = ENNReal.ofReal 2 := by norm_num
               _ ≤ ENNReal.ofReal ((b i).2 y - (b i).1 y) := ENNReal.ofReal_le_ofReal (hgap y)
     have hsmall : ENNReal.ofReal ε < 2 :=

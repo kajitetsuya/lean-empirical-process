@@ -2,6 +2,7 @@
 Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
+import Mathlib.Data.NNRat.Encodable
 import EmpiricalProcess.Weak.Metrization
 import Mathlib.MeasureTheory.VectorMeasure.Decomposition.Jordan
 
@@ -76,7 +77,7 @@ omit [PseudoMetricSpace D] [OpensMeasurableSpace D] in
 theorem ratDiscrete_univ (s : ℕ → D) {N : ℕ} (q : Fin N → ℚ≥0) :
     ratDiscrete s q univ =
       ((∑ k : Fin N, (q k : ℝ≥0) + (1 - ∑ k : Fin N, (q k : ℝ≥0)) : ℝ≥0) : ℝ≥0∞) := by
-  simp [ratDiscrete, Finset.sum_apply]
+  simp [ratDiscrete]
 
 omit [PseudoMetricSpace D] [OpensMeasurableSpace D] in
 theorem isProbabilityMeasure_ratDiscrete (s : ℕ → D) {N : ℕ} (q : Fin N → ℚ≥0)
@@ -322,7 +323,6 @@ theorem exists_countable_dense_dBL [TopologicalSpace.SeparableSpace D] :
     rw [univ_eq_empty_iff.2 hD, measure_empty] at h1
     exact absurd h1 zero_ne_one
   obtain ⟨s, hs⟩ := TopologicalSpace.exists_dense_seq D
-  have : Countable ℚ≥0 := inferInstanceAs (Countable {q : ℚ // 0 ≤ q})
   refine ⟨{ν | ∃ p : Σ N : ℕ, Fin N → ℚ≥0, ∑ k, (p.2 k : ℝ≥0) ≤ 1 ∧ ν = ratDiscrete s p.2},
     ?_, ?_, ?_⟩
   · refine (countable_range fun p : Σ N : ℕ, Fin N → ℚ≥0 => ratDiscrete s p.2).mono ?_
@@ -524,7 +524,7 @@ theorem exists_smul_isProbabilityMeasure (P : Measure D) [IsFiniteMeasure P] (hP
   have hcpos : 0 < c := ENNReal.toNNReal_pos hne htop
   have hcP : (c : ℝ≥0∞) = P univ := ENNReal.coe_toNNReal htop
   refine ⟨c, c⁻¹ • P, hcpos, ⟨?_⟩, ?_⟩
-  · rw [Measure.smul_apply, ← hcP, ENNReal.smul_def, smul_eq_mul, ← ENNReal.coe_mul,
+  · rw [_root_.smul_apply, ← hcP, ENNReal.smul_def, smul_eq_mul, ← ENNReal.coe_mul,
       inv_mul_cancel₀ hcpos.ne', ENNReal.coe_one]
   · rw [smul_smul, mul_inv_cancel₀ hcpos.ne', one_smul]
 

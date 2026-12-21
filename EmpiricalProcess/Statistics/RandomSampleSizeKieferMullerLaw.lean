@@ -435,7 +435,7 @@ theorem continuous_timeSliceLInf {M : ℝ} (v : Set.Icc (0 : ℝ) M) :
   rw [Real.coe_toNNReal _ (inv_nonneg.2 (Real.sqrt_nonneg _)), dist_eq_norm, dist_eq_norm]
   refine lp.norm_le_of_forall_le (by positivity) fun f => ?_
   have e : (timeSliceLInf v z - timeSliceLInf v w) f = (√(v : ℝ))⁻¹ * (z - w) (v, f) := by
-    simp only [lp.coeFn_sub, Pi.sub_apply, mul_sub]
+    simp only [FunLike.coe_sub, Pi.sub_apply, mul_sub]
     rfl
   rw [e, norm_mul, Real.norm_of_nonneg (inv_nonneg.2 (Real.sqrt_nonneg _))]
   exact mul_le_mul_of_nonneg_left (lp.norm_apply_le_norm ENNReal.top_ne_zero _ _)
@@ -658,7 +658,7 @@ example (Q : Measure ℝ) [IsProbabilityMeasure Q] (f : LInf ratHalfLineClass �
       by norm_num⟩ : Set.Ioc (0 : ℝ) (3 / 2)) + (1 / 2 : ℝ≥0∞) • Measure.dirac
         (⟨3 / 2, by norm_num, le_rfl⟩ : Set.Ioc (0 : ℝ) (3 / 2))) := by
     constructor
-    simp only [Measure.coe_add, Measure.coe_smul, Pi.add_apply, Pi.smul_apply,
+    simp only [FunLike.coe_add, FunLike.coe_smul, Pi.add_apply, Pi.smul_apply,
       measure_univ, smul_eq_mul, mul_one]
     exact ENNReal.add_halves 1
   exact ⟨K, hK, hK.integral_integral_timeSliceLInf h2 _ ht hmarg f⟩

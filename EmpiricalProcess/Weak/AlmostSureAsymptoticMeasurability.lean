@@ -178,8 +178,9 @@ theorem tendstoOuterProb_of_tendstoAS_of_sandwich {Z : ℕ → Ω → ℝ} {Z₀
   have hsum := hE.add (hgap (ε / 2) hδ)
   rw [add_zero] at hsum
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hsum (fun _ => zero_le)
-    fun n => (measure_mono fun ω (hω : ε < dist (Z n ω) (Z₀ ω)) => ?_).trans
-      (measure_union_le _ _)
+    fun n => le_trans (measure_mono ?_) (measure_union_le _ _)
+  intro ω hω
+  change ε < dist (Z n ω) (Z₀ ω) at hω
   rw [Real.dist_eq] at hω
   have hl := hLZ n ω
   have hu := hZU n ω
@@ -238,7 +239,8 @@ theorem tendstoOuterProb_of_tendstoAS_of_asymptoticallyMeasurable {Y : ℕ → �
     have hm : ∀ k : ℕ, MeasurableSet {ω | (k : ℝ) < |Y₀ ω| + 2 * ε} := fun k =>
       measurableSet_lt measurable_const ((continuous_abs.measurable.comp hY₀).add_const _)
     have hanti : Antitone fun k : ℕ => {ω | (k : ℝ) < |Y₀ ω| + 2 * ε} :=
-      fun a b hab ω (hω : (b : ℝ) < _) => lt_of_le_of_lt (by exact_mod_cast hab) hω
+      fun a b hab ω hω => lt_of_le_of_lt (show (a : ℝ) ≤ b by exact_mod_cast hab)
+        (show (b : ℝ) < |Y₀ ω| + 2 * ε from hω)
     have hempty : (⋂ k : ℕ, {ω | (k : ℝ) < |Y₀ ω| + 2 * ε}) = ∅ := by
       refine eq_empty_of_forall_notMem fun ω hω => ?_
       obtain ⟨k, hk⟩ := exists_nat_ge (|Y₀ ω| + 2 * ε)
@@ -251,7 +253,9 @@ theorem tendstoOuterProb_of_tendstoAS_of_asymptoticallyMeasurable {Y : ℕ → �
   calc μ {ω | ε < dist (Y n ω) (Y₀ ω)}
       ≤ μ ({ω | (k : ℝ) < |Y₀ ω| + 2 * ε} ∪
           {ω | ε < dist (clampNat k (Y n ω)) (clampNat k (Y₀ ω))}) := by
-        refine measure_mono fun ω (hω : ε < dist (Y n ω) (Y₀ ω)) => ?_
+        refine measure_mono ?_
+        intro ω hω
+        change ε < dist (Y n ω) (Y₀ ω) at hω
         by_cases ht : (k : ℝ) < |Y₀ ω| + 2 * ε
         · exact Or.inl ht
         · right
@@ -377,7 +381,9 @@ theorem TendstoAS.tendstoOuterProb_of_asymptoticallyMeasurable_dist_points (hX�
   calc μ {ω | ε < dist (X n ω) (X₀ ω)}
       ≤ μ ({ω | X₀ ω ∉ A K} ∪ ⋃ k ∈ Finset.range K,
           {ω | ε / 3 < dist (dist (X n ω) (e k)) (dist (X₀ ω) (e k))}) := by
-        refine measure_mono fun ω (hω : ε < dist (X n ω) (X₀ ω)) => ?_
+        refine measure_mono ?_
+        intro ω hω
+        change ε < dist (X n ω) (X₀ ω) at hω
         by_cases hA : X₀ ω ∈ A K
         · right
           obtain ⟨k, hk, hωk⟩ := mem_iUnion₂.1 hA

@@ -641,9 +641,9 @@ theorem tendsto_measure_le_measure_argmax_mem {T : Type*} [MetricSpace T] [Measu
     simp only [mem_empty_iff_false, iff_false, not_le]
     exact hi
   · intro i w t
-    rw [lp.coeFn_add, Pi.add_apply, hGS, toLInf_apply (hqb _ ω)]
+    rw [FunLike.coe_add, Pi.add_apply, hGS, toLInf_apply (hqb _ ω)]
   · intro ω' t
-    rw [Function.comp_apply, lp.coeFn_add, Pi.add_apply, hGS', hc', toLInf_apply hq'b]
+    rw [Function.comp_apply, FunLike.coe_add, Pi.add_apply, hGS', hc', toLInf_apply hq'b]
 
 /-- **Conditional tightness from joint tightness for near maximizers** (reduces the
 conditional tightness hypothesis of `condWeakConvOuterProb_argmax_add_drift` to joint

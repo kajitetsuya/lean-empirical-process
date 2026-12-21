@@ -392,6 +392,36 @@ theorem boolSign_xor_mul_abs (e : Bool) (x : ℝ) :
   · cases e <;> simp [boolSign, hx, abs_of_neg hx]
   · cases e <;> simp [boolSign, hx, abs_of_nonneg (not_lt.mp hx)]
 
+private theorem integral_linear_abs_coord (t u : Fin n → ℝ) :
+    ∑ i, t i * (u i * √(2 / π)) =
+      ∫ g, ∑ i, t i * (u i * |g i|) ∂stdGaussianPi n := by
+  rw [integral_finsetSum Finset.univ fun i _ ↦
+    ((integrable_coord i).abs.const_mul (u i)).const_mul (t i)]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  rw [integral_const_mul, integral_const_mul, integral_abs_coord]
+
+private theorem supLin_jensen (F : Finset (Fin n → ℝ)) (hF : F.Nonempty)
+    (s : (Fin n → Bool) → Fin n → ℝ)
+    (hintabs : ∀ e, Integrable (fun g => supLin F hF (fun i ↦ s e i * |g i|)) (stdGaussianPi n)) :
+    ∀ e, √(2 / π) * supLin F hF (s e) ≤
+      ∫ g, supLin F hF (fun i ↦ s e i * |g i|) ∂stdGaussianPi n := by
+  let γ := stdGaussianPi n
+  let c := √(2 / π)
+  intro e
+  obtain ⟨t, ht, hmax⟩ := Finset.exists_mem_eq_sup' hF (fun t ↦ ∑ i, t i * s e i)
+  have hlin : Integrable (fun g : Fin n → ℝ ↦ ∑ i, t i * (s e i * |g i|)) γ :=
+    integrable_finsetSum Finset.univ fun i _ ↦
+      ((integrable_coord i).abs.const_mul (s e i)).const_mul (t i)
+  calc c * supLin F hF (s e) = ∑ i, t i * (s e i * c) := by
+        rw [supLin, hmax, Finset.mul_sum]
+        exact Finset.sum_congr rfl fun i _ ↦ by ring
+    _ = ∫ g, ∑ i, t i * (s e i * |g i|) ∂γ := integral_linear_abs_coord t (s e)
+    _ ≤ _ := by
+      refine integral_mono hlin (hintabs e) ?_
+      intro g
+      unfold supLin
+      exact Finset.le_sup' (s := F) (b := t) (fun t : Fin n → ℝ ↦ ∑ i, t i * (s e i * |g i|)) ht
+
 /-- Display (2) of [BL14], p. 1169, for a finite index set:
 `√(2/π) E max_{t ∈ F} X_t ≤ E max_{t ∈ F} G_t`. Proof as in the paper: `gᵢ` has the law of
 `εᵢ |gᵢ|`, then Jensen's inequality in the `g`-variables (for a maximum of linear forms this is
@@ -439,21 +469,7 @@ theorem sqrt_mul_finSupMean_rad_le (F : Finset (Fin n → ℝ)) :
     funext i
     exact (boolSign_xor_mul_abs (e i) (g i)).symm
   -- Step 3: `E max ≥ max E`.
-  have step4 : ∀ e, c * supLin F hF (s e) ≤ ∫ g, supLin F hF (fun i ↦ s e i * |g i|) ∂γ := by
-    intro e
-    obtain ⟨t, ht, hmax⟩ := Finset.exists_mem_eq_sup' hF (fun t ↦ ∑ i, t i * s e i)
-    have hlin : Integrable (fun g : Fin n → ℝ ↦ ∑ i, t i * (s e i * |g i|)) γ :=
-      integrable_finsetSum _ fun i _ ↦ ((integrable_coord i).abs.const_mul _).const_mul _
-    calc c * supLin F hF (s e) = ∑ i, t i * (s e i * c) := by
-          rw [supLin, hmax, Finset.mul_sum]
-          exact Finset.sum_congr rfl fun i _ ↦ by ring
-      _ = ∫ g, ∑ i, t i * (s e i * |g i|) ∂γ := by
-          rw [integral_finsetSum _ fun i _ ↦
-            ((integrable_coord i).abs.const_mul _).const_mul _]
-          refine Finset.sum_congr rfl fun i _ ↦ ?_
-          rw [integral_const_mul, integral_const_mul, integral_abs_coord]
-      _ ≤ _ := integral_mono hlin (hintabs e) fun g ↦
-          Finset.le_sup' (fun t ↦ ∑ i, t i * (s e i * |g i|)) ht
+  have step4 := supLin_jensen F hF s hintabs
   have hfun : (fun g : Fin n → ℝ ↦ ((2 : ℝ) ^ n)⁻¹ * ∑ e, supLin F hF (fun i ↦ s e i * g i)) =
       fun g ↦ ((2 : ℝ) ^ n)⁻¹ * ∑ e, supLin F hF (fun i ↦ s e i * |g i|) :=
     funext fun g ↦ by rw [step3 g]

@@ -103,8 +103,9 @@ lemma measurable_clamp_pooledMean {Y : ℕ × ℕ × ℕ → Ω → Fin 1 → �
     Measurable fun ω => fun r => max (-1) (min 1 ((K : ℝ)⁻¹ *
       ∑ k : Fin K, (n : ℝ)⁻¹ * ∑ i : Fin n, Y (n, k, i) ω r)) :=
   measurable_pi_iff.2 fun r => measurable_const.max (measurable_const.min
-    (measurable_const.mul (Finset.measurable_sum _ fun _ _ => measurable_const.mul
-      (Finset.measurable_sum _ fun _ _ => (measurable_pi_apply r).comp (hY _)))))
+    (measurable_const.mul (Finset.measurable_sum (Finset.univ : Finset (Fin K)) fun k _ => measurable_const.mul
+      (Finset.measurable_sum (Finset.univ : Finset (Fin n)) fun i _ =>
+        (measurable_pi_apply r).comp (hY (n, k, i))))))
 
 /-- **Non-vacuity of Theorem 3.3 for the DML2 estimator** (`tendstoInDistribution_dml2_nonlinear`,
 p. C29), with every hypothesis discharged and a nontrivial conclusion: under the cross-fitting

@@ -702,10 +702,10 @@ theorem weakConv_copulaSmooth [IsProbabilityMeasure μ]
     (fun n => measure_mono fun ω hω => ?_)
   by_contra hnot
   simp only [mem_ofPred_eq, not_exists, not_lt] at hnot
-  refine absurd (show ε < dist _ _ from hω) (not_lt.2 ?_)
+  refine absurd (show ε < dist (G n ω) (C n ω) from hω) (not_lt.2 ?_)
   rw [dist_eq_norm]
   refine lp.norm_le_of_forall_le hε.le fun t => ?_
-  rw [lp.coeFn_sub, Pi.sub_apply, Real.norm_eq_abs, abs_sub_comm, hG, hC]
+  rw [FunLike.coe_sub, Pi.sub_apply, Real.norm_eq_abs, abs_sub_comm, hG, hC]
   exact hnot t
 
 end CopulaCorollary
@@ -814,7 +814,8 @@ theorem tendsto_measure_sup_smoothPlugin_sinCosMixture_canon (P : Measure ℝ)
     have h0 : (fun n : ℕ => canonLaw P {ω : ℕ → ℝ | Real.sin (ω 0) ∉ thickening δ (Icc (-1) 1)})
         = fun _ => 0 := by
       funext n
-      convert measure_empty (μ := canonLaw P)
+      refine Eq.trans ?_ (measure_empty (μ := canonLaw P))
+      apply congrArg (fun s => (canonLaw P) s)
       ext ω
       simp only [mem_ofPred_eq, mem_empty_iff_false, iff_false, not_not]
       exact self_subset_thickening hδ _ ⟨Real.neg_one_le_sin _, Real.sin_le_one _⟩
@@ -846,8 +847,8 @@ theorem tendsto_measure_sup_smoothPlugin_sinCosMixture_canon (P : Measure ℝ)
     have hm : ∀ f ∈ rationalMixtureClass (Real.sin ∘ Subtype.val : closedBall (0 : ℝ) R → ℝ)
         (Real.cos ∘ Subtype.val), Measurable f := by
       rintro _ ⟨θ, η, -, rfl⟩
-      exact measurable_rationalMixture (Real.measurable_sin.comp measurable_subtype_coe)
-        (Real.measurable_cos.comp measurable_subtype_coe) θ η
+      exact measurable_rationalMixture (Real.measurable_sin.comp measurable_subtypeVal)
+        (Real.measurable_cos.comp measurable_subtypeVal) θ η
     have hb : ∀ f ∈ rationalMixtureClass (Real.sin ∘ Subtype.val : closedBall (0 : ℝ) R → ℝ)
         (Real.cos ∘ Subtype.val), ∀ u, |f u| ≤ (fun _ => (1 : ℝ)) u := by
       rintro _ ⟨θ, η, hη, rfl⟩ u
@@ -1108,7 +1109,7 @@ theorem tendsto_measure_sup_copulaSmooth_sub_empProc_tent {x : ℝ} (hx : 0 < x)
         exact ⟨(θ, ⟨η, hη⟩), rfl⟩
     rw [heq]
     have hsm : Measurable (coordSumTwo ∘ Subtype.val : closedBall (0 : Fin 2 → ℝ) R → ℝ) :=
-      coordSumTwo.continuous.measurable.comp measurable_subtype_coe
+      coordSumTwo.continuous.measurable.comp measurable_subtypeVal
     have hm : ∀ f ∈ rationalMixtureClass
         (Real.sin ∘ coordSumTwo ∘ Subtype.val : closedBall (0 : Fin 2 → ℝ) R → ℝ)
         (Real.cos ∘ coordSumTwo ∘ Subtype.val), Measurable f := by
@@ -1309,7 +1310,7 @@ theorem weakConv_copulaSmooth_tent_sin :
     rintro _ ⟨_, rfl⟩
     exact ⟨sinPair.1, sinPair.2, sinPair.2.2, rfl⟩
   have hsm : Measurable (coordSumTwo ∘ Subtype.val : closedBall (0 : Fin 2 → ℝ) R → ℝ) :=
-    coordSumTwo.continuous.measurable.comp measurable_subtype_coe
+    coordSumTwo.continuous.measurable.comp measurable_subtypeVal
   refine tendsto_uniformEntropyIntegral_of_isVCClass
     ((isVCSubgraph_rationalMixtureClass _ _).mono (image_mono hsub)) ?_ measurable_const ?_
   · rintro _ ⟨_, rfl⟩

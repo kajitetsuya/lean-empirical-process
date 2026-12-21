@@ -314,7 +314,7 @@ theorem ae_tendsto_gradient_of_convexOn_example :
           simp only [hψs, not_le.2 hz, ↓reduceIte]
       exact not_differentiableAt_indicator_irrational y (heq.differentiableAt_iff.1 hd)
     have hnull : Q (Ioc (a n) 1) = 0 :=
-      measure_mono_null (fun y hy hd => hnd y hy.1 hd) (ae_iff.1 h)
+      measure_mono_null (by intro y hy hd; exact hnd y hy.1 hd) (ae_iff.1 h)
     rw [hQ, uniformIcc01, Measure.restrict_apply measurableSet_Ioc,
       inter_eq_left.2 (Ioc_subset_Icc_self.trans (Icc_subset_Icc h0.le le_rfl)),
       Real.volume_Ioc] at hnull

@@ -406,10 +406,10 @@ noncomputable def weightedEmbed (w : α → ℝ) : (α →ᵇ ℝ) →ₗ[ℝ] (
   toFun g x := w x * g x
   map_add' g h := by
     funext x
-    simp only [BoundedContinuousFunction.coe_add, Pi.add_apply, mul_add]
+    simp only [FunLike.coe_add, Pi.add_apply, mul_add]
   map_smul' c g := by
     funext x
-    simp only [BoundedContinuousFunction.coe_smul, smul_eq_mul, RingHom.id_apply, Pi.smul_apply]
+    simp only [FunLike.coe_smul, smul_eq_mul, RingHom.id_apply, Pi.smul_apply]
     ring
 
 omit [MeasurableSpace α] [OpensMeasurableSpace α] in
@@ -547,14 +547,15 @@ theorem not_hadamardDirDiff_meanOfCDF_bcf {F : ℝ → ℝ}
     rw [sub_zero]
     exact BoundedContinuousFunction.norm_ofNormedAddCommGroup_le _ (ha0 n).le _
   have hdom : ∀ n, (0 : ℝ →ᵇ ℝ) + a n • h n ∈ {v : ℝ →ᵇ ℝ | Integrable v} := fun n => by
-    simp only [zero_add, mem_ofPred_eq, BoundedContinuousFunction.coe_smul]
+    simp only [zero_add, mem_ofPred_eq, FunLike.coe_smul]
     exact (hint n).smul (a n)
   have key := hd.tendsto a h 0 (mem_singleton 0) ha0 tendsto_one_div_add_atTop_nhds_zero_nat
     hh0 hdom
   have hq : ∀ n, (a n)⁻¹ • ((fun v : ℝ →ᵇ ℝ => meanOfCDF (F + v)) (0 + a n • h n) -
       (fun v : ℝ →ᵇ ℝ => meanOfCDF (F + v)) 0) = -((n : ℝ) + 1) := fun n => by
-    simp only [zero_add, BoundedContinuousFunction.coe_zero, add_zero,
-      BoundedContinuousFunction.coe_smul]
+    simp only [zero_add, FunLike.coe_zero, add_zero,
+      FunLike.coe_smul]
+    change (a n)⁻¹ • (meanOfCDF (F + fun x => a n • h n x) - meanOfCDF F) = _
     rw [meanOfCDF_add hF (v := fun x => a n • h n x) ((hint n).smul (a n))]
     simp only [smul_eq_mul]
     rw [integral_const_mul, hval, sub_sub_cancel_left, mul_neg, ← mul_assoc,
@@ -584,7 +585,7 @@ theorem quasiHadamardDiff_meanOfCDF_bcf {w : ℝ →ᵇ ℝ} (hw : Integrable w)
       t • weightedEmbed (⇑w) g := by
     funext x
     simp [weightedEmbed_apply]
-  simp only [e, BoundedContinuousFunction.coe_zero, add_zero]
+  simp only [e, FunLike.coe_zero, add_zero]
   rw [meanOfCDF_add hF (v := t • weightedEmbed (⇑w) g) ((integrable_weightedEmbed hw g).smul t)]
   simp only [Pi.smul_apply, neg_apply, weightedIntegral_apply, smul_eq_mul]
   rw [integral_const_mul]

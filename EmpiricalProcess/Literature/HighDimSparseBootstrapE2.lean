@@ -284,7 +284,7 @@ theorem multiplierBootstrap_sparseConvex_E2_of_two_le {ε₀ : ℝ} (hε₀ : 0 
       simpa using this)
   -- measurability
   have hSc : Continuous fun e : Fin n → ℝ => multStat x e :=
-    continuous_multStat.comp (continuous_const.prodMk continuous_id)
+    by unfold multStat; fun_prop
   have hcl : IsClosed cube := isClosed_le continuous_norm continuous_const
   have hmS : MeasurableSet {e : Fin n → ℝ | multStat x e ∈ cube} :=
     (hcl.preimage hSc).measurableSet
@@ -596,6 +596,38 @@ lemma radSeq_sparse_M1 {n p : ℕ} (hn : 0 < n) (s : ℕ) :
     mul_one]
   rw [inv_mul_cancel₀ hn']
 
+private theorem radSeq_eight_input1 (p : ℕ) (hp : 1 ≤ Real.log p) :
+    ∀ᶠ n in atTop, 1 ≤ Real.log p ∧ (∀ i, Measurable (radSeqVec n p i)) ∧ iIndepFun (radSeqVec n p) (radSeqMeasure p) ∧
+      (∀ i j, ∫ ω, radSeqVec n p i ω j ∂(radSeqMeasure p) = 0) ∧
+      (∀ j k, ((1 : Matrix (Fin p) (Fin p) ℝ) * ((1 : Matrix (Fin p) (Fin p) ℝ)).transpose) j k = popCov (radSeqMeasure p) (radSeqVec n p) j k) ∧ 1 ≤ (2 : ℝ) ∧
+      (∀ i, Integrable (fun ω => (‖radSeqVec n p i ω‖ / (2 : ℝ)) ^ (8 : ℝ)) (radSeqMeasure p)) ∧
+      (∀ i, ∫ ω, (‖radSeqVec n p i ω‖ / (2 : ℝ)) ^ (8 : ℝ) ∂(radSeqMeasure p) ≤ 2) ∧
+      (∀ j, ((n : ℝ≥0∞))⁻¹ * ∑ i, ∫⁻ ω, ‖radSeqVec n p i ω j‖ₑ ^ 4 ∂(radSeqMeasure p) ≤ ENNReal.ofReal ((2 : ℝ) ^ 2)) ∧
+      (∀ u : Fin p → ℝ, (Finset.univ.filter fun j => u j ≠ 0).card ≤ 2 →
+        ∑ j, u j ^ 2 = 1 → 1 ≤ (n : ℝ)⁻¹ * ∑ i, ∫ ω, (u ⬝ᵥ radSeqVec n p i ω) ^ 2 ∂(radSeqMeasure p)) ∧
+      0 < remark42Level n ∧ remark42Level n < rexp (-1) := by
+  filter_upwards [eventually_ge_atTop 3] with n hn
+  have hn0 : 0 < n := by omega
+  obtain ⟨-, h0, -, -, -, -⟩ := rademacher_design_facts (measurePreserving_radSeqVec n p)
+  obtain ⟨hB, -, -, -, -⟩ :=
+    rademacher_design_moments hn0 (measurePreserving_radSeqVec n p)
+  obtain ⟨hE2i, hE2, hM22⟩ := radSeq_E2_eight (p := p) hn0
+  exact ⟨hp, fun i => (measurePreserving_radSeqVec n p i).measurable,
+    iIndepFun_radSeqVec n p, h0, hB, by norm_num, hE2i, hE2, hM22,
+    radSeq_sparse_M1 hn0 2, remark42Level_mem hn⟩
+
+private theorem radSeq_sparse_all_eight (p : ℕ) (hp : 1 ≤ Real.log p)
+    {ε₀ : ℝ} (hε₀ : 0 < ε₀) (hBar : BarvinokAt 1 ε₀) (hFac : PolytopeFacetCount) :
+    ∀ᵐ ω ∂radSeqMeasure p, ∀ᶠ n : ℕ in atTop, ∀ A : Set (Fin p → ℝ), IsSparselyConvex 2 A →
+      |(gaussPi (Fin n)).real {e | multStat (fun i => radSeqVec n p i ω) e ∈ A}
+          - (gaussPi (Fin p)).real {y | (1 : Matrix (Fin p) (Fin p) ℝ) *ᵥ y ∈ A}|
+        ≤ prop42ConstE2 1 2 8 ε₀ *
+          (cckD1 n p 2 (remark42Level n) + cckD2 n p 2 8 (remark42Level n)) :=
+  multiplierBootstrap_sparseConvex_E2_ae (P := radSeqMeasure p) (κ := fun _ => Fin p)
+    (p := fun _ => p) (b := 1) (s := 2) (q := 8) hε₀ hBar hFac one_pos (by decide) (by norm_num)
+    (fun n => radSeqVec n p) (fun _ => (1 : Matrix (Fin p) (Fin p) ℝ))
+    (fun _ => 2) remark42Level summable_remark42Level (radSeq_eight_input1 p hp)
+
 /-- **Non-trivial non-vacuity of `multiplierBootstrap_sparseConvex_E2_ae` with `s = 2`**: the
 first `n` vectors of one infinite Rademacher sequence in `ℝᵖ` (`log p ≥ 1`, `Σ = B = I`,
 `b = 1`, `Bₙ = 2`, `q = 8`, `αₙ = n⁻¹ (log n)⁻²`): almost surely, for all large `n` and every
@@ -612,22 +644,10 @@ theorem radSeq_multiplierBootstrap_sparseConvex_disc_E2_ae (p : ℕ) (hp : 1 ≤
           * (cckD1 n p 2 (remark42Level n) + cckD2 n p 2 8 (remark42Level n))) ∧
     Tendsto (fun n => prop42ConstE2 1 2 8 ε₀
       * (cckD1 n p 2 (remark42Level n) + cckD2 n p 2 8 (remark42Level n))) atTop (𝓝 0) := by
-  refine ⟨?_, tendsto_rate_eight p (by have := three_le_of_one_le_log hp; omega) _⟩
-  have h := multiplierBootstrap_sparseConvex_E2_ae (P := radSeqMeasure p) (κ := fun _ => Fin p)
-    (p := fun _ => p) hε₀ hBar hFac one_pos (by norm_num : 1 ≤ 2) (by norm_num : (0 : ℝ) < 8)
-    (fun n => radSeqVec n p) (fun _ => 1) (fun _ => 2) remark42Level summable_remark42Level (by
-      filter_upwards [eventually_ge_atTop 3] with n hn
-      have hn0 : 0 < n := by omega
-      obtain ⟨-, h0, -, -, -, -⟩ := rademacher_design_facts (measurePreserving_radSeqVec n p)
-      obtain ⟨hB, -, -, -, -⟩ :=
-        rademacher_design_moments hn0 (measurePreserving_radSeqVec n p)
-      obtain ⟨hE2i, hE2, hM22⟩ := radSeq_E2_eight (p := p) hn0
-      exact ⟨hp, fun i => (measurePreserving_radSeqVec n p i).measurable,
-        iIndepFun_radSeqVec n p, h0, hB, by norm_num, hE2i, hE2, hM22,
-        radSeq_sparse_M1 hn0 2, remark42Level_mem hn⟩)
-  filter_upwards [h] with ω hω
-  filter_upwards [hω] with n hn j₀ j₁ r
-  exact hn _ (isSparselyConvex_disc j₀ j₁ r)
+  have hp1 : 1 ≤ p := le_trans (by decide) (three_le_of_one_le_log hp)
+  refine And.intro ?_ (tendsto_rate_eight p hp1 (prop42ConstE2 1 2 8 ε₀))
+  exact (radSeq_sparse_all_eight p hp hε₀ hBar hFac).mono fun ω hω =>
+    hω.mono fun n hn j₀ j₁ r => hn _ (isSparselyConvex_disc j₀ j₁ r)
 
 /-- **Non-trivial non-vacuity of `HighDimCorollaries.multiplierBootstrap_simpleConvex_E2_ae`
 (Proposition 4.1, Remark 4.2)** with `q = 8`: the design of
@@ -723,6 +743,22 @@ theorem radSeq_empBootstrap_rect_E2_ae_eight (p : ℕ) (hp : 1 ≤ Real.log p) :
           (rademacher_design_third hn (measurePreserving_radSeqVec n p)), hM22⟩),
     tendsto_rateEB_eight p (by have := three_le_of_one_le_log hp; omega) _⟩
 
+private theorem radSeq_eight_input2 (p : ℕ) (hp : 1 ≤ Real.log p) :
+    ∀ᶠ n in atTop, 1 ≤ Real.log p ∧ (∀ i, Measurable (radSeqVec n p i)) ∧ iIndepFun (radSeqVec n p) (radSeqMeasure p) ∧
+      (∀ i j, ∫ ω, radSeqVec n p i ω j ∂(radSeqMeasure p) = 0) ∧
+      (∀ j k, ((1 : Matrix (Fin p) (Fin p) ℝ) * ((1 : Matrix (Fin p) (Fin p) ℝ)).transpose) j k = popCov (radSeqMeasure p) (radSeqVec n p) j k) ∧ 1 ≤ (2 : ℝ) ∧
+      (∀ i, Integrable (fun ω => (‖radSeqVec n p i ω‖ / (2 : ℝ)) ^ (8 : ℝ)) (radSeqMeasure p)) ∧
+      (∀ i, ∫ ω, (‖radSeqVec n p i ω‖ / (2 : ℝ)) ^ (8 : ℝ) ∂(radSeqMeasure p) ≤ 2) ∧
+      (∀ j, ((n : ℝ≥0∞))⁻¹ * ∑ i, ∫⁻ ω, ‖radSeqVec n p i ω j‖ₑ ^ 4 ∂(radSeqMeasure p) ≤ ENNReal.ofReal ((2 : ℝ) ^ 2)) ∧
+      0 < remark42Level n ∧ remark42Level n < rexp (-1) := by
+  filter_upwards [eventually_ge_atTop 3] with n hn
+  have hn0 : 0 < n := by omega
+  obtain ⟨-, h0, -, -, -, -⟩ := rademacher_design_facts (measurePreserving_radSeqVec n p)
+  obtain ⟨hB, -, -, -, -⟩ := rademacher_design_moments hn0 (measurePreserving_radSeqVec n p)
+  obtain ⟨hE2i, hE2, hM22⟩ := radSeq_E2_eight (p := p) hn0
+  exact ⟨hp, fun i => (measurePreserving_radSeqVec n p i).measurable,
+    iIndepFun_radSeqVec n p, h0, hB, by norm_num, hE2i, hE2, hM22, remark42Level_mem hn⟩
+
 /-- **Non-trivial non-vacuity of `HighDimCLTConvexTrunc.multiplierBootstrap_noBall_E2_ae`
 (first case of Proposition 4.2, Remark 4.2)** with `q = 8`: the design and the sets of
 `HighDimCLTConvexTrunc.radSeq_multiplierBootstrap_noBall_ae` (its (E.2) part) with `q = 8` in
@@ -745,14 +781,7 @@ theorem radSeq_multiplierBootstrap_noBall_E2_ae_eight (p : ℕ) [NeZero p]
   refine ⟨?_, tendsto_rate_eight p (by have := three_le_of_one_le_log hp; omega) _⟩
   have k2 := multiplierBootstrap_noBall_E2_ae (P := radSeqMeasure p) (κ := fun _ => Fin p)
     (p := fun _ => p) (fun n => radSeqVec n p) (fun _ => (1 : Matrix (Fin p) (Fin p) ℝ))
-    (fun _ => 2) remark42Level (by norm_num : (2 : ℝ) ≤ 8) summable_remark42Level (by
-      filter_upwards [eventually_ge_atTop 3] with n hn
-      have hn0 : 0 < n := by omega
-      obtain ⟨-, h0, -, -, -, -⟩ := rademacher_design_facts (measurePreserving_radSeqVec n p)
-      obtain ⟨hB, -, -, -, -⟩ := rademacher_design_moments hn0 (measurePreserving_radSeqVec n p)
-      obtain ⟨hE2i, hE2, hM22⟩ := radSeq_E2_eight (p := p) hn0
-      exact ⟨hp, fun i => (measurePreserving_radSeqVec n p i).measurable,
-        iIndepFun_radSeqVec n p, h0, hB, by norm_num, hE2i, hE2, hM22, remark42Level_mem hn⟩)
+    (fun _ => 2) remark42Level (by norm_num : (2 : ℝ) ≤ 8) summable_remark42Level (radSeq_eight_input2 p hp)
   filter_upwards [k2] with ω h2
   filter_upwards [h2, eventually_ge_atTop 1] with n hn2 hn
   intro ε hε
@@ -762,7 +791,8 @@ theorem radSeq_multiplierBootstrap_noBall_E2_ae_eight (p : ℕ) [NeZero p]
       ⊆ {z | |z j₀| ≤ ε / 4} := fun z hz => hz.1
   have hR : ∀ z ∈ ({z | |z j₀| ≤ ε / 4 ∧ ∀ j, |z j| ≤ 1} : Set (Fin p → ℝ)), ∀ j, |z j| ≤ 1 :=
     fun z hz j => hz.2 j
-  exact hn2 1 1 one_pos (one_sparse_M1_of_coord hM1) _ {j₀} ε 1 _ hK
+  exact hn2 1 1 one_pos (one_sparse_M1_of_coord hM1)
+    {z | |z j₀| ≤ ε / 4} {j₀} ε 1 {z | |z j₀| ≤ ε / 4 ∧ ∀ j, |z j| ≤ 1} hK
     (Finset.singleton_nonempty j₀) (by simp) hcyl hε hball hA hR
 
 end RadSeqExample

@@ -170,7 +170,7 @@ variable {𝒳 : Type*} {n : ℕ} {F : Set (𝒳 → ℝ)} {x : Fin n → 𝒳} 
   {ξ : Fin n → ℝ}
 
 /-- The values `⟨ξ, g − f₀⟩ₙ` over `g ∈ F` with `ℓ_{Pₙ}(g, f₀) ≤ t`. -/
-def localValues (F : Set (𝒳 → ℝ)) (x : Fin n → 𝒳) (f₀ : 𝒳 → ℝ) (ξ : Fin n → ℝ) (t : ℝ) :
+noncomputable def localValues (F : Set (𝒳 → ℝ)) (x : Fin n → 𝒳) (f₀ : 𝒳 → ℝ) (ξ : Fin n → ℝ) (t : ℝ) :
     Set ℝ :=
   (fun g => empInner x ξ (fun z => g z - f₀ z)) '' {g | g ∈ F ∧ empNorm x g f₀ ≤ t}
 

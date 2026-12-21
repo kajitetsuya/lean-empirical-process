@@ -97,7 +97,7 @@ lemma ofReal_iSup_le {ι : Sort*} [Nonempty ι] {a : ι → ℝ} {c : ℝ≥0∞
 lemma ofReal_iSup_abs_le_iSup_enorm {ι : Sort*} [Nonempty ι] (x : ι → ℝ) :
     ENNReal.ofReal (⨆ i, |x i|) ≤ ⨆ i, ‖x i‖ₑ :=
   ofReal_iSup_le fun i => by
-    rw [← Real.enorm_eq_ofReal_abs]; exact le_iSup (fun i => ‖x i‖ₑ) i
+    rw [← Real.eNorm_eq_ofReal_abs]; exact le_iSup (fun i => ‖x i‖ₑ) i
 
 /-- A lower-integral bound on `supₜ ‖Xₜ‖ₑ` bounds the integral of `supₜ |Xₜ|` (no
 integrability needed: if `supₜ |Xₜ|` is not integrable, its integral is `0`). -/
@@ -157,7 +157,9 @@ theorem measure_le_netModulus_le_of_isGaussianProcess [Countable T] [Nonempty T]
     (AEMeasurable.iSup fun t =>
       continuous_abs.measurable.comp_aemeasurable (hX.aemeasurable t)).sub aemeasurable_const
   have htail := BorellTIS.measure_le_le_of_lintegral_exp_le_sigma hYm hmgf hu
-  refine (measure_mono fun ω' (hω : m + u ≤ ⨆ t, |X t ω'|) => ?_).trans htail
+  refine le_trans (measure_mono ?_) htail
+  intro ω' hω
+  change m + u ≤ ⨆ t, |X t ω'| at hω
   show u ≤ (⨆ t, |X t ω'|) - ∫ ω'', ⨆ t, |X t ω''| ∂Q
   linarith
 
@@ -321,7 +323,7 @@ lemma ofReal_abs_empProc_le_mul_empiricalSup (hn : 0 < n) {𝓗 : Set (S → ℝ
     rw [abs_mul, abs_mul, abs_of_pos (inv_pos.2 hs), hninv,
       abs_of_pos (mul_pos (inv_pos.2 hs) (inv_pos.2 hs))]
     field_simp
-  rw [heq, ENNReal.ofReal_mul hs.le, ← Real.enorm_eq_ofReal_abs]
+  rw [heq, ENNReal.ofReal_mul hs.le, ← Real.eNorm_eq_ofReal_abs]
   gcongr
 
 /-- `|𝔾ₙ h| ≤ 2 √n` on the modulus class of a class bounded by an envelope `F ≤ 1`. -/
@@ -451,7 +453,7 @@ lemma variance_le_of_mem_netModulusClass [IsProbabilityMeasure μ] {f : T → S 
     calc ‖(1 / 2 : ℝ)‖ₑ * eLpNorm (f t - f (τ (pr t))) 2 μ ≤
           ‖(1 / 2 : ℝ)‖ₑ * (ENNReal.ofReal δ * eLpNorm F 2 μ) := by gcongr; exact hnet t
       _ = ENNReal.ofReal (δ / 2 * (eLpNorm F 2 μ).toReal) := by
-          rw [Real.enorm_eq_ofReal (by norm_num), ← mul_assoc,
+          rw [Real.eNorm_eq_ofReal (by norm_num), ← mul_assoc,
             ← ENNReal.ofReal_mul (by norm_num),
             ENNReal.ofReal_mul (show (0 : ℝ) ≤ δ / 2 by positivity), ENNReal.ofReal_toReal hAt]
           congr 2
@@ -540,7 +542,9 @@ theorem measureReal_empNetModulus_gt_le_of_isVCType [IsProbabilityMeasure μ] [C
     (fun h hh x => abs_sub_integral_le_of_mem_netModulusClass hfF hF1 hh x)
     (fun h hh => variance_le_of_mem_netModulusClass hfm hFm hfF hF1 hδ hnet hh) hn hw hwn ht
   refine ENNReal.toReal_le_of_le_ofReal (Real.exp_nonneg _)
-    ((measure_mono fun y (hy : _ < empNetModulus μ f τ pr y) => ?_).trans hbous)
+    (le_trans (measure_mono ?_) hbous)
+  intro y hy
+  simp only [Set.mem_ofPred_eq] at hy
   have hE' : ∫ y', empNetModulus μ f τ pr y' ∂(Measure.pi fun _ : Fin n => μ) ≤ B := hE
   unfold empNetModulus at hE' hy
   unfold vcModulusDeviation at hy
@@ -575,8 +579,8 @@ lemma lpPackingNumber_image_const_mul_le {r : ℝ≥0∞} {Q : Measure 𝒳} {c 
     convert hf using 1
     funext x
     field_simp
-  have hc0 : ‖c‖ₑ ≠ 0 := enorm_ne_zero.2 hc
-  have hct : ‖c‖ₑ ≠ ⊤ := enorm_ne_top
+  have hc0 : ‖c‖ₑ ≠ 0 := eNorm_ne_zero.2 hc
+  have hct : ‖c‖ₑ ≠ ⊤ := eNorm_ne_top
   have hsep' : S'.Pairwise fun f g => ε < eLpNorm (f - g) r Q := by
     rintro _ ⟨g, hg, rfl⟩ _ ⟨g', hg', rfl⟩ hne
     have hne' : g ≠ g' := fun h => hne (h ▸ rfl)
@@ -586,7 +590,7 @@ lemma lpPackingNumber_image_const_mul_le {r : ℝ≥0∞} {Q : Measure 𝒳} {c 
       simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
       ring
     show ε < eLpNorm ((fun x => c⁻¹ * g x) - (fun x => c⁻¹ * g' x)) r Q
-    rw [heq, eLpNorm_const_smul, enorm_inv hc]
+    rw [heq, eLpNorm_const_smul, eNorm_inv hc]
     by_contra hle
     rw [not_lt] at hle
     have : eLpNorm (g - g') r Q ≤ ‖c‖ₑ * ε := by
@@ -615,7 +619,7 @@ theorem _root_.EmpiricalProcess.CCKModuli.IsVCType.image_const_mul {𝓕 : Set (
   have key : (((ε * (eLpNorm (fun x => c * F x) 2 (empiricalMeasure y)).toReal).toNNReal :
       ℝ≥0∞)) = ‖c‖ₑ * ((ε * (eLpNorm F 2 (empiricalMeasure y)).toReal).toNNReal : ℝ≥0∞) := by
     change ENNReal.ofReal _ = ‖c‖ₑ * ENNReal.ofReal _
-    rw [hnorm, ENNReal.toReal_mul, Real.enorm_eq_ofReal_abs,
+    rw [hnorm, ENNReal.toReal_mul, Real.eNorm_eq_ofReal_abs,
       ENNReal.toReal_ofReal (abs_nonneg _), ← ENNReal.ofReal_mul (abs_nonneg _)]
     congr 1
     ring
@@ -710,7 +714,7 @@ theorem measureReal_empNetModulus_gt_le_of_isVCType_of_abs_le [IsProbabilityMeas
     rw [show (fun x => b⁻¹ * F x) = b⁻¹ • F from rfl, eLpNorm_const_smul]
   have hF0' : eLpNorm (fun x => b⁻¹ * F x) 2 μ ≠ 0 := by
     rw [hnorm]
-    exact mul_ne_zero (enorm_ne_zero.2 hb0) hF0
+    exact mul_ne_zero (eNorm_ne_zero.2 hb0) hF0
   have hrange : range (fun t x => b⁻¹ * f t x) = (fun g x => b⁻¹ * g x) '' range f :=
     range_comp (fun (g : S → ℝ) x => b⁻¹ * g x) f
   have hVC' : IsVCType (range fun t x => b⁻¹ * f t x) (fun x => b⁻¹ * F x) A v := by
@@ -728,7 +732,7 @@ theorem measureReal_empNetModulus_gt_le_of_isVCType_of_abs_le [IsProbabilityMeas
     gcongr
     exact hnet t
   have hval : (eLpNorm (fun x => b⁻¹ * F x) 2 μ).toReal = (eLpNorm F 2 μ).toReal / b := by
-    rw [hnorm, ENNReal.toReal_mul, Real.enorm_eq_ofReal_abs,
+    rw [hnorm, ENNReal.toReal_mul, Real.eNorm_eq_ofReal_abs,
       ENNReal.toReal_ofReal (abs_nonneg _), abs_of_pos (inv_pos.2 hb), div_eq_inv_mul]
   have h := measureReal_empNetModulus_gt_le_of_isVCType (μ := μ) (f := fun t x => b⁻¹ * f t x)
     (F := fun x => b⁻¹ * F x) (τ := τ) (pr := pr) (fun t => (hfm t).const_mul _)
@@ -1000,8 +1004,8 @@ theorem exists_shiftedSup_coupled_of_isVCType_of_isGaussianProcess (hS : Strasse
       centredEmpProc Pn (fun i y => y i) f s y)) := by
     unfold shiftedSup centredEmpProc
     refine Measurable.iSup fun s => measurable_const.add (measurable_const.mul ?_)
-    exact Finset.measurable_sum _ fun i _ =>
-      ((hfm s).comp (measurable_pi_apply i)).sub measurable_const
+    exact Finset.measurable_sum (Finset.univ : Finset (Fin n)) fun i _ =>
+      ((hfm s).comp (measurable_pi_apply i)).sub (measurable_const (a := ∫ y, f s (y i) ∂Pn))
   exact exists_shiftedSup_coupled_of_uniform hS hc hX hY hind hX3 hY3 h1 h2 hGm' hGlaw hD hD'
     hr₁ hr₂ hρ₁ hρ₂ hβ hr hZ hZ' hU hUlaw hZU
 

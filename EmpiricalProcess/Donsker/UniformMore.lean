@@ -239,7 +239,7 @@ theorem lInfModulus_empProcLInf_le {P : Measure 𝒳} {𝓕 : Set (𝒳 → ℝ)
   have heq : ENNReal.ofReal |empProcLInf P hGi hG y s - empProcLInf P hGi hG y t| =
       ‖empProc P ((s : 𝒳 → ℝ) - t) y‖ₑ := by
     rw [empProcLInf_apply, empProcLInf_apply, ← empProc_sub (hint _ s.2) (hint _ t.2),
-      Real.enorm_eq_ofReal_abs]
+      Real.eNorm_eq_ofReal_abs]
   rw [heq]
   exact le_iSup₂_of_le (s : 𝒳 → ℝ) s.2
     (le_iSup₂_of_le (t : 𝒳 → ℝ) t.2 (le_iSup_of_le hst le_rfl))
@@ -417,8 +417,10 @@ theorem eventually_outerBLDist_empProcLInf_le {𝓕 : Set (𝒳 → ℝ)} (h𝓕
     obtain ⟨δ, hδ, h⟩ := haec x hx (ENNReal.ofReal η) (ENNReal.ofReal_pos.2 hη)
     refine ⟨ENNReal.ofReal δ, ENNReal.ofReal_pos.2 hδ, ?_⟩
     filter_upwards [h] with n hn i
-    exact (measure_mono fun y (hy : ENNReal.ofReal x < _) => lt_of_lt_of_le hy
-      (lInfModulus_empProcLInf_le (hFi i) hF h𝓕m δ y)).trans (hn i)
+    refine le_trans (measure_mono ?_) (hn i)
+    intro y hy
+    simp only [Set.mem_ofPred_eq] at hy ⊢
+    exact lt_of_lt_of_le hy (lInfModulus_empProcLInf_le (hFi i) hF h𝓕m δ y)
 
 end EmpiricalUniform
 

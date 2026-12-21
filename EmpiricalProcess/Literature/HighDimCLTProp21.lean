@@ -1194,7 +1194,7 @@ section Example
 lemma prop21_exp_half_le_two : rexp (1 / 2) ≤ 2 := by
   have h1 := Real.exp_one_lt_d9
   have h2 : rexp (1 / 2) ^ 2 = rexp 1 := by
-    rw [← Real.exp_nat_mul]; norm_num
+    rw [← Real.exp_natCast_mul]; norm_num
   nlinarith [Real.exp_pos (1 / 2)]
 
 /-- **Non-vacuity of `abs_rect_sub_le_prop21_E1`.** Rademacher `Xᵢ` (i.i.d. `±1` coordinates)

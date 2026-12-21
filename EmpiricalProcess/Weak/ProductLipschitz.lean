@@ -69,8 +69,9 @@ theorem lipCutoff_apply (F : Set D) (m : ℕ) (x : D) :
 theorem lipCutoff_nonneg (F : Set D) (m : ℕ) (x : D) : 0 ≤ lipCutoff F m x :=
   le_max_left _ _
 
-theorem lipCutoff_le_one (F : Set D) (m : ℕ) (x : D) : lipCutoff F m x ≤ 1 :=
-  max_le zero_le_one (by nlinarith [infDist_nonneg (x := x) (s := F)])
+theorem lipCutoff_le_one (F : Set D) (m : ℕ) (x : D) : lipCutoff F m x ≤ 1 := by
+  rw [lipCutoff_apply]
+  exact max_le zero_le_one (sub_le_self _ (mul_nonneg (by positivity) infDist_nonneg))
 
 /-- The cutoff `lipCutoff F m` is `(m + 1)`-Lipschitz. -/
 theorem lipschitzWith_lipCutoff (F : Set D) (m : ℕ) :

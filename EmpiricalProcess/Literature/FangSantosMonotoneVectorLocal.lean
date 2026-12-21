@@ -214,7 +214,7 @@ private theorem cone_efron_hyps {Λ : Set H} (hΛ : Convex ℝ Λ) (hcl : IsClos
   set A : ℝ → H := fun x => x • u with hAdef
   have hAc : Continuous A := continuous_id.smul continuous_const
   have hA : LipschitzWith ‖u‖₊ A := LipschitzWith.of_dist_le_mul fun x y => by
-    simp only [hAdef, dist_eq_norm, ← sub_smul, norm_smul, Real.norm_eq_abs, coe_nnnorm]
+    simp only [hAdef, dist_eq_norm, ← sub_smul, norm_smul, Real.norm_eq_abs, coe_nnNorm]
     exact (mul_comm _ _).le
   have hpos : 0 < infDist u Λ := (hcl.notMem_iff_infDist_pos ⟨θ₀, hθ₀⟩).1 hu
   have hlaw := map_smul_infDist_eq hsm hneg
@@ -250,7 +250,9 @@ private theorem cone_efron_hyps {Λ : Set H} (hΛ : Convex ℝ Λ) (hcl : IsClos
     have hK' : IsCompact (A '' K) := hK.image hAc
     refine ⟨A '' K, hK', ?_⟩
     rw [Measure.map_apply hAc.measurable hK'.isClosed.measurableSet.compl]
-    exact (measure_mono fun x (hx : A x ∉ A '' K) (hxK : x ∈ K) => hx ⟨x, hxK, rfl⟩).trans hKc
+    refine le_trans (measure_mono ?_) hKc
+    intro x hx hxK
+    exact hx ⟨x, hxK, rfl⟩
   have hex : ∀ x : H, ∃ p ∈ Λ, infDist x Λ = ‖x - p‖ := fun x =>
     (exists_mem_infDist_eq_norm_sub ⟨θ₀, hθ₀⟩ hcl.isComplete hΛ x).imp fun _ hp => ⟨hp.1, hp.2.1⟩
   have hboot := tendsto_measure_dBL_map_of_lipschitzWith (μ := fun n =>

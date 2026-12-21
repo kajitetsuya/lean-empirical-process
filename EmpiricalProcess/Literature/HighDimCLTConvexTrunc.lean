@@ -1018,6 +1018,91 @@ theorem radSeq_multiplierBootstrap_logConcave_ae (p : ℕ) (hp : 1 ≤ Real.log 
   simpa using hn a p id ha hp0 (radGaussCopy_le_rpow_one n p hn1) A c
     (by simpa using hlow) (by simpa using hup)
 
+private theorem radSeq_bound_input1 (p : ℕ) [NeZero p] (hp : 1 ≤ Real.log p) :
+    ∀ᶠ n in atTop, 1 ≤ Real.log p ∧ (∀ i, Measurable (radSeqVec n p i)) ∧ iIndepFun (radSeqVec n p) (radSeqMeasure p) ∧
+      (∀ i j, ∫ ω, radSeqVec n p i ω j ∂(radSeqMeasure p) = 0) ∧
+      (∀ j k, ((1 : Matrix (Fin p) (Fin p) ℝ) * ((1 : Matrix (Fin p) (Fin p) ℝ)).transpose) j k = popCov (radSeqMeasure p) (radSeqVec n p) j k) ∧ 1 ≤ (2 : ℝ) ∧
+      (∀ i j, Integrable (fun ω => rexp (|radSeqVec n p i ω j| / (2 : ℝ))) (radSeqMeasure p)) ∧
+      (∀ i j, ∫ ω, rexp (|radSeqVec n p i ω j| / (2 : ℝ)) ∂(radSeqMeasure p) ≤ 2) ∧
+      (∀ j, (n : ℝ)⁻¹ * ∑ i, ∫ ω, radSeqVec n p i ω j ^ 4 ∂(radSeqMeasure p) ≤ (2 : ℝ) ^ 2) ∧
+      0 < remark42Level n ∧ remark42Level n < rexp (-1) := by
+  filter_upwards [eventually_ge_atTop 3] with n hn
+  have hn0 : 0 < n := by omega
+  obtain ⟨-, h0, -, -, -, -⟩ := rademacher_design_facts (measurePreserving_radSeqVec n p)
+  obtain ⟨hB, hE1i, hE1, hM22, -⟩ :=
+    rademacher_design_moments hn0 (measurePreserving_radSeqVec n p)
+  exact ⟨hp, fun i => (measurePreserving_radSeqVec n p i).measurable, iIndepFun_radSeqVec n p,
+    h0, hB, by norm_num, hE1i, hE1, hM22, remark42Level_mem hn⟩
+
+private theorem radSeq_multiplierBootstrap_noBall_part1 (p : ℕ) [NeZero p] (hp : 1 ≤ Real.log p) :
+    let j₀ : Fin p := ⟨0, Nat.pos_of_ne_zero (NeZero.ne p)⟩
+    ∀ᵐ ω ∂radSeqMeasure p, ∀ᶠ n : ℕ in atTop, ∀ ε : ℝ, 0 < ε →
+      |(gaussPi (Fin n)).real {e | multStat (fun i => radSeqVec n p i ω) e ∈
+            {z | |z j₀| ≤ ε / 4 ∧ ∀ j, |z j| ≤ 1}}
+          - (gaussPi (Fin p)).real {y | (1 : Matrix (Fin p) (Fin p) ℝ) *ᵥ y ∈
+            {z | |z j₀| ≤ ε / 4 ∧ ∀ j, |z j| ≤ 1}}|
+        ≤ bootSimpleConvexConstE1 0 1 1 (1 : ℕ) * cckD1 n p 2 (remark42Level n)
+          + 8 * (1 : ℕ) * ε / √1 * (√(2 * Real.log 2) + 2) := by
+  intro j₀
+  have k1 := multiplierBootstrap_noBall_E1_ae (P := radSeqMeasure p) (κ := fun _ => Fin p)
+    (p := fun _ => p) (fun n => radSeqVec n p) (fun _ => (1 : Matrix (Fin p) (Fin p) ℝ))
+    (fun _ => 2) remark42Level summable_remark42Level (radSeq_bound_input1 p hp)
+  filter_upwards [k1] with ω h1
+  filter_upwards [h1, eventually_ge_atTop 1] with n hn1 hn
+  intro ε hε
+  obtain ⟨-, -, -, -, hM1⟩ := rademacher_design_moments hn (measurePreserving_radSeqVec n p)
+  obtain ⟨hK, hcyl, hball⟩ := thinCoordSlab_facts j₀ hε
+  have hA : ({z | |z j₀| ≤ ε / 4 ∧ ∀ j, |z j| ≤ 1} : Set (Fin p → ℝ))
+      ⊆ {z | |z j₀| ≤ ε / 4} := fun z hz => hz.1
+  have hR : ∀ z ∈ ({z | |z j₀| ≤ ε / 4 ∧ ∀ j, |z j| ≤ 1} : Set (Fin p → ℝ)), ∀ j, |z j| ≤ 1 :=
+    fun z hz j => hz.2 j
+  exact hn1 1 1 one_pos (one_sparse_M1_of_coord hM1)
+    {z | |z j₀| ≤ ε / 4} {j₀} ε 1 {z | |z j₀| ≤ ε / 4 ∧ ∀ j, |z j| ≤ 1} hK
+    (Finset.singleton_nonempty j₀) (by simp) hcyl hε hball hA hR
+
+private theorem radSeq_bound_input2 (p : ℕ) [NeZero p] (hp : 1 ≤ Real.log p) :
+    ∀ᶠ n in atTop, 1 ≤ Real.log p ∧ (∀ i, Measurable (radSeqVec n p i)) ∧ iIndepFun (radSeqVec n p) (radSeqMeasure p) ∧
+      (∀ i j, ∫ ω, radSeqVec n p i ω j ∂(radSeqMeasure p) = 0) ∧
+      (∀ j k, ((1 : Matrix (Fin p) (Fin p) ℝ) * ((1 : Matrix (Fin p) (Fin p) ℝ)).transpose) j k = popCov (radSeqMeasure p) (radSeqVec n p) j k) ∧ 1 ≤ (2 : ℝ) ∧
+      (∀ i, Integrable (fun ω => (‖radSeqVec n p i ω‖ / (2 : ℝ)) ^ (4 : ℝ)) (radSeqMeasure p)) ∧
+      (∀ i, ∫ ω, (‖radSeqVec n p i ω‖ / (2 : ℝ)) ^ (4 : ℝ) ∂(radSeqMeasure p) ≤ 2) ∧
+      (∀ j, ((n : ℝ≥0∞))⁻¹ * ∑ i, ∫⁻ ω, ‖radSeqVec n p i ω j‖ₑ ^ 4 ∂(radSeqMeasure p) ≤ ENNReal.ofReal ((2 : ℝ) ^ 2)) ∧
+      0 < remark42Level n ∧ remark42Level n < rexp (-1) := by
+  filter_upwards [eventually_ge_atTop 3] with n hn
+  have hn0 : 0 < n := by omega
+  obtain ⟨-, h0, -, -, -, -⟩ := rademacher_design_facts (measurePreserving_radSeqVec n p)
+  obtain ⟨hB, -, -, -, -⟩ := rademacher_design_moments hn0 (measurePreserving_radSeqVec n p)
+  obtain ⟨hE2i, hE2, hM22⟩ := radSeq_E2_four (p := p) hn0
+  exact ⟨hp, fun i => (measurePreserving_radSeqVec n p i).measurable, iIndepFun_radSeqVec n p,
+    h0, hB, by norm_num, hE2i, hE2, hM22, remark42Level_mem hn⟩
+
+private theorem radSeq_multiplierBootstrap_noBall_part2 (p : ℕ) [NeZero p] (hp : 1 ≤ Real.log p) :
+    let j₀ : Fin p := ⟨0, Nat.pos_of_ne_zero (NeZero.ne p)⟩
+    ∀ᵐ ω ∂radSeqMeasure p, ∀ᶠ n : ℕ in atTop, ∀ ε : ℝ, 0 < ε →
+      |(gaussPi (Fin n)).real {e | multStat (fun i => radSeqVec n p i ω) e ∈
+            {z | |z j₀| ≤ ε / 4 ∧ ∀ j, |z j| ≤ 1}}
+          - (gaussPi (Fin p)).real {y | (1 : Matrix (Fin p) (Fin p) ℝ) *ᵥ y ∈
+            {z | |z j₀| ≤ ε / 4 ∧ ∀ j, |z j| ≤ 1}}|
+        ≤ bootSimpleConvexConstE2 0 1 1 (1 : ℕ) 4
+            * (cckD1 n p 2 (remark42Level n) + cckD2 n p 2 4 (remark42Level n))
+          + 8 * (1 : ℕ) * ε / √1 * (√(2 * Real.log 2) + 2) := by
+  intro j₀
+  have k2 := multiplierBootstrap_noBall_E2_ae (P := radSeqMeasure p) (κ := fun _ => Fin p)
+    (p := fun _ => p) (fun n => radSeqVec n p) (fun _ => (1 : Matrix (Fin p) (Fin p) ℝ))
+    (fun _ => 2) remark42Level (by norm_num : (2 : ℝ) ≤ 4) summable_remark42Level (radSeq_bound_input2 p hp)
+  filter_upwards [k2] with ω h2
+  filter_upwards [h2, eventually_ge_atTop 1] with n hn2 hn
+  intro ε hε
+  obtain ⟨-, -, -, -, hM1⟩ := rademacher_design_moments hn (measurePreserving_radSeqVec n p)
+  obtain ⟨hK, hcyl, hball⟩ := thinCoordSlab_facts j₀ hε
+  have hA : ({z | |z j₀| ≤ ε / 4 ∧ ∀ j, |z j| ≤ 1} : Set (Fin p → ℝ))
+      ⊆ {z | |z j₀| ≤ ε / 4} := fun z hz => hz.1
+  have hR : ∀ z ∈ ({z | |z j₀| ≤ ε / 4 ∧ ∀ j, |z j| ≤ 1} : Set (Fin p → ℝ)), ∀ j, |z j| ≤ 1 :=
+    fun z hz j => hz.2 j
+  exact hn2 1 1 one_pos (one_sparse_M1_of_coord hM1)
+    {z | |z j₀| ≤ ε / 4} {j₀} ε 1 {z | |z j₀| ≤ ε / 4 ∧ ∀ j, |z j| ≤ 1} hK
+    (Finset.singleton_nonempty j₀) (by simp) hcyl hε hball hA hR
+
 /-- **Non-vacuity of `multiplierBootstrap_noBall_E1_ae` and `_E2_ae`**: the Rademacher sequence
 (`Σ = B = I`, `Bₙ = 2`, `b = 1`, `s = 1`, `q = 4` for (E.2), `αₙ = n⁻¹ (log n)⁻²`) and
 `A = {z : |z_{j₀}| ≤ ε/4, ‖z‖ ≤ 1}` inside the thin slab `K = {z : |z_{j₀}| ≤ ε/4}`: almost
@@ -1042,39 +1127,10 @@ theorem radSeq_multiplierBootstrap_noBall_ae (p : ℕ) [NeZero p] (hp : 1 ≤ Re
             * (cckD1 n p 2 (remark42Level n) + cckD2 n p 2 4 (remark42Level n))
           + 8 * (1 : ℕ) * ε / √1 * (√(2 * Real.log 2) + 2) := by
   intro j₀
-  have k1 := multiplierBootstrap_noBall_E1_ae (P := radSeqMeasure p) (κ := fun _ => Fin p)
-    (p := fun _ => p) (fun n => radSeqVec n p) (fun _ => (1 : Matrix (Fin p) (Fin p) ℝ))
-    (fun _ => 2) remark42Level summable_remark42Level (by
-      filter_upwards [eventually_ge_atTop 3] with n hn
-      have hn0 : 0 < n := by omega
-      obtain ⟨-, h0, -, -, -, -⟩ := rademacher_design_facts (measurePreserving_radSeqVec n p)
-      obtain ⟨hB, hE1i, hE1, hM22, -⟩ :=
-        rademacher_design_moments hn0 (measurePreserving_radSeqVec n p)
-      exact ⟨hp, fun i => (measurePreserving_radSeqVec n p i).measurable, iIndepFun_radSeqVec n p,
-        h0, hB, by norm_num, hE1i, hE1, hM22, remark42Level_mem hn⟩)
-  have k2 := multiplierBootstrap_noBall_E2_ae (P := radSeqMeasure p) (κ := fun _ => Fin p)
-    (p := fun _ => p) (fun n => radSeqVec n p) (fun _ => (1 : Matrix (Fin p) (Fin p) ℝ))
-    (fun _ => 2) remark42Level (by norm_num : (2 : ℝ) ≤ 4) summable_remark42Level (by
-      filter_upwards [eventually_ge_atTop 3] with n hn
-      have hn0 : 0 < n := by omega
-      obtain ⟨-, h0, -, -, -, -⟩ := rademacher_design_facts (measurePreserving_radSeqVec n p)
-      obtain ⟨hB, -, -, -, -⟩ := rademacher_design_moments hn0 (measurePreserving_radSeqVec n p)
-      obtain ⟨hE2i, hE2, hM22⟩ := radSeq_E2_four (p := p) hn0
-      exact ⟨hp, fun i => (measurePreserving_radSeqVec n p i).measurable, iIndepFun_radSeqVec n p,
-        h0, hB, by norm_num, hE2i, hE2, hM22, remark42Level_mem hn⟩)
-  filter_upwards [k1, k2] with ω h1 h2
-  filter_upwards [h1, h2, eventually_ge_atTop 1] with n hn1 hn2 hn
-  intro ε hε
-  obtain ⟨-, -, -, -, hM1⟩ := rademacher_design_moments hn (measurePreserving_radSeqVec n p)
-  obtain ⟨hK, hcyl, hball⟩ := thinCoordSlab_facts j₀ hε
-  have hA : ({z | |z j₀| ≤ ε / 4 ∧ ∀ j, |z j| ≤ 1} : Set (Fin p → ℝ))
-      ⊆ {z | |z j₀| ≤ ε / 4} := fun z hz => hz.1
-  have hR : ∀ z ∈ ({z | |z j₀| ≤ ε / 4 ∧ ∀ j, |z j| ≤ 1} : Set (Fin p → ℝ)), ∀ j, |z j| ≤ 1 :=
-    fun z hz j => hz.2 j
-  exact ⟨hn1 1 1 one_pos (one_sparse_M1_of_coord hM1) _ {j₀} ε 1 _ hK
-    (Finset.singleton_nonempty j₀) (by simp) hcyl hε hball hA hR,
-    hn2 1 1 one_pos (one_sparse_M1_of_coord hM1) _ {j₀} ε 1 _ hK
-    (Finset.singleton_nonempty j₀) (by simp) hcyl hε hball hA hR⟩
+  filter_upwards [radSeq_multiplierBootstrap_noBall_part1 p hp,
+    radSeq_multiplierBootstrap_noBall_part2 p hp] with ω h1 h2
+  filter_upwards [h1, h2] with n hn1 hn2
+  exact fun ε hε => ⟨hn1 ε hε, hn2 ε hε⟩
 
 end Remark42Examples
 

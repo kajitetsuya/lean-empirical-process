@@ -80,13 +80,19 @@ open scoped MatrixOrder RealInnerProductSpace ENNReal BoundedContinuousFunction
 
 variable {p : ℕ}
 
+private lemma measurable_section_of_uncurry {A B C : Type*}
+    [MeasurableSpace A] [MeasurableSpace B] [MeasurableSpace C] {f : A → B → C}
+    (hf : Measurable f.uncurry) (a : A) : Measurable (f a) :=
+  hf.comp measurable_prodMk_left
+
 /-- The Markov kernel `S ↦ N_p(0, S)` from covariance matrices to `ℝᵖ` (Problem 1.13.2,
 p. 81): Mathlib's `multivariateGaussian 0 S`, the point mass at `0` when `S` is not
 nonnegative definite. -/
 noncomputable def covGaussianKernel (p : ℕ) :
     Kernel (Matrix (Fin p) (Fin p) ℝ) (EuclideanSpace ℝ (Fin p)) where
   toFun S := multivariateGaussian 0 S
-  measurable' := measurable_multivariateGaussian.comp (measurable_const.prodMk measurable_id)
+  measurable' := measurable_section_of_uncurry (f := multivariateGaussian (ι := Fin p))
+    measurable_multivariateGaussian 0
 
 theorem covGaussianKernel_apply (S : Matrix (Fin p) (Fin p) ℝ) :
     covGaussianKernel p S = multivariateGaussian 0 S := rfl
@@ -163,7 +169,7 @@ theorem ae_posSemidef_of_tendsto {π : ℕ → ProbabilityMeasure (Matrix (Fin p
     (h : Tendsto π atTop (𝓝 π₀)) :
     ∀ᵐ S ∂(π₀ : Measure (Matrix (Fin p) (Fin p) ℝ)), S.PosSemidef := by
   have hO : IsOpen {S : Matrix (Fin p) (Fin p) ℝ | S.PosSemidef}ᶜ :=
-    posSemidef_is_closed.isOpen_compl
+    isClosed_setOfPred_posSemidef.isOpen_compl
   refine le_antisymm ((ProbabilityMeasure.le_liminf_measure_open_of_tendsto h hO).trans ?_)
     zero_le
   have : ∀ n, (π n : Measure (Matrix (Fin p) (Fin p) ℝ)) {S | S.PosSemidef}ᶜ = 0 :=
@@ -401,7 +407,7 @@ theorem ae_posSemidef_map_of_hasCondDistrib
     (hY : ∀ n, HasCondDistrib (Y n) (C n) (covGaussianKernel p) (P n))
     (hC : ∀ n, ∀ᵐ ω ∂P n, (C n ω).PosSemidef) (n : ℕ) :
     ∀ᵐ S ∂((P n).map (C n)), S.PosSemidef :=
-  (ae_map_iff (hY n).aemeasurable_fst posSemidef_is_closed.measurableSet).2 (hC n)
+  (ae_map_iff (hY n).aemeasurable_fst isClosed_setOfPred_posSemidef.measurableSet).2 (hC n)
 
 theorem probabilityMeasure_map_eq_covGaussMixP
     (hY : ∀ n, HasCondDistrib (Y n) (C n) (covGaussianKernel p) (P n)) (n : ℕ) :
@@ -426,6 +432,7 @@ theorem tendstoInDistribution_of_hasCondDistrib_covGaussianKernel
     have e' : (⟨P'.map Y', inferInstance⟩ : ProbabilityMeasure (EuclideanSpace ℝ (Fin p))) =
         covGaussMixP ⟨P'.map C', inferInstance⟩ :=
       Subtype.ext (map_eq_covGaussMix_of_hasCondDistrib hY')
+    simp only [Measure.toProbabilityMeasure]
     rw [e']
     simp_rw [probabilityMeasure_map_eq_covGaussMixP hY]
     exact tendsto_covGaussMixP_of_tendsto (ae_posSemidef_map_of_hasCondDistrib hY hC) h.tendsto
@@ -443,6 +450,7 @@ theorem isTightMeasureSet_and_tendstoInDistribution_quad_of_hasCondDistrib
       ∀ s : EuclideanSpace ℝ (Fin p), ∃ ρ : ProbabilityMeasure ℝ,
         TendstoInDistribution (fun n ω => s ⬝ᵥ C n ω *ᵥ s) atTop id P (ρ : Measure ℝ) := by
   have h' := h.tendsto
+  simp only [Measure.toProbabilityMeasure] at h'
   simp_rw [probabilityMeasure_map_eq_covGaussMixP hY] at h'
   have hT :=
     isTightMeasureSet_of_tendsto_covGaussMixP (ae_posSemidef_map_of_hasCondDistrib hY hC) h'
@@ -463,6 +471,7 @@ theorem isTightMeasureSet_and_tendstoInDistribution_quad_of_hasCondDistrib
       (hY n).aemeasurable_fst]
     rfl
   refine ⟨ρ, ⟨hm, measurable_id.aemeasurable, ?_⟩⟩
+  simp only [Measure.toProbabilityMeasure]
   rw [hid]
   simp_rw [hlaw]
   exact hlim
@@ -484,7 +493,7 @@ example : Tendsto (fun n : ℕ => covGaussMixP (diracProba
     (covGaussMixP (diracProba (1 : Matrix (Fin 2) (Fin 2) ℝ)) : Measure (EuclideanSpace ℝ (Fin 2)))
       = stdGaussian (EuclideanSpace ℝ (Fin 2)) := by
   refine ⟨tendsto_covGaussMixP_of_tendsto (fun n => ?_) ?_, ?_⟩
-  · refine (ae_dirac_iff posSemidef_is_closed.measurableSet).2 ?_
+  · refine (ae_dirac_iff isClosed_setOfPred_posSemidef.measurableSet).2 ?_
     exact PosSemidef.one.smul (by positivity)
   · refine (continuous_diracProba.tendsto _).comp ?_
     have h : Tendsto (fun n : ℕ => 1 + 1 / ((n : ℝ) + 1)) atTop (𝓝 (1 + 0)) :=
@@ -529,8 +538,8 @@ theorem ae_posSemidef_halfDiracPairLaw {A B : Matrix (Fin p) (Fin p) ℝ} (hA : 
   have e : (halfDiracPairLaw A B : Measure (Matrix (Fin p) (Fin p) ℝ)) =
       (2⁻¹ : ℝ≥0∞) • Measure.dirac A + (2⁻¹ : ℝ≥0∞) • Measure.dirac B := rfl
   rw [e, ae_add_measure_iff]
-  exact ⟨Measure.ae_smul_measure ((ae_dirac_iff posSemidef_is_closed.measurableSet).2 hA) _,
-    Measure.ae_smul_measure ((ae_dirac_iff posSemidef_is_closed.measurableSet).2 hB) _⟩
+  exact ⟨Measure.ae_smul_measure ((ae_dirac_iff isClosed_setOfPred_posSemidef.measurableSet).2 hA) _,
+    Measure.ae_smul_measure ((ae_dirac_iff isClosed_setOfPred_posSemidef.measurableSet).2 hB) _⟩
 
 /-- `diag(1, 0)` is nonnegative definite. -/
 theorem posSemidef_diagonal_one_zero : (diagonal ![(1 : ℝ), 0]).PosSemidef :=
@@ -611,6 +620,7 @@ example : TendstoInDistribution (fun (_ : ℕ) (ω : Matrix (Fin 2) (Fin 2) ℝ 
         (⟨((ρ : Measure (Matrix (Fin 2) (Fin 2) ℝ)) ⊗ₘ covGaussianKernel 2).map Prod.fst,
           inferInstance⟩ : ProbabilityMeasure (Matrix (Fin 2) (Fin 2) ℝ)) = ρ := fun ρ =>
       Subtype.ext (hfst ρ)
+    simp only [Measure.toProbabilityMeasure]
     simp_rw [e]
     exact tendsto_halfDiracPairLaw tendsto_smul_one_example (diagonal ![1, 0])
   have hYn := tendstoInDistribution_of_hasCondDistrib_covGaussianKernel (C := fun _ => Prod.fst)

@@ -192,7 +192,7 @@ theorem sqrt_smul_sub_sub_apply [MeasurableSpace 𝒳] {P : Measure 𝒳} {E H :
     (hi : Integrable (ψ θ h) P) (hi0 : Integrable (ψ θ0 h) P) :
     (Real.sqrt n • ((Ψn n ω θ - Ψ θ) - (Ψn n ω θ0 - Ψ θ0))) h =
       empProc P (ψ θ h - ψ θ0 h) (fun i : Fin n => X i ω) := by
-  rw [smul_sub, lp.coeFn_sub, Pi.sub_apply, sqrt_smul_sub_apply hΨn hΨ,
+  rw [smul_sub, FunLike.coe_sub, Pi.sub_apply, sqrt_smul_sub_apply hΨn hΨ,
     sqrt_smul_sub_apply hΨn hΨ, ← empProc_sub hi hi0]
 
 /-- **(3.3.4) implies (3.3.2), locally** (§3.3.1, p. 419): for `Ψₙ(θ)h = ℙₙψ_{θ,h}` and
@@ -580,7 +580,7 @@ theorem hasFDerivWithinAt_of_taylor {P : Measure 𝒳} {ψ : E → H → 𝒳 �
     intro θ hθ hθρ
     refine lp.norm_le_of_forall_le (by positivity) fun h => ?_
     have hiθ := integrable_of_taylor hψm hint0 hLm hLi hMi (htaylor θ hθ hθρ) h
-    rw [lp.coeFn_sub, lp.coeFn_sub, Pi.sub_apply, Pi.sub_apply, hΨ, hΨ, hΨ',
+    rw [FunLike.coe_sub, FunLike.coe_sub, Pi.sub_apply, Pi.sub_apply, hΨ, hΨ, hΨ',
       ← integral_sub hiθ (hint0 h),
       ← integral_sub (show Integrable (fun a => ψ θ h a - ψ θ0 h a) P from
         hiθ.sub (hint0 h)) (hLi h _)]
@@ -614,11 +614,11 @@ theorem exists_continuousLinearMap_integral [Finite H] [FiniteDimensional ℝ E]
     { toFun := fun v => ⟨fun h => ∫ x, L h x v ∂P, memℓp_infty (Set.finite_range _).bddAbove⟩
       map_add' := fun v w => by
         ext h
-        simp only [map_add, lp.coeFn_add, Pi.add_apply]
+        simp only [map_add, FunLike.coe_add, Pi.add_apply]
         exact integral_add (hLi h v) (hLi h w)
       map_smul' := fun c v => by
         ext h
-        simp only [map_smul, smul_eq_mul, lp.coeFn_smul, Pi.smul_apply, RingHom.id_apply]
+        simp only [map_smul, smul_eq_mul, FunLike.coe_smul, Pi.smul_apply, RingHom.id_apply]
         exact integral_const_mul c _ }
   exact ⟨LinearMap.toContinuousLinearMap f, fun v h => rfl⟩
 
@@ -1113,7 +1113,7 @@ example (hX : ∀ i, Measurable (X i)) (hind : iIndepFun X μ)
       rcases Nat.eq_zero_or_pos n with rfl | hn
       · simp
       · have : (n : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
-        simp only [lp.coeFn_zero, Pi.zero_apply]
+        simp only [FunLike.coe_zero, Pi.zero_apply]
         field_simp
         ring
     have hempty : ∀ n : ℕ, {ω | ε < ‖Real.sqrt n •

@@ -49,7 +49,7 @@ theorem IsPointwiseMeasurable.iSup_eq {𝓕 𝓖 : Set (𝒳 → ℝ)} (h𝓖 : 
   refine le_antisymm (iSup₂_le fun f hf => ?_) (iSup₂_mono' fun g hg => ⟨g, h𝓖 hg, le_rfl⟩)
   obtain ⟨g, hg𝓖, hgf⟩ := happrox f hf
   have hlim : Tendsto (fun m => ‖∑ i, e i * g m (x i)‖ₑ) atTop (𝓝 ‖∑ i, e i * f (x i)‖ₑ) := by
-    refine (continuous_enorm.tendsto _).comp ?_
+    refine (continuous_eNorm.tendsto _).comp ?_
     exact tendsto_finsetSum _ fun i _ => (hgf (x i)).const_mul (e i)
   exact le_of_tendsto' hlim fun m => le_iSup₂_of_le (g m) (hg𝓖 m) le_rfl
 
@@ -65,7 +65,7 @@ theorem IsPointwiseMeasurable.isPMeasurableClass {𝓕 : Set (𝒳 → ℝ)}
     funext fun x => IsPointwiseMeasurable.iSup_eq h𝓖 happrox e x
   rw [this]
   refine Measurable.biSup _ hcount fun g hg => ?_
-  refine (Finset.measurable_sum _ fun i _ => ?_).enorm
+  refine (Finset.measurable_sum _ fun i _ => ?_).eNorm
   exact measurable_const.mul ((h𝓕m g (h𝓖 hg)).comp (measurable_pi_apply i))
 
 end EmpiricalProcess

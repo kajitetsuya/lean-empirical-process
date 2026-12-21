@@ -115,7 +115,7 @@ noncomputable def coarseUniform : Measure CoarseBool :=
 
 instance : IsProbabilityMeasure coarseUniform := by
   constructor
-  rw [coarseUniform, Measure.smul_apply, Measure.add_apply, measure_univ, measure_univ,
+  rw [coarseUniform, _root_.smul_apply, _root_.add_apply, measure_univ, measure_univ,
     smul_eq_mul, one_add_one_eq_two, ENNReal.inv_mul_cancel two_ne_zero ENNReal.ofNat_ne_top]
 
 /-- The process `Z b = (t ↦ 1_{b})` on `CoarseBool`, with values in `ℝ → ℝ`. -/

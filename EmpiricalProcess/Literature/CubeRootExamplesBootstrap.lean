@@ -270,7 +270,7 @@ theorem measurable_sampleMean_ermCrit_comp {β : Type*} [MeasurableSpace β] {n 
     {x : β → Fin n → Bool × ℝ} (hc : Measurable c) (hx : Measurable x) :
     Measurable fun y => sampleMean (fun z θ => ermCrit θ z) (x y) (c y) := by
   unfold sampleMean
-  exact measurable_const.mul (Finset.measurable_sum _ fun i _ =>
+  exact measurable_const.mul (Finset.measurable_sum (Finset.univ : Finset (Fin n)) fun i _ =>
     measurable_ermCrit_comp hc ((measurable_pi_apply i).comp hx))
 
 theorem abs_sampleMean_ermCrit_le_one {n : ℕ} (x : Fin n → Bool × ℝ) (θ : ℝ) :
@@ -1014,7 +1014,8 @@ theorem condWeakConvOuterProb_ermExample_bootstrap_argmax {Ω : Type*} [Measurab
   · -- `θ̂ₙ` is an exact maximizer
     refine tendsto_const_nhds.congr fun n => ?_
     symm
-    convert measure_empty (μ := μ)
+    refine Eq.trans ?_ (measure_empty (μ := μ))
+    apply congrArg (fun s => (μ) s)
     ext ω
     simp only [mem_ofPred_eq, mem_empty_iff_false, iff_false, not_exists, not_and, not_lt]
     intro θ hθ

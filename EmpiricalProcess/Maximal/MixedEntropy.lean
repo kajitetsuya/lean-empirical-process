@@ -83,13 +83,13 @@ noncomputable def supEDist (f g : 𝒳 → ℝ) : ℝ≥0∞ := ⨆ x, ‖f x - 
 omit [MeasurableSpace 𝒳] in
 theorem supEDist_comm (f g : 𝒳 → ℝ) : supEDist f g = supEDist g f := by
   unfold supEDist
-  congr 1; funext x; rw [enorm_sub_rev]
+  congr 1; funext x; rw [eNorm_sub_rev]
 
 omit [MeasurableSpace 𝒳] in
 theorem supEDist_triangle (f g h : 𝒳 → ℝ) : supEDist f h ≤ supEDist f g + supEDist g h := by
   refine iSup_le fun x => ?_
   calc ‖f x - h x‖ₑ = ‖(f x - g x) + (g x - h x)‖ₑ := by congr 1; ring
-    _ ≤ ‖f x - g x‖ₑ + ‖g x - h x‖ₑ := enorm_add_le _ _
+    _ ≤ ‖f x - g x‖ₑ + ‖g x - h x‖ₑ := eNorm_add_le _ _
     _ ≤ supEDist f g + supEDist g h :=
         add_le_add (le_iSup (fun x => ‖f x - g x‖ₑ) x) (le_iSup (fun x => ‖g x - h x‖ₑ) x)
 
@@ -165,12 +165,12 @@ theorem measure_mixedTail_empProc_le (P : Measure 𝒳) [IsProbabilityMeasure P]
   have hsq : ∀ i, ∫⁻ ω, ‖Y i ω‖ₑ ^ 2 ∂μ = ENNReal.ofReal v := fun i => by
     have hmp := measurePreserving_eval (μ := fun _ : Fin n => P) i
     have h1 : ∫⁻ ω, ‖Y i ω‖ₑ ^ 2 ∂μ = ∫⁻ x, ‖h x‖ₑ ^ 2 ∂P := by
-      rw [← hmp.map_eq, lintegral_map (hm.enorm.pow_const 2) hmp.measurable]
+      rw [← hmp.map_eq, lintegral_map (hm.eNorm.pow_const 2) hmp.measurable]
     rw [h1]
     have h2 := eLpNorm_two_sq_eq_lintegral (Q := P) hm.aestronglyMeasurable
     have h3 : ∫⁻ x, ‖h x‖ₑ ^ 2 ∂P = ∫⁻ x, ENNReal.ofReal (h x ^ 2) ∂P := by
       refine lintegral_congr fun x => ?_
-      rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs]
+      rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs]
     rw [h3, ← h2, hLeq, ← ENNReal.ofReal_pow hL0]
   have h2 : (Fintype.card (Fin n) : ℝ≥0∞)⁻¹ * ∑ i, ∫⁻ ω, ‖Y i ω‖ₑ ^ 2 ∂μ ≤ ENNReal.ofReal v := by
     simp_rw [hsq]
@@ -297,7 +297,7 @@ theorem exists_lintegral_iSup_sub_empProc_le_mixedEntropy :
     have hbd : ∀ z, |h z| ≤ c := fun z => by
       have : ‖h z‖ₑ ≤ supEDist (s : 𝒳 → ℝ) t :=
         le_iSup (fun z => ‖(s : 𝒳 → ℝ) z - (t : 𝒳 → ℝ) z‖ₑ) z
-      rw [hceq, Real.enorm_eq_ofReal_abs] at this
+      rw [hceq, Real.eNorm_eq_ofReal_abs] at this
       exact (ENNReal.ofReal_le_ofReal_iff hc0).1 this
     have hmem : MemLp h 2 P := MemLp.of_bound hhm.aestronglyMeasurable c
       (ae_of_all _ fun z => by rw [Real.norm_eq_abs]; exact hbd z)
@@ -307,7 +307,7 @@ theorem exists_lintegral_iSup_sub_empProc_le_mixedEntropy :
       (ENNReal.ofReal_toReal hmem.eLpNorm_ne_top).symm
     refine (measure_mono fun ω hω => ?_).trans (measure_mixedTail_empProc_le P hn hhm hc0 hbd hx)
     simp only [mem_ofPred_eq] at hω ⊢
-    rw [hd₁, hd₂, hceq, hLeq, hsub, Real.enorm_eq_ofReal_abs] at hω
+    rw [hd₁, hd₂, hceq, hLeq, hsub, Real.eNorm_eq_ofReal_abs] at hω
     have h2n : (0 : ℝ) ≤ 2 / √n := by positivity
     rw [← ENNReal.ofReal_mul h2n, ← ENNReal.ofReal_mul hx.le,
       show (2 : ℝ≥0∞) = ENNReal.ofReal 2 by simp, ← ENNReal.ofReal_mul (by norm_num),

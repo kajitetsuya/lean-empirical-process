@@ -143,7 +143,8 @@ theorem integral_norm_rpow_le_of_subgaussian [NeZero p] {Z : Ω → Fin p → �
   have hint : ∀ j, Integrable (fun ω => rexp (lam * Z ω j) + rexp (-lam * Z ω j)) P :=
     fun j => ((hsub j).integrable_exp_mul lam).add ((hsub j).integrable_exp_mul (-lam))
   have hGi : Integrable G P :=
-    (integrable_const _).add ((integrable_finsetSum _ fun j _ => hint j).const_mul _)
+    (integrable_const (T ^ q)).add ((integrable_finsetSum Finset.univ fun j _ => hint j).const_mul
+      (T ^ q * rexp (-(lam * T))))
   have hm : AEStronglyMeasurable (fun ω => ‖Z ω‖ ^ q) P :=
     (hZ.norm.pow_const q).aestronglyMeasurable
   have hZi : Integrable (fun ω => ‖Z ω‖ ^ q) P :=

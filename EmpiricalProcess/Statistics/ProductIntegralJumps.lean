@@ -507,7 +507,7 @@ theorem hasProd_prodInt {A : LInf ℝ} (hA : BoundedVariationOn (⇑A) univ) (t 
   -- the approximants converge uniformly to the right-continuous version
   have hdist : ∀ F, ‖AF F - Ar‖ ≤ T - ∑ s ∈ F, |Δ s| := fun F => by
     refine lp.norm_le_of_forall_le (by linarith [hFT F]) fun u => ?_
-    rw [lp.coeFn_sub, Pi.sub_apply, Real.norm_eq_abs, hAF, hAr]
+    rw [FunLike.coe_sub, Pi.sub_apply, Real.norm_eq_abs, hAF, hAr]
     have e : a F u - rightLim (⇑A) u = -(jumpSum Δ u - ∑ s ∈ F with s ≤ u, Δ s) := by
       simp only [ha, hAcdef, contPart, jumpPart, hΔdef]; ring
     rw [e, abs_neg]
@@ -518,7 +518,7 @@ theorem hasProd_prodInt {A : LInf ℝ} (hA : BoundedVariationOn (⇑A) univ) (t 
       simpa using (tendsto_tsum_sub_sum hΔ).const_mul C
     refine squeeze_zero (fun _ => norm_nonneg _) (fun F => ?_) h0
     calc ‖prodInt (AF F) t - prodInt Ar t‖ = |(prodInt (AF F) - prodInt Ar) t| := by
-          rw [Real.norm_eq_abs, lp.coeFn_sub, Pi.sub_apply]
+          rw [Real.norm_eq_abs, FunLike.coe_sub, Pi.sub_apply]
       _ ≤ ‖prodInt (AF F) - prodInt Ar‖ := abs_apply_le_norm _ _
       _ ≤ C * ‖AF F - Ar‖ := hC Ar hArM (AF F) (hAFM F)
       _ ≤ C * (T - ∑ s ∈ F, |Δ s|) := mul_le_mul_of_nonneg_left (hdist F) hC0

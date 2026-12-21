@@ -775,7 +775,7 @@ theorem tendsto_measure_sup_empProc_of_tight_lipschitz [IsProbabilityMeasure P] 
   · refine tendsto_const_nhds.congr fun n => ?_
     symm
     convert measure_empty (μ := μ)
-    ext ω
+    change _ ↔ False
     simp [empProc_const_eq_zero, not_lt.2 hy.le]
   · refine ⟨ε / (L + 1), by positivity, Eventually.of_forall fun n θ h₀ _ => ?_⟩
     rw [integral_const, probReal_univ, one_smul]
@@ -1084,7 +1084,7 @@ theorem tendsto_measure_sup_empProc_comp_const [IsProbabilityMeasure P] {T V : T
   · refine tendsto_const_nhds.congr fun n => ?_
     symm
     convert measure_empty (μ := μ)
-    ext ω
+    change _ ↔ False
     have : ∀ t, ((fun _ : 𝒳 => θ t (c + (Real.sqrt n)⁻¹ • h₀)) - fun _ => θ t c) =
         fun _ => θ t (c + (Real.sqrt n)⁻¹ • h₀) - θ t c := fun _ => rfl
     simp [this, empProc_const_eq_zero, not_lt.2 hy.le]
@@ -1135,7 +1135,7 @@ theorem tendsto_measure_empProc_mul_sub_of_consistent [IsProbabilityMeasure μ]
   have hcd : |c| ≤ dist (ηh n ω) a₀ := by
     rw [Subtype.dist_eq, hc, ← Real.dist_eq]
     exact dist_le_pi_dist (ηh n ω : Fin 1 → ℝ) a₀ 0
-  rw [heq, eLpNorm_const_smul, Real.enorm_eq_ofReal_abs,
+  rw [heq, eLpNorm_const_smul, Real.eNorm_eq_ofReal_abs,
     ← ENNReal.ofReal_toReal hφ2.eLpNorm_ne_top, ← hC, ← ENNReal.ofReal_mul (abs_nonneg _),
     ENNReal.ofReal_le_ofReal_iff (by positivity)] at hω
   have h1 : |c| * C ≤ ε / (C + 1) * C :=

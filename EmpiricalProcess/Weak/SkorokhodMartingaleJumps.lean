@@ -491,7 +491,7 @@ private noncomputable def stepJ : Filtration ℝ≥0 (inferInstance : Measurable
 martingale for `stepJ`. -/
 private theorem martingale_stepJ {g : Bool → ℝ} (hg : ∫ ω, g ω ∂coinJ = 0) :
     Martingale (fun t ω => if 1 ≤ t then g ω else 0) stepJ coinJ := by
-  refine ⟨fun t => ?_, fun i j hij => ?_⟩
+  refine ⟨fun t => ?_, fun {i j} hij => ?_⟩
   · by_cases ht : 1 ≤ t
     · have : stepJ t = (inferInstance : MeasurableSpace Bool) := by
         change (if 1 ≤ t then (inferInstance : MeasurableSpace Bool) else ⊥) = _
@@ -690,7 +690,7 @@ private theorem fullJ_apply (t : ℝ≥0) : fullJ t = (inferInstance : Measurabl
 
 private theorem martingale_fullJ (g : Bool → ℝ) :
     Martingale (fun (_ : ℝ≥0) ω => g ω) fullJ coinJ := by
-  refine ⟨fun t => ?_, fun i j _ => ?_⟩
+  refine ⟨fun t => ?_, fun {i j} _ => ?_⟩
   · rw [fullJ_apply]
     exact (measurable_of_countable _).stronglyMeasurable
   · rw [fullJ_apply, condExp_of_stronglyMeasurable le_rfl
