@@ -14,5 +14,5 @@ Appendix B. For the uniform comparisons see Kaji (2026),
 [The Hellinger bounds on the Kullback–Leibler divergence and the Bernstein norm](https://doi.org/10.1007/s42973-026-00243-x).
 
 The Adversarial formalization supplied the starting arguments for bracket transport,
-power-law entropy bounds, local empirical remainders and the two-population CLT.
+power-law entropy bounds, local empirical remainders, and the two-population CLT.
 These libraries are sources of proofs. Mathlib is the only direct package dependency.

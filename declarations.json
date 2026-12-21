@@ -98,7 +98,7 @@
       "declaration": "EmpiricalProcess.outerLIntegral_map_empiricalSup_le_symmetrizedSup",
       "file": "EmpiricalProcess/Symmetrization/Desymmetrization.lean",
       "relation": "Source form",
-      "deviation": "Stated for Φ : [0, ∞] → [0, ∞] nondecreasing, convex, continuous and finite on [0, ∞), with outer integrals in [0, ∞]; the book has a nondecreasing convex Φ : ℝ → ℝ, and its form follows by applying the statement to Φ − Φ(0) on [0, ∞). Integrability of the members, which the book's Pf presupposes, is a hypothesis. The case Φ(x) = x is `EmpiricalProcess.outerLIntegral_empiricalSup_le`."
+      "deviation": "Stated for Φ : [0, ∞] → [0, ∞] nondecreasing, convex, continuous, and finite on [0, ∞), with outer integrals in [0, ∞]; the book has a nondecreasing convex Φ : ℝ → ℝ, and its form follows by applying the statement to Φ − Φ(0) on [0, ∞). Integrability of the members, which the book's Pf presupposes, is a hypothesis. The case Φ(x) = x is `EmpiricalProcess.outerLIntegral_empiricalSup_le`."
     },
     {
       "key": "glivenko-cantelli-bracketing",
@@ -269,7 +269,7 @@
       "declaration": "EmpiricalProcess.MEstimators.tendstoZero_sqrt_mul_sub_add_localScore_of_lipschitz",
       "file": "EmpiricalProcess/Statistics/MEstimatorsNormalityLipschitz.lean",
       "relation": "Variant",
-      "deviation": "Criterion functions Lipschitz in the parameter; the rate, envelope and entropy conditions are derived from the Lipschitz condition."
+      "deviation": "Criterion functions Lipschitz in the parameter; the rate, envelope, and entropy conditions are derived from the Lipschitz condition."
     },
     {
       "key": "z-estimator",
@@ -363,7 +363,7 @@
     },
     {
       "key": "kfold-union-vc-dimension",
-      "source": "Csikós, Mustafa and Kupavskii (2019) Theorem A, p. 2 (after Blumer et al. 1989), upper bound for k-fold unions",
+      "source": "Csikós, Mustafa, and Kupavskii (2019) Theorem A, p. 2 (after Blumer et al. 1989), upper bound for k-fold unions",
       "title": "VC dimension of k-fold unions",
       "declaration": "EmpiricalProcess.vcDim_kUnion_le",
       "file": "EmpiricalProcess/VC/KFold.lean",
@@ -390,7 +390,7 @@
     },
     {
       "key": "high-dimensional-clt",
-      "source": "Chernozhukov, Chetverikov and Kato (2017) Proposition 2.1, case (E.1), p. 2314",
+      "source": "Chernozhukov, Chetverikov, and Kato (2017) Proposition 2.1, case (E.1), p. 2314",
       "title": "High-dimensional central limit theorem on rectangles",
       "declaration": "EmpiricalProcess.HighDimCLTProp21.abs_rect_sub_le_prop21_E1",
       "file": "EmpiricalProcess/Literature/HighDimCLTProp21.lean",
@@ -426,7 +426,7 @@
     },
     {
       "key": "cube-root-bootstrap",
-      "source": "Cattaneo, Jansson and Nagasawa (2020) Theorem 1, display (10), p. 2210",
+      "source": "Cattaneo, Jansson, and Nagasawa (2020) Theorem 1, display (10), p. 2210",
       "title": "Bootstrap for cube-root M-estimators under Condition CRA",
       "declaration": "EmpiricalProcess.CubeRoot.condWeakConvOuterProb_reshapedBootstrap_argmax_of_CRA_iid_of_uniformEntropy",
       "file": "EmpiricalProcess/Literature/CubeRootPollardGeneral.lean",
@@ -435,7 +435,7 @@
     },
     {
       "key": "convex-regression-lower-bound",
-      "source": "Kur, Gao, Guntuboyina and Sen (2024) Theorem 3.6, displays (24)–(25), p. 2802",
+      "source": "Kur, Gao, Guntuboyina, and Sen (2024) Theorem 3.6, displays (24)–(25), p. 2802",
       "title": "Lower bound for the convex least squares estimator in dimension d ≥ 5",
       "declaration": "EmpiricalProcess.ConvexRegression.ofReal_le_fixedDesignRisk_gridTangentMax_rate",
       "file": "EmpiricalProcess/Literature/ConvexRegressionAdaptiveLowerRate.lean",
@@ -579,7 +579,7 @@
     },
     {
       "key": "cube-root-products",
-      "source": "Cattaneo, Jansson and Nagasawa (2020) Supplement, Lemma A.9, pp. 8–9",
+      "source": "Cattaneo, Jansson, and Nagasawa (2020) Supplement, Lemma A.9, pp. 8–9",
       "title": "Product increments from single-class entropy",
       "declaration": "EmpiricalProcess.CubeRoot.eventually_outerLIntegral_prodIncr_le_of_incrementEntropy",
       "file": "EmpiricalProcess/Literature/CubeRootProductEntropy.lean",

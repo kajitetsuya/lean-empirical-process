@@ -5,17 +5,17 @@ It formalizes selected results of Aad W. van der Vaart and Jon A. Wellner, *Weak
 
 The library covers outer integrals and weak convergence of nonmeasurable maps, maximal inequalities and chaining, Vapnik–Chervonenkis and bracketing entropy, Glivenko–Cantelli and Donsker theorems, the bootstrap, the delta method, and M- and Z-estimators.
 Version 0.2.0 adds conditional mapping, heterogeneous samples, unbounded Bernstein arrays,
-and comparisons between Hellinger distance, KL divergence and likelihood-ratio tails.
+and comparisons between Hellinger distance, KL divergence, and likelihood-ratio tails.
 
 **Upgrading from 0.1.0?** See the [migration guide](docs/Changes.md) for renamed theorems,
-changed arguments and stronger conclusions under existing names.
+changed arguments, and stronger conclusions under existing names.
 
 ## Find a result
 
 The [result map](docs/Results.md) links 70 selected theorems to their Lean sources,
 with their hypotheses and the scope of each formalization.
 The same selection is available in [declarations.json](declarations.json).
-The [source notes](docs/Deviations.md) record qualifications, corrections and open hypotheses.
+The [source notes](docs/Deviations.md) record qualifications, corrections, and open hypotheses.
 
 ## Worked examples
 
@@ -43,7 +43,7 @@ lake env lean scripts/AxiomAudit.lean
 
 `lake exe cache get` downloads compiled Mathlib files in a fresh clone.
 Building the library from source can take several hours.
-The last command visits every declaration of the library and of the examples, private and generated ones included, and fails unless the axioms they depend on are among `propext`, `Classical.choice` and `Quot.sound`.
+The last command visits every declaration of the library and of the examples, private and generated ones included, and fails unless the axioms they depend on are among `propext`, `Classical.choice`, and `Quot.sound`.
 
 The [GitHub Actions workflow](.github/workflows/build.yml) runs these checks on pull requests to `main` and can also be started manually. It downloads the Mathlib cache and builds this library from source with a six-hour job limit.
 
@@ -76,14 +76,14 @@ open EmpiricalProcess
 
 The library follows the book section by section but does not formalize every statement in it.
 The original coverage plan tracked 214 targets. Of these, 210 were closed under the project’s coverage criteria and four were deferred. The 0.2.0 extensions strengthen results within this scope.
-[Deviations, corrections and open hypotheses](docs/Deviations.md) records counterexamples, qualifications and corrections to printed statements, notes on each principal result, the inputs that remain explicit hypotheses, the deferred items and the conventions used throughout.
+[Deviations, corrections, and open hypotheses](docs/Deviations.md) records counterexamples, qualifications, and corrections to printed statements, notes on each principal result, the inputs that remain explicit hypotheses, the deferred items, and the conventions used throughout.
 
 A result that the library uses but does not prove is never an axiom.
 It appears as a named hypothesis of each theorem that needs it, so the type of a theorem shows everything it assumes.
 
 ## How the library was produced
 
-I directed the formalization, selected the results and set the proof standard.
+I directed the formalization, selected the results, and set the proof standard.
 AI coding agents from Anthropic and OpenAI wrote the Lean code.
 The development process included separate agent reviews comparing formal statements with their sources.
 The release audit checks the axioms used by the library and its examples, including private and generated declarations.

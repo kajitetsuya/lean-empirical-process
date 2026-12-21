@@ -51,14 +51,14 @@ use the same proof for countable families.
 
 | 0.1.0 suffix after `condWeakConvOuterProb_of_` | 0.2.0 suffix | Change at the call site |
 | --- | --- | --- |
-| `tendstoOuterProb_functionals`, `tendstoOuterProb_functionals_of_ae` | `tests` | Supply the predicate on laws, the tests, their convergence, the vanishing exceptional measure and the deterministic implication. Include probability normalization in the predicate when needed. |
+| `tendstoOuterProb_functionals`, `tendstoOuterProb_functionals_of_ae` | `tests` | Supply the predicate on laws, the tests, their convergence, the vanishing exceptional measure, and the deterministic implication. Include probability normalization in the predicate when needed. |
 | `tendstoOuterProb_distribFun` | `distribFun` | Omit the kernel measurability proof. |
 | `tendstoOuterProb_condExp_distribFun` | `condExp_distribFun` | Start with the almost everywhere identification of the CDF and conditional expectation. |
 | `tendstoOuterProb_mgf` | `mgf` | Start with the neighborhood of zero. Retain integrability under the limit. |
 | `tendstoOuterProb_charFun` | `charFun` | Retain kernel measurability for joint integration. This criterion uses sequences on a finite measure space. |
 | `tendstoOuterProb_laplace`, `tendstoOuterProb_laplace_of_integrable` | `laplace`, `laplace_of_integrable` | Omit the kernel measurability proof. Use the second when limit support must be derived. |
 
-The CDF, MGF and Laplace results allow arbitrary filters. The support argument uses
+The CDF, MGF, and Laplace results allow arbitrary filters. The support argument uses
 `le_of_tendstoOuterProb_const_of_ae_le` and
 `measure_compl_nonnegOrthant_eq_zero_of_tendstoOuterProb_laplace`. Both allow
 arbitrary nontrivial filters and require a nonzero measure.
@@ -132,7 +132,7 @@ fixed cutoffs above one. The truncation threshold can change in this argument.
 The new [geometry](../EmpiricalProcess/Statistics/MaximumLikelihood/HellingerGeometry.lean)
 and [likelihood-ratio comparisons](../EmpiricalProcess/Statistics/MaximumLikelihood/HellingerComparisons.lean)
 use the forward direction P ≪ Q. `hellingerSq` works on pairs of measures,
-including mutually singular laws. The extended `bernsteinSq`, `tailPower` and
+including mutually singular laws. The extended `bernsteinSq`, `tailPower`, and
 `tailLogMoment` take value ∞ when this absolute continuity fails.
 `bernsteinSq_eq_bernsteinFunSq` identifies the ordinary functional on the
 absolutely continuous branch. Search `uniformHellingerBound_` for family
@@ -140,13 +140,13 @@ equivalences. The power tail supplies a class radius in
 `outerLIntegral_logLikelihoodRatio_le`. The class still needs a bracketing
 integral for the actual functions.
 
-## Brackets, sampling and estimation
+## Brackets, sampling, and estimation
 
 - The generic bracketing lemmas `bracketingIntegral_mul_le` and
   `bracketingIntegral_le_of_bracketingNumber_le` moved from
   `EmpiricalProcess.MaximumLikelihood` to `EmpiricalProcess`.
   [Transport](../EmpiricalProcess/Bracketing/Transport.lean) handles different
-  domains, preordered ranges, endpoint conditions and width functions.
+  domains, preordered ranges, endpoint conditions, and width functions.
 - Under `EmpiricalProcess.CubeRoot`, replace
   `eventually_outerLIntegral_prodIncr_le_of_uniformEntropy` with
   `eventually_outerLIntegral_prodIncr_le_of_productEntropy` for the same input.
