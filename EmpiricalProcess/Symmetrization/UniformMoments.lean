@@ -259,7 +259,7 @@ then `E‖𝔾ₙ‖^r_𝓕 → ∫ ‖z‖^r dν < ∞` for every `0 < r < 2`.
 No moment condition on the envelope beyond integrability is assumed (compare
 `tendsto_lintegral_enorm_empProcLInf_rpow`, which reaches `r ≤ p` under `P G^p < ∞`). The
 weak second moment comes from Corollary 2.3.13
-(`tendsto_sq_mul_measure_lt_iSup_centred_of_tight`), the uniform tail bound from Lemma 2.3.9
+(`tendsto_sq_mul_measure_lt_iSup_centered_of_tight`), the uniform tail bound from Lemma 2.3.9
 (`tendsto_sq_mul_iSup_measure_lt_empProcSup`), uniform integrability from
 `exists_forall_lintegral_indicator_rpow_le`, and the convergence from Theorem 1.11.3 (i),
 p. 68 (`tendsto_outerLIntegral_of_unifIntegrable`). -/
@@ -280,7 +280,7 @@ theorem tendsto_lintegral_enorm_empProcLInf_rpow_of_lt_two (hX : ∀ i, Measurab
   have hYV : ∀ n ω, ‖Y n ω‖ₑ = V n ω := fun n ω => enorm_empProcLInf_eq hGi hG _
   have hVm : ∀ n, Measurable (V n) := fun n =>
     (measurable_empProcSup_of_pointwise hpm hGi hG n).comp (measurable_pi_iff.2 fun _ => hX _)
-  have hwm := tendsto_sq_mul_measure_lt_iSup_centred_of_tight hX hind hid hpm hGi hG hf2
+  have hwm := tendsto_sq_mul_measure_lt_iSup_centered_of_tight hX hind hid hpm hGi hG hf2
     htight hw
   have hsb : ∀ ε : ℝ≥0∞, 0 < ε → ∃ M : ℝ≥0, ∀ᶠ n : ℕ in atTop,
       μ {ω | (M : ℝ≥0∞) < V n ω} ≤ ε := fun ε hε => by

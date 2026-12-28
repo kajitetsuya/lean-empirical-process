@@ -14,7 +14,7 @@ van der Vaart and Wellner (2023), §1.12: `BL₁(D)` is the set of functions `f 
 Borel probability measures along a countably generated filter is equivalent to `d_BL → 0`: the
 metrization part of Theorem 1.12.4 (p. 72), which the book states for separable limits on a
 general metric space. The separability and completeness assertions of that theorem are in
-`EmpiricalProcess.Weak.BoundedLipschitzMore`, `EmpiricalProcess.Weak.BoundedLipschitzComplete`
+`EmpiricalProcess.Weak.BoundedLipschitzSeparable`, `EmpiricalProcess.Weak.BoundedLipschitzComplete`
 and `EmpiricalProcess.Weak.Metrization`.
 
 ## Main declarations

@@ -19,7 +19,7 @@ are independent with laws `Pₙᵢ`. The sequential empirical process on `𝒳�
 
 * `weakConv_coordVec_seqEmpProcPi_score`: **the joint marginal convergence under the null**
   (the display before Theorem 3.11.17): every finite-dimensional marginal of
-  `(ℤₙ, ∑ᵢ gₙᵢ(Xₙᵢ))` converges to a centred Gaussian law with covariance `seqScoreCov`
+  `(ℤₙ, ∑ᵢ gₙᵢ(Xₙᵢ))` converges to a centered Gaussian law with covariance `seqScoreCov`
   (Kiefer–Müller covariance, cross covariance `c(s, f)`, variance `σ²`), by the multivariate
   Lindeberg–Feller theorem; the limit kernel is positive semidefinite.
 * `tendsto_cov_arrayScore`: the covariance limit
@@ -63,7 +63,7 @@ are independent with laws `Pₙᵢ`. The sequential empirical process on `𝒳�
 * The second assertion of Theorem 3.11.17 (under `‖P̄ₙf²‖_𝓕 = O(1)`,
   `n^{-1/2} ∑_{i ≤ ns} (δ_{Xₙᵢ} − Pₙᵢ)f ⇝ ℤ` under the alternatives, with the uniform
   convergence of the drift `n^{-1/2} ∑_{i ≤ ns} (Pₙᵢ − P)f` to `(P × λ) f h 1_{[0, s]}`) is in
-  `EmpiricalProcess.Statistics.ChangePointCentred`.
+  `EmpiricalProcess.Statistics.ChangePointCentered`.
 -/
 
 namespace EmpiricalProcess
@@ -194,7 +194,7 @@ theorem seqEmpProcPi_seqTake {𝓕 : Set (𝒳 → ℝ)} {G : 𝒳 → ℝ} (hGi
       seqEmpProcLInf P hGi hG n (fun i => canonSample i ω) := by
   refine lp.ext (funext fun p => ?_)
   show seqEmpProcPi P hGi hG n (seqTake n ω) p = seqEmpProcLInf P hGi hG n _ p
-  rw [seqEmpProcPi_apply, seqEmpProcLInf_apply, seqEmpProc, centredPartialSum]
+  rw [seqEmpProcPi_apply, seqEmpProcLInf_apply, seqEmpProc, centeredPartialSum]
   congr 1
   exact sum_fin_indicator_mul (fun i => (p.2 : 𝒳 → ℝ) (ω i) - ∫ z, (p.2 : 𝒳 → ℝ) z ∂P)
     (natFloor_mul_le p.1.2.2)
@@ -275,7 +275,7 @@ theorem seqScoreTerm_inr_sub_integral (hg0 : ∀ n i, ∫ x, g n i x ∂P = 0) (
       ∫ y', seqScoreTerm (𝓕 := 𝓕) g n i y' (Sum.inr u) ∂P = g n i y := by
   simp only [seqScoreTerm, hg0, sub_zero]
 
-/-- `(ℤₙ, ∑ᵢ gₙᵢ(Xₙᵢ))` on the formal union is a sum of centred independent processes. -/
+/-- `(ℤₙ, ∑ᵢ gₙᵢ(Xₙᵢ))` on the formal union is a sum of centered independent processes. -/
 theorem sumLInf_seqEmpProcPi_apply {G : 𝒳 → ℝ} (hGi : Integrable G P)
     (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) (hg0 : ∀ n i, ∫ x, g n i x ∂P = 0) (n : ℕ)
     (y : Fin n → 𝒳) (t : (Set.Icc (0 : ℝ) 1 × 𝓕) ⊕ Unit) :
@@ -389,10 +389,10 @@ variable {𝒳 : Type*} [MeasurableSpace 𝒳] {P : Measure 𝒳} [IsProbability
 
 /-- **The joint marginal convergence under the null** (van der Vaart and Wellner (2023), the
 display before Theorem 3.11.17, p. 556): for i.i.d. `Xₙ₁, …, Xₙₙ ∼ P` and scores `gₙᵢ` that are
-measurable, centred, in `L₂(P)`, with `∑ᵢ Pgₙᵢ² → σ²` and the Lindeberg condition, and with
+measurable, centered, in `L₂(P)`, with `∑ᵢ Pgₙᵢ² → σ²` and the Lindeberg condition, and with
 `n^{-1/2} ∑_{i < ⌊ns⌋} P f gₙᵢ → c(s, f)`, every finite-dimensional marginal of
 `(ℤₙ, ∑ᵢ gₙᵢ(Xₙᵢ))` (indexed by points of the formal union `([0, 1] × 𝓕) ⊔ {∗}`) converges
-weakly to the centred Gaussian law with covariance `seqScoreCov P c σ²`, which is positive
+weakly to the centered Gaussian law with covariance `seqScoreCov P c σ²`, which is positive
 semidefinite. The proof is the multivariate Lindeberg–Feller theorem
 (`weakConv_coordVec_multivariateGaussian_of_lindeberg`) with the envelope
 `n^{-1/2} ∑ⱼ |fⱼ − Pfⱼ| + |gₙᵢ|`.
@@ -558,7 +558,7 @@ is asymptotically tight in `ℓ^∞([0, 1] × 𝓕)` under `Pⁿ` (for instance,
 functionally Donsker, `IsDonskerL2.exists_weakConv_seqEmpProcPi`), then under the hypotheses of
 `weakConv_coordVec_seqEmpProcPi_score` the pair `(ℤₙ, ∑ᵢ gₙᵢ(Xₙᵢ))`, identified with an element
 of `ℓ^∞(([0, 1] × 𝓕) ⊔ {∗})` (`sumLInf`), converges weakly to a tight Borel law whose marginals
-are centred Gaussian with covariance `seqScoreCov P c σ²`.
+are centered Gaussian with covariance `seqScoreCov P c σ²`.
 
 The book obtains joint tightness in `ℓ^∞([0, 1] × 𝓕) × ℝ` and applies Prohorov's theorem; here
 the asymptotic tightness of both components and the marginal convergence give the joint limit
@@ -619,7 +619,7 @@ step "In view of Le Cam's third lemma" in the proof of Theorem 3.11.17, van der 
 Wellner (2023), pp. 556–557, which is the argument of Theorem 3.11.12, p. 555). Let
 `TriangularDQM P Q g σ²` hold and let `Xₙ` be statistics with values in `ℓ^∞(T)` such that under
 the null `⊗ᵢ Pₙᵢ` the pair `(Xₙ, ∑ᵢ gₙᵢ(Xₙᵢ))`, as an element of `ℓ^∞(T ⊔ {∗})`, converges
-weakly to a tight law `ν` whose marginals are centred Gaussian with a symmetric positive
+weakly to a tight law `ν` whose marginals are centered Gaussian with a symmetric positive
 semidefinite kernel `K`. Then under the alternatives `⊗ᵢ Qₙᵢ`, `Xₙ ⇝ X + c` with `X` the first
 component of the limit and `c(t) = K(t, ∗)`.
 

@@ -42,7 +42,7 @@ van der Vaart and Wellner (2023), §3.8 (pp. 506–510) and §3.9 (p. 514).
 
 ## Deviations from the book
 
-* The statistics under alternatives are written as `‖𝕏 + a d‖` with `𝕏` the centred process
+* The statistics under alternatives are written as `‖𝕏 + a d‖` with `𝕏` the centered process
   (`twoSampleProc`, `indepProc`) and `d ∈ ℓ^∞` the drift (`P − Q` on `𝓕`, `H − P × Q` on
   `𝓕 × 𝓖`), assumed bounded; `twoSampleProc_add_smul_apply` and `indepProc_add_smul_apply`
   identify `𝕏 + a d` with the book's `√(mn/N)(ℙ_m − ℚ_n)` and `√n(ℍₙ − ℙₙ × ℚₙ)`.
@@ -228,7 +228,7 @@ eventually, `m/N → r < 1`, and the law of `‖·‖` under `ν` crosses `α` s
 
 Non-vacuity: the hypothesis `h` is the conclusion of the permutation theorems, whose hypotheses
 are shown satisfiable there; the strict crossing of `‖·‖` under `ν` holds for every tight
-centred Gaussian `ν` and `α ∈ (0, 1)` by Corollary A.2.10
+centered Gaussian `ν` and `α ∈ (0, 1)` by Corollary A.2.10
 (`isStrictUpperQuantile_upperQuantile_map_norm_of_isTight`). A degenerate example is
 `ae_tendsto_permCritVal_ksStat_empty` (empty class); a non-degenerate one is
 `tendsto_critVal_ratHalfLine`. -/
@@ -334,8 +334,8 @@ omit [IsProbabilityMeasure P] [IsProbabilityMeasure Q] in
 /-- **The Kolmogorov–Smirnov process under an alternative** (p. 506): if `d ∈ ℓ^∞(𝓕)` is
 `f ↦ Pf − Qf`, then `twoSampleProc + √(mn/N) d` at `f` is `√(mn/N)(ℙ_m f − ℚ_n f)`; its norm
 is `D_{m,n}`. -/
-theorem twoSampleProc_add_smul_apply (hBP : IsPointwiseCentredBounded P 𝓕)
-    (hBQ : IsPointwiseCentredBounded Q 𝓕) {d : LInf 𝓕}
+theorem twoSampleProc_add_smul_apply (hBP : IsPointwiseCenteredBounded P 𝓕)
+    (hBQ : IsPointwiseCenteredBounded Q 𝓕) {d : LInf 𝓕}
     (hd : ∀ f : 𝓕, d f = (∫ z, (f : 𝒳 → ℝ) z ∂P) - ∫ z, (f : 𝒳 → ℝ) z ∂Q) (m n : ℕ)
     (ω : (ℕ → 𝒳) × (ℕ → 𝒳)) (f : 𝓕) :
     (twoSampleProc hBP hBQ m n ω + √((m : ℝ) * n / (m + n)) • d) f =
@@ -349,8 +349,8 @@ theorem twoSampleProc_add_smul_apply (hBP : IsPointwiseCentredBounded P 𝓕)
 converges weakly to a tight law (e.g. `weakConv_twoSampleProc` when `𝓕` is `P`- and
 `Q`-Donsker), `m, n → ∞`, and `‖P − Q‖_𝓕 > 0` (`d` as in `twoSampleProc_add_smul_apply`, any
 `d` with `‖d‖ > 0` is allowed), then `P*(D_{m,n} ≤ M) → 0` for every `M`. -/
-theorem tendsto_measure_norm_twoSampleProc_add_smul_le (hBP : IsPointwiseCentredBounded P 𝓕)
-    (hBQ : IsPointwiseCentredBounded Q 𝓕) {ι : Type*} {l : Filter ι} {m n : ι → ℕ}
+theorem tendsto_measure_norm_twoSampleProc_add_smul_le (hBP : IsPointwiseCenteredBounded P 𝓕)
+    (hBQ : IsPointwiseCenteredBounded Q 𝓕) {ι : Type*} {l : Filter ι} {m n : ι → ℕ}
     (hm : Tendsto m l atTop) (hn : Tendsto n l atTop) {ν : Measure (LInf 𝓕)}
     [IsProbabilityMeasure ν]
     (htν : ∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf 𝓕), IsCompact K ∧ ENNReal.ofReal (1 - ε) ≤ ν K)
@@ -367,8 +367,8 @@ theorem tendsto_measure_norm_twoSampleProc_add_smul_le (hBP : IsPointwiseCentred
 `tendsto_measure_norm_twoSampleProc_add_smul_le`, for any critical values `ĉ` bounded in outer
 probability (e.g. convergent ones: `TendstoOuterProb.boundedInOuterProb`),
 `P*(D_{m,n} ≤ ĉ_{m,n}) → 0`. -/
-theorem tendsto_measure_ks_le_critVal (hBP : IsPointwiseCentredBounded P 𝓕)
-    (hBQ : IsPointwiseCentredBounded Q 𝓕) {ι : Type*} {l : Filter ι} {m n : ι → ℕ}
+theorem tendsto_measure_ks_le_critVal (hBP : IsPointwiseCenteredBounded P 𝓕)
+    (hBQ : IsPointwiseCenteredBounded Q 𝓕) {ι : Type*} {l : Filter ι} {m n : ι → ℕ}
     (hm : Tendsto m l atTop) (hn : Tendsto n l atTop) {ν : Measure (LInf 𝓕)}
     [IsProbabilityMeasure ν]
     (htν : ∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf 𝓕), IsCompact K ∧ ENNReal.ofReal (1 - ε) ≤ ν K)
@@ -387,7 +387,7 @@ omit [IsProbabilityMeasure P] [IsProbabilityMeasure Q] in
 for `m, n > 0`, an envelope `G` of `𝓕` and `d = P − Q` on `𝓕`,
 `D_{m,n}(x₁, …, x_m, y₁, …, y_n) = ‖twoSampleProc + √(mn/N) d‖_𝓕`. -/
 theorem ksStat_append_eq_norm {G : 𝒳 → ℝ} (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z)
-    (hBP : IsPointwiseCentredBounded P 𝓕) (hBQ : IsPointwiseCentredBounded Q 𝓕) {d : LInf 𝓕}
+    (hBP : IsPointwiseCenteredBounded P 𝓕) (hBQ : IsPointwiseCenteredBounded Q 𝓕) {d : LInf 𝓕}
     (hd : ∀ f : 𝓕, d f = (∫ z, (f : 𝒳 → ℝ) z ∂P) - ∫ z, (f : 𝒳 → ℝ) z ∂Q) {m n : ℕ}
     (hm : 0 < m) (hn : 0 < n) (ω : (ℕ → 𝒳) × (ℕ → 𝒳)) :
     ksStat hG m n (Fin.append (fun j : Fin m => ω.1 j) (fun j : Fin n => ω.2 j)) =
@@ -404,7 +404,7 @@ canonical two-sample space, if the two-sample process converges weakly to a tigh
 probability to `ν` with `ν ∘ ‖·‖⁻¹` crossing `α ≥ 0` strictly, then
 `P*(D_{m,n} ≤ c̃_{m,n}) → 0`. -/
 theorem tendsto_measure_ksStat_le_permCritVal {G : 𝒳 → ℝ} (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z)
-    (hBP : IsPointwiseCentredBounded P 𝓕) (hBQ : IsPointwiseCentredBounded Q 𝓕) {ι : Type*}
+    (hBP : IsPointwiseCenteredBounded P 𝓕) (hBQ : IsPointwiseCenteredBounded Q 𝓕) {ι : Type*}
     {l : Filter ι} {m n : ι → ℕ} (hm : Tendsto m l atTop) (hn : Tendsto n l atTop) {r : ℝ}
     (hr : Tendsto (fun i => (m i : ℝ) / (m i + n i)) l (𝓝 r)) (hr1 : r < 1)
     {L : Measure (LInf 𝓕)} [IsProbabilityMeasure L]
@@ -449,8 +449,8 @@ theorem tendsto_measure_ks_le_critVal_monotoneUnitClass (P Q : Measure ℝ)
     (hd : 0 < ‖d‖) {ĉ : ι → (ℕ → ℝ) × (ℕ → ℝ) → ℝ}
     (hĉ : BoundedInOuterProb ((canonLaw P).prod (canonLaw Q)) ĉ l) :
     Tendsto (fun i => (canonLaw P).prod (canonLaw Q)
-      {ω | ‖twoSampleProc (isPointwiseCentredBounded_monotoneUnitClass P)
-          (isPointwiseCentredBounded_monotoneUnitClass Q) (m i) (n i) ω +
+      {ω | ‖twoSampleProc (isPointwiseCenteredBounded_monotoneUnitClass P)
+          (isPointwiseCenteredBounded_monotoneUnitClass Q) (m i) (n i) ω +
         √((m i : ℝ) * n i / (m i + n i)) • d‖ ≤ ĉ i ω}) l (𝓝 0) := by
   obtain ⟨ν, hν, htν, hw, -⟩ := weakConv_twoSampleProc_monotoneUnitClass P Q hm hn hr
   exact tendsto_measure_ks_le_critVal _ _ hm hn htν hw hd hĉ
@@ -465,9 +465,9 @@ variable {𝒳 𝒴 : Type*} [MeasurableSpace 𝒳] [MeasurableSpace 𝒴] {H : 
 /-- **The independence statistic under an alternative** (p. 514): if `δ ∈ ℓ^∞(𝓕 × 𝓖)` is
 `(f, g) ↦ H(f × g) − Pf Qg` (marginal means under `H`), then `ℤₙ + √n δ` at `(f, g)` is
 `√n(ℍₙ(f × g) − ℙₙ f ℚₙ g)`; its norm is `Kₙ`. -/
-theorem indepProc_add_smul_apply (hBC : IsPointwiseCentredBounded H (centredProdClass H 𝓕 𝓖))
-    (hBA : IsPointwiseCentredBounded H (liftFstClass (𝒴 := 𝒴) 𝓕))
-    (hBB : IsPointwiseCentredBounded H (liftSndClass (𝒳 := 𝒳) 𝓖)) {δ : LInf (𝓕 × 𝓖)}
+theorem indepProc_add_smul_apply (hBC : IsPointwiseCenteredBounded H (centeredProdClass H 𝓕 𝓖))
+    (hBA : IsPointwiseCenteredBounded H (liftFstClass (𝒴 := 𝒴) 𝓕))
+    (hBB : IsPointwiseCenteredBounded H (liftSndClass (𝒳 := 𝒳) 𝓖)) {δ : LInf (𝓕 × 𝓖)}
     (hδ : ∀ p : 𝓕 × 𝓖, δ p = (∫ z, (p.1 : 𝒳 → ℝ) z.1 * (p.2 : 𝒴 → ℝ) z.2 ∂H) -
       (∫ z, (p.1 : 𝒳 → ℝ) z.1 ∂H) * ∫ z, (p.2 : 𝒴 → ℝ) z.2 ∂H) {n : ℕ}
     (y : Fin n → 𝒳 × 𝒴) (p : 𝓕 × 𝓖)
@@ -484,9 +484,9 @@ theorem indepProc_add_smul_apply (hBC : IsPointwiseCentredBounded H (centredProd
 /-- **`Kₙ → ∞` in probability under alternatives**, general form: if the independence processes
 converge weakly to a tight law and `‖δ‖ > 0`, then `P*(‖ℤₙ + √n δ‖ ≤ M) → 0` for every `M`. -/
 theorem tendsto_measure_norm_indepProc_add_smul_le_of_weakConv
-    (hBC : IsPointwiseCentredBounded H (centredProdClass H 𝓕 𝓖))
-    (hBA : IsPointwiseCentredBounded H (liftFstClass (𝒴 := 𝒴) 𝓕))
-    (hBB : IsPointwiseCentredBounded H (liftSndClass (𝒳 := 𝒳) 𝓖)) {L : Measure (LInf (𝓕 × 𝓖))}
+    (hBC : IsPointwiseCenteredBounded H (centeredProdClass H 𝓕 𝓖))
+    (hBA : IsPointwiseCenteredBounded H (liftFstClass (𝒴 := 𝒴) 𝓕))
+    (hBB : IsPointwiseCenteredBounded H (liftSndClass (𝒳 := 𝒳) 𝓖)) {L : Measure (LInf (𝓕 × 𝓖))}
     [IsProbabilityMeasure L]
     (htL : ∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf (𝓕 × 𝓖)), IsCompact K ∧ ENNReal.ofReal (1 - ε) ≤ L K)
     (hW : WeakConv (fun _ : ℕ => canonLaw H)
@@ -502,12 +502,12 @@ theorem tendsto_measure_norm_indepProc_add_smul_le_of_weakConv
 `weakConv_indepProc` (Theorem 3.9.1) and `‖H − P × Q‖_{𝓕×𝓖} > 0` (`δ` as in
 `indepProc_add_smul_apply`; any `δ` with `‖δ‖ > 0` is allowed), `P*(Kₙ ≤ M) → 0` for every
 `M`. -/
-theorem tendsto_measure_norm_indepProc_add_smul_le (hC : IsDonsker H (centredProdClass H 𝓕 𝓖))
+theorem tendsto_measure_norm_indepProc_add_smul_le (hC : IsDonsker H (centeredProdClass H 𝓕 𝓖))
     (hA : IsDonsker H (liftFstClass (𝒴 := 𝒴) 𝓕))
     (hB : IsDonsker H (liftSndClass (𝒳 := 𝒳) 𝓖))
-    (hBC : IsPointwiseCentredBounded H (centredProdClass H 𝓕 𝓖))
-    (hBA : IsPointwiseCentredBounded H (liftFstClass (𝒴 := 𝒴) 𝓕))
-    (hBB : IsPointwiseCentredBounded H (liftSndClass (𝒳 := 𝒳) 𝓖)) {δ : LInf (𝓕 × 𝓖)}
+    (hBC : IsPointwiseCenteredBounded H (centeredProdClass H 𝓕 𝓖))
+    (hBA : IsPointwiseCenteredBounded H (liftFstClass (𝒴 := 𝒴) 𝓕))
+    (hBB : IsPointwiseCenteredBounded H (liftSndClass (𝒳 := 𝒳) 𝓖)) {δ : LInf (𝓕 × 𝓖)}
     (hδ : 0 < ‖δ‖) (M : ℝ) :
     Tendsto (fun n : ℕ => canonLaw H
       {ω | ‖indepProc hBC hBA hBB (fun i : Fin n => canonSample i ω) + √(n : ℝ) • δ‖ ≤ M})
@@ -519,12 +519,12 @@ theorem tendsto_measure_norm_indepProc_add_smul_le (hC : IsDonsker H (centredPro
 `tendsto_measure_norm_indepProc_add_smul_le`, for any critical values bounded in outer
 probability (e.g. the bootstrap critical values `ĉₙ`, once they converge),
 `P*(Kₙ ≤ ĉₙ) → 0`. -/
-theorem tendsto_measure_indepStat_le_critVal (hC : IsDonsker H (centredProdClass H 𝓕 𝓖))
+theorem tendsto_measure_indepStat_le_critVal (hC : IsDonsker H (centeredProdClass H 𝓕 𝓖))
     (hA : IsDonsker H (liftFstClass (𝒴 := 𝒴) 𝓕))
     (hB : IsDonsker H (liftSndClass (𝒳 := 𝒳) 𝓖))
-    (hBC : IsPointwiseCentredBounded H (centredProdClass H 𝓕 𝓖))
-    (hBA : IsPointwiseCentredBounded H (liftFstClass (𝒴 := 𝒴) 𝓕))
-    (hBB : IsPointwiseCentredBounded H (liftSndClass (𝒳 := 𝒳) 𝓖)) {δ : LInf (𝓕 × 𝓖)}
+    (hBC : IsPointwiseCenteredBounded H (centeredProdClass H 𝓕 𝓖))
+    (hBA : IsPointwiseCenteredBounded H (liftFstClass (𝒴 := 𝒴) 𝓕))
+    (hBB : IsPointwiseCenteredBounded H (liftSndClass (𝒳 := 𝒳) 𝓖)) {δ : LInf (𝓕 × 𝓖)}
     (hδ : 0 < ‖δ‖) {ĉ : ℕ → (ℕ → 𝒳 × 𝒴) → ℝ} (hĉ : BoundedInOuterProb (canonLaw H) ĉ atTop) :
     Tendsto (fun n : ℕ => canonLaw H
       {ω | ‖indepProc hBC hBA hBB (fun i : Fin n => canonSample i ω) + √(n : ℝ) • δ‖ ≤ ĉ n ω})
@@ -542,11 +542,11 @@ theorem tendsto_measure_indepStat_le_critVal_of_finite [Nonempty (indepUnionClas
     (hGC : ∀ g ∈ 𝓖, ∀ y, |g y| ≤ C) {δ : LInf (𝓕 × 𝓖)} (hδ : 0 < ‖δ‖)
     {ĉ : ℕ → (ℕ → 𝒳 × 𝒴) → ℝ} (hĉ : BoundedInOuterProb (canonLaw H) ĉ atTop) :
     Tendsto (fun n : ℕ => canonLaw H
-      {ω | ‖indepProc (isPointwiseCentredBounded_centredProdClass_of_envelope
+      {ω | ‖indepProc (isPointwiseCenteredBounded_centeredProdClass_of_envelope
             (integrable_const (μ := H) _) (indepUnionClass_bound hFC hGC))
-          (isPointwiseCentredBounded_liftFstClass_of_envelope
+          (isPointwiseCenteredBounded_liftFstClass_of_envelope
             (integrable_const (μ := H) _) (indepUnionClass_bound hFC hGC))
-          (isPointwiseCentredBounded_liftSndClass_of_envelope
+          (isPointwiseCenteredBounded_liftSndClass_of_envelope
             (integrable_const (μ := H) _) (indepUnionClass_bound hFC hGC))
           (fun i : Fin n => canonSample i ω) + √(n : ℝ) • δ‖ ≤ ĉ n ω}) atTop (𝓝 0) := by
   obtain ⟨ν, hν, -, -, htW, hW⟩ := weakConv_indepProc_of_finite (H := H) hF hG hFm hGm hFC hGC

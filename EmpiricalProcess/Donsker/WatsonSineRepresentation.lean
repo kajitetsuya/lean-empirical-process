@@ -27,7 +27,7 @@ terms of this series representation are not asymptotically independent.
   **Problem 2.13.2**: the Watson statistic equals `∑ⱼ 𝔾ₙ(fⱼ)² = ‖𝔾ₙ‖²_𝓕` at every sample in
   `[0, 1]`, with the supremum attained. The printed weight `π² j²` is correct here (compare the
   correction of Example 2.13.4 in `isGreatest_empProc_sq_watsonClass`).
-* `integral_watsonSineFun_zero`: `P f₀ = 2√2/π² ≠ 0`, so the functions are not centred.
+* `integral_watsonSineFun_zero`: `P f₀ = 2√2/π² ≠ 0`, so the functions are not centered.
 
 ## Proof route (deviation)
 
@@ -229,40 +229,40 @@ theorem hasSum_integral_watsonSineFun_sq :
   funext j
   rw [integral_mul_const]
 
-/-- The centred functions `gⱼ = fⱼ − P fⱼ`. -/
-noncomputable def watsonSineCentred (j : ℕ) (x : ℝ) : ℝ :=
+/-- The centered functions `gⱼ = fⱼ − P fⱼ`. -/
+noncomputable def watsonSineCentered (j : ℕ) (x : ℝ) : ℝ :=
   watsonSineFun j x - ∫ z, watsonSineFun j z ∂(volume.restrict (Icc (0 : ℝ) 1))
 
 theorem integrable_watsonSineFun (j : ℕ) :
     Integrable (watsonSineFun j) (volume.restrict (Icc (0 : ℝ) 1)) :=
   (watsonSine_hypotheses.1 j).integrable one_le_two
 
-theorem integral_watsonSineCentred (j : ℕ) :
-    ∫ x, watsonSineCentred j x ∂(volume.restrict (Icc (0 : ℝ) 1)) = 0 := by
-  unfold watsonSineCentred
+theorem integral_watsonSineCentered (j : ℕ) :
+    ∫ x, watsonSineCentered j x ∂(volume.restrict (Icc (0 : ℝ) 1)) = 0 := by
+  unfold watsonSineCentered
   rw [integral_sub (integrable_watsonSineFun j) (integrable_const _), integral_const,
     probReal_univ, one_smul, sub_self]
 
 /-- Centring does not change the empirical process: `𝔾ₙ gⱼ = 𝔾ₙ fⱼ`. -/
-theorem empProc_watsonSineCentred {n : ℕ} (y : Fin n → ℝ) (j : ℕ) :
-    empProc (volume.restrict (Icc (0 : ℝ) 1)) (watsonSineCentred j) y =
+theorem empProc_watsonSineCentered {n : ℕ} (y : Fin n → ℝ) (j : ℕ) :
+    empProc (volume.restrict (Icc (0 : ℝ) 1)) (watsonSineCentered j) y =
       empProc (volume.restrict (Icc (0 : ℝ) 1)) (watsonSineFun j) y := by
   unfold empProc
-  rw [integral_watsonSineCentred]
-  simp only [watsonSineCentred, sub_zero]
+  rw [integral_watsonSineCentered]
+  simp only [watsonSineCentered, sub_zero]
 
-/-- The kernel of the centred sine series is the Watson kernel: for `a, b ∈ [0, 1]`,
+/-- The kernel of the centered sine series is the Watson kernel: for `a, b ∈ [0, 1]`,
 `∑ⱼ gⱼ(a) gⱼ(b) = ((a − b)² − |a − b|)/2 + 1/12`. -/
-theorem hasSum_watsonSineCentred_mul {a b : ℝ} (ha : a ∈ Icc (0 : ℝ) 1)
+theorem hasSum_watsonSineCentered_mul {a b : ℝ} (ha : a ∈ Icc (0 : ℝ) 1)
     (hb : b ∈ Icc (0 : ℝ) 1) :
-    HasSum (fun j => watsonSineCentred j a * watsonSineCentred j b)
+    HasSum (fun j => watsonSineCentered j a * watsonSineCentered j b)
       (((a - b) ^ 2 - |a - b|) / 2 + 1 / 12) := by
   have h := (((hasSum_watsonSineFun_mul ha hb).sub
     (hasSum_watsonSineFun_mul_integral ha)).sub
     (hasSum_watsonSineFun_mul_integral hb)).add hasSum_integral_watsonSineFun_sq
   convert h using 1
   · funext j
-    simp only [watsonSineCentred]
+    simp only [watsonSineCentered]
     ring
   · rcases le_total a b with hab | hab
     · rw [min_eq_left hab, abs_of_nonpos (sub_nonpos.2 hab)]; ring
@@ -283,9 +283,9 @@ theorem integral_empProc_sub_sq_eq_tsum_watsonSine {n : ℕ} (y : Fin n → ℝ)
   rw [integral_empProc_sub_sq_eq_tsum_watson y hy,
     (hasSum_empProc_sq_of_hasSum integral_watsonFun y
       (fun i k => hasSum_watsonFun_mul (hy i) (hy k))).tsum_eq]
-  simp_rw [← empProc_watsonSineCentred y]
-  exact ((hasSum_empProc_sq_of_hasSum integral_watsonSineCentred y
-    (fun i k => hasSum_watsonSineCentred_mul (hy i) (hy k))).tsum_eq).symm
+  simp_rw [← empProc_watsonSineCentered y]
+  exact ((hasSum_empProc_sq_of_hasSum integral_watsonSineCentered y
+    (fun i k => hasSum_watsonSineCentered_mul (hy i) (hy k))).tsum_eq).symm
 
 /-- **Problem 2.13.2** (p. 328): the Watson statistic `∫₀¹ (𝔾ₙ(t) − ∫₀¹ 𝔾ₙ(s) ds)² dt` equals
 `‖𝔾ₙ‖²_𝓕` for the elliptical class `𝓕 = {∑ⱼ cⱼ √2 sin(π j t) : ∑ⱼ cⱼ² π² j² ≤ 1}`
@@ -304,7 +304,7 @@ theorem isGreatest_empProc_sq_watsonSineClass {n : ℕ} (y : Fin n → ℝ)
   rw [integral_empProc_sub_sq_eq_tsum_watsonSine y hy]
   exact isGreatest_empProc_sq_ellipticalClass h2 hs hpt y
 
-/-- The functions of Problem 2.13.2 are not centred: `P f₀ = 2√2/π²`. This is why the
+/-- The functions of Problem 2.13.2 are not centered: `P f₀ = 2√2/π²`. This is why the
 coordinates `𝔾(fⱼ)` of the limit are correlated (the book's remark on p. 328). -/
 theorem integral_watsonSineFun_zero :
     ∫ x, watsonSineFun 0 x ∂(volume.restrict (Icc (0 : ℝ) 1)) = 2 * √2 / π ^ 2 := by

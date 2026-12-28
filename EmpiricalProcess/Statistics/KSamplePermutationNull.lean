@@ -473,7 +473,7 @@ crosses `α` strictly at `c` without an atom there, the permutation critical val
 theorem kSamplePermTest_of_l2Bracketing [Nonempty 𝓕] {P : Measure 𝒳} [IsProbabilityMeasure P]
     (hpm : IsPointwiseMeasurable 𝓕) (hGm : Measurable G) (hGP : MemLp G 2 P)
     (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) (hJ : l2BracketingIntegral P 1 𝓕 ≠ ⊤)
-    (hB : IsPointwiseCentredBounded P 𝓕) {k : ℕ} {ι : Type*} {l : Filter ι} [l.NeBot]
+    (hB : IsPointwiseCenteredBounded P 𝓕) {k : ℕ} {ι : Type*} {l : Filter ι} [l.NeBot]
     [l.IsCountablyGenerated] {n : ι → Fin (k + 1) → ℕ}
     (hn : ∀ j, Tendsto (fun i => n i j) l atTop) (hk : k ≠ 0) {r : Fin (k + 1) → ℝ}
     (hr0 : ∀ j, 0 < r j)
@@ -553,7 +553,7 @@ theorem kSamplePermTest_two_of_l2Bracketing {𝒳 : Type*} [MeasurableSpace 𝒳
     {𝓕 : Set (𝒳 → ℝ)} {G : 𝒳 → ℝ} [Nonempty 𝓕] {P : Measure 𝒳} [IsProbabilityMeasure P]
     (hpm : IsPointwiseMeasurable 𝓕) (hGm : Measurable G) (hGP : MemLp G 2 P)
     (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) (hJ : l2BracketingIntegral P 1 𝓕 ≠ ⊤)
-    (hB : IsPointwiseCentredBounded P 𝓕) {ι : Type*} {l : Filter ι} [l.NeBot]
+    (hB : IsPointwiseCenteredBounded P 𝓕) {ι : Type*} {l : Filter ι} [l.NeBot]
     [l.IsCountablyGenerated] {n : ι → Fin 2 → ℕ} (hn : ∀ j, Tendsto (fun i => n i j) l atTop)
     {r : Fin 2 → ℝ} (hr0 : ∀ j, 0 < r j)
     (hr : ∀ j, Tendsto (fun i => (n i j : ℝ) / ∑ q, (n i q : ℝ)) l (𝓝 (r j)))
@@ -653,7 +653,7 @@ theorem condWeakConvOuterProb_kSamplePermLaw_ratHalfLine (P : Measure ℝ)
         multivariateGaussian 0 (covMatrix P fun x => WithLp.toLp 2 fun j => (φ j : ℝ → ℝ) x)).map
           kSampleSqSum) ∧
       WeakConv (fun _ : ℕ => Measure.pi fun _ : Fin 3 => canonLaw P)
-        (fun i ω => ‖kSampleProc (isPointwiseCentredBounded_ratHalfLineClass P)
+        (fun i ω => ‖kSampleProc (isPointwiseCenteredBounded_ratHalfLineClass P)
           (fun j : Fin 3 => ((j : ℕ) + 1) * (i + 1)) ω‖) atTop (ν.map (‖·‖)) ∧
       CondWeakConvOuterProb (Measure.pi fun _ : Fin 3 => canonLaw P)
         (fun i ω => kSamplePermLaw ratHalfLineClass_le_one
@@ -665,7 +665,7 @@ theorem condWeakConvOuterProb_kSamplePermLaw_ratHalfLine (P : Measure ℝ)
     positivity
   obtain ⟨ν, hν, htν, hmν, hwN, hcond, -⟩ := kSamplePermTest_of_l2Bracketing (k := 2) hpm
     measurable_const (memLp_const 1) ratHalfLineClass_le_one hJ
-    (isPointwiseCentredBounded_ratHalfLineClass P) tendsto_kSampleSizes two_ne_zero hr0
+    (isPointwiseCenteredBounded_ratHalfLineClass P) tendsto_kSampleSizes two_ne_zero hr0
     tendsto_kSampleSizes_ratio
   exact ⟨ν, hν, htν, hmν, hwN, hcond⟩
 
@@ -692,7 +692,7 @@ theorem kSamplePermTest_two_ratHalfLine (P : Measure ℝ) [IsProbabilityMeasure 
         {ω | kSamplePermCritVal ratHalfLineClass_le_one
           (fun j : Fin 2 => ((j : ℕ) + 1) * (i + 1))
           (kSamplePool (fun j : Fin 2 => ((j : ℕ) + 1) * (i + 1)) ω) α <
-            ‖kSampleProc (isPointwiseCentredBounded_ratHalfLineClass P)
+            ‖kSampleProc (isPointwiseCenteredBounded_ratHalfLineClass P)
               (fun j : Fin 2 => ((j : ℕ) + 1) * (i + 1)) ω‖})
         atTop (𝓝 (ENNReal.ofReal α)) := by
   have : Nonempty ratHalfLineClass := ⟨⟨_, mem_range_self (0 : ℚ)⟩⟩
@@ -700,7 +700,7 @@ theorem kSamplePermTest_two_ratHalfLine (P : Measure ℝ) [IsProbabilityMeasure 
   have hr0 : ∀ j : Fin 2, 0 < ((j : ℝ) + 1) / ∑ q : Fin 2, ((q : ℝ) + 1) := fun j => by
     positivity
   exact kSamplePermTest_two_of_l2Bracketing hpm measurable_const (memLp_const 1)
-    ratHalfLineClass_le_one hJ (isPointwiseCentredBounded_ratHalfLineClass P)
+    ratHalfLineClass_le_one hJ (isPointwiseCenteredBounded_ratHalfLineClass P)
     tendsto_kSampleSizes hr0 tendsto_kSampleSizes_ratio (mem_range_self q) hq hα0 hα1
 
 /-- The two-point law `½(δ₀ + δ₁)` on `ℝ` is a probability measure. -/
@@ -734,7 +734,7 @@ theorem kSamplePermTest_two_twoPoint {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1) 
         {ω | kSamplePermCritVal ratHalfLineClass_le_one
           (fun j : Fin 2 => ((j : ℕ) + 1) * (i + 1))
           (kSamplePool (fun j : Fin 2 => ((j : ℕ) + 1) * (i + 1)) ω) α <
-            ‖kSampleProc (isPointwiseCentredBounded_ratHalfLineClass
+            ‖kSampleProc (isPointwiseCenteredBounded_ratHalfLineClass
               ((2 : ℝ≥0∞)⁻¹ • (Measure.dirac (0 : ℝ) + Measure.dirac 1)))
               (fun j : Fin 2 => ((j : ℕ) + 1) * (i + 1)) ω‖})
         atTop (𝓝 (ENNReal.ofReal α)) :=

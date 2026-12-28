@@ -51,10 +51,10 @@ bounded Lipschitz distance is that of §1.12 (`dBL`).
   (the square map along `θ_n = 1 + 1/(n + 1) ∈ quasiSeqsAt`), and the reduction (the square map,
   through Lemma 3.10.7). These examples are deliberately small; the substantive instance, with a
   random centre `𝔽ₙ` and Efron's bootstrap, is `avar_empiricalCDF_bootstrap_ae_unitUniform` in
-  `Literature/DistortionBootstrapAS.lean`.
+  `Distortion/BootstrapAS.lean`.
 
 The application to the empirical distribution function (distortion risk measures and AVaR,
-BZ18, Theorem 1, conclusion (5)) is `Literature/DistortionBootstrapAS.lean`.
+BZ18, Theorem 1, conclusion (5)) is `Distortion/BootstrapAS.lean`.
 
 ## Deviations and generality
 

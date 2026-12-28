@@ -118,16 +118,16 @@ private theorem class_false {f : Bool → ℝ} (hf : f ∈ slopeClass) : f false
   rfl
 
 private theorem intrinsic_sq (p : Icc (1 / 4 : ℝ) (3 / 4)) (f g : Bool → ℝ) :
-    (centredL2Dist (bernoulliSlopeLaw p) f g).toReal ^ 2 =
+    (centeredL2Dist (bernoulliSlopeLaw p) f g).toReal ^ 2 =
       (p : ℝ) * (1 - (p : ℝ)) * (f true - g true - (f false - g false)) ^ 2 := by
   have hf := bool_memLp p f
   have hg := bool_memLp p g
   have hc : MemLp (fun x => (f - g) x - ∫ z, (f - g) z ∂bernoulliSlopeLaw p)
       2 (bernoulliSlopeLaw p) := (hf.sub hg).sub (memLp_const _)
-  have he : centredL2Dist (bernoulliSlopeLaw p) f g =
+  have he : centeredL2Dist (bernoulliSlopeLaw p) f g =
       eLpNorm (fun x => (f - g) x - ∫ z, (f - g) z ∂bernoulliSlopeLaw p)
         2 (bernoulliSlopeLaw p) := by
-    unfold centredL2Dist
+    unfold centeredL2Dist
     have hi : (∫ z, (f - g) z ∂bernoulliSlopeLaw p) =
         (∫ z, f z ∂bernoulliSlopeLaw p) - ∫ z, g z ∂bernoulliSlopeLaw p := by
       simpa only [Pi.sub_apply] using
@@ -141,24 +141,24 @@ private theorem intrinsic_sq (p : Icc (1 / 4 : ℝ) (3 / 4)) (f g : Bool → ℝ
 
 /-- Exact intrinsic distances for the nonzero infinite-class instance of
 Theorem 2.8.2 (van der Vaart and Wellner (2023), pp. 259–261). -/
-theorem centredL2Dist_slope (p : Icc (1 / 4 : ℝ) (3 / 4)) (s t : Icc (0 : ℝ) 1) :
-    centredL2Dist (bernoulliSlopeLaw p) (slope s) (slope t) =
+theorem centeredL2Dist_slope (p : Icc (1 / 4 : ℝ) (3 / 4)) (s t : Icc (0 : ℝ) 1) :
+    centeredL2Dist (bernoulliSlopeLaw p) (slope s) (slope t) =
       ENNReal.ofReal (coinStdDev p * |(s : ℝ) - (t : ℝ)|) := by
   have hsq := intrinsic_sq p (slope s) (slope t)
   simp only [slope, Bool.false_eq_true, ↓reduceIte, sub_zero] at hsq
   have hσ : 0 ≤ coinStdDev p := Real.sqrt_nonneg _
-  have hs : 0 ≤ (centredL2Dist (bernoulliSlopeLaw p) (slope s) (slope t)).toReal :=
+  have hs : 0 ≤ (centeredL2Dist (bernoulliSlopeLaw p) (slope s) (slope t)).toReal :=
     ENNReal.toReal_nonneg
   have ht : 0 ≤ coinStdDev p * |(s : ℝ) - (t : ℝ)| := mul_nonneg hσ (abs_nonneg _)
-  have he : (centredL2Dist (bernoulliSlopeLaw p) (slope s) (slope t)).toReal =
+  have he : (centeredL2Dist (bernoulliSlopeLaw p) (slope s) (slope t)).toReal =
       coinStdDev p * |(s : ℝ) - (t : ℝ)| := by
-    have heq : (centredL2Dist (bernoulliSlopeLaw p) (slope s) (slope t)).toReal ^ 2 =
+    have heq : (centeredL2Dist (bernoulliSlopeLaw p) (slope s) (slope t)).toReal ^ 2 =
         (coinStdDev p * |(s : ℝ) - (t : ℝ)|) ^ 2 := by
       rw [mul_pow, coinStdDev_sq, sq_abs]
       exact hsq
     nlinarith
   rw [← he, ENNReal.ofReal_toReal
-    (centredL2Dist_ne_top (bool_memLp p _) (bool_memLp p _))]
+    (centeredL2Dist_ne_top (bool_memLp p _) (bool_memLp p _))]
 
 private theorem sigma_le_one (p : Icc (1 / 4 : ℝ) (3 / 4)) : coinStdDev p ≤ 1 := by
   have hs := coinStdDev_sq p
@@ -178,7 +178,7 @@ private theorem slope_nets (r : ℝ) (hr : 0 < r) :
     ∃ N : ℕ, ∀ p : Icc (1 / 4 : ℝ) (3 / 4), ∃ S : Finset (Bool → ℝ), S.card ≤ N ∧
       (∀ g ∈ S, Measurable g ∧ MemLp g 2 (bernoulliSlopeLaw p)) ∧
       ∀ f ∈ slopeClass, ∃ g ∈ S,
-        centredL2Dist (bernoulliSlopeLaw p) f g < ENNReal.ofReal r := by
+        centeredL2Dist (bernoulliSlopeLaw p) f g < ENNReal.ofReal r := by
   classical
   obtain ⟨G, hGfin, hG⟩ := Metric.totallyBounded_iff.1
     (isCompact_Icc : IsCompact (Icc (0 : ℝ) 1)).totallyBounded r hr
@@ -194,19 +194,19 @@ private theorem slope_nets (r : ℝ) (hr : 0 < r) :
     simpa only [Metric.mem_ball, Real.dist_eq] using htu
   have hsq := intrinsic_sq p (slope t) g
   simp only [slope, g, Bool.false_eq_true, ↓reduceIte, sub_zero] at hsq
-  have hs : (centredL2Dist (bernoulliSlopeLaw p) (slope t) g).toReal < r := by
+  have hs : (centeredL2Dist (bernoulliSlopeLaw p) (slope t) g).toReal < r := by
     have hσ := sigma_le_one p
     have hσ0 : 0 ≤ coinStdDev p := Real.sqrt_nonneg _
     have hσsq := coinStdDev_sq p
-    have hn : 0 ≤ (centredL2Dist (bernoulliSlopeLaw p) (slope t) g).toReal :=
+    have hn : 0 ≤ (centeredL2Dist (bernoulliSlopeLaw p) (slope t) g).toReal :=
       ENNReal.toReal_nonneg
-    have he : (centredL2Dist (bernoulliSlopeLaw p) (slope t) g).toReal ≤ |(t : ℝ) - u| := by
+    have he : (centeredL2Dist (bernoulliSlopeLaw p) (slope t) g).toReal ≤ |(t : ℝ) - u| := by
       have hv : (p : ℝ) * (1 - (p : ℝ)) ≤ 1 := by nlinarith
       have hb := mul_le_mul_of_nonneg_right hv (sq_nonneg ((t : ℝ) - u))
       nlinarith [sq_abs ((t : ℝ) - u), abs_nonneg ((t : ℝ) - u)]
     exact he.trans_lt hd
   rw [← ENNReal.ofReal_toReal
-    (centredL2Dist_ne_top (bool_memLp p _) (bool_memLp p _))]
+    (centeredL2Dist_ne_top (bool_memLp p _) (bool_memLp p _))]
   exact (ENNReal.ofReal_lt_ofReal_iff hr).2 hs
 
 private def coin : Bool → ℝ := fun x => if x then 1 else 0
@@ -224,11 +224,11 @@ private theorem empirical_sub_eq (p : Icc (1 / 4 : ℝ) (3 / 4))
 private theorem coefficient_lt (p : Icc (1 / 4 : ℝ) (3 / 4))
     {f g : Bool → ℝ} (hf : f ∈ slopeClass) (hg : g ∈ slopeClass)
     {r : ℝ} (hr : 0 < r)
-    (hfg : centredL2Dist (bernoulliSlopeLaw p) f g < ENNReal.ofReal r) :
+    (hfg : centeredL2Dist (bernoulliSlopeLaw p) f g < ENNReal.ofReal r) :
     |f true - g true| < 4 * r := by
   obtain ⟨s, rfl⟩ := hf
   obtain ⟨t, rfl⟩ := hg
-  rw [centredL2Dist_slope] at hfg
+  rw [centeredL2Dist_slope] at hfg
   have hst := (ENNReal.ofReal_lt_ofReal_iff hr).1 hfg
   change |(s : ℝ) - (t : ℝ)| < 4 * r
   have hs := mul_le_mul_of_nonneg_right (sigma_ge_quarter p)
@@ -274,7 +274,7 @@ private theorem intrinsic_empirical_equicontinuity :
       ∀ᶠ n in atTop, ∀ p : Icc (1 / 4 : ℝ) (3 / 4),
         (Measure.pi fun _ : Fin n => bernoulliSlopeLaw p)
           {y | ∃ f ∈ slopeClass, ∃ g ∈ slopeClass,
-            centredL2Dist (bernoulliSlopeLaw p) f g < ENNReal.ofReal δ ∧
+            centeredL2Dist (bernoulliSlopeLaw p) f g < ENNReal.ofReal δ ∧
               x < |empProc (bernoulliSlopeLaw p) (f - g) y|} ≤ η := by
   intro x hx η hη
   obtain ⟨q, hq0, hqη⟩ := ENNReal.lt_iff_exists_nnreal_btwn.1 hη
@@ -283,7 +283,7 @@ private theorem intrinsic_empirical_equicontinuity :
   have hδ : 0 < δ := by dsimp [δ]; positivity
   refine ⟨δ, hδ, Eventually.of_forall fun n p => ?_⟩
   have hsub : {y : Fin n → Bool | ∃ f ∈ slopeClass, ∃ g ∈ slopeClass,
-      centredL2Dist (bernoulliSlopeLaw p) f g < ENNReal.ofReal δ ∧
+      centeredL2Dist (bernoulliSlopeLaw p) f g < ENNReal.ofReal δ ∧
         x < |empProc (bernoulliSlopeLaw p) (f - g) y|} ⊆
       {y | x / (4 * δ) ≤ |empProc (bernoulliSlopeLaw p) coin y|} := by
     rintro y ⟨f, hf, g, hg, hfg, hlarge⟩
@@ -456,10 +456,10 @@ theorem uniform_intrinsic_bernoulli_slopes :
           atTop (gaussianSlopeLaw p)) ∧
       (∀ ε : ℝ, 0 < ε → ∃ δ : ℝ, 0 < δ ∧ ∀ r : ℝ, 0 < r → r ≤ δ → ∀ p,
         Integrable (fun z => (lInfModulus (fun f g : slopeClass =>
-          centredL2Dist (bernoulliSlopeLaw p) (f : Bool → ℝ) g)
+          centeredL2Dist (bernoulliSlopeLaw p) (f : Bool → ℝ) g)
             (ENNReal.ofReal r) z).toReal) (gaussianSlopeLaw p) ∧
           ∫ z, (lInfModulus (fun f g : slopeClass =>
-            centredL2Dist (bernoulliSlopeLaw p) (f : Bool → ℝ) g)
+            centeredL2Dist (bernoulliSlopeLaw p) (f : Bool → ℝ) g)
               (ENNReal.ofReal r) z).toReal ∂gaussianSlopeLaw p ≤ ε) ∧
       (∃ C : ℝ, 0 ≤ C ∧ ∀ p,
         Integrable (fun z : LInf slopeClass => ‖z‖) (gaussianSlopeLaw p) ∧
@@ -490,12 +490,12 @@ theorem uniform_intrinsic_bernoulli_slopes_converse :
       ∃ S : Finset (Bool → ℝ), S.card ≤ N ∧
         (∀ g ∈ S, Measurable g ∧ MemLp g 2 (bernoulliSlopeLaw p)) ∧
           ∀ f ∈ slopeClass, ∃ g ∈ S,
-            centredL2Dist (bernoulliSlopeLaw p) f g < ENNReal.ofReal r) ∧
+            centeredL2Dist (bernoulliSlopeLaw p) f g < ENNReal.ofReal r) ∧
     (∀ x : ℝ, 0 < x → ∀ η : ℝ≥0∞, 0 < η → ∃ δ : ℝ, 0 < δ ∧
       ∀ᶠ n in atTop, ∀ p : Icc (1 / 4 : ℝ) (3 / 4),
         (Measure.pi fun _ : Fin n => bernoulliSlopeLaw p)
           {y | ∃ f ∈ slopeClass, ∃ g ∈ slopeClass,
-            centredL2Dist (bernoulliSlopeLaw p) f g < ENNReal.ofReal δ ∧
+            centeredL2Dist (bernoulliSlopeLaw p) f g < ENNReal.ofReal δ ∧
               x < |empProc (bernoulliSlopeLaw p) (f - g) y|} ≤ η) := by
   obtain ⟨hFi, -, hE, hN, hBL⟩ := uniform_intrinsic_bernoulli_slopes
   exact uniform_intrinsic_conditions_of_uniformDonsker (P := bernoulliSlopeLaw)

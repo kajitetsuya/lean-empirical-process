@@ -671,7 +671,7 @@ theorem measurable_signSinArray (n : ℕ) (i : Fin n) (t : ℕ) :
     Measurable fun y => signSinArray n i y t :=
   (Real.continuous_sin.measurable.const_mul _).const_mul _
 
-/-- The centred sums `∑ᵢ (Z_{ni} − E Z_{ni})` of the example, as elements of `ℓ^∞(ℕ)`. -/
+/-- The centered sums `∑ᵢ (Z_{ni} − E Z_{ni})` of the example, as elements of `ℓ^∞(ℕ)`. -/
 noncomputable def signSinSum (P : Measure ℝ) (n : ℕ) (x : Fin n → ℝ) : LInf ℕ :=
   ⟨fun t => ∑ i, (signSinArray n i (x i) t - ∫ y, signSinArray n i y t ∂P), by
     have h : ∀ t, ∑ i, (signSinArray n i (x i) t - ∫ y, signSinArray n i y t ∂P) =

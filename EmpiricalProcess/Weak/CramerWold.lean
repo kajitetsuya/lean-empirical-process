@@ -2,7 +2,7 @@
 Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
-import EmpiricalProcess.Weak.BallHilbertMore
+import EmpiricalProcess.Weak.BallHilbertCriteria
 
 /-!
 # The Cramér–Wold device for nets of arbitrary maps

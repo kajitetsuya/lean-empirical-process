@@ -14,7 +14,7 @@ unconditional multiplier central limit theorem (and for a Donsker class),
 vector `(𝔾, 𝔾')` of independent tight Brownian bridges.
 
 `IsDonskerL2.exists_weakConv_jointMultProcLInf` gives the joint limit `ν` as a tight Borel law on
-`ℓ^∞(𝓕 ⊕ 𝓕)` with block-diagonal centred Gaussian marginals. This file upgrades the vanishing
+`ℓ^∞(𝓕 ⊕ 𝓕)` with block-diagonal centered Gaussian marginals. This file upgrades the vanishing
 cross-covariance to independence of the two components as Borel random elements of `ℓ^∞(𝓕)`:
 for all Borel sets `A, B ⊆ ℓ^∞(𝓕)`, `ν(𝔾 ∈ A, 𝔾' ∈ B) = ν(𝔾 ∈ A) ν(𝔾' ∈ B)`.
 
@@ -24,11 +24,11 @@ for all Borel sets `A, B ⊆ ℓ^∞(𝓕)`, `ν(𝔾 ∈ A, 𝔾' ∈ B) = ν(�
   the restrictions to `S` and to `T` are independent as soon as all pairs of finite coordinate
   vectors, one from each side, are independent.
 * `indepFun_coordVec_inl_inr_of_map_coordVec_eq`: if all finite-dimensional marginals of a law
-  on `ℓ^∞(S ⊕ T)` are centred Gaussian with a covariance vanishing between `S` and `T`, then
+  on `ℓ^∞(S ⊕ T)` are centered Gaussian with a covariance vanishing between `S` and `T`, then
   every pair of finite coordinate vectors, one from each side, is independent.
 * `IsDonskerL2.exists_weakConv_jointMultProcLInf_indepFun`: **Corollary 2.9.3** with a
   multiplier law of general variance `E ξ² > 0`: the two components of the limit are
-  independent, the first is a tight `P`-Brownian bridge and the second is a tight centred
+  independent, the first is a tight `P`-Brownian bridge and the second is a tight centered
   Gaussian process with covariance `E ξ² · (P(fg) − Pf Pg)`.
 * `IsDonskerL2.exists_weakConv_jointMultProcLInf_prod`: **Corollary 2.9.3** in the book's form
   (`E ξ² = 1`): there is one tight Borel law `𝔾` on `ℓ^∞(𝓕)` (the `P`-Brownian bridge) such that
@@ -182,7 +182,7 @@ theorem indepFun_lInfPrecomp_inl_inr_of_isTight {ν : Measure (LInf (S ⊕ T))}
   rw [inter_comm, h]
 
 /-- **Independence of finite coordinate vectors from block-diagonal Gaussian marginals.** If
-every finite-dimensional marginal of a probability law `ν` on `ℓ^∞(S ⊕ T)` is the centred
+every finite-dimensional marginal of a probability law `ν` on `ℓ^∞(S ⊕ T)` is the centered
 Gaussian law with covariance matrix `(C(φ j, φ l))_{j,l}`, and `C(s, t) = 0` for `s ∈ S` and
 `t ∈ T`, then the coordinate vectors `(z(c₁ i))ᵢ` and `(z(c₂ j))ⱼ` are independent for all
 finite families `c₁` in `S` and `c₂` in `T`. (No positive semidefiniteness of `C` is assumed:
@@ -235,13 +235,13 @@ variable {𝒳 : Type*} [MeasurableSpace 𝒳] {P : Measure 𝒳} [IsProbability
 /-- **Corollary 2.9.3** (p. 270), independence form, for multipliers of general variance
 `E ξ² > 0`: for a nonempty pointwise measurable `IsDonskerL2` class `𝓕` with an envelope in
 `L₂(P)` and multipliers `ξᵢ ∼ Q` independent of the data with `E ξ = 0`, `0 < E ξ²` and
-`‖ξ‖_{2,1} < ∞`, the pair `(𝔾ₙ, 𝔾'ₙ)` of the empirical and the centred multiplier process, as an
+`‖ξ‖_{2,1} < ∞`, the pair `(𝔾ₙ, 𝔾'ₙ)` of the empirical and the centered multiplier process, as an
 element of `ℓ^∞(𝓕 ⊕ 𝓕)`, converges weakly to a tight Borel law `ν` under which
 * the two components `z ↦ z ∘ Sum.inl` and `z ↦ z ∘ Sum.inr` (in `ℓ^∞(𝓕)`) are independent
   Borel random elements;
-* the first component is a tight `P`-Brownian bridge: centred Gaussian marginals with covariance
+* the first component is a tight `P`-Brownian bridge: centered Gaussian marginals with covariance
   `P((f − Pf)(g − Pg))`;
-* the second component is tight with centred Gaussian marginals of covariance
+* the second component is tight with centered Gaussian marginals of covariance
   `E ξ² · P((f − Pf)(g − Pg))` (a Brownian bridge for `E ξ² = 1`, the book's normalization).
 
 The Donsker hypothesis, implicit in the book's "under the conditions of the preceding theorem",
@@ -278,7 +278,7 @@ theorem IsDonskerL2.exists_weakConv_jointMultProcLInf_indepFun {𝓕 : Set (𝒳
 /-- **Corollary 2.9.3** (p. 270) in the book's form, `E ξ² = 1`: for a nonempty pointwise
 measurable `IsDonskerL2` class `𝓕` with an envelope in `L₂(P)` and multipliers `ξᵢ ∼ Q`
 independent of the data with `E ξ = 0`, `E ξ² = 1` and `‖ξ‖_{2,1} < ∞`, there are a tight Borel
-probability law `𝔾` on `ℓ^∞(𝓕)`, the `P`-Brownian bridge (centred Gaussian marginals with
+probability law `𝔾` on `ℓ^∞(𝓕)`, the `P`-Brownian bridge (centered Gaussian marginals with
 covariance `P((f − Pf)(g − Pg))`), and a tight Borel probability law `ν` on `ℓ^∞(𝓕 ⊕ 𝓕)` such
 that `(𝔾ₙ, 𝔾'ₙ) ⇝ ν`, both components of `ν` have law `𝔾`, and `ν` is the product law on
 measurable rectangles: `ν(z ∘ Sum.inl ∈ A, z ∘ Sum.inr ∈ B) = 𝔾(A) 𝔾(B)` for all Borel

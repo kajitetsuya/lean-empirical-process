@@ -29,7 +29,7 @@ and `W` an independent standard normal vector in `ℝᵖ`.
    deterministic estimate `norm_projCoordVec_sub_le` give Slutsky's lemma with a random matrix
    factor (`WeakConv.of_tendsto_measure_dist_gt_mul_norm`, `weakConv_projCoord_pair_iff`):
    `(Yₙ, Ỹₙ)` and `dₙ^{−1/2}(Zₙᵗ Xₙ, Zₙᵗ X̃ₙ)` have the same weak limits.
-3. Given `(Xₙ, X̃ₙ)` the latter `2p`-vector is centred Gaussian; by Fubini's theorem its
+3. Given `(Xₙ, X̃ₙ)` the latter `2p`-vector is centered Gaussian; by Fubini's theorem its
    characteristic function at `(s, t)` is `Ψₙ(‖s‖², ⟨s, t⟩, ‖t‖²)`
    (`charFun_scaledInnerVec_pair`).
 4. The `p`-dimensional Gaussian-mixture criterion `tendsto_gaussMixGram_mul_iff` and Lévy's

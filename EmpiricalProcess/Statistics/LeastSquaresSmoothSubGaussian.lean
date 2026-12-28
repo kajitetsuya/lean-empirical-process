@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 import EmpiricalProcess.Statistics.LeastSquaresSubGaussian
 import EmpiricalProcess.Bracketing.SmoothFunctions
 import EmpiricalProcess.Donsker.UniformEntropyDonsker
-import EmpiricalProcess.Literature.ConvexRegressionChaining
+import EmpiricalProcess.ConvexRegression.Chaining
 
 /-!
 # Least squares over smooth functions with sub-Gaussian errors (Example 3.4.18)

@@ -2,7 +2,7 @@
 Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
-import EmpiricalProcess.Statistics.DeltaMethodProblems
+import EmpiricalProcess.Statistics.DeltaMethodCounterexamples
 import EmpiricalProcess.Statistics.DeltaMethodGaussian
 import EmpiricalProcess.Probability.BrownianContinuous
 import Mathlib.Probability.StrongLaw
@@ -14,11 +14,11 @@ import Mathlib.Probability.Independence.InfinitePi
 van der Vaart and Wellner, *Weak Convergence and Empirical Processes*, 2nd ed. (2023), §3.10,
 Problem 3.10.3 (p. 545): if `𝔾_G` is a `G`-Brownian bridge indexed by the half-lines
 `(−∞, t]`, then `−∫ 𝔾_G dF ∼ 𝔾_G(F)`, where the right side is a `G`-Brownian bridge indexed by the
-single function `F` (a centred normal variable with variance `var_G F(Y)`).
+single function `F` (a centered normal variable with variance `var_G F(Y)`).
 
 ## Setting
 
-A `G`-Brownian bridge indexed by the half-lines is a centred Gaussian process `(Z_t)_{t ∈ ℝ}`
+A `G`-Brownian bridge indexed by the half-lines is a centered Gaussian process `(Z_t)_{t ∈ ℝ}`
 with covariance `G(s ∧ t) − G(s) G(t)` (`G(t) = ν(−∞, t]`). The integral `∫ Z_t dF(t)` is the
 pathwise integral, for which `(t, ω) ↦ Z_t(ω)` is assumed jointly measurable.
 
@@ -33,7 +33,7 @@ pathwise integral, for which `(t, ω) ↦ Z_t(ω)` is assumed jointly measurable
 * **Problem 3.10.3, corrected**: `map_neg_integral_brownianBridge`: the law of `−∫ Z dF` is
   `N(0, var_G F(Y−))` with `F(y−) = F(−∞, y)`, the law of `𝔾_G(F(·−))`. For `F` without atoms in
   common with `G` this is `N(0, var_G F(Y))`, the law of the book's `𝔾_G(F)`.
-* **Book error**: `map_neg_integral_brownianBridge_ne_book`: for `F = δ₀` and
+* **Book error**: `map_neg_integral_brownianBridge_ne_of_common_atom`: for `F = δ₀` and
   `G = (δ₀ + δ₁)/2` the law of `−∫ Z dF` is `N(0, 1/4)`, while `𝔾_G(F)` has variance
   `var_G F(Y) = 0`. This is the error of Problem 3.10.2 carried through the hint, not a
   separate error: `Var(−∫ Z dF) = ∫∫ (G(s ∧ t) − G(s)G(t)) dF(s) dF(t)` is the left side of
@@ -163,12 +163,12 @@ private theorem integrable_comp_snd {S : Type*} [MeasurableSpace S] {μ : Measur
   simpa using this
 
 /-- **Problem 3.10.3, corrected** (p. 545): let `Z` be a `G`-Brownian bridge indexed by the
-half-lines (a centred Gaussian process with covariance `G(s ∧ t) − G(s) G(t)`, `G(t) = ν(−∞, t]`)
+half-lines (a centered Gaussian process with covariance `G(s ∧ t) − G(s) G(t)`, `G(t) = ν(−∞, t]`)
 with jointly measurable paths, and `F` (law `μ`) a distribution function. Then `−∫ Z dF` is
 `N(0, var_G F(Y−))`, `F(y−) = μ(−∞, y)`: the law of the `G`-Brownian bridge indexed by the single
 function `F(·−)`. The book's `𝔾_G(F)` has variance `var_G F(Y)`; the two agree when `F` is
 continuous (`integral_integral_measureReal_Iic_min_sub_of_noAtoms`), and differ in general
-(`map_neg_integral_brownianBridge_ne_book`). -/
+(`map_neg_integral_brownianBridge_ne_of_common_atom`). -/
 theorem map_neg_integral_brownianBridge (μ ν : Measure ℝ) [IsProbabilityMeasure μ]
     [IsProbabilityMeasure ν] {Z : ℝ → Ω → ℝ} (hZ : IsCenteredGaussianProcess Z (bridgeKernel ν) P)
     (hZm : Measurable fun p : ℝ × Ω => Z p.1 p.2) :
@@ -285,7 +285,7 @@ theorem exists_brownianBridge_halfLines (ν : Measure ℝ) [IsProbabilityMeasure
 /-- **Book error in Problem 3.10.3** (p. 545): for `F = δ₀` and `G = (δ₀ + δ₁)/2` (atoms in
 common), `−∫ 𝔾_G dF = −𝔾_G(0)` is `N(0, 1/4)`, whereas the book's `𝔾_G(F)` has variance
 `∫ F² dG − (∫ F dG)² = 0`; the two laws differ. -/
-theorem map_neg_integral_brownianBridge_ne_book {Z : ℝ → Ω → ℝ}
+theorem map_neg_integral_brownianBridge_ne_of_common_atom {Z : ℝ → Ω → ℝ}
     (hZ : IsCenteredGaussianProcess Z (bridgeKernel (twoPointLaw (1 / 2) 0 1)) P)
     (hZm : Measurable fun p : ℝ × Ω => Z p.1 p.2) :
     P.map (fun ω => -∫ t, Z t ω ∂Measure.dirac 0) = gaussianReal 0 (1 / 4 : ℝ).toNNReal ∧
@@ -310,7 +310,7 @@ example : ∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (Z : ℝ →
       P.map (fun ω => -∫ t, Z t ω ∂Measure.dirac 0) = gaussianReal 0 (1 / 4 : ℝ).toNNReal := by
   have hQ := isProbabilityMeasure_twoPointLaw (p := 1 / 2) (by norm_num) (by norm_num) 0 1
   obtain ⟨Ω, _, P, Z, hP, hZ, hZm⟩ := exists_brownianBridge_halfLines (twoPointLaw (1 / 2) 0 1)
-  exact ⟨Ω, inferInstance, P, Z, hP, (map_neg_integral_brownianBridge_ne_book hZ hZm).1⟩
+  exact ⟨Ω, inferInstance, P, Z, hP, (map_neg_integral_brownianBridge_ne_of_common_atom hZ hZm).1⟩
 
 end BrownianBridgeIntegral
 

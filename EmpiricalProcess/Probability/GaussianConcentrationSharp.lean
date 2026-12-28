@@ -52,9 +52,9 @@ The covariance identity follows from the interpolation `g(X) − g(Y) = ∫ Dg(Z
 rotation `(Z_θ, W_θ) = (X sin θ + Y cos θ, X cos θ − Y sin θ)` (as in the Maurey–Pisier argument
 of `GaussianConcentration`), rotation invariance, and integration by parts in `W_θ`. Applied to
 `G` and `e^{r G}` it gives `H'(r) ≤ r L² H(r)` for the moment generating function `H` of the
-centred `G`, so `r ↦ H(r) e^{−r² L²/2}` is antitone on `[0, ∞)` and `H(r) ≤ e^{r² L²/2}`. The book's
-reduction to smooth functions is done in two steps: bounded Lipschitz functions are smoothed by
-convolution (`GaussianLipschitz.exists_differentiable_lipschitzWith_approx`), and a general
+centered `G`, so `r ↦ H(r) e^{−r² L²/2}` is antitone on `[0, ∞)` and `H(r) ≤ e^{r² L²/2}`. The
+book's reduction to smooth functions is done in two steps: bounded Lipschitz functions are smoothed
+by convolution (`GaussianLipschitz.exists_differentiable_lipschitzWith_approx`), and a general
 Lipschitz function is truncated at `±n` (still `L`-Lipschitz), with dominated convergence for the
 means and Fatou's lemma for the moment generating functions.
 

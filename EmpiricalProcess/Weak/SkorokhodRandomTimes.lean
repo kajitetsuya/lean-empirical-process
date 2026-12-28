@@ -59,15 +59,15 @@ Lemma 1.14.12 (iii) is in `EmpiricalProcess.Weak.SkorokhodHalfLineTimeChange`; L
 and Addendum 1.14.16 in `EmpiricalProcess.Weak.SkorokhodHalfLineMeasurable`; Theorem 1.14.15 in
 `EmpiricalProcess.Weak.SkorokhodHalfLineTight`; Theorem 1.14.17 in
 `EmpiricalProcess.Weak.SkorokhodHalfLineCriteria`; Theorem 1.14.18 and Corollary 1.14.19 in
-`EmpiricalProcess.Weak.SkorokhodHalfLineStoppingBook` (and, under an additional bound on
+`EmpiricalProcess.Weak.SkorokhodHalfLineStoppingTightness` (and, under an additional bound on
 `sup_{t ≤ T} ‖X(t)‖`, in `EmpiricalProcess.Weak.SkorokhodHalfLineStoppingCriteria`).
 Corollary 1.14.20 and Example 1.14.21 are in `EmpiricalProcess.Weak.SkorokhodHalfLineConditional`;
 Theorem 1.14.22, the display (1.14.23) and Problem 1.14.26 in
 `EmpiricalProcess.Weak.SkorokhodIncrementBound`; Lemma 1.14.12 (iv) in the book's form,
 Problems 1.14.12, 1.14.13 (i), 1.14.16 and 1.14.20 (for `D[0, ∞)`) and a counterexample to
-Theorem 1.14.25 in `EmpiricalProcess.Weak.SkorokhodHalfLineMore`; Theorem 1.14.25 in corrected
-form in `EmpiricalProcess.Weak.SkorokhodCounting`. Lenglart's inequality and the predictable
-quadratic variation in discrete time are in `EmpiricalProcess.Weak.SkorokhodLenglart`;
+Theorem 1.14.25 in `EmpiricalProcess.Weak.SkorokhodHalfLineCounterexamples`; Theorem 1.14.25 in
+corrected form in `EmpiricalProcess.Weak.SkorokhodCounting`. Lenglart's inequality and the
+predictable quadratic variation in discrete time are in `EmpiricalProcess.Weak.SkorokhodLenglart`;
 Theorem 1.14.27 and Example 1.14.28 (first assertion, corrected) for step martingales in
 `EmpiricalProcess.Weak.SkorokhodMartingale`, for continuous-time martingales in
 `EmpiricalProcess.Weak.SkorokhodMartingaleJumps`; the second assertion of Example 1.14.28

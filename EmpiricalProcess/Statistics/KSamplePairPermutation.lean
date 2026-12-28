@@ -139,7 +139,7 @@ noncomputable def kSamplePairPermCritVal (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ 
 /-- **The observed array is the identity permutation**: with the pooled sample of the `k`
 samples, the permutation array at `σ = 1` is the pairwise array `kSamplePairProc`. -/
 theorem kSamplePairPermProc_one_kSamplePool [MeasurableSpace 𝒳] {P : Measure 𝒳}
-    (hB : IsPointwiseCentredBounded P 𝓕) (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) {k : ℕ}
+    (hB : IsPointwiseCenteredBounded P 𝓕) (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) {k : ℕ}
     (n : Fin k → ℕ) (ω : Fin k → ℕ → 𝒳) :
     kSamplePairPermProc hG n (kSamplePool n ω) 1 = kSamplePairProc hB n ω := by
   refine lp.ext (funext fun p => ?_)
@@ -237,9 +237,9 @@ private theorem lt_one_of_sum_eq_one_pp {k : ℕ} {r : Fin (k + 1) → ℝ} (hk 
   linarith [hr0 l]
 
 /-- Centred scores are dominated by a multiple of an envelope `F ≥ 1` with `N⁻¹ ∑ F² ≤ B`. -/
-private theorem abs_centredScores_le_pp {N : ℕ} {a F : Fin N → ℝ} (hF1 : ∀ i, 1 ≤ F i)
+private theorem abs_centeredScores_le_pp {N : ℕ} {a F : Fin N → ℝ} (hF1 : ∀ i, 1 ≤ F i)
     (haF : ∀ i, |a i| ≤ F i) {B : ℝ} (hB : (N : ℝ)⁻¹ * ∑ i, F i ^ 2 ≤ B) (i : Fin N) :
-    |centredScores a i| ≤ (1 + B) * F i := by
+    |centeredScores a i| ≤ (1 + B) * F i := by
   have hmean : |scoreMean a| ≤ B := by
     simp only [scoreMean]
     rw [abs_mul, abs_inv, Nat.abs_cast]
@@ -247,7 +247,7 @@ private theorem abs_centredScores_le_pp {N : ℕ} {a F : Fin N → ℝ} (hF1 : �
     refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i _ => ?_)
     nlinarith [haF i, hF1 i]
   have hB0 : 0 ≤ B := le_trans (abs_nonneg _) hmean
-  simp only [centredScores]
+  simp only [centeredScores]
   calc |a i - scoreMean a| ≤ |a i| + |scoreMean a| := abs_sub _ _
     _ ≤ F i + B := add_le_add (haF i) hmean
     _ ≤ (1 + B) * F i := by nlinarith [hF1 i]
@@ -446,7 +446,7 @@ private theorem kSamplePermVec_ofLp_pp (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G 
     (kSamplePermVec (fun a => (c a : 𝒳 → ℝ)) n z σ).ofLp j =
       coordVec c (resampleProcLInf hG z fun s => σ (kSampleBlock n j s)) := by
   ext a
-  simp [kSamplePermVec, coordVec, resampleProcLInf_apply, centredScores, scoreMean]
+  simp [kSamplePermVec, coordVec, resampleProcLInf_apply, centeredScores, scoreMean]
 
 /-- **The marginals of the permutation pairwise array converge** to those of the null limit
 `(√r_{J a} Z_{I a}(a) − √r_{I a} Z_{J a}(a))ₐ`. -/
@@ -530,8 +530,8 @@ private theorem weakConv_coordVec_kSamplePairPermProc (hG : ∀ f ∈ 𝓕, ∀ 
     rw [kSamplePairVec_permProjPair]
   -- the empirical covariances are bounded
   obtain ⟨Sh, hSh⟩ : ∃ Sh : ℕ → Fin d → Fin d → ℝ, Sh = fun m a b =>
-      ((∑ l, n m l : ℕ) : ℝ)⁻¹ * ∑ i, centredScores (fun i => c' a (z m i)) i *
-        centredScores (fun i => c' b (z m i)) i := ⟨_, rfl⟩
+      ((∑ l, n m l : ℕ) : ℝ)⁻¹ * ∑ i, centeredScores (fun i => c' a (z m i)) i *
+        centeredScores (fun i => c' b (z m i)) i := ⟨_, rfl⟩
   have hR : 0 ≤ (1 + B) ^ 2 * B := by positivity
   have hShb : ∀ m, Sh m ∈ Metric.closedBall (0 : Fin d → Fin d → ℝ) ((1 + B) ^ 2 * B) := by
     intro m
@@ -540,12 +540,12 @@ private theorem weakConv_coordVec_kSamplePairPermProc (hG : ∀ f ∈ 𝓕, ∀ 
     rw [pi_norm_le_iff_of_nonneg hR]
     intro b
     rw [Real.norm_eq_abs, hSh]
-    have hxa : ∀ e i, |centredScores (fun i => c' e (z m i)) i| ≤ (1 + B) * F (z m i) :=
-      fun e i => abs_centredScores_le_pp (fun i => hF1 (z m i))
+    have hxa : ∀ e i, |centeredScores (fun i => c' e (z m i)) i| ≤ (1 + B) * F (z m i) :=
+      fun e i => abs_centeredScores_le_pp (fun i => hF1 (z m i))
         (fun i => by rw [hc']; exact hF _ (c₂ e).2 _) (hB m) i
     rw [abs_mul, abs_inv, Nat.abs_cast]
-    calc ((∑ l, n m l : ℕ) : ℝ)⁻¹ * |∑ i, centredScores (fun i => c' a (z m i)) i *
-          centredScores (fun i => c' b (z m i)) i|
+    calc ((∑ l, n m l : ℕ) : ℝ)⁻¹ * |∑ i, centeredScores (fun i => c' a (z m i)) i *
+          centeredScores (fun i => c' b (z m i)) i|
         ≤ ((∑ l, n m l : ℕ) : ℝ)⁻¹ * ∑ i, (1 + B) ^ 2 * F (z m i) ^ 2 := by
           refine mul_le_mul_of_nonneg_left ((Finset.abs_sum_le_sum_abs _ _).trans
             (Finset.sum_le_sum fun i _ => ?_)) (by positivity)
@@ -553,8 +553,8 @@ private theorem weakConv_coordVec_kSamplePairPermProc (hG : ∀ f ∈ 𝓕, ∀ 
           have h1 := hxa a i
           have h2 := hxa b i
           have h3 : 0 ≤ (1 + B) * F (z m i) := le_trans (abs_nonneg _) h1
-          nlinarith [abs_nonneg (centredScores (fun i => c' a (z m i)) i),
-            abs_nonneg (centredScores (fun i => c' b (z m i)) i)]
+          nlinarith [abs_nonneg (centeredScores (fun i => c' a (z m i)) i),
+            abs_nonneg (centeredScores (fun i => c' b (z m i)) i)]
       _ = (1 + B) ^ 2 * (((∑ l, n m l : ℕ) : ℝ)⁻¹ * ∑ i, F (z m i) ^ 2) := by
           rw [← Finset.mul_sum]; ring
       _ ≤ (1 + B) ^ 2 * B := mul_le_mul_of_nonneg_left (hB m) (by positivity)
@@ -564,8 +564,8 @@ private theorem weakConv_coordVec_kSamplePairPermProc (hG : ∀ f ∈ 𝓕, ∀ 
     (fun i => hShb (ns i))
   have hθ : Tendsto (fun i => ns (ψ i)) atTop atTop := hns.comp hψ.tendsto_atTop
   have hSθ : ∀ a b, Tendsto (fun i => ((∑ l, n (ns (ψ i)) l : ℕ) : ℝ)⁻¹ *
-      ∑ p, centredScores (fun p => c' a (z (ns (ψ i)) p)) p *
-        centredScores (fun p => c' b (z (ns (ψ i)) p)) p) atTop (𝓝 (S' a b)) := by
+      ∑ p, centeredScores (fun p => c' a (z (ns (ψ i)) p)) p *
+        centeredScores (fun p => c' b (z (ns (ψ i)) p)) p) atTop (𝓝 (S' a b)) := by
     intro a b
     have := ((continuous_apply b).tendsto _).comp (((continuous_apply a).tendsto _).comp hSψ)
     rw [hSh] at this
@@ -942,7 +942,7 @@ variable {𝒳 : Type*} [MeasurableSpace 𝒳] {𝓕 : Set (𝒳 → ℝ)} {G : 
 measurable with a measurable envelope `G ∈ L₂(P)` and a finite `L₂(P)` bracketing integral, and
 let `k + 1 ≥ 2` independent i.i.d. samples from `P` have sizes `nⱼ → ∞` with `nⱼ/N → rⱼ > 0`,
 along a countably generated filter. Then the pairwise array `√(nᵢnⱼ/N)(ℙ_{i,nᵢ} − ℙ_{j,nⱼ})`
-converges weakly to a tight law `ν` with centred Gaussian marginals
+converges weakly to a tight law `ν` with centered Gaussian marginals
 `N(0, kSamplePairCov √r I J Cov_P)`; for every continuous statistic `T` of the array (the book's
 `kSamplePairSumNorm` and `‖·‖`), `T ⇝ ν ∘ T⁻¹`, the permutation law of `T` given the pooled
 sample converges to `ν ∘ T⁻¹` in outer probability, and whenever `ν ∘ T⁻¹` crosses `α` strictly
@@ -951,7 +951,7 @@ probability and `P*(T > c̃_α) → α`. -/
 theorem kSamplePairPermTest_of_l2Bracketing [Nonempty 𝓕] {P : Measure 𝒳}
     [IsProbabilityMeasure P] (hpm : IsPointwiseMeasurable 𝓕) (hGm : Measurable G)
     (hGP : MemLp G 2 P) (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) (hJ : l2BracketingIntegral P 1 𝓕 ≠ ⊤)
-    (hB : IsPointwiseCentredBounded P 𝓕) {k : ℕ} {ι : Type*} {l : Filter ι} [l.NeBot]
+    (hB : IsPointwiseCenteredBounded P 𝓕) {k : ℕ} {ι : Type*} {l : Filter ι} [l.NeBot]
     [l.IsCountablyGenerated] {n : ι → Fin (k + 1) → ℕ}
     (hn : ∀ j, Tendsto (fun i => n i j) l atTop) (hk : k ≠ 0) {r : Fin (k + 1) → ℝ}
     (hr0 : ∀ j, 0 < r j)
@@ -1032,7 +1032,7 @@ Corollary A.2.10 (`isStrictUpperQuantile_map_norm_kSamplePair`). -/
 theorem kSamplePairPermTest_norm_of_l2Bracketing [Nonempty 𝓕] {P : Measure 𝒳}
     [IsProbabilityMeasure P] (hpm : IsPointwiseMeasurable 𝓕) (hGm : Measurable G)
     (hGP : MemLp G 2 P) (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) (hJ : l2BracketingIntegral P 1 𝓕 ≠ ⊤)
-    (hB : IsPointwiseCentredBounded P 𝓕) {k : ℕ} {ι : Type*} {l : Filter ι} [l.NeBot]
+    (hB : IsPointwiseCenteredBounded P 𝓕) {k : ℕ} {ι : Type*} {l : Filter ι} [l.NeBot]
     [l.IsCountablyGenerated] {n : ι → Fin (k + 2) → ℕ}
     (hn : ∀ j, Tendsto (fun i => n i j) l atTop) {r : Fin (k + 2) → ℝ} (hr0 : ∀ j, 0 < r j)
     (hr : ∀ j, Tendsto (fun i => (n i j : ℝ) / ∑ q, (n i q : ℝ)) l (𝓝 (r j)))
@@ -1083,7 +1083,7 @@ subsequences along which the weights `√(nⱼ/N)` converge (their limits are at
 theorem tendsto_measure_kSamplePairPermCritVal_norm_lt_of_l2Bracketing [Nonempty 𝓕]
     {P : Measure 𝒳} [IsProbabilityMeasure P] (hpm : IsPointwiseMeasurable 𝓕)
     (hGm : Measurable G) (hGP : MemLp G 2 P) (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z)
-    (hJ : l2BracketingIntegral P 1 𝓕 ≠ ⊤) (hB : IsPointwiseCentredBounded P 𝓕) {k : ℕ}
+    (hJ : l2BracketingIntegral P 1 𝓕 ≠ ⊤) (hB : IsPointwiseCenteredBounded P 𝓕) {k : ℕ}
     {ι : Type*} {l : Filter ι} [l.NeBot] [l.IsCountablyGenerated] {n : ι → Fin (k + 2) → ℕ}
     (hn : ∀ j, Tendsto (fun i => n i j) l atTop) {c : ℝ} (hc : 0 < c)
     (hnc : ∀ j, ∀ᶠ i in l, c * ∑ q, (n i q : ℝ) ≤ n i j) {f : 𝒳 → ℝ} (hf : f ∈ 𝓕)
@@ -1171,7 +1171,7 @@ theorem kSamplePairPermTest_norm_twoPoint {α : ℝ} (hα0 : 0 < α) (hα1 : α 
         {ω | kSamplePairPermCritVal ratHalfLineClass_le_one
             (fun j : Fin 3 => ((j : ℕ) + 1) * (i + 1))
             (kSamplePool (fun j : Fin 3 => ((j : ℕ) + 1) * (i + 1)) ω) (‖·‖) α <
-          ‖kSamplePairProc (isPointwiseCentredBounded_ratHalfLineClass
+          ‖kSamplePairProc (isPointwiseCenteredBounded_ratHalfLineClass
             ((2 : ℝ≥0∞)⁻¹ • (Measure.dirac (0 : ℝ) + Measure.dirac 1)))
             (fun j : Fin 3 => ((j : ℕ) + 1) * (i + 1)) ω‖}) atTop (𝓝 (ENNReal.ofReal α)) := by
   have : Nonempty ratHalfLineClass := ⟨⟨_, mem_range_self (0 : ℚ)⟩⟩
@@ -1213,7 +1213,7 @@ theorem kSamplePairPermTest_norm_oscTwoPoint {α : ℝ} (hα0 : 0 < α) (hα1 : 
         canonLaw ((2 : ℝ≥0∞)⁻¹ • (Measure.dirac (0 : ℝ) + Measure.dirac 1)))
       {ω | kSamplePairPermCritVal ratHalfLineClass_le_one (kSamplePairOscSizes i)
           (kSamplePool (kSamplePairOscSizes i) ω) (‖·‖) α <
-        ‖kSamplePairProc (isPointwiseCentredBounded_ratHalfLineClass
+        ‖kSamplePairProc (isPointwiseCenteredBounded_ratHalfLineClass
           ((2 : ℝ≥0∞)⁻¹ • (Measure.dirac (0 : ℝ) + Measure.dirac 1)))
           (kSamplePairOscSizes i) ω‖}) atTop (𝓝 (ENNReal.ofReal α)) := by
   have : Nonempty ratHalfLineClass := ⟨⟨_, mem_range_self (0 : ℚ)⟩⟩
@@ -1234,7 +1234,7 @@ theorem condWeakConvOuterProb_kSamplePairPermLaw_sum_ratHalfLine (P : Measure �
     ∃ ν : Measure (LInf (Fin 3 × Fin 3 × ratHalfLineClass)), IsProbabilityMeasure ν ∧
       WeakConv (fun _ : ℕ => Measure.pi fun _ : Fin 3 => canonLaw P)
         (fun i ω => kSamplePairSumNorm (kSamplePairProc
-          (isPointwiseCentredBounded_ratHalfLineClass P)
+          (isPointwiseCenteredBounded_ratHalfLineClass P)
           (fun j : Fin 3 => ((j : ℕ) + 1) * (i + 1)) ω)) atTop
         (ν.map kSamplePairSumNorm) ∧
       CondWeakConvOuterProb (Measure.pi fun _ : Fin 3 => canonLaw P)
@@ -1246,7 +1246,7 @@ theorem condWeakConvOuterProb_kSamplePairPermLaw_sum_ratHalfLine (P : Measure �
   obtain ⟨hpm, hJ⟩ := ratHalfLineClass_facts_pp P
   obtain ⟨ν, hν, -, -, hw, hcond, -⟩ := kSamplePairPermTest_of_l2Bracketing (k := 2) hpm
     measurable_const (memLp_const 1) ratHalfLineClass_le_one hJ
-    (isPointwiseCentredBounded_ratHalfLineClass P) tendsto_kSamplePairPermSizes two_ne_zero
+    (isPointwiseCenteredBounded_ratHalfLineClass P) tendsto_kSamplePairPermSizes two_ne_zero
     (r := fun j => ((j : ℕ) + 1 : ℝ) / 6) (fun j => by positivity)
     tendsto_kSamplePairPermSizes_ratio continuous_kSamplePairSumNorm
   exact ⟨ν, hν, hw, hcond⟩

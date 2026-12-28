@@ -10,7 +10,7 @@ import EmpiricalProcess.Probability.GaussianConcentrationSharp
 # The majorizing measure theorem: lower bound
 
 Talagrand's majorizing measure theorem in its lower half, `γ₂(T, d) ≤ L E sup_{t ∈ T} X_t` for
-a centred Gaussian process with its standard-deviation metric (M. Talagrand (1987),
+a centered Gaussian process with its standard-deviation metric (M. Talagrand (1987),
 Regularity of Gaussian processes, *Acta Math.* 159, 99–149; in the generic chaining form,
 M. Talagrand (2014), *Upper and Lower Bounds for Stochastic Processes*, Chapter 2). This
 is the lower inequality of van der Vaart and Wellner (2023), *Weak Convergence and Empirical
@@ -87,7 +87,7 @@ variable {d : ℕ}
 
 /-- `E max_{v ∈ A} ⟨v, g⟩` for a standard Gaussian vector `g` on `ℝ^d` and a finite set
 `A ⊆ ℝ^d`; `0` for empty `A`. It agrees definitionally with `finSupMean (stdGaussianPi d)
-gaussProc A` of `EmpiricalProcess.Literature.BednorzLatala` (`finSupMean_gaussProc_eq`); it is
+gaussProc A` of `EmpiricalProcess.BernoulliProcess.Basic` (`finSupMean_gaussProc_eq`); it is
 restated here so that this file does not depend on the `Literature` layer. -/
 noncomputable def gaussSupMean (A : Finset (Fin d → ℝ)) : ℝ :=
   if h : A.Nonempty then ∫ x, A.sup' h (fun v => ∑ l, v l * x l) ∂gaussPi (Fin d) else 0

@@ -2,7 +2,7 @@
 Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
-import EmpiricalProcess.Statistics.ProductIntegralKernelBook
+import EmpiricalProcess.Statistics.ProductIntegralKernelIterated
 
 /-!
 # Hadamard differentiability of the two-parameter product integral

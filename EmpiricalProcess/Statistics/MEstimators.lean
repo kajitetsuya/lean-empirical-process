@@ -68,7 +68,7 @@ van der Vaart and Wellner (2023), §3.2.2 "Rate of Convergence" (pp. 397–401),
   `boundedOuterProb_rate_mul_dist_iid_general` (`m_{n,θ}`, `θₙ,₀`, `dₙ`, `φₙ` depending on `n`,
   scaling bound at `1/rₙ`, eventual hypotheses, neighborhood `η₀ ∈ (0, ∞]`).
 * **Theorem 3.2.10** (pp. 400–401): proved in `Statistics/ArgmaxLimits.lean` from the
-  convergence of the centred localized process, uniqueness of the maximizer and tightness as
+  convergence of the centered localized process, uniqueness of the maximizer and tightness as
   hypotheses: `ArgmaxLimits.weakConv_argmax_of_quadExpansion`,
   `ArgmaxLimits.weakConv_argmax_of_rate_of_quadExpansion` (with the rate of Theorem 3.2.5 here
   as input) and the general `ArgmaxLimits.weakConv_localCrit_argmax_add_drift`. That convergence

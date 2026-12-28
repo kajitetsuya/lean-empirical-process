@@ -68,7 +68,7 @@ Hölder–Lipschitz condition (2.10.21),
 * "Suitably measurable" is pointwise separability (`IsPointwiseSeparable`) and measurable
   members; the envelope `H` of `φ(𝓕)` is an explicit hypothesis in the general form.
 * Example 2.10.23 is stated for natural `k ≥ 1`: for real `k ∈ (1, 2)` the book's bound
-  `|fᵏ − gᵏ| ≤ |f − g|(2F)^{k−1}` fails (`not_abs_rpow_sub_rpow_le_book`, `k = 3/2`,
+  `|fᵏ − gᵏ| ≤ |f − g|(2F)^{k−1}` fails (`not_forall_abs_rpow_sub_rpow_le`, `k = 3/2`,
   `f = F = 1`, `g = 81/100`); for nonnegative `f, g ≤ F` the constant `k F^{k−1}` (mean value
   theorem) would serve there (not formalized).
 
@@ -776,7 +776,7 @@ with a measurable envelope `F`, `P F^{2k} < ∞` for a natural `k ≥ 1`, and `�
 is pointwise separable, then `𝓕ᵏ` is `P`-Donsker. Through Theorem 2.10.22 with `α = 1` and
 `L = (2|F|)^{k−1}` (`sq_pow_sub_pow_le`) and the envelope `2ᵏ|Fᵏ|` of `𝓕ᵏ`. The book's `k > 1`
 is read as a natural number: for real `k ∈ (1, 2)` the stated bound fails
-(`not_abs_rpow_sub_rpow_le_book`); for real `k ≥ 2` it holds (`k ≤ 2^{k−1}`), not
+(`not_forall_abs_rpow_sub_rpow_le`); for real `k ≥ 2` it holds (`k ≤ 2^{k−1}`), not
 formalized. -/
 theorem isDonskerL2_pow_of_uniformEntropy {P : Measure 𝒳} [IsProbabilityMeasure P]
     {𝓕 : Set (𝒳 → ℝ)} (h𝓕 : ∀ f ∈ 𝓕, Measurable f) {F : 𝒳 → ℝ} (hFm : Measurable F)
@@ -822,7 +822,7 @@ theorem isDonskerL2_pow_of_uniformEntropy {P : Measure 𝒳} [IsProbabilityMeasu
 
 /-- **The bound of Example 2.10.23 fails for real exponents** (p. 291): with `k = 3/2`,
 `a = F = 1` and `b = 81/100`, `|aᵏ − bᵏ| = 271/1000 > (19/100) √2 = |a − b| (2F)^{k−1}`. -/
-theorem not_abs_rpow_sub_rpow_le_book :
+theorem not_forall_abs_rpow_sub_rpow_le :
     ¬ ∀ a b F : ℝ, 0 ≤ a → 0 ≤ b → a ≤ F → b ≤ F →
       |a ^ (3 / 2 : ℝ) - b ^ (3 / 2 : ℝ)| ≤ |a - b| * (2 * F) ^ ((3 / 2 : ℝ) - 1) := by
   intro h

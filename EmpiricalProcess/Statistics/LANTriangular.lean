@@ -21,7 +21,7 @@ expansion is proved, for general triangular arrays.
 
 * `TriangularDQM P Q g σ²`: the Lindeberg-type differentiability conditions of a triangular
   array (rows indexed by finite types `κ n`, null laws `Pₙᵢ`, alternatives `Qₙᵢ`, scores `gₙᵢ`):
-  `∑ᵢ dqmDefect(Pₙᵢ, Qₙᵢ, gₙᵢ) → 0`, centred `L₂` scores with `∑ᵢ Pₙᵢgₙᵢ² → σ²` and the
+  `∑ᵢ dqmDefect(Pₙᵢ, Qₙᵢ, gₙᵢ) → 0`, centered `L₂` scores with `∑ᵢ Pₙᵢgₙᵢ² → σ²` and the
   Lindeberg condition.
 * `TriangularDQM.tendsto_measure_pi_compl_remainder`: **the triangular expansion, null half**:
   `∑ᵢ log dQₙᵢ/dPₙᵢ(Xₙᵢ) = ∑ᵢ gₙᵢ(Xₙᵢ) − σ²/2 + Rₙ`, `Rₙ → 0` in `⊗ᵢ Pₙᵢ`-probability
@@ -77,7 +77,7 @@ the library's choice.
 
 * Example 3.11.18 is in `EmpiricalProcess.Statistics.ChangePointAlternatives`; the first
   assertion of Theorem 3.11.17 is in `EmpiricalProcess.Statistics.ChangePointSequential` and its
-  second assertion in `EmpiricalProcess.Statistics.ChangePointCentred`.
+  second assertion in `EmpiricalProcess.Statistics.ChangePointCentered`.
 -/
 
 namespace EmpiricalProcess
@@ -537,7 +537,7 @@ variable {κ : ℕ → Type*} [∀ n, Fintype (κ n)] {𝒳 : Type*} [Measurable
 /-- **Lindeberg-type differentiability in quadratic mean of a triangular array.** For each `n`
 the observations `Xₙᵢ` (`i ∈ κ n`) are independent with law `Pₙᵢ` under the null and `Qₙᵢ` under
 the alternative; `gₙᵢ` are the scores. The conditions are: the scores are measurable, in
-`L₂(Pₙᵢ)` and centred; the summed defect `∑ᵢ ∫ (dQₙᵢ^{1/2} − dPₙᵢ^{1/2} − ½ gₙᵢ dPₙᵢ^{1/2})²`
+`L₂(Pₙᵢ)` and centered; the summed defect `∑ᵢ ∫ (dQₙᵢ^{1/2} − dPₙᵢ^{1/2} − ½ gₙᵢ dPₙᵢ^{1/2})²`
 tends to zero (`dqmDefect`); `∑ᵢ Pₙᵢ gₙᵢ² → σ²`; and the Lindeberg condition
 `∑ᵢ Pₙᵢ gₙᵢ² 1{|gₙᵢ| > ε} → 0` holds for every `ε > 0`.
 

@@ -11,8 +11,8 @@ van der Vaart and Wellner (2023), Example 1.11.6, p. 68, second assertion: if `X
 and `|Xα| ≤ Z` for every `α` and some `Z` with `E* Z < ∞`, then `E* Xα → E X`.
 
 The first assertion of Example 1.11.6 (domination by an asymptotically uniformly integrable
-net) is `unifIntegrable_of_abs_le` in `EmpiricalProcess.Weak.Refinements`. Here a single
-dominating map `Z` with finite outer expectation is shown to be (asymptotically) uniformly
+net) is `unifIntegrable_of_abs_le` in `EmpiricalProcess.Weak.ExtendedContinuousMapping`. Here a
+single dominating map `Z` with finite outer expectation is shown to be (asymptotically) uniformly
 integrable, `tendsto_outerLIntegral_tail_zero`, by passing to its measurable cover; the
 convergence of means then follows from Theorem 1.11.3 (i) for signed maps,
 `tendsto_erealOuterExp_of_unifIntegrable` in `EmpiricalProcess.Weak.MeansSigned`, with the

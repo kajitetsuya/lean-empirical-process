@@ -79,7 +79,7 @@ sure convergence of `d_BL`.
   countably generated filter for `m, n → ∞`, and use no independence between the `X`- and
   `Y`-sequences. One null set serves all filters and sizes. The reductions of 3.8.6–3.8.7
   assume measurability and `L₂(P) ∩ L₂(Q)` only for the members of the net set `D`.
-* The limit `ν` enters through its marginals (`hνm`, centred normal with the covariance of
+* The limit `ν` enters through its marginals (`hνm`, centered normal with the covariance of
   `(f₁, …, f_d)` under `H`, as for the `H`-Brownian bridge `𝔾_H`) and the uniform continuity of
   its paths for a semimetric `ρ` with finite nets (`hnet`, `hνc`), as in the library's
   bootstrap theorems; the a.s. theorem also needs the nets in a countable set `D`.
@@ -103,7 +103,7 @@ sure convergence of `d_BL`.
   `hmarg` of Theorems 3.8.1, 3.8.2) is proved in `EmpiricalProcess.Statistics.CombinatorialCLT`
   (`ae_tendsto_dBL_map_coordVec_permLawLInf`), by the "if" direction of the central limit
   theorem for two-sample rank statistics (Proposition A.5.3) for indicator scores (sampling
-  without replacement); general scores are covered in `Statistics/RankCLTBook.lean`
+  without replacement); general scores are covered in `Statistics/RankCLTDistributionFunction.lean`
   (`tendsto_rankStdLaw_of_lindeberg`); the "only if" direction is
   `tendsto_rankLindebergRatio_of_tendsto_rankStdLaw` (`Statistics/RankCLTConverse.lean`).
 * The permutation critical values of Problem 3.8.3 (its null limit is in
@@ -392,7 +392,7 @@ section ResampleMean
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
-/-- The centred, normalized resampled mean `k^{-1/2} ∑_{j<k} (y_{J j} − ȳ_N)` of a resample of
+/-- The centered, normalized resampled mean `k^{-1/2} ∑_{j<k} (y_{J j} − ȳ_N)` of a resample of
 size `k` from `y : Fin N → E`, for the index map `J : Fin k → Fin N` (`ȳ_N = N⁻¹ ∑ᵢ yᵢ`). -/
 noncomputable def resampleMean {N : ℕ} (y : Fin N → E) (k : ℕ) (J : Fin k → Fin N) : E :=
   (√(k : ℝ))⁻¹ • ∑ j, (y (J j) - (N : ℝ)⁻¹ • ∑ i, y i)
@@ -571,7 +571,7 @@ Theorems 3.8.6–3.8.7, p. 511, deterministic form). Let `x, y : ℕ → ℝ^d` 
 Cesàro means and second moments converge (to `mx`, `Mx` and `my`, `My`), and let `m, n → ∞`
 along a filter with `m/(m + n) → r` and resample sizes `k ≥ c (m + n)` for some `c > 0`. Then the
 characteristic function of the law of `k^{-1/2} ∑_{j<k} (z_{J j} − z̄_N)`, `J` uniform, for the
-pooled sample `z = (x₀, …, x_{m−1}, y₀, …, y_{n−1})`, converges to that of the centred normal
+pooled sample `z = (x₀, …, x_{m−1}, y₀, …, y_{n−1})`, converges to that of the centered normal
 law with the covariance of the mixture `r · (mx, Mx) + (1 − r) · (my, My)`. The book takes
 `k = m` and `r ∈ (0, 1)`; here `r ∈ [0, 1]` and any `k ≥ c (m + n)` are allowed (`k = m`
 satisfies this when `r > 0`; `k = n`, the second-sample process, when `r < 1`). -/
@@ -727,7 +727,7 @@ finite second moments (no independence between the two sequences is needed). For
 `ω`, simultaneously for every countably generated nontrivial filter along which `m, n → ∞`,
 `m/(m + n) → r` and the resample size satisfies `k ≥ c (m + n)` for some `c > 0`, the
 bootstrap law of `k^{-1/2} ∑_{j<k} (Z_{J j} − Z̄_N)` given the pooled sample
-`Z = (X₀, …, X_{m−1}, Y₀, …, Y_{n−1})` converges in the bounded Lipschitz distance to the centred
+`Z = (X₀, …, X_{m−1}, Y₀, …, Y_{n−1})` converges in the bounded Lipschitz distance to the centered
 normal law with the covariance matrix of the pooled law `H = r L(X₀) + (1 − r) L(Y₀)`. The book
 takes `k = m` and `λ = r ∈ (0, 1)`; `r ∈ {0, 1}` is included here, and `k = n` (the
 second-sample process, admissible when `r < 1`; `k = m` needs `r > 0`). -/
@@ -912,7 +912,7 @@ independence between the two sequences is used), and let `φ₁, …, φ_d ∈ �
 nontrivial filter along which `m, n → ∞`, `m/N → r` and `k ≥ c N` (`N = m + n`, `c > 0`), the
 marginal at `(φ₁, …, φ_d)` of the conditional law of the two-sample bootstrap process
 `√k(ℙ̂_{k,N} − ℍ_N)` given the pooled sample converges in the bounded Lipschitz distance to the
-centred normal law with the covariance of `(φⱼ)` under `H = r P + (1 − r) Q`, the marginal of
+centered normal law with the covariance of `(φⱼ)` under `H = r P + (1 − r) Q`, the marginal of
 the `H`-Brownian bridge `𝔾_H`. No integrable envelope and no Donsker property is needed for
 this part (the book assumes the Donsker property under `P` and `Q`); `r = λ ∈ [0, 1]`, and `k`
 is arbitrary with `k ≥ c N` (the book: `k = m`, `λ ∈ (0, 1)`; `k = m` needs `r > 0` and

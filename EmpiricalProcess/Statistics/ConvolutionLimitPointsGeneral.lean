@@ -4,7 +4,7 @@ SPDX-License-Identifier: Apache-2.0
 -/
 import EmpiricalProcess.Statistics.ConvolutionGeneral
 import EmpiricalProcess.Statistics.ConvolutionLimitPoints
-import EmpiricalProcess.Literature.FangSantosOpen
+import EmpiricalProcess.DirectionalDelta.Open
 
 /-!
 # Every limit point in the convolution theorem, for nonseparable `B` and arbitrary estimators
@@ -273,7 +273,7 @@ theorem ext_of_charFunDual_of_isTight [CompleteSpace B] {μ ν : Measure B} [IsF
     rw [hchar μ h1 f g hg, hchar ν h2 f g hg, h]
   rw [← map_comap_subtype_val_eq hSc h1, ← map_comap_subtype_val_eq hSc h2, hS]
 
-/-- A tight law whose one-dimensional images are centred normal is symmetric (any Banach `B`). -/
+/-- A tight law whose one-dimensional images are centered normal is symmetric (any Banach `B`). -/
 theorem map_neg_eq_self_of_isTight_of_map_eq_gaussianReal [CompleteSpace B] {γ : Measure B}
     [IsProbabilityMeasure γ]
     (hγt : IsTightMeasureSet {γ}) {v : StrongDual ℝ B → ℝ≥0}

@@ -64,10 +64,10 @@ theorem tendsto_integral_exp_exchangeable_unconditional {a : ∀ n : ℕ, Fin n 
     (haUI : UnifSqIntegrable a) (Q : ∀ n : ℕ, Measure (Fin n → ℝ))
     [∀ n, IsProbabilityMeasure (Q n)] (hQ : ∀ n, IsExchangeableLaw (Q n)) {τ2 : ℝ}
     (hW2 : ∀ ε > 0, Tendsto (fun n : ℕ =>
-      Q n {w | ε < |(n : ℝ)⁻¹ * ∑ i, centredWeights w i ^ 2 - τ2|}) atTop (𝓝 0))
+      Q n {w | ε < |(n : ℝ)⁻¹ * ∑ i, centeredWeights w i ^ 2 - τ2|}) atTop (𝓝 0))
     (hWmax : ∀ ε > 0, Tendsto (fun n : ℕ =>
-      Q n {w | ∃ i, ε * n < centredWeights w i ^ 2}) atTop (𝓝 0)) :
-    Tendsto (fun n : ℕ => ∫ w, exp ((((√(n : ℝ))⁻¹ * ∑ i, a n i * centredWeights w i : ℝ) : ℂ)
+      Q n {w | ∃ i, ε * n < centeredWeights w i ^ 2}) atTop (𝓝 0)) :
+    Tendsto (fun n : ℕ => ∫ w, exp ((((√(n : ℝ))⁻¹ * ∑ i, a n i * centeredWeights w i : ℝ) : ℂ)
       * I) ∂Q n) atTop (𝓝 (Real.exp (-((β - α ^ 2) * τ2 / 2)) : ℂ)) :=
   tendsto_integral_exp_exchangeable rankCLT ha1 ha2 haUI Q hQ hW2 hWmax
 
@@ -83,9 +83,9 @@ theorem ae_tendsto_dBL_exchMeanLaw_unconditional (Y : ℕ → Ω → EuclideanSp
     (h2 : MemLp (Y 0) 2 μ) (Q : ∀ n : ℕ, Measure (Fin n → ℝ)) [∀ n, IsProbabilityMeasure (Q n)]
     (hQ : ∀ n, IsExchangeableLaw (Q n)) {τ2 : ℝ}
     (hW2 : ∀ ε > 0, Tendsto (fun n : ℕ =>
-      Q n {w | ε < |(n : ℝ)⁻¹ * ∑ i, centredWeights w i ^ 2 - τ2|}) atTop (𝓝 0))
+      Q n {w | ε < |(n : ℝ)⁻¹ * ∑ i, centeredWeights w i ^ 2 - τ2|}) atTop (𝓝 0))
     (hWmax : ∀ ε > 0, Tendsto (fun n : ℕ =>
-      Q n {w | ∃ i, ε * n < centredWeights w i ^ 2}) atTop (𝓝 0)) (hτ : 0 ≤ τ2) :
+      Q n {w | ∃ i, ε * n < centeredWeights w i ^ 2}) atTop (𝓝 0)) (hτ : 0 ≤ τ2) :
     ∀ᵐ ω ∂μ, Tendsto (fun n : ℕ => dBL (exchMeanLaw (Q n) (fun i : Fin n => Y i ω))
       (multivariateGaussian 0 (τ2 • covMatrix μ (Y 0)))) atTop (𝓝 0) :=
   ae_tendsto_dBL_exchMeanLaw rankCLT Y hY hind hid h2 Q hQ hW2 hWmax hτ
@@ -109,9 +109,9 @@ theorem tendsto_measure_dBL_map_coordVec_exchCondLaw_unconditional (hX : ∀ i, 
     (Q : ∀ n : ℕ, Measure (Fin n → ℝ)) [∀ n, IsProbabilityMeasure (Q n)]
     (hQ : ∀ n, IsExchangeableLaw (Q n)) {τ2 : ℝ}
     (hW2 : ∀ ε > 0, Tendsto (fun n : ℕ =>
-      Q n {w | ε < |(n : ℝ)⁻¹ * ∑ i, centredWeights w i ^ 2 - τ2|}) atTop (𝓝 0))
+      Q n {w | ε < |(n : ℝ)⁻¹ * ∑ i, centeredWeights w i ^ 2 - τ2|}) atTop (𝓝 0))
     (hWmax : ∀ ε > 0, Tendsto (fun n : ℕ =>
-      Q n {w | ∃ i, ε * n < centredWeights w i ^ 2}) atTop (𝓝 0))
+      Q n {w | ∃ i, ε * n < centeredWeights w i ^ 2}) atTop (𝓝 0))
     {ν : Measure (LInf 𝓕)} [IsProbabilityMeasure ν]
     (hνm : ν.map (coordVec φ) = multivariateGaussian 0
       (τ2 • empiricalCovMatrix μ X fun j => (φ j : 𝒳 → ℝ))) {ε : ℝ} (hε : 0 < ε) :
@@ -137,11 +137,11 @@ theorem tendsto_measure_dBL_exchCondLaw_unconditional (hX : ∀ i, Measurable (X
         ENNReal.ofReal ε)
     (Q : ∀ n : ℕ, Measure (Fin n → ℝ)) [∀ n, IsProbabilityMeasure (Q n)]
     (hQ : ∀ n, IsExchangeableLaw (Q n)) {L : ℝ≥0∞} (hL : L ≠ ∞)
-    (hlay : ∀ n : ℕ, ∫⁻ w, layerWeight (centredWeights w) ∂Q n ≤ ENNReal.ofReal √(n : ℝ) * L)
+    (hlay : ∀ n : ℕ, ∫⁻ w, layerWeight (centeredWeights w) ∂Q n ≤ ENNReal.ofReal √(n : ℝ) * L)
     (hmax : Tendsto (fun n : ℕ => (ENNReal.ofReal √(n : ℝ))⁻¹ *
-      ∫⁻ w, ⨆ i, ‖centredWeights w i‖ₑ ∂Q n) atTop (𝓝 0)) {τ2 : ℝ}
+      ∫⁻ w, ⨆ i, ‖centeredWeights w i‖ₑ ∂Q n) atTop (𝓝 0)) {τ2 : ℝ}
     (hW2 : ∀ ε > 0, Tendsto (fun n : ℕ =>
-      Q n {w | ε < |(n : ℝ)⁻¹ * ∑ i, centredWeights w i ^ 2 - τ2|}) atTop (𝓝 0))
+      Q n {w | ε < |(n : ℝ)⁻¹ * ∑ i, centeredWeights w i ^ 2 - τ2|}) atTop (𝓝 0))
     {ν : Measure (LInf 𝓕)} [IsProbabilityMeasure ν]
     (hνm : ∀ k (φ : Fin k → 𝓕), ν.map (coordVec φ) = multivariateGaussian 0
       (τ2 • empiricalCovMatrix μ X fun j => (φ j : 𝒳 → ℝ)))
@@ -168,11 +168,11 @@ theorem exists_weakConv_and_tendsto_measure_dBL_exchCondLaw_unconditional
         x < |empProc P (f - g) (fun i : Fin n => X i ω)|} ≤ η)
     (Q : ∀ n : ℕ, Measure (Fin n → ℝ)) [∀ n, IsProbabilityMeasure (Q n)]
     (hQ : ∀ n, IsExchangeableLaw (Q n)) {L : ℝ≥0∞} (hL : L ≠ ∞)
-    (hlay : ∀ n : ℕ, ∫⁻ w, layerWeight (centredWeights w) ∂Q n ≤ ENNReal.ofReal √(n : ℝ) * L)
+    (hlay : ∀ n : ℕ, ∫⁻ w, layerWeight (centeredWeights w) ∂Q n ≤ ENNReal.ofReal √(n : ℝ) * L)
     (hmax : Tendsto (fun n : ℕ => (ENNReal.ofReal √(n : ℝ))⁻¹ *
-      ∫⁻ w, ⨆ i, ‖centredWeights w i‖ₑ ∂Q n) atTop (𝓝 0)) {τ2 : ℝ}
+      ∫⁻ w, ⨆ i, ‖centeredWeights w i‖ₑ ∂Q n) atTop (𝓝 0)) {τ2 : ℝ}
     (hW2 : ∀ ε > 0, Tendsto (fun n : ℕ =>
-      Q n {w | ε < |(n : ℝ)⁻¹ * ∑ i, centredWeights w i ^ 2 - τ2|}) atTop (𝓝 0)) :
+      Q n {w | ε < |(n : ℝ)⁻¹ * ∑ i, centeredWeights w i ^ 2 - τ2|}) atTop (𝓝 0)) :
     ∃ ν : Measure (LInf 𝓕), IsProbabilityMeasure ν ∧
       (∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf 𝓕), IsCompact K ∧ ENNReal.ofReal (1 - ε) ≤ ν K) ∧
       WeakConv (fun _ : ℕ => μ) (fun n ω => empProcLInf P (hG2.integrable one_le_two) hG
@@ -196,11 +196,11 @@ theorem IsDonskerL2.exists_tendsto_measure_dBL_exchCondLaw_unconditional
     {G : 𝒳 → ℝ} (hG2 : MemLp G 2 P) (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z)
     (Q : ∀ n : ℕ, Measure (Fin n → ℝ)) [∀ n, IsProbabilityMeasure (Q n)]
     (hQ : ∀ n, IsExchangeableLaw (Q n)) {L : ℝ≥0∞} (hL : L ≠ ∞)
-    (hlay : ∀ n : ℕ, ∫⁻ w, layerWeight (centredWeights w) ∂Q n ≤ ENNReal.ofReal √(n : ℝ) * L)
+    (hlay : ∀ n : ℕ, ∫⁻ w, layerWeight (centeredWeights w) ∂Q n ≤ ENNReal.ofReal √(n : ℝ) * L)
     (hmax : Tendsto (fun n : ℕ => (ENNReal.ofReal √(n : ℝ))⁻¹ *
-      ∫⁻ w, ⨆ i, ‖centredWeights w i‖ₑ ∂Q n) atTop (𝓝 0)) {τ2 : ℝ}
+      ∫⁻ w, ⨆ i, ‖centeredWeights w i‖ₑ ∂Q n) atTop (𝓝 0)) {τ2 : ℝ}
     (hW2 : ∀ ε > 0, Tendsto (fun n : ℕ =>
-      Q n {w | ε < |(n : ℝ)⁻¹ * ∑ i, centredWeights w i ^ 2 - τ2|}) atTop (𝓝 0)) :
+      Q n {w | ε < |(n : ℝ)⁻¹ * ∑ i, centeredWeights w i ^ 2 - τ2|}) atTop (𝓝 0)) :
     ∃ ν : Measure (LInf 𝓕), IsProbabilityMeasure ν ∧
       (∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf 𝓕), IsCompact K ∧ ENNReal.ofReal (1 - ε) ≤ ν K) ∧
       WeakConv (fun _ : ℕ => canonLaw P) (fun n ω => empProcLInf P (hG2.integrable one_le_two)

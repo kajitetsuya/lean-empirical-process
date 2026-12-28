@@ -2,7 +2,7 @@
 Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
-import EmpiricalProcess.Literature.CubeRootGaussianGrowth
+import EmpiricalProcess.CubeRoot.GaussianGrowth
 import EmpiricalProcess.Probability.WeightedGaussianLaw
 import EmpiricalProcess.Statistics.ArgmaxMaximizer
 import Mathlib.Analysis.Convex.Continuous

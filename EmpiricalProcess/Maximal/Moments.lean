@@ -19,8 +19,9 @@ van der Vaart and Wellner (2023), *Weak Convergence and Empirical Processes*, 2n
   `G(Ct) ≤ C^r G(t)` (`C ≥ 1`, `0 ≤ r < 2`), `z² ≤ A² + B² G(z)` implies
   `J(z) ≤ J(A) (1 + G(A)(B/A)²)^{1/(2−r)}` and `G(z) ≤ G(A) (1 + G(A)(B/A)²)^{r/(2−r)}`.
 * `le_of_sq_le_add_mul`: the case `r = 1`.
-* `lemma_2_14_6` (p. 332), `lemma_2_14_14` (p. 336): the book's statements for concave
-  nondecreasing `J` with `J(0) = 0`, with constant `1` (the book's are unspecified).
+* `le_mul_rpow_of_sq_le_add_mul_concave_rpow` (p. 332), `le_mul_of_sq_le_add_mul_concave_comp` (p.
+  336): the book's statements for concave nondecreasing `J` with `J(0) = 0`, with constant `1` (the
+  book's are unspecified).
 * `bound_of_fixedPoint`: the deterministic last step of the proof of Theorem 2.14.2
   (pp. 331–332): (2.14.3) and (2.14.5) imply the bound of Theorem 2.14.2.
 
@@ -32,8 +33,8 @@ van der Vaart and Wellner (2023), *Weak Convergence and Empirical Processes*, 2n
   `E‖S_n‖^p ≤ 2·6^p ((16·3^p E‖S_n‖)^p + E max_k ‖X_k‖^p)`, from the library's Proposition
   A.1.5 with the quantile replaced through Markov's inequality; effective constants
   `96·2^{1/p}·3^p` on `‖S_n‖₁` and `6·2^{1/p}` on `‖max_k ‖X_k‖‖_p`.
-* `lintegral_empProcSup_rpow_le_envelope`, `theorem_2_14_23_lp`: **Theorem 2.14.23**, first line,
-  for every `p ≥ 1` (the book: `p ≥ 2`):
+* `lintegral_empProcSup_rpow_le_envelope`, `lintegral_empProcSup_rpow_le`: **Theorem 2.14.23**,
+  first line, for every `p ≥ 1` (the book: `p ≥ 2`):
   `‖‖𝔾ₙ‖_𝓗‖_{P,p} ≤ 2^{1/p}·6·(16·3^p E‖𝔾ₙ‖_𝓗 + 2 n^{1/p−1/2} ‖F‖_{P,p})`.
 
 ## Conventions and deviations (the library's own)
@@ -51,7 +52,7 @@ van der Vaart and Wellner (2023), *Weak Convergence and Empirical Processes*, 2n
 
 ## Not formalized here
 
-* Theorem 2.14.1 (for `p = 1`, and an `L_p` form via `theorem_2_14_23_lp`) is in
+* Theorem 2.14.1 (for `p = 1`, and an `L_p` form via `lintegral_empProcSup_rpow_le`) is in
   `EmpiricalProcess.Maximal.UniformEntropy`; Theorem 2.14.17′
   (derived from 2.14.18′) is in `EmpiricalProcess.Bracketing.L2Bounded`.
 * The probabilistic steps (2.14.3)–(2.14.5) of Theorem 2.14.2, Example 2.14.7, Theorems
@@ -60,7 +61,7 @@ van der Vaart and Wellner (2023), *Weak Convergence and Empirical Processes*, 2n
 * Lemma 2.14.19 for general `p`, Example 2.14.20; Theorem 2.14.21 (mixed entropy). Elsewhere:
   Theorem 2.14.16 in `EmpiricalProcess.Bracketing.MaximalEnvelope`; Theorem 2.14.18′ in
   `EmpiricalProcess.Bracketing.Maximal`; Theorems 2.14.17′ (general `M`), 2.14.17 and 2.14.18
-  in `EmpiricalProcess.Bracketing.MaximalMore`; Lemma 2.14.22 in
+  in `EmpiricalProcess.Bracketing.MaximalStandardized`; Lemma 2.14.22 in
   `EmpiricalProcess.Maximal.VCLemma` (with deviations).
 * Theorem 2.14.23, second and third lines (`ψ_p`-Orlicz norms): in
   `EmpiricalProcess.Maximal.OrliczMoments`, with the `ψ_p` parts of Proposition A.1.6 as
@@ -192,8 +193,9 @@ where `0 ≤ r < 2`. If `z² ≤ A² + B² G(z)` for some `z, A > 0`, then
 `G(z) ≤ G(A) (1 + G(A) (B/A)²)^{r/(2−r)}` and `J(z) ≤ J(A) (1 + G(A) (B/A)²)^{1/(2−r)}`.
 Proof: with `s = √(1 + (B/A)² G(z)) ≥ 1`, `z ≤ s A`, so `G(z) ≤ s^r G(A)` and
 `s^{2−r} = s^{−r} (1 + (B/A)² G(z)) ≤ s^{−r} + (B/A)² G(A) ≤ 1 + (B/A)² G(A)`.
-Lemma 2.14.6 is the case `G(t) = J(t^r)` (`lemma_2_14_6`); Lemma 2.14.14 is the case
-`G = J ∘ k`, `r = 1` (`le_of_sq_le_add_mul`, `lemma_2_14_14`). The two-term bound
+Lemma 2.14.6 is the case `G(t) = J(t^r)` (`le_mul_rpow_of_sq_le_add_mul_concave_rpow`); Lemma
+2.14.14 is the case `G = J ∘ k`, `r = 1` (`le_of_sq_le_add_mul`,
+`le_mul_of_sq_le_add_mul_concave_comp`). The two-term bound
 `G(z) ≲ G(A) + G(A)^{2/(2−r)} (B/A)^{2r/(2−r)}` of the book's proof follows from the first
 conclusion, or directly from `le_two_mul_add_of_le_mul_rpow`. -/
 theorem le_of_sq_le_add_mul_rpow {J G : ℝ → ℝ} {r : ℝ} (hr0 : 0 ≤ r) (hr2 : r < 2)
@@ -250,8 +252,8 @@ theorem le_of_sq_le_add_mul_rpow {J G : ℝ → ℝ} {r : ℝ} (hr0 : 0 ≤ r) (
 `(0, ∞)` with `J(C t) ≤ C J(t)` and `G(C t) ≤ C G(t)` for `C ≥ 1`, `t > 0`. If
 `z² ≤ A² + B² G(z)` for some `z, A > 0`, then `G(z) ≤ G(A) + G(A)² (B/A)²` and
 `J(z) ≤ J(A) (1 + G(A) (B/A)²)`. The book's Lemma 2.14.14 is the case `G = J ∘ k`
-(`lemma_2_14_14`), with an unspecified constant; Lemma 2.14.6 with `r = 1` is the case
-`G = J`. -/
+(`le_mul_of_sq_le_add_mul_concave_comp`), with an unspecified constant; Lemma 2.14.6 with `r = 1` is
+the case `G = J`. -/
 theorem le_of_sq_le_add_mul {J G : ℝ → ℝ}
     (hJm : MonotoneOn J (Ioi 0)) (hJs : ∀ C, 1 ≤ C → ∀ t, 0 < t → J (C * t) ≤ C * J t)
     (hJ0 : ∀ t, 0 < t → 0 ≤ J t) (hGm : MonotoneOn G (Ioi 0))
@@ -300,7 +302,8 @@ If `z² ≤ A² + B² J(z^r)` for some `r ∈ [0, 2)` and `z, A > 0`, then
 `J(z) ≤ J(A) (1 + J(A^r) (B/A)²)^{1/(2−r)}`.
 The book has `r ∈ (0, 2)` and `B > 0`; `B` is arbitrary here. The intermediate bound on
 `J(z^r)` of the proof is the first component of `le_of_sq_le_add_mul_rpow`. -/
-theorem lemma_2_14_6 {J : ℝ → ℝ} (hJ : ConcaveOn ℝ (Ici 0) J) (hJm : MonotoneOn J (Ici 0))
+theorem le_mul_rpow_of_sq_le_add_mul_concave_rpow {J : ℝ → ℝ} (hJ : ConcaveOn ℝ (Ici 0) J)
+    (hJm : MonotoneOn J (Ici 0))
     (hJ0 : J 0 = 0) {r : ℝ} (hr0 : 0 ≤ r) (hr2 : r < 2) {z A B : ℝ} (hz : 0 < z) (hA : 0 < A)
     (h : z ^ 2 ≤ A ^ 2 + B ^ 2 * J (z ^ r)) :
     J z ≤ J A * (1 + J (A ^ r) * (B / A) ^ 2) ^ (1 / (2 - r)) := by
@@ -324,7 +327,8 @@ theorem lemma_2_14_6 {J : ℝ → ℝ} (hJ : ConcaveOn ℝ (Ici 0) J) (hJm : Mon
 constant is unspecified): let `J` be concave and nondecreasing on `[0, ∞)` with `J(0) = 0`, and
 let `k : (0, ∞) → (0, ∞)` be nondecreasing with `k(C z) ≤ C k(z)` for `C ≥ 1`, `z > 0`. If
 `z² ≤ A² + B² J(k(z))` for some `z, A > 0`, then `J(z) ≤ J(A) (1 + J(k(A)) (B/A)²)`. -/
-theorem lemma_2_14_14 {J k : ℝ → ℝ} (hJ : ConcaveOn ℝ (Ici 0) J) (hJm : MonotoneOn J (Ici 0))
+theorem le_mul_of_sq_le_add_mul_concave_comp {J k : ℝ → ℝ} (hJ : ConcaveOn ℝ (Ici 0) J)
+    (hJm : MonotoneOn J (Ici 0))
     (hJ0 : J 0 = 0) (hkm : MonotoneOn k (Ioi 0)) (hkpos : ∀ t, 0 < t → 0 < k t)
     (hks : ∀ C, 1 ≤ C → ∀ t, 0 < t → k (C * t) ≤ C * k t) {z A B : ℝ} (hz : 0 < z)
     (hA : 0 < A) (h : z ^ 2 ≤ A ^ 2 + B ^ 2 * J (k z)) :
@@ -364,7 +368,7 @@ theorem bound_of_fixedPoint {J : ℝ → ℝ} (hJ : ConcaveOn ℝ (Ici 0) J)
     positivity
   have hB : (√(K₂ / (√n * F))) ^ 2 = K₂ / (√n * F) :=
     Real.sq_sqrt (div_nonneg hK₂ (by positivity))
-  have h := lemma_2_14_14 (k := id) hJ hJm hJ0 monotoneOn_id (fun _ h => h)
+  have h := le_mul_of_sq_le_add_mul_concave_comp (k := id) hJ hJm hJ0 monotoneOn_id (fun _ h => h)
     (fun C _ t _ => le_rfl) hz hδ (B := √(K₂ / (√n * F))) (by
       rw [hB]; simp only [id]; convert hfix using 2; ring)
   simp only [id, div_pow, hB] at h
@@ -462,9 +466,9 @@ theorem lintegral_empProcSup_rpow_le_of_mean (hX : ∀ i, Measurable (X i))
     ∫⁻ ω, empProcSup P 𝓗 (fun i : Fin n => X i ω) ^ p ∂μ ≤
       2 * 6 ^ p * ((3 ^ p * 16 * ∫⁻ ω, empProcSup P 𝓗 (fun i : Fin n => X i ω) ∂μ) ^ p +
         ENNReal.ofReal (√(n : ℝ))⁻¹ ^ p *
-          ∫⁻ ω, (Finset.Icc 1 n).sup (fun k => supNorm (centredEval P 𝓗 X k ω)) ^ p ∂μ) := by
+          ∫⁻ ω, (Finset.Icc 1 n).sup (fun k => supNorm (centeredEval P 𝓗 X k ω)) ^ p ∂μ) := by
   have : Countable 𝓗 := hc.to_subtype
-  set Z := centredEval P 𝓗 X
+  set Z := centeredEval P 𝓗 X
   have hZm : ∀ i, Measurable (Z i) := fun i =>
     measurable_pi_iff.2 fun h => ((hm h h.2).comp (hX i)).sub_const _
   have hZind : iIndepFun Z μ :=
@@ -477,7 +481,7 @@ theorem lintegral_empProcSup_rpow_le_of_mean (hX : ∀ i, Measurable (X i))
   have hint : ∀ i (h : 𝓗), Integrable (fun ω => Z i ω h) μ := fun i h =>
     (hcomp i h).sub (integrable_const _)
   have hmean : ∀ i (h : 𝓗), ∫ ω, Z i ω h ∂μ = 0 := fun i h => by
-    simp only [Z, centredEval]
+    simp only [Z, centeredEval]
     rw [integral_sub (hcomp i h) (integrable_const _), integral_const, ← hlaw i,
       integral_map (hX i).aemeasurable (hm h h.2).aestronglyMeasurable]
     simp
@@ -508,18 +512,18 @@ theorem lintegral_empProcSup_rpow_le_of_mean (hX : ∀ i, Measurable (X i))
 to further bound the maxima"; here a direct `L_p` bound by a sum, with the library's constant):
 if `|h| ≤ F` on `𝓗` with `F` measurable, then
 `E max_{1 ≤ k ≤ n} ‖Zₖ‖_𝓗^p ≤ 2^p n P|F|^p` for `p ≥ 1`. -/
-theorem lintegral_sup_centredEval_rpow_le (hX : ∀ i, Measurable (X i))
+theorem lintegral_sup_centeredEval_rpow_le (hX : ∀ i, Measurable (X i))
     (hlaw : ∀ i, μ.map (X i) = P) {𝓗 : Set (𝒳 → ℝ)} {F : 𝒳 → ℝ} (hFm : Measurable F)
     (hFenv : ∀ h ∈ 𝓗, ∀ x, |h x| ≤ F x) (n : ℕ) {p : ℝ} (hp : 1 ≤ p) :
-    ∫⁻ ω, (Finset.Icc 1 n).sup (fun k => supNorm (centredEval P 𝓗 X k ω)) ^ p ∂μ ≤
+    ∫⁻ ω, (Finset.Icc 1 n).sup (fun k => supNorm (centeredEval P 𝓗 X k ω)) ^ p ∂μ ≤
       2 ^ p * (n * ∫⁻ x, ‖F x‖ₑ ^ p ∂P) := by
   have hp0 : 0 ≤ p := by linarith
   have : IsProbabilityMeasure P := by rw [← hlaw 0]; infer_instance
   set a := ∫⁻ x, ‖F x‖ₑ ∂P
-  have hpt : ∀ k ω, supNorm (centredEval P 𝓗 X k ω) ≤ ‖F (X k ω)‖ₑ + a := by
+  have hpt : ∀ k ω, supNorm (centeredEval P 𝓗 X k ω) ≤ ‖F (X k ω)‖ₑ + a := by
     intro k ω
     refine iSup_le fun h => ?_
-    simp only [centredEval]
+    simp only [centeredEval]
     refine (eNorm_sub_le).trans (add_le_add ?_ ?_)
     · rw [Real.eNorm_eq_ofReal_abs, Real.eNorm_eq_ofReal_abs]
       exact ENNReal.ofReal_le_ofReal ((hFenv h h.2 _).trans (le_abs_self _))
@@ -530,11 +534,11 @@ theorem lintegral_sup_centredEval_rpow_le (hX : ∀ i, Measurable (X i))
   have hJ : a ^ p ≤ ∫⁻ x, ‖F x‖ₑ ^ p ∂P := (isNondecConvex_rpow hp).map_lintegral_le hFe
   have hk : ∀ k, ∫⁻ ω, ‖F (X k ω)‖ₑ ^ p ∂μ = ∫⁻ x, ‖F x‖ₑ ^ p ∂P := fun k => by
     rw [← hlaw k, lintegral_map (hFe.pow_const p) (hX k)]
-  calc ∫⁻ ω, (Finset.Icc 1 n).sup (fun k => supNorm (centredEval P 𝓗 X k ω)) ^ p ∂μ
+  calc ∫⁻ ω, (Finset.Icc 1 n).sup (fun k => supNorm (centeredEval P 𝓗 X k ω)) ^ p ∂μ
       ≤ ∫⁻ ω, ∑ k ∈ Finset.Icc 1 n, 2 ^ (p - 1) * (‖F (X k ω)‖ₑ ^ p + a ^ p) ∂μ := by
         refine lintegral_mono fun ω => ?_
         set g := fun k => 2 ^ (p - 1) * (‖F (X k ω)‖ₑ ^ p + a ^ p)
-        have h1 : (Finset.Icc 1 n).sup (fun k => supNorm (centredEval P 𝓗 X k ω)) ≤
+        have h1 : (Finset.Icc 1 n).sup (fun k => supNorm (centeredEval P 𝓗 X k ω)) ≤
             (∑ k ∈ Finset.Icc 1 n, g k) ^ p⁻¹ :=
           Finset.sup_le fun k hk => (ENNReal.le_rpow_inv_iff (by linarith)).2
             ((ENNReal.rpow_le_rpow (hpt k ω) hp0).trans
@@ -580,7 +584,7 @@ sequence with law `P`, a countable class `𝓗` of measurable functions with a m
 `F` (`|h| ≤ F` on `𝓗`), and `n ≥ 1`,
 `E ‖𝔾ₙ‖_𝓗^p ≤ 2 · 6^p ((16 · 3^p · E ‖𝔾ₙ‖_𝓗)^p + 2^p n^{1 − p/2} P|F|^p)`.
 The `p`-th root of this is the book's `‖‖𝔾ₙ‖_𝓗‖_{P,p} ≲ E‖𝔾ₙ‖_𝓗 + n^{−1/2+1/p} ‖F‖_{P,p}`
-(`theorem_2_14_23_lp`). Countability of `𝓗` replaces the book's outer expectations. No
+(`lintegral_empProcSup_rpow_le`). Countability of `𝓗` replaces the book's outer expectations. No
 integrability is assumed: if `P|F|^p = ∞` the bound is trivial, and otherwise
 `|h| ≤ F ∈ L_p(P) ⊆ L₁(P)`. The statement holds for `1 ≤ p < 2`, but there the factor
 `n^{1/p − 1/2}` grows with `n`, which is why the book restricts to `p ≥ 2`. -/
@@ -612,10 +616,10 @@ theorem lintegral_empProcSup_rpow_le_envelope (hX : ∀ i, Measurable (X i))
   refine (lintegral_empProcSup_rpow_le_of_mean hX hind hlaw hc hm hi n hp).trans ?_
   gcongr 2 * 6 ^ p * (_ + ?_)
   calc ENNReal.ofReal (√(n : ℝ))⁻¹ ^ p *
-        ∫⁻ ω, (Finset.Icc 1 n).sup (fun k => supNorm (centredEval P 𝓗 X k ω)) ^ p ∂μ
+        ∫⁻ ω, (Finset.Icc 1 n).sup (fun k => supNorm (centeredEval P 𝓗 X k ω)) ^ p ∂μ
       ≤ ENNReal.ofReal (√(n : ℝ))⁻¹ ^ p * (2 ^ p * (n * ∫⁻ x, ‖F x‖ₑ ^ p ∂P)) := by
         gcongr
-        exact lintegral_sup_centredEval_rpow_le hX hlaw hFm hFenv n hp
+        exact lintegral_sup_centeredEval_rpow_le hX hlaw hFm hFenv n hp
     _ = 2 ^ p * (ENNReal.ofReal (√(n : ℝ))⁻¹ ^ p * n) * ∫⁻ x, ‖F x‖ₑ ^ p ∂P := by ring
     _ = _ := by rw [ofReal_inv_sqrt_rpow_mul_natCast hn (by linarith)]
 
@@ -625,7 +629,7 @@ under the hypotheses of `lintegral_empProcSup_rpow_le_envelope`,
 `‖‖𝔾ₙ‖_𝓗‖_{P,p} ≤ 2^{1/p} · 6 · (16 · 3^p · E ‖𝔾ₙ‖_𝓗 + 2 n^{1/p − 1/2} ‖F‖_{P,p})`,
 where `‖Y‖_{P,p} = (E Y^p)^{1/p}`. For `p < 2` the factor `n^{1/p − 1/2}` grows with `n` (the
 book states the line for `p ≥ 2`). -/
-theorem theorem_2_14_23_lp (hX : ∀ i, Measurable (X i))
+theorem lintegral_empProcSup_rpow_le (hX : ∀ i, Measurable (X i))
     (hind : iIndepFun X μ) (hlaw : ∀ i, μ.map (X i) = P) {𝓗 : Set (𝒳 → ℝ)}
     (hc : 𝓗.Countable) (hm : ∀ h ∈ 𝓗, Measurable h)
     {F : 𝒳 → ℝ} (hFm : Measurable F) (hFenv : ∀ h ∈ 𝓗, ∀ x, |h x| ≤ F x) {n : ℕ} (hn : 0 < n)

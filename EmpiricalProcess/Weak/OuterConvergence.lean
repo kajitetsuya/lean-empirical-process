@@ -44,7 +44,7 @@ stated for a finite measure. "Borel measurable `X`" is encoded as `Measurable X�
 * Lemma 1.9.3 (nets): (i) `tendstoAlmostUniformly_iff_sup`,
   `tendstoAlmostUniformly_iff_measurableCover_sup`; (ii)
   `TendstoAlmostUniformly.tendstoOuterProb` (any filter).
-* Counterexample 1.9.4: `counterexample_1_9_4`, with the sets from
+* Counterexample 1.9.4: `exists_tendsto_not_tendstoOuterAS`, with the sets from
   `exists_antitone_outer_measure_one` (Hamel basis and Steinhaus theorem).
 * Theorem 1.9.5: (i) `TendstoOuterProb.comp`, (ii) `TendstoAlmostUniformly.comp`; for sequences
   also `TendstoOuterAS.comp`.
@@ -782,7 +782,8 @@ theorem exists_antitone_outer_measure_one : ∃ B : ℕ → Set ℝ, Antitone B 
 On `[0, 1]` with Lebesgue measure (here `ℝ` with Lebesgue measure restricted to `[0, 1]`),
 `Xₙ = 1_{Bₙ}` converges to zero everywhere, but not outer almost surely, not almost uniformly
 and not in outer probability. -/
-theorem counterexample_1_9_4 : ∃ X : ℕ → ℝ → ℝ, (∀ ω, Tendsto (fun n => X n ω) atTop (𝓝 0)) ∧
+theorem exists_tendsto_not_tendstoOuterAS : ∃ X : ℕ → ℝ → ℝ,
+    (∀ ω, Tendsto (fun n => X n ω) atTop (𝓝 0)) ∧
     ¬ TendstoOuterAS (volume.restrict (Icc (0 : ℝ) 1)) X atTop (fun _ => 0) ∧
     ¬ TendstoAlmostUniformly (volume.restrict (Icc (0 : ℝ) 1)) X atTop (fun _ => 0) ∧
     ¬ TendstoOuterProb (volume.restrict (Icc (0 : ℝ) 1)) X atTop (fun _ => 0) := by

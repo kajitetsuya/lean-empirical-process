@@ -4,7 +4,7 @@ SPDX-License-Identifier: Apache-2.0
 -/
 import EmpiricalProcess.Statistics.UniformPMeasurableSpikes
 import EmpiricalProcess.Weak.UlamTight
-import EmpiricalProcess.Donsker.UniformMore
+import EmpiricalProcess.Donsker.UniformEmpirical
 import EmpiricalProcess.Statistics.UniformEntropyInsideVC
 
 /-!
@@ -184,13 +184,13 @@ theorem uniformDonsker_positiveSpikes :
       outerBLDist (Measure.pi fun _ : Fin n => uniformLaw)
         (positiveSpikesEmpProc n) positiveSpikesBridgeLaw ≤ ε) := by
   obtain ⟨hGi, ν, hν, ht, hm, hw, _hmod, _hNorm, hBL⟩ :=
-    exists_uniformDonsker_of_pMeasurable_sourceEntropy
+    exists_uniformDonsker_of_pMeasurable_insideCovering
       (P := fun _ : Unit => uniformLaw) (F := positiveSpikes) ⟨positiveSpike 0, ⟨0, rfl⟩⟩
       (isPMeasurableClass_positiveSpikes uniformLaw).1 measurable_const (fun _ => zero_le_one)
       positive_bound uniform_integrability
       (fun _ _ hδ => isPMeasurableClass_closeDiffs_positiveSpikes hδ)
       (fun _ => isPMeasurableClass_pairSquares_positiveSpikes uniformLaw)
-      (sourceInsideCoveringEntropyIntegral_ne_top_of_isVCClass isVCSubgraph_positiveSpikes
+      (insideCoveringEntropyIntegral_ne_top_of_isVCClass isVCSubgraph_positiveSpikes
         (isPMeasurableClass_positiveSpikes uniformLaw).1 measurable_const
         (fun _ => zero_le_one) positive_bound)
   have : ∀ i, IsProbabilityMeasure (ν i) := hν

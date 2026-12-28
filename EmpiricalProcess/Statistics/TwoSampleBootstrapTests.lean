@@ -35,7 +35,7 @@ samples, and proves the resulting level and consistency of the test.
   pair-norm laws (deterministic, almost sure, conditional in outer probability).
 * `pairDiffLaw`, `isPairNormLaw_map_norm_pairDiffLaw`: existence of the pair-norm law for a law
   concentrated on a separable measurable set; `isPairNormLaw_map_norm_of_gaussian`: for a tight
-  law with centred normal marginals and `a² + b² = 1`, the pair-norm law is the law of `‖U‖`
+  law with centered normal marginals and `a² + b² = 1`, the pair-norm law is the law of `‖U‖`
   (the book's "version of an `H`-Brownian bridge", p. 511).
 * `pairBootStatLaw`, `isPairNormLaw_pairBootStatLaw`: the joint conditional law of the two
   bootstrap samples is the independent coupling of the two one-sample laws
@@ -557,9 +557,9 @@ theorem exists_isClosed_isSeparable_of_tight {ν : Measure (LInf T)} [IsProbabil
     exact ⟨K n, (subset_iUnion K n).trans subset_closure, hK n,
       (ENNReal.ofReal_le_ofReal (by linarith)).trans (hνK n)⟩
 
-/-- **The norm of a tight centred Gaussian law under `a U − b V`** (the step "the process
+/-- **The norm of a tight centered Gaussian law under `a U − b V`** (the step "the process
 `√(1 − λ) 𝔾_H − √λ 𝔾'_H` is a version of an `H`-Brownian bridge itself", p. 511): if `ν` is a
-tight Borel probability law on `ℓ^∞(T)` whose marginals are centred normal laws
+tight Borel probability law on `ℓ^∞(T)` whose marginals are centered normal laws
 (`multivariateGaussian 0 S`), and `a² + b² = 1`, then the law of `‖a U − b V‖` for independent
 `U, V ∼ ν` (`IsPairNormLaw`) is the law of `‖U‖`. The proof builds the law of `a U − b V`
 (`pairDiffLaw`) on the separable support of `ν`, computes its marginals by
@@ -921,7 +921,7 @@ canonical two-sample space with both samples drawn from `P` (the null hypothesis
 `m/N → r`, and let the conditional laws of the two bootstrap processes `√m(ℙ̂_{m,N} − ℍ_N)`
 and `√n(ℚ̂_{n,N} − ℍ_N)` converge in outer probability (Theorem 3.8.6 with `k = m` and
 `k = n`, `condWeakConvOuterProb_poolBootLawLInf_of_donsker`) to a tight law `ν` with the
-centred normal marginals of the `P`-Brownian bridge (`hνm`). If `‖·‖_𝓕` under `ν` (the law of
+centered normal marginals of the `P`-Brownian bridge (`hνm`). If `‖·‖_𝓕` under `ν` (the law of
 `‖𝔾_P‖_𝓕`) crosses `α` strictly at `c`, then
 `limsup P*(D_{m,n} > ĉ_{m,n}) ≤ P(‖𝔾_P‖_𝓕 ≥ c)`, and `P*(D_{m,n} > ĉ_{m,n}) → α` if
 `‖𝔾_P‖_𝓕` has no atom at `c`. The limit of `D̂_{m,n}` is identified with that of
@@ -932,7 +932,7 @@ density of `‖𝔾_H‖_𝓕` (Beran and Millar (1986), not formalized); the Do
 library's `L₂` form with an integrable envelope. -/
 theorem limsup_measure_bootCritVal_lt_ksStat_le [Nonempty 𝓕] (hP : IsDonskerL2 P 𝓕)
     (hFm : ∀ f ∈ 𝓕, Measurable f) (hGi : Integrable G P) (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z)
-    (hB : IsPointwiseCentredBounded P 𝓕) {ι : Type*} {l : Filter ι} [l.NeBot] {m n : ι → ℕ}
+    (hB : IsPointwiseCenteredBounded P 𝓕) {ι : Type*} {l : Filter ι} [l.NeBot] {m n : ι → ℕ}
     (hm : Tendsto m l atTop) (hn : Tendsto n l atTop) {r : ℝ}
     (hr : Tendsto (fun i => (m i : ℝ) / (m i + n i)) l (𝓝 r))
     {ν : Measure (LInf 𝓕)} [IsProbabilityMeasure ν]
@@ -990,7 +990,7 @@ alternative `ν` is the law of the `H`-Brownian bridge, `H = rP + (1 − r)Q`), 
 of `‖√(1 − r) U − √r V‖` for independent `U, V ∼ ν` crosses `α` strictly at some `c`, then
 `P*(D_{m,n} ≤ ĉ_{m,n}) → 0`. -/
 theorem tendsto_measure_ksStat_le_bootCritVal (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z)
-    (hBP : IsPointwiseCentredBounded P 𝓕) (hBQ : IsPointwiseCentredBounded Q 𝓕) {ι : Type*}
+    (hBP : IsPointwiseCenteredBounded P 𝓕) (hBQ : IsPointwiseCenteredBounded Q 𝓕) {ι : Type*}
     {l : Filter ι} {m n : ι → ℕ} (hm : Tendsto m l atTop) (hn : Tendsto n l atTop) {r : ℝ}
     (hr : Tendsto (fun i => (m i : ℝ) / (m i + n i)) l (𝓝 r))
     {L' : Measure (LInf 𝓕)} [IsProbabilityMeasure L']

@@ -49,8 +49,8 @@ Ingredients, each of independent use:
 * `eventually_canonLaw_exists_supNorm_sum_le`: Ottaviani's inequality for normalized partial sums
   `∑_{i<k} φ(Xᵢ)` of an arbitrary map `φ : 𝒳 → (D → ℝ)`, with the denominator controlled by the
   long and the short tails.
-* `IsDonsker.tendsto_canonLaw_lt_centredSup`: `P*(‖f − Pf‖_𝓕(X₀) > t) → 0` for a Donsker class.
-* `IsDonsker.eventually_canonLaw_centredPartialSum_le`: the partial-sum modulus (the second term
+* `IsDonsker.tendsto_canonLaw_lt_centeredSup`: `P*(‖f − Pf‖_𝓕(X₀) > t) → 0` for a Donsker class.
+* `IsDonsker.eventually_canonLaw_centeredPartialSum_le`: the partial-sum modulus (the second term
   of (2.12.2)) in outer probability.
 * `partitionCondition_seqEmpProcLInfOf`: the finite-approximation condition (1.5.5) of
   Theorem 1.5.6.
@@ -66,7 +66,7 @@ Ingredients, each of independent use:
   envelope. A Donsker class need not have one: the constants `{c : c ∈ ℝ}` form a Donsker
   class (`𝔾ₙ ≡ 0`) with no finite envelope; for the differences in `𝓕_δ` the relevant envelope
   is `2‖f − Pf‖_𝓕`. Here the short tails are bounded through `P*(‖f − Pf‖_𝓕(X₀) > t) → 0`, which
-  holds for every Donsker class (`IsDonsker.tendsto_canonLaw_lt_centredSup`, a weak form of
+  holds for every Donsker class (`IsDonsker.tendsto_canonLaw_lt_centeredSup`, a weak form of
   Lemma 2.3.9, p. 177); pointwise finiteness alone would not suffice for outer probabilities.
 * **Stationarity.** Tails `∑_{k ≤ i < n}` are compared with initial segments through
   `P*(θ_k⁻¹ A) ≤ P*(A)`; the book uses stationarity implicitly.
@@ -251,7 +251,7 @@ theorem eventually_canonLaw_exists_supNorm_sum_le {D : Type*} (φ : 𝒳 → D �
 
 end Maximal
 
-/-! ### The centred supremum of a Donsker class at one observation -/
+/-! ### The centered supremum of a Donsker class at one observation -/
 
 section Tail
 
@@ -264,8 +264,8 @@ decreasing nonmeasurable sets `{‖f − Pf‖_𝓕 > t}` need not tend to zero)
 `f(X₀) − Pf = √n 𝔾ₙf − √(n−1) 𝔾'_{n−1}f`, where `𝔾'` is the empirical process of
 `X₁, X₂, …`, the asymptotic tightness of `‖𝔾ₙ‖_𝓕`, and stationarity of outer probabilities
 (`canonLaw_preimage_seqShift_le`). -/
-theorem IsDonsker.tendsto_canonLaw_lt_centredSup {𝓕 : Set (𝒳 → ℝ)} (hD : IsDonsker P 𝓕) :
-    Tendsto (fun t : ℝ => canonLaw P {ω | ENNReal.ofReal t < centredSup P 𝓕 (ω 0)}) atTop
+theorem IsDonsker.tendsto_canonLaw_lt_centeredSup {𝓕 : Set (𝒳 → ℝ)} (hD : IsDonsker P 𝓕) :
+    Tendsto (fun t : ℝ => canonLaw P {ω | ENNReal.ofReal t < centeredSup P 𝓕 (ω 0)}) atTop
       (𝓝 0) := by
   obtain ⟨hB, ν, hν, -, hw⟩ := hD
   rw [ENNReal.tendsto_nhds_zero]
@@ -273,7 +273,7 @@ theorem IsDonsker.tendsto_canonLaw_lt_centredSup {𝓕 : Set (𝒳 → ℝ)} (hD
   obtain ⟨M, hM⟩ := hw.exists_eventually_measure_lt_enorm_le (ENNReal.half_pos hε.ne')
   obtain ⟨N, hN⟩ := eventually_atTop.1 hM
   filter_upwards [eventually_ge_atTop (2 * (M : ℝ) * √((N + 1 : ℕ) : ℝ))] with t ht
-  have hincl : {ω | ENNReal.ofReal t < centredSup P 𝓕 (ω 0)} ⊆
+  have hincl : {ω | ENNReal.ofReal t < centeredSup P 𝓕 (ω 0)} ⊆
       {ω | (M : ℝ≥0∞) < ‖empProcLInfOf P hB (fun i : Fin (N + 1) => canonSample i ω)‖ₑ} ∪
       seqShift 1 ⁻¹'
         {ω | (M : ℝ≥0∞) < ‖empProcLInfOf P hB (fun i : Fin N => canonSample i ω)‖ₑ} := by
@@ -291,35 +291,35 @@ theorem IsDonsker.tendsto_canonLaw_lt_centredSup {𝓕 : Set (𝒳 → ℝ)} (hD
       have h1 := (abs_apply_le_norm _ ⟨f, hf⟩).trans hz1
       have h2 := (abs_apply_le_norm _ ⟨f, hf⟩).trans hz2
       rw [empProcLInfOf_apply] at h1 h2
-      have e1 := empProc_eq_centredPartialSum P f ω (N + 1)
-      have e2 := empProc_eq_centredPartialSum P f (seqShift 1 ω) N
-      have hdec : centredPartialSum P f ω (N + 1) =
-          centredPartialSum P f (seqShift 1 ω) N + (f (ω 0) - ∫ y, f y ∂P) := by
-        simp only [centredPartialSum, Finset.sum_range_succ', seqShift, add_comm 1]
+      have e1 := empProc_eq_centeredPartialSum P f ω (N + 1)
+      have e2 := empProc_eq_centeredPartialSum P f (seqShift 1 ω) N
+      have hdec : centeredPartialSum P f ω (N + 1) =
+          centeredPartialSum P f (seqShift 1 ω) N + (f (ω 0) - ∫ y, f y ∂P) := by
+        simp only [centeredPartialSum, Finset.sum_range_succ', seqShift, add_comm 1]
       have hs1 : 0 < √((N + 1 : ℕ) : ℝ) := Real.sqrt_pos.2 (by positivity)
       have hs2 : √(N : ℝ) ≤ √((N + 1 : ℕ) : ℝ) := Real.sqrt_le_sqrt (by push_cast; linarith)
-      have hc1 : |centredPartialSum P f ω (N + 1)| ≤ M * √((N + 1 : ℕ) : ℝ) := by
+      have hc1 : |centeredPartialSum P f ω (N + 1)| ≤ M * √((N + 1 : ℕ) : ℝ) := by
         have : |empProc P f (fun i : Fin (N + 1) => ω i)| ≤ M := h1
         rw [e1, abs_mul, abs_inv, abs_of_pos hs1, inv_mul_le_iff₀ hs1] at this
         linarith
-      have hc2 : |centredPartialSum P f (seqShift 1 ω) N| ≤ M * √((N + 1 : ℕ) : ℝ) := by
+      have hc2 : |centeredPartialSum P f (seqShift 1 ω) N| ≤ M * √((N + 1 : ℕ) : ℝ) := by
         have : |empProc P f (fun i : Fin N => seqShift 1 ω i)| ≤ M := h2
         rcases Nat.eq_zero_or_pos N with h0 | hpos
         · subst h0
-          simp [centredPartialSum]
+          simp [centeredPartialSum]
         have hs : 0 < √(N : ℝ) := Real.sqrt_pos.2 (by exact_mod_cast hpos)
         rw [e2, abs_mul, abs_inv, abs_of_pos hs, inv_mul_le_iff₀ hs] at this
         have := mul_le_mul_of_nonneg_left hs2 (NNReal.coe_nonneg M)
         linarith
       rw [Real.eNorm_eq_ofReal_abs]
       refine ENNReal.ofReal_le_ofReal ?_
-      have : f (ω 0) - ∫ y, f y ∂P = centredPartialSum P f ω (N + 1) -
-          centredPartialSum P f (seqShift 1 ω) N := by rw [hdec]; ring
+      have : f (ω 0) - ∫ y, f y ∂P = centeredPartialSum P f ω (N + 1) -
+          centeredPartialSum P f (seqShift 1 ω) N := by rw [hdec]; ring
       rw [this]
       refine (abs_sub _ _).trans ?_
       linarith
     exact absurd hω (not_lt.2 (iSup₂_le hf))
-  calc canonLaw P {ω | ENNReal.ofReal t < centredSup P 𝓕 (ω 0)}
+  calc canonLaw P {ω | ENNReal.ofReal t < centeredSup P 𝓕 (ω 0)}
       ≤ ε / 2 + ε / 2 := by
         refine (measure_mono hincl).trans ((measure_union_le _ _).trans (add_le_add ?_ ?_))
         · exact hN (N + 1) (Nat.le_succ N)
@@ -343,11 +343,11 @@ As in the book, Ottaviani's inequality for outer probabilities (Proposition A.1.
 `eventually_canonLaw_exists_supNorm_sum_le`) reduces the maximum to `𝔾ₙ`; the numerator and the
 long tails of the denominator are controlled by asymptotic `ρ_P`-equicontinuity
 (`IsDonsker.variance_net_and_equicontinuous`, Theorem 1.5.7), and the short tails by the
-envelope `‖f − Pf‖_𝓕` (`IsDonsker.tendsto_canonLaw_lt_centredSup`). -/
-theorem IsDonsker.eventually_canonLaw_centredPartialSum_le {𝓕 : Set (𝒳 → ℝ)}
+envelope `‖f − Pf‖_𝓕` (`IsDonsker.tendsto_canonLaw_lt_centeredSup`). -/
+theorem IsDonsker.eventually_canonLaw_centeredPartialSum_le {𝓕 : Set (𝒳 → ℝ)}
     (hD : IsDonsker P 𝓕) (hFm : ∀ f ∈ 𝓕, Measurable f) {ε η : ℝ} (hε : 0 < ε) (hη : 0 < η) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ᶠ n : ℕ in atTop, canonLaw P {ω | ∃ k ≤ n, ∃ f ∈ 𝓕, ∃ g ∈ 𝓕,
-      Var[f - g; P] < δ ∧ ε * √(n : ℝ) < |centredPartialSum P (f - g) ω k|} ≤
+      Var[f - g; P] < δ ∧ ε * √(n : ℝ) < |centeredPartialSum P (f - g) ω k|} ≤
       ENNReal.ofReal η := by
   have hf2 : ∀ f ∈ 𝓕, MemLp f 2 P := fun f hf => hD.memLp_two hf (hFm f hf)
   have hint : ∀ f ∈ 𝓕, Integrable f P := fun f hf => (hf2 f hf).integrable one_le_two
@@ -361,7 +361,7 @@ theorem IsDonsker.eventually_canonLaw_centredPartialSum_le {𝓕 : Set (𝒳 →
   set 𝓗 : Set (𝒳 → ℝ) := {h | ∃ f ∈ 𝓕, ∃ g ∈ 𝓕, Var[f - g; P] < δ ∧ f - g = h} with h𝓗def
   set φ : 𝒳 → 𝓗 → ℝ := fun x h => (h : 𝒳 → ℝ) x - ∫ z, (h : 𝒳 → ℝ) z ∂P with hφdef
   have hsumφ : ∀ (ω : ℕ → 𝒳) (k : ℕ) (h : 𝓗),
-      ∑ i ∈ range k, φ (ω i) h = centredPartialSum P h ω k := fun _ _ _ => rfl
+      ∑ i ∈ range k, φ (ω i) h = centeredPartialSum P h ω k := fun _ _ _ => rfl
   -- the events of `𝔾ₙ` over `𝓗`
   have hG : ∀ {δ' : ℝ}, δ ≤ δ' → ∀ m : ℕ, {ω : ℕ → 𝒳 | ENNReal.ofReal (ε / 2 * √(m : ℝ)) <
       supNorm (∑ i ∈ range m, φ (ω i))} ⊆ {ω | ∃ f ∈ 𝓕, ∃ g ∈ 𝓕, Var[f - g; P] < δ' ∧
@@ -374,9 +374,9 @@ theorem IsDonsker.eventually_canonLaw_centredPartialSum_le {𝓕 : Set (𝒳 →
     refine ⟨f, hf, g, hg, hv.trans_le hδ', ?_⟩
     rcases Nat.eq_zero_or_pos m with h0 | hpos
     · subst h0
-      simp [centredPartialSum] at hh
+      simp [centeredPartialSum] at hh
     have hsm : 0 < √(m : ℝ) := Real.sqrt_pos.2 (by exact_mod_cast hpos)
-    have := empProc_eq_centredPartialSum P (f - g) ω m
+    have := empProc_eq_centeredPartialSum P (f - g) ω m
     show ε / 2 < |empProc P (f - g) (fun i : Fin m => ω i)|
     rw [this, abs_mul, abs_inv, abs_of_pos hsm, inv_mul_eq_div, lt_div_iff₀ hsm]
     exact hh
@@ -387,7 +387,7 @@ theorem IsDonsker.eventually_canonLaw_centredPartialSum_le {𝓕 : Set (𝒳 →
       supNorm (∑ i ∈ range m, φ (ω i))} ≤ 2⁻¹ :=
     hev2.mono fun n hn => (measure_mono (hG (min_le_right _ _) n)).trans hn
   -- the envelope
-  have hφle : ∀ x, supNorm (φ x) ≤ 2 * centredSup P 𝓕 x := by
+  have hφle : ∀ x, supNorm (φ x) ≤ 2 * centeredSup P 𝓕 x := by
     intro x
     refine iSup_le fun h => ?_
     obtain ⟨f, hf, g, hg, -, hfg⟩ := h.2
@@ -395,18 +395,18 @@ theorem IsDonsker.eventually_canonLaw_centredPartialSum_le {𝓕 : Set (𝒳 →
       simp only [hφdef, ← hfg, Pi.sub_apply, integral_sub (hint f hf) (hint g hg)]
       ring
     rw [he, two_mul]
-    exact (eNorm_sub_le).trans (add_le_add (enorm_sub_integral_le_centredSup hf x)
-      (enorm_sub_integral_le_centredSup hg x))
+    exact (eNorm_sub_le).trans (add_le_add (enorm_sub_integral_le_centeredSup hf x)
+      (enorm_sub_integral_le_centeredSup hg x))
   have htail : Tendsto (fun t : ℝ => canonLaw P {ω | ENNReal.ofReal t < supNorm (φ (ω 0))})
       atTop (𝓝 0) := by
-    have h := hD.tendsto_canonLaw_lt_centredSup.comp (tendsto_id.atTop_div_const two_pos)
+    have h := hD.tendsto_canonLaw_lt_centeredSup.comp (tendsto_id.atTop_div_const two_pos)
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds h
       (Eventually.of_forall fun _ => zero_le) ?_
     filter_upwards [eventually_ge_atTop 0] with t ht
     refine measure_mono ?_
     intro ω hω
     change ENNReal.ofReal t < supNorm (φ (ω 0)) at hω
-    show ENNReal.ofReal (t / 2) < centredSup P 𝓕 (ω 0)
+    show ENNReal.ofReal (t / 2) < centeredSup P 𝓕 (ω 0)
     by_contra hle
     rw [not_lt] at hle
     have h2 : 2 * ENNReal.ofReal (t / 2) = ENNReal.ofReal t := by
@@ -428,17 +428,17 @@ theorem IsDonsker.eventually_canonLaw_centredPartialSum_le {𝓕 : Set (𝒳 →
 
 end FunctionDirection
 
-/-! ### The sequential empirical process of a class with pointwise finite centred supremum -/
+/-! ### The sequential empirical process of a class with pointwise finite centered supremum -/
 
 section Process
 
 omit [IsProbabilityMeasure P] in
-theorem abs_seqEmpProc_le {𝓕 : Set (𝒳 → ℝ)} (hB : IsPointwiseCentredBounded P 𝓕) (n : ℕ)
+theorem abs_seqEmpProc_le {𝓕 : Set (𝒳 → ℝ)} (hB : IsPointwiseCenteredBounded P 𝓕) (n : ℕ)
     (x : ℕ → 𝒳) {s : ℝ} (hs : s ≤ 1) (f : 𝓕) :
     |seqEmpProc P n x s f| ≤ (√(n : ℝ))⁻¹ * ∑ i ∈ range n, max (hB (x i)).choose 0 := by
   rw [seqEmpProc, abs_mul, abs_of_nonneg (inv_nonneg.2 (Real.sqrt_nonneg _))]
   refine mul_le_mul_of_nonneg_left ?_ (inv_nonneg.2 (Real.sqrt_nonneg _))
-  calc |centredPartialSum P f x ⌊(n : ℝ) * s⌋₊|
+  calc |centeredPartialSum P f x ⌊(n : ℝ) * s⌋₊|
       ≤ ∑ i ∈ range ⌊(n : ℝ) * s⌋₊, |(f : 𝒳 → ℝ) (x i) - ∫ z, (f : 𝒳 → ℝ) z ∂P| :=
         Finset.abs_sum_le_sum_abs _ _
     _ ≤ ∑ i ∈ range ⌊(n : ℝ) * s⌋₊, max (hB (x i)).choose 0 :=
@@ -450,11 +450,11 @@ theorem abs_seqEmpProc_le {𝓕 : Set (𝒳 → ℝ)} (hB : IsPointwiseCentredBo
 
 /-- **The sequential empirical process as an element of `ℓ^∞([0, 1] × 𝓕)`** (van der Vaart and
 Wellner (2023), §2.12.1, p. 316), for any class with `sup_f |f(x) − Pf| < ∞` for every `x`
-(`IsPointwiseCentredBounded`, the standing assumption of p. 130, part of the definition of a
+(`IsPointwiseCenteredBounded`, the standing assumption of p. 130, part of the definition of a
 Donsker class): `ℤₙ(s, f) = n^{-1/2} ∑_{i < ⌊ns⌋} (f(xᵢ) − Pf)`. No envelope is needed, unlike
 `seqEmpProcLInf`. -/
 noncomputable def seqEmpProcLInfOf (P : Measure 𝒳) {𝓕 : Set (𝒳 → ℝ)}
-    (hB : IsPointwiseCentredBounded P 𝓕) (n : ℕ) (x : ℕ → 𝒳) :
+    (hB : IsPointwiseCenteredBounded P 𝓕) (n : ℕ) (x : ℕ → 𝒳) :
     LInf (Set.Icc (0 : ℝ) 1 × 𝓕) :=
   ⟨fun p => seqEmpProc P n x p.1 p.2, memℓp_infty_iff.2
     ⟨(√(n : ℝ))⁻¹ * ∑ i ∈ range n, max (hB (x i)).choose 0, by
@@ -463,14 +463,14 @@ noncomputable def seqEmpProcLInfOf (P : Measure 𝒳) {𝓕 : Set (𝒳 → ℝ)
 
 omit [IsProbabilityMeasure P] in
 @[simp]
-theorem seqEmpProcLInfOf_apply {𝓕 : Set (𝒳 → ℝ)} (hB : IsPointwiseCentredBounded P 𝓕)
+theorem seqEmpProcLInfOf_apply {𝓕 : Set (𝒳 → ℝ)} (hB : IsPointwiseCenteredBounded P 𝓕)
     (n : ℕ) (x : ℕ → 𝒳) (p : Set.Icc (0 : ℝ) 1 × 𝓕) :
     seqEmpProcLInfOf P hB n x p = seqEmpProc P n x p.1 p.2 := rfl
 
 omit [IsProbabilityMeasure P] in
 /-- With an integrable envelope, `seqEmpProcLInfOf` is the library's `seqEmpProcLInf`. -/
 theorem seqEmpProcLInfOf_eq_seqEmpProcLInf {𝓕 : Set (𝒳 → ℝ)}
-    (hB : IsPointwiseCentredBounded P 𝓕) {G : 𝒳 → ℝ} (hGi : Integrable G P)
+    (hB : IsPointwiseCenteredBounded P 𝓕) {G : 𝒳 → ℝ} (hGi : Integrable G P)
     (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) (n : ℕ) (x : ℕ → 𝒳) :
     seqEmpProcLInfOf P hB n x = seqEmpProcLInf P hGi hG n x := by
   ext p
@@ -479,7 +479,7 @@ theorem seqEmpProcLInfOf_eq_seqEmpProcLInf {𝓕 : Set (𝒳 → ℝ)}
 omit [IsProbabilityMeasure P] in
 /-- `ℤₙ(1, ·) = 𝔾ₙ` as elements of `ℓ^∞(𝓕)` (p. 316). -/
 theorem restrictOneLInf_seqEmpProcLInfOf {𝓕 : Set (𝒳 → ℝ)}
-    (hB : IsPointwiseCentredBounded P 𝓕) (n : ℕ) (x : ℕ → 𝒳) :
+    (hB : IsPointwiseCenteredBounded P 𝓕) (n : ℕ) (x : ℕ → 𝒳) :
     restrictOneLInf (seqEmpProcLInfOf P hB n x) = empProcLInfOf P hB (fun i : Fin n => x i) := by
   ext f
   rw [restrictOneLInf_apply, seqEmpProcLInfOf_apply, empProcLInfOf_apply]
@@ -491,7 +491,7 @@ and the sequential empirical process `ℤₙ` on `(𝒳^∞, P^∞)` converges w
 `ℓ^∞([0, 1] × 𝓕)` (Definition 1.3.3, outer expectations) to a tight Borel probability
 measure. -/
 def IsFunctionalDonsker (P : Measure 𝒳) [IsProbabilityMeasure P] (𝓕 : Set (𝒳 → ℝ)) : Prop :=
-  ∃ hB : IsPointwiseCentredBounded P 𝓕, ∃ ν : Measure (LInf (Set.Icc (0 : ℝ) 1 × 𝓕)),
+  ∃ hB : IsPointwiseCenteredBounded P 𝓕, ∃ ν : Measure (LInf (Set.Icc (0 : ℝ) 1 × 𝓕)),
     IsProbabilityMeasure ν ∧
     (∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf (Set.Icc (0 : ℝ) 1 × 𝓕)), IsCompact K ∧
       ENNReal.ofReal (1 - ε) ≤ ν K) ∧
@@ -520,10 +520,10 @@ end Process
 section Assembly
 
 /-- **Marginal convergence of `ℤₙ`** (p. 317) for a class of measurable square-integrable
-functions with pointwise finite centred supremum: the marginals converge to the centred Gaussian
+functions with pointwise finite centered supremum: the marginals converge to the centered Gaussian
 laws with the Kiefer–Müller covariance `(s ∧ t)(Pfg − PfPg)`. -/
 theorem weakConv_coordVec_seqEmpProcLInfOf {𝓕 : Set (𝒳 → ℝ)}
-    (hB : IsPointwiseCentredBounded P 𝓕) (hFm : ∀ f ∈ 𝓕, Measurable f)
+    (hB : IsPointwiseCenteredBounded P 𝓕) (hFm : ∀ f ∈ 𝓕, Measurable f)
     (hf2 : ∀ f ∈ 𝓕, MemLp f 2 P) (k : ℕ) (c : Fin k → Set.Icc (0 : ℝ) 1 × 𝓕) :
     WeakConv (fun _ : ℕ => canonLaw P)
       (fun n ω => coordVec c (seqEmpProcLInfOf P hB n (fun i => canonSample i ω))) atTop
@@ -569,13 +569,13 @@ the partial-sum modulus in outer probability (both in the variance form): the ce
 oscillation of `ℤₙ` is at most twice the partial-sum modulus plus the time increments of
 `ℤₙ(·, g_l)` within a block, as in (2.12.2). -/
 theorem partitionCondition_seqEmpProcLInfOf {𝓕 : Set (𝒳 → ℝ)}
-    (hB : IsPointwiseCentredBounded P 𝓕) (hFm : ∀ f ∈ 𝓕, Measurable f)
+    (hB : IsPointwiseCenteredBounded P 𝓕) (hFm : ∀ f ∈ 𝓕, Measurable f)
     (hf2 : ∀ f ∈ 𝓕, MemLp f 2 P)
     (hnet : ∀ ε : ℝ, 0 < ε → ∃ S : Finset (𝒳 → ℝ), (S : Set (𝒳 → ℝ)) ⊆ 𝓕 ∧
       ∀ f ∈ 𝓕, ∃ g ∈ S, Var[f - g; P] < ε)
     (hmod : ∀ ε η : ℝ, 0 < ε → 0 < η → ∃ δ : ℝ, 0 < δ ∧ ∀ᶠ n : ℕ in atTop,
       canonLaw P {ω | ∃ k ≤ n, ∃ f ∈ 𝓕, ∃ g ∈ 𝓕, Var[f - g; P] < δ ∧
-        ε * √(n : ℝ) < |centredPartialSum P (f - g) ω k|} ≤ ENNReal.ofReal η) :
+        ε * √(n : ℝ) < |centeredPartialSum P (f - g) ω k|} ≤ ENNReal.ofReal η) :
     PartitionCondition (fun _ : ℕ => canonLaw P)
       (fun n ω => seqEmpProcLInfOf P hB n (fun i => canonSample i ω)) atTop := by
   classical
@@ -587,9 +587,9 @@ theorem partitionCondition_seqEmpProcLInfOf {𝓕 : Set (𝒳 → ℝ)}
   have hblk : ∀ g ∈ S, ∃ K₀ : ℕ, ∀ K, K₀ ≤ K → 0 < K ∧ ∀ n, K ≤ n → canonLaw P {ω | ∃ j < K,
       ∃ p ∈ Icc (n * j / K) (min n (n * (j + 1) / K)),
       ∃ q ∈ Icc (n * j / K) (min n (n * (j + 1) / K)),
-        ε / 3 * √(n : ℝ) < |centredPartialSum P g (fun i => canonSample i ω) p -
-          centredPartialSum P g (fun i => canonSample i ω) q|} ≤ ENNReal.ofReal η' :=
-    fun g hg => exists_blocks_centredPartialSum measurable_canonSample (iIndepFun_canonSample P)
+        ε / 3 * √(n : ℝ) < |centeredPartialSum P g (fun i => canonSample i ω) p -
+          centeredPartialSum P g (fun i => canonSample i ω) q|} ≤ ENNReal.ofReal η' :=
+    fun g hg => exists_blocks_centeredPartialSum measurable_canonSample (iIndepFun_canonSample P)
       (map_canonSample P) (hFm g (hS𝓕 hg)) (hf2 g (hS𝓕 hg)) (by positivity) hη'
   choose! K₀ hK₀ using hblk
   set K : ℕ := S.sup K₀ + 1 with hKdef
@@ -615,11 +615,11 @@ theorem partitionCondition_seqEmpProcLInfOf {𝓕 : Set (𝒳 → ℝ)}
       have hincl : {ω | OscEvent (fun r => cell (finProdFinEquiv.symm r)) ε
           (seqEmpProcLInfOf P hB n (fun i => canonSample i ω))} ⊆
           {ω | ∃ k ≤ n, ∃ f ∈ 𝓕, ∃ g ∈ 𝓕, Var[f - g; P] < δ ∧
-            ε / 3 * √(n : ℝ) < |centredPartialSum P (f - g) ω k|} ∪
+            ε / 3 * √(n : ℝ) < |centeredPartialSum P (f - g) ω k|} ∪
           ⋃ g ∈ S, {ω | ∃ j < K, ∃ p ∈ Icc (n * j / K) (min n (n * (j + 1) / K)),
             ∃ q ∈ Icc (n * j / K) (min n (n * (j + 1) / K)),
-              ε / 3 * √(n : ℝ) < |centredPartialSum P g (fun i => canonSample i ω) p -
-                centredPartialSum P g (fun i => canonSample i ω) q|} := by
+              ε / 3 * √(n : ℝ) < |centeredPartialSum P g (fun i => canonSample i ω) p -
+                centeredPartialSum P g (fun i => canonSample i ω) q|} := by
         rintro ω ⟨r, t1, ht1, t2, ht2, hgt⟩
         set x : ℕ → 𝒳 := fun i => canonSample i ω with hxdef
         set g : 𝒳 → ℝ := ((e.symm (finProdFinEquiv.symm r).2 : S) : 𝒳 → ℝ) with hgdef
@@ -635,12 +635,12 @@ theorem partitionCondition_seqEmpProcLInfOf {𝓕 : Set (𝒳 → ℝ)}
         have hpn : p ≤ n := natFloor_mul_le t1.1.2.2
         have hqn : q ≤ n := natFloor_mul_le t2.1.2.2
         have hdec : seqEmpProcLInfOf P hB n x t1 - seqEmpProcLInfOf P hB n x t2 =
-            (√(n : ℝ))⁻¹ * centredPartialSum P ((t1.2 : 𝒳 → ℝ) - g) x p +
-            (√(n : ℝ))⁻¹ * (centredPartialSum P g x p - centredPartialSum P g x q) +
-            -((√(n : ℝ))⁻¹ * centredPartialSum P ((t2.2 : 𝒳 → ℝ) - g) x q) := by
+            (√(n : ℝ))⁻¹ * centeredPartialSum P ((t1.2 : 𝒳 → ℝ) - g) x p +
+            (√(n : ℝ))⁻¹ * (centeredPartialSum P g x p - centeredPartialSum P g x q) +
+            -((√(n : ℝ))⁻¹ * centeredPartialSum P ((t2.2 : 𝒳 → ℝ) - g) x q) := by
           simp only [seqEmpProcLInfOf_apply, seqEmpProc]
-          rw [centredPartialSum_sub (hint _ t1.2.2) (hint g hg𝓕),
-            centredPartialSum_sub (hint _ t2.2.2) (hint g hg𝓕)]
+          rw [centeredPartialSum_sub (hint _ t1.2.2) (hint g hg𝓕),
+            centeredPartialSum_sub (hint _ t2.2.2) (hint g hg𝓕)]
           ring
         change ε < |seqEmpProcLInfOf P hB n x t1 - seqEmpProcLInfOf P hB n x t2| at hgt
         rw [hdec] at hgt
@@ -656,11 +656,11 @@ theorem partitionCondition_seqEmpProcLInfOf {𝓕 : Set (𝒳 → ℝ)}
         · rw [abs_neg, habs, lt_div_iff₀ hsn] at h
           exact Or.inl ⟨q, hqn, _, t2.2.2, g, hg𝓕, hd2, h⟩
       calc canonLaw P _ ≤ canonLaw P ({ω | ∃ k ≤ n, ∃ f ∈ 𝓕, ∃ g ∈ 𝓕, Var[f - g; P] < δ ∧
-            ε / 3 * √(n : ℝ) < |centredPartialSum P (f - g) ω k|} ∪
+            ε / 3 * √(n : ℝ) < |centeredPartialSum P (f - g) ω k|} ∪
           ⋃ g ∈ S, {ω | ∃ j < K, ∃ p ∈ Icc (n * j / K) (min n (n * (j + 1) / K)),
             ∃ q ∈ Icc (n * j / K) (min n (n * (j + 1) / K)),
-              ε / 3 * √(n : ℝ) < |centredPartialSum P g (fun i => canonSample i ω) p -
-                centredPartialSum P g (fun i => canonSample i ω) q|}) := measure_mono hincl
+              ε / 3 * √(n : ℝ) < |centeredPartialSum P g (fun i => canonSample i ω) p -
+                centeredPartialSum P g (fun i => canonSample i ω) q|}) := measure_mono hincl
         _ ≤ ENNReal.ofReal (η / 4) + ∑ _g ∈ S, ENNReal.ofReal η' := by
             refine (measure_union_le _ _).trans (add_le_add hnA ?_)
             refine (measure_biUnion_finset_le _ _).trans (Finset.sum_le_sum fun g hg => ?_)
@@ -689,22 +689,22 @@ pp. 317–318), for an arbitrary `P`-Donsker class `𝓕` of measurable function
 book's definition, p. 130), on the canonical space `(𝒳^∞, P^∞)`. The sequential empirical
 process `ℤₙ(s, f) = n^{-1/2} ∑_{i < ⌊ns⌋} (f(Xᵢ) − Pf)` converges weakly in
 `ℓ^∞([0, 1] × 𝓕)` to a tight Borel probability measure, the law of the Kiefer–Müller process:
-its marginals are centred Gaussian with covariance `(s ∧ t)(Pfg − PfPg)` (`kieferMullerCov`).
+its marginals are centered Gaussian with covariance `(s ∧ t)(Pfg − PfPg)` (`kieferMullerCov`).
 
 No pointwise separability, envelope, bound on the means or square integrability is assumed:
 `𝓕 ⊆ L₂(P)` follows from the Donsker property (`IsDonsker.memLp_two`), and pointwise
 finiteness `sup_f |f(x) − Pf| < ∞` (part of `IsDonsker`) bounds the paths
 (`seqEmpProcLInfOf`). The proof is the book's: (2.12.2) with the `ρ_P`-semimetric
 (`IsDonsker.variance_net_and_equicontinuous`, Theorem 1.5.7), Ottaviani's inequality for outer
-probabilities for the `𝓕`-modulus (`IsDonsker.eventually_canonLaw_centredPartialSum_le`), and the
-time increments of finitely many real partial-sum processes (`exists_blocks_centredPartialSum`,
+probabilities for the `𝓕`-modulus (`IsDonsker.eventually_canonLaw_centeredPartialSum_le`), and the
+time increments of finitely many real partial-sum processes (`exists_blocks_centeredPartialSum`,
 which replaces the book's appeal to the moments of the Brownian bridge), assembled through
 Theorem 1.5.6 and Theorem 1.5.4 instead of the addendum of Theorem 1.5.7. As in the book's
 statement the members are measurable (used for the marginals and for `𝓕 ⊆ L₂(P)`). The class
 is assumed nonempty (Theorem 1.5.4 in the library needs a nonempty index set); the empty class
 is `isFunctionalDonsker_of_isEmpty`. -/
 theorem IsDonsker.exists_weakConv_seqEmpProcLInfOf {𝓕 : Set (𝒳 → ℝ)} [Nonempty 𝓕]
-    (hD : IsDonsker P 𝓕) (hFm : ∀ f ∈ 𝓕, Measurable f) (hB : IsPointwiseCentredBounded P 𝓕) :
+    (hD : IsDonsker P 𝓕) (hFm : ∀ f ∈ 𝓕, Measurable f) (hB : IsPointwiseCenteredBounded P 𝓕) :
     ∃ ν : Measure (LInf (Set.Icc (0 : ℝ) 1 × 𝓕)), IsProbabilityMeasure ν ∧
       (∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf (Set.Icc (0 : ℝ) 1 × 𝓕)), IsCompact K ∧
         ENNReal.ofReal (1 - ε) ≤ ν K) ∧
@@ -721,8 +721,8 @@ theorem IsDonsker.exists_weakConv_seqEmpProcLInfOf {𝓕 : Set (𝒳 → ℝ)} [
     asymptoticallyTight_apply_of_weakConv t (hmarg 1 ![t])
   have hmod : ∀ ε η : ℝ, 0 < ε → 0 < η → ∃ δ : ℝ, 0 < δ ∧ ∀ᶠ n : ℕ in atTop,
       canonLaw P {ω | ∃ k ≤ n, ∃ f ∈ 𝓕, ∃ g ∈ 𝓕, Var[f - g; P] < δ ∧
-        ε * √(n : ℝ) < |centredPartialSum P (f - g) ω k|} ≤ ENNReal.ofReal η :=
-    fun ε η hε hη => hD.eventually_canonLaw_centredPartialSum_le hFm hε hη
+        ε * √(n : ℝ) < |centeredPartialSum P (f - g) ω k|} ≤ ENNReal.ofReal η :=
+    fun ε η hε hη => hD.eventually_canonLaw_centeredPartialSum_le hFm hε hη
   have htight := asymptoticallyTight_of_partition hcoord
     (partitionCondition_seqEmpProcLInfOf hB hFm hf2
       (hD.variance_net_and_equicontinuous hFm hf2).1 hmod)
@@ -734,7 +734,7 @@ theorem IsDonsker.exists_weakConv_seqEmpProcLInfOf {𝓕 : Set (𝒳 → ℝ)} [
 /-- The empty class is functionally Donsker: `ℓ^∞([0, 1] × ∅) = {0}`. -/
 theorem isFunctionalDonsker_of_isEmpty {𝓕 : Set (𝒳 → ℝ)} (h𝓕 : IsEmpty 𝓕) :
     IsFunctionalDonsker P 𝓕 := by
-  have hB : IsPointwiseCentredBounded P 𝓕 := fun x => ⟨0, by
+  have hB : IsPointwiseCenteredBounded P 𝓕 := fun x => ⟨0, by
     rintro _ ⟨f, rfl⟩
     exact h𝓕.elim f⟩
   have hsub : Subsingleton (LInf (Set.Icc (0 : ℝ) 1 × 𝓕)) := ⟨fun z w => by
@@ -788,7 +788,7 @@ theorem IsDonskerL2.exists_weakConv_seqEmpProcLInf_of_integrable {𝓕 : Set (�
       ∀ k (c : Fin k → Set.Icc (0 : ℝ) 1 × 𝓕) (b : EuclideanSpace ℝ (Fin k) →ᵇ ℝ),
         ∫ z, b (coordVec c z) ∂ν = ∫ v, b v ∂(multivariateGaussian 0
           (Matrix.of fun j l => kieferMullerCov P (c j).1 (c l).1 (c j).2 (c l).2)) := by
-  have hB := isPointwiseCentredBounded_of_envelope hGi hG
+  have hB := isPointwiseCenteredBounded_of_envelope hGi hG
   obtain ⟨ν, hν, hνt, hw, hm⟩ :=
     (hD.isDonsker hFm hGi hG).exists_weakConv_seqEmpProcLInfOf hFm hB
   refine ⟨ν, hν, hνt, ?_, hm⟩

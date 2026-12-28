@@ -11,7 +11,7 @@ import Mathlib.MeasureTheory.Function.ConditionalExpectation.Real
 # Conditioning on independent data, linear functionals, and Bernstein for means
 
 General tools used by the high-dimensional bootstrap
-(`EmpiricalProcess.Literature.HighDimBootstrap`); none is specific to that source.
+(`EmpiricalProcess.GaussianApproximation.Bootstrap`); none is specific to that source.
 
 ## Main results
 
@@ -20,7 +20,7 @@ General tools used by the high-dimensional bootstrap
   forms `measure_inter_eq_setLIntegral_of_indepFun`,
   `measureReal_inter_eq_setIntegral_of_indepFun`).
 * `strongDual_apply_eq_sum`, `variance_map_strongDual`, `integral_strongDual_eq_zero`: a
-  continuous linear functional on `ℝᵖ` is `x ↦ ∑ⱼ cⱼ xⱼ`; for centred square-integrable `U`,
+  continuous linear functional on `ℝᵖ` is `x ↦ ∑ⱼ cⱼ xⱼ`; for centered square-integrable `U`,
   `Var L(U) = ∑ⱼₖ cⱼ cₖ E UⱼUₖ`.
 * `measure_lt_abs_mean_sub_le`: Bernstein's inequality (van der Vaart and Wellner,
   Lemma 2.2.10, `measure_lt_abs_sum_sub_integral_le`) restated for the mean
@@ -119,7 +119,7 @@ lemma strongDual_apply_eq_sum (L : StrongDual ℝ (Fin p → ℝ)) (x : Fin p �
   simp only [map_sum, map_smul, smul_eq_mul]
   exact Finset.sum_congr rfl fun j _ => mul_comm _ _
 
-/-- For a vector `U` with square-integrable centred coordinates,
+/-- For a vector `U` with square-integrable centered coordinates,
 `Var L(U) = ∑ⱼₖ cⱼ cₖ E UⱼUₖ` with `cⱼ = L(eⱼ)`. -/
 lemma variance_map_strongDual {U : Ω → Fin p → ℝ} (hU : AEMeasurable U P)
     (hm : ∀ j, MemLp (fun ω => U ω j) 2 P) (h0 : ∀ j, ∫ ω, U ω j ∂P = 0)

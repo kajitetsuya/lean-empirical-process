@@ -17,7 +17,8 @@ van der Vaart and Wellner (2023), §2.6.6, Lemma 2.6.19, pp. 213–214.
 * (vii) `IsVCClass.prod`: products `C × D`.
 
 Part (vi), the sequential closure under pointwise convergence of indicators, is in
-`EmpiricalProcess/VC/Permanence2.lean` (`vcDim_seqClosure_indicator`, `vcDim_closure_indicator`).
+`EmpiricalProcess/VC/PermanenceClosure.lean` (`vcDim_seqClosure_indicator`,
+`vcDim_closure_indicator`).
 -/
 
 namespace EmpiricalProcess

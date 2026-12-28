@@ -11,7 +11,7 @@ van der Vaart and Wellner, *Weak Convergence and Empirical Processes*, 2nd ed. (
 Example 3.10.20 (Nelson–Aalen, pp. 529–530), the identity `1 − F = φ(−Λ)` of §3.10.5.5
 (p. 539) and Example 3.10.33 (Kaplan–Meier, p. 540). The limit theorems of
 `Statistics/DeltaMethodExamplesCLT.lean` and `Statistics/KaplanMeierLimit.lean` hold for any law
-`P` of the observation `(Z, Δ)` and are centred at `φ(−Λ)`, `Λ` the Nelson–Aalen map of the
+`P` of the observation `(Z, Δ)` and are centered at `φ(−Λ)`, `Λ` the Nelson–Aalen map of the
 population pair `(H^{uc}, H̄)`. Here `P` is specialized to the independent censoring model, `Λ` is
 identified with the cumulative hazard of the event-time law, and `φ(−Λ)` with its survival
 function, so that the Kaplan–Meier limit theorem is restated with centring `1 − F` and the
@@ -405,7 +405,7 @@ observations `(Z_i, Δ_i) = (T_i ∧ C_i, 1{T_i ≤ C_i})` with `T_i ∼ F` and 
 the Kaplan–Meier estimator `Ŝ_n = φ(−Λ̂_n)` of the pair stopped at `τ` satisfies
 `√n(Ŝ_n − (1 − F(· ∧ τ))) ⇝ φ'_{−Λ_F}(−Λ'(Z))` in `ℓ^∞(ℝ)`, `Z ∼ L` the limit of the input,
 `Λ_F` the cumulative hazard of `F` stopped at `τ`; the finite-dimensional laws of the limit are
-centred normal with the Greenwood covariance
+centered normal with the Greenwood covariance
 `(1 − F(s ∧ τ)) (1 − F(t ∧ τ)) ∫_{(−∞, s ∧ t ∧ τ]} dF / ((1 − F) (1 − F_−) (1 − G_−))`
 (with `1/0 = 0`). -/
 theorem weakConv_kaplanMeier_censLaw_marginals [MeasurableSpace (LInf ℝ × LInf ℝ)]

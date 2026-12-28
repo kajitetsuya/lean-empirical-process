@@ -83,7 +83,7 @@ convergence through restrictions).
   `EmpiricalProcess.Weak.SkorokhodHalfLinePolish` in embedding form (`continuous_taperRestrict`,
   `isInducing_taperRestrictAll`, with the shifted taper `g_{m−1}` and `m ∈ ℕ`); its form "for
   every `T` in an arbitrary sequence `Tᵢ ↑ ∞`, and then for every `T ≥ 1`", with the book's
-  `g_T`, is in `EmpiricalProcess.Weak.SkorokhodHalfLineMore`
+  `g_T`, is in `EmpiricalProcess.Weak.SkorokhodHalfLineCounterexamples`
   (`SkorokhodHalfLine.tendsto_iff_endTaperRestrict`).
 * The "only if" half of Problem 1.14.18 (discontinuity of the restriction at paths that jump at
   the endpoint) is in `EmpiricalProcess.Weak.SkorokhodHalfLineTimeChange`.
@@ -95,7 +95,8 @@ convergence through restrictions).
   Theorem 1.14.17 in `EmpiricalProcess.Weak.SkorokhodHalfLineCriteria`, and Theorem 1.14.18 and
   Corollary 1.14.19 without end point conditions, under an additional bound on
   `sup_{t ≤ T} ‖X(t)‖`, in `EmpiricalProcess.Weak.SkorokhodHalfLineStoppingCriteria`, and in
-  the book's forms, without that bound, in `EmpiricalProcess.Weak.SkorokhodHalfLineStoppingBook`.
+  the book's forms, without that bound, in
+  `EmpiricalProcess.Weak.SkorokhodHalfLineStoppingTightness`.
 -/
 
 namespace EmpiricalProcess

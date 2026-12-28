@@ -132,7 +132,7 @@ theorem measurePreserving_prodToEuclidean_translate (c : ℝ × ℝ) :
     exact (PiLp.volume_preserving_toLp (Fin 2)).comp (volume_preserving_finTwoArrow ℝ).symm
   exact h1.comp (measurePreserving_add_left volume (-c))
 
-/-- The square `[a, a + s] × [b, b + s]`, centred at `c = (a + s/2, b + s/2)`, lies in the
+/-- The square `[a, a + s] × [b, b + s]`, centered at `c = (a + s/2, b + s/2)`, lies in the
 Euclidean ball of radius `s`. -/
 theorem norm_prodToEuclidean_translate_le {a b s : ℝ} (hs : 0 ≤ s) {z : ℝ × ℝ}
     (hz : z ∈ Icc a (a + s) ×ˢ Icc b (b + s)) :
@@ -164,7 +164,7 @@ has a finite bracketing number with
 `d = 2` and `L₂`, i.e. `η^{−1}`.
 
 Proof: on `X`, `1_{C ∩ X} = 1_X (1_K ∘ φ)` for the compact convex set `K = φ(C ∩ [a, a + s] ×
-[b, b + s])` of the Euclidean ball of radius `s`, `φ` the measure-preserving chart centred at the
+[b, b + s])` of the Euclidean ball of radius `s`, `φ` the measure-preserving chart centered at the
 middle of the square; brackets of `{1_K}` in `L₂(φ_*(P|_X))`, whose measure is at most `κ λ`,
 are Corollary 2.7.13 with Bronštein's Lemma 2.7.12 (`lpBracketingNumber_convexBodies_le_sharp`),
 and they pull back to brackets of the same size (`lpBracketingNumber_comp_le`,

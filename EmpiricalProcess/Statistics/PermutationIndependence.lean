@@ -16,20 +16,20 @@ permutation empirical measure is `ℍ̃ₙ = n⁻¹ ∑ᵢ δ_{(Xᵢ, Y_{σ i})}
 process is `Z̃ₙ(f, g) = √n (ℍ̃ₙ − ℙₙ × ℚₙ)(f × g)` (`permIndepProc`). Problem 3.9.1 asserts that
 if `𝓕 × 𝓖` is `H`-Donsker, then the finite-dimensional distributions of `Z̃ₙ` converge, given
 `H^∞`-almost every sequence of pairs, to those of `ℤ_{P×Q}`, the limit of the independence
-process under the product `P × Q`; its marginal at `(f₁ × g₁, …, f_d × g_d)` is the centred
+process under the product `P × Q`; its marginal at `(f₁ × g₁, …, f_d × g_d)` is the centered
 normal law with covariance `(P fₖ fₗ − P fₖ P fₗ)(Q gₖ gₗ − Q gₖ Q gₗ)` (p. 514), i.e. the law of
-`𝔾_{P×Q}` at the centred products `(fₖ − P fₖ) × (gₖ − Q gₖ)` (`centredProdVec`).
+`𝔾_{P×Q}` at the centered products `(fₖ − P fₖ) × (gₖ − Q gₖ)` (`centeredProdVec`).
 
 ## Main results
 
 * `permIndepProc_eq_rankStat`: `Z̃ₙ(f, g) = n^{-1/2} ∑ᵢ (f(Xᵢ) − ℙₙ f)(g(Y_{σ i}) − ℚₙ g)`, a
   linear rank statistic.
-* `covMatrix_centredProdVec`: the covariance of the limit is
+* `covMatrix_centeredProdVec`: the covariance of the limit is
   `(P fₖ fₗ − P fₖ P fₗ)(Q gₖ gₗ − Q gₖ Q gₗ)` (p. 514).
 * `ae_tendsto_dBL_permIndepLaw`: **Problem 3.9.1**, in the most general form: for any law `H`
   (null hypothesis or not), measurable `fₖ ∈ L₂(P)` and `gₖ ∈ L₂(Q)`, `k < d`, and almost every
   sequence of pairs, the law of `(Z̃ₙ(fₖ, gₖ))_{k<d}` given the data converges in the bounded
-  Lipschitz distance to the centred normal law with covariance `covMatrix_centredProdVec`.
+  Lipschitz distance to the centered normal law with covariance `covMatrix_centeredProdVec`.
 * `ae_tendsto_dBL_permIndepLaw_canon`: the same on the canonical sample space `(𝒳 × 𝒴)^∞`.
 * `ae_tendsto_dBL_permIndepLaw_example`: non-vacuity, with a non-degenerate limit, for a law
   `H` on `ℝ × ℝ` with dependent coordinates and one index pair (`d = 1`).
@@ -102,7 +102,7 @@ noncomputable def permIndepLaw {n d : ℕ} (x : Fin n → 𝒳) (y : Fin n → �
 theorem permIndepProc_eq_rankStat {n : ℕ} (x : Fin n → 𝒳) (y : Fin n → 𝒴) (f : 𝒳 → ℝ)
     (g : 𝒴 → ℝ) (σ : Equiv.Perm (Fin n)) :
     permIndepProc x y f g σ = (√(n : ℝ))⁻¹ *
-      rankStat (centredScores fun i => f (x i)) (centredScores fun i => g (y i)) σ := by
+      rankStat (centeredScores fun i => f (x i)) (centeredScores fun i => g (y i)) σ := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · simp [permIndepProc]
   have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
@@ -114,9 +114,9 @@ theorem permIndepProc_eq_rankStat {n : ℕ} (x : Fin n → 𝒳) (y : Fin n → 
   rw [hsq]
   field_simp
 
-/-- The centred product vector `((fₖ − Pfₖ) × (gₖ − Qgₖ))_{k<d}`, with the means taken under
+/-- The centered product vector `((fₖ − Pfₖ) × (gₖ − Qgₖ))_{k<d}`, with the means taken under
 the marginals of `H`. -/
-noncomputable def centredProdVec [MeasurableSpace 𝒳] [MeasurableSpace 𝒴] {d : ℕ}
+noncomputable def centeredProdVec [MeasurableSpace 𝒳] [MeasurableSpace 𝒴] {d : ℕ}
     (H : Measure (𝒳 × 𝒴)) (f : Fin d → 𝒳 → ℝ) (g : Fin d → 𝒴 → ℝ) (z : 𝒳 × 𝒴) :
     EuclideanSpace ℝ (Fin d) :=
   WithLp.toLp 2 fun k => (f k z.1 - ∫ w, f k w.1 ∂H) * (g k z.2 - ∫ w, g k w.2 ∂H)
@@ -138,11 +138,11 @@ private theorem integral_map_snd_eq (ψ : 𝒴 → ℝ) (hψ : Measurable ψ) :
     ∫ y, ψ y ∂(H.map Prod.snd) = ∫ z, ψ z.2 ∂H :=
   integral_map measurable_snd.aemeasurable hψ.aestronglyMeasurable
 
-/-- The coordinates of the centred product vector are square integrable under `P × Q`. -/
-theorem memLp_centredProdVec (hf : ∀ k, Measurable (f k)) (hg : ∀ k, Measurable (g k))
+/-- The coordinates of the centered product vector are square integrable under `P × Q`. -/
+theorem memLp_centeredProdVec (hf : ∀ k, Measurable (f k)) (hg : ∀ k, Measurable (g k))
     (hf2 : ∀ k, MemLp (fun z : 𝒳 × 𝒴 => f k z.1) 2 H)
     (hg2 : ∀ k, MemLp (fun z : 𝒳 × 𝒴 => g k z.2) 2 H) :
-    MemLp (centredProdVec H f g) 2 ((H.map Prod.fst).prod (H.map Prod.snd)) := by
+    MemLp (centeredProdVec H f g) 2 ((H.map Prod.fst).prod (H.map Prod.snd)) := by
   refine MemLp.of_eval_piLp fun k => ?_
   have hmf : Measurable fun x : 𝒳 => f k x - ∫ w, f k w.1 ∂H := (hf k).sub_const _
   have hmg : Measurable fun y : 𝒴 => g k y - ∫ w, g k w.2 ∂H := (hg k).sub_const _
@@ -162,12 +162,12 @@ theorem memLp_centredProdVec (hf : ∀ k, Measurable (f k)) (hg : ∀ k, Measura
   ring
 
 /-- **The covariance of the limit of the permutation independence process** (p. 514): under
-`P × Q`, the centred products have covariances
+`P × Q`, the centered products have covariances
 `(P fₖ fₗ − P fₖ P fₗ)(Q gₖ gₗ − Q gₖ Q gₗ)`. -/
-theorem covMatrix_centredProdVec (hf : ∀ k, Measurable (f k)) (hg : ∀ k, Measurable (g k))
+theorem covMatrix_centeredProdVec (hf : ∀ k, Measurable (f k)) (hg : ∀ k, Measurable (g k))
     (hf2 : ∀ k, MemLp (fun z : 𝒳 × 𝒴 => f k z.1) 2 H)
     (hg2 : ∀ k, MemLp (fun z : 𝒳 × 𝒴 => g k z.2) 2 H) (k l : Fin d) :
-    covMatrix ((H.map Prod.fst).prod (H.map Prod.snd)) (centredProdVec H f g) k l =
+    covMatrix ((H.map Prod.fst).prod (H.map Prod.snd)) (centeredProdVec H f g) k l =
       (∫ z, f k z.1 * f l z.1 ∂H - (∫ z, f k z.1 ∂H) * ∫ z, f l z.1 ∂H) *
         (∫ z, g k z.2 * g l z.2 ∂H - (∫ z, g k z.2 ∂H) * ∫ z, g l z.2 ∂H) := by
   have : IsProbabilityMeasure (H.map Prod.fst) :=
@@ -212,16 +212,16 @@ section Algebra
 variable {n d : ℕ}
 
 /-- `n⁻¹ ∑ᵢ (uᵢ − ū)(wᵢ − w̄) = n⁻¹ ∑ᵢ uᵢ wᵢ − ū w̄`. -/
-theorem inv_mul_sum_centredScores_mul (u w : Fin n → ℝ) :
-    (n : ℝ)⁻¹ * ∑ i, centredScores u i * centredScores w i =
+theorem inv_mul_sum_centeredScores_mul (u w : Fin n → ℝ) :
+    (n : ℝ)⁻¹ * ∑ i, centeredScores u i * centeredScores w i =
       (n : ℝ)⁻¹ * ∑ i, u i * w i - ((n : ℝ)⁻¹ * ∑ i, u i) * ((n : ℝ)⁻¹ * ∑ i, w i) := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · simp
   have hn0 : (n : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
-  have h : ∀ i, centredScores u i * centredScores w i =
+  have h : ∀ i, centeredScores u i * centeredScores w i =
       u i * w i - scoreMean w * u i - scoreMean u * w i + scoreMean u * scoreMean w := by
     intro i
-    simp only [centredScores]
+    simp only [centeredScores]
     ring
   simp only [h, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum,
     Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, scoreMean]
@@ -273,7 +273,7 @@ of the array `c(i, j) = ∑ₖ tₖ (fₖ(xᵢ) − ℙₙ fₖ)(gₖ(yⱼ) − 
 theorem inner_permIndepVec (x : Fin n → 𝒳) (y : Fin n → 𝒴) (f : Fin d → 𝒳 → ℝ)
     (g : Fin d → 𝒴 → ℝ) (σ : Equiv.Perm (Fin n)) (t : EuclideanSpace ℝ (Fin d)) :
     ⟪permIndepVec x y f g σ, t⟫ = 1 / √(n : ℝ) * combStat (fun i j => ∑ p,
-      (t p * centredScores (fun i => f p (x i)) i) * centredScores (fun i => g p (y i)) j) σ := by
+      (t p * centeredScores (fun i => f p (x i)) i) * centeredScores (fun i => g p (y i)) j) σ := by
   simp only [permIndepVec, PiLp.inner_apply, RCLike.inner_apply, conj_trivial,
     permIndepProc_eq_rankStat, rankStat, combStat, Finset.mul_sum, one_div]
   rw [Finset.sum_comm]
@@ -292,9 +292,9 @@ on `𝒳 × 𝒴` (any `H`; independence of the coordinates is not assumed), and
 `gₖ ∈ L₂(Q)`, `k < d`, be measurable, `P`, `Q` the marginals of `H`. For almost every `ω`, the
 conditional law of `(Z̃ₙ(fₖ, gₖ))_{k<d}`, `Z̃ₙ = √n (ℍ̃ₙ − ℙₙ × ℚₙ)` the permutation
 independence process of the first `n` pairs, converges in the bounded Lipschitz distance to the
-centred normal law whose covariance is that of the centred products
+centered normal law whose covariance is that of the centered products
 `(fₖ − P fₖ) × (gₖ − Q gₖ)` under `P × Q`, i.e. `(P fₖ fₗ − P fₖ P fₗ)(Q gₖ gₗ − Q gₖ Q gₗ)`
-(`covMatrix_centredProdVec`): the marginal of the limit `ℤ_{P×Q}` of the independence process
+(`covMatrix_centeredProdVec`): the marginal of the limit `ℤ_{P×Q}` of the independence process
 under `P × Q`.
 
 Compared with the book: the book assumes `𝓕 × 𝓖` to be `H`-Donsker; only the square
@@ -310,7 +310,7 @@ theorem ae_tendsto_dBL_permIndepLaw (hZ : ∀ i, Measurable (Z i))
     ∀ᵐ ω ∂μ, Tendsto (fun n : ℕ => dBL (permIndepLaw (fun i : Fin n => (Z i ω).1)
         (fun i : Fin n => (Z i ω).2) f g)
       (multivariateGaussian 0 (covMatrix (((μ.map (Z 0)).map Prod.fst).prod
-        ((μ.map (Z 0)).map Prod.snd)) (centredProdVec (μ.map (Z 0)) f g)))) atTop (𝓝 0) := by
+        ((μ.map (Z 0)).map Prod.snd)) (centeredProdVec (μ.map (Z 0)) f g)))) atTop (𝓝 0) := by
   set H := μ.map (Z 0) with hH
   have : IsProbabilityMeasure H :=
     (Measure.isProbabilityMeasure_map_iff (hZ 0).aemeasurable).2 inferInstance
@@ -351,14 +351,14 @@ theorem ae_tendsto_dBL_permIndepLaw (hZ : ∀ i, Measurable (Z i))
       (((hg k).comp measurable_snd).mul ((hg l).comp measurable_snd))
       ((hg2 k).integrable_mul (hg2 l))
   have hm5 := ae_tendsto_lindeberg_prodEmp hZ hind hid hF'm hG'm hF'2 hG'2
-  have hS := posSemidef_covMatrix (memLp_centredProdVec hf hg hf2 hg2)
+  have hS := posSemidef_covMatrix (memLp_centeredProdVec hf hg hf2 hg2)
   filter_upwards [hm1, hm2, hm3, hm4, hm5] with ω h1 h2 h3 h4 h5
   refine tendsto_dBL_of_tendsto_charFun
     (Eventually.of_forall fun n => isProbabilityMeasure_unifLaw _) fun t => ?_
   -- the scores and the array
-  set a : ∀ n : ℕ, Fin d → Fin n → ℝ := fun n k => centredScores fun i : Fin n => f k (Z i ω).1
+  set a : ∀ n : ℕ, Fin d → Fin n → ℝ := fun n k => centeredScores fun i : Fin n => f k (Z i ω).1
     with ha
-  set b : ∀ n : ℕ, Fin d → Fin n → ℝ := fun n k => centredScores fun i : Fin n => g k (Z i ω).2
+  set b : ∀ n : ℕ, Fin d → Fin n → ℝ := fun n k => centeredScores fun i : Fin n => g k (Z i ω).2
     with hb
   set c : ∀ n : ℕ, Fin n → Fin n → ℝ := fun n i j => ∑ p, (t p * a n p i) * b n p j with hc
   have hchar : ∀ n : ℕ, charFun (permIndepLaw (fun i : Fin n => (Z i ω).1)
@@ -378,13 +378,13 @@ theorem ae_tendsto_dBL_permIndepLaw (hZ : ∀ i, Measurable (Z i))
     intro p q
     refine (((h2 p q).sub ((h1 p).mul (h1 q)))).congr fun n => ?_
     simp only [ha]
-    rw [inv_mul_sum_centredScores_mul]
+    rw [inv_mul_sum_centeredScores_mul]
   have hB : ∀ p q, Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * ∑ i, b n p i * b n q i) atTop
       (𝓝 (CQ p q)) := by
     intro p q
     refine (((h4 p q).sub ((h3 p).mul (h3 q)))).congr fun n => ?_
     simp only [hb]
-    rw [inv_mul_sum_centredScores_mul]
+    rw [inv_mul_sum_centeredScores_mul]
   set v : ℝ := ∑ p, ∑ q, t p * t q * (CP p q * CQ p q) with hv
   -- the hypotheses of the combinatorial central limit theorem
   have hrow : ∀ n : ℕ, ∀ i, ∑ k, c n i k = 0 := by
@@ -393,14 +393,14 @@ theorem ae_tendsto_dBL_permIndepLaw (hZ : ∀ i, Measurable (Z i))
     rw [Finset.sum_comm]
     refine Finset.sum_eq_zero fun p _ => ?_
     rw [← Finset.mul_sum, hb]
-    simp only [sum_centredScores, mul_zero]
+    simp only [sum_centeredScores, mul_zero]
   have hcol : ∀ n : ℕ, ∀ k, ∑ i, c n i k = 0 := by
     intro n k
     simp only [hc]
     rw [Finset.sum_comm]
     refine Finset.sum_eq_zero fun p _ => ?_
     rw [← Finset.sum_mul, ← Finset.mul_sum, ha]
-    simp only [sum_centredScores, mul_zero, zero_mul]
+    simp only [sum_centeredScores, mul_zero, zero_mul]
   have hvt : Tendsto (fun n : ℕ => ((n : ℝ) ^ 2)⁻¹ * ∑ i, ∑ k, c n i k ^ 2) atTop (𝓝 v) := by
     have hlim : Tendsto (fun n : ℕ => ∑ p, ∑ q, t p * t q *
         (((n : ℝ)⁻¹ * ∑ i, a n p i * a n q i) * ((n : ℝ)⁻¹ * ∑ j, b n p j * b n q j)))
@@ -478,7 +478,7 @@ theorem ae_tendsto_dBL_permIndepLaw (hZ : ∀ i, Measurable (Z i))
     filter_upwards [hev1, hev2] with n hn1 hn2
     have hab : ∀ p i, |a n p i| ≤ (M + 1) * F' (Z i ω).1 := by
       intro p i
-      simp only [ha, centredScores, scoreMean]
+      simp only [ha, centeredScores, scoreMean]
       have h1' := hF'le p (Z i ω).1
       have h1'' := hF'1 (Z i ω).1
       calc |f p (Z i ω).1 - (n : ℝ)⁻¹ * ∑ j : Fin n, f p (Z j ω).1|
@@ -487,7 +487,7 @@ theorem ae_tendsto_dBL_permIndepLaw (hZ : ∀ i, Measurable (Z i))
         _ ≤ (M + 1) * F' (Z i ω).1 := by nlinarith
     have hbb : ∀ p j, |b n p j| ≤ (M' + 1) * G' (Z j ω).2 := by
       intro p j
-      simp only [hb, centredScores, scoreMean]
+      simp only [hb, centeredScores, scoreMean]
       have h1' := hG'le p (Z j ω).2
       have h1'' := hG'1 (Z j ω).2
       calc |g p (Z j ω).2 - (n : ℝ)⁻¹ * ∑ i : Fin n, g p (Z i ω).2|
@@ -545,7 +545,7 @@ theorem ae_tendsto_dBL_permIndepLaw (hZ : ∀ i, Measurable (Z i))
     have hn0 : (n : ℝ) ≠ 0 := by linarith
     have hn1 : (n : ℝ) - 1 ≠ 0 := by linarith
     have hbd := avg_perm_abs_combCross_le_of_lowRank hn (fun p i => t p * a n p i) (b n)
-      (fun p => sum_centredScores _)
+      (fun p => sum_centeredScores _)
     have e1 : ∀ p, ∑ i, (t p * a n p i) ^ 2 = t p ^ 2 * ∑ i, a n p i * a n p i := fun p => by
       rw [Finset.mul_sum]
       exact Finset.sum_congr rfl fun i _ => by ring
@@ -569,12 +569,12 @@ theorem ae_tendsto_dBL_permIndepLaw (hZ : ∀ i, Measurable (Z i))
   have hcf := tendsto_combCharFun_of_lindeberg (l := atTop) (N := fun n : ℕ => n) tendsto_id c
     (Eventually.of_forall hrow) (Eventually.of_forall hcol) hvt hL hV 1
   have hquad : t ⬝ᵥ covMatrix ((H.map Prod.fst).prod (H.map Prod.snd))
-      (centredProdVec H f g) *ᵥ t = v := by
-    simp only [dotProduct, Matrix.mulVec, covMatrix_centredProdVec hf hg hf2 hg2, hv, hCP, hCQ,
+      (centeredProdVec H f g) *ᵥ t = v := by
+    simp only [dotProduct, Matrix.mulVec, covMatrix_centeredProdVec hf hg hf2 hg2, hv, hCP, hCQ,
       Finset.mul_sum]
     exact Finset.sum_congr rfl fun p _ => Finset.sum_congr rfl fun q _ => by ring
   have hlimeq : charFun (multivariateGaussian 0 (covMatrix ((H.map Prod.fst).prod
-      (H.map Prod.snd)) (centredProdVec H f g))) t = (Real.exp (-(v * 1 ^ 2 / 2)) : ℂ) := by
+      (H.map Prod.snd)) (centeredProdVec H f g))) t = (Real.exp (-(v * 1 ^ 2 / 2)) : ℂ) := by
     rw [charFun_multivariateGaussian hS, hquad, inner_zero_right]
     push_cast
     congr 1
@@ -597,7 +597,7 @@ theorem ae_tendsto_dBL_permIndepLaw_canon (H : Measure (𝒳 × 𝒴)) [IsProbab
     ∀ᵐ ω ∂canonLaw H, Tendsto (fun n : ℕ => dBL (permIndepLaw
         (fun i : Fin n => (canonSample i ω).1) (fun i : Fin n => (canonSample i ω).2) f g)
       (multivariateGaussian 0 (covMatrix ((H.map Prod.fst).prod (H.map Prod.snd))
-        (centredProdVec H f g)))) atTop (𝓝 0) := by
+        (centeredProdVec H f g)))) atTop (𝓝 0) := by
   have hmap : (canonLaw H).map (canonSample 0) = H := map_canonSample H 0
   have h := ae_tendsto_dBL_permIndepLaw (μ := canonLaw H) measurable_canonSample
     (fun i j hij => (iIndepFun_canonSample H).indepFun hij) (identDistrib_canonSample H) hf hg
@@ -653,24 +653,24 @@ theorem memLp_permIndepExampleIndicator_snd :
 /-- **Non-vacuity of Problem 3.9.1** (`ae_tendsto_dBL_permIndepLaw_canon`), with a
 non-degenerate limit and dependent coordinates: under `H = (δ_{(0,0)} + δ_{(1,1)})/2` (so
 `X = Y` almost surely, `H ≠ P × Q`) and `f = g = 1_{(1/2, ∞)}`, every hypothesis holds, and
-for almost every sequence the conditional law of `Z̃ₙ(f, g)` converges to the centred normal
+for almost every sequence the conditional law of `Z̃ₙ(f, g)` converges to the centered normal
 law with variance `Var_P f · Var_Q g = 1/16`. -/
 theorem ae_tendsto_dBL_permIndepLaw_example :
     (∀ᵐ ω ∂canonLaw permIndepExampleLaw, Tendsto (fun n : ℕ => dBL (permIndepLaw
         (fun i : Fin n => (canonSample i ω).1) (fun i : Fin n => (canonSample i ω).2)
         (fun _ : Fin 1 => permIndepExampleIndicator) (fun _ : Fin 1 => permIndepExampleIndicator))
       (multivariateGaussian 0 (covMatrix ((permIndepExampleLaw.map Prod.fst).prod
-        (permIndepExampleLaw.map Prod.snd)) (centredProdVec permIndepExampleLaw
+        (permIndepExampleLaw.map Prod.snd)) (centeredProdVec permIndepExampleLaw
           (fun _ : Fin 1 => permIndepExampleIndicator)
           (fun _ : Fin 1 => permIndepExampleIndicator))))) atTop (𝓝 0)) ∧
     covMatrix ((permIndepExampleLaw.map Prod.fst).prod (permIndepExampleLaw.map Prod.snd))
-      (centredProdVec permIndepExampleLaw (fun _ : Fin 1 => permIndepExampleIndicator)
+      (centeredProdVec permIndepExampleLaw (fun _ : Fin 1 => permIndepExampleIndicator)
         (fun _ : Fin 1 => permIndepExampleIndicator)) 0 0 = 1 / 16 := by
   refine ⟨ae_tendsto_dBL_permIndepLaw_canon permIndepExampleLaw
     (fun _ => measurable_permIndepExampleIndicator) (fun _ => measurable_permIndepExampleIndicator)
     (fun _ => memLp_permIndepExampleIndicator_fst)
     (fun _ => memLp_permIndepExampleIndicator_snd), ?_⟩
-  rw [covMatrix_centredProdVec (fun _ => measurable_permIndepExampleIndicator)
+  rw [covMatrix_centeredProdVec (fun _ => measurable_permIndepExampleIndicator)
     (fun _ => measurable_permIndepExampleIndicator) (fun _ => memLp_permIndepExampleIndicator_fst)
     (fun _ => memLp_permIndepExampleIndicator_snd)]
   simp only [integral_permIndepExampleLaw, permIndepExampleIndicator, Set.indicator, Set.mem_Ioi]
@@ -746,17 +746,17 @@ theorem ae_tendsto_dBL_permIndepLaw_example_rankTwo :
         (fun i : Fin n => (canonSample i ω).1) (fun i : Fin n => (canonSample i ω).2)
         permIndepExampleFuns permIndepExampleFuns)
       (multivariateGaussian 0 (covMatrix ((permIndepExampleLaw3.map Prod.fst).prod
-        (permIndepExampleLaw3.map Prod.snd)) (centredProdVec permIndepExampleLaw3
+        (permIndepExampleLaw3.map Prod.snd)) (centeredProdVec permIndepExampleLaw3
           permIndepExampleFuns permIndepExampleFuns)))) atTop (𝓝 0)) ∧
     covMatrix ((permIndepExampleLaw3.map Prod.fst).prod (permIndepExampleLaw3.map Prod.snd))
-      (centredProdVec permIndepExampleLaw3 permIndepExampleFuns permIndepExampleFuns) =
+      (centeredProdVec permIndepExampleLaw3 permIndepExampleFuns permIndepExampleFuns) =
       !![4 / 9, 16 / 9; 16 / 9, 676 / 81] ∧
     (!![4 / 9, 16 / 9; 16 / 9, 676 / 81] : Matrix (Fin 2) (Fin 2) ℝ).det = 400 / 729 := by
   refine ⟨ae_tendsto_dBL_permIndepLaw_canon permIndepExampleLaw3
     measurable_permIndepExampleFuns measurable_permIndepExampleFuns
     memLp_permIndepExampleFuns_fst memLp_permIndepExampleFuns_snd, ?_, ?_⟩
   · ext k l
-    rw [covMatrix_centredProdVec measurable_permIndepExampleFuns
+    rw [covMatrix_centeredProdVec measurable_permIndepExampleFuns
       measurable_permIndepExampleFuns memLp_permIndepExampleFuns_fst
       memLp_permIndepExampleFuns_snd]
     fin_cases k <;> fin_cases l <;>

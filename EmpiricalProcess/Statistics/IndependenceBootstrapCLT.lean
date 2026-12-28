@@ -31,7 +31,7 @@ i.i.d. from `ℙₙ × ℚₙ` with empirical measure `Ĥₙ`. Theorem 3.9.3 ass
   `sup_{s,t} |(ℙₙ × ℚₙ)(h_s − h_t)² − (P × Q)(h_s − h_t)²| → 0`, when `{f_s f_t}` and
   `{g_s g_t}` are Glivenko–Cantelli and `PF², QG² < ∞`.
 * `ae_weakConv_indepBoot`: **Theorem 3.9.3** for `Ĝₙ`: there is a tight Borel law `ν` on `ℓ^∞(T)`
-  with centred Gaussian marginals of covariance `cov_{P×Q}(h_s, h_t)` (the `P × Q`-Brownian
+  with centered Gaussian marginals of covariance `cov_{P×Q}(h_s, h_t)` (the `P × Q`-Brownian
   bridge covariance) and uniformly continuous paths such that, for `H^∞`-almost every data
   sequence, `Ĝₙ ⇝ ν` conditionally on the data. The law of the bootstrap sample given the data
   is the product `(ℙₙ × ℚₙ)ⁿ`, so conditional weak convergence is the library's `WeakConv` for
@@ -391,7 +391,7 @@ theorem eLpNorm_prod_mul_two_eq {μ : Measure 𝒳} {ν : Measure 𝒴} [IsProba
 
 /-- **The covariance of product functions under a product law**:
 `cov_{μ×ν}(a × b, c × d) = μ(ac) ν(bd) − μa νb μc νd`. -/
-theorem integral_prod_centred_mul_eq {μ : Measure 𝒳} {ν : Measure 𝒴} [IsProbabilityMeasure μ]
+theorem integral_prod_centered_mul_eq {μ : Measure 𝒳} {ν : Measure 𝒴} [IsProbabilityMeasure μ]
     [IsProbabilityMeasure ν] {a c : 𝒳 → ℝ} {b d : 𝒴 → ℝ} (ham : Measurable a)
     (hcm : Measurable c) (hbm : Measurable b) (hdm : Measurable d)
     (ha : Integrable (fun x => a x ^ 2) μ) (hc : Integrable (fun x => c x ^ 2) μ)
@@ -458,7 +458,7 @@ process `Ĝₙ = √n(Ĥₙ − ℙₙ × ℚₙ)`. Let `H` be a law on `𝒳 ×
   symmetrized suprema);
 * the classes `{f_s(x) f_t(x)}`, `{f_t(x)}`, `{g_s(y) g_t(y)}`, `{g_t(y)}` (as functions on
   `𝒳 × 𝒴`) are `H`-Glivenko–Cantelli.
-Then there is a tight Borel law `ν` on `ℓ^∞(T)` whose marginals are centred Gaussian with the
+Then there is a tight Borel law `ν` on `ℓ^∞(T)` whose marginals are centered Gaussian with the
 covariance `cov_{P×Q}(h_s, h_t)` of the `P × Q`-Brownian bridge, almost all of whose paths are
 uniformly `ρ`-continuous, such that for `H^∞`-almost every data sequence `z`,
 `Ĝₙ ⇝ ν` under the bootstrap laws `(ℙₙ × ℚₙ)ⁿ` (given the data).
@@ -675,7 +675,7 @@ theorem ae_weakConv_indepBoot [Nonempty T] (hT : TotallyBounded (univ : Set T))
       intro s t
       have hKst : K s t = (∫ x, f s x * f t x ∂P) * (∫ y, g s y * g t y ∂Q) -
           ((∫ x, f s x ∂P) * (∫ y, g s y ∂Q)) * ((∫ x, f t x ∂P) * ∫ y, g t y ∂Q) :=
-        integral_prod_centred_mul_eq (hfm s) (hfm t) (hgm s) (hgm t) (hsqP s) (hsqP t)
+        integral_prod_centered_mul_eq (hfm s) (hfm t) (hgm s) (hgm t) (hsqP s) (hsqP t)
           (hsqQ s) (hsqQ t)
       rw [hKst]
       have e : ∀ n, ∫ p, (f s p.1 * g s p.2 - ∫ q, f s q.1 * g s q.2 ∂indepBootLaw z n) *
@@ -684,7 +684,7 @@ theorem ae_weakConv_indepBoot [Nonempty T] (hT : TotallyBounded (univ : Set T))
             (∫ y, g s y * g t y ∂indepBootMarginalSnd z n) -
           ((∫ x, f s x ∂indepBootMarginalFst z n) * (∫ y, g s y ∂indepBootMarginalSnd z n)) *
           ((∫ x, f t x ∂indepBootMarginalFst z n) * ∫ y, g t y ∂indepBootMarginalSnd z n) :=
-        fun n => integral_prod_centred_mul_eq (hfm s) (hfm t) (hgm s) (hgm t)
+        fun n => integral_prod_centered_mul_eq (hfm s) (hfm t) (hgm s) (hgm t)
           (integrable_indepBootMarginalFst z n ((hfm s).pow_const 2))
           (integrable_indepBootMarginalFst z n ((hfm t).pow_const 2))
           (integrable_indepBootMarginalSnd z n ((hgm s).pow_const 2))

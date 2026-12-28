@@ -22,7 +22,7 @@ formalized here.
   condition and a *small-ball mass* condition `P(0 < e ≤ u) ≥ c' u`, `P(−u ≤ e < 0) ≥ c' u`
   (`0 < u ≤ M/2`) are assumed, with `c = c'/2`. No density, no continuity and no moment is
   required; the drift `P(|e − t| − |e|)` is defined for every law.
-* `measure_lt_abs_ladIncrement_le`: the increments of the centred criterion are sub-Gaussian
+* `measure_lt_abs_ladIncrement_le`: the increments of the centered criterion are sub-Gaussian
   for the empirical `L₂`-distance, the book's appeal to Proposition A.1.6 (p. 450):
   `P(|∑ (Zᵢ − E Zᵢ)| > x) ≤ 2 exp(−x²/(2 ∑ (aᵢ − bᵢ)²))` for `Zᵢ = |eᵢ − aᵢ| − |eᵢ − bᵢ|`.
   Only independence and measurability of the errors are used: no tail condition.
@@ -33,7 +33,7 @@ formalized here.
   form `∫₀^δ √(log(1 + D(ε, Θ_δ, L₂(ℙₙ)))) dε` on the localized class `Θ_δ`.
 * `boundedOuterProb_lad`: **the LAD rate theorem** (p. 451), from Theorem 3.4.1: if
   `max_i |θ̂ₙ − θ₀|(xᵢ) = O*_P(1)`, the centring satisfies a local quadratic bound, and the
-  modulus of the centred criterion is bounded by `φₙ` with the usual rate equation, then
+  modulus of the centered criterion is bounded by `φₙ` with the usual rate equation, then
   `‖θ̂ₙ − θ₀‖_{ℙₙ,2} = O*_P(δₙ)`.
 * Non-vacuity: `ladDrift_uniform_ge` (the small-ball conditions hold for the uniform law on
   `[−1, 1]`), `lad_nonvacuous` (the rate theorem in a location model).
@@ -51,7 +51,7 @@ formalized here.
   `c_M t² ≤ gₙ,ᵢ(t)` for `|t| ≤ M` and `gₙ,ᵢ(0) = 0` are used. `ladDrift_ge_sq` verifies them
   for `gₙ,ᵢ(t) = P(|eᵢ − t| − |eᵢ|)`.
 * The modulus enters, as in the library's least-squares theorems, as a hypothesis on the
-  outer expectation of the supremum of the centred criterion (`ladSup`); the near-minimization
+  outer expectation of the supremum of the centered criterion (`ladSup`); the near-minimization
   is up to `O*_P(δₙ²)`; the estimator need not be measurable and the normalizer `sₙ` is general.
   The hypothesis is discharged by Corollary 2.2.9 in `LeastAbsoluteDeviationEntropy.lean`
   (`exists_outerLIntegral_ladSup_le`, `boundedOuterProb_lad_entropy`); there the process is
@@ -227,7 +227,7 @@ theorem abs_sub_sub_abs_sub_mem_Icc (y a b : ℝ) :
   rw [show y - a - (y - b) = b - a by ring, abs_sub_comm b a] at h
   exact abs_le.1 h
 
-/-- One centred LAD increment is sub-Gaussian with parameter `(a − b)²` (Hoeffding's lemma). -/
+/-- One centered LAD increment is sub-Gaussian with parameter `(a − b)²` (Hoeffding's lemma). -/
 theorem hasSubgaussianMGF_ladIncrement [IsProbabilityMeasure μ] {e : Ω → ℝ}
     (hm : AEMeasurable e μ) (a b : ℝ) :
     HasSubgaussianMGF (fun ω => (|e ω - a| - |e ω - b|) - μ[fun ω => |e ω - a| - |e ω - b|])
@@ -244,7 +244,7 @@ theorem hasSubgaussianMGF_ladIncrement [IsProbabilityMeasure μ] {e : Ω → ℝ
   rw [Real.norm_eq_abs, show |a - b| - -|a - b| = 2 * |a - b| by ring, abs_mul,
     abs_two, abs_abs, show 2 * |a - b| / 2 = |a - b| by ring, sq_abs]
 
-/-- The sum of independent centred LAD increments is sub-Gaussian with parameter
+/-- The sum of independent centered LAD increments is sub-Gaussian with parameter
 `∑ (aᵢ − bᵢ)²`. -/
 theorem hasSubgaussianMGF_sum_ladIncrement [IsProbabilityMeasure μ] {e : ι → Ω → ℝ}
     (hind : iIndepFun e μ) (hm : ∀ i, Measurable (e i)) (a b : ι → ℝ) (s : Finset ι) :
@@ -298,26 +298,26 @@ theorem measure_lt_abs_ladIncrement_le [IsProbabilityMeasure μ] {e : ι → Ω 
 
 end SubGaussian
 
-/-! ### The centred LAD criterion -/
+/-! ### The centered LAD criterion -/
 
 section Criterion
 
 variable {𝒳 : Type*} {n : ℕ}
 
-/-- The centred LAD criterion at `θ` for one sample of errors `e` and a centring `g`:
+/-- The centered LAD criterion at `θ` for one sample of errors `e` and a centring `g`:
 `n⁻¹ ∑ᵢ ((|eᵢ − tᵢ| − |eᵢ|) − gᵢ(tᵢ))`, `tᵢ = θ(xᵢ) − θ₀(xᵢ)`. With `gᵢ(t) = E(|eᵢ − t| − |eᵢ|)`
 it is `(Mₙ − M̄ₙ)(θ)` up to sign for the criterion `Mₙ(θ) = −n⁻¹ ∑ (|Yᵢ − θ(xᵢ)| − |eᵢ|)`
 (p. 450). -/
-noncomputable def ladCentred (x : Fin n → 𝒳) (e : Fin n → ℝ) (g : Fin n → ℝ → ℝ)
+noncomputable def ladCentered (x : Fin n → 𝒳) (e : Fin n → ℝ) (g : Fin n → ℝ → ℝ)
     (θ0 θ : 𝒳 → ℝ) : ℝ :=
   (n : ℝ)⁻¹ * ∑ i, ((|e i - (θ (x i) - θ0 (x i))| - |e i|) - g i (θ (x i) - θ0 (x i)))
 
-/-- The modulus of the LAD criterion: `sup {s |ladCentred θ| : θ ∈ Θ, ‖θ − θ₀‖_{ℙₙ,2} < δ}`
+/-- The modulus of the LAD criterion: `sup {s |ladCentered θ| : θ ∈ Θ, ‖θ − θ₀‖_{ℙₙ,2} < δ}`
 in `[0, ∞]`; with `s = √n` it is the supremum of p. 450,
 `sup |n^{-1/2} ∑ ((|eᵢ − (θ − θ₀)(xᵢ)| − |eᵢ|) − E(…))|`. -/
 noncomputable def ladSup (Θ : Set (𝒳 → ℝ)) (x : Fin n → 𝒳) (e : Fin n → ℝ)
     (g : Fin n → ℝ → ℝ) (θ0 : 𝒳 → ℝ) (s δ : ℝ) : ℝ≥0∞ :=
-  ⨆ (θ : 𝒳 → ℝ) (_ : θ ∈ Θ ∧ empNorm x θ θ0 < δ), ENNReal.ofReal (s * |ladCentred x e g θ0 θ|)
+  ⨆ (θ : 𝒳 → ℝ) (_ : θ ∈ Θ ∧ empNorm x θ θ0 < δ), ENNReal.ofReal (s * |ladCentered x e g θ0 θ|)
 
 /-- The expected LAD increment `t ↦ E(|eᵢ − t| − |eᵢ|)` of the `i`-th error. -/
 noncomputable def ladMean {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) (e : Fin n → Ω → ℝ)
@@ -334,7 +334,7 @@ theorem ladMean_eq_ladDrift {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
 /-- **The LAD process is sub-Gaussian** for the empirical `L₂`-distance of the design points
 (p. 450, the display after "In view of Proposition A.1.6"): for independent measurable errors,
 any index set `T` carrying the semimetric `‖θ_s − θ_t‖_{ℙₙ,2}` and the true centring
-`gᵢ(t) = E(|eᵢ − t| − |eᵢ|)`, the process `t ↦ √n ladCentred(θ_t)` satisfies
+`gᵢ(t) = E(|eᵢ − t| − |eᵢ|)`, the process `t ↦ √n ladCentered(θ_t)` satisfies
 `P(|X_s − X_t| > x) ≤ 2 exp(−x²/(2‖θ_s − θ_t‖²_{ℙₙ,2}))` (`IsSubGaussianProcess`, p. 151).
 The book states the equivalent `ψ₂`-norm bound up to a constant. The hypotheses hold, for
 example, for `T = 𝒳 → ℝ` with the pseudometric `‖θ − θ'‖_{ℙₙ,2}` and any independent
@@ -344,7 +344,7 @@ theorem isSubGaussianProcess_ladProc {Ω : Type*} [MeasurableSpace Ω] (μ : Mea
     (hm : ∀ i, Measurable (e i)) (θ0 : 𝒳 → ℝ) {T : Type*} [PseudoEMetricSpace T]
     (θ : T → 𝒳 → ℝ) (hedist : ∀ s t, edist s t = ENNReal.ofReal (empNorm x (θ s) (θ t))) :
     IsSubGaussianProcess (fun t ω => Real.sqrt n *
-      ladCentred x (fun i => e i ω) (ladMean μ e) θ0 (θ t)) μ := by
+      ladCentered x (fun i => e i ω) (ladMean μ e) θ0 (θ t)) μ := by
   intro s t y hy
   set a : Fin n → ℝ := fun i => θ s (x i) - θ0 (x i)
   set b : Fin n → ℝ := fun i => θ t (x i) - θ0 (x i)
@@ -359,11 +359,11 @@ theorem isSubGaussianProcess_ladProc {Ω : Type*} [MeasurableSpace Ω] (μ : Mea
     congr 1; funext ω; ring
   set S : Ω → ℝ := fun ω => ∑ i, ((|e i ω - a i| - |e i ω - b i|) -
     μ[fun ω => |e i ω - a i| - |e i ω - b i|]) with hS
-  have hinc : ∀ ω, Real.sqrt n * ladCentred x (fun i => e i ω) (ladMean μ e) θ0 (θ s) -
-      Real.sqrt n * ladCentred x (fun i => e i ω) (ladMean μ e) θ0 (θ t) =
+  have hinc : ∀ ω, Real.sqrt n * ladCentered x (fun i => e i ω) (ladMean μ e) θ0 (θ s) -
+      Real.sqrt n * ladCentered x (fun i => e i ω) (ladMean μ e) θ0 (θ t) =
         Real.sqrt n * (n : ℝ)⁻¹ * S ω := by
     intro ω
-    simp only [ladCentred, hS, ← mul_sub, ← Finset.sum_sub_distrib, mul_assoc]
+    simp only [ladCentered, hS, ← mul_sub, ← Finset.sum_sub_distrib, mul_assoc]
     congr 2
     refine Finset.sum_congr rfl fun i _ => ?_
     have := hmean i
@@ -453,9 +453,9 @@ theorem abs_response_sub {n : ℕ} (x : Fin n → 𝒳) (θ0 θ : 𝒳 → ℝ) 
     |response x θ0 e i - θ (x i)| = |e i - (θ (x i) - θ0 (x i))| := by
   simp only [response]; congr 1; ring
 
-theorem ladCentred_self {n : ℕ} (x : Fin n → 𝒳) (e : Fin n → ℝ) {g : Fin n → ℝ → ℝ}
-    (hg0 : ∀ i, g i 0 = 0) (θ0 : 𝒳 → ℝ) : ladCentred x e g θ0 θ0 = 0 := by
-  simp [ladCentred, hg0]
+theorem ladCentered_self {n : ℕ} (x : Fin n → 𝒳) (e : Fin n → ℝ) {g : Fin n → ℝ → ℝ}
+    (hg0 : ∀ i, g i 0 = 0) (θ0 : 𝒳 → ℝ) : ladCentered x e g θ0 θ0 = 0 := by
+  simp [ladCentered, hg0]
 
 /-- **Rate of convergence of the LAD estimator** (§3.4.8, pp. 450–451, via Theorem 3.4.1).
 Fixed design `xₙ`, arbitrary (possibly dependent, non-identically distributed) errors `eₙ`,
@@ -466,7 +466,7 @@ Fixed design `xₙ`, arbitrary (possibly dependent, non-identically distributed)
 * (local quadratic drift) for every `M` some `c_M > 0` has `c_M t² ≤ gₙ,ᵢ(t)` for `|t| ≤ M`
   and large `n` (`ladDrift_ge_sq` gives this from a median and small-ball condition);
 * (boundedness) `max_i |θ̂ₙ − θ₀|(xᵢ) = O*_P(1)`;
-* (modulus) `E* sup_{θ ∈ Θₙ, ‖θ − θ₀‖ₙ < δ} sₙ |ladCentred(θ)| ≤ φₙ(δ)` for `δ > δₙ`, with
+* (modulus) `E* sup_{θ ∈ Θₙ, ‖θ − θ₀‖ₙ < δ} sₙ |ladCentered(θ)| ≤ φₙ(δ)` for `δ > δₙ`, with
   `φₙ(tδₙ) ≤ t^α φₙ(δₙ)` (`t > 1`, `α < 2`) and `φₙ(δₙ) ≤ C sₙ δₙ²`.
 
 Then `‖θ̂ₙ − θ₀‖_{ℙₙ,2} = O*_P(δₙ)`.
@@ -521,9 +521,9 @@ theorem boundedOuterProb_lad {Ω : ℕ → Type*} [∀ n, MeasurableSpace (Ω n)
     -((n : ℝ)⁻¹ * ∑ i, (|e n ω i - (θ (x n i) - θ0 (x n i))| - |e n ω i|)) / c
   set Mb : ∀ n, Ω n → (𝒳 → ℝ) → ℝ := fun n ω θ =>
     -((n : ℝ)⁻¹ * ∑ i, g n i (θ (x n i) - θ0 (x n i))) / c
-  have hW : ∀ n ω θ, Mn n ω θ - Mb n ω θ = -ladCentred (x n) (e n ω) (g n) θ0 θ / c := by
+  have hW : ∀ n ω θ, Mn n ω θ - Mb n ω θ = -ladCentered (x n) (e n ω) (g n) θ0 θ / c := by
     intro n ω θ
-    simp only [Mn, Mb, ladCentred, Finset.sum_sub_distrib]
+    simp only [Mn, Mb, ladCentered, Finset.sum_sub_distrib]
     ring
   have hMb0 : ∀ n ω, Mb n ω θ0 = 0 := fun n ω => by simp [Mb, hg0]
   have hMn0 : ∀ n ω, Mn n ω θ0 = 0 := fun n ω => by simp [Mn]
@@ -551,15 +551,15 @@ theorem boundedOuterProb_lad {Ω : ℕ → Type*} [∀ n, MeasurableSpace (Ω n)
       refine iSup_le fun θ => ?_
       rw [ENNReal.mul_iSup]
       refine iSup_le fun hθ => ?_
-      have hle : ENNReal.ofReal (s n * |ladCentred (x n) (e n ω) (g n) θ0 θ|) ≤
+      have hle : ENNReal.ofReal (s n * |ladCentered (x n) (e n ω) (g n) θ0 θ|) ≤
           ladSup (Θ n) (x n) (e n ω) (g n) θ0 (s n) δ' :=
         le_iSup₂_of_le (f := fun θ (_ : θ ∈ Θ n ∧ empNorm (x n) θ θ0 < δ') =>
-          ENNReal.ofReal (s n * |ladCentred (x n) (e n ω) (g n) θ0 θ|)) θ
+          ENNReal.ofReal (s n * |ladCentered (x n) (e n ω) (g n) θ0 θ|)) θ
           ⟨hθ.1.1, hθ.2.1⟩ le_rfl
       refine le_trans ?_ (mul_le_mul_right hle _)
       rw [← ENNReal.ofReal_mul hsn.le, ← ENNReal.ofReal_mul (inv_nonneg.2 hc.le)]
       refine ENNReal.ofReal_le_ofReal (le_of_eq ?_)
-      simp only [hW, ladCentred_self _ _ (hg0 n), neg_zero, zero_div, sub_zero, abs_div,
+      simp only [hW, ladCentered_self _ _ (hg0 n), neg_zero, zero_div, sub_zero, abs_div,
         abs_neg, abs_of_pos hc]
       field_simp
     calc outerLIntegral (μ n) (fun ω => ENNReal.ofReal (s n) * penLocSup (S n)
@@ -648,13 +648,13 @@ theorem ladDrift_uniform_ge {t : ℝ} (ht : |t| ≤ 2) : 1 / 4 * t ^ 2 ≤ ladDr
 
 
 
-/-- The centred LAD criterion is at most `2 n⁻¹ ∑ |tᵢ|` when `|gᵢ(t)| ≤ |t|` (as for
+/-- The centered LAD criterion is at most `2 n⁻¹ ∑ |tᵢ|` when `|gᵢ(t)| ≤ |t|` (as for
 `gᵢ = ladMean`, `abs_ladDrift_le`). -/
-theorem abs_ladCentred_le {𝒳 : Type*} {n : ℕ} (x : Fin n → 𝒳) (e : Fin n → ℝ)
+theorem abs_ladCentered_le {𝒳 : Type*} {n : ℕ} (x : Fin n → 𝒳) (e : Fin n → ℝ)
     {g : Fin n → ℝ → ℝ} (hg : ∀ i t, |g i t| ≤ |t|) (θ0 θ : 𝒳 → ℝ) :
-    |ladCentred x e g θ0 θ| ≤ 2 * ((n : ℝ)⁻¹ * ∑ i, |θ (x i) - θ0 (x i)|) := by
+    |ladCentered x e g θ0 θ| ≤ 2 * ((n : ℝ)⁻¹ * ∑ i, |θ (x i) - θ0 (x i)|) := by
   have h4 : 0 ≤ (n : ℝ)⁻¹ := inv_nonneg.2 (Nat.cast_nonneg n)
-  unfold ladCentred
+  unfold ladCentered
   rw [abs_mul, abs_of_nonneg h4]
   have hsum : |∑ i, ((|e i - (θ (x i) - θ0 (x i))| - |e i|) - g i (θ (x i) - θ0 (x i)))| ≤
       ∑ i, 2 * |θ (x i) - θ0 (x i)| := by
@@ -723,7 +723,7 @@ theorem lad_nonvacuous {Ω : Type*} [MeasurableSpace Ω] (Pr : Measure Ω)
     have hn0 : (n : ℝ) ≠ 0 := by exact_mod_cast (show n ≠ 0 by omega)
     refine outerLIntegral_le_ofReal_of_le Pr fun ω => iSup₂_le fun θ hθ =>
       ENNReal.ofReal_le_ofReal ?_
-    have h1 := abs_ladCentred_le (fun _ : Fin n => ()) (e n ω) (fun _ t => hg t) 0 θ
+    have h1 := abs_ladCentered_le (fun _ : Fin n => ()) (e n ω) (fun _ t => hg t) 0 θ
     simp only [Pi.zero_apply, sub_zero, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
       nsmul_eq_mul] at h1
     rw [show 2 * ((n : ℝ)⁻¹ * (n * |θ ()|)) = 2 * |θ ()| by field_simp] at h1

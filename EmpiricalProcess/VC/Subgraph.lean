@@ -29,7 +29,7 @@ The subgraph of `f : α → ℝ` is `{(x, t) : t < f x}` (p. 206), and a class o
 * Lemma 2.6.20: (i) `IsVCSubgraph.inf`, (ii) `IsVCSubgraph.sup`, (iii) `IsVCSubgraph.pos`,
   (iv) `IsVCSubgraph.neg`, (v) `IsVCSubgraph.add_fun`, (vii) `IsVCSubgraph.comp`. Parts (vi)
   (products with a fixed function, `IsVCSubgraph.mul_fun`) and (viii) (monotone
-  transformations, `IsVCSubgraph.comp_monotone_or_antitone`) are in `VC/Permanence2.lean`.
+  transformations, `IsVCSubgraph.comp_monotone_or_antitone`) are in `VC/PermanenceClosure.lean`.
 -/
 
 namespace EmpiricalProcess

@@ -23,7 +23,7 @@ normed subspace as a real normed space `E₀` together with a linear map `ι : E
 inclusion); injectivity of `ι` is never used and is not assumed, so `E₀` may also be a space of
 "parameters" of perturbations. The tangent set `C₀` is a subset of `E₀`, and the derivative is a
 total map `φ' : E₀ → F` whose values off `C₀` are irrelevant to the definition. As in
-`Literature/FangSantos.lean`, `φ` is a total map with domain `Vφ`, values off `Vφ` are unused,
+`DirectionalDelta/Basic.lean`, `φ` is a total map with domain `Vφ`, values off `Vφ` are unused,
 and membership `θ ∈ Vφ` is not part of the definition. Unlike classical Hadamard
 differentiability, `θ` need not lie in `ι(E₀)` (BZ10, p. 2454: "it is not required that
 `θ ∈ V₀`"); in the application `θ` is a distribution function and `E₀` a space of increments.
@@ -32,7 +32,7 @@ This encoding makes the basic reduction, a change of variables `v = θ + ι x`, 
 `quasiHadamardDirDiff_iff_hadamardDirDiff` — `φ` is quasi-Hadamard directionally differentiable
 at `θ` along `ι` iff the pulled-back map `x ↦ φ(θ + ι x)` on the normed space `E₀` is Hadamard
 directionally differentiable at `0` (in the sense of `HadamardDirDiff`). All results below are
-transported along this equivalence from `Literature/FangSantos.lean` and
+transported along this equivalence from `DirectionalDelta/Basic.lean` and
 `Statistics/DeltaMethod.lean`.
 
 ## Directional versus differentiable

@@ -51,9 +51,9 @@ so this is the book's `Δₙ(𝒞, X₁, …, Xₙ)`). The contrasts are the shi
   so it satisfies the condition of Theorem 3.5.11 except possibly on the event
   `{Δₙ(𝓜ₖ, X) = 1}`, where it reduces to `c₁ √(xₖ/(2n))`. That the book's penalty (with its
   constants) satisfies the condition everywhere is proved in
-  `EmpiricalProcess.ModelSelectionEntropyPenalty` (`structural_risk_minimization_bookEntropy`),
-  through one-sided symmetrization and a one-sided maximal inequality. The extra
-  `√(2 log 2/n)` here comes from the factor `2` in
+  `EmpiricalProcess.ModelSelectionEntropyPenalty`
+  (`structural_risk_minimization_of_patternEntropy`), through one-sided symmetrization and a
+  one-sided maximal inequality. The extra `√(2 log 2/n)` here comes from the factor `2` in
   `E max_{v ∈ V} |∑ εᵢ vᵢ| ≤ σ √(2 log(2|V|))` (absolute values).
 * The models are countable and nonempty and the sets measurable (the book: separable processes).
 -/

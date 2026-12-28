@@ -16,7 +16,7 @@ weak limit of `n⁻¹ Xₙᵗ Xₙ` and `W` an independent standard normal vecto
 steps: Hoeffding's trick (Lemma 1.13.4) turns the conditional statement into joint weak
 convergence of `(Yₙ, Ỹₙ)` to `L × L`; the law of large numbers and Slutsky's lemma replace
 `(Zₙᵗ Zₙ)^{−1/2}` by `n^{−1/2}`; given `(Xₙ, X̃ₙ)`, the vector `n^{−1/2}(Zₙᵗ Xₙ, Zₙᵗ X̃ₙ)` is
-centred Gaussian with covariance built from the Gram matrix of `(Xₙ, X̃ₙ)`; and the resulting
+centered Gaussian with covariance built from the Gram matrix of `(Xₙ, X̃ₙ)`; and the resulting
 Gaussian scale mixtures converge to a product law exactly under the two stated conditions.
 
 This file formalizes the third step (for fixed vectors) and the fourth step, for `p = 1` ("not
@@ -78,7 +78,7 @@ variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDim
 
 /-- **The conditional characteristic function** (Example 1.13.5, p. 80, for `p = 1`): for a
 standard Gaussian `Z` on a finite-dimensional inner product space and fixed `x, y`, the pair
-`(⟨Z, x⟩, ⟨Z, y⟩)` is centred Gaussian with covariance the Gram matrix of `(x, y)`:
+`(⟨Z, x⟩, ⟨Z, y⟩)` is centered Gaussian with covariance the Gram matrix of `(x, y)`:
 `E exp(i(s⟨Z, x⟩ + t⟨Z, y⟩)) = exp(−‖s x + t y‖² / 2)`. -/
 theorem integral_exp_inner_stdGaussian (x y : F) (s t : ℝ) :
     ∫ z, Complex.exp (((s * ⟪z, x⟫ + t * ⟪z, y⟫ : ℝ) : ℂ) * Complex.I) ∂(stdGaussian F) =

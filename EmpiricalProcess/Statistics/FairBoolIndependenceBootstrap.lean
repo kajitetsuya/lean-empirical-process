@@ -4,7 +4,7 @@ SPDX-License-Identifier: Apache-2.0
 -/
 import EmpiricalProcess.Statistics.FairBoolIndependenceModel
 import EmpiricalProcess.Statistics.IndependenceCriticalValuesGaussian
-import EmpiricalProcess.Donsker.UniformMore
+import EmpiricalProcess.Donsker.UniformEmpirical
 import EmpiricalProcess.Weak.UlamTight
 
 /-!
@@ -270,7 +270,7 @@ entropy, proper moment, local signed-sup measurability and GC inputs are
 derived. The returned tight law is pinned by BOTH tightness and ALL joint
 Gaussian marginals to the explicit constant-path N(0,1/16) law. No desired
 conditional CLT or Gaussian-bootstrap replacement is an input. -/
-theorem ae_weakConv_actual_bootstrap :
+theorem ae_weakConv_bootstrap :
     ∀ᵐ z ∂canonLaw nullLaw,
       WeakConv (fun n => Measure.pi fun _ : Fin n => indepBootLaw z n)
         (bootstrapProcess z) atTop gaussianLaw := by

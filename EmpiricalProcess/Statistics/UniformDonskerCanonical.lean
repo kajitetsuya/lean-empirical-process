@@ -175,15 +175,15 @@ private theorem canonical_law_expectations {F : Set (X → ℝ)}
           ENNReal.ofReal η) :
     (∀ η : ℝ, 0 < η → ∃ δ : ℝ, 0 < δ ∧ ∀ r : ℝ, 0 < r → r ≤ δ → ∀ i,
       Integrable (fun z => (lInfModulus
-        (fun f g : F => centredL2Dist (P i) (f : X → ℝ) g) (ENNReal.ofReal r) z).toReal)
+        (fun f g : F => centeredL2Dist (P i) (f : X → ℝ) g) (ENNReal.ofReal r) z).toReal)
           (ν i) ∧ ∫ z, (lInfModulus
-            (fun f g : F => centredL2Dist (P i) (f : X → ℝ) g)
+            (fun f g : F => centeredL2Dist (P i) (f : X → ℝ) g)
               (ENNReal.ofReal r) z).toReal ∂ν i ≤ η) ∧
     ∃ C : ℝ, 0 ≤ C ∧ ∀ i, Integrable (fun z : LInf F => ‖z‖) (ν i) ∧
       ∫ z : LInf F, ‖z‖ ∂ν i ≤ C := by
   let d : I → F → F → ℝ≥0∞ := fun i f g =>
     eLpNorm ((f : X → ℝ) - (g : X → ℝ)) 2 (P i)
-  let ρ : I → F → F → ℝ≥0∞ := fun i f g => centredL2Dist (P i) (f : X → ℝ) g
+  let ρ : I → F → F → ℝ≥0∞ := fun i f g => centeredL2Dist (P i) (f : X → ℝ) g
   have hg : ∀ i, IsCenteredGaussianProcess (fun f (z : LInf F) => z f)
       (fun f g => cov[(f : X → ℝ), (g : X → ℝ); P i]) (ν i) := fun i =>
     isCenteredGaussianProcess_of_bridge (P := P i) (F := fun f : F => (f : X → ℝ))
@@ -192,7 +192,7 @@ private theorem canonical_law_expectations {F : Set (X → ℝ)}
     intro i s t
     rw [variance_coord_sub_of_bridge (P := P i) (F := fun f : F => (f : X → ℝ))
       (ν := ν i) (fun f => hmem i f.1 f.2) (hm i) s t]
-    exact (centredL2Dist_toReal_sq_eq_variance (P := P i)
+    exact (centeredL2Dist_toReal_sq_eq_variance (P := P i)
       (hmem i s.1 s.2) (hmem i t.1 t.2)).symm
   have hdV : ∀ i (r : ℝ), 0 < r → ∀ s t, d i s t < ENNReal.ofReal r →
       Var[fun z : LInf F => z s - z t; ν i] ≤ r ^ 2 := by
@@ -278,9 +278,9 @@ theorem exists_uniformDonsker_canonical_of_l2 {F : Set (X → ℝ)}
         (fun _n y => empProcLInf (P i) (hGi i) hFG y) atTop (ν i)) ∧
       (∀ η : ℝ, 0 < η → ∃ δ : ℝ, 0 < δ ∧ ∀ r : ℝ, 0 < r → r ≤ δ → ∀ i,
         Integrable (fun z => (lInfModulus
-          (fun f g : F => centredL2Dist (P i) (f : X → ℝ) g) (ENNReal.ofReal r) z).toReal)
+          (fun f g : F => centeredL2Dist (P i) (f : X → ℝ) g) (ENNReal.ofReal r) z).toReal)
             (ν i) ∧ ∫ z, (lInfModulus
-              (fun f g : F => centredL2Dist (P i) (f : X → ℝ) g)
+              (fun f g : F => centeredL2Dist (P i) (f : X → ℝ) g)
                 (ENNReal.ofReal r) z).toReal ∂ν i ≤ η) ∧
       (∃ C : ℝ, 0 ≤ C ∧ ∀ i, Integrable (fun z : LInf F => ‖z‖) (ν i) ∧
         ∫ z : LInf F, ‖z‖ ∂ν i ≤ C) ∧

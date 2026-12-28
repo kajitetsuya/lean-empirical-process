@@ -96,7 +96,7 @@ end Measurability
 
 section Kernel
 
-/-- The normalized centred indicator `(1{x ≤ t} − F(t)) / √(F(t)(1 − F(t)))` of Example 1.8.6
+/-- The normalized centered indicator `(1{x ≤ t} − F(t)) / √(F(t)(1 − F(t)))` of Example 1.8.6
 (p. 51), with value `0` where `F(t)(1 − F(t)) = 0`. -/
 noncomputable def normalizedIndicator (F : ℝ → ℝ) (x t : ℝ) : ℝ :=
   ((Iic t).indicator 1 x - F t) / √(F t * (1 - F t))

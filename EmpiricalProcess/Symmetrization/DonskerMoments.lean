@@ -14,7 +14,7 @@ van der Vaart and Wellner (2023), *Weak Convergence and Empirical Processes*, 2n
 (pp. 176–179) and Example 2.3.4 (p. 174). The library already has Lemma 2.3.11, (ii) ⇒ (iii)
 (`exists_eventually_lintegral_empProcSup_le_of_weak`,
 `exists_eventually_lintegral_empProcSup_pairDiff_le_of_weakMoment`) and the second assertion of
-Lemma 2.3.9 (`tendsto_sq_mul_measure_lt_supNorm_centredEval`). This file adds:
+Lemma 2.3.9 (`tendsto_sq_mul_measure_lt_supNorm_centeredEval`). This file adds:
 
 * **Lemma 2.3.11, (iii) ⇒ (ii)** by Markov's inequality
   (`exists_eventually_measure_lt_empProcSup_le_of_lintegral`) and the equivalence (ii) ⇔ (iii)
@@ -27,17 +27,17 @@ Lemma 2.3.9 (`tendsto_sq_mul_measure_lt_supNorm_centredEval`). This file adds:
   classes (`exists_lintegral_empProcSup_le_of_weakMoment`). Consequently the hypothesis
   `hC : E*‖Sₘ‖_𝓕 ≤ C √m` of the Poissonization rate (Theorem 3.6.6, p. 491,
   `measure_lt_kacEmpirical_sub_le`) holds for Donsker classes
-  (`exists_piSumOuterMean_centred_le_of_weakMoment`, `_of_weakConv`,
-  `IsDonskerL2.exists_piSumOuterMean_centred_le`), giving the Kac rate
+  (`exists_piSumOuterMean_centered_le_of_weakMoment`, `_of_weakConv`,
+  `IsDonskerL2.exists_piSumOuterMean_centered_le`), giving the Kac rate
   `IsDonskerL2.exists_measure_lt_kacEmpirical_sub_le`.
 * **The hypothesis `hwm`** (`t² P*(‖f − Pf‖_𝓕 > t) → 0`) from the envelope condition of
   Corollary 2.3.13 (p. 179), `t² P(G > t) → 0`
-  (`tendsto_sq_mul_measure_lt_iSup_centred_of_envelope`), from `G ∈ L₂(P)`
-  (`tendsto_sq_mul_measure_lt_iSup_centred_of_memLp`), and from weak convergence with
+  (`tendsto_sq_mul_measure_lt_iSup_centered_of_envelope`), from `G ∈ L₂(P)`
+  (`tendsto_sq_mul_measure_lt_iSup_centered_of_memLp`), and from weak convergence with
   `E_ν‖z‖² < ∞` for a pointwise measurable class
-  (`tendsto_sq_mul_measure_lt_iSup_centred_of_weakConv`); hence the bootstrap theorem
+  (`tendsto_sq_mul_measure_lt_iSup_centered_of_weakConv`); hence the bootstrap theorem
   `exists_weakConv_and_tendsto_measure_dBL_bootLawLInf_of_donsker_envelope`.
-* Example 2.3.4 for the centred process: `‖𝔾ₙ‖_𝓕 = ‖𝔾ₙ‖_𝓖` under an integrable envelope
+* Example 2.3.4 for the centered process: `‖𝔾ₙ‖_𝓕 = ‖𝔾ₙ‖_𝓖` under an integrable envelope
   (`empProcSup_eq_of_pointwise`, `iSup_enorm_sub_integral_eq_of_pointwise`,
   `measurable_empProcSup_of_pointwise`, with the dominated-convergence step
   `tendsto_integral_of_tendsto_of_envelope`).
@@ -52,13 +52,13 @@ Lemma 2.3.9 (`tendsto_sq_mul_measure_lt_supNorm_centredEval`). This file adds:
   finite `δ`-net `S`, `E|𝔾ₙ g| ≤ (P g²)^{1/2}`, and the envelope for the finitely many small
   `n`. The book obtains the bounds on `E*‖𝔾ₙ‖^r_𝓕`, `0 < r < 2`, from the first assertion of
   Lemma 2.3.9 instead. The constant is the library's and is not explicit for small `n`.
-* The envelope tail condition in `IsDonskerL2.exists_piSumOuterMean_centred_le` is a hypothesis
+* The envelope tail condition in `IsDonskerL2.exists_piSumOuterMean_centered_le` is a hypothesis
   here; the book derives it (Corollary 2.3.13) from the Donsker property through Lemma 2.3.9 and
   the Gaussian moment bound of Proposition A.2.3 (p. 605). Likewise `hν2` stands for
   Proposition A.2.3. Both are derived in `EmpiricalProcess.Symmetrization.DonskerEnvelopeTail`
   (`lintegral_enorm_sq_ne_top_of_weakConv_empProcLInf`,
   `IsDonskerL2.exists_envelope_tendsto_sq_mul_measure_lt`,
-  `IsDonskerL2.exists_piSumOuterMean_centred_le_of_integrable`).
+  `IsDonskerL2.exists_piSumOuterMean_centered_le_of_integrable`).
 
 ## Not formalized
 
@@ -122,7 +122,7 @@ theorem tendsto_sq_mul_measure_lt_enorm_of_memLp_two {P : Measure 𝒳} {G : �
 `𝓕` with `G ∈ L₁(P)` and `t² P(G > t) → 0` (the envelope condition of Corollary 2.3.13, p. 179),
 then `t² P*(‖f(X₀) − Pf‖_𝓕 > t) → 0`, `P = law(X₀)`; the measure of a possibly non-measurable
 set is its outer measure, the book's `P*`. The proof: `‖f − Pf‖_𝓕 ≤ G + PG`. -/
-theorem tendsto_sq_mul_measure_lt_iSup_centred_of_envelope {Ω : Type*} [MeasurableSpace Ω]
+theorem tendsto_sq_mul_measure_lt_iSup_centered_of_envelope {Ω : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} {X₀ : Ω → 𝒳} (hX₀ : AEMeasurable X₀ μ) {𝓕 : Set (𝒳 → ℝ)} {G : 𝒳 → ℝ}
     (hGi : Integrable G (μ.map X₀)) (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z)
     (hGt : Tendsto (fun t : ℝ≥0 => (t : ℝ≥0∞) ^ 2 *
@@ -153,15 +153,15 @@ theorem tendsto_sq_mul_measure_lt_iSup_centred_of_envelope {Ω : Type*} [Measura
       ≤ (t : ℝ≥0∞) / 2 + (t : ℝ≥0∞) / 2 := add_le_add hG2 hr
     _ = t := ENNReal.add_halves _
 
-/-- `hwm` under a square-integrable envelope: `tendsto_sq_mul_measure_lt_iSup_centred_of_envelope`
+/-- `hwm` under a square-integrable envelope: `tendsto_sq_mul_measure_lt_iSup_centered_of_envelope`
 with `t² P(G > t) → 0` from `G ∈ L₂(P)`. -/
-theorem tendsto_sq_mul_measure_lt_iSup_centred_of_memLp {Ω : Type*} [MeasurableSpace Ω]
+theorem tendsto_sq_mul_measure_lt_iSup_centered_of_memLp {Ω : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} {X₀ : Ω → 𝒳} (hX₀ : AEMeasurable X₀ μ) {𝓕 : Set (𝒳 → ℝ)} {G : 𝒳 → ℝ}
     (hG2 : MemLp G 2 (μ.map X₀)) [IsFiniteMeasure (μ.map X₀)]
     (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) :
     Tendsto (fun t : ℝ≥0 => (t : ℝ≥0∞) ^ 2 * μ {ω | (t : ℝ≥0∞) <
       ⨆ f ∈ 𝓕, ‖f (X₀ ω) - ∫ y, f y ∂(μ.map X₀)‖ₑ}) atTop (𝓝 0) := by
-  refine tendsto_sq_mul_measure_lt_iSup_centred_of_envelope hX₀ (hG2.integrable one_le_two) hG ?_
+  refine tendsto_sq_mul_measure_lt_iSup_centered_of_envelope hX₀ (hG2.integrable one_le_two) hG ?_
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
     (tendsto_sq_mul_measure_lt_enorm_of_memLp_two hG2) (fun _ => zero_le)
     fun t => mul_le_mul_right (measure_mono fun z hz => ?_) _
@@ -190,7 +190,7 @@ theorem tendsto_integral_of_tendsto_of_envelope {𝓕 : Set (𝒳 → ℝ)}
     (Eventually.of_forall hgf)
 
 /-- **`‖𝔾ₙ‖_𝓕 = ‖𝔾ₙ‖_𝓖` for a pointwise measurable class with an integrable envelope**
-(Example 2.3.4, p. 174, for the centred process `𝔾ₙ`): at every sample, when every `f ∈ 𝓕` is
+(Example 2.3.4, p. 174, for the centered process `𝔾ₙ`): at every sample, when every `f ∈ 𝓕` is
 a pointwise limit of members of `𝓖 ⊆ 𝓕` and `|f| ≤ G ∈ L₁(P)` on `𝓕`. -/
 theorem empProcSup_eq_of_pointwise {𝓕 𝓖 : Set (𝒳 → ℝ)} (h𝓖 : 𝓖 ⊆ 𝓕)
     (h𝓕m : ∀ f ∈ 𝓕, AEStronglyMeasurable f P)
@@ -292,7 +292,7 @@ theorem lintegral_ofReal_abs_empProc_le (hX : ∀ i, Measurable (X i)) (hind : i
 /-- Under an integrable envelope, `E‖𝔾ₙ‖_𝓖 < ∞` for each fixed `n`. No measurability of the
 class is needed: `∫⁻` of a possibly non-measurable function is the lower (inner) integral `E₊`,
 which equals the book's `E*` only when the supremum is measurable (as in
-`piSumOuterMean_centred_le_of_lintegral`). -/
+`piSumOuterMean_centered_le_of_lintegral`). -/
 theorem lintegral_empProcSup_ne_top_of_envelope (hX : ∀ i, Measurable (X i))
     (hlaw : ∀ i, μ.map (X i) = P) {𝓖 : Set (𝒳 → ℝ)} {G : 𝒳 → ℝ} (hGi : Integrable G P)
     (hG : ∀ f ∈ 𝓖, ∀ z, |f z| ≤ G z) (n : ℕ) :
@@ -332,7 +332,7 @@ after Lemma 2.3.9, p. 178), in a general form: for an i.i.d. sequence with law `
 `δ`-net `S ⊆ 𝓖` of square-integrable functions, and `E‖𝔾ₙ‖_{𝓖_δ} ≤ B < ∞` eventually,
 there is `C` with `E‖𝔾ₙ‖_𝓖 ≤ C` for every `n`. No measurability or countability of `𝓖` is
 assumed; then `∫⁻` is the lower (inner) integral `E₊`, not the book's outer `E*`, and the two
-agree only when the supremum is measurable (as in `piSumOuterMean_centred_le_of_lintegral`, for
+agree only when the supremum is measurable (as in `piSumOuterMean_centered_le_of_lintegral`, for
 pointwise measurable classes). The constant is the library's: for large `n` it is
 `B + ∑_{g ∈ S} (P g²)^{1/2}`; small `n` are covered by the envelope. The book's route, through
 the first assertion of Lemma 2.3.9 and uniform integrability, is not used. -/
@@ -383,7 +383,7 @@ theorem exists_lintegral_empProcSup_le_of_mean (hX : ∀ i, Measurable (X i))
 /-- **From the uniform mean bound to `hC`**: for a pointwise measurable class with an integrable
 envelope, `E‖𝔾ₙ‖_𝓕 ≤ C` for all `n` gives `E*‖∑_{i<m} (δ_{Xᵢ} − P)‖_𝓕 ≤ C √m` for all `m`, the
 hypothesis `hC` of `measure_lt_kacEmpirical_sub_le` (`piSumOuterMean` on `Pᵐ`). -/
-theorem piSumOuterMean_centred_le_of_lintegral (hX : ∀ i, Measurable (X i))
+theorem piSumOuterMean_centered_le_of_lintegral (hX : ∀ i, Measurable (X i))
     (hind : iIndepFun X μ) (hlaw : ∀ i, μ.map (X i) = P) {𝓕 : Set (𝒳 → ℝ)}
     (hpm : IsPointwiseMeasurable 𝓕) {G : 𝒳 → ℝ} (hGi : Integrable G P)
     (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) {C : ℝ}
@@ -393,11 +393,11 @@ theorem piSumOuterMean_centred_le_of_lintegral (hX : ∀ i, Measurable (X i))
       ENNReal.ofReal (C * Real.sqrt m) := by
   have : IsProbabilityMeasure P := by rw [← hlaw 0]; infer_instance
   rcases Nat.eq_zero_or_pos m with rfl | hm
-  · rw [piSumOuterMean_centred_fin_zero]
+  · rw [piSumOuterMean_centered_fin_zero]
     exact bot_le
   have hF := measurable_empProcSup_of_pointwise hpm hGi hG m (P := P)
   rw [piSumOuterMean]
-  simp_rw [iSup_enorm_sum_centred_eq_empProcSup P hm]
+  simp_rw [iSup_enorm_sum_centered_eq_empProcSup P hm]
   rw [outerLIntegral_of_measurable (hF.const_mul _), lintegral_const_mul _ hF,
     ← map_sample_eq_pi hX hind hlaw m, lintegral_map hF (measurable_pi_iff.2 fun i => hX i),
     mul_comm C, ENNReal.ofReal_mul (Real.sqrt_nonneg _)]
@@ -416,9 +416,9 @@ variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasu
 (`t² P*(‖f(X₀) − Pf‖_𝓕 > t) → 0`, over the whole class) from weak convergence of `𝔾ₙ` in
 `ℓ^∞(𝓕)` to a law `ν` with `E_ν‖z‖² < ∞` (`hν2`, what the book takes from Proposition A.2.3,
 p. 605; for a tight limit it is `lintegral_enorm_sq_ne_top_of_weakConv_empProcLInf`). This is
-`tendsto_sq_mul_measure_lt_supNorm_centredEval` (for a countable subclass) transferred to `𝓕` by
+`tendsto_sq_mul_measure_lt_supNorm_centeredEval` (for a countable subclass) transferred to `𝓕` by
 Example 2.3.4 (p. 174). -/
-theorem tendsto_sq_mul_measure_lt_iSup_centred_of_weakConv (hX : ∀ i, Measurable (X i))
+theorem tendsto_sq_mul_measure_lt_iSup_centered_of_weakConv (hX : ∀ i, Measurable (X i))
     (hind : iIndepFun X μ) (hid : ∀ i, IdentDistrib (X i) (X 0) μ μ) {𝓕 : Set (𝒳 → ℝ)}
     (hpm : IsPointwiseMeasurable 𝓕) {G : 𝒳 → ℝ} (hGi : Integrable G (μ.map (X 0)))
     (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) {ν : Measure (LInf 𝓕)} [IsProbabilityMeasure ν]
@@ -428,7 +428,7 @@ theorem tendsto_sq_mul_measure_lt_iSup_centred_of_weakConv (hX : ∀ i, Measurab
     Tendsto (fun t : ℝ≥0 => (t : ℝ≥0∞) ^ 2 * μ {ω | (t : ℝ≥0∞) <
       ⨆ f ∈ 𝓕, ‖f (X 0 ω) - ∫ y, f y ∂(μ.map (X 0))‖ₑ}) atTop (𝓝 0) := by
   obtain ⟨h𝓕m, 𝓖, h𝓖𝓕, h𝓖c, happrox⟩ := hpm
-  have h := tendsto_sq_mul_measure_lt_supNorm_centredEval hX hind hid h𝓖𝓕 h𝓖c
+  have h := tendsto_sq_mul_measure_lt_supNorm_centeredEval hX hind hid h𝓖𝓕 h𝓖c
     (fun f hf => h𝓕m f (h𝓖𝓕 hf)) hGi hG hw hν2
   refine h.congr fun t => ?_
   congr 2
@@ -485,7 +485,7 @@ theorem exists_lintegral_empProcSup_le_of_weakMoment (hX : ∀ i, Measurable (X 
 /-- **The hypothesis `hC` of Theorem 3.6.6 for Donsker classes** (`measure_lt_kacEmpirical_sub_le`;
 the book derives `E*‖Sₘ‖_𝓕 ≤ C √m` from the Donsker property by Lemmas 2.3.9 and 2.3.11,
 pp. 177–178): under the hypotheses of `exists_lintegral_empProcSup_le_of_weakMoment`. -/
-theorem exists_piSumOuterMean_centred_le_of_weakMoment (hX : ∀ i, Measurable (X i))
+theorem exists_piSumOuterMean_centered_le_of_weakMoment (hX : ∀ i, Measurable (X i))
     (hind : iIndepFun X μ) (hid : ∀ i, IdentDistrib (X i) (X 0) μ μ) {𝓕 : Set (𝒳 → ℝ)}
     (hpm : IsPointwiseMeasurable 𝓕) {G : 𝒳 → ℝ} (hGi : Integrable G (μ.map (X 0)))
     (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) (hf2 : ∀ f ∈ 𝓕, MemLp f 2 (μ.map (X 0)))
@@ -502,14 +502,14 @@ theorem exists_piSumOuterMean_centred_le_of_weakMoment (hX : ∀ i, Measurable (
         ENNReal.ofReal (C * Real.sqrt m) := by
   obtain ⟨C, hC0, hC⟩ := exists_lintegral_empProcSup_le_of_weakMoment hX hind hid hpm hGi hG
     hf2 hnet hwm haec
-  exact ⟨C, hC0, piSumOuterMean_centred_le_of_lintegral hX hind (fun i => (hid i).map_eq) hpm
+  exact ⟨C, hC0, piSumOuterMean_centered_le_of_lintegral hX hind (fun i => (hid i).map_eq) hpm
     hGi hG hC⟩
 
 /-- **`hC` for Donsker classes from weak convergence** (Lemmas 2.3.9 and 2.3.11, pp. 177–178):
-`exists_piSumOuterMean_centred_le_of_weakMoment` with `hwm` derived from weak convergence of
+`exists_piSumOuterMean_centered_le_of_weakMoment` with `hwm` derived from weak convergence of
 `𝔾ₙ` to `ν` and `E_ν‖z‖² < ∞` (`hν2`, Proposition A.2.3, p. 605; for a tight limit it is
 `lintegral_enorm_sq_ne_top_of_weakConv_empProcLInf`). -/
-theorem exists_piSumOuterMean_centred_le_of_weakConv (hX : ∀ i, Measurable (X i))
+theorem exists_piSumOuterMean_centered_le_of_weakConv (hX : ∀ i, Measurable (X i))
     (hind : iIndepFun X μ) (hid : ∀ i, IdentDistrib (X i) (X 0) μ μ) {𝓕 : Set (𝒳 → ℝ)}
     (hpm : IsPointwiseMeasurable 𝓕) {G : 𝒳 → ℝ} (hGi : Integrable G (μ.map (X 0)))
     (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) (hf2 : ∀ f ∈ 𝓕, MemLp f 2 (μ.map (X 0)))
@@ -526,14 +526,14 @@ theorem exists_piSumOuterMean_centred_le_of_weakConv (hX : ∀ i, Measurable (X 
       piSumOuterMean (μ.map (X 0))
         (fun x (f : 𝓕) => (f : 𝒳 → ℝ) x - ∫ z, (f : 𝒳 → ℝ) z ∂(μ.map (X 0))) (Fin m) ≤
         ENNReal.ofReal (C * Real.sqrt m) :=
-  exists_piSumOuterMean_centred_le_of_weakMoment hX hind hid hpm hGi hG hf2 hnet
-    (tendsto_sq_mul_measure_lt_iSup_centred_of_weakConv hX hind hid hpm hGi hG hw hν2) haec
+  exists_piSumOuterMean_centered_le_of_weakMoment hX hind hid hpm hGi hG hf2 hnet
+    (tendsto_sq_mul_measure_lt_iSup_centered_of_weakConv hX hind hid hpm hGi hG hw hν2) haec
 
 /-- **Bootstrap in probability for Donsker classes under the envelope condition of
 Corollary 2.3.13** (van der Vaart and Wellner (2023), Theorem 3.7.1, (i) ⇒ (iii), p. 494, first
 clause only): `exists_weakConv_and_tendsto_measure_dBL_bootLawLInf_of_donsker_weakMoment` with
 `hwm` replaced by `t² P(G > t) → 0` for the integrable envelope `G`
-(`tendsto_sq_mul_measure_lt_iSup_centred_of_envelope`). The hypothesis `hGt` is extra: the book
+(`tendsto_sq_mul_measure_lt_iSup_centered_of_envelope`). The hypothesis `hGt` is extra: the book
 derives it from (i) by Corollary 2.3.13 (p. 179) when `‖P f‖_𝓕 < ∞`. Only the bounded Lipschitz
 convergence of (iii) is proved; the asymptotic-measurability clause of (iii) and the converse
 (iii) ⇒ (i) are not formalized, nor is Theorem 3.7.2. -/
@@ -556,7 +556,7 @@ theorem exists_weakConv_and_tendsto_measure_dBL_bootLawLInf_of_donsker_envelope
         atTop (𝓝 0) :=
   exists_weakConv_and_tendsto_measure_dBL_bootLawLInf_of_donsker_weakMoment hX hind hid hpm hGi
     hG hf2 hnet haec
-    (tendsto_sq_mul_measure_lt_iSup_centred_of_envelope (hX 0).aemeasurable hGi hG hGt)
+    (tendsto_sq_mul_measure_lt_iSup_centered_of_envelope (hX 0).aemeasurable hGi hG hGt)
 
 end Donsker
 
@@ -572,9 +572,9 @@ library's `L₂(P)` Donsker property, with an integrable envelope `G` such that
 `t² P(G > t) → 0`, has `E*‖∑_{i<m} (δ_{Xᵢ} − P)‖_𝓕 ≤ C √m` for all `m`. The envelope condition
 is the conclusion of Corollary 2.3.13 for a Donsker class with `‖P f‖_𝓕 < ∞` (here a hypothesis:
 the book's derivation of it goes through Lemma 2.3.9 and Proposition A.2.3). The variants
-`IsDonskerL2.exists_piSumOuterMean_centred_le_of_integrable` and
+`IsDonskerL2.exists_piSumOuterMean_centered_le_of_integrable` and
 `IsDonskerL2.exists_measure_lt_kacEmpirical_sub_le_of_integrable` discharge it. -/
-theorem IsDonskerL2.exists_piSumOuterMean_centred_le {𝓕 : Set (𝒳 → ℝ)} (hD : IsDonskerL2 P 𝓕)
+theorem IsDonskerL2.exists_piSumOuterMean_centered_le {𝓕 : Set (𝒳 → ℝ)} (hD : IsDonskerL2 P 𝓕)
     (hpm : IsPointwiseMeasurable 𝓕) {G : 𝒳 → ℝ} (hGi : Integrable G P)
     (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z)
     (hGt : Tendsto (fun t : ℝ≥0 => (t : ℝ≥0∞) ^ 2 * P {z | (t : ℝ≥0∞) < ENNReal.ofReal (G z)})
@@ -584,16 +584,16 @@ theorem IsDonskerL2.exists_piSumOuterMean_centred_le {𝓕 : Set (𝒳 → ℝ)}
         ENNReal.ofReal (C * Real.sqrt m) := by
   obtain ⟨hf2, hnet, haec⟩ := hD
   have hmap := map_canonSample P 0
-  have h := exists_piSumOuterMean_centred_le_of_weakMoment (μ := canonLaw P) (X := canonSample)
+  have h := exists_piSumOuterMean_centered_le_of_weakMoment (μ := canonLaw P) (X := canonSample)
     measurable_canonSample (iIndepFun_canonSample P) (identDistrib_canonSample P) hpm
     (G := G) (by rw [hmap]; exact hGi) hG (by rw [hmap]; exact hf2) (by rw [hmap]; exact hnet)
-    (tendsto_sq_mul_measure_lt_iSup_centred_of_envelope (measurable_canonSample 0).aemeasurable
+    (tendsto_sq_mul_measure_lt_iSup_centered_of_envelope (measurable_canonSample 0).aemeasurable
       (by rw [hmap]; exact hGi) hG (by rw [hmap]; exact hGt))
     (by rw [hmap]; exact haec)
   rwa [hmap] at h
 
 /-- **Theorem 3.6.6, rate part, for `IsDonskerL2` classes** (p. 491): under the hypotheses of
-`IsDonskerL2.exists_piSumOuterMean_centred_le`, with `Nₙ ~ Po(n)` independent of the data,
+`IsDonskerL2.exists_piSumOuterMean_centered_le`, with `Nₙ ~ Po(n)` independent of the data,
 there is `C ≥ 0` such that for all `n ≥ 1` and `M, K > 0`,
 `P*(‖∑_{i<Nₙ} (δ_{Xᵢ} − P) − ∑_{i<n} (δ_{Xᵢ} − P)‖_𝓕 > K n^{1/4}) ≤ M⁻² + C √M / K`. -/
 theorem IsDonskerL2.exists_measure_lt_kacEmpirical_sub_le {𝓕 : Set (𝒳 → ℝ)}
@@ -607,7 +607,7 @@ theorem IsDonskerL2.exists_measure_lt_kacEmpirical_sub_le {𝓕 : Set (𝒳 → 
           ⨆ f : 𝓕, ‖∑ i ∈ Finset.range p.2, ((f : 𝒳 → ℝ) (p.1 i) - ∫ z, (f : 𝒳 → ℝ) z ∂P) -
             ∑ i ∈ Finset.range n, ((f : 𝒳 → ℝ) (p.1 i) - ∫ z, (f : 𝒳 → ℝ) z ∂P)‖ₑ} ≤
       ENNReal.ofReal (1 / M ^ 2) + ENNReal.ofReal (C * Real.sqrt M / K) := by
-  obtain ⟨C, hC0, hC⟩ := hD.exists_piSumOuterMean_centred_le hpm hGi hG hGt
+  obtain ⟨C, hC0, hC⟩ := hD.exists_piSumOuterMean_centered_le hpm hGi hG hGt
   have hi : ∀ f ∈ 𝓕, Integrable f P := fun f hf =>
     hGi.mono' (hpm.1 f hf).aestronglyMeasurable
       (Eventually.of_forall fun z => by rw [Real.norm_eq_abs]; exact hG f hf z)
@@ -653,7 +653,7 @@ theorem exists_eventually_measure_lt_empProcSup_le_of_lintegral (hX : ∀ i, Mea
 
 /-- **Lemma 2.3.11, (ii) ⇔ (iii)** (van der Vaart and Wellner (2023), p. 178), for the empirical
 process indexed by a family `𝓗 δ` of countable classes of measurable integrable functions whose
-centred evaluations are dominated by identically distributed `W k` with a weak second moment
+centered evaluations are dominated by identically distributed `W k` with a weak second moment
 `t² P(W₀ > t) → 0` (what Lemma 2.3.9 provides for a Donsker class): asymptotic equicontinuity
 in probability is equivalent to asymptotic equicontinuity in mean, both in the library's `ε`-`δ`
 form. (ii) ⇒ (iii) is `exists_eventually_lintegral_empProcSup_le_of_weak` (Hoffmann-Jørgensen's
@@ -670,7 +670,7 @@ theorem forall_measure_lt_empProcSup_iff_lintegral (hX : ∀ i, Measurable (X i)
     (hi : ∀ δ, ∀ h ∈ 𝓗 δ, Integrable h P) {W : ℕ → Ω → ℝ≥0∞} (hWm : ∀ k, Measurable (W k))
     (hWid : ∀ k, IdentDistrib (W k) (W 0) μ μ)
     (hWw : Tendsto (fun t : ℝ≥0 => (t : ℝ≥0∞) ^ 2 * μ {ω | (t : ℝ≥0∞) < W 0 ω}) atTop (𝓝 0))
-    (hW : ∀ δ k ω, supNorm (centredEval P (𝓗 δ) X k ω) ≤ W k ω) :
+    (hW : ∀ δ k ω, supNorm (centeredEval P (𝓗 δ) X k ω) ≤ W k ω) :
     (∀ x : ℝ, 0 < x → ∀ η : ℝ≥0∞, 0 < η → ∃ δ : ℝ, 0 < δ ∧ ∀ᶠ n in atTop,
       μ {ω | ENNReal.ofReal x < empProcSup P (𝓗 δ) (fun i : Fin n => X i ω)} ≤ η) ↔
     (∀ ε : ℝ, 0 < ε → ∃ δ : ℝ, 0 < δ ∧ ∀ᶠ n in atTop,

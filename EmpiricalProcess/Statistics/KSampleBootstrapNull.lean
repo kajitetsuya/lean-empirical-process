@@ -312,7 +312,7 @@ crosses `α` strictly at `c'` without an atom there, the bootstrap critical valu
 theorem kSampleBootTest_of_l2Bracketing [Nonempty 𝓕] {P : Measure 𝒳}
     [IsProbabilityMeasure P] (hpm : IsPointwiseMeasurable 𝓕) (hGP : MemLp G 2 P)
     (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) (hJ : l2BracketingIntegral P 1 𝓕 ≠ ⊤)
-    (hB : IsPointwiseCentredBounded P 𝓕) {k : ℕ} {ι : Type*} {l : Filter ι} [l.NeBot]
+    (hB : IsPointwiseCenteredBounded P 𝓕) {k : ℕ} {ι : Type*} {l : Filter ι} [l.NeBot]
     [l.IsCountablyGenerated] {n : ι → Fin (k + 1) → ℕ}
     (hn : ∀ j, Tendsto (fun i => n i j) l atTop) {c : ℝ} (hc : 0 < c)
     (hnc : ∀ j, ∀ᶠ i in l, c * ∑ q, (n i q : ℝ) ≤ n i j) :
@@ -373,7 +373,7 @@ theorem norm_mul_self_lInf (g : LInf I) : ‖g * g‖ = ‖g‖ ^ 2 := by
   rw [sq, ← CStarRing.norm_star_mul_self, hs]
 
 /-- **For two samples the null limit of `‖K‖_𝓕` is the law of `‖𝔾_P‖²_𝓕`**: if `ν_P` is
-tight with centred Gaussian marginals `N(0, S c)` and `ν` is tight with the marginals of `Z²`,
+tight with centered Gaussian marginals `N(0, S c)` and `ν` is tight with the marginals of `Z²`,
 `Z ∼ N(0, S c)` (the case `k = 1` of the null limit of Problem 3.8.2), then
 `ν ∘ ‖·‖⁻¹ = (ν_P ∘ ‖·‖⁻¹) ∘ (x ↦ x²)⁻¹`. -/
 theorem map_norm_eq_map_sq_of_kSample_one {νP : Measure (LInf I)} [IsProbabilityMeasure νP]
@@ -483,7 +483,7 @@ from Corollary A.2.10 for `‖𝔾_P‖_𝓕` and `map_norm_eq_map_sq_of_kSample
 theorem kSampleBootTest_two_of_l2Bracketing {𝒳 : Type*} [MeasurableSpace 𝒳]
     {𝓕 : Set (𝒳 → ℝ)} {G : 𝒳 → ℝ} [Nonempty 𝓕] {P : Measure 𝒳} [IsProbabilityMeasure P]
     (hpm : IsPointwiseMeasurable 𝓕) (hGP : MemLp G 2 P) (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z)
-    (hJ : l2BracketingIntegral P 1 𝓕 ≠ ⊤) (hB : IsPointwiseCentredBounded P 𝓕) {ι : Type*}
+    (hJ : l2BracketingIntegral P 1 𝓕 ≠ ⊤) (hB : IsPointwiseCenteredBounded P 𝓕) {ι : Type*}
     {l : Filter ι} [l.NeBot] [l.IsCountablyGenerated] {n : ι → Fin 2 → ℕ}
     (hn : ∀ j, Tendsto (fun i => n i j) l atTop) {c : ℝ} (hc : 0 < c)
     (hnc : ∀ j, ∀ᶠ i in l, c * ∑ q, (n i q : ℝ) ≤ n i j) {f : 𝒳 → ℝ} (hf : f ∈ 𝓕)
@@ -539,17 +539,17 @@ end Two
 
 section Examples
 
-/-- The class of rational half-line indicators is pointwise centred-bounded under every law. -/
-theorem isPointwiseCentredBounded_ratHalfLineClass (P : Measure ℝ) [IsProbabilityMeasure P] :
-    IsPointwiseCentredBounded P ratHalfLineClass :=
-  isPointwiseCentredBounded_of_envelope (integrable_const 1) ratHalfLineClass_le_one
+/-- The class of rational half-line indicators is pointwise centered-bounded under every law. -/
+theorem isPointwiseCenteredBounded_ratHalfLineClass (P : Measure ℝ) [IsProbabilityMeasure P] :
+    IsPointwiseCenteredBounded P ratHalfLineClass :=
+  isPointwiseCenteredBounded_of_envelope (integrable_const 1) ratHalfLineClass_le_one
 
 /-- The class of rational half-line indicators: pointwise measurable, bounded by `1`, with a
 finite `L₂(P)` bracketing integral for every law `P` on `ℝ`. -/
 private theorem ratHalfLineClass_facts (P : Measure ℝ) [IsProbabilityMeasure P] :
     IsPointwiseMeasurable ratHalfLineClass ∧
       l2BracketingIntegral P 1 ratHalfLineClass ≠ ⊤ ∧
-      IsPointwiseCentredBounded P ratHalfLineClass := by
+      IsPointwiseCenteredBounded P ratHalfLineClass := by
   have hmeas : ∀ f ∈ ratHalfLineClass, Measurable f := by
     rintro _ ⟨q, rfl⟩
     exact measurable_const.indicator measurableSet_Ici
@@ -557,7 +557,7 @@ private theorem ratHalfLineClass_facts (P : Measure ℝ) [IsProbabilityMeasure P
       ⟨fun _ => f, fun _ => hf, fun _ => tendsto_const_nhds⟩⟩,
     ne_top_of_le_ne_top l2BracketingIntegral_monotoneUnitClass_ne_top
       (bracketingIntegral_mono_set ratHalfLineClass_subset),
-    isPointwiseCentredBounded_ratHalfLineClass P⟩
+    isPointwiseCenteredBounded_ratHalfLineClass P⟩
 
 /-- Sizes `nⱼ = (j + 1)(i + 1)` satisfy `nⱼ ≥ c ∑ₗ nₗ` with `c = 2/((k + 1)(k + 2))`. -/
 private theorem kSampleSizes_ge {k : ℕ} (i : ℕ) (j : Fin (k + 1)) :
@@ -602,7 +602,7 @@ theorem condWeakConvOuterProb_kSampleBootLaw_ratHalfLine (P : Measure ℝ)
         multivariateGaussian 0 (covMatrix P fun x => WithLp.toLp 2 fun j => (φ j : ℝ → ℝ) x)).map
           kSampleSqSum) ∧
       WeakConv (fun _ : ℕ => Measure.pi fun _ : Fin 3 => canonLaw P)
-        (fun i ω => ‖kSampleProc (isPointwiseCentredBounded_ratHalfLineClass P)
+        (fun i ω => ‖kSampleProc (isPointwiseCenteredBounded_ratHalfLineClass P)
           (fun j : Fin 3 => ((j : ℕ) + 1) * (i + 1)) ω‖) atTop (ν.map (‖·‖)) ∧
       CondWeakConvOuterProb (Measure.pi fun _ : Fin 3 => canonLaw P)
         (fun i ω => kSampleBootLaw ratHalfLineClass_le_one
@@ -611,7 +611,7 @@ theorem condWeakConvOuterProb_kSampleBootLaw_ratHalfLine (P : Measure ℝ)
   have : Nonempty ratHalfLineClass := ⟨⟨_, mem_range_self (0 : ℚ)⟩⟩
   obtain ⟨hpm, hJ, hB⟩ := ratHalfLineClass_facts P
   obtain ⟨ν, hν, htν, hmν, hwN, hcond, -⟩ := kSampleBootTest_of_l2Bracketing (k := 2) hpm
-    (memLp_const 1) ratHalfLineClass_le_one hJ (isPointwiseCentredBounded_ratHalfLineClass P)
+    (memLp_const 1) ratHalfLineClass_le_one hJ (isPointwiseCenteredBounded_ratHalfLineClass P)
     (fun j => tendsto_atTop_mono (fun i => Nat.le_mul_of_pos_left _ (Nat.succ_pos _))
       (tendsto_add_atTop_nat 1)) (c := 2 / ((((2 : ℕ) : ℝ) + 1) * (((2 : ℕ) : ℝ) + 2)))
     (by positivity) fun j => Eventually.of_forall fun i => kSampleSizes_ge i j
@@ -640,13 +640,13 @@ theorem kSampleBootTest_two_ratHalfLine (P : Measure ℝ) [IsProbabilityMeasure 
         {ω | kSampleBootCritVal ratHalfLineClass_le_one
           (kSamplePool (fun j : Fin 2 => ((j : ℕ) + 1) * (i + 1)) ω)
           (fun j : Fin 2 => ((j : ℕ) + 1) * (i + 1)) α <
-            ‖kSampleProc (isPointwiseCentredBounded_ratHalfLineClass P)
+            ‖kSampleProc (isPointwiseCenteredBounded_ratHalfLineClass P)
               (fun j : Fin 2 => ((j : ℕ) + 1) * (i + 1)) ω‖})
         atTop (𝓝 (ENNReal.ofReal α)) := by
   have : Nonempty ratHalfLineClass := ⟨⟨_, mem_range_self (0 : ℚ)⟩⟩
   obtain ⟨hpm, hJ, -⟩ := ratHalfLineClass_facts P
   exact kSampleBootTest_two_of_l2Bracketing hpm (memLp_const 1) ratHalfLineClass_le_one hJ
-    (isPointwiseCentredBounded_ratHalfLineClass P)
+    (isPointwiseCenteredBounded_ratHalfLineClass P)
     (fun j => tendsto_atTop_mono (fun i => Nat.le_mul_of_pos_left _ (Nat.succ_pos _))
       (tendsto_add_atTop_nat 1)) (c := 2 / ((((1 : ℕ) : ℝ) + 1) * (((1 : ℕ) : ℝ) + 2)))
     (by positivity) (fun j => Eventually.of_forall fun i => kSampleSizes_ge i j)

@@ -30,7 +30,7 @@ variance). With the fixed-design rate theorem
 * `outerLIntegral_multSup_sq_finiteSieve_le`: **the maximal inequality of p. 448** in the book's
   squared form, `E* sup_{θ ∈ Θₙ, ‖θ − θₙ‖ₙ < δ} |n^{-1/2} ∑ᵢ (θ − θₙ)(xᵢ) eᵢ|² ≤ δ² N σ²`.
 * `outerLIntegral_multSup_finiteSieve_le_of_mem`: its first-moment form `≤ δ √N σ`.
-* `outerLIntegral_multSup_finiteSieve_le`: the modulus centred at `θ₀`, not necessarily in `Θₙ` (as
+* `outerLIntegral_multSup_finiteSieve_le`: the modulus centered at `θ₀`, not necessarily in `Θₙ` (as
   the rate theorem needs it), via `θ − θ₀ = (θ − θₙ) + (θₙ − θ₀)`:
   `≤ σ √N (δ + ‖θₙ − θ₀‖ₙ) + σ ‖θₙ − θ₀‖ₙ`.
 * `exists_isLSE_span`, `sieveLSE`: the least-squares estimator over `lin(ψ₁, …, ψ_N)` exists.
@@ -339,7 +339,7 @@ section Maximal
 
 variable {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
 
-/-- **The maximal inequality for finite-dimensional sieves, centred at `θ₀`** (§3.4.6, p. 448,
+/-- **The maximal inequality for finite-dimensional sieves, centered at `θ₀`** (§3.4.6, p. 448,
 with the decomposition `θ − θ₀ = (θ − θₙ) + (θₙ − θ₀)`): for the sieve
 `Θₙ = lin(ψ₁, …, ψ_N)`, `θₙ ∈ Θₙ`, and errors with `E eᵢ eⱼ = 0` (`i ≠ j`) and `E eᵢ² ≤ σ²`,
 `E* sup_{θ ∈ Θₙ, ‖θ − θ₀‖ₙ < δ} |n^{-1/2} ∑ᵢ (θ − θ₀)(xᵢ) eᵢ|

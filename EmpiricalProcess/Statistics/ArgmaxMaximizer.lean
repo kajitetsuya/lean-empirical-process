@@ -908,7 +908,7 @@ theorem exists_weakConv_localCrit_argmax_add_drift_of_gaussian [l.NeBot]
 /-- **Theorem 3.2.10** (pp. 400–401) **in the book's quadratic form, maximizer constructed**:
 `ArgmaxGaussian.weakConv_argmax_of_quadExpansion_of_gaussian'` without the inputs `hl`, `hlm`,
 `hmax`, `hltight`. With `θ₀` interior to `Θ`, `rₙ → ∞`, the two-term expansion
-`M(θ₀ + k) = M(θ₀) + ½ V k k + o(‖k‖²)`, a Gaussian limit `G` of the centred localized criterion
+`M(θ₀ + k) = M(θ₀) + ½ V k k + o(‖k‖²)`, a Gaussian limit `G` of the centered localized criterion
 with almost surely continuous paths and `var(G(g) − G(h)) ≠ 0` for `g ≠ h`, tightness of
 `rₙ(θ̂ₙ − θ₀)` and near maximization: there is a measurable `ĥ`, almost surely a point of
 maximum of `h ↦ G(h) + ½ V h h` (a.s. unique by Proposition A.2.25), and `rₙ(θ̂ₙ − θ₀) ⇝ ĥ`.

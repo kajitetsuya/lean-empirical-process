@@ -456,7 +456,7 @@ private theorem localCritClass_congr_apply {Θ : Set E} {a b r : ℕ → ℝ} {�
 /-- **Weak convergence of the localized criterion process under (3.2.9)** (van der Vaart and
 Wellner (2023), proof of Theorem 3.2.10, p. 401). Under the hypotheses of
 `exists_changingClassBracketing_localCritClass` and `m_θ ∈ L₁(P)` for `θ ∈ Θ`, if the
-covariances of the localized classes on a compact `K` converge to `Kc`, then the centred
+covariances of the localized classes on a compact `K` converge to `Kc`, then the centered
 localized criterion `h ↦ rₙ²(ℙₙ − P)(m_{θ₀+h/rₙ} − m_θ₀) 1{θ₀ + h/rₙ ∈ Θ}` converges weakly in
 `ℓ^∞(K)` to the law of any process whose law on `ℓ^∞(K)` is tight with marginals `N(0, Kc)`.
 Proof: `exists_changingClassBracketing_localCritClass` and
@@ -664,7 +664,7 @@ for `0 < δ < δ₀` and `φ > 0` with `‖M_δ‖_{P,2} ≤ φ(δ)` and `φ(δ)
 display of the theorem (`hLind`), the second (`hdisp`) and (3.2.11) (`hvar`, with `v(g, h)` for
 `E(G(g) − G(h))²`); the bracketing condition (3.2.9) (`NormalizedLocalBracketing`); `rₙ → ∞` with
 `rₙ² φ(1/rₙ) = √n` and `aₙ = rₙ²` eventually. Let `G` be a process whose restrictions to compacta
-are tight in `ℓ^∞(K)` with centred Gaussian marginals of covariance
+are tight in `ℓ^∞(K)` with centered Gaussian marginals of covariance
 `(v(s, 0) + v(t, 0) − v(s, t))/2`. Then the remaining hypotheses of
 `ArgmaxLimits.weakConv_localCrit_argmax_add_drift` (drift `q`, unique maximizer `ĥ` of `G + q`,
 near maximization of `θ ↦ ℙₙ m_θ`, tightness of `rₙ(θ̂ₙ − θ₀)`) give `rₙ(θ̂ₙ − θ₀) ⇝ ĥ`.

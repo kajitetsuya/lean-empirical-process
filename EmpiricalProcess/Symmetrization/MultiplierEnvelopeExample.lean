@@ -27,8 +27,8 @@ Directly from the definition (`IsDonskerL2`, the criterion of p. 139): the membe
 `L₂(P)`, and `‖f_j − f_k‖_{P,2} ≥ (j + 1)^{-1/2}` for `j ≠ k`, so a small `L₂(P)`-distance forces
 both indices to be large. For the asymptotic equicontinuity the indices are split at
 `P{k} = 1/(Mn)`:
-* for frequent cells (`n P{k} ≥ 1/M`) the fourth moment of the centred count,
-  `E(∑ᵢ (1_A(Xᵢ) − P A))⁴ ≤ n P A + 3 n² (P A)²` (`integral_centredCount_moments_le`), and
+* for frequent cells (`n P{k} ≥ 1/M`) the fourth moment of the centered count,
+  `E(∑ᵢ (1_A(Xᵢ) − P A))⁴ ≤ n P A + 3 n² (P A)²` (`integral_centeredCount_moments_le`), and
   Markov's inequality give `P(|𝔾ₙ f_k| > x/2) ≤ 16 (M + 3) x⁻⁴ (k + 1)⁻²`, summable in `k`;
 * rare cells (`n P{k} < 1/M`) receive no observation outside an event of probability at most
   `n P{j : P{j} < 1/(Mn)} ≤ 2/M`, and then `|𝔾ₙ f_k| = √n c_k P{k} < M^{-1/2}`.
@@ -45,26 +45,26 @@ namespace EmpiricalProcess
 open MeasureTheory ProbabilityTheory Filter Topology Set
 open scoped ENNReal NNReal
 
-/-! ### Moments of a centred count -/
+/-! ### Moments of a centered count -/
 
 section Moments
 
 variable {𝒳 : Type*} [MeasurableSpace 𝒳] (P : Measure 𝒳) [IsProbabilityMeasure P]
 
-/-- The centred indicator `x ↦ 1_A(x) − P(A)`. -/
-noncomputable def centredIndicator (A : Set 𝒳) (x : 𝒳) : ℝ :=
+/-- The centered indicator `x ↦ 1_A(x) − P(A)`. -/
+noncomputable def centeredIndicator (A : Set 𝒳) (x : 𝒳) : ℝ :=
   A.indicator (fun _ => (1 : ℝ)) x - P.real A
 
-/-- The centred count `∑_{i < n} (1_A(Xᵢ) − P(A))` on the canonical sample. -/
-noncomputable def centredCount (A : Set 𝒳) (n : ℕ) (ω : ℕ → 𝒳) : ℝ :=
-  ∑ i ∈ Finset.range n, centredIndicator P A (ω i)
+/-- The centered count `∑_{i < n} (1_A(Xᵢ) − P(A))` on the canonical sample. -/
+noncomputable def centeredCount (A : Set 𝒳) (n : ℕ) (ω : ℕ → 𝒳) : ℝ :=
+  ∑ i ∈ Finset.range n, centeredIndicator P A (ω i)
 
 variable {P}
 
-theorem abs_centredIndicator_le (A : Set 𝒳) (x : 𝒳) : |centredIndicator P A x| ≤ 1 := by
+theorem abs_centeredIndicator_le (A : Set 𝒳) (x : 𝒳) : |centeredIndicator P A x| ≤ 1 := by
   have h0 : 0 ≤ P.real A := measureReal_nonneg
   have h1 : P.real A ≤ 1 := measureReal_le_one
-  unfold centredIndicator
+  unfold centeredIndicator
   rw [abs_le]
   by_cases hx : x ∈ A
   · rw [indicator_of_mem hx]
@@ -73,25 +73,25 @@ theorem abs_centredIndicator_le (A : Set 𝒳) (x : 𝒳) : |centredIndicator P 
     constructor <;> linarith
 
 omit [IsProbabilityMeasure P] in
-theorem measurable_centredIndicator {A : Set 𝒳} (hA : MeasurableSet A) :
-    Measurable (centredIndicator P A) :=
+theorem measurable_centeredIndicator {A : Set 𝒳} (hA : MeasurableSet A) :
+    Measurable (centeredIndicator P A) :=
   (measurable_const.indicator hA).sub_const _
 
-theorem integral_centredIndicator {A : Set 𝒳} (hA : MeasurableSet A) :
-    ∫ x, centredIndicator P A x ∂P = 0 := by
-  unfold centredIndicator
+theorem integral_centeredIndicator {A : Set 𝒳} (hA : MeasurableSet A) :
+    ∫ x, centeredIndicator P A x ∂P = 0 := by
+  unfold centeredIndicator
   rw [integral_sub ((integrable_const (1 : ℝ)).indicator hA) (integrable_const _),
     integral_indicator_const _ hA, smul_eq_mul, mul_one, integral_const, probReal_univ, one_smul,
     sub_self]
 
-theorem integral_centredIndicator_sq_le {A : Set 𝒳} (hA : MeasurableSet A) :
-    ∫ x, centredIndicator P A x ^ 2 ∂P ≤ P.real A := by
+theorem integral_centeredIndicator_sq_le {A : Set 𝒳} (hA : MeasurableSet A) :
+    ∫ x, centeredIndicator P A x ^ 2 ∂P ≤ P.real A := by
   set p := P.real A with hp
   have h0 : 0 ≤ p := measureReal_nonneg
-  have heq : ∀ x, centredIndicator P A x ^ 2 =
+  have heq : ∀ x, centeredIndicator P A x ^ 2 =
       (1 - 2 * p) * A.indicator (fun _ => (1 : ℝ)) x + p ^ 2 := by
     intro x
-    unfold centredIndicator
+    unfold centeredIndicator
     by_cases hx : x ∈ A
     · rw [indicator_of_mem hx]; ring
     · rw [indicator_of_notMem hx]; ring
@@ -101,74 +101,74 @@ theorem integral_centredIndicator_sq_le {A : Set 𝒳} (hA : MeasurableSet A) :
     probReal_univ, one_smul]
   nlinarith
 
-theorem integral_centredIndicator_pow_four_le {A : Set 𝒳} (hA : MeasurableSet A) :
-    ∫ x, centredIndicator P A x ^ 4 ∂P ≤ P.real A := by
-  have hm := measurable_centredIndicator (P := P) hA
+theorem integral_centeredIndicator_pow_four_le {A : Set 𝒳} (hA : MeasurableSet A) :
+    ∫ x, centeredIndicator P A x ^ 4 ∂P ≤ P.real A := by
+  have hm := measurable_centeredIndicator (P := P) hA
   refine le_trans (integral_mono_of_nonneg (Eventually.of_forall fun x => by positivity)
     (Integrable.of_bound (hm.pow_const 2).aestronglyMeasurable 1
       (Eventually.of_forall fun x => ?_)) (Eventually.of_forall fun x => ?_))
-    (integral_centredIndicator_sq_le hA)
-  · have h := abs_centredIndicator_le (P := P) A x
+    (integral_centeredIndicator_sq_le hA)
+  · have h := abs_centeredIndicator_le (P := P) A x
     rw [Real.norm_eq_abs, abs_pow]
     exact pow_le_one₀ (abs_nonneg _) h
-  · have h := abs_centredIndicator_le (P := P) A x
-    have h2 : centredIndicator P A x ^ 2 ≤ 1 := by
+  · have h := abs_centeredIndicator_le (P := P) A x
+    have h2 : centeredIndicator P A x ^ 2 ≤ 1 := by
       rw [← sq_abs]; exact pow_le_one₀ (abs_nonneg _) h
-    calc centredIndicator P A x ^ 4 = centredIndicator P A x ^ 2 * centredIndicator P A x ^ 2 :=
+    calc centeredIndicator P A x ^ 4 = centeredIndicator P A x ^ 2 * centeredIndicator P A x ^ 2 :=
           by ring
-      _ ≤ 1 * centredIndicator P A x ^ 2 :=
+      _ ≤ 1 * centeredIndicator P A x ^ 2 :=
           mul_le_mul_of_nonneg_right h2 (by positivity)
       _ = _ := one_mul _
 
-theorem abs_centredCount_le (A : Set 𝒳) (n : ℕ) (ω : ℕ → 𝒳) : |centredCount P A n ω| ≤ n := by
-  unfold centredCount
+theorem abs_centeredCount_le (A : Set 𝒳) (n : ℕ) (ω : ℕ → 𝒳) : |centeredCount P A n ω| ≤ n := by
+  unfold centeredCount
   refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
-  calc ∑ i ∈ Finset.range n, |centredIndicator P A (ω i)| ≤ ∑ _i ∈ Finset.range n, (1 : ℝ) :=
-        Finset.sum_le_sum fun i _ => abs_centredIndicator_le A _
+  calc ∑ i ∈ Finset.range n, |centeredIndicator P A (ω i)| ≤ ∑ _i ∈ Finset.range n, (1 : ℝ) :=
+        Finset.sum_le_sum fun i _ => abs_centeredIndicator_le A _
     _ = n := by simp
 
 omit [IsProbabilityMeasure P] in
-theorem measurable_centredCount {A : Set 𝒳} (hA : MeasurableSet A) (n : ℕ) :
-    Measurable (centredCount P A n) :=
-  Finset.measurable_sum _ fun i _ => (measurable_centredIndicator hA).comp (measurable_pi_apply i)
+theorem measurable_centeredCount {A : Set 𝒳} (hA : MeasurableSet A) (n : ℕ) :
+    Measurable (centeredCount P A n) :=
+  Finset.measurable_sum _ fun i _ => (measurable_centeredIndicator hA).comp (measurable_pi_apply i)
 
-/-- **Second and fourth moments of a centred count**: under `P^∞`,
+/-- **Second and fourth moments of a centered count**: under `P^∞`,
 `E(∑_{i<n} (1_A(Xᵢ) − P A))² ≤ n P A` and `E(∑_{i<n} (1_A(Xᵢ) − P A))⁴ ≤ n P A + 3 n² (P A)²`
 (the latter is the exact fourth central moment `n p(1 − p)(1 + 3(n − 2)p(1 − p))` of the
 binomial law, bounded). Proof by induction on `n`, expanding `(S + Y)⁴` with `S` independent of
-the new centred indicator `Y`. -/
-theorem integral_centredCount_moments_le {A : Set 𝒳} (hA : MeasurableSet A) (n : ℕ) :
-    ∫ ω, centredCount P A n ω ∂canonLaw P = 0 ∧
-      ∫ ω, centredCount P A n ω ^ 2 ∂canonLaw P ≤ n * P.real A ∧
-      ∫ ω, centredCount P A n ω ^ 4 ∂canonLaw P ≤
+the new centered indicator `Y`. -/
+theorem integral_centeredCount_moments_le {A : Set 𝒳} (hA : MeasurableSet A) (n : ℕ) :
+    ∫ ω, centeredCount P A n ω ∂canonLaw P = 0 ∧
+      ∫ ω, centeredCount P A n ω ^ 2 ∂canonLaw P ≤ n * P.real A ∧
+      ∫ ω, centeredCount P A n ω ^ 4 ∂canonLaw P ≤
         n * P.real A + 3 * n ^ 2 * P.real A ^ 2 := by
   set p := P.real A with hp
   have hp0 : 0 ≤ p := measureReal_nonneg
-  have hφ := measurable_centredIndicator (P := P) hA
-  set Y : ℕ → (ℕ → 𝒳) → ℝ := fun i => centredIndicator P A ∘ canonSample i with hYdef
+  have hφ := measurable_centeredIndicator (P := P) hA
+  set Y : ℕ → (ℕ → 𝒳) → ℝ := fun i => centeredIndicator P A ∘ canonSample i with hYdef
   have hYm : ∀ i, Measurable (Y i) := fun i => hφ.comp (measurable_canonSample i)
   have hYind : iIndepFun Y (canonLaw P) :=
-    (iIndepFun_canonSample P).comp (fun _ => centredIndicator P A) fun _ => hφ
-  have hYb : ∀ i ω, |Y i ω| ≤ 1 := fun i ω => abs_centredIndicator_le A _
-  have hSm : ∀ m, Measurable (centredCount P A m) := measurable_centredCount hA
-  have hind : ∀ m, IndepFun (centredCount P A m) (Y m) (canonLaw P) := by
+    (iIndepFun_canonSample P).comp (fun _ => centeredIndicator P A) fun _ => hφ
+  have hYb : ∀ i ω, |Y i ω| ≤ 1 := fun i ω => abs_centeredIndicator_le A _
+  have hSm : ∀ m, Measurable (centeredCount P A m) := measurable_centeredCount hA
+  have hind : ∀ m, IndepFun (centeredCount P A m) (Y m) (canonLaw P) := by
     intro m
     have h := hYind.indepFun_finsetSum_of_notMem hYm (Finset.notMem_range_self (n := m))
     convert h using 1
     funext ω
-    simp only [centredCount, Finset.sum_apply, hYdef, Function.comp_apply, canonSample]
+    simp only [centeredCount, Finset.sum_apply, hYdef, Function.comp_apply, canonSample]
   have hint : ∀ m (a b : ℕ), Integrable
-      (fun ω => centredCount P A m ω ^ a * Y m ω ^ b) (canonLaw P) := by
+      (fun ω => centeredCount P A m ω ^ a * Y m ω ^ b) (canonLaw P) := by
     intro m a b
     refine Integrable.of_bound ((((hSm m).pow_const a).mul ((hYm m).pow_const b))
       |>.aestronglyMeasurable) ((m : ℝ) ^ a) (Eventually.of_forall fun ω => ?_)
     rw [Real.norm_eq_abs, abs_mul, abs_pow, abs_pow]
-    calc |centredCount P A m ω| ^ a * |Y m ω| ^ b ≤ (m : ℝ) ^ a * 1 :=
-          mul_le_mul (pow_le_pow_left₀ (abs_nonneg _) (abs_centredCount_le A m ω) a)
+    calc |centeredCount P A m ω| ^ a * |Y m ω| ^ b ≤ (m : ℝ) ^ a * 1 :=
+          mul_le_mul (pow_le_pow_left₀ (abs_nonneg _) (abs_centeredCount_le A m ω) a)
             (pow_le_one₀ (abs_nonneg _) (hYb m ω)) (by positivity) (by positivity)
       _ = _ := mul_one _
-  have hprod : ∀ m (a b : ℕ), ∫ ω, centredCount P A m ω ^ a * Y m ω ^ b ∂canonLaw P =
-      (∫ ω, centredCount P A m ω ^ a ∂canonLaw P) * ∫ x, centredIndicator P A x ^ b ∂P := by
+  have hprod : ∀ m (a b : ℕ), ∫ ω, centeredCount P A m ω ^ a * Y m ω ^ b ∂canonLaw P =
+      (∫ ω, centeredCount P A m ω ^ a ∂canonLaw P) * ∫ x, centeredIndicator P A x ^ b ∂P := by
     intro m a b
     have h := ((hind m).comp (measurable_id.pow_const a) (measurable_id.pow_const b))
       |>.integral_fun_mul_eq_mul_integral ((hSm m).pow_const a).aestronglyMeasurable
@@ -177,52 +177,52 @@ theorem integral_centredCount_moments_le {A : Set 𝒳} (hA : MeasurableSet A) (
     rw [h]
     congr 1
     exact integral_comp_eval_canonLaw P (hφ.pow_const b).aestronglyMeasurable m
-  have hY1 : ∫ x, centredIndicator P A x ^ 1 ∂P = 0 := by
-    simp only [pow_one]; exact integral_centredIndicator hA
-  have hY2 := integral_centredIndicator_sq_le (P := P) hA
-  have hY4 := integral_centredIndicator_pow_four_le (P := P) hA
-  have hY20 : 0 ≤ ∫ x, centredIndicator P A x ^ 2 ∂P := integral_nonneg fun x => by positivity
-  have hsucc : ∀ m, centredCount P A (m + 1) = fun ω => centredCount P A m ω + Y m ω := by
+  have hY1 : ∫ x, centeredIndicator P A x ^ 1 ∂P = 0 := by
+    simp only [pow_one]; exact integral_centeredIndicator hA
+  have hY2 := integral_centeredIndicator_sq_le (P := P) hA
+  have hY4 := integral_centeredIndicator_pow_four_le (P := P) hA
+  have hY20 : 0 ≤ ∫ x, centeredIndicator P A x ^ 2 ∂P := integral_nonneg fun x => by positivity
+  have hsucc : ∀ m, centeredCount P A (m + 1) = fun ω => centeredCount P A m ω + Y m ω := by
     intro m
     funext ω
-    simp only [centredCount, Finset.sum_range_succ, hYdef, Function.comp_apply, canonSample]
+    simp only [centeredCount, Finset.sum_range_succ, hYdef, Function.comp_apply, canonSample]
   induction n with
-  | zero => simp [centredCount]
+  | zero => simp [centeredCount]
   | succ m ih =>
     obtain ⟨ih1, ih2, ih4⟩ := ih
-    have hS20 : 0 ≤ ∫ ω, centredCount P A m ω ^ 2 ∂canonLaw P :=
+    have hS20 : 0 ≤ ∫ ω, centeredCount P A m ω ^ 2 ∂canonLaw P :=
       integral_nonneg fun ω => by positivity
-    have e0 : ∀ a, (fun ω => centredCount P A m ω ^ a) =
-        fun ω => centredCount P A m ω ^ a * Y m ω ^ 0 := by
+    have e0 : ∀ a, (fun ω => centeredCount P A m ω ^ a) =
+        fun ω => centeredCount P A m ω ^ a * Y m ω ^ 0 := by
       intro a; funext ω; ring
-    have eY : ∀ b, ∫ ω, Y m ω ^ b ∂canonLaw P = ∫ x, centredIndicator P A x ^ b ∂P :=
+    have eY : ∀ b, ∫ ω, Y m ω ^ b ∂canonLaw P = ∫ x, centeredIndicator P A x ^ b ∂P :=
       fun b => integral_comp_eval_canonLaw P (hφ.pow_const b).aestronglyMeasurable m
     have iY : ∀ b, Integrable (fun ω => Y m ω ^ b) (canonLaw P) := by
       intro b
       have := hint m 0 b
       simpa using this
-    have iS : ∀ a, Integrable (fun ω => centredCount P A m ω ^ a) (canonLaw P) := by
+    have iS : ∀ a, Integrable (fun ω => centeredCount P A m ω ^ a) (canonLaw P) := by
       intro a
       rw [e0 a]; exact hint m a 0
-    have hS1 : ∫ ω, centredCount P A m ω ^ 1 ∂canonLaw P = 0 := by simpa using ih1
+    have hS1 : ∫ ω, centeredCount P A m ω ^ 1 ∂canonLaw P = 0 := by simpa using ih1
     rw [hsucc m]
     refine ⟨?_, ?_, ?_⟩
     · rw [integral_add (by simpa using iS 1) (by simpa using iY 1), ih1, zero_add]
       exact (integral_comp_eval_canonLaw P hφ.aestronglyMeasurable m).trans
-        (integral_centredIndicator hA)
-    · have e : (fun ω => (centredCount P A m ω + Y m ω) ^ 2) =
-          (fun ω => centredCount P A m ω ^ 2) +
-            (fun ω => 2 * (centredCount P A m ω ^ 1 * Y m ω ^ 1)) + fun ω => Y m ω ^ 2 := by
+        (integral_centeredIndicator hA)
+    · have e : (fun ω => (centeredCount P A m ω + Y m ω) ^ 2) =
+          (fun ω => centeredCount P A m ω ^ 2) +
+            (fun ω => 2 * (centeredCount P A m ω ^ 1 * Y m ω ^ 1)) + fun ω => Y m ω ^ 2 := by
         funext ω; simp only [Pi.add_apply]; ring
       rw [e, integral_add' ((iS 2).add ((hint m 1 1).const_mul 2)) (iY 2),
         integral_add' (iS 2) ((hint m 1 1).const_mul 2), integral_const_mul, hprod, hS1, eY]
       push_cast
       nlinarith
-    · have e : (fun ω => (centredCount P A m ω + Y m ω) ^ 4) =
-          (fun ω => centredCount P A m ω ^ 4) +
-            (fun ω => 4 * (centredCount P A m ω ^ 3 * Y m ω ^ 1)) +
-            (fun ω => 6 * (centredCount P A m ω ^ 2 * Y m ω ^ 2)) +
-            (fun ω => 4 * (centredCount P A m ω ^ 1 * Y m ω ^ 3)) + fun ω => Y m ω ^ 4 := by
+    · have e : (fun ω => (centeredCount P A m ω + Y m ω) ^ 4) =
+          (fun ω => centeredCount P A m ω ^ 4) +
+            (fun ω => 4 * (centeredCount P A m ω ^ 3 * Y m ω ^ 1)) +
+            (fun ω => 6 * (centeredCount P A m ω ^ 2 * Y m ω ^ 2)) +
+            (fun ω => 4 * (centeredCount P A m ω ^ 1 * Y m ω ^ 3)) + fun ω => Y m ω ^ 4 := by
         funext ω; simp only [Pi.add_apply]; ring
       rw [e, integral_add' ((((iS 4).add ((hint m 3 1).const_mul 4)).add
           ((hint m 2 2).const_mul 6)).add ((hint m 1 3).const_mul 4)) (iY 4),
@@ -232,40 +232,40 @@ theorem integral_centredCount_moments_le {A : Set 𝒳} (hA : MeasurableSet A) (
         integral_add' (iS 4) ((hint m 3 1).const_mul 4), integral_const_mul,
         integral_const_mul, integral_const_mul, hprod, hprod, hprod, hS1, hY1, eY]
       push_cast
-      have h6 : (∫ ω, centredCount P A m ω ^ 2 ∂canonLaw P) *
-          ∫ x, centredIndicator P A x ^ 2 ∂P ≤ (m * p) * p :=
+      have h6 : (∫ ω, centeredCount P A m ω ^ 2 ∂canonLaw P) *
+          ∫ x, centeredIndicator P A x ^ 2 ∂P ≤ (m * p) * p :=
         mul_le_mul ih2 hY2 hY20 (by positivity)
       nlinarith
 
-/-- **Markov's inequality with the fourth moment** for a scaled centred count:
+/-- **Markov's inequality with the fourth moment** for a scaled centered count:
 `P^∞(t < |s ∑_{i<n} (1_A(Xᵢ) − P A)|) ≤ s⁴ (n P A + 3 n² (P A)²) / t⁴`. -/
-theorem measure_lt_abs_mul_centredCount_le {A : Set 𝒳} (hA : MeasurableSet A) (n : ℕ)
+theorem measure_lt_abs_mul_centeredCount_le {A : Set 𝒳} (hA : MeasurableSet A) (n : ℕ)
     (s : ℝ) {t : ℝ} (ht : 0 < t) :
-    canonLaw P {ω | t < |s * centredCount P A n ω|} ≤
+    canonLaw P {ω | t < |s * centeredCount P A n ω|} ≤
       ENNReal.ofReal (s ^ 4 * (n * P.real A + 3 * n ^ 2 * P.real A ^ 2) / t ^ 4) := by
-  have hSm := measurable_centredCount (P := P) hA n
-  have hint : Integrable (fun ω => (s * centredCount P A n ω) ^ 4) (canonLaw P) := by
+  have hSm := measurable_centeredCount (P := P) hA n
+  have hint : Integrable (fun ω => (s * centeredCount P A n ω) ^ 4) (canonLaw P) := by
     refine Integrable.of_bound ((hSm.const_mul s).pow_const 4).aestronglyMeasurable
       ((|s| * n) ^ 4) (Eventually.of_forall fun ω => ?_)
     rw [Real.norm_eq_abs, abs_pow, abs_mul]
     exact pow_le_pow_left₀ (by positivity)
-      (mul_le_mul_of_nonneg_left (abs_centredCount_le A n ω) (abs_nonneg _)) 4
+      (mul_le_mul_of_nonneg_left (abs_centeredCount_le A n ω) (abs_nonneg _)) 4
   have hmk := mul_meas_ge_le_integral_of_nonneg (μ := canonLaw P)
     (Eventually.of_forall fun ω => by positivity) hint (t ^ 4)
-  have hmom := (integral_centredCount_moments_le (P := P) hA n).2.2
-  have heq : ∫ ω, (s * centredCount P A n ω) ^ 4 ∂canonLaw P =
-      s ^ 4 * ∫ ω, centredCount P A n ω ^ 4 ∂canonLaw P := by
+  have hmom := (integral_centeredCount_moments_le (P := P) hA n).2.2
+  have heq : ∫ ω, (s * centeredCount P A n ω) ^ 4 ∂canonLaw P =
+      s ^ 4 * ∫ ω, centeredCount P A n ω ^ 4 ∂canonLaw P := by
     rw [← integral_const_mul]; congr 1; funext ω; ring
   have ht4 : 0 < t ^ 4 := by positivity
-  calc canonLaw P {ω | t < |s * centredCount P A n ω|}
-      ≤ canonLaw P {ω | t ^ 4 ≤ (s * centredCount P A n ω) ^ 4} := by
+  calc canonLaw P {ω | t < |s * centeredCount P A n ω|}
+      ≤ canonLaw P {ω | t ^ 4 ≤ (s * centeredCount P A n ω) ^ 4} := by
         refine measure_mono ?_
         intro ω hω
-        change t < |s * centredCount P A n ω| at hω
-        change t ^ 4 ≤ (s * centredCount P A n ω) ^ 4
+        change t < |s * centeredCount P A n ω| at hω
+        change t ^ 4 ≤ (s * centeredCount P A n ω) ^ 4
         exact (pow_le_pow_left₀ ht.le hω.le 4).trans_eq
           (by rw [pow_abs, abs_of_nonneg (by positivity)])
-    _ = ENNReal.ofReal ((canonLaw P).real {ω | t ^ 4 ≤ (s * centredCount P A n ω) ^ 4}) :=
+    _ = ENNReal.ofReal ((canonLaw P).real {ω | t ^ 4 ≤ (s * centeredCount P A n ω) ^ 4}) :=
         (ofReal_measureReal).symm
     _ ≤ _ := by
         refine ENNReal.ofReal_le_ofReal ?_
@@ -398,16 +398,16 @@ theorem eLpNorm_spikeIndicator_le_eLpNorm_sub {j k : ℕ} (hjk : j ≠ k) :
     simp only [Pi.sub_apply, spikeIndicator_apply]
     split_ifs with h1 h2 <;> simp_all
 
-/-- The empirical process of a spike is a scaled centred count. -/
+/-- The empirical process of a spike is a scaled centered count. -/
 theorem empProc_spikeIndicator (k n : ℕ) (ω : ℕ → ℕ) :
     empProc geometricHalfLaw (spikeIndicator k) (fun i : Fin n => ω i) =
-      ((√(n : ℝ))⁻¹ * spikeWeight k) * centredCount geometricHalfLaw {k} n ω := by
-  rw [empProc, centredCount, ← Fin.sum_univ_eq_sum_range
-    (fun i => centredIndicator geometricHalfLaw {k} (ω i)) n, mul_assoc,
+      ((√(n : ℝ))⁻¹ * spikeWeight k) * centeredCount geometricHalfLaw {k} n ω := by
+  rw [empProc, centeredCount, ← Fin.sum_univ_eq_sum_range
+    (fun i => centeredIndicator geometricHalfLaw {k} (ω i)) n, mul_assoc,
     Finset.mul_sum (a := spikeWeight k)]
   congr 1
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [integral_spikeIndicator, centredIndicator, geometricHalfLaw_real_singleton,
+  rw [integral_spikeIndicator, centeredIndicator, geometricHalfLaw_real_singleton,
     spikeIndicator_apply]
   simp only [indicator_apply, mem_singleton_iff]
   split_ifs <;> ring
@@ -519,7 +519,7 @@ theorem isDonskerL2_spikeClass : IsDonskerL2 geometricHalfLaw spikeClass := by
     have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
     have hn0 : (0 : ℝ) < n := by linarith
     set G : ℕ → (ℕ → ℕ) → ℝ := fun i ω =>
-      ((√(n : ℝ))⁻¹ * spikeWeight i) * centredCount P {i} n ω with hG
+      ((√(n : ℝ))⁻¹ * spikeWeight i) * centeredCount P {i} n ω with hG
     set r : ℝ := 1 / (M * n) with hr
     have hr0 : 0 < r := by positivity
     set E2 : Set (ℕ → ℕ) :=
@@ -578,10 +578,10 @@ theorem isDonskerL2_spikeClass : IsDonskerL2 geometricHalfLaw spikeClass := by
         have hne : ∀ l ∈ Finset.range n, ω l ≠ i := fun l hl hli => by
           refine hE l (Finset.mem_range.1 hl) ?_
           rw [hli]; exact lt_of_not_ge hfreq
-        have hcount : centredCount P {i} n ω = -((n : ℝ) * ((1 : ℝ) / 2) ^ (i + 1)) := by
-          rw [centredCount, Finset.sum_congr rfl fun l hl => show
-            centredIndicator P {i} (ω l) = -((1 : ℝ) / 2) ^ (i + 1) by
-              rw [centredIndicator, indicator_of_notMem (by simpa using hne l hl),
+        have hcount : centeredCount P {i} n ω = -((n : ℝ) * ((1 : ℝ) / 2) ^ (i + 1)) := by
+          rw [centeredCount, Finset.sum_congr rfl fun l hl => show
+            centeredIndicator P {i} (ω l) = -((1 : ℝ) / 2) ^ (i + 1) by
+              rw [centeredIndicator, indicator_of_notMem (by simpa using hne l hl),
                 geometricHalfLaw_real_singleton]; ring]
           rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
           ring
@@ -629,11 +629,11 @@ theorem isDonskerL2_spikeClass : IsDonskerL2 geometricHalfLaw spikeClass := by
       intro i
       by_cases hfreq : r ≤ ((1 : ℝ) / 2) ^ (i + 1)
       · calc canonLaw P (T i) ≤ canonLaw P {ω | x / 2 <
-              |((√(n : ℝ))⁻¹ * spikeWeight i) * centredCount P {i} n ω|} :=
+              |((√(n : ℝ))⁻¹ * spikeWeight i) * centeredCount P {i} n ω|} :=
               measure_mono fun ω hω => hω.2
           _ ≤ ENNReal.ofReal (((√(n : ℝ))⁻¹ * spikeWeight i) ^ 4 *
               (n * P.real {i} + 3 * n ^ 2 * P.real {i} ^ 2) / (x / 2) ^ 4) :=
-              measure_lt_abs_mul_centredCount_le (measurableSet_singleton i) n _ (half_pos hx)
+              measure_lt_abs_mul_centeredCount_le (measurableSet_singleton i) n _ (half_pos hx)
           _ ≤ ENNReal.ofReal (C * (1 / ((i : ℝ) + 1) ^ 2)) := by
               refine ENNReal.ofReal_le_ofReal ?_
               rw [geometricHalfLaw_real_singleton]
@@ -726,23 +726,23 @@ theorem not_memLp_two_of_spikeClass_envelope {H : ℕ → ℝ}
 
 attribute [local instance] isProbabilityMeasure_unifLaw_indexMap
 
-/-- **Non-vacuity of `exists_integrable_envelope_of_weakConv_multProcCentredLInfOf` and of
-Theorem 2.9.2 under a finite envelope** (`isDonskerL2_of_weakConv_multProcCentredLInfOf`): for
+/-- **Non-vacuity of `exists_integrable_envelope_of_weakConv_multProcCenteredLInfOf` and of
+Theorem 2.9.2 under a finite envelope** (`isDonskerL2_of_weakConv_multProcCenteredLInfOf`): for
 the spikes under the geometric law, with the finite envelope `k ↦ c_k` and the multipliers
-`Po(1) − 1`, the centred multiplier process converges weakly in `ℓ^∞` to a tight limit, while
+`Po(1) − 1`, the centered multiplier process converges weakly in `ℓ^∞` to a tight limit, while
 no envelope of the class is in `L₂(P)`. So the theorems with an `L₂(P)` envelope do not apply
 to this class, while the finite-envelope ones do. -/
-theorem exists_weakConv_multProcCentredLInfOf_spikeClass :
-    (∃ hB : IsPointwiseCentredBounded geometricHalfLaw spikeClass,
+theorem exists_weakConv_multProcCenteredLInfOf_spikeClass :
+    (∃ hB : IsPointwiseCenteredBounded geometricHalfLaw spikeClass,
       ∃ ν : Measure (LInf spikeClass), IsProbabilityMeasure ν ∧
       (∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf spikeClass), IsCompact K ∧
         ENNReal.ofReal (1 - ε) ≤ ν K) ∧
       WeakConv (fun _ : ℕ => canonLaw (poissonMultLaw.prod geometricHalfLaw))
-        (fun n ω => multProcCentredLInfOf geometricHalfLaw hB
+        (fun n ω => multProcCenteredLInfOf geometricHalfLaw hB
           (fun i : Fin n => canonSample i ω)) atTop ν) ∧
       ∀ H : ℕ → ℝ, (∀ f ∈ spikeClass, ∀ z, |f z| ≤ H z) → ¬ MemLp H 2 geometricHalfLaw := by
   have : Nonempty spikeClass := ⟨⟨spikeIndicator 0, 0, rfl⟩⟩
-  exact ⟨(isDonsker_iff_exists_weakConv_multProcCentredLInfOf isPointwiseMeasurable_spikeClass
+  exact ⟨(isDonsker_iff_exists_weakConv_multProcCenteredLInfOf isPointwiseMeasurable_spikeClass
     spikeClass_le_spikeWeight poissonMultLaw integral_poissonMultLaw integral_sq_poissonMultLaw
     lorentzNorm_poissonMultLaw_ne_top).1 isDonsker_spikeClass,
     fun _ hH => not_memLp_two_of_spikeClass_envelope hH⟩
@@ -756,13 +756,13 @@ envelope but not from those with an `L₁(P)` envelope; no example can, since un
 three statements an integrable envelope exists. -/
 theorem tfae_isDonsker_poissonMultProcOf_bootProcLInf_spikeClass :
     IsDonsker geometricHalfLaw spikeClass ∧
-      (∃ hB : IsPointwiseCentredBounded geometricHalfLaw spikeClass,
+      (∃ hB : IsPointwiseCenteredBounded geometricHalfLaw spikeClass,
         ∃ ν : Measure (LInf spikeClass), IsProbabilityMeasure ν ∧
         (∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf spikeClass), IsCompact K ∧
           ENNReal.ofReal (1 - ε) ≤ ν K) ∧
         ProdCondWeakConvOuterProb (canonLaw geometricHalfLaw)
           (fun n => Measure.pi fun _ : Fin n => poissonMultLaw)
-          (fun n ω ξ => multProcCentredLInfOf geometricHalfLaw hB
+          (fun n ω ξ => multProcCenteredLInfOf geometricHalfLaw hB
             (fun i : Fin n => (ξ i, canonSample i ω))) atTop ν) ∧
       (∃ ν : Measure (LInf spikeClass), IsProbabilityMeasure ν ∧
         (∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf spikeClass), IsCompact K ∧

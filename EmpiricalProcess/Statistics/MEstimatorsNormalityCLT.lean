@@ -73,8 +73,8 @@ noncomputable def finLInf {T : Type*} [Finite T] (v : T → ℝ) : LInf T :=
 @[simp]
 theorem finLInf_apply {T : Type*} [Finite T] (v : T → ℝ) (t : T) : finLInf v t = v t := rfl
 
-/-- The centred product: `P(f − Pf)(g − Pg) = P fg − Pf Pg` for `f, g ∈ L₂(P)`. -/
-theorem integral_centred_mul_centred {f g : 𝒳 → ℝ} (hf : MemLp f 2 P) (hg : MemLp g 2 P) :
+/-- The centered product: `P(f − Pf)(g − Pg) = P fg − Pf Pg` for `f, g ∈ L₂(P)`. -/
+theorem integral_centered_mul_centered {f g : 𝒳 → ℝ} (hf : MemLp f 2 P) (hg : MemLp g 2 P) :
     ∫ x, (f x - ∫ z, f z ∂P) * (g x - ∫ z, g z ∂P) ∂P =
       ∫ x, f x * g x ∂P - (∫ x, f x ∂P) * ∫ x, g x ∂P := by
   set a := ∫ z, f z ∂P
@@ -148,7 +148,7 @@ theorem memLp_sub_of_envelope (m : E → 𝒳 → ℝ) (θ0 : E) (hm : ∀ θ, M
       exact (hmM δ hδ2 θ hθ x).trans (le_abs_self _))
 
 /-- **Theorem 3.2.22, last assertion** (p. 412): `𝔾ₙṁ_{n,θ₀} ⇝ (G(bᵢ))ᵢ`, that is, the vector
-`(𝔾ₙ(√n(m_{θ₀+bᵢ/√n} − m_θ₀)))ᵢ` converges weakly to the centred normal law with covariance
+`(𝔾ₙ(√n(m_{θ₀+bᵢ/√n} − m_θ₀)))ᵢ` converges weakly to the centered normal law with covariance
 `E G(bⱼ)G(bₗ) = (⟪Σbⱼ, bₗ⟫ + ⟪Σbₗ, bⱼ⟫)/2`. Hypotheses: measurable `m_θ ∈ L₁(P)`, envelopes
 `M_δ ∈ L₂(P)` (`0 < δ ≤ 2`) of `{m_θ − m_θ₀ : ‖θ − θ₀‖ < δ}` with the Lindeberg condition
 `P M_δ²{M_δ > η} = o(δ²)`, the covariance condition (3.2.23) along `δ = n^{-1/2}`, and the
@@ -235,7 +235,7 @@ theorem weakConv_localScoreCoords {d : ℕ} [NeZero d] (m : E → 𝒳 → ℝ) 
         (Real.sqrt n)⁻¹ ^ 2 * (∫ y, localDiff m θ0 n (b s) y * localDiff m θ0 n (b t) y ∂P -
           (∫ y, localDiff m θ0 n (b s) y ∂P) * ∫ y, localDiff m θ0 n (b t) y ∂P) := by
       intro _
-      rw [integral_centred_mul_centred (hbs.const_mul _) (hbt.const_mul _),
+      rw [integral_centered_mul_centered (hbs.const_mul _) (hbt.const_mul _),
         integral_const_mul, integral_const_mul]
       rw [show (fun y => (Real.sqrt n)⁻¹ * localDiff m θ0 n (b s) y *
           ((Real.sqrt n)⁻¹ * localDiff m θ0 n (b t) y)) = fun y => (Real.sqrt n)⁻¹ ^ 2 *
@@ -352,7 +352,7 @@ theorem weakConv_sqrt_mul_sub {d : ℕ} [NeZero d] [FiniteDimensional ℝ E] [Me
 /-- **Corollary 3.2.24 in the coordinates of `b`** (p. 413), with the book's limit: under the
 hypotheses of `weakConv_sqrt_mul_sub`, the coordinate vector of `√n(θ̂ₙ − θ₀)` in the basis `b`
 converges weakly to `N(0, W_b C W_bᵀ)`, where `W_b = (⟪bᵢ, W bⱼ⟫)ᵢⱼ` is the matrix of `W = V⁻¹`
-and `C = (E G(bⱼ)G(bₗ))ⱼₗ`; that is, to the centred normal law with covariance
+and `C = (E G(bⱼ)G(bₗ))ⱼₗ`; that is, to the centered normal law with covariance
 `(∑ₖ ∑ₗ W_{ik} W_{jl} E G(b_k)G(b_l))ᵢⱼ`. Proof: `weakConv_sqrt_mul_sub`, the continuous
 mapping theorem for `b.repr`, the linear-image property `map_multivariateGaussian_mulVec`, and
 positive semidefiniteness of `C` (`posSemidef_symmForm_matrix`). -/

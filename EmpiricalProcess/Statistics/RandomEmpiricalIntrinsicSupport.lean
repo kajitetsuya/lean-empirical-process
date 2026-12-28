@@ -52,8 +52,8 @@ theorem ae_forall_exists_mem_thickening_rkhsUnitBall (μ : Measure E) [IsGaussia
     (hmean : ∫ x, x ∂μ = 0) :
     ∀ᵐ x ∂μ, ∀ δ : ℝ, 0 < δ →
       ∃ m : ℕ, x ∈ thickening δ ((m : ℝ) • rkhsUnitBall μ) := by
-  simpa only [centred_eq_self μ hmean] using
-    ae_forall_exists_mem_thickening_dualImage (centred μ)
+  simpa only [centered_eq_self μ hmean] using
+    ae_forall_exists_mem_thickening_dualImage (centered μ)
 
 /-- The full-measure intrinsic OPEN-ball union in Problem 3.13.1. The union is Borel
 because each thickening is open, regardless of measurability of the original ball. -/

@@ -62,12 +62,12 @@ variable {𝒳 : Type*} [MeasurableSpace 𝒳] {P : Measure 𝒳} {𝓕 : Set (�
 with `sup_f |f(x) − Pf| < ∞` for every `x` (p. 130): `ℤₙ(s, f) = n^{-1/2} ∑_{i < ⌊ns⌋}
 (f(xᵢ) − Pf)` for `0 ≤ s ≤ M` (`seqEmpProcLInfRealOf_apply`), the restriction of the process on
 `[0, N] × 𝓕`, `N = max ⌈M⌉ 1`. -/
-noncomputable def seqEmpProcLInfRealOf (P : Measure 𝒳) (hB : IsPointwiseCentredBounded P 𝓕)
+noncomputable def seqEmpProcLInfRealOf (P : Measure 𝒳) (hB : IsPointwiseCenteredBounded P 𝓕)
     (M : ℝ) (n : ℕ) (x : ℕ → 𝒳) : LInf (Set.Icc (0 : ℝ) M × 𝓕) :=
   restrictTimeLInf (le_timeCeil M) (seqEmpProcLInfMOf P hB (timeCeil M) n x)
 
 @[simp]
-theorem seqEmpProcLInfRealOf_apply (hB : IsPointwiseCentredBounded P 𝓕) (M : ℝ) (n : ℕ)
+theorem seqEmpProcLInfRealOf_apply (hB : IsPointwiseCenteredBounded P 𝓕) (M : ℝ) (n : ℕ)
     (x : ℕ → 𝒳) (p : Set.Icc (0 : ℝ) M × 𝓕) :
     seqEmpProcLInfRealOf P hB M n x p = seqEmpProc P n x p.1 p.2 := rfl
 
@@ -124,7 +124,7 @@ theorem IsDonsker.stableConv_seqEmpProcLInfRealOf [Nonempty 𝓕] (hDon : IsDons
 /-- **Theorem 3.6.2** (mixing Donsker theorem, p. 488) **for real `M` and an arbitrary Donsker
 class**: let `𝓕` be a nonempty `P`-Donsker class of measurable functions (`IsDonsker`, p. 130)
 and let the observations be the first factor of `(𝒳^∞ × 𝒵, P^∞ ⊗ Q)`. Let `M` be real and `K`
-the Kiefer–Müller law on `[0, M] × 𝓕` (`IsKieferMullerLaw`: tight, centred Gaussian marginals
+the Kiefer–Müller law on `[0, M] × 𝓕` (`IsKieferMullerLaw`: tight, centered Gaussian marginals
 with covariance `(s ∧ t)(Pfg − PfPg)`; it exists by `IsDonsker.exists_isKieferMullerLaw`). If
 `νₙ → ν` in outer probability for a measurable `ν` with values in a separable pseudometric space
 `E`, then `(ℤₙ, νₙ) ⇝ K ⊗ (P ∘ ν⁻¹)` in `ℓ^∞([0, M] × 𝓕) × E`: the limits `ℤ` and `ν` are

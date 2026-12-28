@@ -101,8 +101,8 @@ noncomputable def pairDiffEnv (P : Measure 𝒳) (𝓖 : Set (𝒳 → ℝ)) (z 
   ⨆ f ∈ 𝓖, ⨆ g ∈ 𝓖, ‖(f - g) z - ∫ y, (f - g) y ∂P‖ₑ
 
 omit [MeasurableSpace Ω] in
-theorem supNorm_centredEval_pairDiff_le (P : Measure 𝒳) (𝓖 : Set (𝒳 → ℝ)) (δ : ℝ) (k : ℕ)
-    (ω : Ω) : supNorm (centredEval P (pairDiff 𝓖 P δ) X k ω) ≤ pairDiffEnv P 𝓖 (X k ω) := by
+theorem supNorm_centeredEval_pairDiff_le (P : Measure 𝒳) (𝓖 : Set (𝒳 → ℝ)) (δ : ℝ) (k : ℕ)
+    (ω : Ω) : supNorm (centeredEval P (pairDiff 𝓖 P δ) X k ω) ≤ pairDiffEnv P 𝓖 (X k ω) := by
   refine iSup_le fun ⟨h, f, hf, g, hg, _, he⟩ => ?_
   subst he
   exact le_iSup₂_of_le (f := fun f _ => ⨆ g ∈ 𝓖, ‖(f - g) (X k ω) - ∫ y, (f - g) y ∂P‖ₑ) f hf
@@ -202,7 +202,7 @@ theorem exists_eventually_lintegral_empProcSup_pairDiff_le (hX : ∀ i, Measurab
     (fun k => (measurable_pairDiffEnv P h𝓖c h𝓖m).comp (hX k))
     (fun k => (hid k).comp (measurable_pairDiffEnv P h𝓖c h𝓖m))
     (lintegral_pairDiffEnv_sq_ne_top hX hG2 hG𝓖)
-    (fun δ k ω => supNorm_centredEval_pairDiff_le P 𝓖 δ k ω) ?_ hε
+    (fun δ k ω => supNorm_centeredEval_pairDiff_le P 𝓖 δ k ω) ?_ hε
   · rintro δ _ ⟨f, hf, g, hg, -, rfl⟩
     exact (h𝓖m f hf).sub (h𝓖m g hg)
   · rintro δ _ ⟨f, hf, g, hg, -, rfl⟩

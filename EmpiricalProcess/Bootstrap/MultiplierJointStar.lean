@@ -455,7 +455,7 @@ theorem multiplierJointStarAvg_comp_weights_ae
 space Z, and the original unrestricted raw class. The transfer is derived
 from true head/tail projection perfection and coefficient regularity after
 the common infinity-strip repair, not a generic same-law assertion. -/
-theorem multiplierJointStarAvg_canonSource_ae
+theorem multiplierJointStarAvg_canonLaw_ae
     {X Z : Type*} [MeasurableSpace X] [MeasurableSpace Z]
     (P : Measure X) [IsProbabilityMeasure P] (R : Measure ℝ) [IsProbabilityMeasure R]
     (H : Set (X → ℝ)) (hL2 : outerLIntegral P (fun x => envSup H x ^ 2) < ⊤)

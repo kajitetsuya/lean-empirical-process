@@ -107,7 +107,7 @@ continuity at each supporting normal and level; stronger joint continuity is not
   a Vapnik–Červonenkis class), tightness of the limit and the path property are hypotheses of
   `weakConv_trimMap`; they are discharged in `Statistics/DeltaMethodExamplesCLT.lean`
   (`weakConv_trimMap_empirical`). The finite-dimensional laws and the covariance function of
-  the limit are in `Statistics/DeltaMethodExamplesFinal.lean`
+  the limit are in `Statistics/DeltaMethodExamplesStopped.lean`
   (`weakConv_trimMap_empirical_marginals`, `covariance_trimInfl`, in the book's form
   `TrimmingHyp.covariance_trimInfl`); see there also `weakConv_trimmedMean_empirical_gaussian`.
   The derived double-surface covariance, its empirical Gaussian consumer and explicit nonzero

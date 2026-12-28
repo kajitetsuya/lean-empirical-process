@@ -219,7 +219,7 @@ theorem arraySq_mono (P : Fin m → Measure 𝒳) [∀ i, IsFiniteMeasure (P i)]
     (hsq hh hb i) fun y => ?_
   exact sq_le_sq.2 (hgh (i, y))
 
-/-- The centred sum `∑ᵢ (g(i, xᵢ) − E g(i, X_{ni}))` of the array `Z_{ni} = g(i, X_{ni})`
+/-- The centered sum `∑ᵢ (g(i, xᵢ) − E g(i, X_{ni}))` of the array `Z_{ni} = g(i, X_{ni})`
 (p. 301), at the sample `x = (x₁, …, x_{mₙ})`. -/
 noncomputable def arrayProc (P : Fin m → Measure 𝒳) (g : Fin m × 𝒳 → ℝ) (x : Fin m → 𝒳) :
     ℝ :=

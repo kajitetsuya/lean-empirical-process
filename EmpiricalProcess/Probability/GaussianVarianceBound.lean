@@ -17,7 +17,7 @@ law `N(m, v)` gives `[−M, M]` mass at most `2M/√(2πv)`, so `v < 8M²/π`.
 
 * `gaussianReal_Icc_le`: `N(m, v)[−M, M] ≤ 2M/√(2πv)`.
 * `bddAbove_variance_of_ae_bddAbove`: **Proposition A.2.3, first assertion**, `σ²(X) < ∞`, for
-  a Gaussian process with a.s. bounded paths (any index set, not necessarily centred).
+  a Gaussian process with a.s. bounded paths (any index set, not necessarily centered).
 * `lintegral_exp_mul_sq_iSup_abs_lt_top_iff_of_ae_bddAbove`: **Proposition A.2.3** without the
   variance hypothesis of `lintegral_exp_mul_sq_iSup_abs_lt_top_iff`.
 -/
@@ -50,7 +50,7 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {T : Type*} [Countab
 
 omit [Countable T] in
 /-- **Proposition A.2.3, first assertion** (vdV&W (2023), p. 605): a Gaussian process whose
-paths are a.s. bounded has bounded variances, `σ²(X) < ∞`. The process need not be centred,
+paths are a.s. bounded has bounded variances, `σ²(X) < ∞`. The process need not be centered,
 and the index set may be arbitrary (`‖X‖` is the pointwise supremum, which a.s. bounded paths
 make finite). -/
 theorem bddAbove_variance_of_ae_bddAbove {Z : T → Ω → ℝ} (hZ : IsGaussianProcess Z P)
@@ -97,7 +97,7 @@ theorem bddAbove_variance_of_ae_bddAbove {Z : T → Ω → ℝ} (hZ : IsGaussian
   nlinarith [pi_pos]
 
 /-- **Proposition A.2.3** (vdV&W (2023), p. 605), under the book's hypotheses (no assumption on
-the variances): for a centred Gaussian process on a countable nonempty index set with a.s.
+the variances): for a centered Gaussian process on a countable nonempty index set with a.s.
 bounded paths, `σ²(X) < ∞` (`bddAbove_variance_of_ae_bddAbove`) and `E exp(β ‖X‖²) < ∞`
 if and only if `2 β σ²(X) < 1`. -/
 theorem lintegral_exp_mul_sq_iSup_abs_lt_top_iff_of_ae_bddAbove [Nonempty T] {Z : T → Ω → ℝ}

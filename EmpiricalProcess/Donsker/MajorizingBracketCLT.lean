@@ -21,7 +21,7 @@ the processes over these sets are bounded in `L₂` and weak `L₂` by the radii
   `WeakBracketChain` (with doubled radii).
 * `measure_oscillation_le_of_weakBracket`: the estimate at a fixed `n`.
 * `partitionCondition_of_weakBracket`: the partition condition (1.5.5) of Theorem 1.5.6 for the
-  centred sums `Xₙ = ∑ᵢ (Z_{ni} − E Z_{ni})`.
+  centered sums `Xₙ = ∑ᵢ (Z_{ni} − E Z_{ni})`.
 * `asymptoticallyTight_of_weakBracket`, `exists_weakConv_of_weakBracket`: **Theorem 2.11.11 in
   partition form**: asymptotic tightness given tight coordinates, and weak convergence given
   convergent marginals.
@@ -481,7 +481,7 @@ variable {T : Type*} {𝒳 : ℕ → Type*} [∀ n, MeasurableSpace (𝒳 n)]
 /-- **Theorem 2.11.11, the partition condition** (van der Vaart and Wellner (2023), p. 303;
 proof pp. 307–310), for a fixed sequence of nested admissible partitions: under the Lindeberg
 condition on the envelopes, the `L₂` and weak-`L₂` bounds by the radii (for every `n`) and
-vanishing chaining sums `sup_t ∑_{j > j₀} (r_{j−1}(t) + r_j(t)) 2^{j/2} → 0`, the centred sums
+vanishing chaining sums `sup_t ∑_{j > j₀} (r_{j−1}(t) + r_j(t)) 2^{j/2} → 0`, the centered sums
 `Xₙ = ∑ᵢ (Z_{ni} − E Z_{ni})` satisfy the partition condition (1.5.5) of Theorem 1.5.6 with the
 partitions of the sequence. See the module docstring for the hypotheses and for the comparison
 with the book. -/

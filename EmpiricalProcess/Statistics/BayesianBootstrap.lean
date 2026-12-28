@@ -65,7 +65,7 @@ conditional law given the data is `bayesCondLaw hG R x`.
   numbers for `ȳ`. General exchangeable weights are treated in
   `Statistics/ExchangeableBootstrap.lean`; that the Bayesian weights (for `Y ≥ 0`) satisfy its
   conditions (3.7.8) is `bayesWeightLaw_conditions` in
-  `Statistics/ExchangeableBootstrapExamplesMore.lean`, which gives a second route.
+  `Statistics/ExchangeableBootstrapWeightLaws.lean`, which gives a second route.
 * Weights. Example 3.7.9 assumes `Yᵢ > 0` with `‖Y₁‖_{2,1} < ∞`, and §3.7.2 nonnegative weights;
   BZ16, Theorem 5.2 (b), nonnegative `Yᵢ` with `∫₀^∞ R((x, ∞))^{1/2} dx < ∞` and standard
   deviation equal to the (positive) mean. Here no sign condition is used, only `E Y = m ≠ 0` and
@@ -108,11 +108,11 @@ conditional law given the data is `bayesCondLaw hG R x`.
   `Statistics/ExchangeableBootstrapAS.lean` (`ae_tendsto_dBL_exchCondLaw`, in the form of a null
   exceptional set of sample sequences; `condAsymptoticallyMeasurableAS_exchProc`,
   `condAsymptoticallyMeasurableOuterProb_exchProc`), and the conditions (3.7.8) for the
-  renormalized i.i.d. weights are in `Statistics/ExchangeableBootstrapExamplesMore.lean`.
+  renormalized i.i.d. weights are in `Statistics/ExchangeableBootstrapWeightLaws.lean`.
 * That `(Y₁, …, Yₙ)/∑ⱼ Yⱼ` is Dirichlet `(1, …, 1)` for standard exponential `Yᵢ`.
 * The concrete instance of BZ16, Theorem 5.2 (b) at the empirical distribution function in the
   weighted space `B_m(ℝ)` (as `QuasiHadamardDiff.empiricalCDF_bootstrap` does for Efron's
-  bootstrap in `Literature/DistortionBootstrap.lean`): it needs the identification of `ι(B̂ₙ)`
+  bootstrap in `Distortion/Bootstrap.lean`): it needs the identification of `ι(B̂ₙ)`
   with `√n(F̂ₙ − 𝔽ₙ)` for the weighted indicator class, and of the limits there.
 -/
 
@@ -384,7 +384,7 @@ theorem dBL_bayesCondLaw_le [MeasurableSpace 𝒳] (hG : ∀ f ∈ 𝓕, ∀ z, 
   linarith
 
 /-- **The law of large numbers for the raw weights**, in the form used by the Bayesian bootstrap:
-if `yᵢ/m − 1` (law `Q = R ∘ (y ↦ y/m − 1)⁻¹`) is centred and square integrable, then
+if `yᵢ/m − 1` (law `Q = R ∘ (y ↦ y/m − 1)⁻¹`) is centered and square integrable, then
 `Rⁿ(|n⁻¹ ∑ (yⱼ/m − 1)| > η) → 0` for every `η > 0` (Markov's inequality and
 `E|n^{-1/2} ∑ ξᵢ| ≤ 1 + E ξ²`, `lintegral_ofReal_abs_inv_sqrt_sum_le`). -/
 theorem tendsto_measure_abs_mean_div_sub_one_gt (R : Measure ℝ) [IsProbabilityMeasure R]
@@ -518,8 +518,8 @@ variable {𝒳 : Type*} [MeasurableSpace 𝒳] {Ω : Type*} [MeasurableSpace Ω]
 p. 501, first assertion, for the renormalized i.i.d. weights `Wᵢ = Yᵢ / Ȳ` of Example 3.7.9,
 p. 501). Under the hypotheses of `tendsto_measure_dBL_wildCondLaw` on the data and the class,
 let the raw weights be i.i.d. with law `R`, `m ≠ 0`, and let `Y/m − 1` (law
-`R ∘ (y ↦ y/m − 1)⁻¹`) be centred (`E Y = m`) with `‖Y/m − 1‖_{2,1} < ∞`. Let `ν` be a Borel
-probability measure on `ℓ^∞(𝓕)` with centred Gaussian marginals of covariance
+`R ∘ (y ↦ y/m − 1)⁻¹`) be centered (`E Y = m`) with `‖Y/m − 1‖_{2,1} < ∞`. Let `ν` be a Borel
+probability measure on `ℓ^∞(𝓕)` with centered Gaussian marginals of covariance
 `c² cov(f(X₀), g(X₀))`, `c² = E(Y/m − 1)²`, and almost all paths uniformly `L₂(P)`-continuous
 (the law of `c 𝔾`). Then the conditional law of the Bayesian bootstrap process
 `B̂ₙ = n^{-1/2} ∑ (Yᵢ/Ȳ − 1) δ_{Xᵢ}` given `X₀, …, X_{n−1}` converges to `ν` in the bounded

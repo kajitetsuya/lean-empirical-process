@@ -66,7 +66,7 @@ linear one.
 
 The minimax half of Problem 3.12.1 (Theorem 3.12.5 for experiments indexed by a convex cone) is
 `lintegral_le_iSup_liminf_of_convexCone` in `EmpiricalProcess.Statistics.LocalMinimaxCone`,
-with Gaussian priors centred deep inside the cone.
+with Gaussian priors centered deep inside the cone.
 -/
 
 universe u

@@ -21,22 +21,22 @@ The book proves only the power `3V + δ` (p. 350; in the library as
 * `iSup_abs_empProc_singleton_eq_half`, `measure_lt_iSup_abs_empProc_singleton_eq_one`: for one
   `{0, 1}`-valued function `f` with `P f = 1/2` and one observation, `‖𝔾₁‖_{{f}} = 1/2`
   identically, so `P(‖𝔾₁‖_{{f}} > t) = 1` for `0 ≤ t < 1/2`.
-* `exists_measure_tail_gt_printed_polyCovering`, `not_forall_tail_le_printed_polyCovering`:
+* `exists_measure_tail_gt_polyCovering`, `not_polyTailBound`:
   **the printed Theorem 2.14.28 is false for small `t`**. For every `K`, `V > 0` and every
   constant `D`, the fair coin and the single indicator `1{true}` satisfy all hypotheses
   (pointwise separability, measurability, values in `[0, 1]`, (2.14.25) for all probability
   measures `Q` in the stronger packing form, and its empirical form), but for small `t > 0`
   the printed bound is `e^{−2t²} < 1 = P(‖𝔾₁‖_F > t)`. The reason: when `D t ≤ √V` the printed
   factor `((D t ∨ √V)/√V)^V` equals `1`, so no constant can absorb the small-`t` range.
-* `exists_measure_tail_gt_printed_localEntropy`: the same example refutes the printed
+* `exists_measure_tail_gt_localEntropy`: the same example refutes the printed
   Theorem 2.14.33 (p. 348) in the case `W = 0` (bound `D t^{2V′} e^{−2t²}` for every `t > 0`).
-* `polyTailBound_corrected_eq_printed`: the **corrected form**
+* `max_mul_div_eq_mul_max_div`: the **corrected form**
   `((D (t ∨ √V))/√V)^V e^{−2t²}` agrees with the printed one for `t ≥ √V` (and `D ≥ 1`), and it
-  is at least `1` for `t ≤ √V` once `D ≥ e²` (`one_le_polyTailBound_corrected`).
+  is at least `1` for `t ≤ √V` once `D ≥ e²` (`one_le_polyTailBound_max`).
 * `TalagrandPolyTailBound`: the power-`V` tail bound for `t ≥ √V` and `K ≥ 1`, which the book
   attributes to Talagrand (1994) (Theorem 1.3 there, display (1.8), pp. 31–32) and does not
   prove, as an explicit hypothesis.
-* `exists_measure_lt_iSup_abs_empProc_le_corrected`: **Theorem 2.14.28 in the corrected form,
+* `exists_measure_lt_iSup_abs_empProc_le_max`: **Theorem 2.14.28 in the corrected form,
   for every `t > 0`**, from `TalagrandPolyTailBound`.
 * `hasPolyUniformPacking_smulClass`: non-vacuity. The infinite class `{c g : 0 ≤ c ≤ 1}` for a
   measurable `g : 𝒳 → [0, 1]` satisfies (2.14.25) for all `Q` with `K = 2`, `V = 1`, and is
@@ -59,7 +59,7 @@ The book proves only the power `3V + δ` (p. 350; in the library as
   stated "given `ε > 0`", which no nonempty class satisfies for `ε` beyond his `V` (the book's
   `K`); it is read here, as intended, for `0 < ε < K`.
 * Theorem 2.14.28 under the bracketing condition (2.14.26) is treated separately
-  (`exists_measure_lt_iSup_abs_empProc_le_corrected_bracketing`, from the bracketing case of
+  (`exists_measure_lt_iSup_abs_empProc_le_max_bracketing`, from the bracketing case of
   Talagrand's Theorem 1.3); the book proves no form of it (p. 350: its proof assumes (2.14.25)).
 
 ## Book notes (checked)
@@ -171,7 +171,7 @@ single indicator `1{true}`) satisfying every hypothesis of the theorem (pointwis
 measurable, `[0, 1]`-valued, (2.14.25) for every probability measure `Q` in packing form and in
 the empirical covering form of the library), a sample size (`n = 1`) and `t > 0` with
 `((D t ∨ √V)/√V)^V e^{−2t²} < P(‖𝔾ₙ‖_F > t)`. -/
-theorem exists_measure_tail_gt_printed_polyCovering (K : ℝ) {V : ℝ} (hV : 0 < V) (D : ℝ) :
+theorem exists_measure_tail_gt_polyCovering (K : ℝ) {V : ℝ} (hV : 0 < V) (D : ℝ) :
     ∃ (P : Measure Bool) (_ : IsProbabilityMeasure P) (f : Bool → ℝ) (t : ℝ),
       IsPointwiseSeparable P {f} {f} ∧ Measurable f ∧ (∀ x, 0 ≤ f x ∧ f x ≤ 1) ∧
       HasPolyUniformPacking ({f} : Set (Bool → ℝ)) K V ∧
@@ -203,8 +203,8 @@ universe u
 /-- The printed statement of **Theorem 2.14.28** (p. 346) for a given `K`: some constant `D`
 works for every `V ≥ 1`, every pointwise separable class of measurable `[0, 1]`-valued functions
 satisfying (2.14.25) (in packing form for all probability measures), every `n ≥ 1` and every
-`t > 0`. It is false (`not_forall_tail_le_printed_polyCovering`). -/
-def PrintedPolyTailBound (K : ℝ) : Prop :=
+`t > 0`. It is false (`not_polyTailBound`). -/
+def PolyTailBound (K : ℝ) : Prop :=
   ∃ D : ℝ, ∀ V : ℝ, 1 ≤ V → ∀ {𝒳 : Type u} [MeasurableSpace 𝒳] (P : Measure 𝒳)
     [IsProbabilityMeasure P] (F G : Set (𝒳 → ℝ)), IsPointwiseSeparable P F G →
     (∀ f ∈ F, Measurable f) → (∀ f ∈ F, ∀ x, 0 ≤ f x ∧ f x ≤ 1) →
@@ -214,11 +214,11 @@ def PrintedPolyTailBound (K : ℝ) : Prop :=
 
 /-- **The printed Theorem 2.14.28 is false** for every `K` (already on `Bool`, with `V = 1`,
 `n = 1` and a single indicator). -/
-theorem not_forall_tail_le_printed_polyCovering (K : ℝ) :
-    ¬ PrintedPolyTailBound.{0} K := by
+theorem not_polyTailBound (K : ℝ) :
+    ¬ PolyTailBound.{0} K := by
   rintro ⟨D, hD⟩
   obtain ⟨P, hP, f, t, hsep, hfm, hf01, hpack, -, ht, hlt⟩ :=
-    exists_measure_tail_gt_printed_polyCovering K one_pos D
+    exists_measure_tail_gt_polyCovering K one_pos D
   have := hD 1 le_rfl P {f} {f} hsep (by simpa using hfm) (by simpa using hf01) hpack 1
     one_pos t ht
   exact (lt_irrefl _ (hlt.trans_le this))
@@ -231,7 +231,7 @@ theorem not_forall_tail_le_printed_polyCovering (K : ℝ) :
 `K′ = 1`, since all covering numbers are `1`), `P(‖𝔾₁‖_𝒞 > t) = 1`. The facts in parentheses
 about (2.14.30) and (2.14.34) are checked in prose only; the theorem formalizes the comparison of
 the bound with the tail probability. -/
-theorem exists_measure_tail_gt_printed_localEntropy (D : ℝ) {V' : ℝ} (hV' : 0 < V') :
+theorem exists_measure_tail_gt_localEntropy (D : ℝ) {V' : ℝ} (hV' : 0 < V') :
     ∃ t : ℝ, 0 < t ∧ t < 1 / 2 ∧
       ENNReal.ofReal (D * t ^ (2 * V') * exp (-(2 * t ^ 2))) <
         (Measure.pi fun _ : Fin 1 => KleinRio.fairCoin)
@@ -258,14 +258,14 @@ theorem exists_measure_tail_gt_printed_localEntropy (D : ℝ) {V' : ℝ} (hV' : 
 
 /-- For `D ≥ 1` and `t ≥ √V`, the printed factor `(D t ∨ √V)/√V` of Theorem 2.14.28 equals the
 corrected factor `D (t ∨ √V)/√V`. -/
-theorem polyTailBound_corrected_eq_printed {D V t : ℝ} (hD : 1 ≤ D) (ht : √V ≤ t) :
+theorem max_mul_div_eq_mul_max_div {D V t : ℝ} (hD : 1 ≤ D) (ht : √V ≤ t) :
     max (D * t) (√V) / √V = D * max t (√V) / √V := by
   have ht0 : 0 ≤ t := (Real.sqrt_nonneg V).trans ht
   rw [max_eq_left ht, max_eq_left (ht.trans (le_mul_of_one_le_left ht0 hD))]
 
 /-- For `D ≥ e²`, `V > 0` and `|t| ≤ √V`, the corrected bound `(D (t ∨ √V)/√V)^V e^{−2t²}` is at
 least `1`, so it holds trivially there. -/
-theorem one_le_polyTailBound_corrected {D V t : ℝ} (hD : exp 2 ≤ D) (hV : 0 < V)
+theorem one_le_polyTailBound_max {D V t : ℝ} (hD : exp 2 ≤ D) (hV : 0 < V)
     (ht : t ^ 2 ≤ V) : 1 ≤ (D * max t (√V) / √V) ^ V * exp (-(2 * t ^ 2)) := by
   have hsV : 0 < √V := Real.sqrt_pos.2 hV
   have htV : t ≤ √V := by
@@ -314,10 +314,10 @@ every probability measure, every `n ≥ 1` and every `t > 0`,
 `P(‖𝔾ₙ‖_F > t) ≤ (D (t ∨ √V)/√V)^V e^{−2t²}`.
 
 Deviation from the book: the printed factor is `(D t ∨ √V)/√V`, which makes the statement false
-for `t < √V / D` (`not_forall_tail_le_printed_polyCovering`); the two factors agree for `t ≥ √V`
-(`polyTailBound_corrected_eq_printed`). The power `V` itself is not proved: it is the hypothesis.
+for `t < √V / D` (`not_polyTailBound`); the two factors agree for `t ≥ √V`
+(`max_mul_div_eq_mul_max_div`). The power `V` itself is not proved: it is the hypothesis.
 The power `3V + δ`, which the book proves, is `measure_lt_iSup_abs_empProc_le_polyCovering`. -/
-theorem exists_measure_lt_iSup_abs_empProc_le_corrected {K : ℝ} (hK : 1 ≤ K)
+theorem exists_measure_lt_iSup_abs_empProc_le_max {K : ℝ} (hK : 1 ≤ K)
     (hT : TalagrandPolyTailBound.{u} K) :
     ∃ D : ℝ, 0 < D ∧ ∀ V : ℝ, 1 ≤ V → ∀ {𝒳 : Type u} [MeasurableSpace 𝒳] (P : Measure 𝒳)
       [IsProbabilityMeasure P] (F G : Set (𝒳 → ℝ)), IsPointwiseSeparable P F G →
@@ -336,7 +336,7 @@ theorem exists_measure_lt_iSup_abs_empProc_le_corrected {K : ℝ} (hK : 1 ≤ K)
     all_goals exact le_max_left _ _
   · refine (prob_le_one).trans ?_
     rw [← ENNReal.ofReal_one]
-    refine ENNReal.ofReal_le_ofReal (one_le_polyTailBound_corrected (le_max_right _ _) hV0 ?_)
+    refine ENNReal.ofReal_le_ofReal (one_le_polyTailBound_max (le_max_right _ _) hV0 ?_)
     have := Real.sq_sqrt hV0.le
     nlinarith
 
@@ -479,7 +479,7 @@ theorem isPointwiseSeparable_smulClass (P : Measure 𝒳) [IsProbabilityMeasure 
         (fun _ => zero_le) hle
     · exact (hqc.mul_const (g z))
 
-/-- **Non-vacuity of `exists_measure_lt_iSup_abs_empProc_le_corrected`**: apart from the cited
+/-- **Non-vacuity of `exists_measure_lt_iSup_abs_empProc_le_max`**: apart from the cited
 hypothesis, its hypotheses hold for an infinite class with `K = 2`, `V = 1`: for a measurable
 `g : 𝒳 → [0, 1]`, the class `{c g : 0 ≤ c ≤ 1}` is pointwise separable, measurable,
 `[0, 1]`-valued and satisfies (2.14.25) in packing form. Its supremum

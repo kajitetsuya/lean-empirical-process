@@ -52,7 +52,7 @@ centring `M(g) = F(t + g) − F(t) − p(t)g`. Here consistency is proved direct
   (The book prints `d(g, 0) = −M(g)`; its conclusion `−n^{2/3}M(ĝₙ) = O*_P(1)` and the
   condition `M(g) ≲ −d²(g, 0)` of Theorem 3.2.5, which fails for `d = −M` since `M` is unbounded
   below on `s ≥ 0`, require `d(g, 0) = √(−M(g))`.) On `s ≥ 0` and for `x ≠ 0` the term
-  `xgn^{−1/3}` of the centred process is of order `δ²n^{−1/3}` on `{−M(g) < δ²}` for large `δ`,
+  `xgn^{−1/3}` of the centered process is of order `δ²n^{−1/3}` on `{−M(g) < δ²}` for large `δ`,
   so the conditions of Theorem 3.2.5 do not hold for every `δ` with an admissible `φₙ`, as
   p. 405 asserts; the linear bound `M(g) ≤ −c(1 + |g|)` handles this term.
 

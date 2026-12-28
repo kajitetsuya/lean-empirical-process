@@ -55,25 +55,25 @@ takes the value `0` where `Q.rnDeriv P = ∞`, a `P`-null set (the library's con
   book's lower-semicontinuous portmanteau step is replaced by the open-set form
   (`WeakConv.le_liminf_one_sub_measure_of_isOpen`) and a staircase approximation of `v ↦ v⁺`.
 * Not formalized: Theorem 3.11.5 (ii)–(iv) along subsequences; Example 3.11.8 (normal case) in
-  general (its centred case, with the first coordinate in a separable Banach space, is
-  `leCamLaw_map_logNormalTilt_eq` in `EmpiricalProcess.Literature.FangSantosContiguity`);
-  Problems 3.11.1–3.11.5 are in `EmpiricalProcess.Statistics.ContiguityProblems`,
+  general (its centered case, with the first coordinate in a separable Banach space, is
+  `leCamLaw_map_logNormalTilt_eq` in `EmpiricalProcess.DirectionalDelta.Contiguity`);
+  Problems 3.11.1–3.11.5 are in `EmpiricalProcess.Statistics.ContiguityExamples`,
   `ContiguityLimitExperiments`, `ChangePointLindeberg`, `ChangePointLindebergArray`,
-  `LocalPowerProblems` and `IndependenceLocalPower` (3.11.4–3.11.5 in the readings stated
+  `Statistics.LocalPowerExamples` and `IndependenceLocalPower` (3.11.4–3.11.5 in the readings stated
   there).
 * Theorem 3.11.9 (log likelihood ratios in `[−∞, ∞]`) is in
   `EmpiricalProcess.Statistics.ContiguityLogLikelihood`.
 * Theorem 3.11.12, first assertion: `weakConv_empProc_of_lan` and `weakConv_empProc_of_dqm` in
   `EmpiricalProcess.Statistics.ContiguousAlternatives`, and
   `weakConv_empProc_of_differentiableInQuadraticMean` in `EmpiricalProcess.Statistics.LANDQM`;
-  second assertion: `weakConv_empProc_centred_of_differentiableInQuadraticMean`, and
+  second assertion: `weakConv_empProc_centered_of_differentiableInQuadraticMean`, and
   Example 3.11.13 (one-sided bounds, and the book's limit under a no-atom condition):
   `tendsto_measure_norm_gt_of_differentiableInQuadraticMean`, both in
-  `EmpiricalProcess.Statistics.ContiguousAlternativesCentred`; the no-atom condition for
+  `EmpiricalProcess.Statistics.ContiguousAlternativesCentered`; the no-atom condition for
   `𝔾 ≢ 0`, hence the book's limit in that case, is proved in
   `EmpiricalProcess.Statistics.KolmogorovSmirnovPower`.
 * Theorem 3.11.17 is in `EmpiricalProcess.Statistics.ChangePointSequential` (first assertion)
-  and `EmpiricalProcess.Statistics.ChangePointCentred` (second assertion); Lemma 3.11.16 is in
+  and `EmpiricalProcess.Statistics.ChangePointCentered` (second assertion); Lemma 3.11.16 is in
   `EmpiricalProcess.Statistics.LANTriangular` and Example 3.11.18 in
   `EmpiricalProcess.Statistics.ChangePointAlternatives` and `ChangePointSequential`.
 -/

@@ -28,20 +28,20 @@ signs,
   arbitrary joint law (the book's first case, "`(ξ₁, …, ξₙ)` distributed as
   `(ε₁|ξ₁|, …, εₙ|ξₙ|)`", constant `1`).
 * `lintegral_weightedMean_le_of_concave_of_symmetric`: i.i.d. symmetric multipliers, constant `1`.
-* `lintegral_weightedMean_le_two_mul_of_concave`: i.i.d. centred multipliers with `E|ξ| < ∞`,
+* `lintegral_weightedMean_le_two_mul_of_concave`: i.i.d. centered multipliers with `E|ξ| < ∞`,
   and `P`-integrable members of `𝓗` (hypothesis `hi`), constant `2`.
 
 ## Deviations from the book
 
 * The processes are `Zᵢ = δ_{Xᵢ}` on a countable class of measurable functions (the library's
-  setting for Lemma 2.9.1), not general i.i.d. processes; they need not be centred.
+  setting for Lemma 2.9.1), not general i.i.d. processes; they need not be centered.
 * `ψ` is assumed concave and nonnegative on `[0, ∞)`; monotonicity is not needed for this form.
 * For general (non-symmetric) multipliers the book's constant `2` comes from Lemma 2.3.6 applied
   given `ξ` to the mean-zero processes `ξᵢ Zᵢ`, for arbitrary dependent `ξ`. Here the general
-  case is stated for i.i.d. centred multipliers, where the symmetrization of the pairs
+  case is stated for i.i.d. centered multipliers, where the symmetrization of the pairs
   `(ξᵢ, Xᵢ)` (`lintegral_weightedMean_le_two_mul`) gives the same constant `2` without assuming
   `EZᵢ = 0`, but it requires `E|ξ| < ∞`, `E ξ = 0` and `P`-integrable members of `𝓗` (`hi`).
-* The book's second statement (independent centred `ξᵢ`, general exchangeable `Zᵢ`, constant
+* The book's second statement (independent centered `ξᵢ`, general exchangeable `Zᵢ`, constant
   `4`) is not formalized; as stated it does not hold in general, which is one reason it is left
   out.
 -/
@@ -211,7 +211,7 @@ theorem lintegral_weightedMean_le_of_concave_of_symmetric (hc : 𝓗.Countable)
     rfl
   simp [this]
 
-/-- **Lemma 2.9.11, centred i.i.d. multipliers** (p. 275, constant `2`): for i.i.d. multipliers
+/-- **Lemma 2.9.11, centered i.i.d. multipliers** (p. 275, constant `2`): for i.i.d. multipliers
 with `E|ξ| < ∞` and `E ξ = 0`, independent of the data, and a class of `P`-integrable functions,
 `E‖∑ ξᵢ Zᵢ‖_𝓗 ≤ 2 ∫₀^∞ ψ(n Q(|ξ| > t)) dt` under (2.9.10). The factor `2` comes from the
 symmetrization of the pairs `(ξᵢ, Xᵢ)` (`lintegral_weightedMean_le_two_mul`), in place of the

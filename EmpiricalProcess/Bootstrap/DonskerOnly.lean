@@ -56,7 +56,7 @@ one.
 
 The first clause is `tendsto_measure_dBL_bootLawLInf_of_integrable` with `hrad` derived from
 `haec` through the weak second moment of `‖f − Pf‖_𝓕` (Corollary 2.3.13,
-`tendsto_sq_mul_measure_lt_iSup_centred_of_donsker`). The second clause is proved directly:
+`tendsto_sq_mul_measure_lt_iSup_centered_of_donsker`). The second clause is proved directly:
 `condCoverGap_bootProcLInf_ae_le_of_net` bounds the conditional cover gap
 `E_M h(Ĝₙ)* − E_M h(Ĝₙ)_*` by `2 E_M ‖Ĝₙ‖_{𝓕_δ}` (as `condCoverGap_bootProcLInf_ae_le`, with the
 countable-subclass reduction done by Vitali's theorem from the finite nets instead of dominated
@@ -72,12 +72,12 @@ second clauses are not in the library; the route above needs neither.
 
 * Statement (ii) of Theorem 3.7.1 (the Poisson multiplier process `Ŷₙ`) and the equivalences
   (i) ⇔ (ii) ⇔ (iii); in particular the converse (iii) ⇒ (i). The direction (i) ⇒ (ii) is in
-  `EmpiricalProcess.Bootstrap.DonskerBookMultiplier`.
+  `EmpiricalProcess.Bootstrap.DonskerPoissonMultiplier`.
 * Here: a finite (non-integrable) envelope, non-measurable classes, and members not assumed in
   `L₂(P)`. For pointwise measurable `IsDonsker` classes a finite envelope suffices (the
   integrable envelope and `f ∈ L₂(P)` are derived):
   `IsDonsker.prodCondWeakConvOuterProb_bootProcLInf_of_envelope`
-  (`EmpiricalProcess.Bootstrap.DonskerBook`). Non-measurable classes remain open.
+  (`EmpiricalProcess.Bootstrap.DonskerFiniteEnvelope`). Non-measurable classes remain open.
 
 ## Main results
 
@@ -350,7 +350,7 @@ theorem prodCondWeakConvOuterProb_bootProcLInf_of_donsker_integrable
       (fun n ω I => bootProcLInf hG (fun i : Fin n => X i ω) I) atTop ν :=
   prodCondWeakConvOuterProb_bootProcLInf_of_integrable hX hind hid hpm hGi hG hf2 hnet
     (exists_lintegral_radSupMean_pairDiff_le_of_weakMoment hX hind hid hpm hGi hG hf2 hnet
-      (tendsto_sq_mul_measure_lt_iSup_centred_of_donsker hX hind hid hpm hGi hG hf2 hnet haec)
+      (tendsto_sq_mul_measure_lt_iSup_centered_of_donsker hX hind hid hpm hGi hG hf2 hnet haec)
       haec) hνm hνc
 
 /-- **Theorem 3.7.1, (i) ⇒ (iii), both clauses, for Donsker classes under an integrable

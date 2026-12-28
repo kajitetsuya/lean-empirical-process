@@ -3,7 +3,7 @@ Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
 import EmpiricalProcess.Donsker.SudakovEntropy
-import EmpiricalProcess.Donsker.UniformMore
+import EmpiricalProcess.Donsker.UniformEmpirical
 import EmpiricalProcess.Statistics.KacProcessCovariance
 
 /-!
@@ -20,7 +20,7 @@ covering numbers uniformly in `P`.
 
 The index set is an arbitrary type `T` (for the book, `T = 𝓕`), and the laws form an arbitrary
 family indexed by `i : ι` (the book's `P ∈ 𝒫`). For each `i`, `ν i` is a Borel law on `ℓ^∞(T)`
-whose finite-dimensional marginals are centred Gaussian with covariance kernel `Γ i` (for the
+whose finite-dimensional marginals are centered Gaussian with covariance kernel `Γ i` (for the
 book, the law of the `P`-Brownian bridge, `Γ_P(f, g) = P f g − P f P g`), and `T` carries a
 pseudometric `d i` dominated by the intrinsic standard-deviation semimetric,
 `d_i(s, t)² ≤ Γ_i(s, s) − 2 Γ_i(s, t) + Γ_i(t, t)`. With equality, `d_i` is the book's
@@ -79,7 +79,7 @@ private theorem gaussIncrSup_le_two_mul {T : Type*} {ν : Measure (LInf T)} {B :
 
 /-- **Theorem 2.8.2, last assertion: uniform pre-Gaussianity implies uniform total
 boundedness** (van der Vaart and Wellner 2023, p. 260; proof p. 260, by Sudakov's inequality
-A.2.6). Let `ν i` be Borel laws on `ℓ^∞(T)` with centred Gaussian marginals of covariance kernel
+A.2.6). Let `ν i` be Borel laws on `ℓ^∞(T)` with centered Gaussian marginals of covariance kernel
 `Γ i`, let `d i` be pseudometrics on `T` dominated by the intrinsic semimetrics
 (`d_i(s, t)² ≤ Γ_i(s, s) − 2 Γ_i(s, t) + Γ_i(t, t)`), and assume `∫ ‖z‖ dν_i ≤ B < ∞` for every
 `i` (the bound `sup_P E ‖𝔾_P‖_𝓕 < ∞` of uniform pre-Gaussianity). Then for every `ε > 0` there
@@ -145,7 +145,7 @@ private theorem measurable_smul_line (b : LInf ℕ) : Measurable fun r : ℝ => 
 
 /-- **Non-vacuity of `exists_packingNumber_le_of_uniformPreGaussian` with an infinite index
 set.** On `T = ℕ` let `a(t) = 1/(t + 1)`, and for scales `v ∈ [1, 2]` let `ν_v` be the law of
-`t ↦ v ξ a(t)` with `ξ ∼ N(0, 1)`, a centred Gaussian law on `ℓ^∞(ℕ)` with covariance
+`t ↦ v ξ a(t)` with `ξ ∼ N(0, 1)`, a centered Gaussian law on `ℓ^∞(ℕ)` with covariance
 `Γ_v(s, t) = v² a(s) a(t)`. The fixed pseudometric `d(s, t) = |a(s) − a(t)|` satisfies
 `d² ≤ v² (a(s) − a(t))² = Γ_v(s, s) − 2 Γ_v(s, t) + Γ_v(t, t)`, and
 `E ‖v ξ a‖ ≤ 2 E |ξ| ≤ 4`. Hence the `ε`-packing and covering numbers of `(ℕ, d)` are bounded

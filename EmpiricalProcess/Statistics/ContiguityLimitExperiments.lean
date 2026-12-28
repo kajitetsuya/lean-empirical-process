@@ -2,7 +2,7 @@
 Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
-import EmpiricalProcess.Statistics.ContiguityProblems
+import EmpiricalProcess.Statistics.ContiguityExamples
 
 /-!
 # Contiguity and limit experiments: Problem 3.11.1

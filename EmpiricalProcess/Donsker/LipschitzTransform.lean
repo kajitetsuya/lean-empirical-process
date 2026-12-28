@@ -123,9 +123,9 @@ coordinate equicontinuity, with no Gaussian tools) and for finite classes
   (`isDonsker_compClass_of_isDonskerL2_of_pointwiseMeasurable`,
   `isDonsker_compClass_of_isDonskerL2_of_dense`). Here only condition (2.10.7) of
   Examples 2.10.9–2.10.12 is proved; their Donsker conclusions are in
-  `EmpiricalProcess.Donsker.PermanenceMore`.
+  `EmpiricalProcess.Donsker.PermanenceGlivenkoCantelli`.
 * Corollary 2.10.15 (weights `L_{α,l}`) and Example 2.10.13 (truncation) are not in this file:
-  see `EmpiricalProcess.Donsker.PermanenceMore` (`isDonsker_compClass_of_weighted`,
+  see `EmpiricalProcess.Donsker.PermanenceGlivenkoCantelli` (`isDonsker_compClass_of_weighted`,
   `isDonsker_truncClass`). Unions in the `L₂(P)` form (the remark after Example 2.10.9) are
   `IsDonskerL2.union`.
 -/
@@ -290,7 +290,7 @@ theorem IsCompEquicontinuous.isDonsker {φ : (ι → ℝ) → ℝ} {𝓕 : ι �
     rintro ⟨_, f, hf, rfl⟩
     exact ⟨⟨f, hf⟩, rfl⟩
   choose σ hσ using hsec
-  have hB : IsPointwiseCentredBounded P C := isPointwiseCentredBounded_of_envelope hGi hG
+  have hB : IsPointwiseCenteredBounded P C := isPointwiseCenteredBounded_of_envelope hGi hG
   refine ⟨hB, ν.map (lInfPrecomp σ),
     (Measure.isProbabilityMeasure_map_iff (continuous_lInfPrecomp σ).aemeasurable).2 hν,
     isTight_map_of_continuous htν (continuous_lInfPrecomp σ), ?_⟩

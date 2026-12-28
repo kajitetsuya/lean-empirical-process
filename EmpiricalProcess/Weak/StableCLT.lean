@@ -36,7 +36,7 @@ contains `Ω`.
 
 ## Deviations
 
-* The variables need not be centred: the sums are centred at `n E X₀`, and the limit is
+* The variables need not be centered: the sums are centered at `n E X₀`, and the limit is
   `N(0, σ²) × P|_{𝒜₀}` with `σ² = Var X₀` (the book's `N(0, 1)` presumes `σ² = 1`).
 * The variables are indexed from `0`, so `𝒜₀ = ⨆ᵢ σ(Xᵢ)` and the generator is
   `⋃ₘ σ(X₀, …, X_{m−1})`.
@@ -185,7 +185,7 @@ theorem seqSigma_le (hX : ∀ k, Measurable (X k)) : seqSigma X ≤ mΩ :=
 /-- **Example 1.15.8** (the stable central limit theorem, pp. 118–119): let `X₀, X₁, …` be
 i.i.d. real random variables with finite second moment and `𝒜₀ = ⨆ᵢ σ(Xᵢ)`. Then the normalized
 sums `n^{−1/2} (∑_{i<n} Xᵢ − n E X₀)` converge `𝒜₀`-stably to the product measure
-`N(0, Var X₀) × P|_{𝒜₀}` on `ℝ × Ω` (mixing convergence). The book states the centred case with
+`N(0, Var X₀) × P|_{𝒜₀}` on `ℝ × Ω` (mixing convergence). The book states the centered case with
 limit `N(0, 1)`. -/
 theorem stableConv_cltSum (hX : ∀ k, Measurable (X k)) (h2 : MemLp (X 0) 2 μ)
     (hind : iIndepFun X μ) (hident : ∀ k, IdentDistrib (X k) (X 0) μ μ) :

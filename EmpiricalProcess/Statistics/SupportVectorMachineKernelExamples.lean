@@ -24,7 +24,7 @@ modulus (3.4.31) by bracketing integrals of RKHS balls and balance the result ag
   `‖θ^{(l)}‖_∞ = ‖I^{k−l} g‖_∞ ≤ ‖g‖_{L₂[0,1]} = ‖θ‖_ℍ` for every `l < k`. This uniform bound
   is stronger than the book's `‖θ^{(l)}‖_{λ,2} ≤ ‖θ^{(k)}‖_{λ,2}` (p. 469), which it implies on
   `[0, 1]`.
-* `le_of_le_mul_sqrt_add`, `not_forall_sqrt_recursion_le_printedBound`: the recursive bound of
+* `le_of_le_mul_sqrt_add`, `not_forall_sqrt_recursion_le`: the recursive bound of
   Example 3.4.35, `X ≤ a √X δ + R ⇒ X ≤ a²δ² + 2R`, and the misprint in `Mₙ(δ)` (below).
 * `bandwidth_balance`: the bandwidth choice `σₙ = λₙ^{2/(α+2k)}` of Example 3.4.35, with the
   value `λₙ^{2α/(α+2k)}`, and its optimality up to a factor `2`.
@@ -37,7 +37,7 @@ modulus (3.4.31) by bracketing integrals of RKHS balls and balance the result ag
 * **Misprint, Example 3.4.35** (p. 470): the recursion
   `‖θ − θ₀‖_∞ ≲ ‖θ − θ₀‖_∞^{1/2} δ + δ^{ϰ/(2ϰ+1)} + δ/λₙ + 1` gives
   `‖θ − θ₀‖_∞ ≲ δ² + δ/λₙ + 1`, not `Mₙ(δ) = δ² + δ/λₙ^{1/2} + 1`
-  (`not_forall_sqrt_recursion_le_printedBound`). The next display,
+  (`not_forall_sqrt_recursion_le`). The next display,
   `γₙ(δ) = δ² + δ^{3/2}/λₙ^{1/2} + …`, is `Mₙ(δ)^{1/2} δ` for the corrected `Mₙ`; with the
   printed `Mₙ` it would contain `δ^{3/2}/λₙ^{1/4}`.
 * **Misprint, Example 3.4.36** (p. 471): the displayed modulus
@@ -199,7 +199,7 @@ theorem le_of_le_mul_sqrt_add {X a δ R : ℝ} (hX : 0 ≤ X) (h : X ≤ a * √
 and unit constants, no `C` gives `X ≤ C (δ² + δ/√λ + 1)` for all `λ ∈ (0, 1]` and all `X ≥ 0`
 satisfying `X ≤ √X δ + δ/λ + 1`. The book's next display
 `γₙ(δ) = δ² + δ^{3/2}/λ^{1/2} + …` matches `Mₙ(δ)^{1/2} δ` only for the corrected `Mₙ`. -/
-theorem not_forall_sqrt_recursion_le_printedBound :
+theorem not_forall_sqrt_recursion_le :
     ¬ ∃ C : ℝ, ∀ X lam : ℝ, 0 < lam → lam ≤ 1 → 0 ≤ X → X ≤ √X * 1 + 1 / lam + 1 →
       X ≤ C * (1 ^ 2 + 1 / √lam + 1) := by
   rintro ⟨C, hC⟩

@@ -25,7 +25,7 @@ Mathlib this is the outer measure, i.e. the book's `P*`.
   surely on the canonical space, in the form of Definition 1.9.1 (iii) (p. 53): there are
   measurable majorants `Δₙ` of `‖ℙₙ − P‖_𝓕` with `Δₙ → 0` almost surely. (A minimal measurable
   majorant is below every measurable majorant, so this is the book's definition.)
-* `IsPointwiseCentredBounded P 𝓕`: `sup_f |f(x) − Pf| < ∞` for every `x` (p. 130), and
+* `IsPointwiseCenteredBounded P 𝓕`: `sup_f |f(x) − Pf| < ∞` for every `x` (p. 130), and
   `empProcLInfOf`: under it, `𝔾ₙ` as an element of `ℓ^∞(𝓕)`.
 * `IsDonsker P 𝓕`: the book's definition (p. 130): pointwise finiteness, and weak convergence
   of `𝔾ₙ` (Definition 1.3.3, with outer expectations) to a tight Borel probability measure on
@@ -47,8 +47,8 @@ Neither implies the other in general.
 Problem 2.1.2 (p. 142) gives the equivalence for classes of measurable functions with
 `sup_f |Pf| < ∞`. Here `IsDonskerL2.isDonsker` gives one direction, for measurable members with
 an integrable envelope (Theorem 1.5.4 through `exists_weakConv_empProcLInf`); under pointwise
-finiteness only, without an envelope, it is `IsDonskerL2.isDonsker_of_pointwiseCentredBounded`
-in `EmpiricalProcess.Donsker.CharacterizationMore`. The converse
+finiteness only, without an envelope, it is `IsDonskerL2.isDonsker_of_pointwiseCenteredBounded`
+in `EmpiricalProcess.Donsker.CharacterizationSufficiency`. The converse
 (Theorem 1.5.7, necessity) is `IsDonsker.isDonskerL2` in
 `EmpiricalProcess.Donsker.Characterization`, for measurable `L₂(P)` members with bounded means;
 `isDonsker_iff_isDonskerL2` there states the equivalence under an integrable envelope.
@@ -103,13 +103,13 @@ def IsGlivenkoCantelli (P : Measure 𝒳) [IsProbabilityMeasure P] (𝓕 : Set (
     ∀ᵐ ω ∂canonLaw P, Tendsto (fun n => Δ n ω) atTop (𝓝 0)
 
 /-- Pointwise finiteness `sup_{f ∈ 𝓕} |f(x) − Pf| < ∞` for every `x` (p. 130). -/
-def IsPointwiseCentredBounded (P : Measure 𝒳) (𝓕 : Set (𝒳 → ℝ)) : Prop :=
+def IsPointwiseCenteredBounded (P : Measure 𝒳) (𝓕 : Set (𝒳 → ℝ)) : Prop :=
   ∀ x, BddAbove (range fun f : 𝓕 => |(f : 𝒳 → ℝ) x - ∫ z, (f : 𝒳 → ℝ) z ∂P|)
 
 /-- The empirical process `𝔾ₙ` at the sample `y` as an element of `ℓ^∞(𝓕)`, under pointwise
 finiteness (p. 130). -/
 noncomputable def empProcLInfOf (P : Measure 𝒳) {𝓕 : Set (𝒳 → ℝ)}
-    (hB : IsPointwiseCentredBounded P 𝓕) {n : ℕ} (y : Fin n → 𝒳) : LInf 𝓕 :=
+    (hB : IsPointwiseCenteredBounded P 𝓕) {n : ℕ} (y : Fin n → 𝒳) : LInf 𝓕 :=
   ⟨fun f => empProc P f y, memℓp_infty_iff.2 ⟨(Real.sqrt n)⁻¹ * ∑ i, (hB (y i)).choose, by
     rintro _ ⟨f, rfl⟩
     show ‖empProc P f y‖ ≤ _
@@ -120,14 +120,14 @@ noncomputable def empProcLInfOf (P : Measure 𝒳) {𝓕 : Set (𝒳 → ℝ)}
 
 @[simp]
 theorem empProcLInfOf_apply (P : Measure 𝒳) {𝓕 : Set (𝒳 → ℝ)}
-    (hB : IsPointwiseCentredBounded P 𝓕) {n : ℕ} (y : Fin n → 𝒳) (f : 𝓕) :
+    (hB : IsPointwiseCenteredBounded P 𝓕) {n : ℕ} (y : Fin n → 𝒳) (f : 𝓕) :
     empProcLInfOf P hB y f = empProc P f y := rfl
 
 /-- **Donsker class** (p. 130): `sup_f |f(x) − Pf| < ∞` for every `x`, and `𝔾ₙ` on
 `(𝒳^∞, P^∞)` converges weakly in `ℓ^∞(𝓕)` (Definition 1.3.3, outer expectations) to a tight
 Borel probability measure. -/
 def IsDonsker (P : Measure 𝒳) [IsProbabilityMeasure P] (𝓕 : Set (𝒳 → ℝ)) : Prop :=
-  ∃ hB : IsPointwiseCentredBounded P 𝓕, ∃ ν : Measure (LInf 𝓕), IsProbabilityMeasure ν ∧
+  ∃ hB : IsPointwiseCenteredBounded P 𝓕, ∃ ν : Measure (LInf 𝓕), IsProbabilityMeasure ν ∧
     (∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf 𝓕), IsCompact K ∧ ENNReal.ofReal (1 - ε) ≤ ν K) ∧
     WeakConv (fun _ : ℕ => canonLaw P)
       (fun n ω => empProcLInfOf P hB (fun i : Fin n => canonSample i ω)) atTop ν
@@ -148,9 +148,9 @@ variable {P : Measure 𝒳} [IsProbabilityMeasure P]
 
 omit [IsProbabilityMeasure P] in
 /-- An integrable envelope gives pointwise finiteness: `|f(x) − Pf| ≤ G(x) + PG`. -/
-theorem isPointwiseCentredBounded_of_envelope {𝓕 : Set (𝒳 → ℝ)} {G : 𝒳 → ℝ}
+theorem isPointwiseCenteredBounded_of_envelope {𝓕 : Set (𝒳 → ℝ)} {G : 𝒳 → ℝ}
     (hGi : Integrable G P) (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) :
-    IsPointwiseCentredBounded P 𝓕 := by
+    IsPointwiseCenteredBounded P 𝓕 := by
   intro x
   refine ⟨G x + ∫ z, G z ∂P, ?_⟩
   rintro _ ⟨f, rfl⟩
@@ -163,7 +163,7 @@ theorem isPointwiseCentredBounded_of_envelope {𝓕 : Set (𝒳 → ℝ)} {G : �
 /-- **Bridge: `IsDonskerL2` ⇒ weak convergence** (`exists_weakConv_empProcLInf`, Theorem 1.5.4
 with the hypotheses on p. 139): for a nonempty class of measurable functions with an integrable
 envelope `G`, `𝔾ₙ` converges weakly in `ℓ^∞(𝓕)` to a tight Borel probability measure whose
-marginals are centred Gaussian with covariance `cov(f(X₀), g(X₀))`. -/
+marginals are centered Gaussian with covariance `cov(f(X₀), g(X₀))`. -/
 theorem IsDonskerL2.exists_weakConv {𝓕 : Set (𝒳 → ℝ)} [Nonempty 𝓕] (hD : IsDonskerL2 P 𝓕)
     (hFm : ∀ f ∈ 𝓕, Measurable f) {G : 𝒳 → ℝ} (hGi : Integrable G P)
     (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) :
@@ -197,7 +197,7 @@ theorem IsDonskerL2.isDonsker {𝓕 : Set (𝒳 → ℝ)} [Nonempty 𝓕] (hD : 
     (hFm : ∀ f ∈ 𝓕, Measurable f) {G : 𝒳 → ℝ} (hGi : Integrable G P)
     (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) : IsDonsker P 𝓕 := by
   obtain ⟨ν, hν, htight, hw, -⟩ := hD.exists_weakConv hFm hGi hG
-  have hB := isPointwiseCentredBounded_of_envelope hGi hG
+  have hB := isPointwiseCenteredBounded_of_envelope hGi hG
   refine ⟨hB, ν, hν, htight, ?_⟩
   have heq : (fun n (ω : ℕ → 𝒳) => empProcLInfOf P hB (fun i : Fin n => canonSample i ω)) =
       fun n ω => empProcLInf P hGi hG (fun i : Fin n => canonSample i ω) := by

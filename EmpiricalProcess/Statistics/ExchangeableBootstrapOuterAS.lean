@@ -109,11 +109,11 @@ theorem measurable_exchSupMean {𝓗 : Set (𝒳 → ℝ)} (hc : 𝓗.Countable)
     (hm : ∀ h ∈ 𝓗, Measurable h) {n : ℕ} (Q : Measure (Fin n → ℝ)) [SFinite Q] :
     Measurable fun x : Fin n → 𝒳 => exchSupMean 𝓗 Q x := by
   have hS : Measurable fun p : (Fin n → 𝒳) × (Fin n → ℝ) =>
-      supAbs 𝓗 (fun h => (√(n : ℝ))⁻¹ * ∑ i, centredWeights p.2 i * h (p.1 i)) := by
+      supAbs 𝓗 (fun h => (√(n : ℝ))⁻¹ * ∑ i, centeredWeights p.2 i * h (p.1 i)) := by
     refine Measurable.biSup _ hc fun h hh => ?_
     refine ENNReal.measurable_ofReal.comp (continuous_abs.measurable.comp ?_)
     exact (Finset.measurable_sum _ fun i _ =>
-      (((measurable_pi_apply i).comp (measurable_centredWeights.comp measurable_snd)).mul
+      (((measurable_pi_apply i).comp (measurable_centeredWeights.comp measurable_snd)).mul
         ((hm h hh).comp ((measurable_pi_apply i).comp measurable_fst)))).const_mul _
   exact hS.lintegral_prod_right'
 
@@ -133,7 +133,7 @@ theorem exchSupMean_pairDiff_eq {P : Measure 𝒳} {𝓕 𝓖 : Set (𝒳 → �
     exchSupMean (pairDiff 𝓕 P δ) Q x = exchSupMean (pairDiff 𝓖 P δ) Q x := by
   refine lintegral_congr fun w => ?_
   exact supAbs_pairDiff_eq hG2 hFm hG h𝓖 happrox δ
-    (fun i => (√(n : ℝ))⁻¹ * centredWeights w i) x fun h => by
+    (fun i => (√(n : ℝ))⁻¹ * centeredWeights w i) x fun h => by
       rw [Finset.mul_sum]
       exact Finset.sum_congr rfl fun i _ => by ring
 
@@ -175,11 +175,11 @@ theorem exists_measurable_majorant_dBL_exchCondLaw (hR : RankCLT) (hX : ∀ i, M
         ENNReal.ofReal ε)
     (Q : ∀ n : ℕ, Measure (Fin n → ℝ)) [∀ n, IsProbabilityMeasure (Q n)]
     (hQ : ∀ n, IsExchangeableLaw (Q n)) {L : ℝ≥0∞} (hL : L ≠ ∞)
-    (hlay : ∀ n : ℕ, ∫⁻ w, layerWeight (centredWeights w) ∂Q n ≤ ENNReal.ofReal √(n : ℝ) * L)
+    (hlay : ∀ n : ℕ, ∫⁻ w, layerWeight (centeredWeights w) ∂Q n ≤ ENNReal.ofReal √(n : ℝ) * L)
     (hmax : Tendsto (fun n : ℕ => (ENNReal.ofReal √(n : ℝ))⁻¹ *
-      ∫⁻ w, ⨆ i, ‖centredWeights w i‖ₑ ∂Q n) atTop (𝓝 0)) {τ2 : ℝ}
+      ∫⁻ w, ⨆ i, ‖centeredWeights w i‖ₑ ∂Q n) atTop (𝓝 0)) {τ2 : ℝ}
     (hW2 : ∀ ε > 0, Tendsto (fun n : ℕ =>
-      Q n {w | ε < |(n : ℝ)⁻¹ * ∑ i, centredWeights w i ^ 2 - τ2|}) atTop (𝓝 0))
+      Q n {w | ε < |(n : ℝ)⁻¹ * ∑ i, centeredWeights w i ^ 2 - τ2|}) atTop (𝓝 0))
     {ν : Measure (LInf 𝓕)} [IsProbabilityMeasure ν]
     (hνm : ∀ k (φ : Fin k → 𝓕), ν.map (coordVec φ) = multivariateGaussian 0
       (τ2 • empiricalCovMatrix μ X fun j => (φ j : 𝒳 → ℝ)))
@@ -302,11 +302,11 @@ theorem tendstoOuterAS_dBL_exchCondLaw (hR : RankCLT) (hX : ∀ i, Measurable (X
         ENNReal.ofReal ε)
     (Q : ∀ n : ℕ, Measure (Fin n → ℝ)) [∀ n, IsProbabilityMeasure (Q n)]
     (hQ : ∀ n, IsExchangeableLaw (Q n)) {L : ℝ≥0∞} (hL : L ≠ ∞)
-    (hlay : ∀ n : ℕ, ∫⁻ w, layerWeight (centredWeights w) ∂Q n ≤ ENNReal.ofReal √(n : ℝ) * L)
+    (hlay : ∀ n : ℕ, ∫⁻ w, layerWeight (centeredWeights w) ∂Q n ≤ ENNReal.ofReal √(n : ℝ) * L)
     (hmax : Tendsto (fun n : ℕ => (ENNReal.ofReal √(n : ℝ))⁻¹ *
-      ∫⁻ w, ⨆ i, ‖centredWeights w i‖ₑ ∂Q n) atTop (𝓝 0)) {τ2 : ℝ}
+      ∫⁻ w, ⨆ i, ‖centeredWeights w i‖ₑ ∂Q n) atTop (𝓝 0)) {τ2 : ℝ}
     (hW2 : ∀ ε > 0, Tendsto (fun n : ℕ =>
-      Q n {w | ε < |(n : ℝ)⁻¹ * ∑ i, centredWeights w i ^ 2 - τ2|}) atTop (𝓝 0))
+      Q n {w | ε < |(n : ℝ)⁻¹ * ∑ i, centeredWeights w i ^ 2 - τ2|}) atTop (𝓝 0))
     {ν : Measure (LInf 𝓕)} [IsProbabilityMeasure ν]
     (hνm : ∀ k (φ : Fin k → 𝓕), ν.map (coordVec φ) = multivariateGaussian 0
       (τ2 • empiricalCovMatrix μ X fun j => (φ j : 𝒳 → ℝ)))
@@ -336,11 +336,11 @@ theorem condWeakConvOuterAS_exchCondLaw (hR : RankCLT) (hX : ∀ i, Measurable (
         ENNReal.ofReal ε)
     (Q : ∀ n : ℕ, Measure (Fin n → ℝ)) [∀ n, IsProbabilityMeasure (Q n)]
     (hQ : ∀ n, IsExchangeableLaw (Q n)) {L : ℝ≥0∞} (hL : L ≠ ∞)
-    (hlay : ∀ n : ℕ, ∫⁻ w, layerWeight (centredWeights w) ∂Q n ≤ ENNReal.ofReal √(n : ℝ) * L)
+    (hlay : ∀ n : ℕ, ∫⁻ w, layerWeight (centeredWeights w) ∂Q n ≤ ENNReal.ofReal √(n : ℝ) * L)
     (hmax : Tendsto (fun n : ℕ => (ENNReal.ofReal √(n : ℝ))⁻¹ *
-      ∫⁻ w, ⨆ i, ‖centredWeights w i‖ₑ ∂Q n) atTop (𝓝 0)) {τ2 : ℝ}
+      ∫⁻ w, ⨆ i, ‖centeredWeights w i‖ₑ ∂Q n) atTop (𝓝 0)) {τ2 : ℝ}
     (hW2 : ∀ ε > 0, Tendsto (fun n : ℕ =>
-      Q n {w | ε < |(n : ℝ)⁻¹ * ∑ i, centredWeights w i ^ 2 - τ2|}) atTop (𝓝 0))
+      Q n {w | ε < |(n : ℝ)⁻¹ * ∑ i, centeredWeights w i ^ 2 - τ2|}) atTop (𝓝 0))
     {ν : Measure (LInf 𝓕)} [IsProbabilityMeasure ν]
     (hνm : ∀ k (φ : Fin k → 𝓕), ν.map (coordVec φ) = multivariateGaussian 0
       (τ2 • empiricalCovMatrix μ X fun j => (φ j : 𝒳 → ℝ)))
@@ -371,11 +371,11 @@ theorem prodCondWeakConvOuterAS_exchProc (hR : RankCLT) (hX : ∀ i, Measurable 
         ENNReal.ofReal ε)
     (Q : ∀ n : ℕ, Measure (Fin n → ℝ)) [∀ n, IsProbabilityMeasure (Q n)]
     (hQ : ∀ n, IsExchangeableLaw (Q n)) {L : ℝ≥0∞} (hL : L ≠ ∞)
-    (hlay : ∀ n : ℕ, ∫⁻ w, layerWeight (centredWeights w) ∂Q n ≤ ENNReal.ofReal √(n : ℝ) * L)
+    (hlay : ∀ n : ℕ, ∫⁻ w, layerWeight (centeredWeights w) ∂Q n ≤ ENNReal.ofReal √(n : ℝ) * L)
     (hmax : Tendsto (fun n : ℕ => (ENNReal.ofReal √(n : ℝ))⁻¹ *
-      ∫⁻ w, ⨆ i, ‖centredWeights w i‖ₑ ∂Q n) atTop (𝓝 0)) {τ2 : ℝ}
+      ∫⁻ w, ⨆ i, ‖centeredWeights w i‖ₑ ∂Q n) atTop (𝓝 0)) {τ2 : ℝ}
     (hW2 : ∀ ε > 0, Tendsto (fun n : ℕ =>
-      Q n {w | ε < |(n : ℝ)⁻¹ * ∑ i, centredWeights w i ^ 2 - τ2|}) atTop (𝓝 0))
+      Q n {w | ε < |(n : ℝ)⁻¹ * ∑ i, centeredWeights w i ^ 2 - τ2|}) atTop (𝓝 0))
     {ν : Measure (LInf 𝓕)} [IsProbabilityMeasure ν]
     (hνm : ∀ k (φ : Fin k → 𝓕), ν.map (coordVec φ) = multivariateGaussian 0
       (τ2 • empiricalCovMatrix μ X fun j => (φ j : 𝒳 → ℝ)))
@@ -424,11 +424,11 @@ theorem exists_weakConv_and_prodCondWeakConvOuterAS_exchProc (hR : RankCLT)
         x < |empProc P (f - g) (fun i : Fin n => X i ω)|} ≤ η)
     (Q : ∀ n : ℕ, Measure (Fin n → ℝ)) [∀ n, IsProbabilityMeasure (Q n)]
     (hQ : ∀ n, IsExchangeableLaw (Q n)) {L : ℝ≥0∞} (hL : L ≠ ∞)
-    (hlay : ∀ n : ℕ, ∫⁻ w, layerWeight (centredWeights w) ∂Q n ≤ ENNReal.ofReal √(n : ℝ) * L)
+    (hlay : ∀ n : ℕ, ∫⁻ w, layerWeight (centeredWeights w) ∂Q n ≤ ENNReal.ofReal √(n : ℝ) * L)
     (hmax : Tendsto (fun n : ℕ => (ENNReal.ofReal √(n : ℝ))⁻¹ *
-      ∫⁻ w, ⨆ i, ‖centredWeights w i‖ₑ ∂Q n) atTop (𝓝 0)) {τ2 : ℝ}
+      ∫⁻ w, ⨆ i, ‖centeredWeights w i‖ₑ ∂Q n) atTop (𝓝 0)) {τ2 : ℝ}
     (hW2 : ∀ ε > 0, Tendsto (fun n : ℕ =>
-      Q n {w | ε < |(n : ℝ)⁻¹ * ∑ i, centredWeights w i ^ 2 - τ2|}) atTop (𝓝 0)) :
+      Q n {w | ε < |(n : ℝ)⁻¹ * ∑ i, centeredWeights w i ^ 2 - τ2|}) atTop (𝓝 0)) :
     ∃ ν : Measure (LInf 𝓕), IsProbabilityMeasure ν ∧
       (∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf 𝓕), IsCompact K ∧ ENNReal.ofReal (1 - ε) ≤ ν K) ∧
       WeakConv (fun _ : ℕ => μ) (fun n ω => empProcLInf P (hG2.integrable one_le_two) hG
@@ -436,7 +436,7 @@ theorem exists_weakConv_and_prodCondWeakConvOuterAS_exchProc (hR : RankCLT)
       ProdCondWeakConvOuterAS μ Q (fun n ω w => exchProc hG (fun i : Fin n => X i ω) w) atTop
         (ν.map fun z => √τ2 • z) := by
   subst hP
-  have hτ := nonneg_of_tendsto_measure_centredWeights hW2
+  have hτ := nonneg_of_tendsto_measure_centeredWeights hW2
   have hf2 : ∀ f ∈ 𝓕, MemLp f 2 (μ.map (X 0)) := fun f hf =>
     (memLp_comp_of_envelope (hX 0) hG2 (hpm.1 f hf) (hG f hf)).1
   obtain ⟨ν, hνp, htight, hw, hmarg⟩ := exists_weakConv_empProcLInf hX hind hid hpm.1
@@ -510,11 +510,11 @@ theorem exists_weakConv_and_prodCondWeakConvOuterAS_exchProc_unconditional
         x < |empProc P (f - g) (fun i : Fin n => X i ω)|} ≤ η)
     (Q : ∀ n : ℕ, Measure (Fin n → ℝ)) [∀ n, IsProbabilityMeasure (Q n)]
     (hQ : ∀ n, IsExchangeableLaw (Q n)) {L : ℝ≥0∞} (hL : L ≠ ∞)
-    (hlay : ∀ n : ℕ, ∫⁻ w, layerWeight (centredWeights w) ∂Q n ≤ ENNReal.ofReal √(n : ℝ) * L)
+    (hlay : ∀ n : ℕ, ∫⁻ w, layerWeight (centeredWeights w) ∂Q n ≤ ENNReal.ofReal √(n : ℝ) * L)
     (hmax : Tendsto (fun n : ℕ => (ENNReal.ofReal √(n : ℝ))⁻¹ *
-      ∫⁻ w, ⨆ i, ‖centredWeights w i‖ₑ ∂Q n) atTop (𝓝 0)) {τ2 : ℝ}
+      ∫⁻ w, ⨆ i, ‖centeredWeights w i‖ₑ ∂Q n) atTop (𝓝 0)) {τ2 : ℝ}
     (hW2 : ∀ ε > 0, Tendsto (fun n : ℕ =>
-      Q n {w | ε < |(n : ℝ)⁻¹ * ∑ i, centredWeights w i ^ 2 - τ2|}) atTop (𝓝 0)) :
+      Q n {w | ε < |(n : ℝ)⁻¹ * ∑ i, centeredWeights w i ^ 2 - τ2|}) atTop (𝓝 0)) :
     ∃ ν : Measure (LInf 𝓕), IsProbabilityMeasure ν ∧
       (∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf 𝓕), IsCompact K ∧ ENNReal.ofReal (1 - ε) ≤ ν K) ∧
       WeakConv (fun _ : ℕ => μ) (fun n ω => empProcLInf P (hG2.integrable one_le_two) hG

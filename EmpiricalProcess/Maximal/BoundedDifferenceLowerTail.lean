@@ -59,7 +59,7 @@ private theorem sum_sq_div_sqrt_fin (hn : 0 < n) (c : ℝ) :
     Real.sq_sqrt (Nat.cast_nonneg n)]
   field_simp
 
-/-- The lower tail centred at the inner expectation: for a bounded map `Z` on `𝒳ⁿ` with bounded
+/-- The lower tail centered at the inner expectation: for a bounded map `Z` on `𝒳ⁿ` with bounded
 differences `c/√n` (`n ≥ 1`), `P*ⁿ(Z ≤ E_*Z − t) ≤ exp(−2t²/c²)` for `t ≥ 0`, with `Pⁿ` applied
 to the possibly nonmeasurable event as an outer measure. -/
 theorem measure_le_innerExp_sub_le (Z : (Fin n → 𝒳) → ℝ) {B : ℝ} (hB : ∀ y, |Z y| ≤ B)
@@ -75,7 +75,7 @@ theorem measure_le_innerExp_sub_le (Z : (Fin n → 𝒳) → ℝ) {B : ℝ} (hB 
   simp only [mem_ofPred_eq, innerExp]
   constructor <;> intro h <;> linarith
 
-/-- Both tails with outer probability, the lower one centred at the inner expectation:
+/-- Both tails with outer probability, the lower one centered at the inner expectation:
 `P*ⁿ(Z ≥ E*Z + t or Z ≤ E_*Z − t) ≤ 2 exp(−2t²/c²)`. -/
 theorem measure_tails_le (Z : (Fin n → 𝒳) → ℝ) {B : ℝ} (hB : ∀ y, |Z y| ≤ B)
     {c : ℝ} (hZ : HasBoundedDifferences Z (fun _ => c / √n)) (hn : 0 < n) {t : ℝ}
@@ -88,7 +88,7 @@ theorem measure_tails_le (Z : (Fin n → 𝒳) → ℝ) {B : ℝ} (hB : ∀ y, |
   exact (measure_union_le _ _).trans (add_le_add (measure_outerExp_add_le_le Z hB hZ hn ht)
     (measure_le_innerExp_sub_le Z hB hZ hn ht))
 
-/-- The lower tail centred at the outer expectation, with inner probability: every measurable
+/-- The lower tail centered at the outer expectation, with inner probability: every measurable
 subset of `{Z ≤ E*Z − t}` has `Pⁿ`-measure at most `exp(−2t²/c²)`, i.e.
 `P_*ⁿ(Z ≤ E*Z − t) ≤ exp(−2t²/c²)`. On a measurable subset `A` of the event the measurable cover
 satisfies `Z* ≤ E*Z − t` almost surely (the map equal to `E*Z − t` on `A` and to `Z*` off `A` is a
@@ -145,7 +145,7 @@ theorem innerMeasure_le_outerExp_sub_le (Z : (Fin n → 𝒳) → ℝ) {B : ℝ}
         rw [hN0, add_zero, ofReal_measureReal]
     _ ≤ ENNReal.ofReal (exp (-2 * t ^ 2 / c ^ 2)) := ENNReal.ofReal_le_ofReal h
 
-/-- **Theorem 2.15.1** (p. 365), lower tail of the supremum for an arbitrary class, centred at the
+/-- **Theorem 2.15.1** (p. 365), lower tail of the supremum for an arbitrary class, centered at the
 inner expectation: `P*ⁿ(sup_F 𝔾ₙ f ≤ E_* sup_F 𝔾ₙ f − t) ≤ exp(−2t²/c²)`. -/
 theorem measure_le_innerExp_sub_iSup_empProc_le {F : Set (𝒳 → ℝ)}
     (hFm : ∀ f ∈ F, Measurable f) {c : ℝ} (hc : 0 < c) (hr : ∀ f ∈ F, ∀ x x', f x - f x' ≤ c)
@@ -157,7 +157,7 @@ theorem measure_le_innerExp_sub_iSup_empProc_le {F : Set (𝒳 → ℝ)}
   measure_le_innerExp_sub_le _ (hasBoundedDifferences_and_abs_le_iSup_empProc hFm hc.le hr).2
     (hasBoundedDifferences_and_abs_le_iSup_empProc hFm hc.le hr).1 hn ht
 
-/-- **Theorem 2.15.1** (p. 365), lower tail of the norm for an arbitrary class, centred at the
+/-- **Theorem 2.15.1** (p. 365), lower tail of the norm for an arbitrary class, centered at the
 inner expectation: `P*ⁿ(‖𝔾ₙ‖_F ≤ E_*‖𝔾ₙ‖_F − t) ≤ exp(−2t²/c²)`. -/
 theorem measure_le_innerExp_sub_iSup_abs_empProc_le {F : Set (𝒳 → ℝ)}
     (hFm : ∀ f ∈ F, Measurable f) {c : ℝ} (hc : 0 < c) (hr : ∀ f ∈ F, ∀ x x', f x - f x' ≤ c)
@@ -203,7 +203,7 @@ theorem measure_iSup_abs_empProc_tails_le {F : Set (𝒳 → ℝ)}
   measure_tails_le _ (hasBoundedDifferences_and_abs_le_iSup_abs_empProc hFm hc.le hr).2
     (hasBoundedDifferences_and_abs_le_iSup_abs_empProc hFm hc.le hr).1 hn ht
 
-/-- **Theorem 2.15.1** (p. 365), lower tail of the supremum for an arbitrary class centred at the
+/-- **Theorem 2.15.1** (p. 365), lower tail of the supremum for an arbitrary class centered at the
 outer expectation, with inner probability: `P_*ⁿ(sup_F 𝔾ₙ f ≤ E* sup_F 𝔾ₙ f − t) ≤ exp(−2t²/c²)`.
 -/
 theorem innerMeasure_iSup_empProc_le_outerExp_sub_le {F : Set (𝒳 → ℝ)}
@@ -216,7 +216,7 @@ theorem innerMeasure_iSup_empProc_le_outerExp_sub_le {F : Set (𝒳 → ℝ)}
   innerMeasure_le_outerExp_sub_le _ (hasBoundedDifferences_and_abs_le_iSup_empProc hFm hc.le hr).2
     (hasBoundedDifferences_and_abs_le_iSup_empProc hFm hc.le hr).1 hn ht
 
-/-- **Theorem 2.15.1** (p. 365), lower tail of the norm for an arbitrary class centred at the
+/-- **Theorem 2.15.1** (p. 365), lower tail of the norm for an arbitrary class centered at the
 outer expectation, with inner probability: `P_*ⁿ(‖𝔾ₙ‖_F ≤ E*‖𝔾ₙ‖_F − t) ≤ exp(−2t²/c²)`. -/
 theorem innerMeasure_iSup_abs_empProc_le_outerExp_sub_le {F : Set (𝒳 → ℝ)}
     (hFm : ∀ f ∈ F, Measurable f) {c : ℝ} (hc : 0 < c) (hr : ∀ f ∈ F, ∀ x x', f x - f x' ≤ c)

@@ -9,7 +9,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Probability.Distributions.Gaussian.Real
 import Mathlib.Analysis.Calculus.FDeriv.Partial
 import Mathlib.Probability.Moments.Variance
-import EmpiricalProcess.Donsker.CharacterizationMore
+import EmpiricalProcess.Donsker.CharacterizationSufficiency
 import EmpiricalProcess.Statistics.DeltaMethodLimitProcess
 
 /-!
@@ -474,13 +474,13 @@ private theorem local_sample_bad_null [IsProbabilityMeasure μ] {Y : ℕ → Ω 
 
 
 omit [Fintype ι] [DecidableEq ι] in
-private theorem local_original_cdf_monotone (P : Measure (ι → ℝ)) [IsFiniteMeasure P] (j : ι) :
+private theorem monotone_marginalCdf (P : Measure (ι → ℝ)) [IsFiniteMeasure P] (j : ι) :
     Monotone fun t : ℝ => P.real {x : ι → ℝ | x j ≤ t} := fun _ _ hst =>
   measureReal_mono (fun x (hx : x j ≤ _) => show x j ≤ _ from hx.trans hst)
 
 
 omit [Fintype ι] [DecidableEq ι] in
-private theorem local_original_PIT_rank_eq (P : Measure (ι → ℝ)) [IsFiniteMeasure P] {n : ℕ}
+private theorem rank_comp_cdf_eq (P : Measure (ι → ℝ)) [IsFiniteMeasure P] {n : ℕ}
     (x : Fin n → ι → ℝ)
     (hties : ∀ j (k k' : Fin n), margCdf P (x k) j = margCdf P (x k') j → k = k')
     (k : Fin n) :
@@ -495,10 +495,10 @@ private theorem local_original_PIT_rank_eq (P : Measure (ι → ℝ)) [IsFiniteM
       by_cases hik : i = k
       · subst hik; exact le_rfl
       · have hne : margCdf P (x i) j ≠ margCdf P (x k) j := fun h' => hik (hties j i k h')
-        exact ((local_original_cdf_monotone P j).reflect_lt (a := x i j) (b := x k j)
+        exact ((monotone_marginalCdf P j).reflect_lt (a := x i j) (b := x k j)
           (lt_of_le_of_ne h hne)).le
     · intro h
-      exact local_original_cdf_monotone P j h
+      exact monotone_marginalCdf P j h
   by_cases h : x i j ≤ x k j
   · rw [indicator_of_mem (show margCdf P (x i) j ∈ Iic (margCdf P (x k) j) from hiff.2 h),
       indicator_of_mem (show x i j ∈ Iic (x k j) from h)]
@@ -890,7 +890,7 @@ theorem pitLaw_uniform_marginals (P : Measure (ι → ℝ)) [IsProbabilityMeasur
 -- ONE common full event for ALL n and ALL index points, not an uncountable
 -- intersection of unrelated AE versions and not global strict monotonicity.
 omit [DecidableEq ι] in
-private theorem ae_forall_original_PIT_rankProfile_eq (P : Measure (ι → ℝ))
+private theorem ae_forall_rankProfile_comp_cdf_eq (P : Measure (ι → ℝ))
     [IsProbabilityMeasure P]
     (hF : ∀ j, Continuous (cdf (P.map fun x => x j)))
     (K : Set (ι → ℝ)) {Ω : Type*} [MeasurableSpace Ω]
@@ -930,7 +930,7 @@ private theorem ae_forall_original_PIT_rankProfile_eq (P : Measure (ι → ℝ))
   have hrank : ∀ k : Fin n,
       margEmpCdf (fun i => margCdf P (X i ω)) (margCdf P (X k ω)) =
         margEmpCdf (fun i : Fin n => X i ω) (X k ω) :=
-    local_original_PIT_rank_eq P (fun i : Fin n => X i ω) hties
+    rank_comp_cdf_eq P (fun i : Fin n => X i ω) hties
   apply lp.ext
   funext u
   rw [rankProfile_apply, rankProfile_apply]
@@ -1026,7 +1026,7 @@ private theorem pit_weak_rank_transfer (P : Measure (ι → ℝ)) [IsProbability
       (fun i => (measurable_margCdf P).comp (hX i))
   have hae : ∀ n, (fun ω => rankProfile Q K (fun i : Fin n => X i ω)) =ᵐ[μ]
       (fun ω => rankProfile Q K (fun i : Fin n => Y i ω)) := fun n =>
-    (ae_forall_original_PIT_rankProfile_eq P hF K μ X hX hind hlaw).mono (fun _ h => h n)
+    (ae_forall_rankProfile_comp_cdf_eq P hF K μ X hX hind hlaw).mono (fun _ h => h n)
   intro f
   have heq : ∀ n, outerExp μ
       (fun ω => f (rankProfile Q K (fun i : Fin n => X i ω))) =
@@ -1560,7 +1560,7 @@ theorem copulaVectorLaw_cdf_open {ρ : ℝ} (hρ : |ρ| < 1) {u : Vec}
 
 /-- The actual constructed copula CDF has the genuine OPEN-cube Frechet derivative,
 derived from its local CDF identity and the public section derivatives (p. 582). -/
-theorem hasFDerivAt_actualCopula_open {ρ : ℝ} (hρ : |ρ| < 1) {u : Vec}
+theorem hasFDerivAt_copula_open {ρ : ℝ} (hρ : |ρ| < 1) {u : Vec}
     (hu : ∀ j : Fin 2, 0 < u j ∧ u j < 1) :
     HasFDerivAt (fun v : Vec ↦ (copulaVectorLaw ρ).real (Iic v)) (normalDPi ρ u) u := by
   have hn : piToPair ⁻¹' (Ioo (0 : ℝ) 1 ×ˢ Ioo (0 : ℝ) 1) ∈ 𝓝 u :=
@@ -1752,7 +1752,7 @@ theorem centerStatistic_variance_pos {ρ : ℝ} (hρ : |ρ| < 1) :
 /-- A local identity for the actual coupled Gaussian copula construction supporting
 van der Vaart and Wellner (2023), §3.13.4.3, p. 582. Its hypotheses and outputs refer
 to the same explicitly constructed probability and coordinate maps. -/
-theorem actualInfluence_variance_pos {ρ : ℝ} (hρ : |ρ| < 1)
+theorem influence_variance_pos {ρ : ℝ} (hρ : |ρ| < 1)
     (D : Vec → Vec →L[ℝ] ℝ) (hD : ∀ j : Fin 2, D center (Pi.single j 1) = 1 / 2) :
     0 < Var[orthantCopulaInfluence D center; copulaVectorLaw ρ] := by
   have he : orthantCopulaInfluence D center = centerStatistic :=
@@ -1765,7 +1765,7 @@ Measurability and L2 properness precede a variance-zero contradiction using two 
 positive-mass density regions; no variance oracle or arcsine formula is used (p. 582). -/
 theorem normalDPi_center_variance_pos :
     0 < Var[orthantCopulaInfluence (normalDPi (1 / 2)) center; copulaVectorLaw (1 / 2)] := by
-  exact actualInfluence_variance_pos (by norm_num) (normalDPi (1 / 2))
+  exact influence_variance_pos (by norm_num) (normalDPi (1 / 2))
     (normalDPi_center_basis (1 / 2))
 
 /-- The actual raw-vector pushforward is a probability for every nondegenerate
@@ -1891,24 +1891,24 @@ theorem copulaVectorLaw_cdf_global {ρ : ℝ} (hρ : |ρ| < 1) (u : Vec) :
     · exact ⟨hpos1, not_le.mp h11⟩)
 
 /-- The actual pair-indexed CDF of the SAME constructed copula law (p. 582). -/
-noncomputable def actualPairCDF (ρ : ℝ) (z : Pair) : ℝ :=
+noncomputable def pairCDF (ρ : ℝ) (z : Pair) : ℝ :=
   (copulaVectorLaw ρ).real (Iic (pairToPi z))
 
 /-- Actual and analytic pair CDFs agree globally, by explicit pair/Fin2 transport
 rather than an identification of their reference volumes (p. 582). -/
-theorem actualPairCDF_eq {ρ : ℝ} (hρ : |ρ| < 1) (z : Pair) :
-    actualPairCDF ρ z = normalCopula ρ z := by
-  rw [actualPairCDF, copulaVectorLaw_cdf_global hρ]
+theorem pairCDF_eq {ρ : ℝ} (hρ : |ρ| < 1) (z : Pair) :
+    pairCDF ρ z = normalCopula ρ z := by
+  rw [pairCDF, copulaVectorLaw_cdf_global hρ]
   rfl
 
 /-- The ACTUAL first section derivative agrees with the public normal partial on
 the full open-first-coordinate strip, including second-coordinate boundary points.
 This is the precise derivative identity needed for the obstruction on p. 582. -/
-theorem hasDerivAt_actualPairCDF_fst {ρ : ℝ} (hρ : |ρ| < 1) {s : ℝ}
+theorem hasDerivAt_pairCDF_fst {ρ : ℝ} (hρ : |ρ| < 1) {s : ℝ}
     (hs : s ∈ Ioo (0 : ℝ) 1) (w : ℝ) :
-    HasDerivAt (fun t => actualPairCDF ρ (t, w)) (normalPartial ρ (s, w)) s := by
-  have he : (fun t => actualPairCDF ρ (t, w)) = fun t => normalCopula ρ (t, w) :=
-    funext fun t => actualPairCDF_eq hρ (t, w)
+    HasDerivAt (fun t => pairCDF ρ (t, w)) (normalPartial ρ (s, w)) s := by
+  have he : (fun t => pairCDF ρ (t, w)) = fun t => normalCopula ρ (t, w) :=
+    funext fun t => pairCDF_eq hρ (t, w)
   rw [he]
   exact hasDerivAt_normalCopula_fst hρ hs w
 
@@ -1916,14 +1916,14 @@ theorem hasDerivAt_actualPairCDF_fst {ρ : ℝ} (hρ : |ρ| < 1) {s : ℝ}
 on the exact strip `(0,1) × [0,1]` at correlation one half. This transfers the precise
 old predicate through actual CDF/partial identities, not merely through an open-square
 identity. Partial values remain bounded; the obstruction is continuous extension. -/
-theorem actual_half_partial_nonextension :
+theorem not_exists_continuousOn_hasDerivAt_pairCDF_half :
     ¬∃ g : Pair → ℝ, ContinuousOn g (Icc 0 1 ×ˢ Icc 0 1) ∧
       ∀ z ∈ Ioo (0 : ℝ) 1 ×ˢ Icc 0 1,
-        HasDerivAt (fun t => actualPairCDF (1 / 2) (t, z.2)) (g z) z.1 := by
+        HasDerivAt (fun t => pairCDF (1 / 2) (t, z.2)) (g z) z.1 := by
   rintro ⟨g, hg, hd⟩
   apply normalPartial_half_nonextension
   refine ⟨g, hg, fun z hz => ?_⟩
-  exact (hd z hz).unique (hasDerivAt_actualPairCDF_fst (by norm_num) hz.1 z.2)
+  exact (hd z hz).unique (hasDerivAt_pairCDF_fst (by norm_num) hz.1 z.2)
 
 /-- The Gaussian copula partials are bounded; their failure is nonextension, not
 unbounded derivatives, in the non-closed example discussed on p. 582. -/
@@ -2016,7 +2016,7 @@ private theorem half_rank_limit :
       (normalDPi (1 / 2) u) u := by
     intro u hu
     rw [halfCopulaLaw_eq_model]
-    exact hasFDerivAt_actualCopula_open hρ hu
+    exact hasFDerivAt_copula_open hρ hu
   have hD : ContinuousOn (normalDPi (1 / 2)) openCube := by
     simpa only [openCube, mem_Ioo] using continuousOn_normalDPi hρ
   exact exists_weakConv_rankProfile_of_continuous_marginals halfRawLaw
@@ -2031,7 +2031,7 @@ the general OPEN-C1/PIT theorem on the actual density law, derives the tight Gau
 law and every finite normal vector with actual covariance, and proves a strictly
 positive midpoint limit variance from actual density masses. No desired law, limit or
 variance premise is supplied. See van der Vaart and Wellner (2023), p. 582. -/
-theorem half_client :
+theorem exists_weakConv_halfRankProfile :
     ∃ ν : Measure (LInf halfK), IsProbabilityMeasure ν ∧
       (∀ ε : ℝ, 0 < ε → ∃ T : Set (LInf halfK), IsCompact T ∧
         ENNReal.ofReal (1 - ε) ≤ ν T) ∧

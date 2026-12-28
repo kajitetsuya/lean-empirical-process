@@ -3,7 +3,7 @@ Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
 import EmpiricalProcess.Bootstrap.SeparableBanach
-import EmpiricalProcess.Bootstrap.DonskerBook
+import EmpiricalProcess.Bootstrap.DonskerFiniteEnvelope
 
 /-!
 # Moments from the central limit theorem in a separable Banach space
@@ -24,7 +24,7 @@ Let `Y₀, Y₁, …` be i.i.d. in a separable Banach space `E` and suppose that
    `integral_eq_zero_of_stochBounded`) gives `E (L Y₀)² < ∞` and `E L Y₀ = L m`
    (`memLp_two_and_integral_apply_of_weakConv_banachSum`).
 2. For a norming sequence `b`, the class `{b_k}` (`dualClass`) has means `b_k m`, so it is
-   pointwise centred bounded and its empirical process is the image of the normalized sum under
+   pointwise centered bounded and its empirical process is the image of the normalized sum under
    the embedding `x ↦ (b_k x)_k` into `ℓ^∞`. With tightness of `ν` (`E` is Polish), the class is
    `P`-Donsker for the law `P` of `Y₀` (`isDonsker_dualClass_of_weakConv_banachSum`). A
    pointwise measurable Donsker class with bounded means has an integrable envelope `H`
@@ -139,7 +139,7 @@ theorem isDonsker_dualClass_of_weakConv_banachSum (hY : ∀ i, Measurable (Y i))
     rw [← hP, integral_map (hY 0).aemeasurable (b k).continuous.aestronglyMeasurable]
     exact (memLp_two_and_integral_apply_of_weakConv_banachSum hind hid hclt (b k)).2
   have hG := abs_le_norm_of_mem_dualClass hb
-  have hB : IsPointwiseCentredBounded P (dualClass b) := by
+  have hB : IsPointwiseCenteredBounded P (dualClass b) := by
     intro x
     refine ⟨‖x - m‖, ?_⟩
     rintro _ ⟨⟨_, k, rfl⟩, rfl⟩

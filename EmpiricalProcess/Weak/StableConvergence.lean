@@ -57,7 +57,7 @@ continuous `f` and every bounded `𝒜₀`-measurable `Z` (display (1.15.1), p. 
 ## Not formalized
 
 Theorem 1.15.4 (stable convergence as convergence of regular conditional distributions) is in
-`EmpiricalProcess.Weak.StableMore`. Not formalized: the disintegration
+`EmpiricalProcess.Weak.StableConditional`. Not formalized: the disintegration
 `dL = L^{𝒜₀}(dx | ω) dP(ω)` preceding Lemma 1.15.3, beyond its existence for a standard Borel
 `D` (also in `Weak.StableMore`); the interpretation of stable convergence as weak convergence
 under every `Q ≪ P` (p. 118); Problems 1.15.2–1.15.3. Theorem 1.15.5 (iii) ⇒ (i) is

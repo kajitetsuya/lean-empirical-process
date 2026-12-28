@@ -4,7 +4,7 @@ SPDX-License-Identifier: Apache-2.0
 -/
 import EmpiricalProcess.Statistics.JointDensityThinSlabs
 import EmpiricalProcess.Statistics.RandomEmpiricalSurvivalMulti
-import EmpiricalProcess.Statistics.RandomEmpiricalSourceInputs
+import EmpiricalProcess.Statistics.RandomEmpiricalShrinking
 import EmpiricalProcess.Statistics.RandomEmpiricalCompactCarriers
 import EmpiricalProcess.Statistics.RandomEmpiricalJointDensityCounterexample
 import EmpiricalProcess.Weak.AlmostSureRepresentation
@@ -298,7 +298,7 @@ survival measures. Population centering uses the original data law.
 
 Local ingredient for van der Vaart and Wellner (2023), Theorem 3.13.9 and Addendum 3.13.10, pp.
 572–573. -/
-theorem source_condition_i (h : H) (hev : Measurable fun x ↦ (E h) x)
+theorem tendsto_measure_abs_empProc_direction (h : H) (hev : Measurable fun x ↦ (E h) x)
     {ε : ℝ} (hε : 0 < ε) :
     Tendsto (fun n ↦ μ {ω | ∃ θ, ε < |empProc P
       ((fun x ↦ (ν θ).real (Ici (localRaw U E n h x))) -
@@ -325,7 +325,7 @@ direction and fixed radius.
 
 Local ingredient for van der Vaart and Wellner (2023), Theorem 3.13.9 and Addendum 3.13.10, pp.
 572–573. -/
-theorem source_condition_ii (h : H) (hev : Measurable fun x ↦ (E h) x)
+theorem tendsto_measure_abs_empProc_envelope (h : H) (hev : Measurable fun x ↦ (E h) x)
     (δ : ℝ) {ε : ℝ} (hε : 0 < ε) :
     Tendsto (fun n ↦ μ {ω | ∃ θ,
       ε < |empProc P (envelope ν U E n θ h δ)
@@ -467,7 +467,7 @@ admitted thresholds. The width may be any null path, and threshold atoms are ret
 
 Local ingredient for van der Vaart and Wellner (2023), Theorem 3.13.9 and Addendum 3.13.10, pp.
 572–573. -/
-theorem source_condition_iii [DecidableEq ι]
+theorem eventually_integral_envelope_le [DecidableEq ι]
     (P : Measure Data) [IsProbabilityMeasure P]
     (U : Data → ι → ℝ) (hU : Measurable U) (f : (ι → ℝ) → ℝ)
     (hf : Continuous f) (hf0 : ∀ v, 0 ≤ f v)
@@ -621,7 +621,7 @@ theorem tendsto_measure_sup_empProc_survival_joint_bounded
     exact criterion_scaled ν U E n θ h x
   have hliteral (θ : Θ) (h : H) : criterion ν U E θ h =
       fun x : Data ↦ (ν θ).real (Ici (U x + (E h) x)) := rfl
-  have hmain := RandomEmpiricalSourceInputs.tendsto_measure_sup_empProc_of_weakConv_antitone
+  have hmain := RandomEmpiricalShrinking.tendsto_measure_sup_empProc_of_weakConv_antitone
     (f := criterion ν U E) (η₀ := (0 : H)) (ηh := bh) (𝒦 := 𝒦)
     (F := envelope ν U E) P μ hfi (by simpa only [sub_zero] using hw) h𝒦 hmass
     (fun n θ h₀ hh δ h hd x ↦ by
@@ -630,16 +630,16 @@ theorem tendsto_measure_sup_empProc_survival_joint_bounded
     (fun n θ h₀ hh δ ↦ envelope_integrable P ν hν1 U hU E h₀
       (hev h₀ (hcarrier hh)) n θ δ)
     (fun h₀ hh x hx ↦ by
-      have hi := source_condition_i (P := P) (μ := μ) (obs := obs) (hobs := hobs)
+      have hi := tendsto_measure_abs_empProc_direction (P := P) (μ := μ) (obs := obs) (hobs := hobs)
         (hind := hind) (hid := hid) (hP := hP) (U := U) (hU := hU) (hac := hac)
         (E := E) (ν := ν) (hν1 := hν1) h₀ (hev h₀ (hcarrier hh)) hx
       simpa only [zero_add, hscaled, hzero] using hi)
     (fun h₀ hh δ _hδ x hx ↦
-      source_condition_ii (P := P) (μ := μ) (obs := obs) (hobs := hobs)
+      tendsto_measure_abs_empProc_envelope (P := P) (μ := μ) (obs := obs) (hobs := hobs)
         (hind := hind) (hid := hid) (hP := hP) (U := U) (hU := hU) (hac := hac)
         (E := E) (ν := ν) (hν1 := hν1) h₀ (hev h₀ (hcarrier hh)) δ hx)
     (fun A hA ε hε δ _hδ _hanti hlim ↦
-      source_condition_iii P U hU f hf hf0 hlaw hUb' E ν hν1 a b hνclosed hA.1
+      eventually_integral_envelope_le P U hU f hf hf0 hlaw hUb' E ν hν1 a b hνclosed hA.1
         (fun h hh ↦ hev h (hA.2 hh)) κ
         (fun h hh ↦ hκMarkov h (hA.2 hh))
         (fun h hh ↦ hjoint h (hA.2 hh))
@@ -1054,7 +1054,7 @@ with the proper whole-conditioned Dirac kernel.
 
 Local compact-density application of van der Vaart and Wellner (2023), Lemma 3.13.17, pp.
 577–578, and Theorem 3.13.9, pp. 572–573. -/
-theorem actual_joint_law (a : ℝ) :
+theorem joint_law (a : ℝ) :
     vectorLaw.map (fun v ↦ (raw v, (embedding a) v)) =
       vectorLaw.map raw ⊗ₘ wholeKernel a := by
   have hm : Measurable (fun v : Vec ↦ (v, kernelFun a v)) :=
@@ -1423,7 +1423,7 @@ means integrate a fresh data point with the SAME observations fixed.
 
 Local compact-density application of van der Vaart and Wellner (2023), Lemma 3.13.17, pp.
 577–578, and Theorem 3.13.9, pp. 572–573. -/
-theorem actual_compact_mixture_client
+theorem compactMixture_example
     {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
     (obs : ℕ → Ω → Vec) (hobs : ∀ i, Measurable (obs i))
     (hind : iIndepFun obs μ) (hid : ∀ i, IdentDistrib (obs i) (obs 0) μ μ)
@@ -1456,7 +1456,7 @@ theorem actual_compact_mixture_client
     ⟨2, raw_bounded⟩ embedding ν hν1 a b hνab criterion_measurable
     bn (Measure.dirac 1) hTight (normalized_bn_weak μ) H0 H0_sigmaCompact dirac_H0_full
     (fun h _ ↦ (continuous_embedding_apply h).measurable) wholeKernel
-    (fun h _ ↦ wholeKernel_markov h) (fun h _ ↦ actual_joint_law h)
+    (fun h _ ↦ wholeKernel_markov h) (fun h _ ↦ joint_law h)
     (fun h _ v ↦ wholeKernel_weak h v) hε
 
 
@@ -1465,7 +1465,7 @@ theorem actual_compact_mixture_client
 with the literal zero perturbation. No finite-prefix statistic is replaced.
 
 Local boundary identity for van der Vaart and Wellner (2023), Lemma 3.13.17, p. 577. -/
-theorem client_empProc_zero (ω : ℕ → Vec) (θ : Unit) :
+theorem empProc_example_zero (ω : ℕ → Vec) (θ : Unit) :
     empProc vectorLaw
       ((fun x ↦ (ν θ).real (Ici (raw x + (embedding (bn 0 ω)) x))) -
         fun x ↦ (ν θ).real (Ici (raw x)))
@@ -1479,7 +1479,7 @@ conditional law or empirical-limit conclusion is supplied. Population centering
 integrates a fresh data point while the original sample fixes the perturbation.
 
 Local model for van der Vaart and Wellner (2023), Lemma 3.13.17, pp. 577–578. -/
-theorem actual_compact_mixture_canonical {ε : ℝ} (hε : 0 < ε) :
+theorem compactMixture_canonLaw {ε : ℝ} (hε : 0 < ε) :
     (0 < vectorLaw {v | survival0 v = 1} ∧ 0 < vectorLaw {v | survival0 v = 0}) ∧
     (∀ᵐ v ∂vectorLaw, (embedding 1) v ≠ 0) ∧
     Tendsto (fun n ↦ canonLaw vectorLaw {ω | ∃ θ : Unit,
@@ -1488,7 +1488,7 @@ theorem actual_compact_mixture_canonical {ε : ℝ} (hε : 0 < ε) :
           fun x ↦ (ν θ).real (Ici (raw x)))
         (fun i : Fin n ↦ canonSample i ω)|}) atTop (𝓝 0) := by
   refine ⟨survival0_nonconstant, embedding_one_nonzero_ae, ?_⟩
-  exact actual_compact_mixture_client (canonLaw vectorLaw) canonSample
+  exact compactMixture_example (canonLaw vectorLaw) canonSample
     (fun i ↦ measurable_canonSample i) (iIndepFun_canonSample vectorLaw)
     (identDistrib_canonSample vectorLaw) (map_canonSample vectorLaw 0) hε
 

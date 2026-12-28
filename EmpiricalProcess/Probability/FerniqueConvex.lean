@@ -10,15 +10,15 @@ import Mathlib.Analysis.Convex.Continuous
 
 van der Vaart and Wellner (2023), *Weak Convergence and Empirical Processes*, 2nd ed., Appendix
 A.2, Proposition A.2.5 (p. 606), second display, for finite index sets: if `X` and `Y` are
-centred Gaussian vectors with `E(Xₛ − Xₜ)² ≤ E(Yₛ − Yₜ)²` for all `s, t`, then
+centered Gaussian vectors with `E(Xₛ − Xₜ)² ≤ E(Yₛ − Yₜ)²` for all `s, t`, then
 `E Φ(maxₛₜ |Xₛ − Xₜ|) ≤ E Φ(maxₛₜ |Yₛ − Yₜ|)` for every convex nondecreasing
 `Φ : [0, ∞) → [0, ∞)`. The book refers the proof to Fernique (1975, Saint-Flour lectures 1974,
 Lecture Notes in Mathematics 480); Ledoux and Talagrand (1991), Theorem 3.15 (p. 78), state it
 without proof.
 
-As in `EmpiricalProcess.Probability.GaussianComparison`, a centred Gaussian vector indexed by
+As in `EmpiricalProcess.Probability.GaussianComparison`, a centered Gaussian vector indexed by
 `Fin p` is represented as `X = Aξ` with `A : Matrix (Fin p) κ ℝ` and `ξ ~ gaussPi κ`, so that
-`E(Xᵢ − Xⱼ)² = ∑ₖ (Aᵢₖ − Aⱼₖ)²`; every centred Gaussian vector has this form. The range is
+`E(Xᵢ − Xⱼ)² = ∑ₖ (Aᵢₖ − Aⱼₖ)²`; every centered Gaussian vector has this form. The range is
 `R(x) = maxₛ xₛ + maxₜ (−xₜ) = maxₛₜ |xₛ − xₜ|` (`rangeMax`).
 
 ## Main results
@@ -908,7 +908,7 @@ lemma lintegral_comp_rangeMax_mulVec_le_of_nonneg (A : Matrix (Fin p) κ₁ ℝ)
 
 /-- **Fernique's comparison inequality** (van der Vaart and Wellner (2023), Proposition A.2.5,
 second display, p. 606, for a finite index set; Fernique (1975); Ledoux and Talagrand (1991),
-Theorem 3.15). Let `X = Aξ` and `Y = Bη` be centred Gaussian vectors indexed by `Fin p` with
+Theorem 3.15). Let `X = Aξ` and `Y = Bη` be centered Gaussian vectors indexed by `Fin p` with
 `E(Xᵢ − Xⱼ)² ≤ E(Yᵢ − Yⱼ)²` for all `i, j`. Then for every `Φ` convex and nondecreasing on
 `[0, ∞)`, `E Φ(R(X)) ≤ E Φ(R(Y))` with `R(x) = maxₛ xₛ + maxₜ(−xₜ) = maxₛₜ |xₛ − xₜ|`, in
 `[0, ∞]` (with `Φ` replaced by `Φ⁺`, no integrability is needed). -/

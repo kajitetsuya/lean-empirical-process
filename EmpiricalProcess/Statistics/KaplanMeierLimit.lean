@@ -108,7 +108,7 @@ marginals then follow as for Nelson–Aalen, through the multivariate central li
 * The identification of the Kaplan–Meier limit as a process, `S(t) ∫_{(0, t]} (1 − ΔΛ)⁻¹ dZ`
   with `Z` the Nelson–Aalen limit (p. 540), beyond its finite-dimensional laws: the closed form
   is proved only for directions with `h₁` of bounded variation, and the limit `Z` is not of
-  bounded variation. The limit law is tight with a centred Gaussian coordinate process with
+  bounded variation. The limit law is tight with a centered Gaussian coordinate process with
   the Greenwood kernel (`weakConv_kaplanMeier_censored_gaussianProcess` in
   `Statistics/DeltaMethodLimitProcess.lean`), hence the unique such tight law on `ℓ^∞(ℝ)`
   (`eq_of_isCenteredGaussianProcess_coord`).
@@ -899,7 +899,7 @@ censored observations with law `P` and any `τ` with `H̄(τ) = P(Z ≥ τ) > 0`
 `ΔΛ(τ) = 1` allowed), the limit `L ∘ φ'⁻¹` of `√n(Ŝ_n − S)` in `weakConv_kaplanMeier_censored`
 (`Ŝ_n` the `kaplanMeierMap` of the stopped empirical pair `censEmpPair τ n`, `S` that of the
 stopped population pair; `Ŝ_n(t)` is the classical Kaplan–Meier estimator at `t ∧ τ`,
-`kaplanMeierMap_censEmpPair_eq_stop` in `Statistics/DeltaMethodExamplesFinal.lean`) has centred
+`kaplanMeierMap_censEmpPair_eq_stop` in `Statistics/DeltaMethodExamplesStopped.lean`) has centered
 normal marginals:
 `(𝕂(t_1), …, 𝕂(t_k))` is `N(0, Σ)` with the Greenwood covariance
 `Σ_{jl} = S(t_j) S(t_l) ∫_{(−∞, t_j ∧ t_l]} dν_τ / ((1 − ΔΛ) H̄²)` (`greenwoodInt`, p. 540).

@@ -67,7 +67,7 @@ variable {𝒳 : Type*} [MeasurableSpace 𝒳]
 totally bounded in `L₂(P)` and its means are unbounded. -/
 theorem isDonsker_range_const (P : Measure 𝒳) [IsProbabilityMeasure P] :
     IsDonsker P (range fun c : ℝ => fun _ : 𝒳 => c) := by
-  have hB : IsPointwiseCentredBounded P (range fun c : ℝ => fun _ : 𝒳 => c) := by
+  have hB : IsPointwiseCenteredBounded P (range fun c : ℝ => fun _ : 𝒳 => c) := by
     intro x
     refine ⟨0, ?_⟩
     rintro _ ⟨⟨_, c, rfl⟩, rfl⟩

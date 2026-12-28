@@ -22,7 +22,7 @@ van der Vaart and Wellner (2023), *Weak Convergence and Empirical Processes*, 2n
   form `t² P(‖Z₁‖ > t) → 0` used in Lemma 2.3.11: `tendsto_sq_mul_measure_lt_supNorm` from the
   tail bound (2.3.10), and display (2.3.10) itself from weak convergence
   (`eventually_sq_mul_measure_lt_enorm_le_of_weakConv`); for the empirical process,
-  `tendsto_sq_mul_measure_lt_supNorm_centredEval`;
+  `tendsto_sq_mul_measure_lt_supNorm_centeredEval`;
 * Lemma 2.3.11, (ii) ⇒ (iii) (p. 178), using (i) through Lemma 2.3.9 as in the book, for a
   countable subclass (`exists_eventually_lintegral_empProcSup_pairDiff_le_of_weakConv`). The
   book assumes no envelope; the library's framework needs one. Here `G ∈ L₁(P)` suffices, where
@@ -769,12 +769,12 @@ to a Borel law `ν` with `E_ν ‖z‖² < ∞`, and any countable subclass `�
 functions, `t² P(‖f(X) − P f‖_𝓖 > t) → 0`.
 
 The hypothesis `hν2` stands for what the book takes from the Gaussianity and tightness of the
-limit via Proposition A.2.3 (p. 605); for tight limits with centred Gaussian marginals that is
+limit via Proposition A.2.3 (p. 605); for tight limits with centered Gaussian marginals that is
 `lintegral_enorm_sq_ne_top_of_isGaussian` (`EmpiricalProcess.Symmetrization.DonskerEnvelopeTail`).
 The countable
 subclass replaces the book's measurable cover `‖Z_1‖*_𝓕`; for a pointwise measurable class
 (Example 2.3.4, p. 174) with this envelope the two suprema agree. -/
-theorem tendsto_sq_mul_measure_lt_supNorm_centredEval (hX : ∀ i, Measurable (X i))
+theorem tendsto_sq_mul_measure_lt_supNorm_centeredEval (hX : ∀ i, Measurable (X i))
     (hind : iIndepFun X μ) (hid : ∀ i, IdentDistrib (X i) (X 0) μ μ) {𝓕 𝓖 : Set (𝒳 → ℝ)}
     (h𝓖𝓕 : 𝓖 ⊆ 𝓕) (h𝓖c : 𝓖.Countable) (h𝓖m : ∀ f ∈ 𝓖, Measurable f) {G : 𝒳 → ℝ}
     (hGi : Integrable G (μ.map (X 0))) (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z)
@@ -783,11 +783,11 @@ theorem tendsto_sq_mul_measure_lt_supNorm_centredEval (hX : ∀ i, Measurable (X
       (fun i : Fin n => X i ω)) atTop ν)
     (hν2 : ∫⁻ z, ‖z‖ₑ ^ 2 ∂ν ≠ ⊤) :
     Tendsto (fun t : ℝ≥0 => (t : ℝ≥0∞) ^ 2 *
-      μ {ω | (t : ℝ≥0∞) < supNorm (centredEval (μ.map (X 0)) 𝓖 X 0 ω)}) atTop (𝓝 0) := by
+      μ {ω | (t : ℝ≥0∞) < supNorm (centeredEval (μ.map (X 0)) 𝓖 X 0 ω)}) atTop (𝓝 0) := by
   have : Countable 𝓖 := h𝓖c.to_subtype
   set P := μ.map (X 0)
   have hlaw : ∀ i, μ.map (X i) = P := fun i => (hid i).map_eq
-  set Z := centredEval P 𝓖 X
+  set Z := centeredEval P 𝓖 X
   set φ : 𝒳 → 𝓖 → ℝ := fun z h => (h : 𝒳 → ℝ) z - ∫ y, (h : 𝒳 → ℝ) y ∂P
   have hφ : Measurable φ := measurable_pi_iff.2 fun h => (h𝓖m h h.2).sub_const _
   have hZm : ∀ i, Measurable (Z i) := fun i => hφ.comp (hX i)
@@ -837,7 +837,7 @@ theorem exists_eventually_lintegral_empProcSup_le_of_weak {P : Measure 𝒳}
     (hi : ∀ δ, ∀ h ∈ 𝓗 δ, Integrable h P) {W : ℕ → Ω → ℝ≥0∞} (hWm : ∀ k, Measurable (W k))
     (hWid : ∀ k, IdentDistrib (W k) (W 0) μ μ)
     (hWw : Tendsto (fun t : ℝ≥0 => (t : ℝ≥0∞) ^ 2 * μ {ω | (t : ℝ≥0∞) < W 0 ω}) atTop (𝓝 0))
-    (hW : ∀ δ k ω, supNorm (centredEval P (𝓗 δ) X k ω) ≤ W k ω)
+    (hW : ∀ δ k ω, supNorm (centeredEval P (𝓗 δ) X k ω) ≤ W k ω)
     (hprob : ∀ x : ℝ, 0 < x → ∀ η : ℝ≥0∞, 0 < η → ∃ δ : ℝ, 0 < δ ∧ ∀ᶠ n in atTop,
       μ {ω | ENNReal.ofReal x < empProcSup P (𝓗 δ) (fun i : Fin n => X i ω)} ≤ η)
     {ε : ℝ} (hε : 0 < ε) :
@@ -854,7 +854,7 @@ theorem exists_eventually_lintegral_empProcSup_le_of_weak {P : Measure 𝒳}
       _ = 1 := ENNReal.mul_inv_cancel (by norm_num) (by norm_num)
   calc ∫⁻ ω, empProcSup P (𝓗 δ) (fun i : Fin n => X i ω) ∂μ
       ≤ 12 * (ENNReal.ofReal (ε / 24) + ENNReal.ofReal (√(n : ℝ))⁻¹ *
-          ∫⁻ ω, (Icc 1 n).sup (fun k => supNorm (centredEval P (𝓗 δ) X k ω)) ∂μ) :=
+          ∫⁻ ω, (Icc 1 n).sup (fun k => supNorm (centeredEval P (𝓗 δ) X k ω)) ∂μ) :=
         lintegral_empProcSup_le_of_measure hX hind hlaw (hc δ) (hm δ) (hi δ) hn hτ
     _ ≤ 12 * (ENNReal.ofReal (ε / 24) + (ENNReal.ofReal √(n : ℝ))⁻¹ *
           ∫⁻ ω, (Icc 1 n).sup (fun k => W k ω) ∂μ) := by
@@ -881,7 +881,7 @@ form of (ii)), for every `ε > 0` there is `δ > 0` with `E ‖𝔾ₙ‖_{𝓖_
 This is `exists_eventually_lintegral_empProcSup_pairDiff_le` (Bootstrap/Donsker.lean) with the
 hypothesis `G ∈ L₂(P)` weakened to `G ∈ L₁(P)`, at the price of the weak convergence hypothesis,
 which enters exactly as in the book: through Lemma 2.3.9
-(`tendsto_sq_mul_measure_lt_supNorm_centredEval`), giving `P(‖Z₁‖_𝓖 > t) = o(t⁻²)`, and then
+(`tendsto_sq_mul_measure_lt_supNorm_centeredEval`), giving `P(‖Z₁‖_𝓖 > t) = o(t⁻²)`, and then
 Problem 2.3.3 (`tendsto_lintegral_sup_div_sqrt_of_weak`) and Hoffmann-Jørgensen's inequality.
 The maximal term over `𝓖_δ` is dominated by `2 ‖Z_k‖_𝓖` ("in view of the triangle
 inequality"). The closeness is the library's uncentred `L₂(P)` distance, which dominates the
@@ -912,11 +912,11 @@ theorem exists_eventually_lintegral_empProcSup_pairDiff_le_of_weakConv
   have hi𝓖 : ∀ f ∈ 𝓖, Integrable f P := fun f hf =>
     hGi.mono' (h𝓖m f hf).aestronglyMeasurable
       (Eventually.of_forall fun z => by rw [Real.norm_eq_abs]; exact hG f (h𝓖𝓕 hf) z)
-  set Z := centredEval P 𝓖 X
+  set Z := centeredEval P 𝓖 X
   set φ : 𝒳 → 𝓖 → ℝ := fun z h => (h : 𝒳 → ℝ) z - ∫ y, (h : 𝒳 → ℝ) y ∂P
   have hφ : Measurable φ := measurable_pi_iff.2 fun h => (h𝓖m h h.2).sub_const _
   have hWw := tendsto_sq_mul_measure_lt_two_mul
-    (tendsto_sq_mul_measure_lt_supNorm_centredEval hX hind hid h𝓖𝓕 h𝓖c h𝓖m hGi hG hw hν2)
+    (tendsto_sq_mul_measure_lt_supNorm_centeredEval hX hind hid h𝓖𝓕 h𝓖c h𝓖m hGi hG hw hν2)
   have hWm : ∀ k, Measurable fun ω => 2 * supNorm (Z k ω) := fun k =>
     measurable_const.mul (hN.measurable.comp (hφ.comp (hX k)))
   refine exists_eventually_lintegral_empProcSup_le_of_weak hX hind (fun i => (hid i).map_eq)

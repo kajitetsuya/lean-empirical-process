@@ -60,7 +60,7 @@
       "source": "VW (2023) Theorem 1.11.1 (i), p. 66",
       "title": "Extended continuous mapping theorem",
       "declaration": "EmpiricalProcess.weakConv_extended",
-      "file": "EmpiricalProcess/Weak/Refinements.lean",
+      "file": "EmpiricalProcess/Weak/ExtendedContinuousMapping.lean",
       "relation": "Source form",
       "deviation": "Part (i) of the theorem. The limit is a Borel measurable map with values in D₀ whose law is concentrated on a separable set."
     },
@@ -134,7 +134,7 @@
       "declaration": "EmpiricalProcess.isDonsker_of_uniformEntropy",
       "file": "EmpiricalProcess/Donsker/UniformEntropyDonsker.lean",
       "relation": "Variant",
-      "deviation": "The entropy hypothesis is J(τ) → 0 as τ ↓ 0 for the library's uniform entropy integral (packing numbers; supremum over measures outside the integral). It follows from the book's condition (2.5.1): `EmpiricalProcess.tendsto_uniformEntropyIntegral_of_sourceInsideCovering` proves that, for a class of measurable functions with a measurable function F, finiteness of the integral over (0, ∞) in (2.5.1) implies J(τ) → 0. In that theorem the supremum is inside the integral and runs over the finitely discrete probability measures Q with ‖F‖_{Q,2} > 0, the integrand is √(log N(ε‖F‖_{Q,2}, 𝓕, L2(Q))), and the covering numbers use open balls of L2(Q) whose centres need not belong to the class. What still differs from the printed theorem is the measurability condition: pointwise separability replaces P-measurability of the classes 𝓕_δ and 𝓕²_∞. The class is assumed nonempty."
+      "deviation": "The entropy hypothesis is J(τ) → 0 as τ ↓ 0 for the library's uniform entropy integral (packing numbers; supremum over measures outside the integral). It follows from the book's condition (2.5.1): `EmpiricalProcess.tendsto_uniformEntropyIntegral_of_insideCovering` proves that, for a class of measurable functions with a measurable function F, finiteness of the integral over (0, ∞) in (2.5.1) implies J(τ) → 0. In that theorem the supremum is inside the integral and runs over the finitely discrete probability measures Q with ‖F‖_{Q,2} > 0, the integrand is √(log N(ε‖F‖_{Q,2}, 𝓕, L2(Q))), and the covering numbers use open balls of L2(Q) whose centres need not belong to the class. What still differs from the printed theorem is the measurability condition: pointwise separability replaces P-measurability of the classes 𝓕_δ and 𝓕²_∞. The class is assumed nonempty."
     },
     {
       "key": "donsker-bracketing",
@@ -185,17 +185,17 @@
       "key": "uniform-donsker-uniform-entropy",
       "source": "VW (2023) Theorem 2.8.3, p. 262",
       "title": "Uniform Donsker theorem under uniform entropy",
-      "declaration": "EmpiricalProcess.exists_uniformDonsker_of_pMeasurable_sourceEntropy",
+      "declaration": "EmpiricalProcess.exists_uniformDonsker_of_pMeasurable_insideCovering",
       "file": "EmpiricalProcess/Statistics/UniformPMeasurableDonsker.lean",
       "relation": "Source form",
-      "deviation": "Stated under the book's P-measurability conditions on 𝓕_{δ,P} and 𝓕²_∞, for a nonempty class with a nonnegative measurable envelope; the entropy condition is (2.5.1) in the form described under Theorem 2.5.2 above. The conclusion is written out: tight Borel laws on ℓ∞(𝓕), one for each P, with centred Gaussian marginals whose covariances are those of P; weak convergence of the empirical process to them under each P; convergence to 0, uniformly in P, of the bounded Lipschitz distance; and uniform pre-Gaussianity (expected norms bounded and expected moduli of continuity tending to 0, uniformly in P)."
+      "deviation": "Stated under the book's P-measurability conditions on 𝓕_{δ,P} and 𝓕²_∞, for a nonempty class with a nonnegative measurable envelope; the entropy condition is (2.5.1) in the form described under Theorem 2.5.2 above. The conclusion is written out: tight Borel laws on ℓ∞(𝓕), one for each P, with centered Gaussian marginals whose covariances are those of P; weak convergence of the empirical process to them under each P; convergence to 0, uniformly in P, of the bounded Lipschitz distance; and uniform pre-Gaussianity (expected norms bounded and expected moduli of continuity tending to 0, uniformly in P)."
     },
     {
       "key": "multiplier-clt",
       "source": "VW (2023) Theorem 2.9.2, p. 269",
       "title": "Multiplier central limit theorem",
-      "declaration": "EmpiricalProcess.isDonsker_iff_exists_weakConv_multProcCentredLInf_of_integrable",
-      "file": "EmpiricalProcess/Bootstrap/DonskerBookFinite.lean",
+      "declaration": "EmpiricalProcess.isDonsker_iff_exists_weakConv_multProcCenteredLInf_of_integrable",
+      "file": "EmpiricalProcess/Bootstrap/DonskerFiniteEnvelopeIff.lean",
       "relation": "Variant",
       "deviation": "Stated for pointwise measurable classes with an integrable envelope; the statement does not identify the limit."
     },
@@ -294,7 +294,7 @@
       "source": "VW (2023) Theorem 3.7.1, p. 494",
       "title": "Bootstrap and Poisson multiplier processes of Donsker classes, in probability",
       "declaration": "EmpiricalProcess.tfae_isDonsker_poissonMultProc_bootProcLInf_of_envelope",
-      "file": "EmpiricalProcess/Bootstrap/DonskerBookFinite.lean",
+      "file": "EmpiricalProcess/Bootstrap/DonskerFiniteEnvelopeIff.lean",
       "relation": "Variant",
       "deviation": "Pointwise measurable classes; the conditional limits are tight laws rather than the named P-Brownian bridge; item (ii) carries an integrable envelope."
     },
@@ -374,8 +374,8 @@
       "key": "selector-process-conjecture",
       "source": "Park and Pham (2024) Theorem 1.2, p. 1294",
       "title": "Talagrand's selector process conjecture",
-      "declaration": "EmpiricalProcess.ParkPham.selectorConjectureBound_2048",
-      "file": "EmpiricalProcess/Literature/ParkPhamSelector.lean",
+      "declaration": "EmpiricalProcess.SelectorProcess.selectorConjectureBound_2048",
+      "file": "EmpiricalProcess/SelectorProcess/Selector.lean",
       "relation": "Correction",
       "deviation": "Constant L = 2048 and finite Λ. The expected supremum is assumed positive; without that assumption the literal statement fails for Λ = {0} (see (a))."
     },
@@ -384,7 +384,7 @@
       "source": "Kuchibhotla and Chakrabortty (2022) Theorem 3.1, p. 1397",
       "title": "Generalized Bernstein–Orlicz bound for sums of sub-Weibull variables",
       "declaration": "EmpiricalProcess.orliczNorm_psiGBO_sum_le_subWeibullMomentConst",
-      "file": "EmpiricalProcess/Literature/SubWeibullMoments.lean",
+      "file": "EmpiricalProcess/SubWeibull/Moments.lean",
       "relation": "Variant",
       "deviation": "Case 0 < α ≤ 1 with the library's constant C(α); at α = 1 the paper's smaller parameter `L_n(1)` is not covered."
     },
@@ -392,8 +392,8 @@
       "key": "high-dimensional-clt",
       "source": "Chernozhukov, Chetverikov, and Kato (2017) Proposition 2.1, case (E.1), p. 2314",
       "title": "High-dimensional central limit theorem on rectangles",
-      "declaration": "EmpiricalProcess.HighDimCLTProp21.abs_rect_sub_le_prop21_E1",
-      "file": "EmpiricalProcess/Literature/HighDimCLTProp21.lean",
+      "declaration": "EmpiricalProcess.HighDimCLT.abs_rect_sub_le_of_expMoment",
+      "file": "EmpiricalProcess/GaussianApproximation/CLTRectangles.lean",
       "relation": "Variant",
       "deviation": "Only the k = 1 part of (M.2) is used and B > 0 replaces B ≥ 1; rectangles with finite endpoints; log p ≥ 1."
     },
@@ -401,17 +401,17 @@
       "key": "bernoulli-conjecture",
       "source": "Bednorz and Latała (2014) Theorem 1.1, p. 1169",
       "title": "Bernoulli conjecture",
-      "declaration": "EmpiricalProcess.BednorzLatala.bernoulliConjecture",
-      "file": "EmpiricalProcess/Literature/BednorzLatalaProposition62.lean",
+      "declaration": "EmpiricalProcess.BernoulliProcess.bernoulliConjecture",
+      "file": "EmpiricalProcess/BernoulliProcess/Conjecture.lean",
       "relation": "Variant",
-      "deviation": "Stated for the index sets Fin n with an explicit constant independent of n. The same constant gives the statement for ℕ (`EmpiricalProcess.BednorzLatala.bernoulliConjectureSeq`) and, via `EmpiricalProcess.BednorzLatala.bernoulliConjectureIndex_iff`, for every index set."
+      "deviation": "Stated for the index sets Fin n with an explicit constant independent of n. The same constant gives the statement for ℕ (`EmpiricalProcess.BernoulliProcess.bernoulliConjectureSeq`) and, via `EmpiricalProcess.BernoulliProcess.bernoulliConjectureIndex_iff`, for every index set."
     },
     {
       "key": "fang-santos-delta-method",
       "source": "Fang and Santos (2019) Theorem 2.1, p. 384",
       "title": "Delta method for Hadamard directionally differentiable maps",
       "declaration": "EmpiricalProcess.HadamardDirDiff.deltaMethod_dugundji_of_isClosed",
-      "file": "EmpiricalProcess/Literature/FangSantosDugundji.lean",
+      "file": "EmpiricalProcess/DirectionalDelta/Dugundji.lean",
       "relation": "Variant",
       "deviation": "This form takes a closed D₀ of full measure; the paper's support form is `EmpiricalProcess.HadamardDirDiff.deltaMethod_dugundji_of_support`. The continuous extension of φ′ is constructed by Dugundji's theorem."
     },
@@ -420,7 +420,7 @@
       "source": "Chernozhukov et al. (2018) Theorem 3.1 (DML2), p. C26",
       "title": "Asymptotic normality of the DML2 estimator",
       "declaration": "EmpiricalProcess.DoubleML.tendstoInDistribution_dml2",
-      "file": "EmpiricalProcess/Literature/DoubleMLLinear.lean",
+      "file": "EmpiricalProcess/DoubleML/Linear.lean",
       "relation": "Variant",
       "deviation": "Scalar parameter with a linear score, along arbitrary sequences of laws; a bias bound replaces the near-orthogonality conditions; `o_P(1)` remainder."
     },
@@ -429,7 +429,7 @@
       "source": "Cattaneo, Jansson, and Nagasawa (2020) Theorem 1, display (10), p. 2210",
       "title": "Bootstrap for cube-root M-estimators under Condition CRA",
       "declaration": "EmpiricalProcess.CubeRoot.condWeakConvOuterProb_reshapedBootstrap_argmax_of_CRA_iid_of_uniformEntropy",
-      "file": "EmpiricalProcess/Literature/CubeRootPollardGeneral.lean",
+      "file": "EmpiricalProcess/CubeRoot/PollardGeneral.lean",
       "relation": "Variant",
       "deviation": "Pollard's maximal inequality is discharged; uniform manageability is replaced by uniform entropy bounds and permissibility by pointwise separability."
     },
@@ -438,7 +438,7 @@
       "source": "Kur, Gao, Guntuboyina, and Sen (2024) Theorem 3.6, displays (24)–(25), p. 2802",
       "title": "Lower bound for the convex least squares estimator in dimension d ≥ 5",
       "declaration": "EmpiricalProcess.ConvexRegression.ofReal_le_fixedDesignRisk_gridTangentMax_rate",
-      "file": "EmpiricalProcess/Literature/ConvexRegressionAdaptiveLowerRate.lean",
+      "file": "EmpiricalProcess/ConvexRegression/AdaptiveLowerRate.lean",
       "relation": "Conditional",
       "deviation": "Conditional on the local entropy bound (48), which is a hypothesis."
     },
@@ -446,8 +446,8 @@
       "key": "transport-cost-clt",
       "source": "del Barrio and Loubes (2019) Theorem 4.1, one-sample weak convergence, p. 944",
       "title": "Central limit theorem for the empirical quadratic transport cost",
-      "declaration": "EmpiricalProcess.DelBarrioLoubes.exists_tendstoInDistribution_sqrt_mul_empiricalTransportCost_sub",
-      "file": "EmpiricalProcess/Literature/DelBarrioLoubesBrenierCLT.lean",
+      "declaration": "EmpiricalProcess.EmpiricalTransport.exists_tendstoInDistribution_sqrt_mul_empiricalTransportCost_sub",
+      "file": "EmpiricalProcess/EmpiricalTransport/BrenierCLT.lean",
       "relation": "Source form",
       "deviation": "The one-sample weak convergence only; the variance limit n Var → σ² and the two-sample statement are not part of this declaration. Condition (3) is assumed for P only. Brenier's theorem is proved and the potential φ₀ is given existentially."
     },
@@ -573,7 +573,7 @@
       "source": "Chernozhukov et al. (2018) Theorem 3.1, proof on pp. C55–C56",
       "title": "Centered error with unequal folds",
       "declaration": "EmpiricalProcess.DoubleML.tendsto_measure_pooled_folds",
-      "file": "EmpiricalProcess/Literature/UnequalFolds.lean",
+      "file": "EmpiricalProcess/DoubleML/UnequalFolds.lean",
       "relation": "Variant",
       "deviation": "The number and sizes of folds may change. The process for fold j has coefficient √(mⱼ/N) in the pooled statistic. Dependence across folds is allowed. This controls the centered error only. A full estimator law requires separate bias and estimating-equation arguments."
     },
@@ -582,7 +582,7 @@
       "source": "Cattaneo, Jansson, and Nagasawa (2020) Supplement, Lemma A.9, pp. 8–9",
       "title": "Product increments from single-class entropy",
       "declaration": "EmpiricalProcess.CubeRoot.eventually_outerLIntegral_prodIncr_le_of_incrementEntropy",
-      "file": "EmpiricalProcess/Literature/CubeRootProductEntropy.lean",
+      "file": "EmpiricalProcess/CubeRoot/ProductEntropy.lean",
       "relation": "Variant",
       "deviation": "For increments centered at a fixed parameter, an entropy bound J gives a product bound 8J at radius 2. This supplies the maximal inequality before recentering and scaling in the covariance argument."
     },
@@ -630,6 +630,150 @@
       "file": "EmpiricalProcess/Statistics/MaximumLikelihood/HellingerComparisons.lean",
       "relation": "Variant",
       "deviation": "The bound gives a common Bernstein radius and implies forward absolute continuity. The complexity term remains the Bernstein bracketing integral of the actual class of scaled log-likelihood ratios."
+    },
+    {
+      "key": "gc-outer-mean",
+      "source": "VW (2023) §2.4",
+      "title": "Glivenko–Cantelli classes in outer mean",
+      "declaration": "EmpiricalProcess.IsGlivenkoCantelli.tendsto_outerLIntegral_empiricalSup",
+      "file": "EmpiricalProcess/Donsker/GlivenkoCantelliMean.lean",
+      "relation": "Variant",
+      "deviation": "The uniform deviation tends to zero in outer mean for every Glivenko–Cantelli class. No envelope is assumed. The library derives an integrable envelope of the centered functions."
+    },
+    {
+      "key": "varadarajan",
+      "source": "Varadarajan (1958) Theorem 3, p. 25",
+      "title": "Almost sure weak convergence of empirical measures",
+      "declaration": "EmpiricalProcess.ae_tendsto_empiricalMeasure_iff_aestronglyMeasurable",
+      "file": "EmpiricalProcess/Weak/Varadarajan.lean",
+      "relation": "Source form",
+      "deviation": "The empirical measures converge weakly almost surely if and only if the observations are almost everywhere strongly measurable, which holds on every separable space. The zero-one statement of the theorem is a separate declaration, `EmpiricalProcess.ae_tendsto_empiricalMeasure_or_forall_not_tendsto`."
+    },
+    {
+      "key": "dep-glivenko-cantelli",
+      "source": "Nobel and Dembo (1993)",
+      "title": "Uniform law of large numbers for absolutely regular sequences",
+      "declaration": "DependentEmpiricalProcess.exists_majorant_ae_tendsto_of_isAbsolutelyRegular",
+      "file": "DependentEmpiricalProcess/StationaryUniformLaw.lean",
+      "relation": "Variant",
+      "deviation": "The convergence is almost sure, through measurable majorants. No measurability condition is imposed on the class, and no rate on the coefficients. The article was not read in full, so the comparison rests on its abstract and on a published review."
+    },
+    {
+      "key": "dep-donsker-bracketing",
+      "source": "Doukhan, Massart, and Rio (1995)",
+      "title": "Donsker theorem with bracketing under absolute regularity",
+      "declaration": "DependentEmpiricalProcess.exists_weakConv_empProcLInfOf_of_isAbsolutelyRegular",
+      "file": "DependentEmpiricalProcess/BracketingDonsker.lean",
+      "relation": "Variant",
+      "deviation": "Pairwise stationarity replaces strict stationarity. The limit is tight and normal, with the long-run covariances. The comparison rests on Rio (2017), Section 8.3, and on a summary of the article."
+    },
+    {
+      "key": "dep-donsker-strong-mixing",
+      "source": "Andrews and Pollard (1994) Theorem 2.2",
+      "title": "Donsker theorem with bracketing under strong mixing",
+      "declaration": "DependentEmpiricalProcess.exists_weakConv_empProcLInfOf_of_isStronglyMixing",
+      "file": "DependentEmpiricalProcess/MomentDonsker.lean",
+      "relation": "Variant",
+      "deviation": "The order p ≥ 2 of the moments is real, and the brackets are in any L_ℓ in the stated range. Pairs of observations have stationary distributions. The article also covers triangular arrays and observations with different distributions, which this theorem does not."
+    },
+    {
+      "key": "dep-donsker-orthants",
+      "source": "Rio (2017) Theorems 7.2 and 7.3",
+      "title": "Multivariate empirical distribution functions under strong mixing",
+      "declaration": "DependentEmpiricalProcess.exists_weakConv_empProcLInfOf_Iic_pi",
+      "file": "DependentEmpiricalProcess/DistributionFunction.lean",
+      "relation": "Generalization",
+      "deviation": "The marginal distributions can have atoms, and pairwise stationarity replaces strict stationarity. As in the book, α > 1 suffices in every dimension."
+    },
+    {
+      "key": "dep-donsker-vc",
+      "source": "Arcones and Yu (1994)",
+      "title": "Donsker theorem for VC subgraph classes under absolute regularity",
+      "declaration": "DependentEmpiricalProcess.exists_weakConv_empProcLInfOf_of_isVCSubgraph",
+      "file": "DependentEmpiricalProcess/EntropyDonsker.lean",
+      "relation": "Variant",
+      "deviation": "The condition on the coefficients is slightly stronger than that of the article near the boundary, where only logarithmic factors differ. Pointwise measurability replaces permissibility."
+    },
+    {
+      "key": "dep-donsker-independent-copy",
+      "source": "Rio (2017) Theorem 8.3",
+      "title": "Donsker theorem with brackets in L₁ under summable coefficients",
+      "declaration": "DependentEmpiricalProcess.exists_weakConv_empProcLInfOf_of_lintegral_bracketing_independentCopyMeasure",
+      "file": "DependentEmpiricalProcess/IndependentCopy.lean",
+      "relation": "Variant",
+      "deviation": "The space is standard Borel, and the copy is a hypothesis, because the measure depends on its choice. `DependentEmpiricalProcess.exists_weakConv_empProcLInfOf_of_lintegral_bracketing_mixingMeasure` needs no copy, with a measure that can be larger."
+    },
+    {
+      "key": "dep-equicontinuity",
+      "source": "Doukhan, Massart, and Rio (1995)",
+      "title": "Asymptotic equicontinuity in a norm",
+      "declaration": "DependentEmpiricalProcess.exists_eventually_measure_empProc_sub_le_of_betaNorm",
+      "file": "DependentEmpiricalProcess/Equicontinuity.lean",
+      "relation": "Variant",
+      "deviation": "The norm of Doukhan, Massart, and Rio measures the distance of two functions. For uniformly bounded classes and summable coefficients, `DependentEmpiricalProcess.exists_eventually_measure_empProc_sub_le_of_bounded` has the L² norm, the form that the theorems on Z-estimators use."
+    },
+    {
+      "key": "dep-sequential",
+      "source": "VW (2023) Theorem 2.12.1, for independent observations",
+      "title": "Sequential empirical process of a mixing sequence",
+      "declaration": "DependentEmpiricalProcess.exists_weakConv_seqEmpProcLInfOf",
+      "file": "DependentEmpiricalProcess/SequentialDonsker.lean",
+      "relation": "Variant",
+      "deviation": "The theorem of the book in a version for mixing sequences: a Donsker theorem for the class gives the one for the sequential process, with the covariance min(s, t) times the long-run covariance."
+    },
+    {
+      "key": "dep-array",
+      "source": "Doukhan, Massart, and Rio (1995), for one sequence",
+      "title": "Sequential empirical process of a triangular array",
+      "declaration": "DependentEmpiricalProcess.exists_weakConv_seqProcLInf_of_betaBracketing",
+      "file": "DependentEmpiricalProcess/ArrayDonsker.lean",
+      "relation": "Variant",
+      "deviation": "An extension to rows with different distributions, on different probability spaces, and to the sequential process."
+    },
+    {
+      "key": "dep-bootstrap",
+      "source": "Bühlmann (1995); Radulović (1996)",
+      "title": "Consistency of the block bootstrap",
+      "declaration": "DependentEmpiricalProcess.exists_weakConv_and_isBlockBootstrapConsistent",
+      "file": "DependentEmpiricalProcess/BlockBootstrap.lean",
+      "relation": "Variant",
+      "deviation": "Consistency is in outer probability, for arbitrary starting points of the blocks that do not cluster. Other declarations prove small oscillation for bracketing, VC, and uniform entropy classes. Bühlmann proves almost sure consistency. Both articles were seen only through abstracts and summaries."
+    },
+    {
+      "key": "dep-bootstrap-vc",
+      "source": "Radulović (1996)",
+      "title": "Block bootstrap for VC subgraph classes",
+      "declaration": "DependentEmpiricalProcess.exists_weakConv_and_isBlockBootstrapConsistent_of_isVCSubgraph",
+      "file": "DependentEmpiricalProcess/MixingBlockBootstrap.lean",
+      "relation": "Variant",
+      "deviation": "The length of the blocks only has to tend to infinity, and for blocks from a sample of size n, to be of smaller order than n. The article was seen only through summaries."
+    },
+    {
+      "key": "dep-bands",
+      "source": "Bühlmann (1994), for the bootstrap of the distribution function",
+      "title": "Uniform confidence bands from the moving block bootstrap",
+      "declaration": "DependentEmpiricalProcess.tendsto_measure_not_forall_moving_Iic_pi",
+      "file": "DependentEmpiricalProcess/BootstrapBands.lean",
+      "relation": "Variant",
+      "deviation": "The band for the multivariate distribution function has the asymptotic level p for every p between 0 and 1. Atoms are allowed. The article was seen only through its abstract."
+    },
+    {
+      "key": "dep-break-test",
+      "source": "Bücher and Kojadinovic (arXiv 1306.3930); Inoue (2001)",
+      "title": "Bootstrap test for a structural break",
+      "declaration": "DependentEmpiricalProcess.tendsto_measure_upperQuantile_lt_cusum_of_blocks",
+      "file": "DependentEmpiricalProcess/BreakTestBootstrap.lean",
+      "relation": "Variant",
+      "deviation": "The test statistic is the maximum over the possible break dates of the supremum over the class. The theorem gives the asymptotic level only. In a small simulation with an autoregression the test rejected too often in samples of a few thousand observations. The first article uses multipliers and was read only in part, and of the second only the abstract was seen."
+    },
+    {
+      "key": "dep-partial-sums",
+      "source": "Doukhan, Massart, and Rio (1994)",
+      "title": "Partial sum process of a strongly mixing sequence in ℓ∞([0, 1])",
+      "declaration": "StrongMixing.weakConv_stepPath_of_strongMixing",
+      "file": "DependentEmpiricalProcess/FunctionalLimit.lean",
+      "relation": "Variant",
+      "deviation": "The functional central limit theorem of lean-stochastic-limit in the terms of this package, for the partial sums without interpolation. The same file translates every functional limit theorem of that package."
     }
   ]
 }

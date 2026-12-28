@@ -22,7 +22,7 @@ p. 174) `P`-Donsker class (`IsDonsker`, p. 130).
 ## Main results
 
 * `IsDonsker.exists_weakConv_seqEmpProcDivLInf_of_pointwise`: **Problem 2.12.5**, with the limit
-  tight and with centred Gaussian marginals of covariance
+  tight and with centered Gaussian marginals of covariance
   `(s ∧ t)(Pfg − PfPg)/((s ∨ 1)(t ∨ 1))`.
 * `IsDonsker.weakConv_iSup_sqrt_mul_canonEmpiricalSup_kieferMuller_of_pointwise`:
   **Problem 2.12.6**: `ℤₙ` converges to the Kiefer–Müller law `μ` on `[0, 1] × 𝓕`
@@ -36,18 +36,18 @@ p. 174) `P`-Donsker class (`IsDonsker`, p. 130).
   `kieferMullerCov_halfLineIndicator_pos` (under `N(0, 1)` the marginal at `(1, 1{x ≥ 0})` has
   positive variance).
 * Supporting: `pullbackLInf` (precomposition `ℓ^∞(T) → ℓ^∞(S)`, `1`-Lipschitz, isometric for a
-  surjection, `norm_pullbackLInf`), `centredIndex`, `seqEmpProcDivLInf_eq_pullbackLInf`,
-  `iSup_sqrt_mul_canonEmpiricalSup_centredClass`, `kieferMullerCov_centredFun`.
+  surjection, `norm_pullbackLInf`), `centeredIndex`, `seqEmpProcDivLInf_eq_pullbackLInf`,
+  `iSup_sqrt_mul_canonEmpiricalSup_centeredClass`, `kieferMullerCov_centeredFun`.
 
 ## Proof
 
 The processes, the statistic and the Kiefer–Müller covariance depend on `f` only through
-`f − Pf`. The centred class `{f − Pf : f ∈ 𝓕}` of a pointwise measurable Donsker class is
-pointwise measurable (`IsDonsker.isPointwiseMeasurable_centredClass`), satisfies `IsDonskerL2`
-(`IsDonsker.isDonskerL2_centredClass`) and has the integrable envelope `‖f − Pf‖_𝓕`
-(Corollary 2.3.13, `IsDonsker.tendsto_sq_mul_measure_lt_centredSup`), so the forms of
+`f − Pf`. The centered class `{f − Pf : f ∈ 𝓕}` of a pointwise measurable Donsker class is
+pointwise measurable (`IsDonsker.isPointwiseMeasurable_centeredClass`), satisfies `IsDonskerL2`
+(`IsDonsker.isDonskerL2_centeredClass`) and has the integrable envelope `‖f − Pf‖_𝓕`
+(Corollary 2.3.13, `IsDonsker.tendsto_sq_mul_measure_lt_centeredSup`), so the forms of
 `EmpiricalProcess.Donsker.SequentialHalfLineDonsker` apply to it. The process for `𝓕` is the
-image of the process for the centred class under precomposition with `f ↦ f − Pf`, a continuous
+image of the process for the centered class under precomposition with `f ↦ f − Pf`, a continuous
 map; the limit of Problem 2.12.6 is identified with the Kiefer–Müller law of `𝓕` by uniqueness
 (Lemma 1.5.3, `IsKieferMullerLaw.unique`).
 
@@ -111,86 +111,86 @@ section Centred
 
 variable [IsProbabilityMeasure P]
 
-/-- `f ↦ f − Pf` as a map from `𝓕` onto its centred class. -/
-noncomputable def centredIndex (P : Measure 𝒳) (𝓕 : Set (𝒳 → ℝ)) (f : 𝓕) :
-    centredClass P 𝓕 :=
-  ⟨centredFun P f, mem_image_of_mem _ f.2⟩
+/-- `f ↦ f − Pf` as a map from `𝓕` onto its centered class. -/
+noncomputable def centeredIndex (P : Measure 𝒳) (𝓕 : Set (𝒳 → ℝ)) (f : 𝓕) :
+    centeredClass P 𝓕 :=
+  ⟨centeredFun P f, mem_image_of_mem _ f.2⟩
 
-theorem centredIndex_surjective (P : Measure 𝒳) (𝓕 : Set (𝒳 → ℝ)) :
-    Function.Surjective (centredIndex P 𝓕) := by
+theorem centeredIndex_surjective (P : Measure 𝒳) (𝓕 : Set (𝒳 → ℝ)) :
+    Function.Surjective (centeredIndex P 𝓕) := by
   rintro ⟨_, f, hf, rfl⟩
   exact ⟨⟨f, hf⟩, rfl⟩
 
 /-- Partial sums `∑_{i<k} (f(xᵢ) − Pf)` are unchanged by centring `f`. -/
-theorem centredPartialSum_centredFun {f : 𝒳 → ℝ} (hf : Integrable f P) (x : ℕ → 𝒳) (k : ℕ) :
-    centredPartialSum P (centredFun P f) x k = centredPartialSum P f x k := by
-  simp only [centredPartialSum]
-  rw [integral_centredFun hf]
-  simp only [centredFun, sub_zero]
+theorem centeredPartialSum_centeredFun {f : 𝒳 → ℝ} (hf : Integrable f P) (x : ℕ → 𝒳) (k : ℕ) :
+    centeredPartialSum P (centeredFun P f) x k = centeredPartialSum P f x k := by
+  simp only [centeredPartialSum]
+  rw [integral_centeredFun hf]
+  simp only [centeredFun, sub_zero]
 
 /-- The sequential empirical process is unchanged by centring `f`. -/
-theorem seqEmpProc_centredFun {f : 𝒳 → ℝ} (hf : Integrable f P) (n : ℕ) (x : ℕ → 𝒳) (s : ℝ) :
-    seqEmpProc P n x s (centredFun P f) = seqEmpProc P n x s f := by
-  simp only [seqEmpProc, centredPartialSum_centredFun hf]
+theorem seqEmpProc_centeredFun {f : 𝒳 → ℝ} (hf : Integrable f P) (n : ℕ) (x : ℕ → 𝒳) (s : ℝ) :
+    seqEmpProc P n x s (centeredFun P f) = seqEmpProc P n x s f := by
+  simp only [seqEmpProc, centeredPartialSum_centeredFun hf]
 
 /-- The Kiefer–Müller covariance is unchanged by centring. -/
-theorem kieferMullerCov_centredFun {f g : 𝒳 → ℝ} (hf : Integrable f P) (hg : Integrable g P)
-    (s t : ℝ) : kieferMullerCov P s t (centredFun P f) (centredFun P g) =
+theorem kieferMullerCov_centeredFun {f g : 𝒳 → ℝ} (hf : Integrable f P) (hg : Integrable g P)
+    (s t : ℝ) : kieferMullerCov P s t (centeredFun P f) (centeredFun P g) =
       kieferMullerCov P s t f g := by
-  rw [kieferMullerCov, kieferMullerCov, integral_centredFun hf, integral_centredFun hg]
-  simp only [centredFun, sub_zero]
+  rw [kieferMullerCov, kieferMullerCov, integral_centeredFun hf, integral_centeredFun hg]
+  simp only [centeredFun, sub_zero]
 
 /-- `ℙ_m f − Pf` is unchanged by centring `f`, for `m ≥ 1`. -/
-theorem empDev_centredFun {f : 𝒳 → ℝ} (hf : Integrable f P) {m : ℕ} (hm : 0 < m)
+theorem empDev_centeredFun {f : 𝒳 → ℝ} (hf : Integrable f P) {m : ℕ} (hm : 0 < m)
     (ω : ℕ → 𝒳) :
-    empDev P canonSample m (centredFun P f) ω = empDev P canonSample m f ω := by
+    empDev P canonSample m (centeredFun P f) ω = empDev P canonSample m f ω := by
   have hm' : (m : ℝ) ≠ 0 := Nat.cast_ne_zero.2 hm.ne'
-  rw [empDev, empDev, integral_centredFun hf]
-  simp only [centredFun, sub_zero, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_range,
+  rw [empDev, empDev, integral_centeredFun hf]
+  simp only [centeredFun, sub_zero, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_range,
     nsmul_eq_mul]
   field_simp
 
-/-- `‖ℙ_m − P‖` over the centred class equals `‖ℙ_m − P‖_𝓕`, for `m ≥ 1`. -/
-theorem canonEmpiricalSup_centredClass {𝓕 : Set (𝒳 → ℝ)} (hf : ∀ f ∈ 𝓕, Integrable f P)
+/-- `‖ℙ_m − P‖` over the centered class equals `‖ℙ_m − P‖_𝓕`, for `m ≥ 1`. -/
+theorem canonEmpiricalSup_centeredClass {𝓕 : Set (𝒳 → ℝ)} (hf : ∀ f ∈ 𝓕, Integrable f P)
     {m : ℕ} (hm : 0 < m) (ω : ℕ → 𝒳) :
-    canonEmpiricalSup P (centredClass P 𝓕) m ω = canonEmpiricalSup P 𝓕 m ω := by
-  rw [canonEmpiricalSup, canonEmpiricalSup, centredClass, iSup_image]
+    canonEmpiricalSup P (centeredClass P 𝓕) m ω = canonEmpiricalSup P 𝓕 m ω := by
+  rw [canonEmpiricalSup, canonEmpiricalSup, centeredClass, iSup_image]
   refine iSup_congr fun f => iSup_congr fun hf' => ?_
-  rw [empDev_centredFun (hf f hf') hm]
+  rw [empDev_centeredFun (hf f hf') hm]
 
 /-- The statistic `sup_{m ≥ n} √n ‖ℙ_m − P‖` of Problem 2.12.6 is the same for `𝓕` and for its
-centred class. -/
-theorem iSup_sqrt_mul_canonEmpiricalSup_centredClass {𝓕 : Set (𝒳 → ℝ)}
+centered class. -/
+theorem iSup_sqrt_mul_canonEmpiricalSup_centeredClass {𝓕 : Set (𝒳 → ℝ)}
     (hf : ∀ f ∈ 𝓕, Integrable f P) (n : ℕ) (ω : ℕ → 𝒳) :
     (⨆ (m : ℕ) (_ : n ≤ m), ENNReal.ofReal √(n : ℝ) *
-      canonEmpiricalSup P (centredClass P 𝓕) m ω) =
+      canonEmpiricalSup P (centeredClass P 𝓕) m ω) =
       ⨆ (m : ℕ) (_ : n ≤ m), ENNReal.ofReal √(n : ℝ) * canonEmpiricalSup P 𝓕 m ω := by
   refine iSup_congr fun m => iSup_congr fun hnm => ?_
   rcases Nat.eq_zero_or_pos m with rfl | hm
   · rw [Nat.le_zero.1 hnm]
     simp
-  · rw [canonEmpiricalSup_centredClass hf hm]
+  · rw [canonEmpiricalSup_centeredClass hf hm]
 
-/-- The process `ℤₙ(t, f)/(t ∨ 1)` of `𝓕` is the image of that of the centred class under
+/-- The process `ℤₙ(t, f)/(t ∨ 1)` of `𝓕` is the image of that of the centered class under
 precomposition with `(t, f) ↦ (t, f − Pf)`, on every sample (the paths are bounded together). -/
 theorem seqEmpProcDivLInf_eq_pullbackLInf {𝓕 : Set (𝒳 → ℝ)} (hf : ∀ f ∈ 𝓕, Integrable f P)
     (n : ℕ) (x : ℕ → 𝒳) :
-    seqEmpProcDivLInf P 𝓕 n x = pullbackLInf (Prod.map id (centredIndex P 𝓕))
-      (seqEmpProcDivLInf P (centredClass P 𝓕) n x) := by
+    seqEmpProcDivLInf P 𝓕 n x = pullbackLInf (Prod.map id (centeredIndex P 𝓕))
+      (seqEmpProcDivLInf P (centeredClass P 𝓕) n x) := by
   classical
   have hpath : (fun p : Set.Ici (0 : ℝ) × 𝓕 => seqEmpProcDiv P n x p.1 p.2) =
-      (fun p : Set.Ici (0 : ℝ) × centredClass P 𝓕 => seqEmpProcDiv P n x p.1 p.2) ∘
-        Prod.map id (centredIndex P 𝓕) := by
+      (fun p : Set.Ici (0 : ℝ) × centeredClass P 𝓕 => seqEmpProcDiv P n x p.1 p.2) ∘
+        Prod.map id (centeredIndex P 𝓕) := by
     funext p
-    simp only [Function.comp_apply, Prod.map_fst, Prod.map_snd, id, centredIndex,
-      seqEmpProcDiv, seqEmpProc_centredFun (hf _ p.2.2)]
+    simp only [Function.comp_apply, Prod.map_fst, Prod.map_snd, id, centeredIndex,
+      seqEmpProcDiv, seqEmpProc_centeredFun (hf _ p.2.2)]
   have hsurj : Function.Surjective (Prod.map (id : Set.Ici (0 : ℝ) → Set.Ici (0 : ℝ))
-      (centredIndex P 𝓕)) :=
-    Function.surjective_id.prodMap (centredIndex_surjective P 𝓕)
+      (centeredIndex P 𝓕)) :=
+    Function.surjective_id.prodMap (centeredIndex_surjective P 𝓕)
   have hr : range (fun p : Set.Ici (0 : ℝ) × 𝓕 =>
-      ‖((fun p : Set.Ici (0 : ℝ) × centredClass P 𝓕 => seqEmpProcDiv P n x p.1 p.2) ∘
-        Prod.map id (centredIndex P 𝓕)) p‖) =
-      range (fun q : Set.Ici (0 : ℝ) × centredClass P 𝓕 => ‖seqEmpProcDiv P n x q.1 q.2‖) := by
+      ‖((fun p : Set.Ici (0 : ℝ) × centeredClass P 𝓕 => seqEmpProcDiv P n x p.1 p.2) ∘
+        Prod.map id (centeredIndex P 𝓕)) p‖) =
+      range (fun q : Set.Ici (0 : ℝ) × centeredClass P 𝓕 => ‖seqEmpProcDiv P n x q.1 q.2‖) := by
     ext y
     simp only [mem_range, Function.comp_apply]
     constructor
@@ -200,9 +200,9 @@ theorem seqEmpProcDivLInf_eq_pullbackLInf {𝓕 : Set (𝒳 → ℝ)} (hf : ∀ 
       obtain ⟨p, rfl⟩ := hsurj q
       exact ⟨p, rfl⟩
   have hiff : Memℓp (fun p : Set.Ici (0 : ℝ) × 𝓕 => seqEmpProcDiv P n x p.1 p.2) ∞ ↔
-      Memℓp (fun p : Set.Ici (0 : ℝ) × centredClass P 𝓕 => seqEmpProcDiv P n x p.1 p.2) ∞ := by
+      Memℓp (fun p : Set.Ici (0 : ℝ) × centeredClass P 𝓕 => seqEmpProcDiv P n x p.1 p.2) ∞ := by
     rw [hpath, memℓp_infty_iff, memℓp_infty_iff, hr]
-  by_cases hC : Memℓp (fun p : Set.Ici (0 : ℝ) × centredClass P 𝓕 =>
+  by_cases hC : Memℓp (fun p : Set.Ici (0 : ℝ) × centeredClass P 𝓕 =>
       seqEmpProcDiv P n x p.1 p.2) ∞
   · ext p
     rw [seqEmpProcDivLInf_apply_of_memℓp _ _ _ _ (hiff.2 hC), pullbackLInf_apply,
@@ -214,7 +214,7 @@ theorem seqEmpProcDivLInf_eq_pullbackLInf {𝓕 : Set (𝒳 → ℝ)} (hf : ∀ 
 
 /-- **Problem 2.12.5** (p. 322) for a nonempty pointwise measurable `P`-Donsker class: the
 processes `ℤₙ(t, f)/(t ∨ 1)` converge weakly in `ℓ^∞([0, ∞) × 𝓕)` to a tight Borel law with
-centred Gaussian marginals of covariance `(s ∧ t)(Pfg − PfPg)/((s ∨ 1)(t ∨ 1))`. Compared with
+centered Gaussian marginals of covariance `(s ∧ t)(Pfg − PfPg)/((s ∨ 1)(t ∨ 1))`. Compared with
 `exists_weakConv_seqEmpProcDivLInf_of_integrable`, no `L₂` form and no envelope are assumed; the
 book assumes no measurability either. -/
 theorem IsDonsker.exists_weakConv_seqEmpProcDivLInf_of_pointwise {𝓕 : Set (𝒳 → ℝ)}
@@ -230,21 +230,21 @@ theorem IsDonsker.exists_weakConv_seqEmpProcDivLInf_of_pointwise {𝓕 : Set (�
   have hFm := hpm.1
   have hf2 : ∀ f ∈ 𝓕, MemLp f 2 P := fun f hf => hD.memLp_two hf (hFm f hf)
   have hfi : ∀ f ∈ 𝓕, Integrable f P := fun f hf => (hf2 f hf).integrable one_le_two
-  have hCD : IsDonskerL2 P (centredClass P 𝓕) := hD.isDonskerL2_centredClass hFm hf2
-  have hCpm := hD.isPointwiseMeasurable_centredClass hpm
-  obtain ⟨hWm, hWi, -⟩ := hD.tendsto_sq_mul_measure_lt_centredSup hpm
-  have hGi : Integrable (fun z => (centredSup P 𝓕 z).toReal) P :=
+  have hCD : IsDonskerL2 P (centeredClass P 𝓕) := hD.isDonskerL2_centeredClass hFm hf2
+  have hCpm := hD.isPointwiseMeasurable_centeredClass hpm
+  obtain ⟨hWm, hWi, -⟩ := hD.tendsto_sq_mul_measure_lt_centeredSup hpm
+  have hGi : Integrable (fun z => (centeredSup P 𝓕 z).toReal) P :=
     integrable_toReal_of_lintegral_ne_top hWm.aemeasurable hWi
-  have : Nonempty (centredClass P 𝓕) := ⟨centredIndex P 𝓕 (Classical.arbitrary _)⟩
+  have : Nonempty (centeredClass P 𝓕) := ⟨centeredIndex P 𝓕 (Classical.arbitrary _)⟩
   obtain ⟨ν, hν, hνt, hw, hm⟩ :=
-    exists_weakConv_seqEmpProcDivLInf_of_integrable hCD hCpm hGi hD.abs_centredFun_le_centredSup
-  set e : Set.Ici (0 : ℝ) × 𝓕 → Set.Ici (0 : ℝ) × centredClass P 𝓕 :=
-    Prod.map id (centredIndex P 𝓕) with hedef
+    exists_weakConv_seqEmpProcDivLInf_of_integrable hCD hCpm hGi hD.abs_centeredFun_le_centeredSup
+  set e : Set.Ici (0 : ℝ) × 𝓕 → Set.Ici (0 : ℝ) × centeredClass P 𝓕 :=
+    Prod.map id (centeredIndex P 𝓕) with hedef
   have hc := continuous_pullbackLInf e
   refine ⟨ν.map (pullbackLInf e), (Measure.isProbabilityMeasure_map_iff hc.aemeasurable).2 hν,
     tight_map_of_continuous hνt hc, ?_, fun k c b => ?_⟩
   · have heq : (fun n x => seqEmpProcDivLInf P 𝓕 n x) =
-        fun n x => pullbackLInf e (seqEmpProcDivLInf P (centredClass P 𝓕) n x) := by
+        fun n x => pullbackLInf e (seqEmpProcDivLInf P (centeredClass P 𝓕) n x) := by
       funext n x
       exact seqEmpProcDivLInf_eq_pullbackLInf hfi n x
     rw [heq]
@@ -259,8 +259,8 @@ theorem IsDonsker.exists_weakConv_seqEmpProcDivLInf_of_pointwise {𝓕 : Set (�
     congr 3
     ext j l
     simp only [Function.comp_apply, hedef, Prod.map_fst, Prod.map_snd, id,
-      centredIndex]
-    rw [kieferMullerCov_centredFun (hfi _ (c j).2.2) (hfi _ (c l).2.2)]
+      centeredIndex]
+    rw [kieferMullerCov_centeredFun (hfi _ (c j).2.2) (hfi _ (c l).2.2)]
 
 /-- **Problem 2.12.6** (p. 322) for a nonempty pointwise measurable `P`-Donsker class: the
 sequential empirical process converges weakly to the Kiefer–Müller law `μ` on `[0, 1] × 𝓕`
@@ -281,20 +281,20 @@ theorem IsDonsker.weakConv_iSup_sqrt_mul_canonEmpiricalSup_kieferMuller_of_point
   have hFm := hpm.1
   have hf2 : ∀ f ∈ 𝓕, MemLp f 2 P := fun f hf => hD.memLp_two hf (hFm f hf)
   have hfi : ∀ f ∈ 𝓕, Integrable f P := fun f hf => (hf2 f hf).integrable one_le_two
-  have hCD : IsDonskerL2 P (centredClass P 𝓕) := hD.isDonskerL2_centredClass hFm hf2
-  have hCpm := hD.isPointwiseMeasurable_centredClass hpm
-  obtain ⟨hWm, hWi, -⟩ := hD.tendsto_sq_mul_measure_lt_centredSup hpm
-  have hGi : Integrable (fun z => (centredSup P 𝓕 z).toReal) P :=
+  have hCD : IsDonskerL2 P (centeredClass P 𝓕) := hD.isDonskerL2_centeredClass hFm hf2
+  have hCpm := hD.isPointwiseMeasurable_centeredClass hpm
+  obtain ⟨hWm, hWi, -⟩ := hD.tendsto_sq_mul_measure_lt_centeredSup hpm
+  have hGi : Integrable (fun z => (centeredSup P 𝓕 z).toReal) P :=
     integrable_toReal_of_lintegral_ne_top hWm.aemeasurable hWi
-  have : Nonempty (centredClass P 𝓕) := ⟨centredIndex P 𝓕 (Classical.arbitrary _)⟩
+  have : Nonempty (centeredClass P 𝓕) := ⟨centeredIndex P 𝓕 (Classical.arbitrary _)⟩
   obtain ⟨μC, hμC, hμCt, hμCm, -, hwC, hposC⟩ :=
     weakConv_iSup_sqrt_mul_canonEmpiricalSup_kieferMuller_of_integrable hCD hCpm hGi
-      hD.abs_centredFun_le_centredSup
+      hD.abs_centeredFun_le_centeredSup
   have hKC := isKieferMullerLaw_of_integral_eq hμC hμCt hμCm
-  set e : Set.Icc (0 : ℝ) 1 × 𝓕 → Set.Icc (0 : ℝ) 1 × centredClass P 𝓕 :=
-    Prod.map id (centredIndex P 𝓕) with hedef
+  set e : Set.Icc (0 : ℝ) 1 × 𝓕 → Set.Icc (0 : ℝ) 1 × centeredClass P 𝓕 :=
+    Prod.map id (centeredIndex P 𝓕) with hedef
   have hsurj : Function.Surjective e :=
-    Function.surjective_id.prodMap (centredIndex_surjective P 𝓕)
+    Function.surjective_id.prodMap (centeredIndex_surjective P 𝓕)
   have hc := continuous_pullbackLInf e
   set μ := μC.map (pullbackLInf e) with hμdef
   have hKM : IsKieferMullerLaw P 1 μ := by
@@ -309,8 +309,8 @@ theorem IsDonsker.weakConv_iSup_sqrt_mul_canonEmpiricalSup_kieferMuller_of_point
     congr 2
     ext j l
     simp only [Function.comp_apply, hedef, Prod.map_fst, Prod.map_snd, id,
-      centredIndex]
-    rw [kieferMullerCov_centredFun (hfi _ (c j).2.2) (hfi _ (c l).2.2)]
+      centeredIndex]
+    rw [kieferMullerCov_centeredFun (hfi _ (c j).2.2) (hfi _ (c l).2.2)]
   obtain ⟨ν, hν, hνt, hwν, hmν⟩ := hD.exists_weakConv_seqEmpProcLInfOf hFm hD.1
   have hνμ : ν = μ := (isKieferMullerLaw_of_integral_eq hν hνt hmν).unique hKM
   have hnorm : μ.map (fun z => ‖z‖) = μC.map (fun z => ‖z‖) := by
@@ -323,18 +323,18 @@ theorem IsDonsker.weakConv_iSup_sqrt_mul_canonEmpiricalSup_kieferMuller_of_point
     have heq : (fun (n : ℕ) (x : ℕ → 𝒳) =>
         (⨆ (m : ℕ) (_ : n ≤ m), ENNReal.ofReal √(n : ℝ) * canonEmpiricalSup P 𝓕 m x).toReal) =
         fun n x => (⨆ (m : ℕ) (_ : n ≤ m), ENNReal.ofReal √(n : ℝ) *
-          canonEmpiricalSup P (centredClass P 𝓕) m x).toReal := by
+          canonEmpiricalSup P (centeredClass P 𝓕) m x).toReal := by
       funext n x
-      rw [iSup_sqrt_mul_canonEmpiricalSup_centredClass hfi]
+      rw [iSup_sqrt_mul_canonEmpiricalSup_centeredClass hfi]
     rw [heq]
     exact hwC
   · have hres : ∀ z, ‖restrictPosLInf (pullbackLInf e z)‖ = ‖restrictPosLInf z‖ := fun z => by
       have : restrictPosLInf (pullbackLInf e z) = pullbackLInf
-          (Prod.map (id : Set.Ioc (0 : ℝ) 1 → Set.Ioc (0 : ℝ) 1) (centredIndex P 𝓕))
+          (Prod.map (id : Set.Ioc (0 : ℝ) 1 → Set.Ioc (0 : ℝ) 1) (centeredIndex P 𝓕))
           (restrictPosLInf z) := by
         ext p
         rfl
-      rw [this, norm_pullbackLInf (Function.surjective_id.prodMap (centredIndex_surjective P 𝓕))]
+      rw [this, norm_pullbackLInf (Function.surjective_id.prodMap (centeredIndex_surjective P 𝓕))]
     rw [hnorm, ← hposC, hμdef, Measure.map_map
       (g := fun z : LInf (Set.Icc (0 : ℝ) 1 × 𝓕) => ‖restrictPosLInf z‖)
       (continuous_norm.comp continuous_restrictPosLInf).measurable hc.measurable]

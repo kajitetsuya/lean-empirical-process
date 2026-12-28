@@ -75,14 +75,14 @@ p. 28: weight `ϕ`, `w = 1/ϕ`; BZ10, p. 2455, notes that any weight with `∫ 1
 * KSZ15, Theorem 2.7 (p. 29), allows concave `g` with unbounded `g′` near `0`, under the weight
   condition of Assumption 2.6 (b). Non-Lipschitz `g` is not covered here; concave
   nondecreasing `g` with unbounded derivative near `0` is treated in
-  `Literature/QuasiHadamardRisk.lean` (`quasiHadamardDiff_distortionFunctional_concave`).
+  `Distortion/QuasiHadamardRisk.lean` (`quasiHadamardDiff_distortionFunctional_concave`).
 
 ## Deviations and what is not formalized
 
 * As in `Statistics/QuasiHadamardBootstrap.lean`, the increments `h_n` range over bounded
   *continuous* functions: in BZ10 only the limit direction is continuous (`V_n ∈ D_λ` càdlàg),
   and KSZ15 allow discontinuous limit directions (`C_{ϕ,F₀}`). The proofs here use continuity of
-  `h_n` only for measurability. `Literature/WeightedEmpiricalDF.lean` removes the restriction:
+  `h_n` only for measurability. `Distortion/WeightedEmpiricalDF.lean` removes the restriction:
   the same results along any bounded measurable evaluation, e.g. the bounded measurable functions
   `BoundedMeasurable α` (`quasiHadamardDirDiff_distortionFunctional_eval`,
   `distortionFunctional_deltaMethod_eval`), which covers the empirical distribution function.
@@ -94,7 +94,7 @@ p. 28: weight `ϕ`, `w = 1/ϕ`; BZ10, p. 2455, notes that any weight with `∫ 1
   `quasiHadamardDiff_avar` and `not_quasiHadamardTwoSidedDiff_avar` characterize the linear case.
 * Here weak convergence of `Z_n` in `C_w` is a hypothesis of the delta methods. The weighted
   Donsker theorem (BZ10, Theorem A.1; KSZ15, Example 3.3) is proved in
-  `Literature/WeightedEmpiricalDF.lean` (`isDonsker_weightedIndicatorClass`), with the delta
+  `Distortion/WeightedEmpiricalDF.lean` (`isDonsker_weightedIndicatorClass`), with the delta
   method at the empirical distribution function (`distortionOfCDF_empiricalCDF_deltaMethod`,
   `distortionOfCDF_empiricalCDF_weakConv_gaussian`). The bootstrap for these
   functionals (BZ16, Examples 4.5–4.6 and Section 5.3) is not specialized here; in the linear
@@ -464,7 +464,7 @@ derivative of `quasiHadamardDirDiff_distortionFunctional`, through
 `r_n(T_n − F) = w Z_n` with `Z_n : Ω_n → α →ᵇ ℝ`; `Z_n ⇝ L` in `(α →ᵇ ℝ, ‖·‖_∞)`
 (Hoffmann-Jørgensen), i.e. weighted sup-norm convergence of `r_n(T_n − F)`, **taken as a
 hypothesis**; `L` tight. For the empirical distribution function, whose increments jump, use
-`distortionOfCDF_empiricalCDF_deltaMethod` in `Literature/WeightedEmpiricalDF.lean`, which
+`distortionOfCDF_empiricalCDF_deltaMethod` in `Distortion/WeightedEmpiricalDF.lean`, which
 proves the weighted Donsker theorem (BZ10, Theorem A.1).
 Conclusions: the remainder tends to `0` in outer probability and
 `r_n(ρ(T_n) − ρ(F)) ⇝ L ∘ φ′⁻¹` with the possibly nonlinear `φ′`. Deviations as in

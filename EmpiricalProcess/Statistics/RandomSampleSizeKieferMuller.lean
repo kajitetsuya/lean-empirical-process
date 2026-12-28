@@ -17,7 +17,7 @@ sequence `ℤₙ` converges in distribution in `ℓ^∞([0, M] × 𝓕)` to a Ki
 `EmpiricalProcess.Statistics.RandomSampleSizeStable` proves the convergence on `[0, M] × 𝓕` for
 natural `M` by rescaling time, `R_M z(s, f) = √M z(s/M, f)` (`rescaleTimeLInf`), with the limit
 `L ∘ R_M⁻¹` described as an image law of the limit `L` on `[0, 1] × 𝓕`. This file identifies
-the finite-dimensional marginals of that limit: they are the centred Gaussian laws with the
+the finite-dimensional marginals of that limit: they are the centered Gaussian laws with the
 Kiefer–Müller covariance `(s ∧ t)(Pfg − PfPg)` on `[0, M] × 𝓕` (Brownian scaling). Tightness
 of `L ∘ R_M⁻¹`, hence its identification as the Kiefer–Müller law, and real `M` are in
 `EmpiricalProcess.Statistics.RandomSampleSizeKieferMullerLaw`; continuity of its paths is not
@@ -70,7 +70,7 @@ variable {𝓕 : Set (𝒳 → ℝ)} {Ω : Type*} [MeasurableSpace Ω] {μ : Mea
 
 /-- **Weak limits of the sequential empirical process have the Kiefer–Müller marginals**
 (Theorem 2.12.1, p. 317): if `ℤₙ ⇝ L` in `ℓ^∞([0, 1] × 𝓕)`, then for every `(sⱼ, fⱼ)` the law of
-`(z(sⱼ, fⱼ))ⱼ` under `L` is centred Gaussian with covariance `kieferMullerCov`. -/
+`(z(sⱼ, fⱼ))ⱼ` under `L` is centered Gaussian with covariance `kieferMullerCov`. -/
 theorem map_coordVec_eq_of_weakConv_seqEmpProcLInf (hX : ∀ i, Measurable (X i))
     (hind : iIndepFun X μ) (hlaw : ∀ i, μ.map (X i) = P) (hFm : ∀ f ∈ 𝓕, Measurable f)
     (hf2 : ∀ f ∈ 𝓕, MemLp f 2 P) {G : 𝒳 → ℝ} (hGi : Integrable G P)

@@ -60,7 +60,7 @@ Example 3.10.23 (p. 532), Lemma 3.10.24 (pp. 532–533) and Example 3.10.25 (p. 
 * **Example 3.10.25** (empirical quantile process): `weakConv_empiricalQuantileProcess`.
   `√n(𝔽ₙ⁻ − F⁻) ⇝ −𝔾(F⁻)/f(F⁻)` in `ℓ^∞(T)`, where `𝔾 = ν ∘ iicEval⁻¹` is the limit of
   `√n(𝔽ₙ − F)` in `ℓ^∞(ℝ)` and `ν` (the limit of the empirical process indexed by
-  `{1_{(−∞, t]}}`) is identified by its centred Gaussian marginals. Hypotheses: the uniform
+  `{1_{(−∞, t]}}`) is identified by its centered Gaussian marginals. Hypotheses: the uniform
   expansion of `F` at the quantiles with slopes `a_p ≥ a₀ > 0`. The book's assertion that
   almost all sample paths of the limit are continuous at the quantiles (with only a one-line
   justification on p. 531 and without proof on p. 533) is proved here:
@@ -1257,7 +1257,7 @@ instance : Nonempty iicIndicatorClass := ⟨iicFn 0⟩
 **Example 3.10.22** (pp. 531–532): for i.i.d. observations from `P` with distribution function
 `F`, `√n(𝔽ₙ⁻ − F⁻) ⇝ −𝔾(ξ_p)/a_p` in `ℓ^∞(T)`, where `𝔾 = ν ∘ iicEval⁻¹` is the limit of
 `√n(𝔽ₙ − F)` and `ν`, the limit of the empirical process indexed by half-lines, has the stated
-centred Gaussian marginals (the book's `G ∘ F` for a Brownian bridge `G`). Hypotheses:
+centered Gaussian marginals (the book's `G ∘ F` for a Brownian bridge `G`). Hypotheses:
 `F(x) = p + a_p(x − ξ_p) + o(|x − ξ_p|)` uniformly in `p ∈ T` and `a_p ≥ a₀ > 0` (the book: `F`
 with continuous positive derivative on `[F⁻¹(p) − ε, F⁻¹(q) + ε]`); boundedness of `ξ` and of
 `a_p` from above follow (`exists_abs_le_of_sep`, and `a_p ≤ 2/δ + 1` from the expansion).

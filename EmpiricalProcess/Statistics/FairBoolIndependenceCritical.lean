@@ -114,11 +114,11 @@ theorem measurable_criticalValue (α : ℝ) (n : ℕ) : Measurable (criticalValu
   have _hSingle : MeasurableSingletonClass (Fin n → Bool × Bool) := inferInstance
   exact measurable_of_countable _
 
-private theorem native_critical_zero {α : ℝ} (hα1 : α < 1) (z : ℕ → Bool × Bool) :
+private theorem indepBootCritVal_zero {α : ℝ} (hα1 : α < 1) (z : ℕ → Bool × Bool) :
     indepBootCritVal bootstrapProcess α 0 z = 0 := by
   unfold indepBootCritVal
   simp_rw [bootstrapProcess_zero]
-  exact indepBootCritVal_zero (T := Unit) hα1 0 z
+  exact EmpiricalProcess.indepBootCritVal_zero (T := Unit) hα1 0 z
 
 /-- Exact finite-prefix factorization of the NATIVE bootstrap critical
 value (§3.9, p. 515), as required by Problem 3.11.4 (p. 558). This holds
@@ -130,8 +130,8 @@ theorem indepBootCritVal_eq_criticalValue {α : ℝ} (hα1 : α < 1)
     indepBootCritVal bootstrapProcess α n z = criticalValue α n (seqTake n z) := by
   cases n with
   | zero =>
-      rw [native_critical_zero hα1 z, criticalValue,
-        native_critical_zero hα1 (extendSample (seqTake 0 z))]
+      rw [indepBootCritVal_zero hα1 z, criticalValue,
+        indepBootCritVal_zero hα1 (extendSample (seqTake 0 z))]
   | succ n =>
       unfold criticalValue indepBootCritVal
       rw [bootLaw_eq_of_prefix (Nat.succ_pos n) z (extendSample (seqTake (n + 1) z))

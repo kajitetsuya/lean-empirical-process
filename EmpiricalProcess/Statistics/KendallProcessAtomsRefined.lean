@@ -24,7 +24,7 @@ continuous for it (they are continuous from above across the hyperplanes of atom
 * `weakConv_kendall_edf_pi_gaussian_of_refined`,
   `tendsto_measure_sup_kendall_sub_empProc_edf_pi_of_refined`:
   **Corollary 3.13.20** (asymptotic linearity `√n(𝕂ₙ − K₀) = 𝔾ₙ f_θ + o_P(1)` uniformly on
-  `[a, b]`, and weak convergence to the tight centred Gaussian law with covariance
+  `[a, b]`, and weak convergence to the tight centered Gaussian law with covariance
   `cov_P(f_s, f_t)`) under (i) continuity of `k₀` at the points of `[a, b]` and (ii') weak
   continuity of `κ` at every `s ∈ [a, b]` for the topology of `AtomRefinedPi P`. Condition (ii')
   implies the book's (ii) (`IsWeaklyContinuousAt.of_atomRefinedPi`) and follows from (ii) when
@@ -157,7 +157,7 @@ theorem tendsto_measure_sup_kendall_sub_empProc_edf_pi_of_refined (P : Measure (
 /-- **Corollary 3.13.20 with the limit identified, under refined weak continuity** (van der
 Vaart and Wellner (2023), p. 581): under the hypotheses of
 `tendsto_measure_sup_kendall_sub_empProc_edf_pi_of_refined`, there is a tight Borel probability
-measure `ν` on `ℓ^∞[a, b]` under which the coordinate process is a centred Gaussian process with
+measure `ν` on `ℓ^∞[a, b]` under which the coordinate process is a centered Gaussian process with
 covariance `cov_P(f_s, f_t)` (a Gaussian measure, the only tight law with these marginals), such
 that `(𝔾ₙ f_θ) ⇝ ν` and Kendall's process `√n(𝕂ₙ − K₀) ⇝ ν` in `ℓ^∞[a, b]`. This contains
 `weakConv_kendall_edf_pi_gaussian_of_atoms` (where `κ(s)` does not charge the hyperplanes of
@@ -584,7 +584,7 @@ Bernoulli`(1/2)` and `Z` uniform on `[0, 1]` independent (`twoLineLaw`), `F(0, z
 `F(1, z) = z`, so `F(X)` has density `3/2` on `[0, 1/2]` and `1/2` on `(1/2, 1]`, and the
 conditional law of `X` given `F(X) = s ∈ [0, 1/2]` is `(2/3) δ_{(0, 2s)} + (1/3) δ_{(1, s)}`.
 Kendall's process converges in `ℓ^∞[1/8, 3/8]` to a tight law `ν` under which the coordinate
-process is centred Gaussian with covariance `cov_P(f_s, f_t)`; the limit is not degenerate
+process is centered Gaussian with covariance `cov_P(f_s, f_t)`; the limit is not degenerate
 (`cov_P(f_s, f_t) ≠ 0` for some `s, t`); and `κ(s)` charges the hyperplanes of atoms for every
 `s ∈ [1/8, 3/8]`, so `weakConv_kendall_edf_pi_gaussian_of_atoms` does not apply. (On the support,
 `f_θ(0, z) = −1{z ≤ θ}/2` and `f_θ(1, z) = 1{z ≤ θ}/2`, so `cov_P(f_s, f_t) = min(s, t)/4`; only

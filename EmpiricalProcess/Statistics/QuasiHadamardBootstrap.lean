@@ -54,7 +54,7 @@ J. Multivariate Anal. 101 (2010), 2452–2463 (BZ10). Encodings as in `Statistic
     `not_quasiHadamardDiff_max_meanOfCDF`) for any candidate derivative.
 * Application to the empirical distribution function with Efron's bootstrap (BZ16,
   Corollary 4.2 with Theorem 5.2 (a)), including distortion risk measures and AVaR:
-  `Literature/DistortionBootstrap.lean` (`QuasiHadamardDiff.empiricalCDF_bootstrap`).
+  `Distortion/Bootstrap.lean` (`QuasiHadamardDiff.empiricalCDF_bootstrap`).
 
 ## Deviations and what is not formalized
 
@@ -92,7 +92,7 @@ J. Multivariate Anal. 101 (2010), 2452–2463 (BZ10). Encodings as in `Statistic
   distribution function is standard and not formalized. Distortion functionals with a nonlinear
   distortion `g` (BZ10, Theorem 2.2 in general; Krätschmer, Schied and Zähle (2015), Theorem 2.7)
   and AVaR are in `Statistics/DistortionFunctional.lean`, for Lipschitz `g`; concave,
-  possibly non-Lipschitz `g` (KSZ15, Theorem 2.7) is in `Literature/QuasiHadamardRisk.lean`.
+  possibly non-Lipschitz `g` (KSZ15, Theorem 2.7) is in `Distortion/QuasiHadamardRisk.lean`.
 -/
 
 namespace EmpiricalProcess

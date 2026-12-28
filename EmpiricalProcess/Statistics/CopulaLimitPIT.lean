@@ -185,7 +185,7 @@ variable {C : (ι → ℝ) → ℝ} {Cd : ι → (ι → ℝ) → ℝ} {M : ℝ}
 
 /-- **Example 3.10.31 in dimension `d`, limit `𝔾_C ψ_u`** (vdV&W (2023), p. 538): under the
 hypotheses of `weakConv_empiricalCopulaPi_gaussian`, `√n(ℂ_n − C) ⇝ 𝔾` in `ℓ^∞((0, 1)^ι)` for
-a tight law `𝔾` whose finite-dimensional marginals at `u_1, …, u_m` are centred normal with
+a tight law `𝔾` whose finite-dimensional marginals at `u_1, …, u_m` are centered normal with
 covariance `cov(ψ_{u_j}, ψ_{u_l})` under the law `P.map (copulaPIT P)` of the probability
 integral transforms (the book's `C` as a law; the variable `C` here is its distribution
 function) and `ψ_u(w) = 1{w ≤ u} − Σ_i Ċ_i(u) 1{w_i ≤ u_i}` (`copulaPsiPIT`). -/
@@ -289,7 +289,7 @@ private theorem hasDerivAt_prod_update_pit (i : Fin 2) (w : Fin 2 → ℝ) (s : 
 (Example 3.10.31, p. 538): if `P` on `ℝ²` has atomless marginals and its transforms
 `(F_1(X_1), F_2(X_2))` are uniform on `[0, 1]²`, then `φ(H) = C` with `C(s, t) = st` on
 `(0, 1)²`, and `√n(ℂ_n − C) ⇝ 𝔾` in `ℓ^∞((0, 1)²)` for a tight law whose finite-dimensional
-marginals are centred normal with `cov(𝔾(s, t), 𝔾(u, v)) = (s ∧ u − su)(t ∧ v − tv)`. -/
+marginals are centered normal with `cov(𝔾(s, t), 𝔾(u, v)) = (s ∧ u − su)(t ∧ v − tv)`. -/
 theorem weakConv_empiricalCopulaPi_two_gaussian_of_map_copulaPIT (P : Measure (Fin 2 → ℝ))
     [IsProbabilityMeasure P] (hatom : ∀ i (t : ℝ), P {u | u i = t} = 0)
     (hP : P.map (copulaPIT P) = unifCubePi (Fin 2)) :

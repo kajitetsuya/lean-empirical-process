@@ -42,12 +42,12 @@ supremum over `k` is at least `|h|/2`, which does not tend to zero since `h ⇝ 
 * `not_weakConv_copulaSmooth_copulaAtom`: **no weak limit at all**: the copula process does not
   converge weakly in `ℓ^∞(ℕ)` to any Borel probability measure, tight or not
   (`not_weakConv_copulaAtomProc` for the process `copulaAtomProc`, which exists).
-* `not_weakConv_copulaAtom_of_centring_nonpos`: the readings `C₀θ = ∫ θ dC₀` fail as well,
+* `not_weakConv_copulaAtom_of_centering_nonpos`: the readings `C₀θ = ∫ θ dC₀` fail as well,
   already in the single coordinate `θ₀(u) = sin(u − 1/2)`: for any centring `c ≤ 0`,
   `√n(Ĉₙθ₀ − c) ≥ √n/8`. This covers the book's own copula `C₀(u) = η₀(η₀⁻¹(u))` (p. 582), whose
-  measure is `(δ₀ + δ_{1/2})/2` here (`copulaAtomBookCopula`, identified with the book's formula
-  in `copulaAtomBookCopula_real_le_eq`), giving `C₀θ₀ = −sin(1/2)/2`
-  (`not_weakConv_copulaAtom_bookCopula`), and the uniform law on `[0, 1]`, the only copula of
+  measure is `(δ₀ + δ_{1/2})/2` here (`copulaAtomCheckerboard`, identified with the book's formula
+  in `copulaAtomCheckerboard_real_le_eq`), giving `C₀θ₀ = −sin(1/2)/2`
+  (`not_weakConv_copulaAtom_checkerboard`), and the uniform law on `[0, 1]`, the only copula of
   Sklar's theorem in dimension one, giving `C₀θ₀ = 0` (`not_weakConv_copulaAtom_uniformCopula`).
 * `not_tendsto_measure_sup_copulaSmooth_sub_empProc_copulaAtom_canon`,
   `not_weakConv_copulaAtomProc_canon`: the two failures for the canonical i.i.d. sample of
@@ -79,7 +79,7 @@ Higher-dimensional atomic examples, other atomic laws and the value of the limit
 of the probability in the failure of the linear expansion. A two-dimensional example with
 uniform continuous marginals is `not_weakConv_copulaRotationCubeProc_canon`. The book's
 `C₀(u) = η₀(η₀⁻¹(u))` is not right-continuous at the jump `u = 1/2`; it is identified with the
-distribution function of `copulaAtomBookCopula` on `(0, 1) \ {1/2}`, which determines the
+distribution function of `copulaAtomCheckerboard` on `(0, 1) \ {1/2}`, which determines the
 measure `dC₀`.
 -/
 
@@ -1034,7 +1034,7 @@ private theorem copulaAtom_sin_avg_ge {s : ℝ} (h0 : 0 ≤ s) (h1 : s ≤ 1) :
 /-- **Any nonpositive centring of the `θ₀`-coordinate fails.** For `θ₀(u) = sin(u − 1/2)`,
 `Ĉₙθ₀ ≥ 1/8` almost surely, so `√n(Ĉₙθ₀ − c) ≥ √n/8` for every `c ≤ 0`, and no process whose
 `θ₀`-coordinate is `√n(Ĉₙθ₀ − c)` converges weakly in `ℓ^∞(ℕ)`. -/
-theorem not_weakConv_copulaAtom_of_centring_nonpos [IsProbabilityMeasure μ]
+theorem not_weakConv_copulaAtom_of_centering_nonpos [IsProbabilityMeasure μ]
     (hX : ∀ i, Measurable (X i)) (hid : ∀ i, IdentDistrib (X i) (X 0) μ μ)
     (hP : μ.map (X 0) = copulaAtomLaw) {c : ℝ} (hc : c ≤ 0) {C : ℕ → Ω → LInf ℕ}
     (hC : ∀ n ω, C n ω 0 = Real.sqrt n * ((n : ℝ)⁻¹ *
@@ -1134,17 +1134,17 @@ theorem not_weakConv_copulaAtom_uniformCopula [IsProbabilityMeasure μ]
     simp only [copulaAtomSin, Nat.cast_zero, zero_add, one_mul, div_one]
     rw [intervalIntegral.integral_comp_sub_right (fun x => Real.sin x), integral_sin]
     norm_num
-  exact not_weakConv_copulaAtom_of_centring_nonpos hX hid hP hint.le hC ν
+  exact not_weakConv_copulaAtom_of_centering_nonpos hX hid hP hint.le hC ν
 
 /-- The measure `dC₀ = (δ₀ + δ_{1/2})/2` on `ℝ^1` of the book's copula
-`C₀(u) = η₀(η₀⁻¹(u))` of `P₀ = (δ₀ + δ₁)/2` (`copulaAtomBookCopula_real_le_eq`). -/
-noncomputable def copulaAtomBookCopula : Measure (Fin 1 → ℝ) :=
+`C₀(u) = η₀(η₀⁻¹(u))` of `P₀ = (δ₀ + δ₁)/2` (`copulaAtomCheckerboard_real_le_eq`). -/
+noncomputable def copulaAtomCheckerboard : Measure (Fin 1 → ℝ) :=
   (2 : ℝ≥0∞)⁻¹ • (Measure.dirac 0 + Measure.dirac fun _ => 1 / 2)
 
 /-- `∫ F dC₀ = (F(0) + F(1/2))/2`. -/
-theorem integral_copulaAtomBookCopula (F : (Fin 1 → ℝ) → ℝ) :
-    ∫ x, F x ∂copulaAtomBookCopula = (F 0 + F fun _ => 1 / 2) / 2 := by
-  rw [copulaAtomBookCopula, integral_smul_measure,
+theorem integral_copulaAtomCheckerboard (F : (Fin 1 → ℝ) → ℝ) :
+    ∫ x, F x ∂copulaAtomCheckerboard = (F 0 + F fun _ => 1 / 2) / 2 := by
+  rw [copulaAtomCheckerboard, integral_smul_measure,
     integral_add_measure (integrable_dirac (by simp)) (integrable_dirac (by simp)),
     integral_dirac, integral_dirac, smul_eq_mul, ENNReal.toReal_inv]
   norm_num
@@ -1160,15 +1160,15 @@ theorem margCdf_copulaAtomLaw_const (t : ℝ) :
   simp only [indicator_apply, Set.mem_ofPred_eq, Pi.zero_apply, Pi.one_apply]
   split_ifs <;> norm_num
 
-/-- **`copulaAtomBookCopula` is the book's copula** (van der Vaart and Wellner (2023), p. 582,
+/-- **`copulaAtomCheckerboard` is the book's copula** (van der Vaart and Wellner (2023), p. 582,
 `C(u) = η(η⁻¹(u))` with the quantile function `η⁻¹(u) = inf {t : η(t) ≥ u}`): its distribution
 function equals `η₀(η₀⁻¹(u))` at every `u ∈ (0, 1)` other than the jump point `1/2`. -/
-theorem copulaAtomBookCopula_real_le_eq {u : ℝ} (hu0 : 0 < u) (hu1 : u < 1) (hu : u ≠ 1 / 2) :
-    copulaAtomBookCopula.real {x : Fin 1 → ℝ | x 0 ≤ u} =
+theorem copulaAtomCheckerboard_real_le_eq {u : ℝ} (hu0 : 0 < u) (hu1 : u < 1) (hu : u ≠ 1 / 2) :
+    copulaAtomCheckerboard.real {x : Fin 1 → ℝ | x 0 ≤ u} =
       margCdf copulaAtomLaw (fun _ => sInf {t : ℝ | u ≤ margCdf copulaAtomLaw (fun _ => t) 0}) 0 :=
     by
   rw [← integral_indicator_one (measurableSet_le (measurable_pi_apply 0) measurable_const),
-    integral_copulaAtomBookCopula]
+    integral_copulaAtomCheckerboard]
   simp only [margCdf_copulaAtomLaw_const]
   rcases lt_or_gt_of_ne hu with h | h
   · have hset : {t : ℝ | u ≤ (if 0 ≤ t then 1 / 2 else 0) + (if 1 ≤ t then 1 / 2 else 0)} =
@@ -1196,27 +1196,27 @@ theorem copulaAtomBookCopula_real_le_eq {u : ℝ} (hu0 : 0 < u) (hu1 : u < 1) (h
     norm_num [indicator_apply, hu0.le, h.le]
 
 /-- **The reading with the book's own copula fails.** With `C₀θ = ∫ θ dC₀` for the book's
-`C₀(u) = η₀(η₀⁻¹(u))` (measure `(δ₀ + δ_{1/2})/2`, `copulaAtomBookCopula`),
+`C₀(u) = η₀(η₀⁻¹(u))` (measure `(δ₀ + δ_{1/2})/2`, `copulaAtomCheckerboard`),
 `C₀θ₀ = −sin(1/2)/2 < 0`, and the `θ₀`-coordinate escapes to infinity. -/
-theorem not_weakConv_copulaAtom_bookCopula [IsProbabilityMeasure μ]
+theorem not_weakConv_copulaAtom_checkerboard [IsProbabilityMeasure μ]
     (hX : ∀ i, Measurable (X i)) (hid : ∀ i, IdentDistrib (X i) (X 0) μ μ)
     (hP : μ.map (X 0) = copulaAtomLaw) {C : ℕ → Ω → LInf ℕ}
     (hC : ∀ n ω, C n ω 0 = Real.sqrt n * ((n : ℝ)⁻¹ *
       ∑ i : Fin n, copulaAtomSin 0 (margEmpCdf (fun i : Fin n => X i ω) (X i ω)) -
-        ∫ z, copulaAtomSin 0 z ∂copulaAtomBookCopula))
+        ∫ z, copulaAtomSin 0 z ∂copulaAtomCheckerboard))
     (ν : Measure (LInf ℕ)) [IsProbabilityMeasure ν] :
     ¬ WeakConv (fun _ : ℕ => μ) C atTop ν := by
-  have hint : ∫ z, copulaAtomSin 0 z ∂copulaAtomBookCopula = -Real.sin (1 / 2) / 2 := by
-    rw [integral_copulaAtomBookCopula]
+  have hint : ∫ z, copulaAtomSin 0 z ∂copulaAtomCheckerboard = -Real.sin (1 / 2) / 2 := by
+    rw [integral_copulaAtomCheckerboard]
     simp only [copulaAtomSin, Nat.cast_zero, zero_add, one_mul, div_one, Pi.zero_apply]
     rw [show (0 : ℝ) - 1 / 2 = -(1 / 2) by norm_num, Real.sin_neg, sub_self, Real.sin_zero]
     ring
-  have hneg : ∫ z, copulaAtomSin 0 z ∂copulaAtomBookCopula ≤ 0 := by
+  have hneg : ∫ z, copulaAtomSin 0 z ∂copulaAtomCheckerboard ≤ 0 := by
     rw [hint]
     have := Real.sin_pos_of_pos_of_lt_pi (by norm_num : (0 : ℝ) < 1 / 2)
       (by linarith [Real.two_le_pi])
     linarith
-  exact not_weakConv_copulaAtom_of_centring_nonpos hX hid hP hneg hC ν
+  exact not_weakConv_copulaAtom_of_centering_nonpos hX hid hP hneg hC ν
 
 /-- **Non-vacuity: the asymptotic linear expansion fails for the canonical i.i.d. sample** of
 `P₀ = (δ₀ + δ₁)/2` (coordinate projections under `P₀^∞`), with every hypothesis discharged. -/

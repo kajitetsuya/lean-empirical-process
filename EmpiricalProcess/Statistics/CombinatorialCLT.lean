@@ -20,12 +20,12 @@ theorem for sampling without replacement and discharges `hmarg`.
 ## Main results
 
 * `norm_permCharSum_sub_prod_le`: **the coupling estimate**. For `N ≥ 2`, `0 < k ≤ N` and
-  centred scores `c : Fin N → ℝ`, the characteristic function at `1` of
+  centered scores `c : Fin N → ℝ`, the characteristic function at `1` of
   `k^{-1/2} ∑_{j<k} c_{σ j}` (`σ` uniform on the permutations) is within
   `√(∑ c² / ((N − 1) √k))` of `∏ᵢ (1 + p (e^{i cᵢ/√k} − 1))`, `p = k/N`, the characteristic
   function of the Bernoulli-sampling statistic `k^{-1/2} ∑ᵢ ξᵢ cᵢ`.
 * `tendsto_permCharSum`: **the combinatorial central limit theorem** for a general triangular
-  array: centred scores with `N⁻¹ ∑ c² → s`, `k → ∞`, `k/N → κ` and the Noether condition
+  array: centered scores with `N⁻¹ ∑ c² → s`, `k → ∞`, `k/N → κ` and the Noether condition
   `max_j c_j² = o(k)` give the limit `N(0, (1 − κ) s)`.
 * `tendsto_charFun_permMeanLaw` (vectors, by the Cramér–Wold device in characteristic-function
   form), `tendsto_charFun_permMeanLaw_append` (two pooled sequences),
@@ -66,8 +66,8 @@ Bernoulli sampling, in the spirit of Hájek's argument, carried out on finite su
   `σ(Sₙ)`, as an equivalence. Only the case used for Theorems 3.8.1–3.8.2 is proved: `b` the
   indicator of the first `k` positions (sampling without replacement), normalization `k^{-1/2}`,
   and only the sufficiency of the Noether condition `max_j c_j² = o(k)`. General scores are
-  covered by `tendsto_rankStdLaw_of_lindeberg` (`Statistics/RankCLTBook.lean`); the "only if"
-  direction is `tendsto_rankLindebergRatio_of_tendsto_rankStdLaw`
+  covered by `tendsto_rankStdLaw_of_lindeberg` (`Statistics/RankCLTDistributionFunction.lean`); the
+  "only if" direction is `tendsto_rankLindebergRatio_of_tendsto_rankStdLaw`
   (`Statistics/RankCLTConverse.lean`).
 * The normalization `k^{-1/2}` allows `s = 0` or `κ = 1` (degenerate limits) and any
   `κ ∈ [0, 1]`; when `s > 0` and `κ > 0` the condition `max_j c_j² = o(k)` is equivalent to the
@@ -92,8 +92,8 @@ Bernoulli sampling, in the spirit of Hájek's argument, carried out on finite su
   (`exists_permLawLInf_limit_of_donsker`) and for `P ≠ Q` in
   `Statistics/TwoSampleAlternatives.lean` (`exists_permLawLInf_limit_of_donsker_mix`).
 * Proposition A.5.3 for general scores is not in this file: the "if" direction is
-  `tendsto_rankStdLaw_of_lindeberg` (`Statistics/RankCLTBook.lean`), the "only if" direction
-  `tendsto_rankLindebergRatio_of_tendsto_rankStdLaw` (`Statistics/RankCLTConverse.lean`).
+  `tendsto_rankStdLaw_of_lindeberg` (`Statistics/RankCLTDistributionFunction.lean`), the "only if"
+  direction `tendsto_rankLindebergRatio_of_tendsto_rankStdLaw` (`Statistics/RankCLTConverse.lean`).
 * As in `Statistics/Permutation.lean`: the convergence of the critical values and the asymptotic
   measurability of the processes jointly in data and permutation.
 -/
@@ -895,7 +895,7 @@ section CLT
 /-- **The combinatorial (sampling without replacement) central limit theorem, characteristic
 function form** (van der Vaart and Wellner (2023), Proposition A.5.3, p. 627, the "if"
 direction for the two-valued scores `b_{Ni} = 1{i ≤ k}`; Hájek (1961)). Along any filter, let
-`cᵢ : Fin Nᵢ → ℝ` be centred (`∑_j c_{ij} = 0`), let the sample sizes `kᵢ ≤ Nᵢ` tend to infinity
+`cᵢ : Fin Nᵢ → ℝ` be centered (`∑_j c_{ij} = 0`), let the sample sizes `kᵢ ≤ Nᵢ` tend to infinity
 with `kᵢ/Nᵢ → κ`, let `Nᵢ⁻¹ ∑_j c_{ij}² → s`, and let the Noether condition
 `max_j c_{ij}² = o(kᵢ)` hold. Then the characteristic function at `1` of
 `kᵢ^{-1/2} ∑_{j<kᵢ} c_{i,σ j}`, `σ` uniform on the permutations of `Fin Nᵢ`, converges to
@@ -1153,7 +1153,7 @@ Cesàro means and second moments converge (to `mx`, `Mx` and `my`, `My`), and le
 along a filter with `m/(m + n) → r`, subsample sizes `k ≤ m + n` with `k ≥ c (m + n)` for
 some `c > 0`, and `k/(m + n) → κ`. Then the characteristic function of the law of
 `k^{-1/2} ∑_{j<k} (z_{σ j} − z̄_N)`, `σ` uniform on the permutations of `Fin N`, for the pooled
-sample `z = (x₀, …, x_{m−1}, y₀, …, y_{n−1})`, converges to that of the centred normal law with
+sample `z = (x₀, …, x_{m−1}, y₀, …, y_{n−1})`, converges to that of the centered normal law with
 `1 − κ` times the covariance of the mixture `r · (mx, Mx) + (1 − r) · (my, My)`. The book takes
 `k = m`, so `κ = r = λ ∈ (0, 1)`. -/
 theorem tendsto_charFun_permMeanLaw_append {ι : Type*} {l : Filter ι} {m n k : ι → ℕ}
@@ -1237,7 +1237,7 @@ independence between the two sequences is needed). For almost every `ω`, simult
 every countably generated nontrivial filter along which `m, n → ∞`, `m/(m + n) → r`, and the
 subsample size satisfies `c (m + n) ≤ k ≤ m + n` for some `c > 0` and `k/(m + n) → κ`, the law
 of `k^{-1/2} ∑_{j<k} (Z_{σ j} − Z̄_N)`, `σ` a uniform permutation, given the pooled sample
-`Z = (X₀, …, X_{m−1}, Y₀, …, Y_{n−1})` converges in the bounded Lipschitz distance to the centred
+`Z = (X₀, …, X_{m−1}, Y₀, …, Y_{n−1})` converges in the bounded Lipschitz distance to the centered
 normal law with covariance `(1 − κ) Cov_H`, `H = r L(X₀) + (1 − r) L(Y₀)`. The book takes
 `k = m` and `κ = r = λ ∈ (0, 1)`, giving `√(1 − λ)` times the `H`-Brownian bridge marginal. -/
 theorem ae_tendsto_dBL_permMeanLaw_append (X Y : ℕ → Ω → EuclideanSpace ℝ (Fin d))
@@ -1325,7 +1325,7 @@ and let `φ₁, …, φ_d ∈ 𝓕` be measurable with `φⱼ ∈ L₂(P) ∩ L�
 simultaneously for every countably generated nontrivial filter along which `m, n → ∞`,
 `m/N → r`, `c N ≤ k ≤ N` and `k/N → κ` (`N = m + n`, `c > 0`), the marginal at
 `(φ₁, …, φ_d)` of the conditional law of the permutation process `√k(ℙ̃_{k,N} − ℍ_N)` given the
-pooled sample converges in the bounded Lipschitz distance to the centred normal law with
+pooled sample converges in the bounded Lipschitz distance to the centered normal law with
 covariance `(1 − κ)` times that of `(φⱼ)` under `H = r P + (1 − r) Q`, the marginal of
 `√(1 − κ) 𝔾_H`. The book: `k = m`, `κ = r = λ ∈ (0, 1)`, and the Donsker property of `𝓕` (not
 needed here). -/
@@ -1400,7 +1400,7 @@ appeal to Proposition A.5.3). For almost every `ω`, `d_BL` between the conditio
 
 Hypotheses beyond `ae_tendsto_dBL_permLawLInf_of_rad`: the filter is countably generated (the
 Lévy continuity step `tendsto_dBL_of_tendsto_charFun` goes through sequences), `m/N → r`,
-`k/N → κ`, and the marginals of `ν` at points of `D` are centred normal with covariance
+`k/N → κ`, and the marginals of `ν` at points of `D` are centered normal with covariance
 `(1 − κ) Cov_H`, `H = r P + (1 − r) Q` (`hνm`: `ν` is the law of `√(1 − κ) 𝔾_H`). The book
 takes `k = m`, so `κ = r = λ ∈ (0, 1)`; here `c (m + n) ≤ k ≤ m + n`, `c > 0`, and
 `r ∈ [0, 1]` are arbitrary (together with `k/N → κ` this amounts to `κ ∈ (0, 1]`). The net set

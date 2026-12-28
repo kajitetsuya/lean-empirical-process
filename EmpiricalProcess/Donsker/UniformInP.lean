@@ -3,7 +3,7 @@ Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
 import EmpiricalProcess.Donsker.ChangingClasses
-import EmpiricalProcess.VC.Permanence2
+import EmpiricalProcess.VC.PermanenceClosure
 import EmpiricalProcess.Donsker.BracketingArrays
 import EmpiricalProcess.Bracketing.MaximalEnvelope
 import EmpiricalProcess.Bootstrap.InProbability
@@ -55,7 +55,7 @@ semimetrics (2.8.5) and the Lindeberg condition (2.8.6) holds, then `𝔾_{n,P�
   (2.8.5), `sup_{f,g} |ρ_{Pₙ}(f, g) − ρ_{P₀}(f, g)| → 0`, is used in the form
   `sup_{s,t} |Pₙ(f_s − f_t)² − P₀(f_s − f_t)²| → 0`. The index set `T` carries an arbitrary
   pseudometric with `P₀(f_s − f_t)² ≤ ρ(s, t)²` (for instance the `L₂(P₀)` distance itself).
-* The limit is identified through its marginals: a tight Borel law on `ℓ^∞(T)` with centred
+* The limit is identified through its marginals: a tight Borel law on `ℓ^∞(T)` with centered
   Gaussian marginals of covariance `P₀ f_s f_t − P₀ f_s P₀ f_t` and almost surely uniformly
   `ρ`-continuous paths; this module identifies the limit by its finite-dimensional marginals.
   Convergence of the covariance functions is a hypothesis: the book's remark (p. 264) that it
@@ -513,7 +513,7 @@ theorem asymptoticallyEquicontinuous_changingLaws_of_uniformEntropy
 `asymptoticallyEquicontinuous_changingLaws_of_uniformEntropy`, if `(T, ρ)` is totally bounded and
 the covariance functions `Pₙ f_{n,s} f_{n,t} − Pₙ f_{n,s} Pₙ f_{n,t}` converge pointwise to `K`,
 then `𝔾_{n,Pₙ} f_{n,t}` converges weakly in `ℓ^∞(T)` to a tight Borel law whose marginals are the
-centred Gaussian laws `N(0, (K(tⱼ, tₗ))ⱼₗ)`, and almost all of its paths are uniformly
+centered Gaussian laws `N(0, (K(tⱼ, tₗ))ⱼₗ)`, and almost all of its paths are uniformly
 `ρ`-continuous. The marginals come from the Lindeberg–Feller theorem with envelope `Fₙ/√n`
 (the book's "For marginal convergence, we can apply the Lindeberg central limit theorem",
 p. 264). -/
@@ -621,7 +621,7 @@ the `L₂(P₀)` distance). Assume
 * (measurability) `𝓕` is pointwise separable and the symmetrized suprema of p. 296 are
   measurable.
 Then `𝔾_{n,Pₙ} = √n(ℙₙ − Pₙ) ⇝ 𝔾_{P₀}` in `ℓ^∞(T)`: the limit is a tight Borel law with the
-centred Gaussian marginals of covariance `P₀ f_s f_t − P₀ f_s P₀ f_t` (the `P₀`-Brownian bridge
+centered Gaussian marginals of covariance `P₀ f_s f_t − P₀ f_s P₀ f_t` (the `P₀`-Brownian bridge
 covariance), and almost all of its paths are uniformly `ρ`-continuous.
 
 **Deviations from the book.** The `L₂` distance replaces `ρ_P` in (2.8.5) (see the module

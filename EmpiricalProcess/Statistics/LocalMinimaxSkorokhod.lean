@@ -416,7 +416,7 @@ section Losses
 
 /-- **A loss `z ↦ ℓ₀(‖z‖)` is subconvex** (Examples 3.12.7 and 3.12.8, pp. 565–566) for `ℓ₀`
 nondecreasing and left-continuous with `ℓ₀(0) ≥ 0`, in any normed space: its sublevel sets are
-intersections of closed balls centred at `0`. -/
+intersections of closed balls centered at `0`. -/
 theorem subconvex_comp_norm {B : Type*} [NormedAddCommGroup B] [NormedSpace ℝ B] {ℓ₀ : ℝ → ℝ}
     (hmono : Monotone ℓ₀) (hlc : ∀ x, Tendsto ℓ₀ (𝓝[<] x) (𝓝 (ℓ₀ x))) (h0 : 0 ≤ ℓ₀ 0) :
     Subconvex fun z : B => ℓ₀ ‖z‖ := by

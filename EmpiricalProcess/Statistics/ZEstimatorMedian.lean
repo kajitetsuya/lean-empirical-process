@@ -3,7 +3,7 @@ Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
 import EmpiricalProcess.Statistics.ZEstimatorExamples
-import EmpiricalProcess.VC.HullsMore
+import EmpiricalProcess.VC.HullsEntropy
 
 /-!
 # Z-estimators: the median and the median deviation (Example 3.3.9)

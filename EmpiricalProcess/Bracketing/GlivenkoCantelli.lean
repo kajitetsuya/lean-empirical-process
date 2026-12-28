@@ -40,7 +40,7 @@ noncomputable def l1BracketSize (P : Measure 𝒳) (l u : 𝒳 → ℝ) : ℝ≥
 noncomputable def l1BracketingNumber (P : Measure 𝒳) (ε : ℝ≥0∞) (F : Set (𝒳 → ℝ)) : ℕ∞ :=
   bracketingNumber (L1Admissible P) (l1BracketSize P) ε F
 
-/-- The centred empirical mean `(ℙₙ − P) g = n⁻¹ ∑_{i < n} g(Xᵢ) − P g` along a sequence. -/
+/-- The centered empirical mean `(ℙₙ − P) g = n⁻¹ ∑_{i < n} g(Xᵢ) − P g` along a sequence. -/
 noncomputable def empDev (P : Measure 𝒳) {Ω : Type*} (X : ℕ → Ω → 𝒳) (n : ℕ) (g : 𝒳 → ℝ)
     (ω : Ω) : ℝ :=
   (n : ℝ)⁻¹ * ∑ i ∈ range n, g (X i ω) - ∫ z, g z ∂P

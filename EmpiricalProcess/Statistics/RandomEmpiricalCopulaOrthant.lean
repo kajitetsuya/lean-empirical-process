@@ -29,7 +29,7 @@ then `√n(Ĉₙ − C₀)` converges in `ℓ^∞([0, 1]^ι)` to the Gaussian pr
   sequence on any probability space.
 * `exists_weakConv_copulaOrthant_gaussian`: **weak convergence** of the copula process, on the
   canonical i.i.d. sample, to a tight Borel law `ν` on `ℓ^∞([0, 1]^ι)` under which the coordinate
-  process is centred Gaussian with covariance `cov_P(f_s ∘ η₀, f_t ∘ η₀)`; `ν` is a Gaussian
+  process is centered Gaussian with covariance `cov_P(f_s ∘ η₀, f_t ∘ η₀)`; `ν` is a Gaussian
   measure and the only tight law with these marginals.
 * `exists_weakConv_copulaOrthant_gaussian_unifSquare`: **non-vacuity** for the uniform law on
   `[0, 1]²` (independence copula `C₀(θ) = θ₀θ₁`), with a limit whose variance at `(1/2, 1/2)` is
@@ -1611,7 +1611,7 @@ process indexed by orthants.** Let `P` be a law on `ℝ^ι` with marginal distri
 derivative `DC` continuous on `[0, 1]^ι`. For the canonical i.i.d. sample from `P` there is a
 tight Borel probability measure `ν` on `ℓ^∞([0, 1]^ι)` such that
 
-* under `ν` the coordinate process is a centred Gaussian process with covariance
+* under `ν` the coordinate process is a centered Gaussian process with covariance
   `cov_P(f_s ∘ η₀, f_t ∘ η₀)`, `f_θ = orthantCopulaInfluence DC θ`, i.e. `ν` is the law of
   `(𝔾_P(f_θ ∘ η₀))_θ` with `𝔾_P` the `P`-Brownian bridge; `ν` is a Gaussian measure, and the only
   tight Borel probability measure with these marginals;
@@ -1937,7 +1937,7 @@ theorem covariance_indepCopula_ne_zero :
 
 /-- **Non-vacuity of `exists_weakConv_copulaOrthant_gaussian`** with a non-degenerate limit: for
 the uniform law on `[0, 1]²` (the independence copula `C₀(θ) = θ₀θ₁`, `DC(θ) = θ₀e₁* + θ₁e₀*`),
-the copula process `√n(Ĉₙ − C₀)` converges weakly in `ℓ^∞([0, 1]²)` to a tight centred Gaussian
+the copula process `√n(Ĉₙ − C₀)` converges weakly in `ℓ^∞([0, 1]²)` to a tight centered Gaussian
 law `ν` with covariance `cov_P(f_s ∘ η₀, f_t ∘ η₀)`, and the variance at `(1/2, 1/2)` is not
 zero. -/
 theorem exists_weakConv_copulaOrthant_gaussian_unifSquare :

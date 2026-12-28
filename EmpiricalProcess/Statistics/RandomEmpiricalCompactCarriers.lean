@@ -2,7 +2,7 @@
 Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
-import EmpiricalProcess.Statistics.RandomEmpiricalSourceInputs
+import EmpiricalProcess.Statistics.RandomEmpiricalShrinking
 import Mathlib.Analysis.Normed.Group.Constructions
 import Mathlib.MeasureTheory.Measure.Dirac.Def
 import Mathlib.MeasureTheory.Measure.Dirac.Basic
@@ -182,7 +182,7 @@ theorem tendsto_measure_sup_empProc_of_fullMass_carriers
     simpa only [𝒦, sUnion_range] using iUnion_finiteCompactUnion K
   let G : ℕ → T → H → ℝ → X → ℝ := fun n θ h₀ δ z =>
     if 0 < δ then F n θ h₀ δ z else 0
-  refine RandomEmpiricalSourceInputs.tendsto_measure_sup_empProc_of_weakConv_antitone
+  refine RandomEmpiricalShrinking.tendsto_measure_sup_empProc_of_weakConv_antitone
     (𝒦 := 𝒦) (F := G) P μ hfi hw (fun A hA => ?_) (fun ε hε => ?_) ?_ ?_ ?_ ?_ ?_ hx
   · obtain ⟨M, rfl⟩ := hA
     exact isCompact_finiteCompactUnion hK M

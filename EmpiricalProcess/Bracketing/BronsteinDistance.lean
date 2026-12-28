@@ -35,7 +35,7 @@ constant, and so discharges the hypothesis `SharpHausdorffEntropyConvex n A` of
   `d ≥ 2`, with no hypothesis.
 
 The consequences for convex functions (Corollary 2.7.15 without the logarithm) are in
-`Literature/ConvexRegressionBronstein.lean`.
+`ConvexRegression/Bronstein.lean`.
 
 ## Method
 

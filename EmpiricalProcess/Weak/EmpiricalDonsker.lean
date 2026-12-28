@@ -12,7 +12,7 @@ Combining the hypotheses of Theorem 1.5.4 verified in `Weak.EmpiricalLInf` with 
 (`exists_weakConv_of_asymptoticallyTight`): for an i.i.d. sequence with law `P`, the empirical
 process `𝔾ₙ = √n(ℙₙ − P)`, as a map into `ℓ^∞(𝓕)`, converges weakly (in the sense of Definition
 1.3.3, with outer expectations) to a tight Borel probability measure on `ℓ^∞(𝓕)` whose
-finite-dimensional marginals are the centred normal laws with covariances
+finite-dimensional marginals are the centered normal laws with covariances
 `cov(f(X₀), g(X₀)) = P(fg) − Pf Pg`, that is, to the law of a tight `P`-Brownian bridge (the
 coordinate process under the limit measure). The class is assumed nonempty. In the bracketing
 version a square-integrable envelope is supplied explicitly; one always exists under the
@@ -47,7 +47,7 @@ theorem measurable_coordVec_empProcLInf (hX : ∀ i, Measurable (X i)) {𝓕 : S
 
 /-- **Weak convergence of the empirical process in `ℓ^∞(𝓕)`** (Theorem 1.5.4 with the hypotheses
 of `asymptoticallyTight_empProcLInf`): the limit is a tight Borel probability measure on
-`ℓ^∞(𝓕)` with centred normal marginals of covariance `cov(f(X₀), g(X₀))`. -/
+`ℓ^∞(𝓕)` with centered normal marginals of covariance `cov(f(X₀), g(X₀))`. -/
 theorem exists_weakConv_empProcLInf (hX : ∀ i, Measurable (X i)) (hind : iIndepFun X μ)
     (hid : ∀ i, IdentDistrib (X i) (X 0) μ μ) {𝓕 : Set (𝒳 → ℝ)} [Nonempty 𝓕]
     (hFm : ∀ f ∈ 𝓕, Measurable f) {G : 𝒳 → ℝ} (hGi : Integrable G (μ.map (X 0)))
@@ -75,7 +75,7 @@ theorem exists_weakConv_empProcLInf (hX : ∀ i, Measurable (X i)) (hind : iInde
 
 /-- **Donsker theorem for VC-subgraph classes** (Theorems 2.5.2 and 2.6.8, square-integrable
 envelope, pointwise separability): `𝔾ₙ` converges weakly in `ℓ^∞(𝓕)` to a tight Borel
-probability measure with centred normal marginals of covariance `cov(f(X₀), g(X₀))`. -/
+probability measure with centered normal marginals of covariance `cov(f(X₀), g(X₀))`. -/
 theorem exists_weakConv_empProcLInf_of_vc (hX : ∀ i, Measurable (X i)) (hind : iIndepFun X μ)
     (hid : ∀ i, IdentDistrib (X i) (X 0) μ μ) {𝓕 : Set (𝒳 → ℝ)} [Nonempty 𝓕]
     (hVC : IsVCClass (subgraph '' 𝓕)) (h𝓕m : ∀ f ∈ 𝓕, Measurable f) {F : 𝒳 → ℝ}
@@ -96,7 +96,7 @@ theorem exists_weakConv_empProcLInf_of_vc (hX : ∀ i, Measurable (X i)) (hind :
       hsep hx hη)
 
 /-- **Donsker theorem for classes with a finite `L₂(P)` bracketing integral** (Theorem 2.5.6):
-`𝔾ₙ` converges weakly in `ℓ^∞(𝓕)` to a tight Borel probability measure with centred normal
+`𝔾ₙ` converges weakly in `ℓ^∞(𝓕)` to a tight Borel probability measure with centered normal
 marginals of covariance `cov(f(X₀), g(X₀))`, for any square-integrable envelope `G` (one exists,
 `exists_envelope_of_l2BracketingIntegral_ne_top`). -/
 theorem exists_weakConv_empProcLInf_of_l2Bracketing (hX : ∀ i, Measurable (X i))

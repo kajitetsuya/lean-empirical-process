@@ -33,7 +33,8 @@ number of subsets of `{y₁, …, yₙ}` picked out by `𝒞`. The contrasts are
   Theorem 3.5.11 whenever `a ≥ 2`, `c₁ ≥ 1 + 2√(2 log 2)` and `C ≥ √(2 log 2)`, assuming the
   lower-tail inequality `PatternEntropyLowerTail` for the empirical VC-entropy (Boucheron, Lugosi
   and Massart (2000)).
-* `structural_risk_minimization_entropyPenalty` and `structural_risk_minimization_bookEntropy`:
+* `structural_risk_minimization_entropyPenalty` and
+  `structural_risk_minimization_of_patternEntropy`:
   **Example 3.5.13** (data-dependent penalty) with **Theorem 3.5.11**; the latter is the book's
   penalty with `a = 4`, `c₁ = 4.1`, `C = 2√(log 2)`:
   `E* P(m_θ̂ − m_θ₀) ≤ P(m_θ − m_θ₀) + E J(k) + E ε + √(2π)(1/2 + 2√(log 2))/√n`.
@@ -762,7 +763,7 @@ penalty and measurable integrable slack `ε`. Then for every `θ₀`, `k` and `�
 `E* P(m_θ̂ − m_θ₀) ≤ P(m_θ − m_θ₀) + E J(k) + E ε + √(2π)(1/2 + 2√(log 2))/√n`. The book's
 constants are larger than needed (`a = 2`, `c₁ = 1 + 2√(2 log 2)`, `C = √(2 log 2)` suffice);
 in particular the penalty is valid also where `Δₙ(𝓜ₖ, X) = 1`. -/
-theorem structural_risk_minimization_bookEntropy {K : Type*} [Countable K] (P : Measure 𝒳)
+theorem structural_risk_minimization_of_patternEntropy {K : Type*} [Countable K] (P : Measure 𝒳)
     [IsProbabilityMeasure P] {n : ℕ} (hn : 0 < n) (Θk : K → Set Θ) (hΘc : ∀ k, (Θk k).Countable)
     (hΘne : ∀ k, (Θk k).Nonempty) (A : Θ → Set 𝒳) (hA : ∀ k, ∀ θ ∈ Θk k, MeasurableSet (A θ))
     (hT : ∀ k, PatternEntropyLowerTail P n (A '' Θk k))
@@ -904,7 +905,7 @@ theorem image_halfLines :
   simp only [mem_image, mem_insert_iff, mem_singleton_iff, exists_eq_or_imp, exists_eq_left]
   simp [eq_comm]
 
-/-- Non-vacuity of `structural_risk_minimization_bookEntropy`: the two complementary half-line
+/-- Non-vacuity of `structural_risk_minimization_of_patternEntropy`: the two complementary half-line
 classifiers `A₀ = (−∞, 0]`, `A₁ = (0, ∞)` in one model, `x = 0`, any law `P` on `ℝ` and
 `n ≥ 1`. The selector picks the half-line with the smaller empirical mass (a genuinely random
 choice); the VC-entropy hypothesis holds because `Δₙ({A₀, A₁}, y) = 2` for every sample. -/
@@ -921,7 +922,7 @@ example (P : Measure ℝ) [IsProbabilityMeasure P] {n : ℕ} (hn : 0 < n) :
   have hT : PatternEntropyLowerTail P n (A '' {0, 1}) :=
     patternEntropyLowerTail_of_forall_eq (d := 2) fun y => by
       rw [image_halfLines]; exact patternCount_pair_compl _ hn y
-  have h := structural_risk_minimization_bookEntropy (K := Unit) (Θ := ℕ) P hn
+  have h := structural_risk_minimization_of_patternEntropy (K := Unit) (Θ := ℕ) P hn
     (fun _ => {0, 1}) (fun _ => (countable_singleton 1).insert 0) (fun _ => ⟨0, by simp⟩) A
     (fun _ θ _ => by
       simp only [A]; split_ifs

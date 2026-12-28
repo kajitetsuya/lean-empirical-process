@@ -22,7 +22,7 @@ Theorem 2.14.1 (pp. 330–331): the moment bound for `‖𝔾ₙ‖_𝓕` by the
   `E ‖𝔾ₙ‖_𝓕 ≤ 2 (1 + K J(2, 𝓕 | F)) ‖F‖_{P,2}`.
 * `rpow_lintegral_empProcSup_le_uniformEntropy`: an `L_p` form for `p ≥ 1`,
   `‖‖𝔾ₙ‖_𝓕‖_{P,p} ≤ 2^{1/p}·6·(32·3^p (1 + K J(2)) ‖F‖_{P,2} + 2 n^{1/p−1/2} ‖F‖_{P,p})`,
-  through Theorem 2.14.23 (`theorem_2_14_23_lp`);
+  through Theorem 2.14.23 (`lintegral_empProcSup_rpow_le`);
   `rpow_lintegral_empProcSup_le_uniformEntropy_of_le_two`: for `1 ≤ p ≤ 2`, a bound by
   `‖F‖_{P,2}` alone, uniform in `n` (the book's `‖F‖_{P,2∨p}`).
 * `uniformEntropyIntegral_lt_top_of_vcSubgraph`: non-vacuity, `J(θ, 𝓕 | F) < ∞` for
@@ -458,8 +458,8 @@ For `p ≥ 2` the right side is at most a constant (depending on `p`) times
 `(1 + J(2, 𝓕 | F)) ‖F‖_{P,p}`, the book's bound. The route differs from the book's (which bounds
 the conditional `ψ₂` norm of the symmetrized process and integrates its `p`-th power): here the
 `L₁` bound `lintegral_empiricalSup_le_uniformEntropy` is combined with the library's
-Theorem 2.14.23 (`theorem_2_14_23_lp`, via Hoffmann-Jørgensen's inequality). The book's left
-inequality `‖‖𝔾ₙ‖_𝓕‖_{P,p} ≲ ‖J(θₙ) ‖F‖ₙ‖_{P,p}` for `p ≥ 1` is
+Theorem 2.14.23 (`lintegral_empProcSup_rpow_le`, via Hoffmann-Jørgensen's inequality). The book's
+left inequality `‖‖𝔾ₙ‖_𝓕‖_{P,p} ≲ ‖J(θₙ) ‖F‖ₙ‖_{P,p}` for `p ≥ 1` is
 `lintegral_rpow_empiricalSup_le_sampleEntropy` (`EmpiricalProcess.Maximal.UniformEntropyLp`). -/
 theorem rpow_lintegral_empProcSup_le_uniformEntropy :
     ∀ {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
@@ -474,7 +474,7 @@ theorem rpow_lintegral_empProcSup_le_uniformEntropy :
   intro Ω _ μ _ X P hX hind hlaw 𝓕 F hc hm hFm hFenv n hn p hp
   have hK := lintegral_empiricalSup_le_uniformEntropy (𝒳 := 𝒳)
   have : IsProbabilityMeasure P := by rw [← hlaw 0]; infer_instance
-  refine (theorem_2_14_23_lp hX hind hlaw hc hm hFm hFenv hn hp).trans ?_
+  refine (lintegral_empProcSup_rpow_le hX hind hlaw hc hm hFm hFenv hn hp).trans ?_
   gcongr
   have hmeas := measurable_empProcSup (P := P) hc hm n
   calc ∫⁻ ω, empProcSup P 𝓕 (fun i : Fin n => X i ω) ∂μ

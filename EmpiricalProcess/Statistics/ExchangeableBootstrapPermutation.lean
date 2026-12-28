@@ -105,7 +105,7 @@ variable (𝓗 : Set (𝒳 → ℝ)) {n : ℕ}
 /-- The empirical mean `ℙₙ h = n⁻¹ ∑ⱼ h(xⱼ)`. -/
 noncomputable def empMean (x : Fin n → 𝒳) (h : 𝒳 → ℝ) : ℝ := (n : ℝ)⁻¹ * ∑ j, h (x j)
 
-/-- The centred values sum to zero. -/
+/-- The centered values sum to zero. -/
 theorem sum_sub_empMean (x : Fin n → 𝒳) (h : 𝒳 → ℝ) : ∑ j, (h (x j) - empMean x h) = 0 := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · simp
@@ -114,12 +114,12 @@ theorem sum_sub_empMean (x : Fin n → 𝒳) (h : 𝒳 → ℝ) : ∑ j, (h (x j
     Fintype.card_fin, nsmul_eq_mul]
   rw [← mul_assoc, mul_inv_cancel₀ hn', one_mul, sub_self]
 
-/-- The centred values along a permutation sum to zero. -/
+/-- The centered values along a permutation sum to zero. -/
 theorem sum_sub_empMean_perm (x : Fin n → 𝒳) (h : 𝒳 → ℝ) (σ : Equiv.Perm (Fin n)) :
     ∑ i, (h (x (σ i)) - empMean x h) = 0 :=
   (Equiv.sum_comp σ fun j => h (x j) - empMean x h).trans (sum_sub_empMean x h)
 
-/-- `E_σ ‖∑_{i<k} (δ_{x_{σ i}} − ℙₙ)‖_𝓗`: the conditional mean of the centred sum of a
+/-- `E_σ ‖∑_{i<k} (δ_{x_{σ i}} − ℙₙ)‖_𝓗`: the conditional mean of the centered sum of a
 sample of size `k` drawn without replacement from the data `x` (the first `k` coordinates of a
 uniform permutation `σ`). -/
 noncomputable def permPartialSup (x : Fin n → 𝒳) (k : ℕ) : ℝ≥0∞ :=
@@ -127,12 +127,12 @@ noncomputable def permPartialSup (x : Fin n → 𝒳) (k : ℕ) : ℝ≥0∞ :=
     ∑ i, if i.val < k then h (x (σ i)) - empMean x h else 0
 
 /-- `ℙₙ ‖δₓ − ℙₙ‖_𝓗 = n⁻¹ ∑ⱼ sup_{h ∈ 𝓗} |h(xⱼ) − ℙₙ h|`. -/
-noncomputable def centredEnvAvg (x : Fin n → 𝒳) : ℝ≥0∞ :=
+noncomputable def centeredEnvAvg (x : Fin n → 𝒳) : ℝ≥0∞ :=
   (n : ℝ≥0∞)⁻¹ * ∑ j, supAbs 𝓗 fun h => h (x j) - empMean x h
 
 /-- Small subsamples: `E_σ ‖∑_{i<k} (δ_{x_{σ i}} − ℙₙ)‖_𝓗 ≤ k ℙₙ‖δₓ − ℙₙ‖_𝓗`. -/
 theorem permPartialSup_le_mul (x : Fin n → 𝒳) (k : ℕ) :
-    permPartialSup 𝓗 x k ≤ k * centredEnvAvg 𝓗 x := by
+    permPartialSup 𝓗 x k ≤ k * centeredEnvAvg 𝓗 x := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · have : ∀ σ : Equiv.Perm (Fin 0), (supAbs 𝓗 fun h =>
         ∑ i : Fin 0, if i.val < k then h (x (σ i)) - empMean x h else 0) = 0 := fun σ => by
@@ -154,8 +154,8 @@ theorem permPartialSup_le_mul (x : Fin n → 𝒳) (k : ℕ) :
         · exact unifAvg_perm_apply i c
         · have : Nonempty (Equiv.Perm (Fin n)) := ⟨1⟩
           exact unifAvg_const 0
-    _ ≤ k * centredEnvAvg 𝓗 x := by
-        rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul, centredEnvAvg]
+    _ ≤ k * centeredEnvAvg 𝓗 x := by
+        rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul, centeredEnvAvg]
         refine mul_le_mul_left ?_ _
         have : (Finset.univ.filter fun i : Fin n => i.val < k).card ≤ k := by
           calc (Finset.univ.filter fun i : Fin n => i.val < k).card
@@ -264,7 +264,7 @@ section Symmetrization
 variable (𝓗 : Set (𝒳 → ℝ))
 
 /-- **Jensen's step**: for `k ≤ m` and a fixed permutation `σ` of `Fin (k + m)`, averaging over
-the permutations `ρ` of the last `m` positions, the centred sum over the first block is at most
+the permutations `ρ` of the last `m` positions, the centered sum over the first block is at most
 the mean of the difference of the first two blocks:
 `‖∑_{j<k} (δ_{x_{σ j}} − ℙₙ)‖_𝓗 ≤ E_ρ ‖∑_{j<k} (δ_{x_{σρ j}} − δ_{x_{σρ (k+j)}})‖_𝓗`. -/
 theorem supAbs_firstBlock_le {k m : ℕ} (hkm : k ≤ m) (hk : 0 < k) (x : Fin (k + m) → 𝒳)
@@ -433,8 +433,8 @@ theorem permPartialSup_le_two_mul_permRadAvg {n k : ℕ} (hk : 2 * k ≤ n) (x :
 theorem supAbs_neg (F : (𝒳 → ℝ) → ℝ) : supAbs 𝓗 (fun h => -F h) = supAbs 𝓗 F := by
   simp only [supAbs, abs_neg]
 
-/-- The centred sum over the last `n − k` positions of a uniform permutation has the law of the
-centred sum over the first `n − k` positions. -/
+/-- The centered sum over the last `n − k` positions of a uniform permutation has the law of the
+centered sum over the first `n − k` positions. -/
 theorem unifAvg_supAbs_final_eq {n : ℕ} (x : Fin n → 𝒳) (k : ℕ) :
     (unifAvg fun σ : Equiv.Perm (Fin n) => supAbs 𝓗 fun h =>
       ∑ i, if k ≤ i.val then h (x (σ i)) - empMean x h else 0) =
@@ -453,7 +453,7 @@ theorem unifAvg_supAbs_final_eq {n : ℕ} (x : Fin n → 𝒳) (k : ℕ) :
   split_ifs <;> first | rfl | (exfalso; omega)
 
 /-- **Complements**: `E_σ ‖∑_{i<k} (δ_{x_{σ i}} − ℙₙ)‖_𝓗 = E_σ ‖∑_{i<n−k} (δ_{x_{σ i}} − ℙₙ)‖_𝓗`,
-since the centred values sum to zero. -/
+since the centered values sum to zero. -/
 theorem permPartialSup_eq_sub {n : ℕ} (x : Fin n → 𝒳) (k : ℕ) :
     permPartialSup 𝓗 x k = permPartialSup 𝓗 x (n - k) := by
   rw [← unifAvg_supAbs_final_eq]
@@ -475,7 +475,7 @@ theorem permPartialSup_eq_sub {n : ℕ} (x : Fin n → 𝒳) (k : ℕ) :
 bound below `n₀` and symmetrization above. -/
 theorem permPartialSup_le {n : ℕ} (x : Fin n → 𝒳) {k : ℕ} (hkn : k ≤ n) {n₀ : ℕ}
     (hn₀ : 1 ≤ n₀) :
-    permPartialSup 𝓗 x k ≤ (if 1 ≤ k then ((n₀ - 1 : ℕ) : ℝ≥0∞) * centredEnvAvg 𝓗 x else 0) +
+    permPartialSup 𝓗 x k ≤ (if 1 ≤ k then ((n₀ - 1 : ℕ) : ℝ≥0∞) * centeredEnvAvg 𝓗 x else 0) +
       2 * ENNReal.ofReal √(k : ℝ) * ⨆ K ∈ Finset.Icc n₀ n, permRadAvg 𝓗 x K := by
   rcases Nat.eq_zero_or_pos k with rfl | hk0
   · have h0 : permPartialSup 𝓗 x 0 = 0 := by simp [permPartialSup, supAbs, unifAvg]
@@ -626,9 +626,9 @@ theorem unifAvg_supAbs_sorted_le {n : ℕ} (x : Fin n → 𝒳) {v : Fin n → �
     {n₀ : ℕ} (hn₀ : 1 ≤ n₀) :
     (unifAvg fun σ : Equiv.Perm (Fin n) => supAbs 𝓗 fun h =>
       ∑ i, v i * (h (x (σ i)) - empMean x h)) ≤
-      2 * (((n₀ - 1 : ℕ) : ℝ≥0∞) * centredEnvAvg 𝓗 x * (⨆ i, ‖v i‖ₑ) +
+      2 * (((n₀ - 1 : ℕ) : ℝ≥0∞) * centeredEnvAvg 𝓗 x * (⨆ i, ‖v i‖ₑ) +
         2 * layerWeight v * ⨆ K ∈ Finset.Icc n₀ n, permRadAvg 𝓗 x K) := by
-  set C := ((n₀ - 1 : ℕ) : ℝ≥0∞) * centredEnvAvg 𝓗 x with hC
+  set C := ((n₀ - 1 : ℕ) : ℝ≥0∞) * centeredEnvAvg 𝓗 x with hC
   set M := ⨆ K ∈ Finset.Icc n₀ n, permRadAvg 𝓗 x K with hMdef
   set N := levelCount v with hN
   set B : ℝ → ℝ≥0∞ := fun t => (if 1 ≤ N t then C else 0) + ENNReal.ofReal √(N t : ℝ) * (2 * M)
@@ -744,7 +744,7 @@ absorbs the reordering. -/
 theorem permWeightedSup_le {n : ℕ} (x : Fin n → 𝒳) (ξ : Fin n → ℝ) (hξ : ∑ i, ξ i = 0)
     {n₀ : ℕ} (hn₀ : 1 ≤ n₀) :
     (unifAvg fun σ : Equiv.Perm (Fin n) => supAbs 𝓗 fun h => ∑ i, ξ i * h (x (σ i))) ≤
-      2 * (((n₀ - 1 : ℕ) : ℝ≥0∞) * centredEnvAvg 𝓗 x * (⨆ i, ‖ξ i‖ₑ) +
+      2 * (((n₀ - 1 : ℕ) : ℝ≥0∞) * centeredEnvAvg 𝓗 x * (⨆ i, ‖ξ i‖ₑ) +
         2 * layerWeight ξ * ⨆ K ∈ Finset.Icc n₀ n, permRadAvg 𝓗 x K) := by
   set ρ := Tuple.sort ξ with hρ
   have hv : Monotone (ξ ∘ ρ) := Tuple.monotone_sort ξ
@@ -780,7 +780,7 @@ def compPermEquiv {n : ℕ} (σ : Equiv.Perm (Fin n)) : (Fin n → ℝ) ≃ᵐ (
 the conditional mean of the weighted bootstrap process `Ĝₙ` on `𝓗` given the data (§3.7.2,
 p. 500). -/
 noncomputable def exchSupMean {n : ℕ} (Q : Measure (Fin n → ℝ)) (x : Fin n → 𝒳) : ℝ≥0∞ :=
-  ∫⁻ w, supAbs 𝓗 (fun h => (√(n : ℝ))⁻¹ * ∑ i, centredWeights w i * h (x i)) ∂Q
+  ∫⁻ w, supAbs 𝓗 (fun h => (√(n : ℝ))⁻¹ * ∑ i, centeredWeights w i * h (x i)) ∂Q
 
 /-- **The exchangeable multiplier inequality given the data** (proof of Theorem 3.7.13, p. 502,
 second display, with the library's constants): for an exchangeable weight law `Q` on `ℝⁿ`,
@@ -791,16 +791,16 @@ No measurability of `𝓗` is needed. -/
 theorem exchSupMean_le {n : ℕ} {Q : Measure (Fin n → ℝ)} (hQ : IsExchangeableLaw Q)
     (x : Fin n → 𝒳) {n₀ : ℕ} (hn₀ : 1 ≤ n₀) :
     exchSupMean 𝓗 Q x ≤ ENNReal.ofReal (√(n : ℝ))⁻¹ *
-      (2 * (((n₀ - 1 : ℕ) : ℝ≥0∞) * centredEnvAvg 𝓗 x * ∫⁻ w, ⨆ i, ‖centredWeights w i‖ₑ ∂Q +
-        2 * (∫⁻ w, layerWeight (centredWeights w) ∂Q) *
+      (2 * (((n₀ - 1 : ℕ) : ℝ≥0∞) * centeredEnvAvg 𝓗 x * ∫⁻ w, ⨆ i, ‖centeredWeights w i‖ₑ ∂Q +
+        2 * (∫⁻ w, layerWeight (centeredWeights w) ∂Q) *
           ⨆ K ∈ Finset.Icc n₀ n, permRadAvg 𝓗 x K)) := by
-  obtain ⟨C, hC⟩ : ∃ C, C = ((n₀ - 1 : ℕ) : ℝ≥0∞) * centredEnvAvg 𝓗 x := ⟨_, rfl⟩
+  obtain ⟨C, hC⟩ : ∃ C, C = ((n₀ - 1 : ℕ) : ℝ≥0∞) * centeredEnvAvg 𝓗 x := ⟨_, rfl⟩
   obtain ⟨M, hM⟩ : ∃ M, M = ⨆ K ∈ Finset.Icc n₀ n, permRadAvg 𝓗 x K := ⟨_, rfl⟩
   rw [← hC, ← hM]
   obtain ⟨G, hG⟩ : ∃ G : (Fin n → ℝ) → ℝ≥0∞, G = fun w =>
-      supAbs 𝓗 (fun h => ∑ i, centredWeights w i * h (x i)) := ⟨_, rfl⟩
+      supAbs 𝓗 (fun h => ∑ i, centeredWeights w i * h (x i)) := ⟨_, rfl⟩
   have hFc : ∀ w : Fin n → ℝ, supAbs 𝓗 (fun h => (√(n : ℝ))⁻¹ *
-      ∑ i, centredWeights w i * h (x i)) = ENNReal.ofReal (√(n : ℝ))⁻¹ * G w := fun w => by
+      ∑ i, centeredWeights w i * h (x i)) = ENNReal.ofReal (√(n : ℝ))⁻¹ * G w := fun w => by
     rw [supAbs_const_mul, abs_of_nonneg (inv_nonneg.2 (Real.sqrt_nonneg _)), hG]
   have hnp : Nonempty (Equiv.Perm (Fin n)) := ⟨1⟩
   have hexch : ∀ σ : Equiv.Perm (Fin n), ∫⁻ w, G w ∂Q = ∫⁻ w, G (w ∘ σ) ∂Q := fun σ => by
@@ -808,7 +808,7 @@ theorem exchSupMean_le {n : ℕ} {Q : Measure (Fin n → ℝ)} (hQ : IsExchangea
     exact lintegral_map_equiv G (compPermEquiv σ)
   have hperm : ∀ w, (unifAvg fun σ : Equiv.Perm (Fin n) => G (w ∘ σ)) =
       unifAvg fun σ : Equiv.Perm (Fin n) => supAbs 𝓗 fun h =>
-        ∑ i, centredWeights w i * h (x (σ i)) := fun w => by
+        ∑ i, centeredWeights w i * h (x (σ i)) := fun w => by
     rw [← unifAvg_comp_perm (Equiv.inv (Equiv.Perm (Fin n)))]
     congr 1
     funext σ
@@ -816,15 +816,15 @@ theorem exchSupMean_le {n : ℕ} {Q : Measure (Fin n → ℝ)} (hQ : IsExchangea
     dsimp only
     congr 1
     funext h
-    rw [centredWeights_comp_perm, ← Equiv.sum_comp σ]
+    rw [centeredWeights_comp_perm, ← Equiv.sum_comp σ]
     refine Finset.sum_congr rfl fun i _ => ?_
     simp
-  have hmaxm : Measurable fun w : Fin n → ℝ => ⨆ i, ‖centredWeights w i‖ₑ :=
-    Measurable.iSup fun i => ((measurable_pi_apply i).comp measurable_centredWeights).eNorm
-  have hlaym : Measurable fun w : Fin n → ℝ => layerWeight (centredWeights w) :=
-    measurable_layerWeight.comp measurable_centredWeights
-  have hGle : ∫⁻ w, G w ∂Q ≤ ∫⁻ w, 2 * (C * (⨆ i, ‖centredWeights w i‖ₑ) +
-      2 * layerWeight (centredWeights w) * M) ∂Q := by
+  have hmaxm : Measurable fun w : Fin n → ℝ => ⨆ i, ‖centeredWeights w i‖ₑ :=
+    Measurable.iSup fun i => ((measurable_pi_apply i).comp measurable_centeredWeights).eNorm
+  have hlaym : Measurable fun w : Fin n → ℝ => layerWeight (centeredWeights w) :=
+    measurable_layerWeight.comp measurable_centeredWeights
+  have hGle : ∫⁻ w, G w ∂Q ≤ ∫⁻ w, 2 * (C * (⨆ i, ‖centeredWeights w i‖ₑ) +
+      2 * layerWeight (centeredWeights w) * M) ∂Q := by
     have h1 : ∫⁻ w, G w ∂Q = unifAvg fun σ : Equiv.Perm (Fin n) => ∫⁻ w, G (w ∘ σ) ∂Q := by
       simp only [← hexch, unifAvg_const]
     rw [h1]
@@ -832,16 +832,16 @@ theorem exchSupMean_le {n : ℕ} {Q : Measure (Fin n → ℝ)} (hQ : IsExchangea
       (fun (σ : Equiv.Perm (Fin n)) (w : Fin n → ℝ) => G (w ∘ ⇑σ))).trans
       (lintegral_mono fun w => ?_)
     rw [hperm, hC, hM]
-    exact permWeightedSup_le 𝓗 x _ (sum_centredWeights w) hn₀
-  have hint : ∫⁻ w, 2 * (C * (⨆ i, ‖centredWeights w i‖ₑ) +
-      2 * layerWeight (centredWeights w) * M) ∂Q = 2 * (C * ∫⁻ w, ⨆ i, ‖centredWeights w i‖ₑ ∂Q +
-        2 * (∫⁻ w, layerWeight (centredWeights w) ∂Q) * M) := by
-    have hm1 : Measurable fun w : Fin n → ℝ => C * (⨆ i, ‖centredWeights w i‖ₑ) :=
+    exact permWeightedSup_le 𝓗 x _ (sum_centeredWeights w) hn₀
+  have hint : ∫⁻ w, 2 * (C * (⨆ i, ‖centeredWeights w i‖ₑ) +
+      2 * layerWeight (centeredWeights w) * M) ∂Q = 2 * (C * ∫⁻ w, ⨆ i, ‖centeredWeights w i‖ₑ ∂Q +
+        2 * (∫⁻ w, layerWeight (centeredWeights w) ∂Q) * M) := by
+    have hm1 : Measurable fun w : Fin n → ℝ => C * (⨆ i, ‖centeredWeights w i‖ₑ) :=
       hmaxm.const_mul C
-    have hm2 : Measurable fun w : Fin n → ℝ => 2 * layerWeight (centredWeights w) * M :=
+    have hm2 : Measurable fun w : Fin n → ℝ => 2 * layerWeight (centeredWeights w) * M :=
       (hlaym.const_mul 2).mul_const M
-    have hm3 : Measurable fun w : Fin n → ℝ => C * (⨆ i, ‖centredWeights w i‖ₑ) +
-        2 * layerWeight (centredWeights w) * M := hm1.add hm2
+    have hm3 : Measurable fun w : Fin n → ℝ => C * (⨆ i, ‖centeredWeights w i‖ₑ) +
+        2 * layerWeight (centeredWeights w) * M := hm1.add hm2
     rw [lintegral_const_mul _ hm3, lintegral_add_left hm1,
       lintegral_const_mul _ hmaxm,
       lintegral_mul_const _ (hlaym.const_mul 2), lintegral_const_mul _ hlaym]
@@ -854,9 +854,9 @@ theorem exchSupMean_le {n : ℕ} {Q : Measure (Fin n → ℝ)} (hQ : IsExchangea
         exact mul_le_mul_right hGle _
 
 /-- `ℙₙ‖δₓ − ℙₙ‖_𝓗 ≤ 2 ℙₙ‖δₓ‖_𝓗`. -/
-theorem centredEnvAvg_le {n : ℕ} (x : Fin n → 𝒳) : centredEnvAvg 𝓗 x ≤ 2 * envAvg 𝓗 x := by
+theorem centeredEnvAvg_le {n : ℕ} (x : Fin n → 𝒳) : centeredEnvAvg 𝓗 x ≤ 2 * envAvg 𝓗 x := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
-  · simp [centredEnvAvg, envAvg]
+  · simp [centeredEnvAvg, envAvg]
   have hmean : (supAbs 𝓗 fun h => empMean x h) ≤ envAvg 𝓗 x := by
     rw [envAvg_eq]
     calc (supAbs 𝓗 fun h => empMean x h)
@@ -866,7 +866,7 @@ theorem centredEnvAvg_le {n : ℕ} (x : Fin n → 𝒳) : centredEnvAvg 𝓗 x �
           ENNReal.ofReal_inv_of_pos (by exact_mod_cast hn), ENNReal.ofReal_natCast]
         exact mul_le_mul_right (supAbs_sum_le _ _) _
   have hn0 : (n : ℝ≥0∞) ≠ 0 := by exact_mod_cast hn.ne'
-  calc centredEnvAvg 𝓗 x
+  calc centeredEnvAvg 𝓗 x
       ≤ (n : ℝ≥0∞)⁻¹ * ∑ j : Fin n, ((supAbs 𝓗 fun h => h (x j)) + envAvg 𝓗 x) := by
         refine mul_le_mul_right (Finset.sum_le_sum fun j _ => ?_) _
         exact (supAbs_sub_le 𝓗 _ _).trans (add_le_add le_rfl hmean)

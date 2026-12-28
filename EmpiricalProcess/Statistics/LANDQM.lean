@@ -66,7 +66,7 @@ follows by contiguity (`mutuallyContiguous_of_lan`).
 ## Related results
 
 * The second assertion of Theorem 3.11.12 and Example 3.11.13 are in
-  `EmpiricalProcess.Statistics.ContiguousAlternativesCentred` and
+  `EmpiricalProcess.Statistics.ContiguousAlternativesCentered` and
   `EmpiricalProcess.Statistics.KolmogorovSmirnovPower`; §3.11.2 is in
   `EmpiricalProcess.Statistics.LANTriangular` and the `ChangePoint` files.
 -/
@@ -921,7 +921,7 @@ theorem weakConv_empProc_of_differentiableInQuadraticMean (hhm : Measurable h)
     (hdqm : DifferentiableInQuadraticMean P Pn h)
     {𝓕 : Set (𝒳 → ℝ)} (hD : IsDonsker P 𝓕) (hFm : ∀ f ∈ 𝓕, Measurable f)
     (hF2 : ∀ f ∈ 𝓕, MemLp f 2 P) {M : ℝ} (hM : ∀ f ∈ 𝓕, |∫ x, f x ∂P| ≤ M) :
-    ∃ hB : IsPointwiseCentredBounded P 𝓕, ∃ ν : Measure (LInf 𝓕), IsProbabilityMeasure ν ∧
+    ∃ hB : IsPointwiseCenteredBounded P 𝓕, ∃ ν : Measure (LInf 𝓕), IsProbabilityMeasure ν ∧
       (∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf 𝓕), IsCompact K ∧ ENNReal.ofReal (1 - ε) ≤ ν K) ∧
       WeakConv (fun _ : ℕ => canonLaw P) (fun n ω => empProcLInfOf P hB (seqTake n ω)) atTop ν ∧
       ∃ cv : LInf 𝓕, (∀ f : 𝓕, cv f = ∫ x, (f : 𝒳 → ℝ) x * h x ∂P) ∧

@@ -36,10 +36,10 @@ theorem exists_uniformDonsker_canonical_unitLevelClass {I : Type*}
           (fun _ hf x => abs_le_one_of_mem_unitLevelClass hf x) y) atTop (ν i)) ∧
       (∀ η : ℝ, 0 < η → ∃ δ : ℝ, 0 < δ ∧ ∀ r : ℝ, 0 < r → r ≤ δ → ∀ i,
         Integrable (fun z => (lInfModulus
-          (fun f g : unitLevelClass => centredL2Dist (P i) (f : ℝ → ℝ) g)
+          (fun f g : unitLevelClass => centeredL2Dist (P i) (f : ℝ → ℝ) g)
             (ENNReal.ofReal r) z).toReal)
             (ν i) ∧ ∫ z, (lInfModulus
-              (fun f g : unitLevelClass => centredL2Dist (P i) (f : ℝ → ℝ) g)
+              (fun f g : unitLevelClass => centeredL2Dist (P i) (f : ℝ → ℝ) g)
                 (ENNReal.ofReal r) z).toReal ∂ν i ≤ η) ∧
       (∃ C : ℝ, 0 ≤ C ∧ ∀ i, Integrable (fun z : LInf unitLevelClass => ‖z‖) (ν i) ∧
         ∫ z : LInf unitLevelClass, ‖z‖ ∂ν i ≤ C) ∧

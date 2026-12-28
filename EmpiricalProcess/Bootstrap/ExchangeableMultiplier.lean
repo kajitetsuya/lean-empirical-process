@@ -492,7 +492,8 @@ theorem layerWeight_zero : layerWeight (fun _ : Fin n => (0 : ℝ)) = 0 := by
 subadditive with `β ∅ = 0`, and any coordinate `i₀`,
 `n^{-1/2} ∑_S β(S) (E λ_S(ξ⁺) + E λ_S(ξ⁻)) ≤
   2 C E maxᵢ |ξᵢ| / √n + 2 ‖ξ_{i₀}‖_{2,1} M`. -/
-theorem sum_mul_meanLayerMass_parts_le_book {Q : Measure (Fin n → ℝ)} [IsProbabilityMeasure Q]
+theorem sum_mul_meanLayerMass_parts_le_lintegral_max {Q : Measure (Fin n → ℝ)}
+    [IsProbabilityMeasure Q]
     (hQ : IsExchangeableLaw Q) {β : Finset (Fin n) → ℝ≥0∞} (hβ0 : β ∅ = 0)
     (hβ : ∀ A B, Disjoint A B → β (A ∪ B) ≤ β A + β B) (n₀ : ℕ) (i₀ : Fin n) :
     (ENNReal.ofReal √(n : ℝ))⁻¹ * ∑ S, β S * (meanLayerMass Q (fun x => max x 0) S +
@@ -526,8 +527,9 @@ theorem sum_mul_meanLayerMass_parts_le_book {Q : Measure (Fin n → ℝ)} [IsPro
           (s⁻¹ * s) * (2 * lorentzNorm (Q.map fun ξ => ξ i₀) 2 * M) := by ring
     _ = _ := by rw [ENNReal.inv_mul_cancel hs0 ENNReal.ofReal_ne_top, one_mul]
 
-/-- The nonnegative case of `sum_mul_meanLayerMass_parts_le_book`, without the factors `2`. -/
-theorem sum_mul_meanLayerMass_parts_le_book_of_nonneg {Q : Measure (Fin n → ℝ)}
+/-- The nonnegative case of `sum_mul_meanLayerMass_parts_le_lintegral_max`, without the factors `2`.
+-/
+theorem sum_mul_meanLayerMass_parts_le_lintegral_max_of_nonneg {Q : Measure (Fin n → ℝ)}
     [IsProbabilityMeasure Q] (hQ : IsExchangeableLaw Q) (hξ : ∀ᵐ ξ ∂Q, ∀ i, 0 ≤ ξ i)
     {β : Finset (Fin n) → ℝ≥0∞} (hβ0 : β ∅ = 0)
     (hβ : ∀ A B, Disjoint A B → β (A ∪ B) ≤ β A + β B) (n₀ : ℕ) (i₀ : Fin n) :
@@ -706,7 +708,7 @@ theorem outerLIntegral_exchMultiplier_le (μ : Measure Ω) [IsFiniteMeasure μ]
   simp_rw [iSup_enorm_inv_sqrt_mul (Fin.pos i₀)]
   exact (outerLIntegral_const_mul_le _ _).trans ((mul_le_mul_right
     (outerLIntegral_prod_le_sum_layer μ Z Q) _).trans
-    (sum_mul_meanLayerMass_parts_le_book hQ (subsetSupMean_empty μ Z)
+    (sum_mul_meanLayerMass_parts_le_lintegral_max hQ (subsetSupMean_empty μ Z)
       (fun _ _ h => subsetSupMean_union_le μ Z h) n₀ i₀))
 
 /-- **Lemma 3.7.7, second inequality, nonnegative weights** (p. 499, last sentence): if
@@ -726,7 +728,7 @@ theorem outerLIntegral_exchMultiplier_le_of_nonneg (μ : Measure Ω) [IsFiniteMe
   simp_rw [iSup_enorm_inv_sqrt_mul (Fin.pos i₀)]
   exact (outerLIntegral_const_mul_le _ _).trans ((mul_le_mul_right
     (outerLIntegral_prod_le_sum_layer μ Z Q) _).trans
-    (sum_mul_meanLayerMass_parts_le_book_of_nonneg hQ hξ (subsetSupMean_empty μ Z)
+    (sum_mul_meanLayerMass_parts_le_lintegral_max_of_nonneg hQ hξ (subsetSupMean_empty μ Z)
       (fun _ _ h => subsetSupMean_union_le μ Z h) n₀ i₀))
 
 /-- `‖∑_{i ∈ S} Zᵢ‖_T` for fixed processes is subadditive over disjoint unions. -/
@@ -764,7 +766,7 @@ theorem outerLIntegral_exchMultiplier_fixed_le (Z : Fin n → T → ℝ) {Q : Me
   simp_rw [iSup_enorm_inv_sqrt_mul (Fin.pos i₀)]
   exact (outerLIntegral_const_mul_le _ _).trans ((mul_le_mul_right
     (outerLIntegral_le_sum_layer Z Q) _).trans
-    (sum_mul_meanLayerMass_parts_le_book hQ (by simp)
+    (sum_mul_meanLayerMass_parts_le_lintegral_max hQ (by simp)
       (fun _ _ h => iSup_enorm_sum_union_le Z h) n₀ i₀))
 
 /-- **Lemma 3.7.7, first inequality, nonnegative weights**: if `ξᵢ ≥ 0` almost surely, the
@@ -791,7 +793,7 @@ theorem outerLIntegral_exchMultiplier_fixed_le_of_nonneg (Z : Fin n → T → �
   simp_rw [iSup_enorm_inv_sqrt_mul (Fin.pos i₀)]
   exact (outerLIntegral_const_mul_le _ _).trans ((mul_le_mul_right
     (outerLIntegral_le_sum_layer Z Q) _).trans
-    (sum_mul_meanLayerMass_parts_le_book_of_nonneg hQ hξ (by simp)
+    (sum_mul_meanLayerMass_parts_le_lintegral_max_of_nonneg hQ hξ (by simp)
       (fun _ _ h => iSup_enorm_sum_union_le Z h) n₀ i₀))
 
 end Main

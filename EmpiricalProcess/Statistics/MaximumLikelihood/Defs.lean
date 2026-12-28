@@ -82,7 +82,7 @@ noncomputable def hBracketingIntegral (μ : Measure 𝒳) (δ : ℝ) (F : Set (�
 /-! ### The mixture criterion -/
 
 /-- `m_f = log((p₀ + f)/(2 p₀))` on `{p₀ > 0}` and `0` on `{p₀ = 0}`: the book's criterion
-`m_{n,p} = log((p + pₙ)/(2pₙ))` of §3.4.4 (p. 441) centred at `p₀` instead of `pₙ`. Defined for
+`m_{n,p} = log((p + pₙ)/(2pₙ))` of §3.4.4 (p. 441) centered at `p₀` instead of `pₙ`. Defined for
 every nonnegative `f`, so that bracket endpoints transform too. -/
 noncomputable def mixLog (p₀ f : 𝒳 → ℝ≥0) (x : 𝒳) : ℝ :=
   if p₀ x = 0 then 0 else Real.log (((p₀ x : ℝ) + f x) / (2 * p₀ x))

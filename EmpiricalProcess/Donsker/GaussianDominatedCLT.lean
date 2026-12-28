@@ -671,7 +671,7 @@ instance : IsProbabilityMeasure boolLaw :=
   ⟨by rw [boolLaw, _root_.smul_apply, _root_.add_apply, measure_univ, measure_univ,
     smul_eq_mul, one_add_one_eq_two, ENNReal.inv_mul_cancel two_ne_zero ENNReal.ofNat_ne_top]⟩
 
-/-- The centred sums `∑ᵢ (Z_{ni} − E Z_{ni})` of the example, in `ℓ^∞(Bool)`. -/
+/-- The centered sums `∑ᵢ (Z_{ni} − E Z_{ni})` of the example, in `ℓ^∞(Bool)`. -/
 noncomputable def boolSum (n : ℕ) (x : Fin n → Bool) : LInf Bool :=
   ⟨fun t => ∑ i : Fin n, (boolProc n (x i) t - ∫ y, boolProc n y t ∂boolLaw),
     memℓp_infty (Set.finite_range _).bddAbove⟩
@@ -817,7 +817,7 @@ theorem partitionCondition_bool_example :
           ext y; simp [hx.le]
         simp [this]
 
-/-- The centred sums of the example on `Unit`. -/
+/-- The centered sums of the example on `Unit`. -/
 noncomputable def unitSum (n : ℕ) (x : Fin n → Bool) : LInf Unit :=
   ⟨fun _ => ∑ i : Fin n, (boolProc n (x i) true - ∫ y, boolProc n y true ∂boolLaw),
     memℓp_infty (Set.finite_range _).bddAbove⟩

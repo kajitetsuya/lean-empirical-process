@@ -60,10 +60,10 @@ private theorem openCovering_le_one (Q : Measure X) {A : Set (X → ℝ)}
   rw [Lp.edist_toLp_zero]
   exact (eLpNorm_mono_real (hm f.1 f.2).aestronglyMeasurable (hGF f.1 f.2)).trans_lt hlt
 
-private theorem sourceInside_eq_zero_of_one_lt (A : Set (X → ℝ))
+private theorem insideCovering_eq_zero_of_one_lt (A : Set (X → ℝ))
     (hm : ∀ f ∈ A, Measurable f) {F : X → ℝ} (hFm : Measurable F)
     (hGF : ∀ f ∈ A, ∀ x, |f x| ≤ F x) {u : ℝ} (hu : 1 < u) :
-    sourceInsideCoveringEntropyIntegrand A hm F hFm u = 0 := by
+    insideCoveringEntropyIntegrand A hm F hFm u = 0 := by
   refine le_antisymm (iSup_le fun Q => iSup_le fun hQ => iSup_le fun _hP =>
     iSup_le fun hF0 => ?_) bot_le
   let hmem : ∀ f ∈ A, MemLp f 2 Q := fun f hf =>
@@ -82,9 +82,9 @@ private theorem double_half_radius (u a : ℝ) :
   congr 1
   ring
 
-private theorem sourceInside_le_lpIntegrand (A : Set (X → ℝ))
+private theorem insideCovering_le_lpIntegrand (A : Set (X → ℝ))
     (hm : ∀ f ∈ A, Measurable f) {F : X → ℝ} (hFm : Measurable F) {u : ℝ} (hu : 0 < u) :
-    sourceInsideCoveringEntropyIntegrand A hm F hFm u ≤
+    insideCoveringEntropyIntegrand A hm F hFm u ≤
       lpUniformEntropyIntegrand 2 A F (u / 2) := by
   refine iSup_le fun Q => iSup_le fun hQ => iSup_le fun _hP => iSup_le fun hF0 => ?_
   let hmem : ∀ f ∈ A, MemLp f 2 Q := fun f hf =>
@@ -106,24 +106,24 @@ for VC-subgraph classes. The sqrt(log N) integrand is zero above normalized
 radius one, and its finite-range bound uses the proved doubled-radius
 open-cover/strict-packing comparison. Infinite counts and zero-normalizer
 eligibility are retained; no pointwise separability is imposed. -/
-theorem sourceInsideCoveringEntropyIntegral_ne_top_of_isVCClass
+theorem insideCoveringEntropyIntegral_ne_top_of_isVCClass
     {A : Set (X → ℝ)} (hVC : IsVCClass (subgraph '' A))
     (hm : ∀ f ∈ A, Measurable f) {F : X → ℝ} (hFm : Measurable F)
     (hF0 : ∀ x, 0 ≤ F x) (hGF : ∀ f ∈ A, ∀ x, |f x| ≤ F x) :
-    sourceInsideCoveringEntropyIntegral A hm F hFm ≠ ⊤ := by
+    insideCoveringEntropyIntegral A hm F hFm ≠ ⊤ := by
   obtain ⟨V, hV⟩ := hVC
   have hfin := lintegral_lpUniformEntropyIntegrand_rpow_ne_top_of_vcSubgraph
     hFm hF0 hm hGF hV (by norm_num : (1 : ℝ) ≤ 2) (by norm_num : (0 : ℝ) < 1) 1
   simp only [ENNReal.ofReal_ofNat, Real.rpow_one] at hfin
   let R : ℝ → ℝ≥0∞ := fun u => lpUniformEntropyIntegrand 2 A F (u / 2)
-  have hbound : sourceInsideCoveringEntropyIntegral A hm F hFm ≤
+  have hbound : insideCoveringEntropyIntegral A hm F hFm ≤
       2 * ∫⁻ u in Ioc (0 : ℝ) 1, lpUniformEntropyIntegrand 2 A F u := by
     calc _ ≤ ∫⁻ u in Ioi (0 : ℝ), (Ioc (0 : ℝ) 2).indicator R u := by
           refine setLIntegral_mono' measurableSet_Ioi fun u hu => ?_
           by_cases hu2 : u ≤ 2
           · rw [indicator_of_mem (show u ∈ Ioc (0 : ℝ) 2 from ⟨hu, hu2⟩)]
-            exact sourceInside_le_lpIntegrand A hm hFm hu
-          · rw [sourceInside_eq_zero_of_one_lt A hm hFm hGF (by linarith)]
+            exact insideCovering_le_lpIntegrand A hm hFm hu
+          · rw [insideCovering_eq_zero_of_one_lt A hm hFm hGF (by linarith)]
             exact bot_le
       _ = ∫⁻ u in Ioc (0 : ℝ) 2, lpUniformEntropyIntegrand 2 A F (u / 2) := by
         rw [lintegral_indicator measurableSet_Ioc, Measure.restrict_restrict measurableSet_Ioc,

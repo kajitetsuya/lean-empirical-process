@@ -64,7 +64,7 @@ The infimum form of Problem 2.15.3(ii), its attainment, and (i), (i') for unboun
 `EmpiricalProcess.Probability.DifferentialInequality` (not used here, see above).
 Problem 2.15.3(i'), the attainment in (i), parts (iii)–(vi), Problems 2.15.4 and 2.15.10 and the
 special case for sums of nonnegative variables (p. 371) are in
-`EmpiricalProcess.Probability.EntropyProblems`; Theorem 2.15.11 is in
+`EmpiricalProcess.Probability.EntropyHerbst`; Theorem 2.15.11 is in
 `EmpiricalProcess.Probability.KleinRio` (Problems 2.15.8–2.15.9, not used there, are in
 `EmpiricalProcess.Probability.DifferentialInequality` and
 `EmpiricalProcess.Probability.KleinRioIntegrals`). The

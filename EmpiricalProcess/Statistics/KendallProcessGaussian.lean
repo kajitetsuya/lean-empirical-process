@@ -4,7 +4,7 @@ SPDX-License-Identifier: Apache-2.0
 -/
 import EmpiricalProcess.Statistics.RandomEmpiricalSurvivalBivariate
 import EmpiricalProcess.Statistics.DeltaMethodLimitProcess
-import EmpiricalProcess.Donsker.CharacterizationMore
+import EmpiricalProcess.Donsker.CharacterizationSufficiency
 
 /-!
 # The limit of Kendall's process as a Gaussian process
@@ -16,8 +16,8 @@ process `𝔾_P f_θ`, `θ ∈ [a, b]`, where `𝔾_P` is the `P`-Brownian bridg
 `κ(θ)` the conditional law of `X₁` given `F(X₁) = θ`.
 
 `weakConv_kendall_edf_pi` gives the weak convergence of Kendall's process and of `(𝔾ₙ f_θ)` to
-a tight limit `ν` whose one-dimensional increments `z(θ) − z(θ')` are centred normal.
-Here the limit is identified in full: `ν` is the law of a centred Gaussian process with
+a tight limit `ν` whose one-dimensional increments `z(θ) − z(θ')` are centered normal.
+Here the limit is identified in full: `ν` is the law of a centered Gaussian process with
 covariance kernel `cov_P(f_s, f_t)`, i.e. the law of `(𝔾_P f_θ)_θ`, a Gaussian measure on
 `ℓ^∞[a, b]`, and it is the only tight Borel law with this description.
 
@@ -35,13 +35,13 @@ continuity of `F`; see the docstring of `weakConv_kendall_edf_pi` for why it is 
 * `kendallInfluence`: the influence function `f_θ`.
 * `weakConv_kendall_edf_pi_gaussian`: **Corollary 3.13.20 with the limit identified**: there is
   a tight Borel probability measure `ν` on `ℓ^∞[a, b]` under which the coordinate process is a
-  centred Gaussian process with covariance `cov_P(f_s, f_t)` (equivalently, every marginal
+  centered Gaussian process with covariance `cov_P(f_s, f_t)` (equivalently, every marginal
   `(z(θ₁), …, z(θ_k))` is `N(0, (cov_P(f_{θⱼ}, f_{θₗ}))_{j,l})`); `ν` is a Gaussian measure on
   `ℓ^∞[a, b]`; it is the only tight Borel probability measure with these marginals; and both
   `(𝔾ₙ f_θ)` and Kendall's process converge weakly to `ν`.
 * `weakConv_kendall_edf_pi_of_isCenteredGaussianProcess`: the same statement in the book's
   direction: Kendall's process converges to *every* tight Borel law under which the coordinate
-  process is centred Gaussian with covariance `cov_P(f_s, f_t)` (the law of `𝔾_P f_θ`).
+  process is centered Gaussian with covariance `cov_P(f_s, f_t)` (the law of `𝔾_P f_θ`).
 * `weakConv_kendall_edf_tent_gaussian`: **non-vacuity** for `d = 2`, `X = (U, tent(U))`, with a
   covariance kernel that does not vanish identically.
 
@@ -133,7 +133,7 @@ Wellner (2023), p. 581, the limit `𝔾_{η₀} f_θ` of Corollary 3.13.20): for
 and any `k₀` bounded on `[a, b]`, with `f_θ = kendallInfluence P k₀ κ θ`, there is a tight
 Borel probability measure `ν` on `ℓ^∞[a, b]` such that
 
-* under `ν` the coordinate process is a centred Gaussian process with covariance
+* under `ν` the coordinate process is a centered Gaussian process with covariance
   `cov_P(f_s, f_t)`, i.e. every marginal `(z(θ₁), …, z(θ_k))` is
   `N(0, (cov_P(f_{θⱼ}, f_{θₗ}))_{j,l})`;
 * `ν` is a Gaussian measure on `ℓ^∞[a, b]` (Lemma 3.10.8, p. 522), and the only tight Borel
@@ -224,7 +224,7 @@ atoms, under (i) a density `k₀` of `F(X₁)` continuous at the points of `[a, 
 version `κ` of the conditional law of `X₁` given `F(X₁) = s` weakly continuous at every
 `s ∈ [a, b]`, there is a tight Borel probability measure `ν` on `ℓ^∞[a, b]` such that
 
-* under `ν` the coordinate process `θ ↦ z(θ)` is a centred Gaussian process with covariance
+* under `ν` the coordinate process `θ ↦ z(θ)` is a centered Gaussian process with covariance
   `cov_P(f_s, f_t)`, `f_θ = kendallInfluence P k₀ κ θ`; equivalently, the law of
   `(z(θ₁), …, z(θ_k))` is `N(0, (cov_P(f_{θⱼ}, f_{θₗ}))_{j,l})` for all `θ₁, …, θ_k`: `ν` is
   the law of `(𝔾_P f_θ)_{θ ∈ [a, b]}`;
@@ -277,7 +277,7 @@ theorem weakConv_kendall_edf_pi_gaussian (P : Measure (ι → ℝ)) [IsProbabili
 /-- **Corollary 3.13.20 in the book's form** (van der Vaart and Wellner (2023), p. 581): under
 the hypotheses of `weakConv_kendall_edf_pi_gaussian`, Kendall's process `√n(𝕂ₙ − K₀)`
 converges weakly in `ℓ^∞[a, b]` to every tight Borel law `L` under which the coordinate process
-is a centred Gaussian process with covariance `cov_P(f_s, f_t)`, i.e. to the law of
+is a centered Gaussian process with covariance `cov_P(f_s, f_t)`, i.e. to the law of
 `(𝔾_P f_θ)_{θ ∈ [a, b]}`, `𝔾_P` the `P`-Brownian bridge. (Such an `L` exists and is unique,
 `weakConv_kendall_edf_pi_gaussian`.) Deviations from the book: those of
 `weakConv_kendall_edf_pi`. Non-vacuity: `weakConv_kendall_edf_tent_gaussian` gives an `L`. -/
@@ -309,7 +309,7 @@ section Tent
 uniform on `[0, 1]`, `tent(u) = min(2u, 2 − 2u)` (the example of `weakConv_kendall_edf_tent`:
 `F(X) = min(U, 1 − U)` with density `2 · 1_{[0, 1/2]}`, conditional law
 `(δ_{(s, 2s)} + δ_{(1 − s, 2s)})/2`), Kendall's process converges in `ℓ^∞[1/8, 3/8]` to a tight
-law `ν` under which the coordinate process is centred Gaussian with covariance
+law `ν` under which the coordinate process is centered Gaussian with covariance
 `cov_P(f_s, f_t)`, and this kernel does not vanish identically: `cov_P(f_s, f_t) ≠ 0` for some
 `s, t` (the limit is not the point mass at zero). -/
 theorem weakConv_kendall_edf_tent_gaussian :

@@ -44,7 +44,7 @@ laws `P_{ni}` depending on `i` loses no generality: take `𝒳ₙ` to be a sum o
   weaker `E*(∑ M_{ni}²)^{1/2} = O(1)` (`outerLIntegral_sqrt_sum_sq_le`).
 * `exists_weakConv_of_lipschitz_of_lindeberg`, `exists_weakConv_of_lipschitz_of_lindeberg_envelope`:
   Example 2.11.13 with the marginal hypothesis discharged by the Lindeberg–Feller theorem
-  (`Probability/LindebergFeller.lean`): Lindeberg condition on envelopes of the centred, resp.
+  (`Probability/LindebergFeller.lean`): Lindeberg condition on envelopes of the centered, resp.
   uncentred, processes plus convergence of covariances give Gaussian marginals
   `N(0, (K(tⱼ, tₗ))ⱼₗ)`. Non-vacuity: `exists_weakConv_unitInterval_lindeberg_example`.
 * `measure_sum_ne_sum_truncation_le`: the truncation reduction of Example 2.11.4 (p. 299).
@@ -108,7 +108,7 @@ section Symmetrization
 
 variable {𝒳 : Type*} [MeasurableSpace 𝒳] {m : ℕ} {ι : Type*}
 
-/-- `sup_{k ∈ ι} |∑ᵢ (gᵢ(xᵢ, k) − ∫ gᵢ(·, k) dPᵢ)|`: the supremum norm of the centred sum
+/-- `sup_{k ∈ ι} |∑ᵢ (gᵢ(xᵢ, k) − ∫ gᵢ(·, k) dPᵢ)|`: the supremum norm of the centered sum
 `∑ᵢ (Zᵢ − E Zᵢ)` of the processes `Zᵢ(k) = gᵢ(xᵢ, k)`. -/
 noncomputable def indepCenteredSup (P : Fin m → Measure 𝒳) (g : Fin m → 𝒳 → ι → ℝ)
     (x : Fin m → 𝒳) : ℝ≥0∞ :=
@@ -158,7 +158,7 @@ theorem indepDiffSup_comp_swapBySign (g : Fin m → 𝒳 → ι → ℝ) (e : Fi
   refine Finset.sum_congr rfl fun i _ => ?_
   by_cases h : e i <;> simp [h]
 
-/-- First step of the symmetrization (p. 172): for a fixed sample `x`, the centred supremum is
+/-- First step of the symmetrization (p. 172): for a fixed sample `x`, the centered supremum is
 at most the outer expectation over an independent copy `Y` of `sup_k |∑ (gᵢ(xᵢ) − gᵢ(Yᵢ))|`. -/
 theorem indepCenteredSup_le_outerLIntegral (P : Fin m → Measure 𝒳)
     [∀ i, IsProbabilityMeasure (P i)] {g : Fin m → 𝒳 → ι → ℝ}
@@ -512,7 +512,7 @@ variable {T : Type*} [PseudoMetricSpace T] {𝒳 : ℕ → Type*} [∀ n, Measur
   {m : ℕ → ℕ} {P : ∀ n, Fin (m n) → Measure (𝒳 n)} [∀ n i, IsProbabilityMeasure (P n i)]
   {Z : ∀ n, Fin (m n) → 𝒳 n → T → ℝ} {X : ∀ n, (Fin (m n) → 𝒳 n) → LInf T}
 
-/-- The event of the asymptotic equicontinuity condition lies in a level set of the centred
+/-- The event of the asymptotic equicontinuity condition lies in a level set of the centered
 pair supremum. -/
 theorem setOf_dist_lt_subset_indepCenteredSup {𝒳' : Type*} [MeasurableSpace 𝒳'] {k : ℕ}
     (Q : Fin k → Measure 𝒳') (W : Fin k → 𝒳' → T → ℝ)
@@ -538,7 +538,7 @@ theorem setOf_dist_lt_subset_indepCenteredSup {𝒳' : Type*} [MeasurableSpace �
 (2023), p. 297). For each `n`, let `Z_{n1}, …, Z_{n m_n}` be independent processes indexed by a
 semimetric space `(T, ρ)`, `Z_{ni}(t) = Z n i (x_i, t)` on the product space
 `(𝒳ₙ^{m_n}, ⊗ P_{ni})` (the book's convention, p. 296), with `Z_{ni}(·, t)` measurable and
-integrable, and let `Xₙ ∈ ℓ^∞(T)` be the centred sum `∑ᵢ (Z_{ni} − E Z_{ni})`. Assume the book's
+integrable, and let `Xₙ ∈ ℓ^∞(T)` be the centered sum `∑ᵢ (Z_{ni} − E Z_{ni})`. Assume the book's
 measurability hypothesis (p. 296, sign vectors in `{±1}^{m_n}`) and the random entropy condition
 in mean:
 for every `η > 0` there is `δ > 0` with `E* entropyModulus(Zₙ(x), δ) ≤ η` eventually.
@@ -651,7 +651,7 @@ p. 304), in mean form. Let `Z_{ni}` be independent processes with
 `|Z_{ni}(s) − Z_{ni}(t)| ≤ M_{ni} ρ(s, t)` for random variables `M_{ni} = M n i (xᵢ)`, assume
 `limsup E*(∑ᵢ M_{ni}²)^{1/2} < ∞` and `∫₀^{δ₀} ψ₂⁻¹(D(ε, T, ρ)) dε < ∞` for some `δ₀ > 0`, with
 the measurability and integrability conditions of `asymptoticallyEquicontinuous_of_entropyModulus`.
-Then the centred sums are asymptotically uniformly `ρ`-equicontinuous in probability.
+Then the centered sums are asymptotically uniformly `ρ`-equicontinuous in probability.
 
 The book assumes `∑ᵢ E M_{ni}² = O(1)`. By Jensen's inequality this implies the condition here
 (`outerLIntegral_sqrt_sum_sq_le`). The book also assumes the Lindeberg condition on the norms
@@ -955,9 +955,9 @@ theorem exists_weakConv_of_lipschitz_sq [Nonempty T]
 
 /-- **Example 2.11.13 with Gaussian marginals from the Lindeberg–Feller theorem**: the hypotheses of
 `exists_weakConv_of_lipschitz`, with the marginal hypothesis replaced by the book's route
-(p. 297): centred envelopes `F_{ni} ≥ |Z_{ni}(·, t) − E Z_{ni}(·, t)|` with `E F_{ni}² < ∞` and
+(p. 297): centered envelopes `F_{ni} ≥ |Z_{ni}(·, t) − E Z_{ni}(·, t)|` with `E F_{ni}² < ∞` and
 `∑ᵢ E F_{ni}² 1{F_{ni} > ε} → 0`, and convergence of the covariance functions to `K`. Then `Xₙ`
-converges weakly in `ℓ^∞(T)` to a tight Borel law whose marginals are the centred Gaussian laws
+converges weakly in `ℓ^∞(T)` to a tight Borel law whose marginals are the centered Gaussian laws
 `N(0, (K(tⱼ, tₗ))ⱼₗ)` (`weakConv_coordVec_multivariateGaussian_of_lindeberg`), with almost all
 paths uniformly `ρ`-continuous. Integrability of `Z_{ni}(·, t)` follows from the envelope. -/
 theorem exists_weakConv_of_lipschitz_of_lindeberg [Nonempty T]
@@ -1180,7 +1180,7 @@ theorem abs_mul_sub_mul_le_unit (a y : ℝ) (s t : Icc (0 : ℝ) 1) :
 
 /-- **Non-vacuity of `asymptoticallyEquicontinuous_of_lipschitz`** on `T = [0, 1]` with
 `ρ(s, t) = |s − t|`: for i.i.d. real `x₁, x₂, …` with law `Q` and `E x² < ∞` (e.g. Rademacher
-signs), the processes `Z_{ni}(x, t) = n^{-1/2} xᵢ t`, `i < n`, have centred sums
+signs), the processes `Z_{ni}(x, t) = n^{-1/2} xᵢ t`, `i < n`, have centered sums
 `Xₙ(t) = t n^{-1/2} ∑ᵢ (xᵢ − E x)`, which are asymptotically uniformly equicontinuous in
 probability. Here `M_{ni} = n^{-1/2} |xᵢ|`, `∑ᵢ E M_{ni}² = E x²`, and the entropy integral of
 `[0, 1]` is finite. -/
@@ -1275,8 +1275,8 @@ theorem exists_weakConv_unitInterval_example (Q : Measure ℝ) [IsProbabilityMea
 
 /-- **Non-vacuity of `exists_weakConv_of_lipschitz_of_lindeberg`** on `T = [0, 1]`: for i.i.d.
 real `x₁, x₂, …` with law `Q`, mean `a` and `σ² = E (x − a)² < ∞`, the processes
-`Z_{ni}(x, t) = n^{-1/2} xᵢ t` (`i < n`) have centred sums `Xₙ(t) = t n^{-1/2} ∑ᵢ (xᵢ − a)`.
-The centred envelopes `F_{ni} = n^{-1/2} |xᵢ − a|` satisfy the Lindeberg condition
+`Z_{ni}(x, t) = n^{-1/2} xᵢ t` (`i < n`) have centered sums `Xₙ(t) = t n^{-1/2} ∑ᵢ (xᵢ − a)`.
+The centered envelopes `F_{ni} = n^{-1/2} |xᵢ − a|` satisfy the Lindeberg condition
 (`tendsto_natCast_mul_integral_indicator_inv_sqrt_mul`) and the covariances are `s t σ²`, so
 `Xₙ` converges weakly in `ℓ^∞([0, 1])` to a tight law with marginals
 `N(0, (tⱼ tₗ σ²)ⱼₗ)`, the law of `t ↦ σ t ξ` with `ξ ~ N(0, 1)`. -/

@@ -7,7 +7,7 @@ import EmpiricalProcess.Symmetrization.SeparableVersions
 import EmpiricalProcess.Donsker.SeparableVersion
 import EmpiricalProcess.Donsker.Unions
 import EmpiricalProcess.Probability.ConverseCLT
-import EmpiricalProcess.Donsker.CharacterizationMore
+import EmpiricalProcess.Donsker.CharacterizationSufficiency
 import EmpiricalProcess.Donsker.SequentialDonsker
 
 /-!
@@ -74,7 +74,7 @@ event has small outer probability by Theorem 2.3.15
   sample from that of `φ∘𝓓` with the same bound on the discrepancies. Theorem 2.3.15 enters only
   through its first half (the discrepancies tend to zero). The library's
   `isDonsker_iff_of_isPointwiseSeparable` (Theorem 2.3.15 for `IsDonsker`) is not used: it needs
-  the version class to be pointwise centred bounded and its members measurable, which lifting
+  the version class to be pointwise centered bounded and its members measurable, which lifting
   versions need not be (they may be unbounded on a null set, and need not be measurable on a
   non-complete space).
 * **Liftings.** The existence of consistent liftings (Proposition 2.3.17, Talagrand 1982) is not
@@ -192,7 +192,7 @@ theorem IsConsistentLifting.isPointwiseSeparable_liftingVersion
 
 /-- **Real pointwise separable versions of Donsker classes** from a consistent lifting: a Donsker
 class of measurable functions with bounded means is separable in `L₂(P)` (its finite `L₂(P)`-nets)
-and pointwise bounded (pointwise centred boundedness and bounded means). -/
+and pointwise bounded (pointwise centered boundedness and bounded means). -/
 theorem IsConsistentLifting.isPointwiseSeparable_liftingVersion_of_isDonsker
     (hρ : IsConsistentLifting P ρ ρn) {𝓕 : Set (𝒳 → ℝ)} (hD : IsDonsker P 𝓕)
     (hm : ∀ f ∈ 𝓕, Measurable f) {M : ℝ} (hM : ∀ f ∈ 𝓕, |∫ x, f x ∂P| ≤ M) :
@@ -261,14 +261,14 @@ theorem abs_integral_le_toReal_eLpNorm_two {c : 𝒳 → ℝ} (hc : MemLp c 2 P)
   exact ENNReal.toReal_mono hc.eLpNorm_ne_top (eLpNorm_le_eLpNorm_of_exponent_le (by norm_num))
 
 omit [IsProbabilityMeasure P] in
-/-- Pointwise centred boundedness of `φ∘(𝓖₁, …, 𝓖ₖ)` from that of the `𝓖ₗ`, bounded means of the
+/-- Pointwise centered boundedness of `φ∘(𝓖₁, …, 𝓖ₖ)` from that of the `𝓖ₗ`, bounded means of the
 `𝓖ₗ` and bounded means of `φ∘𝓖`, under (2.10.7). -/
-theorem IsLipschitzComp.isPointwiseCentredBounded_compClass {K : ℝ} {φ : (ι → ℝ) → ℝ}
+theorem IsLipschitzComp.isPointwiseCenteredBounded_compClass {K : ℝ} {φ : (ι → ℝ) → ℝ}
     {𝓖 : ι → Set (𝒳 → ℝ)} (hφ : IsLipschitzComp K φ 𝓖)
-    (hB : ∀ l, IsPointwiseCentredBounded P (𝓖 l)) {M : ι → ℝ}
+    (hB : ∀ l, IsPointwiseCenteredBounded P (𝓖 l)) {M : ι → ℝ}
     (hM : ∀ l, ∀ f ∈ 𝓖 l, |∫ x, f x ∂P| ≤ M l) {f₀ : ι → 𝒳 → ℝ} (hf₀ : f₀ ∈ Set.pi univ 𝓖)
     {B : ℝ} (hBc : ∀ c ∈ compClass φ 𝓖, |∫ x, c x ∂P| ≤ B) :
-    IsPointwiseCentredBounded P (compClass φ 𝓖) := by
+    IsPointwiseCenteredBounded P (compClass φ 𝓖) := by
   intro z
   choose b hb using fun l => hB l z
   refine ⟨|φ (fun l => f₀ l z)| + √K * ∑ l, (b l + M l + |f₀ l z|) + B, ?_⟩
@@ -592,8 +592,8 @@ theorem isDonsker_compClass_of_isDonsker_of_versions {K : ℝ} {φ : (ι → ℝ
   obtain ⟨-, B, hB⟩ := hφ.memLp_and_exists_abs_integral_le hφm hm
     (fun l => (hD l).isDonskerL2' (hm l) (hM l)) hf₀ h0
   have hL := hφ.isDonskerL2_compClass_of_versions hφm hD hm hM hf₀ h0 hψ hsep
-  exact hL.isDonsker_of_pointwiseCentredBounded
-    (hφ.isPointwiseCentredBounded_compClass (fun l => (hD l).1) hM hf₀ hB)
+  exact hL.isDonsker_of_pointwiseCenteredBounded
+    (hφ.isPointwiseCenteredBounded_compClass (fun l => (hD l).1) hM hf₀ hB)
     (measurable_of_mem_compClass hφm hm)
 
 /-- **Theorem 2.10.8 for classes without measurability conditions** (van der Vaart and Wellner

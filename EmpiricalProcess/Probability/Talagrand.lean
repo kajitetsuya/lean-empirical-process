@@ -69,7 +69,7 @@ claimed `2E sup + 2Mt/√n + 2δ√t` when `t ≤ n/2`; when `t > n/2`, the dete
   of (2.15.9) and the `ψ` form of Theorem 2.15.5 are in `TalagrandForms`; Theorem 2.15.11 (lower
   tail, Klein–Rio) is in `KleinRio`; Problem 2.15.3 (in part, with `EntropyMethod`), Problems
   2.15.4, 2.15.10 and the special case for sums of nonnegative variables are in
-  `EntropyProblems`; Problem 2.15.1 (one-sided form) is in `BoundedDifferenceCover`;
+  `Probability.EntropyHerbst`; Problem 2.15.1 (one-sided form) is in `BoundedDifferenceCover`;
   Proposition 2.15.12, Problems 2.15.5 and 2.15.6, and Theorem 2.15.5 with its norm version are
   in `EntropyMethod` and `TalagrandProof`. Not formalized: Problem 2.15.3(ii) as an infimum
   with its attainment and the suprema in (i), (i′) over unbounded `U`, `V`; Problem 2.15.7

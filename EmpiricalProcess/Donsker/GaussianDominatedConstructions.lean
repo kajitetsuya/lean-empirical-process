@@ -14,7 +14,7 @@ Corollary 2.11.12 (van der Vaart and Wellner (2023), §2.11.2, pp. 302–303) in
 
 * `IsGaussianDominatedBy.mono`: a function bounded by a Gaussian-dominated function is
   Gaussian-dominated.
-* `isGaussianDominatedBy_of_process`: a centred Gaussian process whose standard deviation
+* `isGaussianDominatedBy_of_process`: a centered Gaussian process whose standard deviation
   semimetric `σ` is separable (a countable `σ`-dense set) and whose paths are almost surely
   bounded and uniformly `σ`-continuous makes every `d ≤ σ` Gaussian-dominated. Doob separability
   is derived from the uniform continuity of the paths.
@@ -47,7 +47,7 @@ theorem IsGaussianDominatedBy.mono {T : Type} {d d' : T → T → ℝ} (hd : IsG
   exact ⟨σ, Ω, inferInstance, P, inferInstance, G, hG, h0, hσ,
     fun s t => (h s t).trans (hdσ s t), hsep, hpath⟩
 
-/-- **Gaussian domination from a process with uniformly continuous paths.** Let `G` be a centred
+/-- **Gaussian domination from a process with uniformly continuous paths.** Let `G` be a centered
 Gaussian process on a probability space, with standard deviation semimetric
 `σ(s, t) = sd(G_s − G_t)`. Suppose that some countable set is `σ`-dense, and that almost every
 path is bounded and uniformly `σ`-continuous. Then every `d ≤ σ` is Gaussian-dominated

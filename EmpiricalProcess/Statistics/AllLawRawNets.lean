@@ -22,7 +22,7 @@ open scoped ENNReal NNReal
 private theorem exists_intrinsic_pseudoMetric {X T : Type*} [MeasurableSpace X]
     (Q : Measure X) [IsProbabilityMeasure Q] (f : T → X → ℝ)
     (hf : ∀ t, MemLp (f t) 2 Q) :
-    ∃ d : PseudoMetricSpace T, ∀ s t, d.dist s t = (centredL2Dist Q (f s) (f t)).toReal := by
+    ∃ d : PseudoMetricSpace T, ∀ s t, d.dist s t = (centeredL2Dist Q (f s) (f t)).toReal := by
   let u : T → X → ℝ := fun t x => f t x - ∫ y, f t y ∂Q
   have hu : ∀ t, MemLp (u t) 2 Q := fun t => (hf t).sub (memLp_const _)
   let v : T → Lp ℝ 2 Q := fun t => (hu t).toLp (u t)
@@ -84,7 +84,7 @@ private theorem exists_scalar_grid (C : ℝ) {r : ℝ} (hr : 0 < r) :
   obtain ⟨y, hy, hxy⟩ := mem_iUnion₂.1 (hcov hxc)
   exact ⟨y, hG.mem_toFinset.2 hy, by simpa only [Metric.mem_ball, Real.dist_eq] using hxy⟩
 
-private theorem uniform_nets_of_centred_and_means {I A : Type*}
+private theorem uniform_nets_of_centered_and_means {I A : Type*}
     (F : Set A) (ρ d : I → A → A → ℝ≥0∞) (m : I → A → ℝ) {C : ℝ}
     (hmean : ∀ i, ∀ a ∈ F, |m i a| ≤ C)
     (htri : ∀ i a b c, ρ i a c ≤ ρ i a b + ρ i c b)
@@ -174,11 +174,11 @@ theorem exists_raw_l2_nets_of_allLaw {G : Set (X → ℝ)}
     fun i _ c => posSemidef_of_covariance (fun f : G => hmem i f.1 f.2) c
   have hdist : ∀ i s t, (d i).dist s t ^ 2 ≤ Γ i s s - 2 * Γ i s t + Γ i t t := by
     intro i s t
-    rw [hd i s t, centredL2Dist_toReal_sq_eq_covariance (hmem i s.1 s.2) (hmem i t.1 t.2)]
+    rw [hd i s t, centeredL2Dist_toReal_sq_eq_covariance (hmem i s.1 s.2) (hmem i t.1 t.2)]
   have hn := nets_of_expected_norm d ν Γ hν hpsd hdist hCt hC
   have hi : ∀ r : ℝ, 0 < r → ∃ N : ℕ, ∀ i, ∃ S : Finset (X → ℝ), S.card ≤ N ∧
       (S : Set (X → ℝ)) ⊆ G ∧ ∀ f ∈ G, ∃ g ∈ S,
-        centredL2Dist (P i) f g < ENNReal.ofReal r := by
+        centeredL2Dist (P i) f g < ENNReal.ofReal r := by
     intro r hr
     obtain ⟨N, hN⟩ := hn r hr
     refine ⟨N, fun i => ?_⟩
@@ -191,16 +191,16 @@ theorem exists_raw_l2_nets_of_allLaw {G : Set (X → ℝ)}
       obtain ⟨g, hg, hfg⟩ := hS ⟨f, hf⟩
       refine ⟨g.1, Finset.mem_image.2 ⟨g, hg, rfl⟩, ?_⟩
       rw [hd i ⟨f, hf⟩ g] at hfg
-      rw [← ENNReal.ofReal_toReal (centredL2Dist_ne_top (hmem i f hf) (hmem i g.1 g.2))]
+      rw [← ENNReal.ofReal_toReal (centeredL2Dist_ne_top (hmem i f hf) (hmem i g.1 g.2))]
       exact (ENNReal.ofReal_lt_ofReal_iff hr).2 hfg
-  apply uniform_nets_of_centred_and_means (C := M) G (fun i => centredL2Dist (P i))
+  apply uniform_nets_of_centered_and_means (C := M) G (fun i => centeredL2Dist (P i))
     (fun i f g => eLpNorm (f - g) 2 (P i)) (fun i f => ∫ x, f x ∂P i)
   · intro i f hf
     simpa only [Real.norm_eq_abs, Measure.real, measure_univ, ENNReal.toReal_one, mul_one]
       using norm_integral_le_of_norm_le_const (μ := P i) (f := f) (C := M)
         (Eventually.of_forall fun x => by simpa only [Real.norm_eq_abs] using hGM f hf x)
-  · exact fun i f g h => centredL2Dist_triangle f g h
-  · exact fun i f g => eLpNorm_sub_le_centredL2Dist f g
+  · exact fun i f g h => centeredL2Dist_triangle f g h
+  · exact fun i f g => eLpNorm_sub_le_centeredL2Dist f g
   · exact hi
 
 end EmpiricalProcess

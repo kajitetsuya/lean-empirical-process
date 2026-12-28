@@ -36,7 +36,7 @@ From an explicit hypothesis:
   points has a k-fold union shattering a set of at least `c d k log₂ k` points. It assumes
   `UnionCoveringDesignsExist`: for all large `n`, some class on `n 2ⁿ` points has Properties 1–3
   of Eisenstat and Angluin (§4, p. 2). The paper proves this by a random construction (§5,
-  pp. 4–5), which is carried out by counting in `EmpiricalProcess.Literature.EisenstatAngluinDesign`
+  pp. 4–5), which is carried out by counting in `EmpiricalProcess.VC.CoveringDesign`
   (`unionCoveringDesignsExist`); the unconditional theorem is `exists_shatters_kUnion_ge_mul_logb`
   there. With the upper bound `vcDim_kUnion_le` this shows that the order `d k log k` is
   attained.
@@ -70,14 +70,14 @@ M. Csikós, N. H. Mustafa and A. Kupavskii (2019), *Tight lower bounds on the VC
 geometric set systems*, J. Mach. Learn. Res. 20, 1–8, Theorem 1, p. 3, give a non-probabilistic
 lower bound `Ω(d k log k)` for half-spaces in `ℝ^d` (`d ≥ 4`), resting on a lemma on axis-parallel
 boxes of Kupavskii et al. (2016, Lemma 2) used in a stronger form than stated there. It is
-proved in `EmpiricalProcess.Literature.CsikosMustafaKupavskii`, conditional on that lemma
-(`KupavskiiBoxLemma`).
+proved in `EmpiricalProcess.VC.UnionDimension`, conditional on that lemma
+(`BoxHittingBound`).
 
 Elsewhere in the library: the random construction of §5 of Eisenstat and Angluin, which
 removes the hypothesis `UnionCoveringDesignsExist`, is in
-`EmpiricalProcess.Literature.EisenstatAngluinDesign`;
+`EmpiricalProcess.VC.CoveringDesign`;
 the bound of van der Vaart and Wellner (2023), Problem 2.6.23, p. 221, with its constants, is in
-`EmpiricalProcess.Literature.VCFamilyUnionBound`.
+`EmpiricalProcess.VC.FamilyUnionBound`.
 -/
 
 namespace EmpiricalProcess
@@ -589,7 +589,7 @@ random construction: `C` is the union of the subsingletons and, for `b = 1, …,
 `t = 2^{(2+o(1))n}` independent uniformly random `⌈n/b⌉`-point sets; Property 2 fails with
 probability at most `⌈log₂ n⌉ e^{-n}` and Property 3 with probability `2^{-(1-o(1))n}`. In this
 file it enters only as a hypothesis; it is proved, by counting, as `unionCoveringDesignsExist` in
-`EmpiricalProcess.Literature.EisenstatAngluinDesign`. -/
+`EmpiricalProcess.VC.CoveringDesign`. -/
 def UnionCoveringDesignsExist : Prop :=
   ∃ n₀ : ℕ, ∀ n ≥ n₀, ∃ C : Set (Set (Fin (n * 2 ^ n))), IsUnionCoveringDesign n C
 
@@ -625,7 +625,7 @@ on `n 2ⁿ` points (Lemmas 2–3) tagged `⌊d / 5⌋` times (Lemma 4); for smal
 subsingletons of a point tagged `⌊d / 5⌋` times. The constant is `c = 1 / (120 K²)`.
 
 Non-vacuity: the hypothesis holds; it is `unionCoveringDesignsExist` in
-`EmpiricalProcess.Literature.EisenstatAngluinDesign`, where the unconditional form is
+`EmpiricalProcess.VC.CoveringDesign`, where the unconditional form is
 `exists_shatters_kUnion_ge_mul_logb`. The conclusion is nontrivial, since `c d k log₂ k > 0` for
 `k ≥ 2`. -/
 theorem exists_shatters_kUnion_ge_mul_log (H : UnionCoveringDesignsExist) :

@@ -211,7 +211,7 @@ indexed by a totally bounded semimetric space `(T, ρ)` with `σ_{P₀}(f_s − 
 * (C), the covariances `Pₙ f_s f_t − Pₙ f_s Pₙ f_t` converge to `P₀ f_s f_t − P₀ f_s P₀ f_t`;
 * the uniform entropy condition `J(τ, 𝓕 | F) → 0` as `τ ↓ 0`, and the library's measurability
   conditions (pointwise separability, measurable symmetrized suprema).
-Then `𝔾_{n,Pₙ} ⇝ 𝔾_{P₀}` in `ℓ^∞(T)`: the limit is a tight Borel law with the centred Gaussian
+Then `𝔾_{n,Pₙ} ⇝ 𝔾_{P₀}` in `ℓ^∞(T)`: the limit is a tight Borel law with the centered Gaussian
 marginals of covariance `P₀ f_s f_t − P₀ f_s P₀ f_t`, and almost all of its paths are uniformly
 `ρ`-continuous.
 
@@ -625,7 +625,7 @@ theorem eLpNorm_const_four_le (μ : Measure ℝ) [IsProbabilityMeasure μ] :
 `P₀ = (δ₁ + δ₃)/2`, and `f_t = t · max(0, min(·, 4))` for `t ∈ T = {0, 1} ⊂ ℝ`, with envelope
 `4`. All hypotheses hold, including (2.8.5), the constant `f_0 = 0` and (M), which holds
 because `T` is discrete (`ρ(s, t) < 1/2` forces `s = t`), and
-`𝔾_{n,Pₙ} ⇝` a law with centred Gaussian marginals of covariance `(s, t) ↦ s t`, which is
+`𝔾_{n,Pₙ} ⇝` a law with centered Gaussian marginals of covariance `(s, t) ↦ s t`, which is
 nondegenerate at `t = 1`. When `mₙ ↛ 0` the `L₂` form of (2.8.5) fails
 (`not_tendsto_sq_semimetric_uniformPair`). -/
 theorem exists_weakConv_seqLaws_sd_uniformPair_example {m : ℕ → ℝ} (hm : ∀ n, |m n| ≤ 1)

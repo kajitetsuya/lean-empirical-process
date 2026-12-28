@@ -4,7 +4,7 @@ SPDX-License-Identifier: Apache-2.0
 -/
 import EmpiricalProcess.Probability.FellerConverse
 import EmpiricalProcess.Statistics.DeficientBootstrap
-import EmpiricalProcess.Statistics.RankCLTBook
+import EmpiricalProcess.Statistics.RankCLTDistributionFunction
 
 /-!
 # The rank central limit theorem: the "only if" direction
@@ -31,7 +31,7 @@ equivalence.
   For `∑ a = 0`, nondecreasing `c` with `|c| ≤ M` and `N ≥ 2`,
   `E (S − T)² ≤ 8 M ∑ a² (∑ c²)^{1/2}/(N − 1)`, where `S = ∑ᵢ aᵢ c(σ i)` and
   `T = ∑ᵢ aᵢ c(J i)` is a sum of independent terms. Relative to `var S` the bound is
-  `8 M/(∑ c²)^{1/2}` for centred `c`, which tends to zero under the Noether condition.
+  `8 M/(∑ c²)^{1/2}` for centered `c`, which tends to zero under the Noether condition.
   The proof combines an exchangeability step (`sum_sum_sq_rankStat_sub_le`), the layer
   decomposition of a monotone vector into crossings (`hajekCross`), the binomial
   variance of the number of crossings at each level (`sum_sum_sum_abs_hajekCross_le`), and a
@@ -435,7 +435,7 @@ private theorem sum_fin_ite_lt_val (hk : k < N) :
   push_cast
   ring
 
-/-- The number of crossings at level `k` is `|∑ᵢ u(J i)|` with the centred indicator
+/-- The number of crossings at level `k` is `|∑ᵢ u(J i)|` with the centered indicator
 `u(x) = 1{k < x} − (N − 1 − k)/N`. -/
 theorem sum_abs_hajekCross (hk : k < N) (J : Fin N → Fin N) (τ : Equiv.Perm (Fin N)) :
     ∑ i, |hajekCross J τ k i| = |∑ i, ((if k < (J i : ℕ) then (1 : ℝ) else 0) -
@@ -871,7 +871,7 @@ theorem norm_rankCharFun_sub_prod_le (hN : 0 < N) (a c : Fin N → ℝ) (s : ℝ
         congr 1
         exact Finset.sum_congr rfl fun w _ => by ring
 
-/-- **The characteristic-function form of Hájek's projection**: for `N ≥ 2`, centred `a`,
+/-- **The characteristic-function form of Hájek's projection**: for `N ≥ 2`, centered `a`,
 nondecreasing `c` with `|c x| ≤ η (∑ c²)^{1/2}` and `A² = ∑ a² > 0`, `B² = ∑ c² > 0`, the
 characteristic function of `√(N − 1) S/(A B)` at `t` differs from
 `∏ᵢ N⁻¹ ∑ⱼ exp(i t √(N − 1) aᵢ cⱼ/(A B))` by at most `|t| √(8 η)`. -/
@@ -958,15 +958,15 @@ theorem rankLindeberg_term_le_two_mul_indicator {N : ℕ} (hN : 2 ≤ N) {P : �
 
 private theorem rank_projection_char_limit {ι : Type*} {l : Filter ι}
     {N : ι → ℕ} (hN : Tendsto N l atTop) (a b : ∀ n, Fin (N n) → ℝ)
-    (hA : ∀ᶠ n in l, 0 < ∑ i, centredScores (a n) i ^ 2)
-    (hB : ∀ᶠ n in l, 0 < ∑ i, centredScores (b n) i ^ 2)
+    (hA : ∀ᶠ n in l, 0 < ∑ i, centeredScores (a n) i ^ 2)
+    (hB : ∀ᶠ n in l, 0 < ∑ i, centeredScores (b n) i ^ 2)
     (hNb : ∀ δ > 0, ∀ᶠ n in l, ∀ i,
-      centredScores (b n) i ^ 2 ≤ δ * ∑ j, centredScores (b n) j ^ 2)
+      centeredScores (b n) i ^ 2 ≤ δ * ∑ j, centeredScores (b n) j ^ 2)
     (hconv : Tendsto (β := ProbabilityMeasure ℝ)
       (fun n => ⟨rankStdLaw (a n) (b n), inferInstance⟩) l
       (𝓝 ⟨gaussianReal 0 1, inferInstance⟩)) :
-    let a' : ∀ n, Fin (N n) → ℝ := fun n => centredScores (a n)
-    let cb : ∀ n, Fin (N n) → ℝ := fun n => centredScores (b n)
+    let a' : ∀ n, Fin (N n) → ℝ := fun n => centeredScores (a n)
+    let cb : ∀ n, Fin (N n) → ℝ := fun n => centeredScores (b n)
     let c : ∀ n, Fin (N n) → ℝ := fun n => cb n ∘ Tuple.sort (cb n)
     let A2 : ι → ℝ := fun n => ∑ i, a' n i ^ 2
     let B2 : ι → ℝ := fun n => ∑ i, c n i ^ 2
@@ -974,15 +974,15 @@ private theorem rank_projection_char_limit {ι : Type*} {l : Filter ι}
     exp (((t * √((N n : ℝ) - 1) / √(A2 n * B2 n) * (a' n i * c n j)) : ℝ) * I))
     ∀ t, Tendsto (fun n => φ n t) l (𝓝 (Real.exp (-(t ^ 2 / 2)) : ℂ)) := by
   dsimp only
-  set a' : ∀ n, Fin (N n) → ℝ := fun n => centredScores (a n) with ha'
-  set cb : ∀ n, Fin (N n) → ℝ := fun n => centredScores (b n) with hcb
+  set a' : ∀ n, Fin (N n) → ℝ := fun n => centeredScores (a n) with ha'
+  set cb : ∀ n, Fin (N n) → ℝ := fun n => centeredScores (b n) with hcb
   set c : ∀ n, Fin (N n) → ℝ := fun n => cb n ∘ Tuple.sort (cb n) with hc
   have hcmono : ∀ n, Monotone (c n) := fun n => Tuple.monotone_sort (cb n)
-  have hsum_a : ∀ n, ∑ i, a' n i = 0 := fun n => sum_centredScores _
+  have hsum_a : ∀ n, ∑ i, a' n i = 0 := fun n => sum_centeredScores _
   have hsum_c : ∀ n, ∑ i, c n i = 0 := fun n => by
     simp only [hc, Function.comp_apply]
     rw [Equiv.sum_comp (Tuple.sort (cb n)) (cb n)]
-    exact sum_centredScores _
+    exact sum_centeredScores _
   have hsq_c : ∀ n, ∑ i, c n i ^ 2 = ∑ i, cb n i ^ 2 := fun n =>
     Equiv.sum_comp (Tuple.sort (cb n)) (fun i => cb n i ^ 2)
   set A2 : ι → ℝ := fun n => ∑ i, a' n i ^ 2 with hA2
@@ -1065,26 +1065,26 @@ uniformly negligible by the Noether condition on `a`, and Feller's converse
 which dominates the book's ratio (`rankLindeberg_term_le_two_mul_indicator`). -/
 theorem tendsto_rankLindebergRatio_of_tendsto_rankStdLaw {ι : Type*} {l : Filter ι}
     {N : ι → ℕ} (hN : Tendsto N l atTop) (a b : ∀ n, Fin (N n) → ℝ)
-    (hA : ∀ᶠ n in l, 0 < ∑ i, centredScores (a n) i ^ 2)
-    (hB : ∀ᶠ n in l, 0 < ∑ i, centredScores (b n) i ^ 2)
+    (hA : ∀ᶠ n in l, 0 < ∑ i, centeredScores (a n) i ^ 2)
+    (hB : ∀ᶠ n in l, 0 < ∑ i, centeredScores (b n) i ^ 2)
     (hNa : ∀ δ > 0, ∀ᶠ n in l, ∀ i,
-      centredScores (a n) i ^ 2 ≤ δ * ∑ j, centredScores (a n) j ^ 2)
+      centeredScores (a n) i ^ 2 ≤ δ * ∑ j, centeredScores (a n) j ^ 2)
     (hNb : ∀ δ > 0, ∀ᶠ n in l, ∀ i,
-      centredScores (b n) i ^ 2 ≤ δ * ∑ j, centredScores (b n) j ^ 2)
+      centeredScores (b n) i ^ 2 ≤ δ * ∑ j, centeredScores (b n) j ^ 2)
     (hconv : Tendsto (β := ProbabilityMeasure ℝ)
       (fun n => ⟨rankStdLaw (a n) (b n), inferInstance⟩) l
       (𝓝 ⟨gaussianReal 0 1, inferInstance⟩)) {ε : ℝ} (hε : 0 < ε) :
-    Tendsto (fun n => rankLindebergRatio (centredScores (a n)) (centredScores (b n)) ε) l
+    Tendsto (fun n => rankLindebergRatio (centeredScores (a n)) (centeredScores (b n)) ε) l
       (𝓝 0) := by
-  set a' : ∀ n, Fin (N n) → ℝ := fun n => centredScores (a n) with ha'
-  set cb : ∀ n, Fin (N n) → ℝ := fun n => centredScores (b n) with hcb
+  set a' : ∀ n, Fin (N n) → ℝ := fun n => centeredScores (a n) with ha'
+  set cb : ∀ n, Fin (N n) → ℝ := fun n => centeredScores (b n) with hcb
   set c : ∀ n, Fin (N n) → ℝ := fun n => cb n ∘ Tuple.sort (cb n) with hc
   have hcmono : ∀ n, Monotone (c n) := fun n => Tuple.monotone_sort (cb n)
-  have hsum_a : ∀ n, ∑ i, a' n i = 0 := fun n => sum_centredScores _
+  have hsum_a : ∀ n, ∑ i, a' n i = 0 := fun n => sum_centeredScores _
   have hsum_c : ∀ n, ∑ i, c n i = 0 := fun n => by
     simp only [hc, Function.comp_apply]
     rw [Equiv.sum_comp (Tuple.sort (cb n)) (cb n)]
-    exact sum_centredScores _
+    exact sum_centeredScores _
   have hsq_c : ∀ n, ∑ i, c n i ^ 2 = ∑ i, cb n i ^ 2 := fun n =>
     Equiv.sum_comp (Tuple.sort (cb n)) (fun i => cb n i ^ 2)
   set A2 : ι → ℝ := fun n => ∑ i, a' n i ^ 2 with hA2
@@ -1201,7 +1201,7 @@ theorem tendsto_rankLindebergRatio_of_tendsto_rankStdLaw {ι : Type*} {l : Filte
     (by simpa using hFeller.const_mul 2)
   filter_upwards [hA, hB', hN.eventually_ge_atTop 2] with n hnA hnB hn2
   have hPpos : 0 < A2 n * B2 n := mul_pos hnA hnB
-  rw [show rankLindebergRatio (centredScores (a n)) (centredScores (b n)) ε =
+  rw [show rankLindebergRatio (centeredScores (a n)) (centeredScores (b n)) ε =
       rankLindebergRatio (a' n) (c n) ε by rw [hc, rankLindebergRatio_comp_perm]]
   calc rankLindebergRatio (a' n) (c n) ε
       = ∑ i, ∑ j, (if ε * √((∑ l, a' n l ^ 2) * ∑ l, c n l ^ 2) <
@@ -1238,16 +1238,16 @@ The Noether conditions are used only for the "only if" direction
 (`tendsto_rankStdLaw_of_lindeberg`) holds without them. -/
 theorem tendsto_rankStdLaw_iff_lindeberg {ι : Type*} {l : Filter ι} [l.IsCountablyGenerated]
     {N : ι → ℕ} (hN : Tendsto N l atTop) (a b : ∀ n, Fin (N n) → ℝ)
-    (hA : ∀ᶠ n in l, 0 < ∑ i, centredScores (a n) i ^ 2)
-    (hB : ∀ᶠ n in l, 0 < ∑ i, centredScores (b n) i ^ 2)
+    (hA : ∀ᶠ n in l, 0 < ∑ i, centeredScores (a n) i ^ 2)
+    (hB : ∀ᶠ n in l, 0 < ∑ i, centeredScores (b n) i ^ 2)
     (hNa : ∀ δ > 0, ∀ᶠ n in l, ∀ i,
-      centredScores (a n) i ^ 2 ≤ δ * ∑ j, centredScores (a n) j ^ 2)
+      centeredScores (a n) i ^ 2 ≤ δ * ∑ j, centeredScores (a n) j ^ 2)
     (hNb : ∀ δ > 0, ∀ᶠ n in l, ∀ i,
-      centredScores (b n) i ^ 2 ≤ δ * ∑ j, centredScores (b n) j ^ 2) :
+      centeredScores (b n) i ^ 2 ≤ δ * ∑ j, centeredScores (b n) j ^ 2) :
     Tendsto (β := ProbabilityMeasure ℝ) (fun n => ⟨rankStdLaw (a n) (b n), inferInstance⟩)
         l (𝓝 ⟨gaussianReal 0 1, inferInstance⟩) ↔
-      ∀ ε > 0, Tendsto (fun n => rankLindebergRatio (centredScores (a n))
-        (centredScores (b n)) ε) l (𝓝 0) :=
+      ∀ ε > 0, Tendsto (fun n => rankLindebergRatio (centeredScores (a n))
+        (centeredScores (b n)) ε) l (𝓝 0) :=
   ⟨fun h _ hε => tendsto_rankLindebergRatio_of_tendsto_rankStdLaw hN a b hA hB hNa hNb h hε,
     tendsto_rankStdLaw_of_lindeberg hN a b hA hB⟩
 
@@ -1258,14 +1258,14 @@ section ConverseExample
 /-- **Non-vacuity of the "only if" direction**: for the uncentred scores `aᵢ = 1 + sᵢ`,
 `bᵢ = sᵢ` with `s = (1, …, 1, −1, …, −1)` on `2k` positions, every hypothesis of
 `tendsto_rankLindebergRatio_of_tendsto_rankStdLaw` is discharged (the Noether conditions hold
-since all centred scores have modulus one, and asymptotic normality is
+since all centered scores have modulus one, and asymptotic normality is
 `tendsto_rankStdLaw_shiftedSigns`), and the theorem returns the Lindeberg condition. -/
 theorem tendsto_rankLindebergRatio_shiftedSigns_of_converse {ε : ℝ} (hε : 0 < ε) :
     Tendsto (fun k => rankLindebergRatio
-      (centredScores (N := k + k) (fun i => twoSampleSigns k i + 1))
-      (centredScores (twoSampleSigns k)) ε) atTop (𝓝 0) := by
-  have hb : ∀ k, centredScores (twoSampleSigns k) = twoSampleSigns k := fun k => by
-    simpa using centredScores_twoSampleSigns_add k 0
+      (centeredScores (N := k + k) (fun i => twoSampleSigns k i + 1))
+      (centeredScores (twoSampleSigns k)) ε) atTop (𝓝 0) := by
+  have hb : ∀ k, centeredScores (twoSampleSigns k) = twoSampleSigns k := fun k => by
+    simpa using centeredScores_twoSampleSigns_add k 0
   have hpos : ∀ᶠ k : ℕ in atTop, 0 < ∑ i, twoSampleSigns k i ^ 2 := by
     filter_upwards [eventually_ge_atTop 1] with k hk
     rw [sum_twoSampleSigns_sq]
@@ -1285,9 +1285,9 @@ theorem tendsto_rankLindebergRatio_shiftedSigns_of_converse {ε : ℝ} (hε : 0 
   refine tendsto_rankLindebergRatio_of_tendsto_rankStdLaw (N := fun k => k + k)
     tendsto_add_self_atTop (fun k => fun i => twoSampleSigns k i + 1) twoSampleSigns ?_ ?_ ?_ ?_
     tendsto_rankStdLaw_shiftedSigns hε
-  · simpa only [centredScores_twoSampleSigns_add] using hpos
+  · simpa only [centeredScores_twoSampleSigns_add] using hpos
   · simpa only [hb] using hpos
-  · simpa only [centredScores_twoSampleSigns_add] using hnoe
+  · simpa only [centeredScores_twoSampleSigns_add] using hnoe
   · simpa only [hb] using hnoe
 
 end ConverseExample
@@ -1312,23 +1312,23 @@ theorem sum_blockScores (k : ℕ) : ∑ i, blockScores k i = k := by
     · exact fun h => ⟨lt_of_lt_of_le h (Nat.le_mul_self k), h⟩
   rw [hfil, Finset.card_range]
 
-theorem centredScores_blockScores {k : ℕ} (hk : 1 ≤ k) (i : Fin (k * k)) :
-    centredScores (blockScores k) i = (if (i : ℕ) < k then 1 else 0) - 1 / k := by
+theorem centeredScores_blockScores {k : ℕ} (hk : 1 ≤ k) (i : Fin (k * k)) :
+    centeredScores (blockScores k) i = (if (i : ℕ) < k then 1 else 0) - 1 / k := by
   have hk0 : (k : ℝ) ≠ 0 := by exact_mod_cast (by omega : k ≠ 0)
-  simp only [centredScores, scoreMean]
+  simp only [centeredScores, scoreMean]
   rw [sum_blockScores]
   simp only [blockScores]
   congr 1
   push_cast
   field_simp
 
-theorem sum_centredScores_blockScores_sq {k : ℕ} (hk : 1 ≤ k) :
-    ∑ i, centredScores (blockScores k) i ^ 2 = (k : ℝ) - 1 := by
+theorem sum_centeredScores_blockScores_sq {k : ℕ} (hk : 1 ≤ k) :
+    ∑ i, centeredScores (blockScores k) i ^ 2 = (k : ℝ) - 1 := by
   have hk0 : (k : ℝ) ≠ 0 := by exact_mod_cast (by omega : k ≠ 0)
-  have e : ∀ i : Fin (k * k), centredScores (blockScores k) i ^ 2 =
+  have e : ∀ i : Fin (k * k), centeredScores (blockScores k) i ^ 2 =
       blockScores k i * (1 - 2 / k) + 1 / ((k : ℝ) * k) := by
     intro i
-    rw [centredScores_blockScores hk, blockScores]
+    rw [centeredScores_blockScores hk, blockScores]
     split_ifs <;> field_simp <;> ring
   simp only [e, Finset.sum_add_distrib, ← Finset.sum_mul, sum_blockScores, Finset.sum_const,
     Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
@@ -1339,13 +1339,13 @@ theorem sum_centredScores_blockScores_sq {k : ℕ} (hk : 1 ≤ k) :
 /-- The Lindeberg ratio of the block scores stays at least `1/4` (for `ε = 1/4`, `k ≥ 2`):
 the `k²` pairs inside the block each carry the large product `(1 − 1/k)²`. -/
 theorem quarter_le_rankLindebergRatio_blockScores {k : ℕ} (hk : 2 ≤ k) :
-    1 / 4 ≤ rankLindebergRatio (centredScores (blockScores k))
-      (centredScores (blockScores k)) (1 / 4) := by
+    1 / 4 ≤ rankLindebergRatio (centeredScores (blockScores k))
+      (centeredScores (blockScores k)) (1 / 4) := by
   have hk1 : 1 ≤ k := by omega
   have hkr : (2 : ℝ) ≤ k := by exact_mod_cast hk
   have hk0 : (k : ℝ) ≠ 0 := by positivity
-  set x := centredScores (blockScores k) with hx
-  have hA := sum_centredScores_blockScores_sq hk1
+  set x := centeredScores (blockScores k) with hx
+  have hA := sum_centeredScores_blockScores_sq hk1
   rw [← hx] at hA
   set S : Finset (Fin (k * k)) := Finset.univ.filter fun i => (i : ℕ) < k with hS
   have hcardS : S.card = k := by
@@ -1354,7 +1354,7 @@ theorem quarter_le_rankLindebergRatio_blockScores {k : ℕ} (hk : 2 ≤ k) :
     rw [Finset.sum_boole] at h
     exact_mod_cast h
   have hxS : ∀ i ∈ S, x i = 1 - 1 / k := fun i hi => by
-    rw [hx, centredScores_blockScores hk1]
+    rw [hx, centeredScores_blockScores hk1]
     simp only [(Finset.mem_filter.1 hi).2, ↓reduceIte]
   have hsq : √(((k : ℝ) - 1) * ((k : ℝ) - 1)) = k - 1 := Real.sqrt_mul_self (by linarith)
   have hkk : √((k * k : ℕ) : ℝ) = k := by push_cast; exact Real.sqrt_mul_self (by positivity)
@@ -1410,17 +1410,17 @@ theorem not_tendsto_rankStdLaw_blockScores :
     ¬ Tendsto (β := ProbabilityMeasure ℝ) (fun k => ⟨rankStdLaw (N := k * k) (blockScores k)
       (blockScores k), inferInstance⟩) atTop (𝓝 ⟨gaussianReal 0 1, inferInstance⟩) := by
   intro h
-  have hpos : ∀ᶠ k : ℕ in atTop, 0 < ∑ i, centredScores (blockScores k) i ^ 2 := by
+  have hpos : ∀ᶠ k : ℕ in atTop, 0 < ∑ i, centeredScores (blockScores k) i ^ 2 := by
     filter_upwards [eventually_ge_atTop 2] with k hk
-    rw [sum_centredScores_blockScores_sq (by omega)]
+    rw [sum_centeredScores_blockScores_sq (by omega)]
     have : (2 : ℝ) ≤ k := by exact_mod_cast hk
     linarith
   have hnoe : ∀ δ > 0, ∀ᶠ k : ℕ in atTop, ∀ i,
-      centredScores (blockScores k) i ^ 2 ≤ δ * ∑ j, centredScores (blockScores k) j ^ 2 := by
+      centeredScores (blockScores k) i ^ 2 ≤ δ * ∑ j, centeredScores (blockScores k) j ^ 2 := by
     intro δ hδ
     obtain ⟨m, hm⟩ := exists_nat_gt (δ⁻¹ + 1)
     filter_upwards [eventually_ge_atTop m, eventually_ge_atTop 2] with k hk hk2 i
-    rw [sum_centredScores_blockScores_sq (by omega), centredScores_blockScores (by omega)]
+    rw [sum_centeredScores_blockScores_sq (by omega), centeredScores_blockScores (by omega)]
     have hkr : (2 : ℝ) ≤ k := by exact_mod_cast hk2
     have hk' : δ⁻¹ + 1 < (k : ℝ) := hm.trans_le (by exact_mod_cast hk)
     have h1 : 1 ≤ δ * ((k : ℝ) - 1) := by
@@ -1434,8 +1434,8 @@ theorem not_tendsto_rankStdLaw_blockScores :
   have hL := tendsto_rankLindebergRatio_of_tendsto_rankStdLaw (N := fun k => k * k)
     (tendsto_atTop_mono (fun k => Nat.le_mul_self k) tendsto_id) blockScores blockScores
     hpos hpos hnoe hnoe h (by norm_num : (0 : ℝ) < 1 / 4)
-  have hge : ∀ᶠ k : ℕ in atTop, 1 / 4 ≤ rankLindebergRatio (centredScores (blockScores k))
-      (centredScores (blockScores k)) (1 / 4) := by
+  have hge : ∀ᶠ k : ℕ in atTop, 1 / 4 ≤ rankLindebergRatio (centeredScores (blockScores k))
+      (centeredScores (blockScores k)) (1 / 4) := by
     filter_upwards [eventually_ge_atTop 2] with k hk
     exact quarter_le_rankLindebergRatio_blockScores hk
   have := ge_of_tendsto hL hge

@@ -3,7 +3,7 @@ Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
 import EmpiricalProcess.Bootstrap.MultiplierAlmostSure
-import EmpiricalProcess.Bootstrap.DonskerBookFinite
+import EmpiricalProcess.Bootstrap.DonskerFiniteEnvelopeIff
 import EmpiricalProcess.Donsker.GlivenkoCantelliEnvelope
 import EmpiricalProcess.Donsker.CharacterizationMeanPointwise
 
@@ -16,14 +16,14 @@ Page numbers are printed pages.
 
 ## Method (the book's)
 
-Write `Zᵢ = δ_{Xᵢ} − P` and `c(x) = ‖f(x) − Pf‖_𝓕` (`centredSup`).
+Write `Zᵢ = δ_{Xᵢ} − P` and `c(x) = ‖f(x) − Pf‖_𝓕` (`centeredSup`).
 
 1. `L(‖z‖ > t) ≤ ν(‖z‖ > t − 1) + d_BL(L, ν)` for laws `L`, `ν` on `ℓ^∞(𝓕)`
    (`measureReal_lt_norm_le_add_dBL`; the book uses Lipschitz approximations of the indicator
    and the portmanteau theorem).
 2. `ξₙ Zₙ = √(n+1) 𝔾'ₙ₊₁ − √n 𝔾'ₙ`, so
    `P_ξ(|ξₙ| c(Xₙ) > 2t √(n+1)) ≤ P_ξ(‖𝔾'ₙ₊₁‖ > t) + P_ξ(‖𝔾'ₙ‖ > t)`
-   (`measure_lt_enorm_mul_centredSup_le`).
+   (`measure_lt_enorm_mul_centeredSup_le`).
 3. Under the first clause of (ii), almost surely the right side is eventually below
    `P(ξ ≠ 0)/2` for a fixed large `t`, hence `c(Xₙ) < M √(n+1)` eventually for a fixed `M`.
 4. The second Borel–Cantelli lemma and `V ≤ 1 + ∑ₙ 1{V ≥ n + 1}` give `P c² < ∞`
@@ -31,10 +31,10 @@ Write `Zᵢ = δ_{Xᵢ} − P` and `c(x) = ‖f(x) − Pf‖_𝓕` (`centredSup`
 
 ## Main results
 
-* `lintegral_centredSup_sq_ne_top_of_ae_tendsto_dBL_multCondLaw`,
-  `lintegral_centredSup_sq_ne_top_of_prodCondWeakConvOuterAS`: **Theorem 2.9.7, (ii) ⇒ (i),
+* `lintegral_centeredSup_sq_ne_top_of_ae_tendsto_dBL_multCondLaw`,
+  `lintegral_centeredSup_sq_ne_top_of_prodCondWeakConvOuterAS`: **Theorem 2.9.7, (ii) ⇒ (i),
   the envelope condition** `P‖f − Pf‖²_𝓕 < ∞`.
-* `isDonsker_and_lintegral_centredSup_sq_iff_exists_prodCondWeakConvOuterAS`:
+* `isDonsker_and_lintegral_centeredSup_sq_iff_exists_prodCondWeakConvOuterAS`:
   **Theorem 2.9.7**, both directions.
 * `isDonsker_and_exists_prodCondWeakConvOuterAS_ratHalfLine`: non-vacuity (rational half-line
   indicators, any `P` on `ℝ`, envelope `1`, Rademacher multipliers; both sides hold).
@@ -52,12 +52,12 @@ as `t → ∞`, and choosing `t` with it below `P(ξ ≠ 0)/2` (step 3); this is
 
 * Pointwise measurability (Example 2.3.4, p. 174) and an integrable envelope `H` (which places
   the process in `ℓ^∞(𝓕)`; under the Donsker property one exists whenever a finite envelope
-  does, `IsDonsker.exists_integrable_envelope_of_envelope`) are assumed. The centred supremum is
+  does, `IsDonsker.exists_integrable_envelope_of_envelope`) are assumed. The centered supremum is
   then measurable, so the book's `P*` is an ordinary integral.
 * The envelope part uses only the first clause of (ii), only `P(ξ ≠ 0) > 0` of the multipliers,
   and any limit law `ν`.
 * The Donsker part of (ii) ⇒ (i) is the in-probability converse (Theorem 2.9.6,
-  `isDonsker_iff_exists_prodCondWeakConvOuterProb_multProcCentredLInf_of_integrable`), reached
+  `isDonsker_iff_exists_prodCondWeakConvOuterProb_multProcCenteredLInf_of_integrable`), reached
   through `ProdCondWeakConvOuterAS.prodCondWeakConvOuterProb`, as in the book.
 -/
 
@@ -127,11 +127,11 @@ section Increment
 variable {𝒳 : Type*} [MeasurableSpace 𝒳] {P : Measure 𝒳} {𝓕 : Set (𝒳 → ℝ)} {H : 𝒳 → ℝ}
 
 /-- `√n 𝔾'ₙ f = ∑ᵢ ξᵢ (f(xᵢ) − Pf)`. -/
-theorem sqrt_mul_multProcCentredLInf_apply (hHi : Integrable H P)
+theorem sqrt_mul_multProcCenteredLInf_apply (hHi : Integrable H P)
     (hH : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ H z) {n : ℕ} (ξ : Fin n → ℝ) (x : Fin n → 𝒳) (f : 𝓕) :
-    √(n : ℝ) * multProcCentredLInf P hHi hH (fun i => (ξ i, x i)) f =
+    √(n : ℝ) * multProcCenteredLInf P hHi hH (fun i => (ξ i, x i)) f =
       ∑ i, ξ i * ((f : 𝒳 → ℝ) (x i) - ∫ y, (f : 𝒳 → ℝ) y ∂P) := by
-  rw [multProcCentredLInf_apply]
+  rw [multProcCenteredLInf_apply]
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · simp
   rw [← mul_assoc, mul_inv_cancel₀ (Real.sqrt_pos.2 (by exact_mod_cast hn)).ne', one_mul]
@@ -140,28 +140,28 @@ theorem sqrt_mul_multProcCentredLInf_apply (hHi : Integrable H P)
 `ξₙ (δ_{xₙ} − P) = √(n+1) 𝔾'ₙ₊₁ − √n 𝔾'ₙ`, the event
 `|ξₙ| ‖f(xₙ) − Pf‖_𝓕 > 2t √(n+1)` has conditional probability at most
 `P_ξ(‖𝔾'ₙ₊₁‖ > t) + P_ξ(‖𝔾'ₙ‖ > t)`. -/
-theorem measure_lt_enorm_mul_centredSup_le (hHi : Integrable H P)
+theorem measure_lt_enorm_mul_centeredSup_le (hHi : Integrable H P)
     (hH : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ H z) (R : Measure ℝ) [IsProbabilityMeasure R]
     (x : ℕ → 𝒳) (n : ℕ) (t : ℝ) :
-    R {s | ENNReal.ofReal (2 * t * √((n : ℝ) + 1)) < ‖s‖ₑ * centredSup P 𝓕 (x n)} ≤
+    R {s | ENNReal.ofReal (2 * t * √((n : ℝ) + 1)) < ‖s‖ₑ * centeredSup P 𝓕 (x n)} ≤
       multCondLaw P hHi hH R (fun i : Fin (n + 1) => x i) {z | t < ‖z‖} +
         multCondLaw P hHi hH R (fun i : Fin n => x i) {z | t < ‖z‖} := by
   set ρ := Measure.pi fun _ : Fin (n + 1) => R with hρ
   set G1 : (Fin (n + 1) → ℝ) → LInf 𝓕 := fun ξ =>
-    multProcCentredLInf P hHi hH (fun i : Fin (n + 1) => (ξ i, x i)) with hG1
+    multProcCenteredLInf P hHi hH (fun i : Fin (n + 1) => (ξ i, x i)) with hG1
   set G0 : (Fin n → ℝ) → LInf 𝓕 := fun η =>
-    multProcCentredLInf P hHi hH (fun i : Fin n => (η i, x i)) with hG0
-  have hG1c : Continuous G1 := continuous_multProcCentredLInf_weights hHi hH _
-  have hG0c : Continuous G0 := continuous_multProcCentredLInf_weights hHi hH _
+    multProcCenteredLInf P hHi hH (fun i : Fin n => (η i, x i)) with hG0
+  have hG1c : Continuous G1 := continuous_multProcCenteredLInf_weights hHi hH _
+  have hG0c : Continuous G0 := continuous_multProcCenteredLInf_weights hHi hH _
   have hS : MeasurableSet {z : LInf 𝓕 | t < ‖z‖} :=
     measurableSet_lt measurable_const measurable_norm
   have hev : MeasurableSet {s : ℝ | ENNReal.ofReal (2 * t * √((n : ℝ) + 1)) <
-      ‖s‖ₑ * centredSup P 𝓕 (x n)} :=
+      ‖s‖ₑ * centeredSup P 𝓕 (x n)} :=
     measurableSet_lt measurable_const (measurable_eNorm.mul_const _)
   -- the multiplier law as the law of the last coordinate
   have hlast : R {s | ENNReal.ofReal (2 * t * √((n : ℝ) + 1)) <
-      ‖s‖ₑ * centredSup P 𝓕 (x n)} = ρ {ξ | ENNReal.ofReal (2 * t * √((n : ℝ) + 1)) <
-      ‖ξ (Fin.last n)‖ₑ * centredSup P 𝓕 (x n)} :=
+      ‖s‖ₑ * centeredSup P 𝓕 (x n)} = ρ {ξ | ENNReal.ofReal (2 * t * √((n : ℝ) + 1)) <
+      ‖ξ (Fin.last n)‖ₑ * centeredSup P 𝓕 (x n)} :=
     ((measurePreserving_eval (fun _ : Fin (n + 1) => R) (Fin.last n)).measure_preimage
       hev.nullMeasurableSet).symm
   -- the first `n` coordinates
@@ -191,15 +191,15 @@ theorem measure_lt_enorm_mul_centredSup_le (hHi : Integrable H P)
   by_contra hcon
   push Not at hcon
   obtain ⟨h1, h0⟩ := hcon
-  rw [centredSup, ENNReal.mul_iSup] at hξ
+  rw [centeredSup, ENNReal.mul_iSup] at hξ
   obtain ⟨f, hξ⟩ := lt_iSup_iff.1 hξ
   rw [ENNReal.mul_iSup] at hξ
   obtain ⟨hf, hξ⟩ := lt_iSup_iff.1 hξ
   rw [← eNorm_mul, Real.eNorm_eq_ofReal_abs, ENNReal.ofReal_lt_ofReal_iff'] at hξ
   have hid : ξ (Fin.last n) * (f (x n) - ∫ y, f y ∂P) =
       √((n : ℝ) + 1) * G1 ξ ⟨f, hf⟩ - √(n : ℝ) * G0 (Fin.init ξ) ⟨f, hf⟩ := by
-    rw [hG1, hG0, sqrt_mul_multProcCentredLInf_apply, ← Nat.cast_succ,
-      sqrt_mul_multProcCentredLInf_apply, Fin.sum_univ_castSucc]
+    rw [hG1, hG0, sqrt_mul_multProcCenteredLInf_apply, ← Nat.cast_succ,
+      sqrt_mul_multProcCenteredLInf_apply, Fin.sum_univ_castSucc]
     simp [Fin.init]
   have hn1 : √(n : ℝ) ≤ √((n : ℝ) + 1) := Real.sqrt_le_sqrt (by linarith)
   have hc1 : |G1 ξ ⟨f, hf⟩| ≤ t := by
@@ -292,10 +292,10 @@ variable {𝒳 : Type*} [MeasurableSpace 𝒳] {P : Measure 𝒳} [IsProbability
   {𝓕 : Set (𝒳 → ℝ)}
 
 omit [IsProbabilityMeasure P] in
-/-- The centred supremum is bounded by `H + P H` for an envelope `H`. -/
-theorem centredSup_le_ofReal_of_envelope {H : 𝒳 → ℝ} (hHi : Integrable H P)
+/-- The centered supremum is bounded by `H + P H` for an envelope `H`. -/
+theorem centeredSup_le_ofReal_of_envelope {H : 𝒳 → ℝ} (hHi : Integrable H P)
     (hH : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ H z) {𝓗 : Set (𝒳 → ℝ)} (h𝓗 : 𝓗 ⊆ 𝓕) (z : 𝒳) :
-    centredSup P 𝓗 z ≤ ENNReal.ofReal (H z + ∫ y, H y ∂P) := by
+    centeredSup P 𝓗 z ≤ ENNReal.ofReal (H z + ∫ y, H y ∂P) := by
   refine iSup₂_le fun f hf => ?_
   rw [Real.eNorm_eq_ofReal_abs]
   refine ENNReal.ofReal_le_ofReal ?_
@@ -304,20 +304,20 @@ theorem centredSup_le_ofReal_of_envelope {H : 𝒳 → ℝ} (hHi : Integrable H 
         add_le_add (hH f (h𝓗 hf) z) (abs_integral_le_integral_of_envelope hHi hH (h𝓗 hf))
 
 /-- For a pointwise measurable class (Example 2.3.4, p. 174) with an integrable envelope, the
-centred supremum `‖f − Pf‖_𝓕` is measurable (it equals the supremum over the countable
+centered supremum `‖f − Pf‖_𝓕` is measurable (it equals the supremum over the countable
 subclass). -/
-theorem measurable_centredSup_of_envelope (hpm : IsPointwiseMeasurable 𝓕) {H : 𝒳 → ℝ}
+theorem measurable_centeredSup_of_envelope (hpm : IsPointwiseMeasurable 𝓕) {H : 𝒳 → ℝ}
     (hHi : Integrable H P) (hH : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ H z) :
-    Measurable (centredSup P 𝓕) := by
+    Measurable (centeredSup P 𝓕) := by
   obtain ⟨hFm, 𝓖, h𝓖𝓕, h𝓖c, happrox⟩ := hpm
   have h𝓖m : ∀ g ∈ 𝓖, Measurable g := fun g hg => hFm g (h𝓖𝓕 hg)
-  have hVm := measurable_centredSup (P := P) h𝓖c h𝓖m
-  have hVi : ∫⁻ z, centredSup P 𝓖 z ∂P ≠ ⊤ :=
+  have hVm := measurable_centeredSup (P := P) h𝓖c h𝓖m
+  have hVi : ∫⁻ z, centeredSup P 𝓖 z ∂P ≠ ⊤ :=
     ne_top_of_le_ne_top (hHi.add (integrable_const (∫ y, H y ∂P))).lintegral_lt_top.ne
-      (lintegral_mono fun z => centredSup_le_ofReal_of_envelope hHi hH h𝓖𝓕 z)
-  have hVne : ∀ z, centredSup P 𝓖 z ≠ ⊤ := fun z =>
-    ne_top_of_le_ne_top ENNReal.ofReal_ne_top (centredSup_le_ofReal_of_envelope hHi hH h𝓖𝓕 z)
-  rw [centredSup_eq_centredSup_of_pointwise h𝓖𝓕 h𝓖m happrox hVm hVi hVne]
+      (lintegral_mono fun z => centeredSup_le_ofReal_of_envelope hHi hH h𝓖𝓕 z)
+  have hVne : ∀ z, centeredSup P 𝓖 z ≠ ⊤ := fun z =>
+    ne_top_of_le_ne_top ENNReal.ofReal_ne_top (centeredSup_le_ofReal_of_envelope hHi hH h𝓖𝓕 z)
+  rw [centeredSup_eq_centeredSup_of_pointwise h𝓖𝓕 h𝓖m happrox hVm hVi hVne]
   exact hVm
 
 /-- **Theorem 2.9.7, (ii) ⇒ (i), the envelope condition** (van der Vaart and Wellner (2023),
@@ -327,15 +327,15 @@ for almost every data sequence the conditional law of `𝔾'ₙ = n^{-1/2} ∑ �
 the data converges to some law `ν` in the bounded Lipschitz metric. Then
 `P ‖f − Pf‖²_𝓕 < ∞`. The proof follows the book, with the gap recorded in the module docstring
 repaired (step 3). -/
-theorem lintegral_centredSup_sq_ne_top_of_ae_tendsto_dBL_multCondLaw
+theorem lintegral_centeredSup_sq_ne_top_of_ae_tendsto_dBL_multCondLaw
     (hpm : IsPointwiseMeasurable 𝓕) {H : 𝒳 → ℝ} (hHi : Integrable H P)
     (hH : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ H z) (R : Measure ℝ) [IsProbabilityMeasure R]
     (hR : R {0}ᶜ ≠ 0) {ν : Measure (LInf 𝓕)} [IsProbabilityMeasure ν]
     (h : ∀ᵐ ω ∂canonLaw P, Tendsto (fun n => dBL (multCondLaw P hHi hH R
       (fun i : Fin n => canonSample i ω)) ν) atTop (𝓝 0)) :
-    ∫⁻ z, centredSup P 𝓕 z ^ 2 ∂P ≠ ∞ := by
-  have hcm := measurable_centredSup_of_envelope hpm hHi hH
-  set c := centredSup P 𝓕 with hc
+    ∫⁻ z, centeredSup P 𝓕 z ^ 2 ∂P ≠ ∞ := by
+  have hcm := measurable_centeredSup_of_envelope hpm hHi hH
+  set c := centeredSup P 𝓕 with hc
   -- the constants `s₀`, `t`, `M`
   set q := R {0}ᶜ with hq
   have hq1 : q ≠ ∞ := measure_ne_top _ _
@@ -411,7 +411,7 @@ theorem lintegral_centredSup_sq_ne_top_of_ae_tendsto_dBL_multCondLaw
         ‖s‖ₑ * c (ω n)} < q / 2 := by
       filter_upwards [hL, (tendsto_add_atTop_nat 1).eventually hL] with n h0 h1
       calc _ ≤ L (n + 1) {z | t < ‖z‖} + L n {z | t < ‖z‖} :=
-            measure_lt_enorm_mul_centredSup_le hHi hH R ω n t
+            measure_lt_enorm_mul_centeredSup_le hHi hH R ω n t
         _ < q / 2 / 2 + q / 2 / 2 := ENNReal.add_lt_add h1 h0
         _ = q / 2 := ENNReal.add_halves _
     filter_upwards [hE] with n hn
@@ -482,19 +482,19 @@ theorem measure_compl_zero_ne_zero_of_integral_sq (R : Measure ℝ) (hR1 : ∫ x
 /-- **Theorem 2.9.7, (ii) ⇒ (i), envelope part, in the product-space mode** (p. 273): if the
 multiplier process satisfies the first clause of `ProdCondWeakConvOuterAS`, then
 `P ‖f − Pf‖²_𝓕 < ∞`. -/
-theorem lintegral_centredSup_sq_ne_top_of_prodCondWeakConvOuterAS
+theorem lintegral_centeredSup_sq_ne_top_of_prodCondWeakConvOuterAS
     (hpm : IsPointwiseMeasurable 𝓕) {H : 𝒳 → ℝ} (hHi : Integrable H P)
     (hH : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ H z) (R : Measure ℝ) [IsProbabilityMeasure R]
     (hR : R {0}ᶜ ≠ 0) {ν : Measure (LInf 𝓕)} [IsProbabilityMeasure ν]
     (h : ProdCondWeakConvOuterAS (canonLaw P) (fun n => Measure.pi fun _ : Fin n => R)
-      (fun n ω ξ => multProcCentredLInf P hHi hH (fun i : Fin n => (ξ i, canonSample i ω)))
+      (fun n ω ξ => multProcCenteredLInf P hHi hH (fun i : Fin n => (ξ i, canonSample i ω)))
       atTop ν) :
-    ∫⁻ z, centredSup P 𝓕 z ^ 2 ∂P ≠ ∞ := by
-  refine lintegral_centredSup_sq_ne_top_of_ae_tendsto_dBL_multCondLaw (ν := ν) hpm hHi hH R hR ?_
+    ∫⁻ z, centeredSup P 𝓕 z ^ 2 ∂P ≠ ∞ := by
+  refine lintegral_centeredSup_sq_ne_top_of_ae_tendsto_dBL_multCondLaw (ν := ν) hpm hHi hH R hR ?_
   filter_upwards [(TendstoAlmostUniformly.tendstoOuterAS (μ := canonLaw P) h.1).tendstoAS]
     with ω hω
   refine hω.congr fun n => ?_
-  exact condBLDist_multProcCentredLInf hHi hH R (fun ω (i : Fin n) => canonSample i ω) ν ω
+  exact condBLDist_multProcCenteredLInf hHi hH R (fun ω (i : Fin n) => canonSample i ω) ν ω
 
 /-- **Theorem 2.9.7** (van der Vaart and Wellner (2023), p. 273), both directions, on the
 canonical space: for a nonempty pointwise measurable class (Example 2.3.4, p. 174) with an
@@ -502,35 +502,35 @@ integrable envelope `H` and i.i.d. multipliers with mean zero, variance one and
 `‖ξ‖_{2,1} < ∞`, `𝓕` is `P`-Donsker with `P‖f − Pf‖²_𝓕 < ∞` if and only if the multiplier
 process satisfies `ProdCondWeakConvOuterAS` (both clauses of (ii)) with a tight Borel limit. In
 the direction (i) ⇒ (ii) the witness is the Donsker limit, and `‖f − Pf‖_𝓕 + P H` serves as an
-envelope in `L₂(P)` for `IsDonsker.prodCondWeakConvOuterAS_multProcCentredLInf`. Deviations:
+envelope in `L₂(P)` for `IsDonsker.prodCondWeakConvOuterAS_multProcCenteredLInf`. Deviations:
 pointwise measurability and an integrable envelope are assumed (see the module docstring);
 the book's (ii) does not name the limit, here it is any tight law. -/
-theorem isDonsker_and_lintegral_centredSup_sq_iff_exists_prodCondWeakConvOuterAS [Nonempty 𝓕]
+theorem isDonsker_and_lintegral_centeredSup_sq_iff_exists_prodCondWeakConvOuterAS [Nonempty 𝓕]
     (hpm : IsPointwiseMeasurable 𝓕) {H : 𝒳 → ℝ} (hHi : Integrable H P)
     (hH : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ H z) (R : Measure ℝ) [IsProbabilityMeasure R]
     (hR0 : ∫ x, x ∂R = 0) (hR1 : ∫ x, x ^ 2 ∂R = 1) (hL : lorentzNorm R 2 ≠ ∞) :
-    (IsDonsker P 𝓕 ∧ ∫⁻ z, centredSup P 𝓕 z ^ 2 ∂P ≠ ∞) ↔
+    (IsDonsker P 𝓕 ∧ ∫⁻ z, centeredSup P 𝓕 z ^ 2 ∂P ≠ ∞) ↔
       ∃ ν : Measure (LInf 𝓕), IsProbabilityMeasure ν ∧
         (∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf 𝓕), IsCompact K ∧ ENNReal.ofReal (1 - ε) ≤ ν K) ∧
         ProdCondWeakConvOuterAS (canonLaw P) (fun n => Measure.pi fun _ : Fin n => R)
-          (fun n ω ξ => multProcCentredLInf P hHi hH (fun i : Fin n => (ξ i, canonSample i ω)))
+          (fun n ω ξ => multProcCenteredLInf P hHi hH (fun i : Fin n => (ξ i, canonSample i ω)))
           atTop ν := by
   constructor
   · rintro ⟨hD, hc2⟩
     obtain ⟨hB, ν, hν, htight, hw⟩ := id hD
     have : IsProbabilityMeasure ν := hν
     -- an envelope in `L₂(P)`: `‖f − Pf‖_𝓕 + P H`
-    set c := centredSup P 𝓕 with hc
-    have hcm : Measurable c := measurable_centredSup_of_envelope hpm hHi hH
+    set c := centeredSup P 𝓕 with hc
+    have hcm : Measurable c := measurable_centeredSup_of_envelope hpm hHi hH
     have hcfin : ∀ z, c z ≠ ⊤ := fun z =>
       ne_top_of_le_ne_top ENNReal.ofReal_ne_top
-        (centredSup_le_ofReal_of_envelope hHi hH subset_rfl z)
+        (centeredSup_le_ofReal_of_envelope hHi hH subset_rfl z)
     set H' : 𝒳 → ℝ := fun z => (c z).toReal + ∫ y, H y ∂P with hH'def
     have hH' : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ H' z := fun f hf z => by
       calc |f z| ≤ |f z - ∫ y, f y ∂P| + |∫ y, f y ∂P| := by
             have := abs_add_le (f z - ∫ y, f y ∂P) (∫ y, f y ∂P)
             simpa using this
-        _ ≤ H' z := add_le_add (abs_sub_integral_le_toReal_centredSup hf (hcfin z))
+        _ ≤ H' z := add_le_add (abs_sub_integral_le_toReal_centeredSup hf (hcfin z))
             (abs_integral_le_integral_of_envelope hHi hH hf)
     have hcL2 : MemLp (fun z => (c z).toReal) 2 P := by
       rw [memLp_two_iff_integrable_sq hcm.ennreal_toReal.aestronglyMeasurable]
@@ -539,37 +539,37 @@ theorem isDonsker_and_lintegral_centredSup_sq_iff_exists_prodCondWeakConvOuterAS
       refine hint.congr (Eventually.of_forall fun z => ?_)
       simp only [ENNReal.toReal_pow]
     have hH'2 : MemLp H' 2 P := hcL2.add (memLp_const _)
-    have hY : (fun (n : ℕ) (ω : ℕ → 𝒳) (ξ : Fin n → ℝ) => multProcCentredLInf P hHi hH
+    have hY : (fun (n : ℕ) (ω : ℕ → 𝒳) (ξ : Fin n → ℝ) => multProcCenteredLInf P hHi hH
         (fun i : Fin n => (ξ i, canonSample i ω))) = fun (n : ℕ) (ω : ℕ → 𝒳) (ξ : Fin n → ℝ) =>
-        multProcCentredLInf P (hH'2.integrable one_le_two) hH'
+        multProcCenteredLInf P (hH'2.integrable one_le_two) hH'
           (fun i : Fin n => (ξ i, canonSample i ω)) := by
       funext n ω ξ
-      exact multProcCentredLInf_congr_envelope (hH'2.integrable one_le_two) hH' hHi hH _
+      exact multProcCenteredLInf_congr_envelope (hH'2.integrable one_le_two) hH' hHi hH _
     refine ⟨ν, hν, htight, ?_⟩
     rw [hY]
-    exact hD.prodCondWeakConvOuterAS_multProcCentredLInf hpm hH'2 hH' hB hw R hR0 hR1 hL
+    exact hD.prodCondWeakConvOuterAS_multProcCenteredLInf hpm hH'2 hH' hB hw R hR0 hR1 hL
   · rintro ⟨ν, hν, htight, h⟩
     have : IsProbabilityMeasure ν := hν
     have hR : R {0}ᶜ ≠ 0 := measure_compl_zero_ne_zero_of_integral_sq R (by rw [hR1]; simp)
-    refine ⟨(isDonsker_iff_exists_prodCondWeakConvOuterProb_multProcCentredLInf_of_integrable
+    refine ⟨(isDonsker_iff_exists_prodCondWeakConvOuterProb_multProcCenteredLInf_of_integrable
       hpm hHi hH R hR0 hR1 hL).2 ⟨ν, hν, htight, h.prodCondWeakConvOuterProb
         (Eventually.of_forall fun n ω =>
-          (continuous_multProcCentredLInf_weights hHi hH _).measurable.aemeasurable)⟩, ?_⟩
-    exact lintegral_centredSup_sq_ne_top_of_prodCondWeakConvOuterAS hpm hHi hH R hR h
+          (continuous_multProcCenteredLInf_weights hHi hH _).measurable.aemeasurable)⟩, ?_⟩
+    exact lintegral_centeredSup_sq_ne_top_of_prodCondWeakConvOuterAS hpm hHi hH R hR h
 
 /-- **Non-vacuity of Theorem 2.9.7 as an equivalence**: for every law `P` on `ℝ`, the rational
 half-line indicators with the envelope `1` and Rademacher multipliers satisfy the hypotheses of
-`isDonsker_and_lintegral_centredSup_sq_iff_exists_prodCondWeakConvOuterAS`, and both sides
+`isDonsker_and_lintegral_centeredSup_sq_iff_exists_prodCondWeakConvOuterAS`, and both sides
 hold: the class is `P`-Donsker with `P‖f − Pf‖²_𝓕 < ∞`, and the multiplier process satisfies
 `ProdCondWeakConvOuterAS` with a tight limit. -/
 theorem isDonsker_and_exists_prodCondWeakConvOuterAS_ratHalfLine (P : Measure ℝ)
     [IsProbabilityMeasure P] :
-    (IsDonsker P ratHalfLineClass ∧ ∫⁻ z, centredSup P ratHalfLineClass z ^ 2 ∂P ≠ ∞) ∧
+    (IsDonsker P ratHalfLineClass ∧ ∫⁻ z, centeredSup P ratHalfLineClass z ^ 2 ∂P ≠ ∞) ∧
       ∃ ν : Measure (LInf ratHalfLineClass), IsProbabilityMeasure ν ∧
         (∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf ratHalfLineClass), IsCompact K ∧
           ENNReal.ofReal (1 - ε) ≤ ν K) ∧
         ProdCondWeakConvOuterAS (canonLaw P) (fun n => Measure.pi fun _ : Fin n => radLaw)
-          (fun n ω ξ => multProcCentredLInf P ((memLp_const (1 : ℝ)).integrable one_le_two)
+          (fun n ω ξ => multProcCenteredLInf P ((memLp_const (1 : ℝ)).integrable one_le_two)
             ratHalfLineClass_le_one (fun i : Fin n => (ξ i, canonSample i ω))) atTop ν := by
   have hm : ∀ f ∈ ratHalfLineClass, Measurable f := by
     rintro _ ⟨q, rfl⟩
@@ -583,15 +583,15 @@ theorem isDonsker_and_exists_prodCondWeakConvOuterAS_ratHalfLine (P : Measure �
     filter_upwards [radLaw_abs_eq_one] with x hx
     exact hx.le
   obtain ⟨-, ν, hν, htight, -, h⟩ :=
-    exists_prodCondWeakConvOuterAS_multProcCentredLInf_ratHalfLine P
+    exists_prodCondWeakConvOuterAS_multProcCenteredLInf_ratHalfLine P
   have hR : ∃ ν : Measure (LInf ratHalfLineClass), IsProbabilityMeasure ν ∧
       (∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf ratHalfLineClass), IsCompact K ∧
         ENNReal.ofReal (1 - ε) ≤ ν K) ∧
       ProdCondWeakConvOuterAS (canonLaw P) (fun n => Measure.pi fun _ : Fin n => radLaw)
-        (fun n ω ξ => multProcCentredLInf P ((memLp_const (1 : ℝ)).integrable one_le_two)
+        (fun n ω ξ => multProcCenteredLInf P ((memLp_const (1 : ℝ)).integrable one_le_two)
           ratHalfLineClass_le_one (fun i : Fin n => (ξ i, canonSample i ω))) atTop ν :=
     ⟨ν, hν, htight, h⟩
-  exact ⟨(isDonsker_and_lintegral_centredSup_sq_iff_exists_prodCondWeakConvOuterAS hpm
+  exact ⟨(isDonsker_and_lintegral_centeredSup_sq_iff_exists_prodCondWeakConvOuterAS hpm
     ((memLp_const (1 : ℝ)).integrable one_le_two) ratHalfLineClass_le_one radLaw
     integral_radLaw integral_sq_radLaw hL).2 hR, hR⟩
 

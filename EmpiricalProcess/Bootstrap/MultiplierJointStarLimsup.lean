@@ -692,7 +692,7 @@ theorem lintegral_iSup_multiplierJointStarAvg_le
 /-- The book's unnormalized conditional average: a JOINT star on the
 prescribed infinite canonical data product and arbitrary last space Z,
 BEFORE integrating the actual multipliers (vdV&W 2023, p. 274). -/
-noncomputable def multiplierJointStarSourceAvg
+noncomputable def canonMultiplierJointStarAvg
     {X Z : Type*} [MeasurableSpace X] [MeasurableSpace Z]
     (P : Measure X) [IsProbabilityMeasure P] (Q : Measure Z) [IsProbabilityMeasure Q]
     (H : Set (X → ℝ)) (ξ : ℕ → Z → ℝ) (N : ℕ) (ω : ℕ → X) : ℝ≥0∞ :=
@@ -702,7 +702,7 @@ noncomputable def multiplierJointStarSourceAvg
 /-- The NORMALIZED raw process in Corollary 2.9.9, with its joint star taken
 before the multiplier integral. Equality to S_N/sqrt N is proved below;
 it is not built into this definition, and N0 uses the real inverse of0. -/
-noncomputable def multiplierJointStarSourceNorm
+noncomputable def canonMultiplierJointStarNorm
     {X Z : Type*} [MeasurableSpace X] [MeasurableSpace Z]
     (P : Measure X) [IsProbabilityMeasure P] (Q : Measure Z) [IsProbabilityMeasure Q]
     (H : Set (X → ℝ)) (ξ : ℕ → Z → ℝ) (N : ℕ) (ω : ℕ → X) : ℝ≥0∞ :=
@@ -727,12 +727,12 @@ private theorem jointStarAverage_const_mul_ae
 /-- Exact normalization of the actual source star, including N0 and zero
 coefficients. Finite measurable scalar multiplication commutes AE with the
 joint cover, by Lemma1.2.2(iv); no raw outer-Fubini identity is used. -/
-theorem multiplierJointStarSourceNorm_scaling_ae
+theorem canonMultiplierJointStarNorm_scaling_ae
     {X Z : Type*} [MeasurableSpace X] [MeasurableSpace Z]
     (P : Measure X) [IsProbabilityMeasure P] (Q : Measure Z) [IsProbabilityMeasure Q]
     (H : Set (X → ℝ)) (ξ : ℕ → Z → ℝ) (N : ℕ) :
-    multiplierJointStarSourceNorm P Q H ξ N =ᵐ[canonLaw P]
-      fun ω => ENNReal.ofReal ((Real.sqrt N)⁻¹) * multiplierJointStarSourceAvg P Q H ξ N ω := by
+    canonMultiplierJointStarNorm P Q H ξ N =ᵐ[canonLaw P]
+      fun ω => ENNReal.ofReal ((Real.sqrt N)⁻¹) * canonMultiplierJointStarAvg P Q H ξ N ω := by
   let s := Real.toNNReal ((Real.sqrt N)⁻¹)
   let T : (ℕ → X) × Z → ℝ≥0∞ := fun q =>
     ⨆ h ∈ H, ‖∑ i : Fin N, ξ i q.2 * h (q.1 i)‖ₑ
@@ -750,32 +750,32 @@ theorem multiplierJointStarSourceNorm_scaling_ae
 /-- The actual source conditional average agrees with canonical finite
 joint-star averages, for primitive measurable iid multipliers on ANY Z.
 All finite-vector laws and structural coefficient bounds are derived. -/
-theorem multiplierJointStarSourceAvg_ae_eq
+theorem canonMultiplierJointStarAvg_ae_eq
     {X Z : Type*} [MeasurableSpace X] [MeasurableSpace Z]
     (P : Measure X) [IsProbabilityMeasure P] (R : Measure ℝ) [IsProbabilityMeasure R]
     (Q : Measure Z) [IsProbabilityMeasure Q] (H : Set (X → ℝ))
     (ξ : ℕ → Z → ℝ) (hξm : ∀ i, Measurable (ξ i)) (hξi : iIndepFun ξ Q)
     (hξR : ∀ i, Q.map (ξ i) = R)
     (hL2 : outerLIntegral P (fun x => envSup H x ^ 2) < ⊤) (N : ℕ) :
-    multiplierJointStarSourceAvg P Q H ξ N =ᵐ[canonLaw P]
+    canonMultiplierJointStarAvg P Q H ξ N =ᵐ[canonLaw P]
       fun ω => multiplierJointStarAvg P R H (fun i : Fin N => ω i) :=
-  multiplierJointStarAvg_canonSource_ae P R H hL2 N Q
+  multiplierJointStarAvg_canonLaw_ae P R H hL2 N Q
     (fun z i => ξ i z) (measurable_pi_iff.2 fun i => hξm i)
     (map_sample_eq_pi hξm hξi hξR N)
 
 /-- The normalized book object equals S_N/sqrt N AE in the prescribed
 canonical data product, for arbitrary multiplier Z and original raw H. -/
-theorem multiplierJointStarSourceNorm_ae_eq
+theorem canonMultiplierJointStarNorm_ae_eq
     {X Z : Type*} [MeasurableSpace X] [MeasurableSpace Z]
     (P : Measure X) [IsProbabilityMeasure P] (R : Measure ℝ) [IsProbabilityMeasure R]
     (Q : Measure Z) [IsProbabilityMeasure Q] (H : Set (X → ℝ))
     (ξ : ℕ → Z → ℝ) (hξm : ∀ i, Measurable (ξ i)) (hξi : iIndepFun ξ Q)
     (hξR : ∀ i, Q.map (ξ i) = R)
     (hL2 : outerLIntegral P (fun x => envSup H x ^ 2) < ⊤) (N : ℕ) :
-    multiplierJointStarSourceNorm P Q H ξ N =ᵐ[canonLaw P]
+    canonMultiplierJointStarNorm P Q H ξ N =ᵐ[canonLaw P]
       fun ω => multiplierJointStarAvg P R H (fun i : Fin N => ω i) / ENNReal.ofReal √N := by
-  filter_upwards [multiplierJointStarSourceNorm_scaling_ae P Q H ξ N,
-    multiplierJointStarSourceAvg_ae_eq P R Q H ξ hξm hξi hξR hL2 N] with ω hs ha
+  filter_upwards [canonMultiplierJointStarNorm_scaling_ae P Q H ξ N,
+    canonMultiplierJointStarAvg_ae_eq P R Q H ξ hξm hξi hξR hL2 N] with ω hs ha
   rw [hs, ha]
   by_cases hN : N = 0
   · subst hN
@@ -784,13 +784,13 @@ theorem multiplierJointStarSourceNorm_ae_eq
       Real.sqrt_pos.2 (Nat.cast_pos.2 (Nat.pos_of_ne_zero hN))
     rw [ENNReal.ofReal_inv_of_pos hpos, div_eq_mul_inv, mul_comm]
 
-private theorem sourceAvg_zero_moment_ae
+private theorem canonAvg_zero_moment_ae
     {X Z : Type*} [MeasurableSpace X] [MeasurableSpace Z]
     (P : Measure X) [IsProbabilityMeasure P] (R : Measure ℝ) [IsProbabilityMeasure R]
     (Q : Measure Z) [IsProbabilityMeasure Q] (H : Set (X → ℝ))
     (ξ : ℕ → Z → ℝ) (hξm : ∀ i, Measurable (ξ i)) (hξR : ∀ i, Q.map (ξ i) = R)
     (hm0 : ∫⁻ t, ‖t‖ₑ ∂R = 0) (N : ℕ) :
-    multiplierJointStarSourceAvg P Q H ξ N =ᵐ[canonLaw P] 0 := by
+    canonMultiplierJointStarAvg P Q H ξ N =ᵐ[canonLaw P] 0 := by
   have hR0 : ∀ᵐ t ∂R, t = 0 := by
     filter_upwards [(lintegral_eq_zero_iff measurable_eNorm).1 hm0] with t ht
     exact eNorm_eq_zero.1 ht
@@ -810,32 +810,32 @@ private theorem sourceAvg_zero_moment_ae
       measurable_const hraw.le] with q hq
     exact le_antisymm hq zero_le
   filter_upwards [Measure.ae_ae_of_ae_prod hc] with ω hω
-  simpa only [multiplierJointStarSourceAvg, jointStarAverage, T,
+  simpa only [canonMultiplierJointStarAvg, jointStarAverage, T,
     Pi.zero_apply, lintegral_zero] using lintegral_congr_ae hω
 
-private theorem sourceNorm_zero_moment_ae
+private theorem canonNorm_zero_moment_ae
     {X Z : Type*} [MeasurableSpace X] [MeasurableSpace Z]
     (P : Measure X) [IsProbabilityMeasure P] (R : Measure ℝ) [IsProbabilityMeasure R]
     (Q : Measure Z) [IsProbabilityMeasure Q] (H : Set (X → ℝ))
     (ξ : ℕ → Z → ℝ) (hξm : ∀ i, Measurable (ξ i)) (hξR : ∀ i, Q.map (ξ i) = R)
     (hm0 : ∫⁻ t, ‖t‖ₑ ∂R = 0) (N : ℕ) :
-    multiplierJointStarSourceNorm P Q H ξ N =ᵐ[canonLaw P] 0 := by
-  filter_upwards [multiplierJointStarSourceNorm_scaling_ae P Q H ξ N,
-    sourceAvg_zero_moment_ae P R Q H ξ hξm hξR hm0 N] with ω hs ha
+    canonMultiplierJointStarNorm P Q H ξ N =ᵐ[canonLaw P] 0 := by
+  filter_upwards [canonMultiplierJointStarNorm_scaling_ae P Q H ξ N,
+    canonAvg_zero_moment_ae P R Q H ξ hξm hξR hm0 N] with ω hs ha
   simpa only [ha, Pi.zero_apply, mul_zero] using hs
 
-private theorem sourceNorm_expectation_eq
+private theorem canonNorm_expectation_eq
     {X Z : Type*} [MeasurableSpace X] [MeasurableSpace Z]
     (P : Measure X) [IsProbabilityMeasure P] (R : Measure ℝ) [IsProbabilityMeasure R]
     (Q : Measure Z) [IsProbabilityMeasure Q] (H : Set (X → ℝ))
     (ξ : ℕ → Z → ℝ) (hξm : ∀ i, Measurable (ξ i)) (hξi : iIndepFun ξ Q)
     (hξR : ∀ i, Q.map (ξ i) = R)
     (hL2 : outerLIntegral P (fun x => envSup H x ^ 2) < ⊤) (N : ℕ) :
-    (∫⁻ ω, multiplierJointStarSourceNorm P Q H ξ N ω ∂canonLaw P) =
+    (∫⁻ ω, canonMultiplierJointStarNorm P Q H ξ N ω ∂canonLaw P) =
       (∫⁻ x, multiplierJointStarAvg P R H x ∂Measure.pi (fun _ : Fin N => P)) /
         ENNReal.ofReal √N := by
   rw [lintegral_congr_ae
-    (multiplierJointStarSourceNorm_ae_eq P R Q H ξ hξm hξi hξR hL2 N)]
+    (canonMultiplierJointStarNorm_ae_eq P R Q H ξ hξm hξi hξR hL2 N)]
   have hm : Measurable (fun ω : ℕ → X =>
       multiplierJointStarAvg P R H (fun i : Fin N => ω i)) :=
     (measurable_jointAvg_fin P R H N).comp
@@ -846,7 +846,7 @@ private theorem sourceNorm_expectation_eq
 /-- Corollary 2.9.9, FIRST display, with the literal normalized raw-process
 JOINT star and actual iid multipliers on arbitrary last-coordinate Z. No
 original class Pm/countability or standard-Borel data assumption is used. -/
-theorem ae_limsup_multiplierJointStarSourceNorm_le
+theorem ae_limsup_canonMultiplierJointStarNorm_le
     {X Z : Type*} [MeasurableSpace X] [MeasurableSpace Z]
     (P : Measure X) [IsProbabilityMeasure P] (R : Measure ℝ) [IsProbabilityMeasure R]
     (Q : Measure Z) [IsProbabilityMeasure Q] (H : Set (X → ℝ))
@@ -855,32 +855,32 @@ theorem ae_limsup_multiplierJointStarSourceNorm_le
     (hRi : Integrable (fun t : ℝ => t) R) (hR0 : ∫ t, t ∂R = 0)
     (hL2 : outerLIntegral P (fun x => envSup H x ^ 2) < ⊤) :
     ∀ᵐ ω ∂canonLaw P,
-      limsup (fun N => multiplierJointStarSourceNorm P Q H ξ N ω) atTop ≤
+      limsup (fun N => canonMultiplierJointStarNorm P Q H ξ N ω) atTop ≤
         ENNReal.ofReal (6 * √2) * limsup (fun N =>
-          ∫⁻ z, multiplierJointStarSourceNorm P Q H ξ N z ∂canonLaw P) atTop := by
+          ∫⁻ z, canonMultiplierJointStarNorm P Q H ξ N z ∂canonLaw P) atTop := by
   have he := ae_all_iff.2 (fun N =>
-    multiplierJointStarSourceNorm_ae_eq P R Q H ξ hξm hξi hξR hL2 N)
+    canonMultiplierJointStarNorm_ae_eq P R Q H ξ hξm hξi hξR hL2 N)
   filter_upwards [he, ae_limsup_multiplierJointStarAvg_le P R H hRi hR0 hL2] with ω hω hh
-  simpa only [hω, sourceNorm_expectation_eq P R Q H ξ hξm hξi hξR hL2] using hh
+  simpa only [hω, canonNorm_expectation_eq P R Q H ξ hξm hξi hξR hL2] using hh
 
 /-- Corollary 2.9.9, SECOND display, for the actual source normalized joint
 star on arbitrary Z. Infinite original outer second moments and m1=0 are
 both retained. The right-hand side uses the SAME source conditional norm. -/
-theorem lintegral_iSup_multiplierJointStarSourceNorm_le
+theorem lintegral_iSup_canonMultiplierJointStarNorm_le
     {X Z : Type*} [MeasurableSpace X] [MeasurableSpace Z]
     (P : Measure X) [IsProbabilityMeasure P] (R : Measure ℝ) [IsProbabilityMeasure R]
     (Q : Measure Z) [IsProbabilityMeasure Q] (H : Set (X → ℝ))
     (ξ : ℕ → Z → ℝ) (hξm : ∀ i, Measurable (ξ i)) (hξi : iIndepFun ξ Q)
     (hξR : ∀ i, Q.map (ξ i) = R)
     (hRi : Integrable (fun t : ℝ => t) R) (hR0 : ∫ t, t ∂R = 0) :
-    (∫⁻ ω, ⨆ N, multiplierJointStarSourceNorm P Q H ξ N ω ∂canonLaw P) ≤
-      9 * (⨆ N, ∫⁻ z, multiplierJointStarSourceNorm P Q H ξ N z ∂canonLaw P) +
+    (∫⁻ ω, ⨆ N, canonMultiplierJointStarNorm P Q H ξ N ω ∂canonLaw P) ≤
+      9 * (⨆ N, ∫⁻ z, canonMultiplierJointStarNorm P Q H ξ N z ∂canonLaw P) +
         2 ^ 21 * (∫⁻ t, ‖t‖ₑ ∂R) *
           outerLIntegral P (fun x => envSup H x ^ 2) ^ (1 / 2 : ℝ) := by
   by_cases hL : outerLIntegral P (fun x => envSup H x ^ 2) = ⊤
   · by_cases hm0 : ∫⁻ t, ‖t‖ₑ ∂R = 0
-    · have hz := ae_all_iff.2 (fun N => sourceNorm_zero_moment_ae P R Q H ξ hξm hξR hm0 N)
-      have he : (fun ω => ⨆ N, multiplierJointStarSourceNorm P Q H ξ N ω) =ᵐ[canonLaw P] 0 := by
+    · have hz := ae_all_iff.2 (fun N => canonNorm_zero_moment_ae P R Q H ξ hξm hξR hm0 N)
+      have he : (fun ω => ⨆ N, canonMultiplierJointStarNorm P Q H ξ N ω) =ᵐ[canonLaw P] 0 := by
         filter_upwards [hz] with ω hω
         simp only [hω, iSup_const, Pi.zero_apply]
       rw [lintegral_congr_ae he]
@@ -891,21 +891,21 @@ theorem lintegral_iSup_multiplierJointStarSourceNorm_le
       exact le_top
   · have hL2 := lt_top_iff_ne_top.2 hL
     have hz := ae_all_iff.2 (fun N =>
-      multiplierJointStarSourceNorm_ae_eq P R Q H ξ hξm hξi hξR hL2 N)
-    have he : (fun ω => ⨆ N, multiplierJointStarSourceNorm P Q H ξ N ω) =ᵐ[canonLaw P]
+      canonMultiplierJointStarNorm_ae_eq P R Q H ξ hξm hξi hξR hL2 N)
+    have he : (fun ω => ⨆ N, canonMultiplierJointStarNorm P Q H ξ N ω) =ᵐ[canonLaw P]
         (fun ω => ⨆ N, multiplierJointStarAvg P R H
           (fun i : Fin N => (ω : ℕ → X) i) / ENNReal.ofReal √N) := by
       filter_upwards [hz] with ω hω
       simp only [hω]
     rw [lintegral_congr_ae he]
-    simp_rw [sourceNorm_expectation_eq P R Q H ξ hξm hξi hξR hL2]
+    simp_rw [canonNorm_expectation_eq P R Q H ξ hξm hξi hξR hL2]
     exact lintegral_iSup_multiplierJointStarAvg_le P R H hRi hR0
 
 /-- Lemma 2.9.8 in the FULL book shape: original unrestricted class,
 infinite canonical data product, and iid multipliers on ANY last space Z.
 The joint star precedes multiplier integration. Original outerL2 may be
 infinite; the m1=0 case is proved directly from a common coefficient-zero set. -/
-theorem tsum_measure_multiplierJointStarSourceAvg_gt_le
+theorem tsum_measure_canonMultiplierJointStarAvg_gt_le
     {X Z : Type*} [MeasurableSpace X] [MeasurableSpace Z]
     (P : Measure X) [IsProbabilityMeasure P] (R : Measure ℝ) [IsProbabilityMeasure R]
     (Q : Measure Z) [IsProbabilityMeasure Q] (H : Set (X → ℝ))
@@ -914,20 +914,20 @@ theorem tsum_measure_multiplierJointStarSourceAvg_gt_le
     (hRi : Integrable (fun t : ℝ => t) R) (hR0 : ∫ t, t ∂R = 0)
     {t : ℝ} (ht : 0 < t) :
     (∑' n : ℕ, (canonLaw P) {ω |
-      6 * (∫⁻ z, multiplierJointStarSourceAvg P Q H ξ (2 ^ n) z ∂canonLaw P) +
-        ENNReal.ofReal (t * √(2 ^ n)) < multiplierJointStarSourceAvg P Q H ξ (2 ^ n) ω}) ≤
+      6 * (∫⁻ z, canonMultiplierJointStarAvg P Q H ξ (2 ^ n) z ∂canonLaw P) +
+        ENNReal.ofReal (t * √(2 ^ n)) < canonMultiplierJointStarAvg P Q H ξ (2 ^ n) ω}) ≤
       2 ^ 37 * (∫⁻ s, ‖s‖ₑ ∂R) ^ 2 *
         outerLIntegral P (fun x => envSup H x ^ 2) / ENNReal.ofReal (t ^ 2) := by
   by_cases hL : outerLIntegral P (fun x => envSup H x ^ 2) = ⊤
   · by_cases hm0 : ∫⁻ s, ‖s‖ₑ ∂R = 0
-    · have hz (N : ℕ) := sourceAvg_zero_moment_ae P R Q H ξ hξm hξR hm0 N
-      have hE (N : ℕ) : (∫⁻ z, multiplierJointStarSourceAvg P Q H ξ N z ∂canonLaw P) = 0 := by
+    · have hz (N : ℕ) := canonAvg_zero_moment_ae P R Q H ξ hξm hξR hm0 N
+      have hE (N : ℕ) : (∫⁻ z, canonMultiplierJointStarAvg P Q H ξ N z ∂canonLaw P) = 0 := by
         rw [lintegral_congr_ae (hz N)]
         simp only [Pi.zero_apply, lintegral_zero]
       have hprob (n : ℕ) : (canonLaw P) {ω |
-          6 * (∫⁻ z, multiplierJointStarSourceAvg P Q H ξ (2 ^ n) z ∂canonLaw P) +
+          6 * (∫⁻ z, canonMultiplierJointStarAvg P Q H ξ (2 ^ n) z ∂canonLaw P) +
             ENNReal.ofReal (t * √(2 ^ n)) <
-              multiplierJointStarSourceAvg P Q H ξ (2 ^ n) ω} = 0 := by
+              canonMultiplierJointStarAvg P Q H ξ (2 ^ n) ω} = 0 := by
         apply measure_eq_zero_iff_ae_notMem.2
         filter_upwards [hz (2 ^ n)] with ω hω
         simp only [hE, hω, Pi.zero_apply, mul_zero, zero_add,
@@ -940,15 +940,15 @@ theorem tsum_measure_multiplierJointStarSourceAvg_gt_le
       exact le_top
   · have hL2 := lt_top_iff_ne_top.2 hL
     have hE (N : ℕ) :
-        (∫⁻ z, multiplierJointStarSourceAvg P Q H ξ N z ∂canonLaw P) =
+        (∫⁻ z, canonMultiplierJointStarAvg P Q H ξ N z ∂canonLaw P) =
           ∫⁻ x, multiplierJointStarAvg P R H x ∂Measure.pi (fun _ : Fin N => P) := by
       rw [lintegral_congr_ae
-        (multiplierJointStarSourceAvg_ae_eq P R Q H ξ hξm hξi hξR hL2 N)]
+        (canonMultiplierJointStarAvg_ae_eq P R Q H ξ hξm hξi hξR hL2 N)]
       exact canonical_jointAvg_expectation P R H N
     have hprob (n : ℕ) : (canonLaw P) {ω |
-        6 * (∫⁻ z, multiplierJointStarSourceAvg P Q H ξ (2 ^ n) z ∂canonLaw P) +
+        6 * (∫⁻ z, canonMultiplierJointStarAvg P Q H ξ (2 ^ n) z ∂canonLaw P) +
           ENNReal.ofReal (t * √(2 ^ n)) <
-            multiplierJointStarSourceAvg P Q H ξ (2 ^ n) ω} =
+            canonMultiplierJointStarAvg P Q H ξ (2 ^ n) ω} =
         (Measure.pi fun _ : Fin (2 ^ n) => P) {x |
           6 * (∫⁻ z, multiplierJointStarAvg P R H z
             ∂Measure.pi (fun _ : Fin (2 ^ n) => P)) +
@@ -960,7 +960,7 @@ theorem tsum_measure_multiplierJointStarSourceAvg_gt_le
           ENNReal.ofReal (t * √(2 ^ n)) <
             multiplierJointStarAvg P R H (fun i : Fin (2 ^ n) => (ω : ℕ → X) i)} := by
           apply measure_congr
-          filter_upwards [multiplierJointStarSourceAvg_ae_eq
+          filter_upwards [canonMultiplierJointStarAvg_ae_eq
             P R Q H ξ hξm hξi hξR hL2 (2 ^ n)] with ω hω
           simp only [hE, hω]
         _ = _ := by

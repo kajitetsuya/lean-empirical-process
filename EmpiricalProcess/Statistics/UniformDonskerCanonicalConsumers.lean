@@ -42,9 +42,9 @@ theorem exists_uniformDonsker_canonical_of_vc (V : ℕ) {F : Set (X → ℝ)}
         (fun _n y => empProcLInf (P i) (hGi i) hFG y) atTop (ν i)) ∧
       (∀ η : ℝ, 0 < η → ∃ δ : ℝ, 0 < δ ∧ ∀ r : ℝ, 0 < r → r ≤ δ → ∀ i,
         Integrable (fun z => (lInfModulus
-          (fun f g : F => centredL2Dist (P i) (f : X → ℝ) g) (ENNReal.ofReal r) z).toReal)
+          (fun f g : F => centeredL2Dist (P i) (f : X → ℝ) g) (ENNReal.ofReal r) z).toReal)
             (ν i) ∧ ∫ z, (lInfModulus
-              (fun f g : F => centredL2Dist (P i) (f : X → ℝ) g)
+              (fun f g : F => centeredL2Dist (P i) (f : X → ℝ) g)
                 (ENNReal.ofReal r) z).toReal ∂ν i ≤ η) ∧
       (∃ C : ℝ, 0 ≤ C ∧ ∀ i, Integrable (fun z : LInf F => ‖z‖) (ν i) ∧
         ∫ z : LInf F, ‖z‖ ∂ν i ≤ C) ∧
@@ -78,9 +78,9 @@ theorem exists_uniformDonsker_canonical_of_l2Bracketing {F : Set (X → ℝ)}
         (fun _n y => empProcLInf (P i) (hGi i) hFG y) atTop (ν i)) ∧
       (∀ η : ℝ, 0 < η → ∃ δ : ℝ, 0 < δ ∧ ∀ r : ℝ, 0 < r → r ≤ δ → ∀ i,
         Integrable (fun z => (lInfModulus
-          (fun f g : F => centredL2Dist (P i) (f : X → ℝ) g) (ENNReal.ofReal r) z).toReal)
+          (fun f g : F => centeredL2Dist (P i) (f : X → ℝ) g) (ENNReal.ofReal r) z).toReal)
             (ν i) ∧ ∫ z, (lInfModulus
-              (fun f g : F => centredL2Dist (P i) (f : X → ℝ) g)
+              (fun f g : F => centeredL2Dist (P i) (f : X → ℝ) g)
                 (ENNReal.ofReal r) z).toReal ∂ν i ≤ η) ∧
       (∃ C : ℝ, 0 ≤ C ∧ ∀ i, Integrable (fun z : LInf F => ‖z‖) (ν i) ∧
         ∫ z : LInf F, ‖z‖ ∂ν i ≤ C) ∧

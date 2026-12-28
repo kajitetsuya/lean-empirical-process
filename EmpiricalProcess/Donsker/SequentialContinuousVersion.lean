@@ -32,7 +32,7 @@ constant bounded by the natural semimetric `|s − t| + ρ_P(f − g)`" when `�
   for the latter (for `ρ₂` this is `TotallyBoundedLpPaths`, Example 1.5.10).
 * `IsKieferMullerLaw.exists_uniformContinuous_version`: **the version of p. 317**: a measurable
   `Y : ℓ^∞ → ℓ^∞` with `Y = id` almost surely such that every path `Y z` is bounded and uniformly
-  continuous for both semimetrics; `(p, z) ↦ Y z p` is a centred Gaussian process with the
+  continuous for both semimetrics; `(p, z) ↦ Y z p` is a centered Gaussian process with the
   Kiefer–Müller covariance.
 * `IsDonsker.exists_weakConv_seqEmpProcLInfOf_uniformContinuousVersion`: **Theorem 2.12.1 with the
   limit described as on p. 317**, for every nonempty `P`-Donsker class of measurable functions.
@@ -113,8 +113,8 @@ theorem kieferMuller_increment_eq {f g : 𝒳 → ℝ} (hf : MemLp f 2 P) (hg : 
     (s t : ℝ) :
     kieferMullerCov P s s f f - 2 * kieferMullerCov P s t f g + kieferMullerCov P t t g g =
       |s - t| * (if t < s then Var[f; P] else Var[g; P]) +
-        min s t * (centredL2Dist P f g).toReal ^ 2 := by
-  rw [centredL2Dist_toReal_sq_eq_covariance hf hg, kieferMullerCov_eq_mul_covariance,
+        min s t * (centeredL2Dist P f g).toReal ^ 2 := by
+  rw [centeredL2Dist_toReal_sq_eq_covariance hf hg, kieferMullerCov_eq_mul_covariance,
     kieferMullerCov_eq_mul_covariance, kieferMullerCov_eq_mul_covariance, min_self, min_self,
     covariance_self hf.aemeasurable, covariance_self hg.aemeasurable]
   split_ifs with h
@@ -207,29 +207,29 @@ theorem exists_version_isUniformContinuousFor {T ι : Type*} [Countable ι] (ν 
 
 /-- A finite `ρ_P`-net of `𝓕` at radius `1` bounds the variances: `sup_{f ∈ 𝓕} σ²(f) < ∞`. -/
 theorem exists_variance_le_of_net (hf2 : ∀ f ∈ 𝓕, MemLp f 2 P) {A : Set 𝓕} (hA : A.Finite)
-    (hcov : ∀ f : 𝓕, ∃ a ∈ A, centredL2Dist P f a < 1) :
+    (hcov : ∀ f : 𝓕, ∃ a ∈ A, centeredL2Dist P f a < 1) :
     ∃ S : ℝ, 0 ≤ S ∧ ∀ f ∈ 𝓕, Var[f; P] ≤ S := by
-  set B : ℝ := 1 + ∑ a ∈ hA.toFinset, (centredL2Dist P 0 (a : 𝒳 → ℝ)).toReal with hBdef
+  set B : ℝ := 1 + ∑ a ∈ hA.toFinset, (centeredL2Dist P 0 (a : 𝒳 → ℝ)).toReal with hBdef
   have hB0 : 1 ≤ B := le_add_of_nonneg_right (Finset.sum_nonneg fun _ _ => ENNReal.toReal_nonneg)
   refine ⟨B ^ 2, by positivity, fun f hf => ?_⟩
   have h0 : MemLp (0 : 𝒳 → ℝ) 2 P := MemLp.zero
-  have hvar : Var[f; P] = (centredL2Dist P f 0).toReal ^ 2 := by
-    rw [centredL2Dist_toReal_sq_eq_variance (hf2 f hf) h0]
+  have hvar : Var[f; P] = (centeredL2Dist P f 0).toReal ^ 2 := by
+    rw [centeredL2Dist_toReal_sq_eq_variance (hf2 f hf) h0]
     simp
   obtain ⟨a, ha, hfa⟩ := hcov ⟨f, hf⟩
   have ha2 := hf2 _ a.2
-  have htri := centredL2Dist_triangle (P := P) f (a : 𝒳 → ℝ) 0
-  have hfin1 := centredL2Dist_ne_top (P := P) (hf2 f hf) ha2
-  have hfin2 := centredL2Dist_ne_top (P := P) h0 ha2
-  have hle : (centredL2Dist P f 0).toReal ≤ 1 + (centredL2Dist P 0 (a : 𝒳 → ℝ)).toReal := by
+  have htri := centeredL2Dist_triangle (P := P) f (a : 𝒳 → ℝ) 0
+  have hfin1 := centeredL2Dist_ne_top (P := P) (hf2 f hf) ha2
+  have hfin2 := centeredL2Dist_ne_top (P := P) h0 ha2
+  have hle : (centeredL2Dist P f 0).toReal ≤ 1 + (centeredL2Dist P 0 (a : 𝒳 → ℝ)).toReal := by
     have := ENNReal.toReal_mono (ENNReal.add_ne_top.2 ⟨hfin1, hfin2⟩) htri
     rw [ENNReal.toReal_add hfin1 hfin2] at this
-    have h1 : (centredL2Dist P f (a : 𝒳 → ℝ)).toReal < 1 :=
+    have h1 : (centeredL2Dist P f (a : 𝒳 → ℝ)).toReal < 1 :=
       ENNReal.toReal_lt_of_lt_ofReal (by simpa using hfa)
     linarith
-  have hsum : (centredL2Dist P 0 (a : 𝒳 → ℝ)).toReal ≤
-      ∑ a ∈ hA.toFinset, (centredL2Dist P 0 (a : 𝒳 → ℝ)).toReal :=
-    Finset.single_le_sum (f := fun a : 𝓕 => (centredL2Dist P 0 (a : 𝒳 → ℝ)).toReal)
+  have hsum : (centeredL2Dist P 0 (a : 𝒳 → ℝ)).toReal ≤
+      ∑ a ∈ hA.toFinset, (centeredL2Dist P 0 (a : 𝒳 → ℝ)).toReal :=
+    Finset.single_le_sum (f := fun a : 𝓕 => (centeredL2Dist P 0 (a : 𝒳 → ℝ)).toReal)
       (fun _ _ => ENNReal.toReal_nonneg) (hA.mem_toFinset.2 ha)
   rw [hvar]
   exact pow_le_pow_left₀ ENNReal.toReal_nonneg (by linarith) 2
@@ -237,24 +237,24 @@ theorem exists_variance_le_of_net (hf2 : ∀ f ∈ 𝓕, MemLp f 2 P) {A : Set �
 /-- `𝓕` is totally bounded for `ρ_P` under a Kiefer–Müller law on `[0, M] × 𝓕`, `M > 0`:
 `M^{-1/2} ℤ(M, ·)` is a tight Brownian bridge (`IsKieferMullerLaw.map_timeSliceLInf`) and
 Example 1.5.10 applies. -/
-theorem IsKieferMullerLaw.exists_finite_centredL2Dist_lt (hf2 : ∀ f ∈ 𝓕, MemLp f 2 P)
+theorem IsKieferMullerLaw.exists_finite_centeredL2Dist_lt (hf2 : ∀ f ∈ 𝓕, MemLp f 2 P)
     (h : IsKieferMullerLaw P M K) (hM : 0 < M) :
     ∀ ε : ℝ≥0∞, 0 < ε → ∃ A : Set 𝓕, A.Finite ∧ ∀ f : 𝓕, ∃ a ∈ A,
-      centredL2Dist P f a < ε := by
+      centeredL2Dist P f a < ε := by
   obtain ⟨hp, ht, hm⟩ := h.map_timeSliceLInf hf2 ⟨M, hM.le, le_rfl⟩ hM
   have hF2 : ∀ f : 𝓕, MemLp (f : 𝒳 → ℝ) 2 P := fun f => hf2 _ f.2
   have hc := isCenteredGaussianProcess_of_bridge (F := fun f : 𝓕 => (f : 𝒳 → ℝ)) hF2 hm
   have hinc : HasGaussianIncrements (K.map (timeSliceLInf ⟨M, hM.le, le_rfl⟩)) := fun s t =>
     ⟨_, _, (hc.isGaussianProcess.hasGaussianLaw_fun_sub (s := s) (t := t)).map_eq_gaussianReal⟩
   obtain ⟨hnet, -⟩ := hinc.totallyBoundedLpPaths ht two_pos
-  simp only [lpSemimetric_two_eq_centredL2Dist hF2 hm] at hnet
+  simp only [lpSemimetric_two_eq_centeredL2Dist hF2 hm] at hnet
   exact hnet
 
 /-- The natural semimetric `|s − t| + ρ_P(f − g)` on `[0, M] × 𝓕` (p. 317), with
-`ρ_P(f − g) = sd_P(f − g)` (`centredL2Dist`). -/
+`ρ_P(f − g) = sd_P(f − g)` (`centeredL2Dist`). -/
 noncomputable def seqNaturalDist (P : Measure 𝒳) {M : ℝ} {𝓕 : Set (𝒳 → ℝ)}
     (p q : Set.Icc (0 : ℝ) M × 𝓕) : ℝ :=
-  |(p.1 : ℝ) - q.1| + (centredL2Dist P p.2 q.2).toReal
+  |(p.1 : ℝ) - q.1| + (centeredL2Dist P p.2 q.2).toReal
 
 /-- `ρ₂² ≤ S |s − t| + M ρ_P²(f − g)` on `[0, M] × 𝓕` if `σ²(f) ≤ S` on `𝓕`, in terms of
 `E(z(p) − z(q))²`. -/
@@ -262,7 +262,7 @@ theorem IsKieferMullerLaw.incMoment_two_le (hf2 : ∀ f ∈ 𝓕, MemLp f 2 P)
     (h : IsKieferMullerLaw P M K) {S : ℝ} (hS : ∀ f ∈ 𝓕, Var[f; P] ≤ S)
     (p q : Set.Icc (0 : ℝ) M × 𝓕) :
     incMoment K 2 p q ≤ ENNReal.ofReal (S * |(p.1 : ℝ) - q.1| +
-      M * (centredL2Dist P p.2 q.2).toReal ^ 2) := by
+      M * (centeredL2Dist P p.2 q.2).toReal ^ 2) := by
   rw [h.incMoment_two_eq hf2, kieferMuller_increment_eq (hf2 _ p.2.2) (hf2 _ q.2.2)]
   refine ENNReal.ofReal_le_ofReal ?_
   have hv : (if (q.1 : ℝ) < p.1 then Var[(p.2 : 𝒳 → ℝ); P] else Var[(q.2 : 𝒳 → ℝ); P]) ≤ S := by
@@ -270,7 +270,7 @@ theorem IsKieferMullerLaw.incMoment_two_le (hf2 : ∀ f ∈ 𝓕, MemLp f 2 P)
     · exact hS _ p.2.2
     · exact hS _ q.2.2
   have hm : min (p.1 : ℝ) q.1 ≤ M := (min_le_left _ _).trans p.1.2.2
-  have hρ : 0 ≤ (centredL2Dist P p.2 q.2).toReal ^ 2 := sq_nonneg _
+  have hρ : 0 ≤ (centeredL2Dist P p.2 q.2).toReal ^ 2 := sq_nonneg _
   rw [mul_comm S]
   exact add_le_add (mul_le_mul_of_nonneg_left hv (abs_nonneg _))
     (mul_le_mul_of_nonneg_right hm hρ)
@@ -285,7 +285,7 @@ theorem IsKieferMullerLaw.ae_isUniformContinuousFor_seqNaturalDist
   have hinc : HasGaussianIncrements K := fun s t =>
     ⟨_, _, (hc.isGaussianProcess.hasGaussianLaw_fun_sub (s := s) (t := t)).map_eq_gaussianReal⟩
   obtain ⟨-, huc⟩ := hinc.totallyBoundedLpPaths h.2.1 two_pos
-  obtain ⟨A, hA, hcov⟩ := h.exists_finite_centredL2Dist_lt hf2 hM 1 one_pos
+  obtain ⟨A, hA, hcov⟩ := h.exists_finite_centeredL2Dist_lt hf2 hM 1 one_pos
   obtain ⟨S, hS0, hS⟩ := exists_variance_le_of_net hf2 hA hcov
   filter_upwards [huc] with z hz ε hε
   obtain ⟨δ, hδ, hzδ⟩ := hz ε hε
@@ -297,15 +297,15 @@ theorem IsKieferMullerLaw.ae_isUniformContinuousFor_seqNaturalDist
   refine ⟨η, hη0, fun p q hpq => hzδ p q ?_⟩
   rw [lpSemimetric_lt_iff, show max (2 : ℝ) 1 = 2 by norm_num]
   simp only [seqNaturalDist] at hpq
-  have hρ0 := ENNReal.toReal_nonneg (a := centredL2Dist P p.2 q.2)
+  have hρ0 := ENNReal.toReal_nonneg (a := centeredL2Dist P p.2 q.2)
   have hst : |(p.1 : ℝ) - q.1| < η := by linarith
-  have hρ : (centredL2Dist P p.2 q.2).toReal < η := by linarith [abs_nonneg ((p.1 : ℝ) - q.1)]
+  have hρ : (centeredL2Dist P p.2 q.2).toReal < η := by linarith [abs_nonneg ((p.1 : ℝ) - q.1)]
   have hη1 : η ≤ 1 := min_le_left _ _
   have hη2 : η ≤ d / (S + M + 1) := min_le_right _ _
-  have key : S * |(p.1 : ℝ) - q.1| + M * (centredL2Dist P p.2 q.2).toReal ^ 2 < d := by
+  have key : S * |(p.1 : ℝ) - q.1| + M * (centeredL2Dist P p.2 q.2).toReal ^ 2 < d := by
     have h1 : S * |(p.1 : ℝ) - q.1| ≤ S * η := mul_le_mul_of_nonneg_left hst.le hS0
-    have h2 : (centredL2Dist P p.2 q.2).toReal ^ 2 ≤ η := by nlinarith
-    have h3 : M * (centredL2Dist P p.2 q.2).toReal ^ 2 ≤ M * η :=
+    have h2 : (centeredL2Dist P p.2 q.2).toReal ^ 2 ≤ η := by nlinarith
+    have h3 : M * (centeredL2Dist P p.2 q.2).toReal ^ 2 ≤ M * η :=
       mul_le_mul_of_nonneg_left h2 hM.le
     have h4 : (S + M) * η ≤ (S + M) * (d / (S + M + 1)) :=
       mul_le_mul_of_nonneg_left hη2 (by positivity)
@@ -314,7 +314,7 @@ theorem IsKieferMullerLaw.ae_isUniformContinuousFor_seqNaturalDist
       nlinarith
     nlinarith
   calc incMoment K 2 p q ≤ ENNReal.ofReal (S * |(p.1 : ℝ) - q.1| +
-        M * (centredL2Dist P p.2 q.2).toReal ^ 2) := h.incMoment_two_le hf2 hS p q
+        M * (centeredL2Dist P p.2 q.2).toReal ^ 2) := h.incMoment_two_le hf2 hS p q
     _ < ENNReal.ofReal d := (ENNReal.ofReal_lt_ofReal_iff hd0).2 key
     _ = min δ 1 ^ (2 : ℝ) := by
         rw [ENNReal.rpow_two, hd, ENNReal.ofReal_pow ENNReal.toReal_nonneg,
@@ -329,7 +329,7 @@ theorem IsKieferMullerLaw.totallyBounded_seqNaturalDist (hf2 : ∀ f ∈ 𝓕, M
       ∀ p, ∃ a ∈ A, seqNaturalDist P p a < ε := by
   intro ε hε
   obtain ⟨B, hB, hBcov⟩ :=
-    h.exists_finite_centredL2Dist_lt hf2 hM (ENNReal.ofReal (ε / 2)) (by positivity)
+    h.exists_finite_centeredL2Dist_lt hf2 hM (ENNReal.ofReal (ε / 2)) (by positivity)
   have : CompactSpace (Set.Icc (0 : ℝ) M) := isCompact_iff_compactSpace.1 isCompact_Icc
   obtain ⟨t, -, ht, hcov⟩ := Metric.finite_approx_of_totallyBounded
     (isCompact_univ (X := Set.Icc (0 : ℝ) M)).totallyBounded (ε / 2) (by positivity)
@@ -340,7 +340,7 @@ theorem IsKieferMullerLaw.totallyBounded_seqNaturalDist (hf2 : ∀ f ∈ 𝓕, M
   have h1 : |(p.1 : ℝ) - s| < ε / 2 := by
     rw [Metric.mem_ball, Subtype.dist_eq, Real.dist_eq] at hps
     exact hps
-  have h2 : (centredL2Dist P p.2 g).toReal < ε / 2 := ENNReal.toReal_lt_of_lt_ofReal hpg
+  have h2 : (centeredL2Dist P p.2 g).toReal < ε / 2 := ENNReal.toReal_lt_of_lt_ofReal hpg
   simp only [seqNaturalDist]
   linarith
 
@@ -351,14 +351,14 @@ theorem IsKieferMullerLaw.lpSemimetric_two_toReal (hf2 : ∀ f ∈ 𝓕, MemLp f
     (h : IsKieferMullerLaw P M K) (p q : Set.Icc (0 : ℝ) M × 𝓕) :
     (lpSemimetric K 2 p q).toReal = √(|(p.1 : ℝ) - q.1| *
       (if (q.1 : ℝ) < p.1 then Var[(p.2 : 𝒳 → ℝ); P] else Var[(q.2 : 𝒳 → ℝ); P]) +
-        min (p.1 : ℝ) q.1 * (centredL2Dist P p.2 q.2).toReal ^ 2) := by
+        min (p.1 : ℝ) q.1 * (centeredL2Dist P p.2 q.2).toReal ^ 2) := by
   have hV : 0 ≤ (if (q.1 : ℝ) < p.1 then Var[(p.2 : 𝒳 → ℝ); P] else
       Var[(q.2 : 𝒳 → ℝ); P]) := by
     split_ifs <;> exact variance_nonneg _ _
   have hm : 0 ≤ min (p.1 : ℝ) q.1 := le_min p.1.2.1 q.1.2.1
   have hnn : 0 ≤ |(p.1 : ℝ) - q.1| *
       (if (q.1 : ℝ) < p.1 then Var[(p.2 : 𝒳 → ℝ); P] else Var[(q.2 : 𝒳 → ℝ); P]) +
-        min (p.1 : ℝ) q.1 * (centredL2Dist P p.2 q.2).toReal ^ 2 := by positivity
+        min (p.1 : ℝ) q.1 * (centeredL2Dist P p.2 q.2).toReal ^ 2 := by positivity
   rw [lpSemimetric, h.incMoment_two_eq hf2,
     kieferMuller_increment_eq (hf2 _ p.2.2) (hf2 _ q.2.2), ← ENNReal.toReal_rpow,
     ENNReal.toReal_ofReal hnn, Real.sqrt_eq_rpow]
@@ -377,7 +377,7 @@ theorem IsKieferMullerLaw.lpSemimetric_two_toReal_sq_le (hf2 : ∀ f ∈ 𝓕, M
     (h : IsKieferMullerLaw P M K) {S : ℝ} (hS : ∀ f ∈ 𝓕, Var[f; P] ≤ S)
     (p q : Set.Icc (0 : ℝ) M × 𝓕) :
     (lpSemimetric K 2 p q).toReal ^ 2 ≤
-      S * |(p.1 : ℝ) - q.1| + M * (centredL2Dist P p.2 q.2).toReal ^ 2 := by
+      S * |(p.1 : ℝ) - q.1| + M * (centeredL2Dist P p.2 q.2).toReal ^ 2 := by
   have hS0 : 0 ≤ S := (variance_nonneg _ _).trans (hS _ p.2.2)
   have hM0 : 0 ≤ M := p.1.2.1.trans p.1.2.2
   have hle := ENNReal.toReal_mono ENNReal.ofReal_ne_top (h.incMoment_two_le hf2 hS p q)
@@ -399,23 +399,23 @@ bound on the displayed square; the boundedness of `𝓕` for `ρ_P` is what it n
 theorem IsKieferMullerLaw.lpSemimetric_two_toReal_sq_le_mul_seqNaturalDist
     (hf2 : ∀ f ∈ 𝓕, MemLp f 2 P) (h : IsKieferMullerLaw P M K) {S D : ℝ}
     (hS : ∀ f ∈ 𝓕, Var[f; P] ≤ S)
-    (hD : ∀ f ∈ 𝓕, ∀ g ∈ 𝓕, (centredL2Dist P f g).toReal ≤ D)
+    (hD : ∀ f ∈ 𝓕, ∀ g ∈ 𝓕, (centeredL2Dist P f g).toReal ≤ D)
     (p q : Set.Icc (0 : ℝ) M × 𝓕) :
     (lpSemimetric K 2 p q).toReal ^ 2 ≤ max S (M * D) * seqNaturalDist P p q := by
   have hS0 : 0 ≤ S := (variance_nonneg _ _).trans (hS _ p.2.2)
   have hM0 : 0 ≤ M := p.1.2.1.trans p.1.2.2
   have h1 := h.lpSemimetric_two_toReal_sq_le hf2 hS p q
-  have hρ0 := ENNReal.toReal_nonneg (a := centredL2Dist P p.2 q.2)
+  have hρ0 := ENNReal.toReal_nonneg (a := centeredL2Dist P p.2 q.2)
   have hρD := hD _ p.2.2 _ q.2.2
-  have h2 : M * (centredL2Dist P p.2 q.2).toReal ^ 2 ≤
-      (M * D) * (centredL2Dist P p.2 q.2).toReal := by
+  have h2 : M * (centeredL2Dist P p.2 q.2).toReal ^ 2 ≤
+      (M * D) * (centeredL2Dist P p.2 q.2).toReal := by
     rw [sq, ← mul_assoc, mul_assoc M D]
     rw [mul_assoc M]
     exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hρD hρ0) hM0
   have h3 : S * |(p.1 : ℝ) - q.1| ≤ max S (M * D) * |(p.1 : ℝ) - q.1| :=
     mul_le_mul_of_nonneg_right (le_max_left _ _) (abs_nonneg _)
-  have h4 : (M * D) * (centredL2Dist P p.2 q.2).toReal ≤
-      max S (M * D) * (centredL2Dist P p.2 q.2).toReal :=
+  have h4 : (M * D) * (centeredL2Dist P p.2 q.2).toReal ≤
+      max S (M * D) * (centeredL2Dist P p.2 q.2).toReal :=
     mul_le_mul_of_nonneg_right (le_max_right _ _) hρ0
   simp only [seqNaturalDist]
   linarith
@@ -435,7 +435,7 @@ theorem IsKieferMullerLaw.not_exists_lpSemimetric_le_mul_seqNaturalDist
   have hr0 : 0 < r := lt_min hM (by positivity)
   have hrM : r ≤ M := min_le_left _ _
   have hrv : r ≤ v / (2 * (C ^ 2 + 1)) := min_le_right _ _
-  have hself : centredL2Dist P f f = 0 := by simp [centredL2Dist]
+  have hself : centeredL2Dist P f f = 0 := by simp [centeredL2Dist]
   have h1 := hC (⟨r, hr0.le, hrM⟩, ⟨f, hf⟩) (⟨0, le_rfl, hM.le⟩, ⟨f, hf⟩)
   rw [h.lpSemimetric_two_toReal hf2] at h1
   simp only [seqNaturalDist, hself, sub_zero, abs_of_pos hr0, hr0, ↓reduceIte, min_eq_right hr0.le,
@@ -471,7 +471,7 @@ theorem IsKieferMullerLaw.ae_isUniformContinuousFor_lpSemimetric (hf2 : ∀ f �
 Kiefer–Müller law `K` on `ℓ^∞([0, M] × 𝓕)`, `M > 0`, `𝓕 ⊆ L₂(P)`, there is a measurable
 `Y : ℓ^∞ → ℓ^∞` with `Y = id` `K`-almost surely and `K ∘ Y⁻¹ = K`, such that every path `Y z` is
 bounded and uniformly continuous both for the natural semimetric `|s − t| + ρ_P(f − g)` and for
-the intrinsic semimetric `ρ₂`; the process `(p, z) ↦ Y z p` on `(ℓ^∞, K)` is a centred Gaussian
+the intrinsic semimetric `ρ₂`; the process `(p, z) ↦ Y z p` on `(ℓ^∞, K)` is a centered Gaussian
 process with covariance `(s ∧ t)(Pfg − PfPg)`. -/
 theorem IsKieferMullerLaw.exists_uniformContinuous_version (hf2 : ∀ f ∈ 𝓕, MemLp f 2 P)
     (h : IsKieferMullerLaw P M K) (hM : 0 < M) :
@@ -494,7 +494,7 @@ theorem IsKieferMullerLaw.exists_uniformContinuous_version (hf2 : ∀ f ∈ 𝓕
 
 omit [IsProbabilityMeasure P] in
 /-- A tight Borel law on `ℓ^∞([0, 1] × 𝓕)` whose marginals integrate bounded continuous
-functions as the centred Gaussian laws with the Kiefer–Müller covariance is a Kiefer–Müller law
+functions as the centered Gaussian laws with the Kiefer–Müller covariance is a Kiefer–Müller law
 (the form of the limit in `IsDonsker.exists_weakConv_seqEmpProcLInfOf`). -/
 theorem isKieferMullerLaw_of_integral_eq {𝓕 : Set (𝒳 → ℝ)}
     {ν : Measure (LInf (Set.Icc (0 : ℝ) 1 × 𝓕))} (hν : IsProbabilityMeasure ν)

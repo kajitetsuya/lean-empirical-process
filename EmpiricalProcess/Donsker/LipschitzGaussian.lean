@@ -134,7 +134,7 @@ section Slepian
 variable {κ₁ κ₂ : Type*} [Fintype κ₁] [Fintype κ₂]
 
 /-- **Slepian step of the proof of Theorem 2.10.8** (vdV&W (2023), p. 288, via Proposition
-A.2.5, finite index set). Let `X = Aξ`, `Y = Bη` be centred Gaussian vectors indexed by `Fin p`
+A.2.5, finite index set). Let `X = Aξ`, `Y = Bη` be centered Gaussian vectors indexed by `Fin p`
 with `E(Xᵢ − Xⱼ)² ≤ E(Yᵢ − Yⱼ)²` for all `i, j`. Then for every `i₀`,
 `E maxᵢ |Xᵢ − X_{i₀}| ≤ 2 E maxᵢ |Yᵢ − Y_{i₀}|`.
 

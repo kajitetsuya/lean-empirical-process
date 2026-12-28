@@ -1,10 +1,10 @@
 name = "EmpiricalProcess"
-version = "0.2.0"
-description = "Empirical process theory, statistical inference and likelihood bounds in Lean 4."
+version = "0.3.0"
+description = "Empirical process theory and its statistical applications, for independent and dependent data, in Lean 4."
 license = "Apache-2.0"
 homepage = "https://github.com/kajitetsuya/lean-empirical-process"
 keywords = ["math", "probability", "statistics"]
-defaultTargets = ["EmpiricalProcess"]
+defaultTargets = ["EmpiricalProcess", "DependentEmpiricalProcess"]
 
 # Preserve the current import visibility when using modular Mathlib.
 allowNonModules = true
@@ -20,8 +20,20 @@ name = "mathlib"
 scope = "leanprover-community"
 rev = "v4.37.1"
 
+# Used by DependentEmpiricalProcess only.
+[[require]]
+name = "StochasticLimit"
+git = "https://github.com/kajitetsuya/lean-stochastic-limit.git"
+rev = "v0.1.0"
+
 [[lean_lib]]
 name = "EmpiricalProcess"
 
 [[lean_lib]]
-name = "Examples"
+name = "EmpiricalProcessExamples"
+
+[[lean_lib]]
+name = "DependentEmpiricalProcess"
+
+[[lean_lib]]
+name = "DependentEmpiricalProcessExamples"

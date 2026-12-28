@@ -1112,7 +1112,7 @@ omit [BorelSpace E]
 variable {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
   (U : Ω → C(Metric.closedBall (0 : E) 1, ℝ))
 
-/-- The ACTUAL global realization is a FULL centred Gaussian process with ALL weighted
+/-- The ACTUAL global realization is a FULL centered Gaussian process with ALL weighted
 cross-covariances. Its finite laws and probability are derived from the compatible joint law. -/
 theorem centeredGaussian_weightedGlobalGlue (hUm : Measurable U)
     (hU0 : ∀ p, U p ⟨0, by simp⟩ = 0) {Q : Measure E} {w : E → ℝ}

@@ -9,7 +9,7 @@ import EmpiricalProcess.Statistics.ArgmaxChangingClasses
 # Theorem 3.2.10 through Theorem 2.11.25 (localized criterion processes, bracketing)
 
 van der Vaart and Wellner (2023), §3.2.2, Theorem 3.2.10 (pp. 400–401), i.i.d. case under the
-bracketing alternative (3.2.9). The book obtains the convergence of the centred localized
+bracketing alternative (3.2.9). The book obtains the convergence of the centered localized
 criterion `h ↦ (rₙ²/√n)𝔾ₙ(m_{θ₀+h/rₙ} − m_{θ₀})` in `ℓ^∞(K)` from "Theorems 2.11.24 and 2.11.25"
 (p. 400). The uniform entropy route (Theorem 2.11.24) is
 `EmpiricalProcess.Statistics.ArgmaxChangingClasses`; here the bracketing route (Theorem 2.11.25,
@@ -70,7 +70,7 @@ of the centered processes"; proof of Theorem 3.2.10, p. 401). Let `X₁, X₂, �
 `m_θ` be measurable criterion functions with `m_θ ∈ L₁(P)` for `θ ∈ Θ`, and let `K ⊆ E` be
 compact. If the localized classes `localCritClass Θ a r θc m K` satisfy the hypotheses of
 Theorem 2.11.25 (`ChangingClassBracketing`, with `ρ` the norm distance on `K`) and their
-covariances converge to `Kc`, then the centred localized criterion
+covariances converge to `Kc`, then the centered localized criterion
 `h ↦ aₙ((ℙₙ − P)m_{θₙ+h/rₙ} − (ℙₙ − P)m_{θₙ}) 1{θₙ + h/rₙ ∈ Θ}` converges weakly in `ℓ^∞(K)` to
 the law of any process `G'` whose law on `ℓ^∞(K)` is tight with marginals `N(0, Kc)`.
 

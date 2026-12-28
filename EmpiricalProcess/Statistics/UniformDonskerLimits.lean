@@ -2,7 +2,7 @@
 Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
-import EmpiricalProcess.Donsker.UniformMore
+import EmpiricalProcess.Donsker.UniformEmpirical
 import EmpiricalProcess.Donsker.Predicates
 import EmpiricalProcess.Statistics.ContiguousAlternatives
 

@@ -77,7 +77,7 @@ Finite unions (`IsDonskerL2.union`), `IsDonsker.mono`, bounded linear images
 ## Not formalized
 
 * Theorem 2.10.3 (symmetric convex hulls) is not in this file: part (i) is in
-  `EmpiricalProcess.Donsker.PermanenceMore`, part (ii) in
+  `EmpiricalProcess.Donsker.PermanenceGlivenkoCantelli`, part (ii) in
   `EmpiricalProcess.Donsker.ConvexHullDonsker`.
 * Theorem 2.10.5 (continuous transformations of Glivenko–Cantelli classes) is not in this file:
   an entropy form is in `EmpiricalProcess.Donsker.GlivenkoCantelliPermanence`, the book's form
@@ -93,7 +93,7 @@ Finite unions (`IsDonskerL2.union`), `IsDonsker.mono`, bounded linear images
   square-integrable envelopes), its assembly step and condition (2.10.7) for
   Examples 2.10.9–2.10.12 in `EmpiricalProcess.Donsker.LipschitzTransform`, and
   Corollary 2.10.15 and the Donsker conclusions of Examples 2.10.9–2.10.13 in
-  `EmpiricalProcess.Donsker.PermanenceMore`.
+  `EmpiricalProcess.Donsker.PermanenceGlivenkoCantelli`.
   Finite unions `𝓕 ∪ 𝓖` in the `L₂(P)` form are proved directly (without
   Theorem 2.10.8) in `EmpiricalProcess.Donsker.Unions` (`IsDonskerL2.union`), and sums `𝓕 + 𝓖`
   for the book's predicate there as bounded linear images (`IsDonsker.add_of_union`). The
@@ -107,7 +107,7 @@ Finite unions (`IsDonskerL2.union`), `IsDonsker.mono`, bounded linear images
   `EmpiricalProcess.Donsker.ConvexSetsBronstein`, Example 2.10.28 in
   `EmpiricalProcess.Donsker.SmoothPartition` and, in the book's form, in
   `EmpiricalProcess.Donsker.SmoothPartitionInterior`.
-  Theorems 2.10.26–2.10.27 are in `EmpiricalProcess.Donsker.PermanenceMore`
+  Theorems 2.10.26–2.10.27 are in `EmpiricalProcess.Donsker.PermanenceGlivenkoCantelli`
   (`isGlivenkoCantelli_of_partition`, `isDonskerL2_of_partition`, `isDonsker_of_partition`),
   with direct proofs (almost sure for 2.10.26; square-integrable envelope for 2.10.27).
 * Examples 2.10.23–2.10.25 (powers, square roots, products) are not in this file: see

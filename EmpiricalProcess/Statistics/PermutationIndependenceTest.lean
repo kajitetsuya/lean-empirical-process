@@ -6,7 +6,7 @@ import EmpiricalProcess.Statistics.PermutationIndependence
 import EmpiricalProcess.Statistics.GaussianUpperQuantile
 import EmpiricalProcess.Statistics.KSampleBootstrap
 import EmpiricalProcess.Statistics.ContiguousAlternatives
-import EmpiricalProcess.Bootstrap.DonskerBookConverse
+import EmpiricalProcess.Bootstrap.DonskerFiniteEnvelopeConverse
 
 /-!
 # The permutation test of independence
@@ -177,7 +177,7 @@ private theorem continuous_lInfOfFintype_ofLp :
     Continuous fun v : EuclideanSpace ℝ (Fin d) => lInfOfFintype v.ofLp :=
   lipschitzWith_lInfOfFintype.continuous.comp (PiLp.continuous_ofLp 2 _)
 
-/-- The law `N(0, S)` on `ℝ^d` carried to `ℓ^∞(Fin d)` is tight with centred normal
+/-- The law `N(0, S)` on `ℝ^d` carried to `ℓ^∞(Fin d)` is tight with centered normal
 marginals. -/
 private theorem isTight_and_gaussian_map_lInfOfFintype (S : Matrix (Fin d) (Fin d) ℝ) :
     IsProbabilityMeasure ((multivariateGaussian 0 S).map fun v => lInfOfFintype v.ofLp) ∧
@@ -223,7 +223,7 @@ private theorem isTight_and_gaussian_map_lInfOfFintype (S : Matrix (Fin d) (Fin 
         _ = 0 := by rw [integral_id_multivariateGaussian, map_zero]
     exact ⟨_, hmap.trans (eq_multivariateGaussian_gaussianCovMatrix _ h0)⟩
 
-/-- **Strict crossing for the maximum norm of a centred normal vector** (Corollary A.2.10,
+/-- **Strict crossing for the maximum norm of a centered normal vector** (Corollary A.2.10,
 p. 610): for every matrix `S` and `α ∈ (0, 1)`, the law of `maxₐ |Zₐ|`, `Z ∼ N(0, S)`, crosses
 `α` strictly at its upper `α`-quantile. -/
 theorem isStrictUpperQuantile_map_norm_lInfOfFintype (S : Matrix (Fin d) (Fin d) ℝ) {α : ℝ}
@@ -330,13 +330,13 @@ theorem permIndepSupLaw_eq_map {n d : ℕ} (x : Fin n → 𝒳) (y : Fin n → �
 variable [MeasurableSpace 𝒳] [MeasurableSpace 𝒴]
 
 /-- **The limit law of the permutation statistic**: the law of `maxₐ |ℤ_{P×Q}(fₐ, gₐ)|`, where
-`(ℤ_{P×Q}(fₐ, gₐ))ₐ` is centred normal with covariance
-`(P fₐ f_b − P fₐ P f_b)(Q gₐ g_b − Q gₐ Q g_b)` (`covMatrix_centredProdVec`), `P`, `Q` the
+`(ℤ_{P×Q}(fₐ, gₐ))ₐ` is centered normal with covariance
+`(P fₐ f_b − P fₐ P f_b)(Q gₐ g_b − Q gₐ Q g_b)` (`covMatrix_centeredProdVec`), `P`, `Q` the
 marginals of `H`. -/
 noncomputable def permIndepSupLimit {d : ℕ} (H : Measure (𝒳 × 𝒴)) (f : Fin d → 𝒳 → ℝ)
     (g : Fin d → 𝒴 → ℝ) : Measure ℝ :=
   (multivariateGaussian 0 (covMatrix ((H.map Prod.fst).prod (H.map Prod.snd))
-    (centredProdVec H f g))).map fun v => ‖lInfOfFintype v.ofLp‖
+    (centeredProdVec H f g))).map fun v => ‖lInfOfFintype v.ofLp‖
 
 variable {H : Measure (𝒳 × 𝒴)} [IsProbabilityMeasure H] {d : ℕ} {f : Fin d → 𝒳 → ℝ}
   {g : Fin d → 𝒴 → ℝ}
@@ -360,7 +360,7 @@ theorem ae_tendsto_dBL_permIndepSupLaw_canon (hf : ∀ a, Measurable (f a))
     (μ := permIndepLaw (fun i : Fin n => (canonSample i ω).1)
       (fun i : Fin n => (canonSample i ω).2) f g)
     (ν := multivariateGaussian 0 (covMatrix ((H.map Prod.fst).prod (H.map Prod.snd))
-      (centredProdVec H f g)))
+      (centeredProdVec H f g)))
     lipschitzWith_norm_lInfOfFintype_ofLp continuous_norm_lInfOfFintype_ofLp.measurable
   simpa using h
 
@@ -380,7 +380,7 @@ theorem ae_tendsto_permIndepCritVal_canon (hf : ∀ a, Measurable (f a))
         (fun i : Fin n => (canonSample i ω).1) (fun i : Fin n => (canonSample i ω).2) f g α)
       atTop (𝓝 (upperQuantile (permIndepSupLimit H f g) α)) := by
   have hc := isStrictUpperQuantile_map_norm_lInfOfFintype
-    (covMatrix ((H.map Prod.fst).prod (H.map Prod.snd)) (centredProdVec H f g)) hα0 hα1
+    (covMatrix ((H.map Prod.fst).prod (H.map Prod.snd)) (centeredProdVec H f g)) hα0 hα1
   refine ⟨hc, ?_⟩
   exact ae_tendsto_upperQuantile hc (ae_tendsto_dBL_permIndepSupLaw_canon hf hg hf2 hg2)
 
@@ -472,7 +472,7 @@ theorem permIndepCritVal_example {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1) :
       permIndepExampleLaw := fun _ => memLp_permIndepExampleIndicator_fst
   have hg2 : ∀ _ : Fin 1, MemLp (fun z : ℝ × ℝ => permIndepExampleIndicator z.2) 2
       permIndepExampleLaw := fun _ => memLp_permIndepExampleIndicator_snd
-  have hS := posSemidef_covMatrix (memLp_centredProdVec hf hf hf2 hg2)
+  have hS := posSemidef_covMatrix (memLp_centeredProdVec hf hf hf2 hg2)
   have h0 := ae_tendsto_dBL_permIndepLaw_example.2
   obtain ⟨hpos, hatom⟩ := upperQuantile_map_norm_lInfOfFintype_pos hS (a := 0)
     (by rw [h0]; norm_num) hα0 hα1

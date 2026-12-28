@@ -3,7 +3,7 @@ Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
 import EmpiricalProcess.Maximal.RademacherChainingLp
-import EmpiricalProcess.Maximal.UniformEntropyMore
+import EmpiricalProcess.Maximal.UniformEntropyVariance
 
 /-!
 # The uniform-entropy maximal inequality in `L_p`

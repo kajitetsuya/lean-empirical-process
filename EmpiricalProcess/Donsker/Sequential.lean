@@ -44,11 +44,11 @@ Ingredients, each of independent use:
   sequence, and its form with denominators at most `1/2`.
 * `measure_le_abs_sum_le_of_iIndepFun` (Chebyshev) and `measure_lt_abs_sum_le_of_subgaussian`
   (two-sided Hoeffding) for sums of independent variables; `exists_truncation` (the
-  decomposition of a centred square-integrable i.i.d. sequence into a sub-Gaussian part and a
+  decomposition of a centered square-integrable i.i.d. sequence into a sub-Gaussian part and a
   part of small variance).
 * `exists_blocks_measure_le`: the time increments of the partial-sum process of a real i.i.d.
   sequence within blocks of length `n/K`, a non-asymptotic bound (the first term of (2.12.2)).
-* `eventually_measure_centredPartialSum_le`: `max_{k ≤ n} ‖∑_{i<k} (f − g)(Xᵢ) − P(f − g)‖`
+* `eventually_measure_centeredPartialSum_le`: `max_{k ≤ n} ‖∑_{i<k} (f − g)(Xᵢ) − P(f − g)‖`
   over `‖f − g‖_{P,2} < δ` is `o_P(√n)` uniformly as `δ → 0` (the second term of (2.12.2)).
 * `weakConv_coordVec_seqEmpProcLInf`: marginal convergence, through the Lindeberg–Feller
   theorem (`weakConv_coordVec_multivariateGaussian_of_lindeberg`).
@@ -90,7 +90,7 @@ Ingredients, each of independent use:
 * **Time increments.** The book uses the stationarity of increments, Ottaviani's inequality,
   the portmanteau theorem for the Gaussian limit, and the moments of the norm of a Brownian
   bridge (Proposition A.2.3, Problem A.2.5). The proof here does not use them (Proposition A.2.3
-  for tight laws with centred Gaussian marginals is
+  for tight laws with centered Gaussian marginals is
   `exists_lintegral_exp_mul_sq_norm_lt_top_of_isGaussian` in
   `EmpiricalProcess.Symmetrization.DonskerEnvelopeTail`). It (`exists_blocks_measure_le`)
   instead approximates `𝓕` by a finite `δ`-net, so that
@@ -113,9 +113,9 @@ Ingredients, each of independent use:
 * §2.12.2 (partial-sum processes on lattices) is in `EmpiricalProcess.Donsker.PartialSum`
   (Theorem 2.12.6 and Example 2.12.3), Examples 2.12.4, 2.12.5, 2.12.8 in
   `EmpiricalProcess.Donsker.PartialSumExamples`, Example 2.12.9 and Problems 2.12.1–2.12.2 in
-  `EmpiricalProcess.Donsker.PartialSumExamplesMore`. Problems 2.12.4, 2.12.7, 2.12.8 are in
-  `EmpiricalProcess.Donsker.SequentialProblems`; the reductions toward Problems 2.12.3,
-  2.12.5 and 2.12.6 are in `EmpiricalProcess.Donsker.SequentialProblemsMore`, Problem 2.12.3
+  `EmpiricalProcess.Donsker.PartialSumLatticeExamples`. Problems 2.12.4, 2.12.7, 2.12.8 are in
+  `EmpiricalProcess.Donsker.KieferMuller`; the reductions toward Problems 2.12.3,
+  2.12.5 and 2.12.6 are in `EmpiricalProcess.Donsker.SequentialPaths`, Problem 2.12.3
   (through Theorem 2.11.9) in `EmpiricalProcess.Donsker.SequentialArray`, and Problems 2.12.5
   and 2.12.6 in `EmpiricalProcess.Donsker.SequentialHalfLine` and
   `EmpiricalProcess.Donsker.SequentialHalfLineLimit` (without pointwise separability in
@@ -233,7 +233,7 @@ section PartialSums
 
 variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
 
-/-- Chebyshev's inequality for a sum of independent centred square-integrable variables:
+/-- Chebyshev's inequality for a sum of independent centered square-integrable variables:
 `P(|∑_{i ∈ I} Zᵢ| ≥ c) ≤ ∑_{i ∈ I} Var Zᵢ / c²`. -/
 theorem measure_le_abs_sum_le_of_iIndepFun {Z : ℕ → Ω → ℝ} (hind : iIndepFun Z μ)
     (h2 : ∀ i, MemLp (Z i) 2 μ) (h0 : ∀ i, ∫ ω, Z i ω ∂μ = 0) (I : Finset ℕ) {c : ℝ}
@@ -347,9 +347,9 @@ theorem exp_neg_le_two_div_sq {x : ℝ} (hx : 0 < x) : Real.exp (-x) ≤ 2 / x ^
   rw [Real.exp_neg, ← inv_div]
   exact inv_anti₀ (by positivity) (by nlinarith)
 
-/-- **Truncation of an i.i.d. sequence** (the library's own device for §2.12): a centred square
+/-- **Truncation of an i.i.d. sequence** (the library's own device for §2.12): a centered square
 integrable i.i.d. sequence splits as `Yᵢ = Uᵢ + Vᵢ` with `(Uᵢ)` independent and sub-Gaussian with
-a common parameter (a centred truncation of `Yᵢ`) and `(Vᵢ)` independent, centred, with
+a common parameter (a centered truncation of `Yᵢ`) and `(Vᵢ)` independent, centered, with
 variances at most a prescribed `τ > 0`. -/
 theorem exists_truncation {Y : ℕ → Ω → ℝ} (hYm : ∀ i, Measurable (Y i)) (hY : iIndepFun Y μ)
     (hid : ∀ i, IdentDistrib (Y i) (Y 0) μ μ) (h2 : MemLp (Y 0) 2 μ) (h0 : ∫ ω, Y 0 ω ∂μ = 0)
@@ -477,7 +477,7 @@ theorem block_dichotomy {y u v : ℕ → ℝ} (huv : ∀ i, y i = u i + v i) {a 
     exact (ENNReal.ofReal_lt_ofReal_iff (by linarith)).2 (by linarith)
 
 /-- The remainder part of `exists_blocks_measure_le`: Ottaviani's inequality and Chebyshev's
-inequality for independent centred variables with variances at most `v`, when `n v ≤ θ (c/16)²`
+inequality for independent centered variables with variances at most `v`, when `n v ≤ θ (c/16)²`
 and `θ ≤ 1/2`. -/
 theorem measure_remainder_le {V : ℕ → Ω → ℝ} (hVm : ∀ i, Measurable (V i))
     (hVind : iIndepFun V μ) (hV2 : ∀ i, MemLp (V i) 2 μ) (hV0 : ∀ i, ∫ ω, V i ω ∂μ = 0)
@@ -568,7 +568,7 @@ theorem block_length_le {n K j : ℕ} (hK : 0 < K) (hKn : K ≤ n) :
 
 /-- **Time increments of the partial-sum process of an i.i.d. sequence** (the first term of
 (2.12.2) in the proof of Theorem 2.12.1, p. 318, for a single function). Let `Y₀, Y₁, …` be
-i.i.d. real, centred and square integrable, and `S_p = ∑_{i < p} Yᵢ`. For every `ε, η > 0`
+i.i.d. real, centered and square integrable, and `S_p = ∑_{i < p} Yᵢ`. For every `ε, η > 0`
 there is `K₀` such that for every `K ≥ K₀` (then `K ≥ 1`) and **every** `n ≥ K`, with the blocks
 `[a_j, b_j] = [⌊nj/K⌋, min(n, ⌊n(j+1)/K⌋)]`,
 `P(∃ j < K, ∃ p, q ∈ [a_j, b_j], |S_p − S_q| > ε√n) ≤ η`.
@@ -686,42 +686,42 @@ section Sequential
 
 variable {𝒳 : Type*} [MeasurableSpace 𝒳]
 
-/-- The centred partial sum `∑_{i < k} (f(xᵢ) − Pf)` of the sample `x₀, x₁, …`. -/
-noncomputable def centredPartialSum (P : Measure 𝒳) (f : 𝒳 → ℝ) (x : ℕ → 𝒳) (k : ℕ) : ℝ :=
+/-- The centered partial sum `∑_{i < k} (f(xᵢ) − Pf)` of the sample `x₀, x₁, …`. -/
+noncomputable def centeredPartialSum (P : Measure 𝒳) (f : 𝒳 → ℝ) (x : ℕ → 𝒳) (k : ℕ) : ℝ :=
   ∑ i ∈ range k, (f (x i) - ∫ z, f z ∂P)
 
 /-- **The sequential empirical process** (van der Vaart and Wellner (2023), §2.12.1, p. 316):
 `ℤₙ(s, f) = n^{-1/2} ∑_{i=1}^{⌊ns⌋} (f(Xᵢ) − Pf)`. The sample is `0`-indexed, so the sum runs
 over `i < ⌊ns⌋`, and `ℤₙ(1, f) = 𝔾ₙ f` (`seqEmpProc_one`). -/
 noncomputable def seqEmpProc (P : Measure 𝒳) (n : ℕ) (x : ℕ → 𝒳) (s : ℝ) (f : 𝒳 → ℝ) : ℝ :=
-  (√(n : ℝ))⁻¹ * centredPartialSum P f x ⌊n * s⌋₊
+  (√(n : ℝ))⁻¹ * centeredPartialSum P f x ⌊n * s⌋₊
 
-theorem empProc_eq_centredPartialSum (P : Measure 𝒳) (h : 𝒳 → ℝ) (x : ℕ → 𝒳) (n : ℕ) :
-    empProc P h (fun i : Fin n => x i) = (√(n : ℝ))⁻¹ * centredPartialSum P h x n := by
-  simp only [empProc, centredPartialSum]
+theorem empProc_eq_centeredPartialSum (P : Measure 𝒳) (h : 𝒳 → ℝ) (x : ℕ → 𝒳) (n : ℕ) :
+    empProc P h (fun i : Fin n => x i) = (√(n : ℝ))⁻¹ * centeredPartialSum P h x n := by
+  simp only [empProc, centeredPartialSum]
   rw [Fin.sum_univ_eq_sum_range (fun i => h (x i) - ∫ z, h z ∂P)]
 
 /-- `ℤₙ(1, f) = 𝔾ₙ f` (p. 316). -/
 theorem seqEmpProc_one (P : Measure 𝒳) (n : ℕ) (x : ℕ → 𝒳) (f : 𝒳 → ℝ) :
     seqEmpProc P n x 1 f = empProc P f (fun i : Fin n => x i) := by
-  rw [seqEmpProc, mul_one, Nat.floor_natCast, empProc_eq_centredPartialSum]
+  rw [seqEmpProc, mul_one, Nat.floor_natCast, empProc_eq_centeredPartialSum]
 
-theorem centredPartialSum_sub {P : Measure 𝒳} {f g : 𝒳 → ℝ} (hf : Integrable f P)
+theorem centeredPartialSum_sub {P : Measure 𝒳} {f g : 𝒳 → ℝ} (hf : Integrable f P)
     (hg : Integrable g P) (x : ℕ → 𝒳) (k : ℕ) :
-    centredPartialSum P (f - g) x k = centredPartialSum P f x k - centredPartialSum P g x k := by
-  simp only [centredPartialSum, Pi.sub_apply, integral_sub hf hg, ← Finset.sum_sub_distrib]
+    centeredPartialSum P (f - g) x k = centeredPartialSum P f x k - centeredPartialSum P g x k := by
+  simp only [centeredPartialSum, Pi.sub_apply, integral_sub hf hg, ← Finset.sum_sub_distrib]
   exact Finset.sum_congr rfl fun i _ => by ring
 
-theorem abs_centredPartialSum_le {P : Measure 𝒳} {G : 𝒳 → ℝ} (hGi : Integrable G P)
+theorem abs_centeredPartialSum_le {P : Measure 𝒳} {G : 𝒳 → ℝ} (hGi : Integrable G P)
     {f : 𝒳 → ℝ} (hf : ∀ z, |f z| ≤ G z) (x : ℕ → 𝒳) {k n : ℕ} (hkn : k ≤ n) :
-    |centredPartialSum P f x k| ≤ ∑ i ∈ range n, (G (x i) + ∫ z, G z ∂P) := by
+    |centeredPartialSum P f x k| ≤ ∑ i ∈ range n, (G (x i) + ∫ z, G z ∂P) := by
   have hint : |∫ z, f z ∂P| ≤ ∫ z, G z ∂P :=
     (abs_integral_le_integral_abs).trans
       (integral_mono_of_nonneg (Eventually.of_forall fun z => abs_nonneg _) hGi
         (Eventually.of_forall hf))
   have hG0 : ∀ z, 0 ≤ G z := fun z => (abs_nonneg _).trans (hf z)
   have hGi0 : 0 ≤ ∫ z, G z ∂P := integral_nonneg hG0
-  calc |centredPartialSum P f x k| ≤ ∑ i ∈ range k, |f (x i) - ∫ z, f z ∂P| :=
+  calc |centeredPartialSum P f x k| ≤ ∑ i ∈ range k, |f (x i) - ∫ z, f z ∂P| :=
         Finset.abs_sum_le_sum_abs _ _
     _ ≤ ∑ i ∈ range k, (G (x i) + ∫ z, G z ∂P) :=
         Finset.sum_le_sum fun i _ => (abs_sub _ _).trans (add_le_add (hf _) hint)
@@ -744,7 +744,7 @@ noncomputable def seqEmpProcLInf (P : Measure 𝒳) {𝓕 : Set (𝒳 → ℝ)} 
       show ‖seqEmpProc P n x p.1 p.2‖ ≤ _
       rw [Real.norm_eq_abs, seqEmpProc, abs_mul,
         abs_of_nonneg (inv_nonneg.2 (Real.sqrt_nonneg _))]
-      exact mul_le_mul_of_nonneg_left (abs_centredPartialSum_le hGi (hG p.2 p.2.2) x
+      exact mul_le_mul_of_nonneg_left (abs_centeredPartialSum_le hGi (hG p.2 p.2.2) x
         (natFloor_mul_le p.1.2.2)) (inv_nonneg.2 (Real.sqrt_nonneg _))⟩⟩
 
 @[simp]
@@ -794,7 +794,7 @@ theorem ofReal_lt_supNorm_sum_iff {D : Type*} (φ : ℕ → D → ℝ) (I : Fins
   simp only [supNorm, lt_iSup_iff, Finset.sum_apply, Real.eNorm_eq_ofReal_abs]
   exact exists_congr fun p => ENNReal.ofReal_lt_ofReal_iff_of_nonneg hr
 
-/-- The centred differences `(f - g)(x) - P(f - g)` indexed by the close pairs
+/-- The centered differences `(f - g)(x) - P(f - g)` indexed by the close pairs
 `closePairs P 𝓖 δ`. -/
 noncomputable def closePairDev (P : Measure 𝒳) (𝓖 : Set (𝒳 → ℝ)) (δ : ℝ) (x : 𝒳)
     (p : closePairs P 𝓖 δ) : ℝ :=
@@ -810,7 +810,7 @@ omit [IsProbabilityMeasure P] in
 theorem sum_range_closePairDev (𝓖 : Set (𝒳 → ℝ)) (δ : ℝ) (x : ℕ → 𝒳) (k : ℕ)
     (p : closePairs P 𝓖 δ) :
     ∑ i ∈ range k, closePairDev P 𝓖 δ (x i) p =
-      centredPartialSum P ((p : (𝒳 → ℝ) × (𝒳 → ℝ)).1 - (p : (𝒳 → ℝ) × (𝒳 → ℝ)).2) x k :=
+      centeredPartialSum P ((p : (𝒳 → ℝ) × (𝒳 → ℝ)).1 - (p : (𝒳 → ℝ) × (𝒳 → ℝ)).2) x k :=
   rfl
 
 /-- **Countable reduction for the partial sums**: if a countable subclass `𝓖` approximates every
@@ -824,20 +824,20 @@ theorem exists_closePair_of_approx {𝓕 𝓖 : Set (𝒳 → ℝ)} (h𝓖 : �
       ∀ i : Fin n, Tendsto (fun m => g m (x i)) atTop (𝓝 (f (x i))))
     {δ c : ℝ} (hc : 0 ≤ c) {k : ℕ} (hkn : k ≤ n) {f g : 𝒳 → ℝ} (hf : f ∈ 𝓕) (hg : g ∈ 𝓕)
     (hfg : eLpNorm (f - g) 2 P < ENNReal.ofReal δ)
-    (hgt : c < |centredPartialSum P (f - g) x k|) :
+    (hgt : c < |centeredPartialSum P (f - g) x k|) :
     1 ≤ k ∧ ∃ p : closePairs P 𝓖 δ, c < |∑ i ∈ range k, closePairDev P 𝓖 δ (x i) p| := by
   have hk1 : 1 ≤ k := by
     rcases Nat.eq_zero_or_pos k with h | h
     · rw [h] at hgt
-      simp [centredPartialSum] at hgt
+      simp [centeredPartialSum] at hgt
       linarith
     · exact h
   refine ⟨hk1, ?_⟩
   have hkr : (0 : ℝ) < k := by exact_mod_cast hk1
   have hsk : 0 < √(k : ℝ) := Real.sqrt_pos.2 hkr
   have key : ∀ h : 𝒳 → ℝ, |empProc P h (fun i : Fin k => x i)| =
-      |centredPartialSum P h x k| / √(k : ℝ) := fun h => by
-    rw [empProc_eq_centredPartialSum P h x k, abs_mul, abs_inv, abs_of_pos hsk, inv_mul_eq_div]
+      |centeredPartialSum P h x k| / √(k : ℝ) := fun h => by
+    rw [empProc_eq_centeredPartialSum P h x k, abs_mul, abs_inv, abs_of_pos hsk, inv_mul_eq_div]
   have happrox' : ∀ f ∈ 𝓕, ∃ g : ℕ → 𝒳 → ℝ, (∀ m, g m ∈ 𝓖) ∧
       Tendsto (fun m => eLpNorm (g m - f) 2 P) atTop (𝓝 0) ∧
       ∀ i : Fin k, Tendsto (fun m => g m (x i)) atTop (𝓝 (f (x i))) := by
@@ -897,7 +897,7 @@ theorem measure_tail_closePairDev_le (hX : ∀ i, Measurable (X i)) (hind : iInd
     rw [sum_Ico_closePairDev]
   rw [hshift, measure_shift_sample_eq hX hind hlaw k m hB]
   have hΦval : ∀ ω (p : closePairs P 𝓖 δ), Φ (fun i : Fin m => X i ω) p =
-      centredPartialSum P ((p : (𝒳 → ℝ) × (𝒳 → ℝ)).1 - (p : (𝒳 → ℝ) × (𝒳 → ℝ)).2)
+      centeredPartialSum P ((p : (𝒳 → ℝ) × (𝒳 → ℝ)).1 - (p : (𝒳 → ℝ) × (𝒳 → ℝ)).2)
         (fun i => X i ω) m := by
     intro ω p
     simp only [hΦdef, Finset.sum_apply]
@@ -913,7 +913,7 @@ theorem measure_tail_closePairDev_le (hX : ∀ i, Measurable (X i)) (hind : iInd
     have hm1 : 1 ≤ m := by
       rcases Nat.eq_zero_or_pos m with h | h
       · rw [h] at hp
-        simp [centredPartialSum] at hp
+        simp [centeredPartialSum] at hp
         linarith
       · exact h
     have hmr : (0 : ℝ) < m := by exact_mod_cast hm1
@@ -921,7 +921,7 @@ theorem measure_tail_closePairDev_le (hX : ∀ i, Measurable (X i)) (hind : iInd
     have hmn : √(m : ℝ) ≤ √(n : ℝ) := Real.sqrt_le_sqrt (by exact_mod_cast Nat.sub_le n k)
     refine ⟨_, h𝓖 p.2.1, _, h𝓖 p.2.2.1,
       p.2.2.2.trans_le (ENNReal.ofReal_le_ofReal hδ), ?_⟩
-    rw [empProc_eq_centredPartialSum P _ (fun i => X i ω) m, abs_mul, abs_inv, abs_of_pos hsm,
+    rw [empProc_eq_centeredPartialSum P _ (fun i => X i ω) m, abs_mul, abs_inv, abs_of_pos hsm,
       inv_mul_eq_div, lt_div_iff₀ hsm]
     calc ε / 2 * √(m : ℝ) ≤ ε / 2 * √(n : ℝ) := by gcongr
       _ ≤ c / 2 := hcn
@@ -937,7 +937,7 @@ theorem measure_tail_closePairDev_le (hX : ∀ i, Measurable (X i)) (hind : iInd
           simp only [hΦdef]
           rw [Fin.sum_univ_eq_sum_range (fun i => closePairDev P 𝓖 δ (X i ω))]
           exact Finset.sum_congr rfl fun i hi => by rw [dite_eq_left (mem_range.1 hi)])
-    have hp' : c / 2 < |centredPartialSum P ((p : (𝒳 → ℝ) × (𝒳 → ℝ)).1 -
+    have hp' : c / 2 < |centeredPartialSum P ((p : (𝒳 → ℝ) × (𝒳 → ℝ)).1 -
         (p : (𝒳 → ℝ) × (𝒳 → ℝ)).2) (fun i => X i ω) m| := by
       rw [← sum_range_closePairDev]
       convert hp using 2
@@ -981,7 +981,7 @@ measurable maximal functions, so the supremum over `𝓕` is replaced by one ove
 subclass through pointwise separability (`IsPointwiseSeparable`, p. 180); this hypothesis is the
 library's own (the book works with outer probabilities instead). The tails are compared with
 initial segments through stationarity (`measure_shift_sample_eq`). -/
-theorem eventually_measure_centredPartialSum_le (hX : ∀ i, Measurable (X i))
+theorem eventually_measure_centeredPartialSum_le (hX : ∀ i, Measurable (X i))
     (hind : iIndepFun X μ) (hlaw : ∀ i, μ.map (X i) = P) {𝓕 : Set (𝒳 → ℝ)}
     (hFm : ∀ f ∈ 𝓕, Measurable f) (hf2 : ∀ f ∈ 𝓕, MemLp f 2 P) {G : 𝒳 → ℝ}
     (hGi : Integrable G P) (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) {𝓖 : Set (𝒳 → ℝ)}
@@ -992,7 +992,7 @@ theorem eventually_measure_centredPartialSum_le (hX : ∀ i, Measurable (X i))
     {ε η : ℝ} (hε : 0 < ε) (hη : 0 < η) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ᶠ n : ℕ in atTop, μ {ω | ∃ k ≤ n, ∃ f ∈ 𝓕, ∃ g ∈ 𝓕,
       eLpNorm (f - g) 2 P < ENNReal.ofReal δ ∧
-        ε * √(n : ℝ) < |centredPartialSum P (f - g) (fun i => X i ω) k|} ≤
+        ε * √(n : ℝ) < |centeredPartialSum P (f - g) (fun i => X i ω) k|} ≤
       ENNReal.ofReal η := by
   obtain ⟨δ1, hδ1, hev1⟩ := haec (ε / 2) (half_pos hε) (ENNReal.ofReal (η / 4))
     (ENNReal.ofReal_pos.2 (by linarith))
@@ -1035,7 +1035,7 @@ theorem eventually_measure_centredPartialSum_le (hX : ∀ i, Measurable (X i))
   -- (i) the main inclusion
   obtain ⟨Nn, hNn0, hNn⟩ := hsep.2.2 n
   have hincl : {ω | ∃ k ≤ n, ∃ f ∈ 𝓕, ∃ g ∈ 𝓕, eLpNorm (f - g) 2 P < ENNReal.ofReal δ ∧
-      ε * √(n : ℝ) < |centredPartialSum P (f - g) (fun i => X i ω) k|} ⊆
+      ε * √(n : ℝ) < |centeredPartialSum P (f - g) (fun i => X i ω) k|} ⊆
       {ω | ENNReal.ofReal (c / 2) + ENNReal.ofReal (c / 2) <
         (Icc 1 n).sup fun k => supNorm (∑ i ∈ Ico 0 (0 + k), Y' i ω)} ∪
       {ω | (fun i : Fin n => X i ω) ∈ Nn} := by
@@ -1067,7 +1067,7 @@ theorem eventually_measure_centredPartialSum_le (hX : ∀ i, Measurable (X i))
     rw [zero_add, ← Finset.range_eq_Ico, sum_range_closePairDev] at hp
     refine ⟨_, h𝓖 p.2.1, _, h𝓖 p.2.2.1,
       p.2.2.2.trans_le (ENNReal.ofReal_le_ofReal (min_le_left _ _)), ?_⟩
-    rw [empProc_eq_centredPartialSum P _ (fun i => X i ω) n, abs_mul, abs_inv, abs_of_pos hsn,
+    rw [empProc_eq_centeredPartialSum P _ (fun i => X i ω) n, abs_mul, abs_inv, abs_of_pos hsn,
       inv_mul_eq_div, lt_div_iff₀ hsn]
     calc ε / 2 * √(n : ℝ) = c / 2 := by rw [hcdef]; ring
       _ < _ := hp
@@ -1081,7 +1081,7 @@ theorem eventually_measure_centredPartialSum_le (hX : ∀ i, Measurable (X i))
         ((ENNReal.ofReal_le_ofReal hnM).trans_eq ofReal_one_half)) k
   -- conclusion
   calc μ {ω | ∃ k ≤ n, ∃ f ∈ 𝓕, ∃ g ∈ 𝓕, eLpNorm (f - g) 2 P < ENNReal.ofReal δ ∧
-        ε * √(n : ℝ) < |centredPartialSum P (f - g) (fun i => X i ω) k|}
+        ε * √(n : ℝ) < |centeredPartialSum P (f - g) (fun i => X i ω) k|}
       ≤ μ {ω | ENNReal.ofReal (c / 2) + ENNReal.ofReal (c / 2) <
           (Icc 1 n).sup fun k => supNorm (∑ i ∈ Ico 0 (0 + k), Y' i ω)} +
         μ {ω | (fun i : Fin n => X i ω) ∈ Nn} :=
@@ -1131,7 +1131,7 @@ theorem sum_fin_indicator_mul_indicator {a b n : ℕ} (ha : a ≤ n) :
   rw [this, Finset.card_range]
 
 /-- **Marginal convergence of partial-sum vectors** (the multivariate central limit theorem
-step of §2.12.1, p. 317), on the product space `𝒳ⁿ`: for centred square-integrable `g_j` and
+step of §2.12.1, p. 317), on the product space `𝒳ⁿ`: for centered square-integrable `g_j` and
 times `s_j ∈ [0, 1]`, the vector `(n^{-1/2} ∑_{i < ⌊n s_j⌋} g_j(yᵢ))_j` converges weakly to
 `N(0, ((s_j ∧ s_l) P g_j g_l)_{jl})`. The proof is the Lindeberg–Feller theorem in the form
 `weakConv_coordVec_multivariateGaussian_of_lindeberg` (with index set `Fin k` and the envelope
@@ -1248,7 +1248,7 @@ theorem weakConv_sample_of_weakConv_pi {D : Type*} [TopologicalSpace D] [Measura
     ← map_sample_eq_pi hX hind hlaw n, integral_map hm.aemeasurable hbF.aestronglyMeasurable]
 
 /-- **Marginal convergence of the sequential empirical process** (p. 317): the marginals of
-`ℤₙ` converge to the centred Gaussian laws with the Kiefer–Müller covariance
+`ℤₙ` converge to the centered Gaussian laws with the Kiefer–Müller covariance
 `(s ∧ t)(Pfg − PfPg)`. -/
 theorem weakConv_coordVec_seqEmpProcLInf (hX : ∀ i, Measurable (X i)) (hind : iIndepFun X μ)
     (hlaw : ∀ i, μ.map (X i) = P) {𝓕 : Set (𝒳 → ℝ)} (hFm : ∀ f ∈ 𝓕, Measurable f)
@@ -1334,14 +1334,14 @@ theorem natFloor_mem_block {K n j : ℕ} (hK : 0 < K) {s : ℝ} (hs0 : 0 ≤ s) 
     exact_mod_cast h1
 
 /-- The time direction for one function: `exists_blocks_measure_le` for `Yᵢ = g(Xᵢ) − Pg`. -/
-theorem exists_blocks_centredPartialSum (hX : ∀ i, Measurable (X i)) (hind : iIndepFun X μ)
+theorem exists_blocks_centeredPartialSum (hX : ∀ i, Measurable (X i)) (hind : iIndepFun X μ)
     (hlaw : ∀ i, μ.map (X i) = P) {g : 𝒳 → ℝ} (hgm : Measurable g) (hg2 : MemLp g 2 P)
     {ε η : ℝ} (hε : 0 < ε) (hη : 0 < η) :
     ∃ K₀ : ℕ, ∀ K, K₀ ≤ K → 0 < K ∧ ∀ n, K ≤ n → μ {ω | ∃ j < K,
       ∃ p ∈ Icc (n * j / K) (min n (n * (j + 1) / K)),
       ∃ q ∈ Icc (n * j / K) (min n (n * (j + 1) / K)),
-        ε * √(n : ℝ) < |centredPartialSum P g (fun i => X i ω) p -
-          centredPartialSum P g (fun i => X i ω) q|} ≤ ENNReal.ofReal η := by
+        ε * √(n : ℝ) < |centeredPartialSum P g (fun i => X i ω) p -
+          centeredPartialSum P g (fun i => X i ω) q|} ≤ ENNReal.ofReal η := by
   have hY0 : MemLp (fun ω => g (X 0 ω)) 2 μ := by
     have : MemLp g 2 (μ.map (X 0)) := by rw [hlaw 0]; exact hg2
     exact (memLp_map_measure_iff this.aestronglyMeasurable (hX 0).aemeasurable).1 this
@@ -1369,8 +1369,8 @@ theorem lt_abs_add_add {a b c ε : ℝ} (h : ε < |a + b + c|) :
 proof of Theorem 2.12.1, pp. 317–318): `[0, 1] × 𝓕` is covered by finitely many cells
 `{s : min(⌊Ks⌋, K − 1) = j} × {f : ‖f − g_l‖_{P,2} < δ}`; on each cell the oscillation of `ℤₙ`
 is at most
-twice the partial-sum modulus over `𝓕_δ` (`eventually_measure_centredPartialSum_le`) plus the
-time increments of `ℤₙ(·, g_l)` within a block (`exists_blocks_centredPartialSum`), as in
+twice the partial-sum modulus over `𝓕_δ` (`eventually_measure_centeredPartialSum_le`) plus the
+time increments of `ℤₙ(·, g_l)` within a block (`exists_blocks_centeredPartialSum`), as in
 (2.12.2). -/
 theorem partitionCondition_seqEmpProcLInf (hX : ∀ i, Measurable (X i))
     (hind : iIndepFun X μ) (hlaw : ∀ i, μ.map (X i) = P) {𝓕 : Set (𝒳 → ℝ)}
@@ -1386,7 +1386,7 @@ theorem partitionCondition_seqEmpProcLInf (hX : ∀ i, Measurable (X i))
       (fun n ω => seqEmpProcLInf P hGi hG n (fun i => X i ω)) atTop := by
   classical
   intro ε η hε hη
-  obtain ⟨δ, hδ, hevA⟩ := eventually_measure_centredPartialSum_le hX hind hlaw hFm hf2 hGi hG
+  obtain ⟨δ, hδ, hevA⟩ := eventually_measure_centeredPartialSum_le hX hind hlaw hFm hf2 hGi hG
     hsep haec (by positivity : 0 < ε / 3) (by positivity : 0 < η / 4)
   obtain ⟨S, hS𝓕, hSnet⟩ := hnet δ hδ
   set η' : ℝ := η / (4 * (S.card + 1)) with hη'def
@@ -1394,9 +1394,9 @@ theorem partitionCondition_seqEmpProcLInf (hX : ∀ i, Measurable (X i))
   have hB : ∀ g ∈ S, ∃ K₀ : ℕ, ∀ K, K₀ ≤ K → 0 < K ∧ ∀ n, K ≤ n → μ {ω | ∃ j < K,
       ∃ p ∈ Icc (n * j / K) (min n (n * (j + 1) / K)),
       ∃ q ∈ Icc (n * j / K) (min n (n * (j + 1) / K)),
-        ε / 3 * √(n : ℝ) < |centredPartialSum P g (fun i => X i ω) p -
-          centredPartialSum P g (fun i => X i ω) q|} ≤ ENNReal.ofReal η' := fun g hg =>
-    exists_blocks_centredPartialSum hX hind hlaw (hFm g (hS𝓕 hg)) (hf2 g (hS𝓕 hg))
+        ε / 3 * √(n : ℝ) < |centeredPartialSum P g (fun i => X i ω) p -
+          centeredPartialSum P g (fun i => X i ω) q|} ≤ ENNReal.ofReal η' := fun g hg =>
+    exists_blocks_centeredPartialSum hX hind hlaw (hFm g (hS𝓕 hg)) (hf2 g (hS𝓕 hg))
       (by positivity) hη'
   choose! K₀ hK₀ using hB
   set K : ℕ := S.sup K₀ + 1 with hKdef
@@ -1424,11 +1424,11 @@ theorem partitionCondition_seqEmpProcLInf (hX : ∀ i, Measurable (X i))
       have hincl : {ω | OscEvent (fun r => cell (finProdFinEquiv.symm r)) ε
           (seqEmpProcLInf P hGi hG n (fun i => X i ω))} ⊆
           {ω | ∃ k ≤ n, ∃ f ∈ 𝓕, ∃ g ∈ 𝓕, eLpNorm (f - g) 2 P < ENNReal.ofReal δ ∧
-            ε / 3 * √(n : ℝ) < |centredPartialSum P (f - g) (fun i => X i ω) k|} ∪
+            ε / 3 * √(n : ℝ) < |centeredPartialSum P (f - g) (fun i => X i ω) k|} ∪
           ⋃ g ∈ S, {ω | ∃ j < K, ∃ p ∈ Icc (n * j / K) (min n (n * (j + 1) / K)),
             ∃ q ∈ Icc (n * j / K) (min n (n * (j + 1) / K)),
-              ε / 3 * √(n : ℝ) < |centredPartialSum P g (fun i => X i ω) p -
-                centredPartialSum P g (fun i => X i ω) q|} := by
+              ε / 3 * √(n : ℝ) < |centeredPartialSum P g (fun i => X i ω) p -
+                centeredPartialSum P g (fun i => X i ω) q|} := by
         rintro ω ⟨r, t1, ht1, t2, ht2, hgt⟩
         set x : ℕ → 𝒳 := fun i => X i ω with hxdef
         set g : 𝒳 → ℝ := ((e.symm (finProdFinEquiv.symm r).2 : S) : 𝒳 → ℝ) with hgdef
@@ -1445,12 +1445,12 @@ theorem partitionCondition_seqEmpProcLInf (hX : ∀ i, Measurable (X i))
         have hqn : q ≤ n := natFloor_mul_le t2.1.2.2
         -- the decomposition (2.12.2)
         have hdec : seqEmpProcLInf P hGi hG n x t1 - seqEmpProcLInf P hGi hG n x t2 =
-            (√(n : ℝ))⁻¹ * centredPartialSum P ((t1.2 : 𝒳 → ℝ) - g) x p +
-            (√(n : ℝ))⁻¹ * (centredPartialSum P g x p - centredPartialSum P g x q) +
-            -((√(n : ℝ))⁻¹ * centredPartialSum P ((t2.2 : 𝒳 → ℝ) - g) x q) := by
+            (√(n : ℝ))⁻¹ * centeredPartialSum P ((t1.2 : 𝒳 → ℝ) - g) x p +
+            (√(n : ℝ))⁻¹ * (centeredPartialSum P g x p - centeredPartialSum P g x q) +
+            -((√(n : ℝ))⁻¹ * centeredPartialSum P ((t2.2 : 𝒳 → ℝ) - g) x q) := by
           simp only [seqEmpProcLInf_apply, seqEmpProc]
-          rw [centredPartialSum_sub (hint _ t1.2.2) (hint g hg𝓕),
-            centredPartialSum_sub (hint _ t2.2.2) (hint g hg𝓕)]
+          rw [centeredPartialSum_sub (hint _ t1.2.2) (hint g hg𝓕),
+            centeredPartialSum_sub (hint _ t2.2.2) (hint g hg𝓕)]
           ring
         change ε < |seqEmpProcLInf P hGi hG n x t1 - seqEmpProcLInf P hGi hG n x t2| at hgt
         rw [hdec] at hgt
@@ -1466,11 +1466,11 @@ theorem partitionCondition_seqEmpProcLInf (hX : ∀ i, Measurable (X i))
         · rw [abs_neg, habs, lt_div_iff₀ hsn] at h
           exact Or.inl ⟨q, hqn, _, t2.2.2, g, hg𝓕, hd2, h⟩
       calc μ _ ≤ μ ({ω | ∃ k ≤ n, ∃ f ∈ 𝓕, ∃ g ∈ 𝓕, eLpNorm (f - g) 2 P < ENNReal.ofReal δ ∧
-            ε / 3 * √(n : ℝ) < |centredPartialSum P (f - g) (fun i => X i ω) k|} ∪
+            ε / 3 * √(n : ℝ) < |centeredPartialSum P (f - g) (fun i => X i ω) k|} ∪
           ⋃ g ∈ S, {ω | ∃ j < K, ∃ p ∈ Icc (n * j / K) (min n (n * (j + 1) / K)),
             ∃ q ∈ Icc (n * j / K) (min n (n * (j + 1) / K)),
-              ε / 3 * √(n : ℝ) < |centredPartialSum P g (fun i => X i ω) p -
-                centredPartialSum P g (fun i => X i ω) q|}) := measure_mono hincl
+              ε / 3 * √(n : ℝ) < |centeredPartialSum P g (fun i => X i ω) p -
+                centeredPartialSum P g (fun i => X i ω) q|}) := measure_mono hincl
         _ ≤ ENNReal.ofReal (η / 4) + ∑ _g ∈ S, ENNReal.ofReal η' := by
             refine (measure_union_le _ _).trans (add_le_add hnA ?_)
             refine (measure_biUnion_finset_le _ _).trans (Finset.sum_le_sum fun g hg => ?_)
@@ -1511,9 +1511,9 @@ addition that `𝓕` is pointwise separable (`IsPointwiseSeparable`, p. 180; the
 hypothesis, used to apply Ottaviani's inequality to measurable suprema). Then the sequential
 empirical process `ℤₙ(s, f) = n^{-1/2} ∑_{i < ⌊ns⌋} (f(Xᵢ) − Pf)` converges weakly in
 `ℓ^∞([0, 1] × 𝓕)` to a tight Borel probability measure, the law of the Kiefer–Müller process:
-its marginals are centred Gaussian with covariance `(s ∧ t)(Pfg − PfPg)`
+its marginals are centered Gaussian with covariance `(s ∧ t)(Pfg − PfPg)`
 (`kieferMullerCov`). The proof is that of the book: (2.12.2), Ottaviani's inequality for the
-`𝓕`-modulus (`eventually_measure_centredPartialSum_le`), and the time increments
+`𝓕`-modulus (`eventually_measure_centeredPartialSum_le`), and the time increments
 (`exists_blocks_measure_le`, which replaces the book's appeal to the moments of the Brownian
 bridge by truncation and Hoeffding's inequality), assembled through Theorem 1.5.6 and
 Theorem 1.5.4. The converse direction ("functionally Donsker ⇒ Donsker", the restriction to

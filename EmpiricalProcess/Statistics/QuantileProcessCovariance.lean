@@ -10,7 +10,7 @@ import EmpiricalProcess.Statistics.DeltaMethodExamplesCov
 
 van der Vaart and Wellner, *Weak Convergence and Empirical Processes*, 2nd ed. (2023),
 Example 3.10.25 (p. 533) and, with one level, Example 3.10.22 (pp. 531–532): the limit of the
-empirical quantile process `√n(𝔽ₙ⁻¹ − F⁻¹)` in `ℓ^∞(T)` is a centred Gaussian process with
+empirical quantile process `√n(𝔽ₙ⁻¹ − F⁻¹)` in `ℓ^∞(T)` is a centered Gaussian process with
 covariance function `(s ∧ t − s t) / (f(F⁻¹(s)) f(F⁻¹(t)))`.
 
 ## Main declarations
@@ -18,7 +18,7 @@ covariance function `(s ∧ t − s t) / (f(F⁻¹(s)) f(F⁻¹(t)))`.
 * `covariance_negIicDiv` — `cov(−1{X ≤ x}/a, −1{X ≤ y}/b) = (F(x ∧ y) − F(x)F(y))/(ab)`.
 * `weakConv_empiricalQuantileProcess_marginals` — under the hypotheses of
   `weakConv_empiricalQuantileProcess` (`Statistics/QuantileMap.lean`), the limit law `L` of the
-  empirical quantile process has, for levels `p_1, …, p_k ∈ T`, the centred normal marginal
+  empirical quantile process has, for levels `p_1, …, p_k ∈ T`, the centered normal marginal
   `N(0, Σ)` with `Σ_{jl} = (p_j ∧ p_l − p_j p_l) / (a(p_j) a(p_l))`; with `k = 1` this is the
   variance `p(1 − p)/a(p)²` of Example 3.10.22.
 * Non-vacuity: the uniform law on `[0, 1]` with levels `T = [1/4, 3/4]`, `ξ_p = p`, `a_p = 1`.
@@ -84,7 +84,7 @@ variable (P : Measure ℝ) [IsProbabilityMeasure P]
 /-- **Example 3.10.25, the covariance of the limit** (van der Vaart and Wellner (2023), p. 533):
 under the uniform expansion `F(x) = p + a_p(x − ξ_p) + o(|x − ξ_p|)` (uniformly in `p ∈ T`) with
 `a_p ≥ a₀ > 0`, the empirical quantile process `√n(𝔽ₙ⁻¹ − F⁻¹)` converges in `ℓ^∞(T)` to a law
-`L` whose marginal at levels `p_1, …, p_k ∈ T` is the centred normal law with covariance matrix
+`L` whose marginal at levels `p_1, …, p_k ∈ T` is the centered normal law with covariance matrix
 `Σ_{jl} = (p_j ∧ p_l − p_j p_l) / (a(p_j) a(p_l))` (the book's
 `(s ∧ t − s t) / (f(F⁻¹(s)) f(F⁻¹(t)))`). -/
 theorem weakConv_empiricalQuantileProcess_marginals {T : Set ℝ} {ξ a : ℝ → ℝ} {a₀ : ℝ}

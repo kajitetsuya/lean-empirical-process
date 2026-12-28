@@ -11,8 +11,8 @@ van der Vaart and Wellner (2023), §2.13.1–2.13.2 (Theorems 2.13.1 and 2.13.2,
 
 ## Main results
 
-* `isDonskerL2_range_of_summable_centred`: **Theorem 2.13.1**, `L₂(P)` form, under the book's
-  centred condition `∑ᵢ P(fᵢ − Pfᵢ)² < ∞` plus bounded means `Pfᵢ` (necessary for `L₂(P)`
+* `isDonskerL2_range_of_summable_centered`: **Theorem 2.13.1**, `L₂(P)` form, under the book's
+  centered condition `∑ᵢ P(fᵢ − Pfᵢ)² < ∞` plus bounded means `Pfᵢ` (necessary for `L₂(P)`
   total boundedness), for any countable family, without measurability.
   `isDonskerL2_range_of_summable`: the uncentred special case `∑ᵢ P fᵢ² < ∞` (which forces
   `Pfᵢ → 0`). `isDonsker_range_of_summable`: the book's form for the book's predicate
@@ -348,14 +348,14 @@ theorem eLpNorm_sub_integral_le {u : 𝒳 → ℝ} (hu : MemLp u 2 P) :
   rw [variance_eq_integral hu.aestronglyMeasurable.aemeasurable] at h1
   simpa using h1
 
-/-- **Theorem 2.13.1** (p. 323), `L₂(P)` form, under the book's centred condition: if
+/-- **Theorem 2.13.1** (p. 323), `L₂(P)` form, under the book's centered condition: if
 `fᵢ ∈ L₂(P)`, `∑ᵢ P(fᵢ − Pfᵢ)² < ∞` and the means `Pfᵢ` are bounded, then `{fᵢ}` satisfies
 `IsDonskerL2`. Bounded means are necessary for the `L₂(P)` total boundedness in `IsDonskerL2`
 (they are not needed for the book's predicate; see `isDonsker_range_of_summable`). The
 proof applies `isDonskerL2_range_of_summable` to `gᵢ = fᵢ − Pfᵢ`: `𝔾ₙ(fᵢ − fⱼ) = 𝔾ₙ(gᵢ − gⱼ)`
 and `‖gᵢ − gⱼ‖_{P,2} ≤ ‖fᵢ − fⱼ‖_{P,2}`; nets come from a net for `{gᵢ}` and a finite net
 of the means. -/
-theorem isDonskerL2_range_of_summable_centred {ι : Type*} [Countable ι] {f : ι → 𝒳 → ℝ}
+theorem isDonskerL2_range_of_summable_centered {ι : Type*} [Countable ι] {f : ι → 𝒳 → ℝ}
     (h2 : ∀ i, MemLp (f i) 2 P)
     (hs : Summable fun i => ∫ x, (f i x - ∫ z, f i z ∂P) ^ 2 ∂P)
     (hmean : BddAbove (range fun i => |∫ x, f i x ∂P|)) :
@@ -498,14 +498,14 @@ square-integrable measurable functions with `∑ᵢ P(fᵢ − Pfᵢ)² < ∞` i
 Deviation (an omission in the book's statement): the definition of a Donsker class (p. 130)
 requires `supᵢ |fᵢ(x) − Pfᵢ| < ∞` for every `x`, which does not follow from the summability
 (take `fᵢ = i 1_{x₀}` with `{x₀}` measurable and `P{x₀} = 0`); it is the hypothesis `hB`.
-The proof applies `isDonskerL2_range_of_summable` to the centred family `gᵢ = fᵢ − Pfᵢ`, the bridge
+The proof applies `isDonskerL2_range_of_summable` to the centered family `gᵢ = fᵢ − Pfᵢ`, the bridge
 `IsDonskerL2.isDonsker` with the `L₂(P)` envelope `supᵢ |gᵢ|`
 (`memLp_iSup_abs_of_summable`), and the bounded linear image `fᵢ = Pfᵢ + gᵢ`
 (`IsDonsker.linearImage`). -/
 theorem isDonsker_range_of_summable {ι : Type*} [Countable ι] [Nonempty ι] {f : ι → 𝒳 → ℝ}
     (hm : ∀ i, Measurable (f i)) (h2 : ∀ i, MemLp (f i) 2 P)
     (hs : Summable fun i => ∫ x, (f i x - ∫ z, f i z ∂P) ^ 2 ∂P)
-    (hB : IsPointwiseCentredBounded P (range f)) : IsDonsker P (range f) := by
+    (hB : IsPointwiseCenteredBounded P (range f)) : IsDonsker P (range f) := by
   classical
   set g : ι → 𝒳 → ℝ := fun i x => f i x - ∫ z, f i z ∂P with hg
   have hgm : ∀ i, Measurable (g i) := fun i => (hm i).sub_const _

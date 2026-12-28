@@ -3,17 +3,17 @@ Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
 import EmpiricalProcess.Probability.GaussianConvexLevel
-import EmpiricalProcess.Literature.GaussianComparisonMax
-import EmpiricalProcess.Literature.BednorzLatala
+import EmpiricalProcess.GaussianApproximation.ComparisonMax
+import EmpiricalProcess.BernoulliProcess.Basic
 
 /-!
 # Sudakov's inequality with the constant `√(2π log 2)`
 
 van der Vaart and Wellner (2023), *Weak Convergence and Empirical Processes*, 2nd ed., Appendix
 A.2, Proposition A.2.6 (p. 607), first assertion, with the book's constant, for finitely many
-points. As in `EmpiricalProcess.Probability.GaussianComparison`, a centred Gaussian vector indexed
+points. As in `EmpiricalProcess.Probability.GaussianComparison`, a centered Gaussian vector indexed
 by `Fin N` is represented as `X = Aξ` with `A : Matrix (Fin N) κ ℝ` and `ξ ~ gaussPi κ`, so that
-`E(Xᵢ − Xⱼ)² = ∑ₖ (Aᵢₖ − Aⱼₖ)²`; every centred Gaussian vector has this form.
+`E(Xᵢ − Xⱼ)² = ∑ₖ (Aᵢₖ − Aⱼₖ)²`; every centered Gaussian vector has this form.
 
 ## Main results
 
@@ -489,7 +489,7 @@ lemma inv_sqrt_pi_le_integral_vmax_two : (√π)⁻¹ ≤ ∫ z, vmax z ∂gauss
     congr 1
     exact (integral_comp_eval (μ := fun _ : Fin 1 => gaussianReal 0 1) (i := 0)
       (f := fun x : ℝ => |x|) continuous_abs.measurable.aestronglyMeasurable).trans
-      BednorzLatala.integral_abs_gaussianReal
+      BernoulliProcess.integral_abs_gaussianReal
   have hval : (√2)⁻¹ * √(2 / π) = (√π)⁻¹ := by
     rw [Real.sqrt_div (by norm_num), div_eq_mul_inv, ← mul_assoc,
       inv_mul_cancel₀ (Real.sqrt_pos.2 two_pos).ne', one_mul]
@@ -518,7 +518,7 @@ theorem sqrt_log_le_integral_vmax_gaussPi (n : ℕ) :
 /-! ### Sudakov's inequality -/
 
 /-- **Sudakov's inequality with the book's constant** (van der Vaart and Wellner (2023),
-Proposition A.2.6, p. 607, first assertion, for `N = n + 1` points). Let `X = Aξ` be a centred
+Proposition A.2.6, p. 607, first assertion, for `N = n + 1` points). Let `X = Aξ` be a centered
 Gaussian vector whose `N` coordinates are `ε`-separated in the standard-deviation semimetric,
 `E(Xᵢ − Xⱼ)² = ∑ₖ (Aᵢₖ − Aⱼₖ)² ≥ ε²` for `i ≠ j`. Then
 `ε √(log N) ≤ √(2π log 2) E maxᵢ Xᵢ`. Applied to a maximal `ε`-separated subset of the index set

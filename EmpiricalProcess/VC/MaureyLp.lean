@@ -20,7 +20,7 @@ same mean, written as a finite sum over the index tuples `σ : Fin k → ι` wit
 
 * `abs_add_rpow_le`, `abs_add_rpow_le_of_le_two`: second-order bounds for `t ↦ |t|^r`,
   `|t + b|^r ≤ |t|^r + r |t|^{r−2} t b + r² |t|^{r−2} b² + K_r |b|^r` (and without the quadratic
-  term for `r ≤ 2`). The linear term vanishes on averaging over a centred increment.
+  term for `r ≤ 2`). The linear term vanishes on averaging over a centered increment.
 * `sum_weight_abs_sum_rpow_le`: for real `aᵢ` with `∑ λᵢ aᵢ = 0`,
   `∑_σ (∏ⱼ λ_{σ j}) |∑ⱼ a_{σ j}|^r ≤ A_r k^{max(1, r/2)} ∑ᵢ λᵢ |aᵢ|^r`, the moment bound that the
   book obtains from Marcinkiewicz' inequality (constant `A_r = maureyConst r`).
@@ -432,7 +432,7 @@ theorem le_of_rpow_recursion {r m K : ℝ} (hr : 2 < r) (hm : 0 ≤ m) (hK : 0 �
 Lemma 2.6.11, p. 210). For weights `wᵢ ≥ 0` with `∑ wᵢ = 1` and reals `aᵢ` with `∑ wᵢ aᵢ = 0`,
 and `r ≥ 1`,
 `∑_{σ : Fin k → ι} (∏ⱼ w_{σ j}) |∑ⱼ a_{σ j}|^r ≤ A_r k^{max(1, r/2)} ∑ᵢ wᵢ |aᵢ|^r`.
-This is `E|∑ⱼ Yⱼ|^r ≲ k^{max(1, r/2)} E|Y₁|^r` for i.i.d. centred `Yⱼ` with finitely many values,
+This is `E|∑ⱼ Yⱼ|^r ≲ k^{max(1, r/2)} E|Y₁|^r` for i.i.d. centered `Yⱼ` with finitely many values,
 which the book derives from Marcinkiewicz' inequality and subadditivity or Hölder. -/
 theorem sum_weight_abs_sum_rpow_le (w a : ι → ℝ) (hw0 : ∀ i, 0 ≤ w i) (hw1 : ∑ i, w i = 1)
     (ha : ∑ i, w i * a i = 0) {r : ℝ} (hr : 1 ≤ r) (k : ℕ) :
@@ -559,7 +559,7 @@ theorem exists_sum_sub_lintegral_rpow_le {ι : Type*} [Fintype ι] (f : ι → �
   set W : (Fin k → ι) → ℝ := fun σ => ∏ j, w (σ j)
   have hW0 : ∀ σ, 0 ≤ W σ := prod_weight_nonneg hw0
   have hW1 : ∑ σ, W σ = 1 := sum_prod_weight_eq_one w hw1 k
-  -- the centred values at `x`
+  -- the centered values at `x`
   have hcent : ∀ x, ∑ i, w i * (f i x - g x) = 0 := fun x => by
     simp only [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, hw1, one_mul, hg, sub_self]
   have hsum : ∀ (σ : Fin k → ι) x, ∑ j, f (σ j) x - k * g x = ∑ j, (f (σ j) x - g x) := by

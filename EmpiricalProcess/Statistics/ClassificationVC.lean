@@ -3,7 +3,7 @@ Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
 import EmpiricalProcess.Statistics.ClassificationUniformEntropy
-import EmpiricalProcess.Literature.CCKModuli
+import EmpiricalProcess.SupremumCoupling.Moduli
 import EmpiricalProcess.Entropy.Haussler
 import EmpiricalProcess.Entropy.SubgraphReduction
 import Mathlib.Probability.Distributions.Geometric
@@ -197,7 +197,7 @@ theorem uniformEntropyIntegral_lossDiff_le_of_vc (S : Set (X → Bool))
     rw [eLpNorm_const (1 : ℝ) (by norm_num) (IsProbabilityMeasure.ne_zero _)]; simp
   unfold sampleEntropyIntegral
   simp only [hnorm, mul_one]
-  refine CCKModuli.setLIntegral_youngInv_psiExp_two_le_log (K := 2 * (4 * Real.exp 1) ^ V)
+  refine SupremumCoupling.setLIntegral_youngInv_psiExp_two_le_log (K := 2 * (4 * Real.exp 1) ^ V)
     (c := 2 * V) (s := max 1 t) (by positivity) (by positivity) ht (le_max_right _ _)
     (fun u hu hus => ?_)
   exact (ENat.toENNReal_le.2 (lpPackingNumber_mono h𝓓)).trans

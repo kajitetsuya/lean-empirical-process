@@ -52,7 +52,7 @@ The book's hint refers to van der Vaart (1988). The argument here is the library
 linear case the Bayes step averages over the prior `N(0, tI)` on the coefficients of an
 orthonormal family `e₁, …, e_k`. Here `e_j = ∑_l A_jl g_l` for finitely many cone directions
 `g_l`, the set of coefficients `a` with `∑ⱼ aⱼeⱼ ∈ S` contains closed balls of every radius, and
-the prior `N(c, tI)` is centred at the centre `c` of a ball of radius `R`; its mass outside the
+the prior `N(c, tI)` is centered at the centre `c` of a ball of radius `R`; its mass outside the
 ball tends to `0` as `R → ∞` for fixed `t`. Inside the ball the local parameters lie in `S`, so
 Le Cam's third lemma applies to the log-likelihoods `∑_l A_jl Δₙ,g_l`. The remaining steps
 (limit over families, weakly measurable and asymptotically measurable statistics, the step from
@@ -241,11 +241,11 @@ private theorem escapeLoss_le {ι : Type*} [Fintype ι] {k : ℕ} (w : ι → �
   refine Finset.sum_le_sum fun i _ => mul_le_of_le_one_right zero_le ?_
   exact Set.indicator_apply_le' (fun _ => le_rfl) (fun _ => zero_le_one)
 
-/-- **The Bayes step with a prior centred at `c`** (step (a) of the proof of Theorem 3.12.5,
+/-- **The Bayes step with a prior centered at `c`** (step (a) of the proof of Theorem 3.12.5,
 p. 564, for experiments indexed by a cone). As `gaussian_risk_le_of_tilted_risk_le`, but the
 tilted risks are bounded by `m` only for `a` in a measurable set `U`, and the average is over the
 prior `Nₖ(c, tI)`: with `s = t/(1 + t)`, the Gaussian risk `∑ᵢ wᵢ P(√s ∑ⱼ uⱼVᵢⱼ ∉ K'ᵢ)`,
-`u ~ Nₖ(0, I)`, is at most `m + (∑ᵢ wᵢ) Nₖ(c, tI)(Uᶜ)`. The posterior under the centred prior is
+`u ~ Nₖ(0, I)`, is at most `m + (∑ᵢ wᵢ) Nₖ(c, tI)(Uᶜ)`. The posterior under the centered prior is
 again Gaussian with covariance `sI` (only its mean moves), so Anderson's lemma applies as
 before. -/
 theorem gaussian_risk_le_of_tilted_risk_le_on {ι : Type*} [Fintype ι] {k : ℕ}
@@ -266,7 +266,7 @@ theorem gaussian_risk_le_of_tilted_risk_le_on {ι : Type*} [Fintype ι] {k : ℕ
     unfold escapeLoss
     exact Finset.measurable_sum _ fun i _ =>
       (measurable_escapeSet_indicator (hKc i) (measurable_linComb _) measurable_const).const_mul _
-  -- pointwise posterior bound, at the centred parameter `a + c`
+  -- pointwise posterior bound, at the centered parameter `a + c`
   have hkey0 : ∀ x : ι → E, ∀ δ : Fin k → ℝ,
       q * ∫⁻ a, tiltDensity δ a ∂normalPi k t ≤
         ∫⁻ a, escapeLoss w V K (a + c) x * tiltDensity δ a ∂normalPi k t := by
@@ -505,7 +505,7 @@ convex cone `C ⊆ S` spanning the same space as the `eⱼ`,
 The proof is that of `lintegral_le_minimaxRisk_cylinder` with three changes. The
 log-likelihood statistics in the directions `eⱼ` (which need not lie in `S`) are the linear
 combinations `δₙ,ⱼ = ∑ₗ Aⱼₗ Δₙ,gₗ`, and Le Cam's third lemma is applied only along
-`h = ∑ⱼ aⱼeⱼ ∈ S` (`weakConv_tilt_of_distTendsto`). The prior `Nₖ(c, tI)` is centred at the
+`h = ∑ⱼ aⱼeⱼ ∈ S` (`weakConv_tilt_of_distTendsto`). The prior `Nₖ(c, tI)` is centered at the
 centre `c` of a ball of coefficients in `S` of radius `R` with `Nₖ(0, tI)(‖a‖ > R)` small
 (`gaussian_risk_le_of_tilted_risk_le_on`); as `t → ∞` the mass outside the ball vanishes. -/
 theorem lintegral_le_minimaxRisk_cylinder_on {P : ∀ n, H → Measure (𝒳 n)}
@@ -681,7 +681,7 @@ theorem lintegral_le_minimaxRisk_cylinder_on {P : ∀ n, H → Measure (𝒳 n)}
       exact le_rfl
     · rw [Set.indicator_of_notMem hmem]
       simp
-  -- the Bayes step with centred priors, then the limit
+  -- the Bayes step with centered priors, then the limit
   set W : ℝ≥0∞ := ∑ i, (w i : ℝ≥0∞) with hW
   have hWtop : W ≠ ∞ := ENNReal.sum_ne_top.2 fun i _ => ENNReal.coe_ne_top
   have hbayes : ∀ n : ℕ, ∫⁻ u, ∑ i, (w i : ℝ≥0∞) *

@@ -72,7 +72,7 @@ assumed step.
   converges in law to a non-degenerate limit. Scalar witness: `𝓕 = {f}` with
   `Var_P f = σ² > 0`; conditionally `D̂_{m,n} ≈ |N(d_N, σ²)|` with `d_N = 𝔻_{m,n} f`, a law
   stochastically increasing in `|d_N|`, and `|d_N|` has a non-degenerate limit law, so
-  `E[min(D̂_{m,n}, K) | data]` cannot converge in probability to a constant. The centred variant
+  `E[min(D̂_{m,n}, K) | data]` cannot converge in probability to a constant. The centered variant
   (dropping `ℙ_m − ℚ_n`) would satisfy the stated null limit but contradict the problem's hint
   `D̂_{m,n}/√(mn/N) → ‖P − Q‖_𝓕` in probability; no misprint fix reconciles statement and hint.
 * Probabilities of events in the data are outer probabilities; no measurability of the
@@ -458,7 +458,7 @@ variable [IsProbabilityMeasure P] [IsProbabilityMeasure Q]
 /-- **The Brownian bridge of the pooled law `H = r P + (1 − r) Q`** (van der Vaart and Wellner
 (2023), Theorems 3.8.1 and 3.8.6, pp. 508 and 511, where the limit `𝔾_H` is "a tight Brownian
 bridge process corresponding to the measure `H`"): given tight Borel laws `ν_P`, `ν_Q` of a
-`P`- and a `Q`-Brownian bridge on `ℓ^∞(𝓕)` (centred normal marginals with the covariances
+`P`- and a `Q`-Brownian bridge on `ℓ^∞(𝓕)` (centered normal marginals with the covariances
 `Cov_P`, `Cov_Q`, and almost surely uniformly `L₂(P)`-, resp. `L₂(Q)`-continuous paths), and
 `r ∈ [0, 1]`, there is a tight Borel law on `ℓ^∞(𝓕)` with the marginals `N(0, Cov_H)` and
 almost all paths uniformly continuous for `‖f − g‖_{P,2} + ‖f − g‖_{Q,2}`. It is the law of
@@ -568,7 +568,7 @@ variable {𝒳 : Type*} [MeasurableSpace 𝒳] {Ω : Type*} [MeasurableSpace Ω]
   [IsProbabilityMeasure μ] {X Y : ℕ → Ω → 𝒳} {𝓕 : Set (𝒳 → ℝ)} {G : 𝒳 → ℝ}
 
 /-- Scaling preserves tightness, the concentration on the `ρ`-uniformly continuous paths, and
-scales the centred normal marginals: the law of `s U` for `U ∼ ν`. -/
+scales the centered normal marginals: the law of `s U` for `U ∼ ν`. -/
 theorem exists_smul_of_isTight {T : Type*} {ν : Measure (LInf T)} [IsProbabilityMeasure ν]
     (ht : ∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf T), IsCompact K ∧ ENNReal.ofReal (1 - ε) ≤ ν K)
     {ρ : T → T → ℝ} (hc : ∀ᵐ z ∂ν, ∀ ε > 0, ∃ δ > 0, ∀ a b, ρ a b < δ → |z a - z b| ≤ ε)
@@ -1068,8 +1068,8 @@ theorem tendsto_measure_ksStat_le_bootCritVal_of_donsker [Nonempty 𝓕]
     (fun k c => ⟨_, hνm k c⟩) hα0 hα1
   have hGPi := hGP.integrable one_le_two
   have hGQi := hGQ.integrable one_le_two
-  have hBP := isPointwiseCentredBounded_of_envelope hGPi hG
-  have hBQ := isPointwiseCentredBounded_of_envelope hGQi hG
+  have hBP := isPointwiseCenteredBounded_of_envelope hGPi hG
+  have hBQ := isPointwiseCenteredBounded_of_envelope hGQi hG
   obtain ⟨L', hL'p, htL, hw, -⟩ := hP.weakConv_twoSampleProc hQ hpm.1 hGPi hG hGQi hG hBP hBQ
     hm hn hr
   have := hL'p
@@ -1138,8 +1138,8 @@ theorem tendsto_measure_ksStat_le_permCritVal_of_donsker [Nonempty 𝓕]
     (fun k c => ⟨_, hνm k c⟩) hα0 hα1
   have hGPi := hGP.integrable one_le_two
   have hGQi := hGQ.integrable one_le_two
-  have hBP := isPointwiseCentredBounded_of_envelope hGPi hG
-  have hBQ := isPointwiseCentredBounded_of_envelope hGQi hG
+  have hBP := isPointwiseCenteredBounded_of_envelope hGPi hG
+  have hBQ := isPointwiseCenteredBounded_of_envelope hGQi hG
   obtain ⟨L', hL'p, htL, hw, -⟩ := hP.weakConv_twoSampleProc hQ hpm.1 hGPi hG hGQi hG hBP hBQ
     hm hn hr
   have := hL'p

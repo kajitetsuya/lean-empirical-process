@@ -11,7 +11,7 @@ van der Vaart and Wellner, *Weak Convergence and Empirical Processes*, 2nd ed. (
 Example 3.10.19 (Wilcoxon statistic, pp. 528–529) and Example 3.10.20 (Nelson–Aalen,
 pp. 529–530), continuing `Statistics/DeltaMethodExamplesCLT.lean`, whose end-to-end theorems
 give the limits only as images `L ∘ φ'⁻¹` of the limit `L` of the input process. Here these
-images are identified as centred normal laws with explicit (co)variances.
+images are identified as centered normal laws with explicit (co)variances.
 
 ## Method
 
@@ -21,7 +21,7 @@ Nelson–Aalen limit through martingale calculus. Here a single device is used
 points lie in a subspace `V`, `ψ` is linear and continuous on `V` with finite-dimensional
 values, and `ψ(X_n) = Y_n ⇝ N`, then `L ∘ ψ⁻¹ = N`. (A Hahn–Banach extension of `ψ|_V` is
 continuous, so the continuous mapping theorem and uniqueness of weak limits apply.) The
-derivative of each example, applied to the empirical input `√n(ℙ_n − P)`, is exactly a centred
+derivative of each example, applied to the empirical input `√n(ℙ_n − P)`, is exactly a centered
 sum of i.i.d. terms, whose limit is given by the central limit theorem. No Fubini argument on
 the (non-separable) limit process is needed.
 
@@ -81,7 +81,7 @@ the (non-separable) limit process is needed.
   `Statistics/DeltaMethodExamplesCovKM.lean`); the marginals and covariance of the trimming
   limit and the normal limit of the trimmed mean are `weakConv_trimMap_empirical_marginals`,
   `covariance_trimInfl` and `weakConv_trimmedMean_empirical_gaussian` in
-  `Statistics/DeltaMethodExamplesFinal.lean`.
+  `Statistics/DeltaMethodExamplesStopped.lean`.
 -/
 
 namespace EmpiricalProcess
@@ -153,7 +153,7 @@ variable {𝒳 : Type*} [MeasurableSpace 𝒳]
 
 /-- **The central limit theorem for `𝔾_n g`** on the canonical sample space: for `g ∈ L²(P)`,
 `𝔾_n g = n^{-1/2} Σ_{i<n} (g(X_i) − Pg) ⇝ N(0, Var_P g)`. This is
-`weakConv_inv_sqrt_mul_sum_sub_gaussianReal` (`Literature/WeightedEmpiricalDF.lean`) written with
+`weakConv_inv_sqrt_mul_sum_sub_gaussianReal` (`Distortion/WeightedEmpiricalDF.lean`) written with
 `empProc`; `weakConv_pi_empProc_gaussianReal` (`Statistics/QMDPath.lean`) is the same statement on
 the product spaces `(𝒳ⁿ, Pⁿ)`. -/
 theorem weakConv_empProc_gaussianReal (P : Measure 𝒳) [IsProbabilityMeasure P] {g : 𝒳 → ℝ}
@@ -335,7 +335,7 @@ theorem wilcoxonEmpPair_mem_stieltjesTangent (m n : ℕ) (ω : (ℕ → ℝ) × 
     mem_regLInf_of_monotone (monotone_empCdfLInf _)⟩
 
 /-- **The Wilcoxon derivative at the two-sample empirical process is a sum of two independent
-centred averages**: with `r = √(mn/N)`,
+centered averages**: with `r = √(mn/N)`,
 `∫ F dβ + ∫ α dG` at `(α, β) = r((𝔽_m, 𝔾_n) − (F, G))` equals
 `√(n/N) 𝔾_m(x ↦ Q[x, ∞)) + √(m/N) 𝔾'_n(F)`. -/
 theorem stieltjesDerivAt_wilcoxon_emp {m n : ℕ} (ω : (ℕ → ℝ) × (ℕ → ℝ)) :
@@ -392,7 +392,7 @@ noncomputable def wilcoxonVar (P Q : Measure ℝ) (lam : ℝ) : ℝ :=
 /-- **Example 3.10.19 (Wilcoxon), the normal limit** (p. 529): for independent i.i.d. samples
 `X_1, …, X_m ∼ P` and `Y_1, …, Y_n ∼ Q` with `m, n → ∞` and `m/N → λ`, the limit law `L` of
 `√(mn/N)((𝔽_m, 𝔾_n) − (F, G))` of `weakConv_wilcoxon_empirical` is mapped by the derivative
-`(α, β) ↦ ∫ F dβ + ∫ α dG` to the centred normal law with variance
+`(α, β) ↦ ∫ F dβ + ∫ α dG` to the centered normal law with variance
 `(1 − λ) var Q[X, ∞) + λ var F(Y)` (`wilcoxonVar`), and
 `√(mn/N)(∫ 𝔽_m d𝔾_n − P(X ≤ Y)) ⇝ N(0, (1 − λ) var Q[X, ∞) + λ var F(Y))`. No hypothesis on
 `P`, `Q` is needed; for continuous `G` the variance is the book's
@@ -632,7 +632,7 @@ theorem memLp_naInfl (t : ℝ) : MemLp (naInfl P τ t) 2 P :=
   MemLp.of_bound (measurable_naInfl t).aestronglyMeasurable _
     (Eventually.of_forall fun x => by rw [Real.norm_eq_abs]; exact abs_naInfl_le hτ t x)
 
-/-- **The influence function is centred**: `P φ_t = 0` (Fubini). -/
+/-- **The influence function is centered**: `P φ_t = 0` (Fubini). -/
 theorem integral_naInfl (t : ℝ) : ∫ x, naInfl P τ t x ∂P = 0 := by
   set ν := (censUncMeasure P τ).restrict (Iic t) with hν
   set δ := P.real (censRiskSet τ)
@@ -761,7 +761,7 @@ section NelsonAalenMarginals
 
 /-- **Example 3.10.20 (Nelson–Aalen): the finite-dimensional laws of the limit.** For i.i.d.
 censored observations with law `P` and `H̄(τ) = P(Z ≥ τ) > 0`, the limit `L ∘ Λ'⁻¹` of
-`√n(Λ̂_n − Λ)` in `weakConv_nelsonAalen_censored` has centred normal marginals: for
+`√n(Λ̂_n − Λ)` in `weakConv_nelsonAalen_censored` has centered normal marginals: for
 `t_1, …, t_k`, `(Z(t_1), …, Z(t_k))` is `N(0, Σ)` with
 `Σ_{jl} = cov(φ_{t_j}(Z, Δ), φ_{t_l}(Z, Δ))` for the influence functions `φ_t = naInfl P τ t`
 (the matrix is written through the canonical sample; `empiricalCovMatrix_canonLaw_apply`

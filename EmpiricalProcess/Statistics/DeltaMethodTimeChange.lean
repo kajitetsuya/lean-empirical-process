@@ -17,7 +17,7 @@ here as laws on `ℓ^∞(ℝ)`, not only through their finite-dimensional margin
 
 * `timeChangePath a C b`: the path `t ↦ a(t) b(C(t)⁺)` as an element of `ℓ^∞(T)`.
 * **`eq_map_timeChangePath`** (process-level identification): let `L` be a tight Borel law on
-  `ℓ^∞(T)`, `T` linearly ordered, under which the coordinate process is centred Gaussian with
+  `ℓ^∞(T)`, `T` linearly ordered, under which the coordinate process is centered Gaussian with
   covariance `a(s) a(t) C(s ∧ t)`, with `C` nondecreasing, `0 ≤ C ≤ c` and `|a| ≤ A`. Then for
   every Brownian motion `B` with measurable coordinates and continuous paths, `ω ↦ a · (B ∘ C)(ω)`
   is a Borel measurable map into `ℓ^∞(T)` and `L` is its law.
@@ -83,7 +83,7 @@ theorem continuous_timeChangeMap {a C : T → ℝ} {A : ℝ} (ha : ∀ t, |a t| 
     (le_max_right _ _)
 
 /-- **Process-level identification of a time-changed Brownian motion.** Let `L` be a tight Borel
-probability measure on `ℓ^∞(T)` under which the coordinate process is centred Gaussian with
+probability measure on `ℓ^∞(T)` under which the coordinate process is centered Gaussian with
 covariance `a(s) a(t) C(s ∧ t)`, where `C` is nondecreasing with `0 ≤ C ≤ c` and `|a| ≤ A`. Let
 `B` be a Brownian motion (`IsPreBrownianReal`) with measurable coordinates and continuous paths.
 Then `ω ↦ a · (B ∘ C)(ω) ∈ ℓ^∞(T)` is Borel measurable and its law is `L`. -/

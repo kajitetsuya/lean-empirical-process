@@ -14,7 +14,8 @@ van der Vaart and Wellner (2023), *Weak Convergence and Empirical Processes*, 2n
 "Bounds on Orlicz Norms" (pp. 344–345), Theorem 2.14.23, second and third lines:
 `‖‖𝔾ₙ‖_𝓕‖_{P,ψ_p} ≲ E‖𝔾ₙ‖_𝓕 + n^{-1/2} (1 + log n)^{1/p} ‖F‖_{P,ψ_p}` for `0 < p ≤ 1` and
 `‖‖𝔾ₙ‖_𝓕‖_{P,ψ_p} ≲ E‖𝔾ₙ‖_𝓕 + n^{-1/2+1/q} ‖F‖_{P,ψ_p}` for `1 < p ≤ 2`, `1/p + 1/q = 1`.
-The first line (`L_p` norms) is `theorem_2_14_23_lp` in `EmpiricalProcess.Maximal.Moments`.
+The first line (`L_p` norms) is `lintegral_empProcSup_rpow_le` in
+`EmpiricalProcess.Maximal.Moments`.
 
 The book's proof applies the `ψ_p` parts of Proposition A.1.6 (p. 599) to the processes
 `Zᵢ(f) = f(Xᵢ) − P f` and bounds the remaining Orlicz norms of the maximal term with
@@ -43,7 +44,7 @@ library's non-convex `psiExp p` with `p < 1`.
 
 * `IsYoung.orliczNormENN_comp_eq_of_map`, `IsYoung.orliczNormENN_sample_succ_eq`: Orlicz norms
   depend only on laws.
-* `IsYoung.exists_orliczNormENN_supNorm_centredEval_le`: `‖‖Zₖ‖_𝓗‖_ψ ≤ L ‖F‖_{P,ψ}`.
+* `IsYoung.exists_orliczNormENN_supNorm_centeredEval_le`: `‖‖Zₖ‖_𝓗‖_ψ ≤ L ‖F‖_{P,ψ}`.
 * `IsYoung.exists_orliczNormENN_empProcSup_le_of_sum`: **Theorem 2.14.23, third line**, from
   `OrliczSumInequality`: `‖‖𝔾ₙ‖_𝓗‖_ψ ≤ K (E‖𝔾ₙ‖_𝓗 + L n^{1/q − 1/2} ‖F‖_{P,ψ})`.
 * `IsYoung.exists_orliczNormENN_empProcSup_le_of_max`: **Theorem 2.14.23, second line**, from
@@ -53,9 +54,9 @@ library's non-convex `psiExp p` with `p < 1`.
 
 ## Conventions and deviations (the library's own)
 
-* As in `theorem_2_14_23_lp`: a countable class `𝓗` of measurable functions with a measurable
-  envelope `F`, an i.i.d. sequence `X : ℕ → Ω → 𝒳` with law `P`, ordinary expectations; the
-  book's arbitrary classes and outer expectations are not formalized. Orlicz norms are
+* As in `lintegral_empProcSup_rpow_le`: a countable class `𝓗` of measurable functions with a
+  measurable envelope `F`, an i.i.d. sequence `X : ℕ → Ω → 𝒳` with law `P`, ordinary expectations;
+  the book's arbitrary classes and outer expectations are not formalized. Orlicz norms are
   `orliczNormENN` of `[0, ∞]`-valued variables.
 * The results hold for every Young function `ψ` satisfying the respective hypothesis (and, for
   the second line, the growth condition of Lemma 2.2.2); the constants `L` depend only on `ψ`.
@@ -138,7 +139,7 @@ theorem orliczNormENN_sample_succ_eq {𝒳 Ω : Type*} [MeasurableSpace 𝒳] [M
 
 end IsYoung
 
-/-! ### The centred evaluations -/
+/-! ### The centered evaluations -/
 
 section CentredEval
 
@@ -147,11 +148,11 @@ variable {𝒳 : Type*} [MeasurableSpace 𝒳] {Ω : Type*} [MeasurableSpace Ω]
 
 omit [MeasurableSpace Ω] in
 /-- `‖Zₖ‖_𝓗 ≤ F(Xₖ) + P F` for `Zₖ(h) = h(Xₖ) − P h` and an envelope `F`. -/
-theorem supNorm_centredEval_le {𝓗 : Set (𝒳 → ℝ)} {F : 𝒳 → ℝ}
+theorem supNorm_centeredEval_le {𝓗 : Set (𝒳 → ℝ)} {F : 𝒳 → ℝ}
     (hFenv : ∀ h ∈ 𝓗, ∀ x, |h x| ≤ F x) (k : ℕ) (ω : Ω) :
-    supNorm (centredEval P 𝓗 X k ω) ≤ ‖F (X k ω)‖ₑ + ∫⁻ x, ‖F x‖ₑ ∂P := by
+    supNorm (centeredEval P 𝓗 X k ω) ≤ ‖F (X k ω)‖ₑ + ∫⁻ x, ‖F x‖ₑ ∂P := by
   refine iSup_le fun h => ?_
-  simp only [centredEval]
+  simp only [centeredEval]
   refine (eNorm_sub_le).trans (add_le_add ?_ ?_)
   · rw [Real.eNorm_eq_ofReal_abs, Real.eNorm_eq_ofReal_abs]
     exact ENNReal.ofReal_le_ofReal ((hFenv h h.2 _).trans (le_abs_self _))
@@ -166,15 +167,15 @@ namespace IsYoung
 variable {ψ : ℝ → ℝ} (hψ : IsYoung ψ)
 include hψ
 
-/-- **The Orlicz norm of the centred evaluations**: `‖‖Zₖ‖_𝓗‖_ψ ≤ L ‖F‖_{P,ψ}` for
+/-- **The Orlicz norm of the centered evaluations**: `‖‖Zₖ‖_𝓗‖_ψ ≤ L ‖F‖_{P,ψ}` for
 `Zₖ(h) = h(Xₖ) − P h`, `Xₖ ∼ P` and an envelope `F`, with `L` depending only on `ψ` (from
 `‖Zₖ‖_𝓗 ≤ F(Xₖ) + P F`, the triangle inequality, `‖P F‖_ψ ≲ P F ≲ ‖F‖_{P,ψ}`). -/
-theorem exists_orliczNormENN_supNorm_centredEval_le : ∃ L : ℝ≥0, ∀ {𝒳 : Type u}
+theorem exists_orliczNormENN_supNorm_centeredEval_le : ∃ L : ℝ≥0, ∀ {𝒳 : Type u}
     [MeasurableSpace 𝒳] {Ω : Type v} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
     (X : ℕ → Ω → 𝒳) (P : Measure 𝒳) [IsProbabilityMeasure P], (∀ i, Measurable (X i)) →
     (∀ i, μ.map (X i) = P) → ∀ (𝓗 : Set (𝒳 → ℝ)) (F : 𝒳 → ℝ), Measurable F →
     (∀ h ∈ 𝓗, ∀ x, |h x| ≤ F x) → ∀ k,
-      orliczNormENN ψ (fun ω => supNorm (centredEval P 𝓗 X k ω)) μ ≤
+      orliczNormENN ψ (fun ω => supNorm (centeredEval P 𝓗 X k ω)) μ ≤
         L * orliczNormENN ψ (fun x => ‖F x‖ₑ) P := by
   obtain ⟨ℓ, hℓ⟩ := hψ.exists_orliczNormENN_const_le
   obtain ⟨κ, hκ⟩ := hψ.exists_lintegral_le
@@ -182,9 +183,9 @@ theorem exists_orliczNormENN_supNorm_centredEval_le : ∃ L : ℝ≥0, ∀ {𝒳
   set N := orliczNormENN ψ (fun x => ‖F x‖ₑ) P
   have hFe : Measurable fun x => ‖F x‖ₑ := hFm.eNorm
   have ha : ∫⁻ x, ‖F x‖ₑ ∂P ≤ κ * N := hκ P _ hFe.aemeasurable
-  calc orliczNormENN ψ (fun ω => supNorm (centredEval P 𝓗 X k ω)) μ
+  calc orliczNormENN ψ (fun ω => supNorm (centeredEval P 𝓗 X k ω)) μ
       ≤ orliczNormENN ψ (fun ω => ‖F (X k ω)‖ₑ + ∫⁻ x, ‖F x‖ₑ ∂P) μ :=
-        hψ.orliczNormENN_mono fun ω => supNorm_centredEval_le hFenv k ω
+        hψ.orliczNormENN_mono fun ω => supNorm_centeredEval_le hFenv k ω
     _ ≤ orliczNormENN ψ (fun ω => ‖F (X k ω)‖ₑ) μ +
           orliczNormENN ψ (fun _ => ∫⁻ x, ‖F x‖ₑ ∂P) μ :=
         hψ.orliczNormENN_add_le (hFe.comp (hX k)).aemeasurable
@@ -216,7 +217,7 @@ variable {ψ : ℝ → ℝ} (hψ : IsYoung ψ)
 include hψ
 
 /-- The reduction common to both Orlicz lines of Theorem 2.14.23: with `c = n^{-1/2}`,
-`‖‖𝔾ₙ‖_𝓗‖_ψ ≤ c ‖‖Sₙ‖‖_ψ` and `E‖𝔾ₙ‖_𝓗 = c E‖Sₙ‖` for the partial sums `Sₙ` of the centred
+`‖‖𝔾ₙ‖_𝓗‖_ψ ≤ c ‖‖Sₙ‖‖_ψ` and `E‖𝔾ₙ‖_𝓗 = c E‖Sₙ‖` for the partial sums `Sₙ` of the centered
 evaluations `Zₖ(h) = h(Xₖ) − P h`. -/
 theorem orliczNormENN_empProcSup_le_partialSum {𝒳 Ω : Type*} [MeasurableSpace 𝒳]
     [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ] {X : ℕ → Ω → 𝒳}
@@ -225,11 +226,11 @@ theorem orliczNormENN_empProcSup_le_partialSum {𝒳 Ω : Type*} [MeasurableSpac
     (hm : ∀ h ∈ 𝓗, Measurable h) (n : ℕ) :
     orliczNormENN ψ (fun ω => empProcSup P 𝓗 (fun i : Fin n => X i ω)) μ ≤
         ENNReal.ofReal (√(n : ℝ))⁻¹ *
-          orliczNormENN ψ (fun ω => supNorm (partialSum (centredEval P 𝓗 X) n ω)) μ ∧
+          orliczNormENN ψ (fun ω => supNorm (partialSum (centeredEval P 𝓗 X) n ω)) μ ∧
       ∫⁻ ω, empProcSup P 𝓗 (fun i : Fin n => X i ω) ∂μ =
-        ENNReal.ofReal (√(n : ℝ))⁻¹ * ∫⁻ ω, supNorm (partialSum (centredEval P 𝓗 X) n ω) ∂μ := by
+        ENNReal.ofReal (√(n : ℝ))⁻¹ * ∫⁻ ω, supNorm (partialSum (centeredEval P 𝓗 X) n ω) ∂μ := by
   have : Countable 𝓗 := hc.to_subtype
-  set Z := centredEval P 𝓗 X
+  set Z := centeredEval P 𝓗 X
   have hZm : ∀ i, Measurable (Z i) := fun i =>
     measurable_pi_iff.2 fun h => ((hm h h.2).comp (hX i)).sub_const _
   have hSm : Measurable fun ω => supNorm (partialSum Z n ω) :=
@@ -252,7 +253,7 @@ on `ψ` such that for every i.i.d. sequence with law `P`, countable class `𝓗`
 `‖‖𝔾ₙ‖_𝓗‖_ψ ≤ K (E‖𝔾ₙ‖_𝓗 + L n^{1/q − 1/2} ‖F‖_{P,ψ})`.
 For `ψ = ψ_p` this is the book's `‖‖𝔾ₙ‖_𝓕‖_{P,ψ_p} ≲ E‖𝔾ₙ‖_𝓕 + n^{-1/2+1/q} ‖F‖_{P,ψ_p}`. The
 book proves it this way ("immediate from Proposition A.1.6"); the constant `L` comes from
-`exists_orliczNormENN_supNorm_centredEval_le`. No non-vacuity example: the hypothesis is a
+`exists_orliczNormENN_supNorm_centeredEval_le`. No non-vacuity example: the hypothesis is a
 literature result not proved in the library. -/
 theorem exists_orliczNormENN_empProcSup_le_of_sum : ∃ L : ℝ≥0, ∀ {𝒳 : Type u}
     [MeasurableSpace 𝒳] {Ω : Type v} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
@@ -264,11 +265,11 @@ theorem exists_orliczNormENN_empProcSup_le_of_sum : ∃ L : ℝ≥0, ∀ {𝒳 :
         K * (∫⁻ ω, empProcSup P 𝓗 (fun i : Fin n => X i ω) ∂μ +
           L * ENNReal.ofReal ((n : ℝ) ^ (q⁻¹ - 1 / 2)) *
             orliczNormENN ψ (fun x => ‖F x‖ₑ) P) := by
-  obtain ⟨L, hL⟩ := hψ.exists_orliczNormENN_supNorm_centredEval_le.{u, v}
+  obtain ⟨L, hL⟩ := hψ.exists_orliczNormENN_supNorm_centeredEval_le.{u, v}
   refine ⟨L, fun {𝒳} _ {Ω} _ μ _ X P hX hind hlaw 𝓗 hc hm hi F hFm hFenv q K hq hH n hn => ?_⟩
   have : IsProbabilityMeasure P := by rw [← hlaw 0]; infer_instance
   have : Countable 𝓗 := hc.to_subtype
-  set Z := centredEval P 𝓗 X
+  set Z := centeredEval P 𝓗 X
   have hZm : ∀ i, Measurable (Z i) := fun i =>
     measurable_pi_iff.2 fun h => ((hm h h.2).comp (hX i)).sub_const _
   have hZind : iIndepFun Z μ :=
@@ -281,7 +282,7 @@ theorem exists_orliczNormENN_empProcSup_le_of_sum : ∃ L : ℝ≥0, ∀ {𝒳 :
   have hint : ∀ i (h : 𝓗), Integrable (fun ω => Z i ω h) μ := fun i h =>
     (hcomp i h).sub (integrable_const _)
   have hmean : ∀ i (h : 𝓗), ∫ ω, Z i ω h ∂μ = 0 := fun i h => by
-    simp only [Z, centredEval]
+    simp only [Z, centeredEval]
     rw [integral_sub (hcomp i h) (integrable_const _), integral_const, ← hlaw i,
       integral_map (hX i).aemeasurable (hm h h.2).aestronglyMeasurable]
     simp
@@ -339,7 +340,7 @@ theorem exists_orliczNormENN_empProcSup_le_of_max (hg : GrowthCondition ψ) :
     ?_⟩
   have : IsProbabilityMeasure P := by rw [← hlaw 0]; infer_instance
   have : Countable 𝓗 := hc.to_subtype
-  set Z := centredEval P 𝓗 X
+  set Z := centeredEval P 𝓗 X
   have hZm : ∀ i, Measurable (Z i) := fun i =>
     measurable_pi_iff.2 fun h => ((hm h h.2).comp (hX i)).sub_const _
   have hZind : iIndepFun Z μ :=
@@ -352,7 +353,7 @@ theorem exists_orliczNormENN_empProcSup_le_of_max (hg : GrowthCondition ψ) :
   have hint : ∀ i (h : 𝓗), Integrable (fun ω => Z i ω h) μ := fun i h =>
     (hcomp i h).sub (integrable_const _)
   have hmean : ∀ i (h : 𝓗), ∫ ω, Z i ω h ∂μ = 0 := fun i h => by
-    simp only [Z, centredEval]
+    simp only [Z, centeredEval]
     rw [integral_sub (hcomp i h) (integrable_const _), integral_const, ← hlaw i,
       integral_map (hX i).aemeasurable (hm h h.2).aestronglyMeasurable]
     simp
@@ -368,7 +369,7 @@ theorem exists_orliczNormENN_empProcSup_le_of_max (hg : GrowthCondition ψ) :
   have hmax : orliczNormENN ψ (maxTerm supNorm Z n) μ ≤
       K' * youngInv ψ n * N + ℓ * (κ * N) := by
     have hpt : ∀ ω, maxTerm supNorm Z n ω ≤ ((Finset.Icc 1 n).sup fun k => ‖F (X k ω)‖ₑ) + a :=
-      fun ω => Finset.sup_le fun k hk => (supNorm_centredEval_le hFenv k ω).trans
+      fun ω => Finset.sup_le fun k hk => (supNorm_centeredEval_le hFenv k ω).trans
         (add_le_add (Finset.le_sup (f := fun k => ‖F (X k ω)‖ₑ) hk) le_rfl)
     have hfm := (hK' μ).le_indexed (Finset.Icc 1 n) (fun k ω => ‖F (X k ω)‖ₑ)
       fun k _ => (hFe.comp (hX k)).aemeasurable

@@ -39,7 +39,7 @@ here.
   `RandomEmpiricalFiniteEntropy`. The native compact covering-entropy hypothesis, with the
   original arbitrary index family, is handled by
   `tendsto_measure_sup_empProc_comp_of_lipschitz_coveringEntropy` in
-  `RandomEmpiricalLipschitzSource`. That frontend derives actual difference/square
+  `Statistics.RandomEmpiricalLipschitzCovering`. That frontend derives actual difference/square
   measurability from the original Lipschitz class and compares unit normalization with the
   positive bounded envelope `max 1 B`, including the zero-bound case.
   In `ℝ^d` the hypothesis on all compact sets and the hypothesis on all closed balls are

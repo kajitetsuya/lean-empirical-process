@@ -3,7 +3,7 @@ Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
 import EmpiricalProcess.Statistics.FairBoolIndependenceCritical
-import EmpiricalProcess.Statistics.ContiguousAlternativesCentred
+import EmpiricalProcess.Statistics.ContiguousAlternativesCentered
 
 /-!
 # A genuine dependent local alternative with fair Bool marginals
@@ -93,31 +93,31 @@ private theorem abs_score_le (z : Bool × Bool) : |score z| ≤ 1 := by
 private theorem integral_score : (∫ z, score z ∂nullLaw) = 0 := by
   norm_num [integral_null, score, indicatorTrue]
 
-private theorem centred_prod_value (z : Bool × Bool) :
-    centredProd nullLaw indicatorTrue indicatorTrue z =
+private theorem centered_prod_value (z : Bool × Bool) :
+    centeredProd nullLaw indicatorTrue indicatorTrue z =
       (indicatorTrue z.1 - 1 / 2) * (indicatorTrue z.2 - 1 / 2) := by
-  simp only [centredProd, nullLaw, integral_fst_prod, integral_snd_prod,
+  simp only [centeredProd, nullLaw, integral_fst_prod, integral_snd_prod,
     indicator_fair_moments.1]
 
 /-- Exact centered-product mean, variance and score drift in Problem
 3.11.4 (p. 558), from the independence-process covariance on p. 514 and
 Theorem 3.11.12 (p. 555). The variance is 1/16 and the nonzero drift is 1/4. -/
-theorem centred_product_moments :
-    (∫ z, centredProd nullLaw indicatorTrue indicatorTrue z ∂nullLaw) = 0 ∧
-      Var[centredProd nullLaw indicatorTrue indicatorTrue; nullLaw] = 1 / 16 ∧
-      (∫ z, centredProd nullLaw indicatorTrue indicatorTrue z * score z ∂nullLaw) = 1 / 4 ∧
-      ∀ z, score z = 4 * centredProd nullLaw indicatorTrue indicatorTrue z := by
-  refine ⟨integral_centredProd_prod (P := fairLaw) (Q := fairLaw)
+theorem centered_product_moments :
+    (∫ z, centeredProd nullLaw indicatorTrue indicatorTrue z ∂nullLaw) = 0 ∧
+      Var[centeredProd nullLaw indicatorTrue indicatorTrue; nullLaw] = 1 / 16 ∧
+      (∫ z, centeredProd nullLaw indicatorTrue indicatorTrue z * score z ∂nullLaw) = 1 / 4 ∧
+      ∀ z, score z = 4 * centeredProd nullLaw indicatorTrue indicatorTrue z := by
+  refine ⟨integral_centeredProd_prod (P := fairLaw) (Q := fairLaw)
     indicatorTrue indicatorTrue, ?_, ?_, ?_⟩
-  · change Var[centredProd (fairLaw.prod fairLaw) indicatorTrue indicatorTrue;
+  · change Var[centeredProd (fairLaw.prod fairLaw) indicatorTrue indicatorTrue;
       fairLaw.prod fairLaw] = 1 / 16
-    rw [variance_centredProd_prod (measurable_of_countable _) (measurable_of_countable _),
+    rw [variance_centeredProd_prod (measurable_of_countable _) (measurable_of_countable _),
       indicator_fair_moments.2.2]
     norm_num
-  · simp_rw [centred_prod_value]
+  · simp_rw [centered_prod_value]
     norm_num [integral_null, score, indicatorTrue]
   · intro z
-    rw [centred_prod_value]
+    rw [centered_prod_value]
     dsimp only [score]
     ring
 

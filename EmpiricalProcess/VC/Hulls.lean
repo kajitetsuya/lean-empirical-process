@@ -4,7 +4,7 @@ SPDX-License-Identifier: Apache-2.0
 -/
 import EmpiricalProcess.VC.Subgraph
 import EmpiricalProcess.VC.Permanence
-import EmpiricalProcess.VC.Permanence2
+import EmpiricalProcess.VC.PermanenceClosure
 import EmpiricalProcess.Entropy.Packing
 import Mathlib.Analysis.Convex.Combination
 import Mathlib.Data.Sym.Card
@@ -47,7 +47,7 @@ van der Vaart and Wellner (2023), §2.6.3 "Convex Hulls and VC-Hull Classes" (pp
 
 ## Elsewhere and not formalized
 
-Theorem 2.6.9 for `r = 2` is in `VC/HullEntropy.lean` (its `sconv` form in `VC/HullsMore.lean`);
+Theorem 2.6.9 for `r = 2` is in `VC/HullEntropy.lean` (its `sconv` form in `VC/HullsEntropy.lean`);
 Lemma 2.6.11 for every `r ≥ 1` is in `VC/MaureyLp.lean` and Theorem 2.6.9 for every `1 < r < ∞`
 in `VC/HullEntropyLp.lean`; Theorem 2.6.13 for `V > 2` is in `VC/HullPolyEntropy.lean` and for
 `V = 2` (for `ε ≤ 1/2`) and `0 < V < 2` (with the book's exponents) in
@@ -58,7 +58,7 @@ remark of p. 211 that suitably measurable bounded VC-hull classes (sequential cl
 of VC classes) are universally Donsker is `isDonsker_of_tendsto_sconv_bounded`, with the case
 for sets `isDonsker_of_tendsto_sconv_indicator` and, for square integrable envelopes,
 `isDonsker_of_tendsto_sconv` (`Donsker/VCHullDonsker.lean`).
-Corollary 2.6.12 is `lpPackingNumber_le_of_tendsto_sconv` (`VC/HullsMore.lean`; with the
+Corollary 2.6.12 is `lpPackingNumber_le_of_tendsto_sconv` (`VC/HullsEntropy.lean`; with the
 corrected exponent `2V/(V+1)`) and Lemma 2.6.14 is `lpPackingNumber_le_of_isVCMajor`
 (`VC/MajorEntropy.lean`; nonnegative `f`).
 -/

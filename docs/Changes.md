@@ -1,5 +1,7 @@
 # Upgrading to 0.2.0
 
+This page uses the names of version 0.3.0. [Renaming in 0.3.0](Renaming.md) has the old ones.
+
 The public entry point is still `import EmpiricalProcess`. The package now uses
 Lean and Mathlib 4.37.1. Update both pins together in projects that import this
 release. The generic theorem names below describe the strongest supported statements.
@@ -75,7 +77,7 @@ exact condWeakConvOuterProb_of_distribFun h
 For a measurable Lipschitz statistic, `h.map` takes the Lipschitz and measurability proofs.
 For a measurable statistic continuous almost everywhere under the limit, use
 `h.map_of_ae_continuousAt` with an image limit concentrated on a separable set.
-See [Studentization](../Examples/Studentization.lean).
+See [Studentization](../EmpiricalProcessExamples/Studentization.lean).
 
 ## Likelihood bounds
 
@@ -151,7 +153,7 @@ integral for the actual functions.
   `eventually_outerLIntegral_prodIncr_le_of_uniformEntropy` with
   `eventually_outerLIntegral_prodIncr_le_of_productEntropy` for the same input.
   The `_of_incrementEntropy` version derives this bound from a single class.
-- For several independent samples, [Simulation](../Examples/Simulation.lean)
+- For several independent samples, [Simulation](../EmpiricalProcessExamples/Simulation.lean)
   uses separately centered scores and permits a zero limit for a weight.
   For overlapping data use `outerLIntegral_weighted_empProc_le` to bound
   the supremum. Such dependence changes the covariance calculation.

@@ -3,8 +3,8 @@ Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
 import EmpiricalProcess.Statistics.LANTriangular
-import EmpiricalProcess.Statistics.ContiguousAlternativesCentred
-import EmpiricalProcess.Literature.FangSantosContiguity
+import EmpiricalProcess.Statistics.ContiguousAlternativesCentered
+import EmpiricalProcess.DirectionalDelta.Contiguity
 
 /-!
 # Change-point alternatives
@@ -25,7 +25,7 @@ conditions (3.11.14)–(3.11.15) are in `EmpiricalProcess.Statistics.LANTriangul
 * `exists_triangularDQM_changePoint`: non-vacuity, a change-point array with `σ² = 1/2`.
 * `TriangularDQM.weakConv_alt_of_weakConv_joint`: **Le Cam's third lemma for triangular arrays
   with a Gaussian joint limit** in a separable Banach space `D`: if under the null
-  `(Xₙ, ∑ᵢ gₙᵢ(Xₙᵢ)) ⇝ N` (centred Gaussian on `D × ℝ`) and `K` represents the covariance with
+  `(Xₙ, ∑ᵢ gₙᵢ(Xₙᵢ)) ⇝ N` (centered Gaussian on `D × ℝ`) and `K` represents the covariance with
   the second coordinate, then `Xₙ ⇝ X + K` under the alternatives. This is the step from the
   joint display before Theorem 3.11.17 (p. 556) to `ℤₙ(s, f) ⇝ N(c(s, f), sP(f − Pf)²)` under
   the alternatives (p. 557), for finitely many `(s, f)` at once (`D = ℝᵏ`).
@@ -48,7 +48,7 @@ limit, and the identification of the limit under the alternatives in `ℓ^∞([0
 
 The second assertion of Theorem 3.11.17 (`n^{-1/2} ∑_{i ≤ ns} (δ_{Xₙᵢ} − Pₙᵢ)f ⇝ Z` under
 `‖P̄ₙ f²‖_𝓕 = O(1)`) and its uniform drift bound are in
-`EmpiricalProcess.Statistics.ChangePointCentred`.
+`EmpiricalProcess.Statistics.ChangePointCentered`.
 -/
 
 namespace EmpiricalProcess
@@ -328,7 +328,7 @@ include hT
 "In view of Le Cam's third lemma" before Theorem 3.11.17, van der Vaart and Wellner (2023),
 pp. 556–557).
 Let `Xₙ : ∏ᵢ 𝒳 → D` be statistics with values in a separable Banach space such that under the
-null `(Xₙ, ∑ᵢ gₙᵢ(Xₙᵢ))` converges weakly to a centred Gaussian law `N` on `D × ℝ`, and let
+null `(Xₙ, ∑ᵢ gₙᵢ(Xₙᵢ))` converges weakly to a centered Gaussian law `N` on `D × ℝ`, and let
 `K ∈ D` represent the covariance with the second coordinate:
 `Cov_N(b(x), v) = b(K)` for `b ∈ D*`. Then under the alternatives `⊗ᵢ Qₙᵢ`, `Xₙ ⇝ X + K`,
 `X ∼ N ∘ fst⁻¹`.

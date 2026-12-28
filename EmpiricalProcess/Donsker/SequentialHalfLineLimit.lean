@@ -3,9 +3,9 @@ Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
 import EmpiricalProcess.Donsker.SequentialHalfLine
-import EmpiricalProcess.Donsker.SequentialProblems
+import EmpiricalProcess.Donsker.KieferMuller
 import EmpiricalProcess.Donsker.SequentialConverse
-import EmpiricalProcess.Donsker.UniformMore
+import EmpiricalProcess.Donsker.UniformEmpirical
 
 /-!
 # Problem 2.12.6: identification of the limit
@@ -196,7 +196,7 @@ theorem min_inv_div_max_inv {s t : ℝ} (hs : s ∈ Ioc (0 : ℝ) 1) (ht : t ∈
 
 /-- **Time reversal of tight laws in `ℓ^∞`** (Problem 2.12.4 at the level of tight laws,
 p. 322). Let `K` be a kernel on `T`, `ν` a tight Borel probability measure on
-`ℓ^∞([0, ∞) × T)` whose marginals are centred Gaussian with covariance
+`ℓ^∞([0, ∞) × T)` whose marginals are centered Gaussian with covariance
 `(s ∧ t) K(f, g)/((s ∨ 1)(t ∨ 1))` (the law of `ℤ(t, f)/(t ∨ 1)` for a Kiefer–Müller process
 `ℤ`, as in Problem 2.12.5), and `μ` a tight Borel probability measure on `ℓ^∞([0, 1] × T)` with
 the Kiefer–Müller marginals `(s ∧ t) K(f, g)` (as in Theorem 2.12.1). Then the law of
@@ -354,7 +354,7 @@ variable {𝒳 : Type*} [MeasurableSpace 𝒳] {P : Measure 𝒳} [IsProbability
 converges weakly to `sup_{0 ≤ t ≤ 1} ‖ℤ(t, ·)‖_𝓕` for a Kiefer–Müller process `ℤ`. Precisely:
 let `𝓕` be a nonempty pointwise measurable class (`IsPointwiseMeasurable`) that is Donsker in the
 library's `L₂` form (`IsDonskerL2`), pointwise separable, with an integrable envelope `G`. Then
-there is a tight Borel probability measure `μ` on `ℓ^∞([0, 1] × 𝓕)` with centred Gaussian
+there is a tight Borel probability measure `μ` on `ℓ^∞([0, 1] × 𝓕)` with centered Gaussian
 marginals of covariance `(s ∧ t)(Pfg − PfPg)` (`kieferMullerCov`), the weak limit of the
 sequential empirical process `ℤₙ` (Theorem 2.12.1), such that
 

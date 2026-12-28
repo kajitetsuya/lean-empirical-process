@@ -38,13 +38,13 @@ the finite-dimensional step and the passage to infinite dimensions are carried o
    and step 1, then for the standard Gaussian measure on `ℝ` and, by induction on the dimension
    with Tonelli's theorem, on `ℝⁿ` (`prekopaLeindler_midpoint_stdGaussianProd`): if
    `f(x) g(y) ≤ h((x + y)/2)²` then `(∫ f dγ)(∫ g dγ) ≤ (∫ h dγ)²`.
-3. **Midpoint log-concavity of centred Gaussian laws on `ℝᵏ`**
+3. **Midpoint log-concavity of centered Gaussian laws on `ℝᵏ`**
    (`measure_mul_le_sq_of_centeredGaussian`): `ν(A) ν(B) ≤ ν(K)²` when `(a + b)/2 ∈ K`. A
-   centred Gaussian law is the image of the standard Gaussian measure under a linear map
+   centered Gaussian law is the image of the standard Gaussian measure under a linear map
    (`exists_eq_map_stdGaussianProd`, via Mathlib's `multivariateGaussian` and its covariance
    matrix).
 4. **Finite-dimensional Anderson inequality** (`anderson_euclidean`): `ν(K − a) ≤ ν(K)` for a
-   centred Gaussian `ν` on `ℝᵏ` and a measurable convex symmetric `K`, from step 3 with
+   centered Gaussian `ν` on `ℝᵏ` and a measurable convex symmetric `K`, from step 3 with
    `A = K − a`, `B = K + a` and the symmetry `ν(K + a) = ν(K − a)`.
 5. **Cylinder sets** (`anderson_cylinder`): for a continuous linear `T : B → ℝᵏ`,
    `P(T(G + W) ∈ K) ≤ P(TG ∈ K)`, by independence and Tonelli's theorem in `ℝᵏ × ℝᵏ`.
@@ -64,10 +64,10 @@ measurable minorant.
 ## Main declarations
 
 * `stdGaussianProd n`: the standard Gaussian measure `γₙ` on `Fin n → ℝ` (definitionally equal
-  to `EmpiricalProcess.BednorzLatala.stdGaussianPi`; defined here so that this file depends on
+  to `EmpiricalProcess.BernoulliProcess.stdGaussianPi`; defined here so that this file depends on
   Mathlib only).
 * `prekopaLeindler_midpoint_stdGaussianProd`: the midpoint Prékopa–Leindler inequality for `γₙ`.
-* `measure_mul_le_sq_of_centeredGaussian`: midpoint log-concavity of centred Gaussian laws on
+* `measure_mul_le_sq_of_centeredGaussian`: midpoint log-concavity of centered Gaussian laws on
   `EuclideanSpace ℝ ι`.
 * `anderson_euclidean`: Anderson's inequality on `EuclideanSpace ℝ ι`.
 * `anderson_lintegral_le`: Lemma 3.12.4 in general form (no tightness of `W` needed), for a loss
@@ -374,8 +374,8 @@ theorem prekopaLeindler_midpoint_gaussianReal {f g h : ℝ → ℝ} (hf0 : ∀ x
     _ = _ := by ring
 
 /-- The standard Gaussian measure `γₙ` on `Fin n → ℝ`, the product of `n` copies of `N(0, 1)`.
-It is definitionally `EmpiricalProcess.BednorzLatala.stdGaussianProd`; it is redefined here so that
-this file imports only Mathlib. -/
+It is definitionally `EmpiricalProcess.BernoulliProcess.stdGaussianProd`; it is redefined here so
+that this file imports only Mathlib. -/
 noncomputable abbrev stdGaussianProd (n : ℕ) : Measure (Fin n → ℝ) :=
   Measure.pi fun _ : Fin n => gaussianReal 0 1
 
@@ -546,7 +546,7 @@ theorem gaussianCovMatrix_posSemidef (ν : Measure (EuclideanSpace ℝ ι)) :
     rw [covarianceBilin_eq_dotProduct_gaussianCovMatrix] at this
     simpa using this
 
-/-- A centred Gaussian measure on `EuclideanSpace ℝ ι` is the multivariate Gaussian with its
+/-- A centered Gaussian measure on `EuclideanSpace ℝ ι` is the multivariate Gaussian with its
 covariance matrix. -/
 theorem eq_multivariateGaussian_gaussianCovMatrix (ν : Measure (EuclideanSpace ℝ ι))
     [IsGaussian ν] (h0 : ν[id] = 0) : ν = multivariateGaussian 0 (gaussianCovMatrix ν) := by
@@ -556,7 +556,7 @@ theorem eq_multivariateGaussian_gaussianCovMatrix (ν : Measure (EuclideanSpace 
     rw [covarianceBilin_multivariateGaussian (gaussianCovMatrix_posSemidef ν),
       covarianceBilin_eq_dotProduct_gaussianCovMatrix]
 
-/-- A centred Gaussian measure on `EuclideanSpace ℝ ι` is the image of the standard Gaussian
+/-- A centered Gaussian measure on `EuclideanSpace ℝ ι` is the image of the standard Gaussian
 measure `γₙ` under a measurable map preserving midpoints (a linear map). -/
 theorem exists_eq_map_stdGaussianProd (ν : Measure (EuclideanSpace ℝ ι)) [IsGaussian ν]
     (h0 : ν[id] = 0) :
@@ -578,7 +578,7 @@ end Euclidean
 
 section Centered
 
-/-- A measure all of whose one-dimensional projections are centred normal laws is Gaussian. -/
+/-- A measure all of whose one-dimensional projections are centered normal laws is Gaussian. -/
 theorem isGaussian_of_centeredGaussian {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [MeasurableSpace E] [BorelSpace E] {ν : Measure E}
     (hν : ∀ L : StrongDual ℝ E, ∃ σ : ℝ≥0, ν.map L = gaussianReal 0 σ) : IsGaussian ν :=
@@ -600,7 +600,7 @@ theorem integral_id_eq_zero_of_centeredGaussian {E : Type*} [NormedAddCommGroup 
     rw [← innerSL_apply_apply ℝ, ← h1]; exact h2.symm
   exact inner_self_eq_zero.1 this
 
-/-- A centred Gaussian law (in the sense that every projection is `N(0, σ²)`) on a separable
+/-- A centered Gaussian law (in the sense that every projection is `N(0, σ²)`) on a separable
 Banach space is symmetric. -/
 theorem map_neg_eq_self_of_centeredGaussian {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] [CompleteSpace E] [SecondCountableTopology E] [MeasurableSpace E]
@@ -618,7 +618,7 @@ theorem map_neg_eq_self_of_centeredGaussian {E : Type*} [NormedAddCommGroup E]
       gaussianReal_map_neg, neg_zero]
   rw [key]
 
-/-- **Midpoint log-concavity of centred Gaussian laws on `ℝᵏ`** (the midpoint case of Borell's
+/-- **Midpoint log-concavity of centered Gaussian laws on `ℝᵏ`** (the midpoint case of Borell's
 log-concavity of Gaussian measures): if every projection of `ν` is `N(0, σ²)` and
 `(a + b)/2 ∈ K` whenever `a ∈ A`, `b ∈ B`, then `ν(A) ν(B) ≤ ν(K)²`. -/
 theorem measure_mul_le_sq_of_centeredGaussian {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -633,7 +633,7 @@ theorem measure_mul_le_sq_of_centeredGaussian {ι : Type*} [Fintype ι] [Decidab
   rw [hrep]
   exact map_stdGaussianProd_mul_le_sq φ hφ hmid hA hB hK h
 
-/-- **Anderson's inequality in `ℝᵏ` for centred Gaussian laws** (the finite-dimensional case
+/-- **Anderson's inequality in `ℝᵏ` for centered Gaussian laws** (the finite-dimensional case
 of Lemma 3.12.4, which the book's proof on p. 563 states without proof): for a measurable,
 convex, symmetric `K` and every `a`, `ν(K − a) ≤ ν(K)`. -/
 theorem anderson_euclidean {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -678,7 +678,7 @@ variable {Ω B : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMea
   [NormedAddCommGroup B] [NormedSpace ℝ B] [MeasurableSpace B] [BorelSpace B]
   {G W : Ω → B}
 
-/-- **Anderson's inequality for cylinder sets**: for `G` centred Gaussian (every `b*G` is
+/-- **Anderson's inequality for cylinder sets**: for `G` centered Gaussian (every `b*G` is
 `N(0, σ²)`), `W` independent of `G`, a continuous linear `T : B → ℝᵏ` and a measurable convex
 symmetric `K ⊆ ℝᵏ`, `P(T(G + W) ∈ K) ≤ P(TG ∈ K)`. -/
 theorem anderson_cylinder (hG : Measurable G) (hW : Measurable W) (hind : IndepFun G W μ)
@@ -771,7 +771,7 @@ theorem exists_cylinder_approx {C K : Set B} (hC : IsClosed C) (hconv : Convex �
     exact absurd ((le_abs_self _).trans h3) (not_le.2 hiy)
 
 /-- **Anderson's lemma for one closed convex symmetric set, measurable form.** For tight,
-measurable, centred Gaussian `G`, measurable `W` independent of `G` and closed, convex, symmetric
+measurable, centered Gaussian `G`, measurable `W` independent of `G` and closed, convex, symmetric
 `C`, there is a measurable `E ⊆ {G + W ∉ C}` with `P(G ∉ C) ≤ P(E)`. (`E` is a countable union of
 cylinder events; no measurability of `G + W` is needed.) -/
 theorem anderson_exists_measurableSet (hG : Measurable G) (hGt : IsTightMeasureSet {μ.map G})
@@ -842,7 +842,7 @@ theorem anderson_exists_measurableSet (hG : Measurable G) (hGt : IsTightMeasureS
     _ = μ E := by
         rw [prob_compl_eq_one_sub hEm, ENNReal.sub_sub_cancel ENNReal.one_ne_top prob_le_one]
 
-/-- **Lemma 3.12.4 (Anderson's lemma), set form** (p. 562): for tight, measurable, centred
+/-- **Lemma 3.12.4 (Anderson's lemma), set form** (p. 562): for tight, measurable, centered
 Gaussian `G`, measurable `W` independent of `G` and closed, convex, symmetric `C`,
 `P(G + W ∈ C) ≤ P(G ∈ C)`. The left side is the outer measure of a possibly non-measurable set.
 `W` need not be tight. -/
@@ -874,7 +874,7 @@ theorem measure_norm_add_le_le_of_centeredGaussian (hG : Measurable G)
 
 /-- **Lemma 3.12.4 (Anderson's lemma)** (p. 562), in the library's general form: for `ℓ ≥ 0`
 whose sublevel sets `{ℓ ≤ c}` are closed, convex and symmetric (the book's subconvex maps), a
-tight, measurable Gaussian `G` with every `b*G` centred normal, and a measurable `W` independent
+tight, measurable Gaussian `G` with every `b*G` centered normal, and a measurable `W` independent
 of `G`, `E ℓ(G) ≤ E ℓ(G + W)`, where the right side is the lower integral `∫⁻` of a possibly
 non-measurable integrand. The book's hypothesis that `W` is tight is dropped.
 

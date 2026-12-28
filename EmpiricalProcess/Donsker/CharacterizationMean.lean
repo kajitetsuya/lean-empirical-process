@@ -2,7 +2,7 @@
 Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
-import EmpiricalProcess.Donsker.CharacterizationMore
+import EmpiricalProcess.Donsker.CharacterizationSufficiency
 import EmpiricalProcess.Symmetrization.DonskerEnvelopeTail
 
 /-!
@@ -19,13 +19,13 @@ asymptotically `ρ_P`-equicontinuous in outer mean.
 (i) ⇒ (iii) is proved through Lemma 2.3.11 as the library has it
 (`IsDonskerL2.exists_eventually_lintegral_empProcSup_pairDiff_le`, for the `L₂(P)` semimetric
 over a countable subclass of a pointwise measurable class with an integrable envelope), applied
-to the centred class `{f − Pf : f ∈ 𝓕}`, on which the `L₂(P)` semimetric is `ρ_P`, and
+to the centered class `{f − Pf : f ∈ 𝓕}`, on which the `L₂(P)` semimetric is `ρ_P`, and
 transferred back to `𝓕` through the countable subclass.
 
 ## Main results
 
-* `centredFun`, `centredClass`: `f − Pf` and `{f − Pf : f ∈ 𝓕}`.
-* `IsDonsker.isDonskerL2_centredClass`: the centred class of a Donsker class satisfies the
+* `centeredFun`, `centeredClass`: `f − Pf` and `{f − Pf : f ∈ 𝓕}`.
+* `IsDonsker.isDonskerL2_centeredClass`: the centered class of a Donsker class satisfies the
   `L₂(P)` form `IsDonskerL2` (no condition on the means).
 * `IsDonsker.variance_mean_equicontinuous`: **Corollary 2.3.12, (i) ⇒ (iii)**.
 * `tfae_isDonsker_variance`: **Corollary 2.3.12**, the three-way equivalence;
@@ -54,122 +54,122 @@ open scoped ENNReal
 
 variable {𝒳 : Type*} [MeasurableSpace 𝒳] {P : Measure 𝒳} [IsProbabilityMeasure P]
 
-/-! ### The centred class -/
+/-! ### The centered class -/
 
 section Centred
 
-/-- The centred function `f − Pf`. -/
-noncomputable def centredFun (P : Measure 𝒳) (f : 𝒳 → ℝ) : 𝒳 → ℝ :=
+/-- The centered function `f − Pf`. -/
+noncomputable def centeredFun (P : Measure 𝒳) (f : 𝒳 → ℝ) : 𝒳 → ℝ :=
   fun x => f x - ∫ z, f z ∂P
 
-/-- The centred class `{f − Pf : f ∈ 𝓕}`. -/
-noncomputable def centredClass (P : Measure 𝒳) (𝓕 : Set (𝒳 → ℝ)) : Set (𝒳 → ℝ) :=
-  centredFun P '' 𝓕
+/-- The centered class `{f − Pf : f ∈ 𝓕}`. -/
+noncomputable def centeredClass (P : Measure 𝒳) (𝓕 : Set (𝒳 → ℝ)) : Set (𝒳 → ℝ) :=
+  centeredFun P '' 𝓕
 
-theorem integral_centredFun {f : 𝒳 → ℝ} (hf : Integrable f P) :
-    ∫ x, centredFun P f x ∂P = 0 := by
-  simp only [centredFun]
+theorem integral_centeredFun {f : 𝒳 → ℝ} (hf : Integrable f P) :
+    ∫ x, centeredFun P f x ∂P = 0 := by
+  simp only [centeredFun]
   rw [integral_sub hf (integrable_const _)]
   simp
 
-theorem integrable_centredFun {f : 𝒳 → ℝ} (hf : Integrable f P) :
-    Integrable (centredFun P f) P :=
+theorem integrable_centeredFun {f : 𝒳 → ℝ} (hf : Integrable f P) :
+    Integrable (centeredFun P f) P :=
   hf.sub (integrable_const _)
 
-theorem memLp_centredFun {f : 𝒳 → ℝ} (hf : MemLp f 2 P) : MemLp (centredFun P f) 2 P :=
+theorem memLp_centeredFun {f : 𝒳 → ℝ} (hf : MemLp f 2 P) : MemLp (centeredFun P f) 2 P :=
   hf.sub (memLp_const _)
 
 /-- `𝔾ₙ` does not see the centring: `𝔾ₙ((f − Pf) − (g − Pg)) = 𝔾ₙ(f − g)`. -/
-theorem empProc_centredFun_sub {f g : 𝒳 → ℝ} (hf : Integrable f P) (hg : Integrable g P)
+theorem empProc_centeredFun_sub {f g : 𝒳 → ℝ} (hf : Integrable f P) (hg : Integrable g P)
     {n : ℕ} (y : Fin n → 𝒳) :
-    empProc P (centredFun P f - centredFun P g) y = empProc P (f - g) y := by
-  have h0 : ∫ x, (centredFun P f - centredFun P g) x ∂P = 0 := by
+    empProc P (centeredFun P f - centeredFun P g) y = empProc P (f - g) y := by
+  have h0 : ∫ x, (centeredFun P f - centeredFun P g) x ∂P = 0 := by
     simp only [Pi.sub_apply]
-    rw [integral_sub (integrable_centredFun hf) (integrable_centredFun hg),
-      integral_centredFun hf, integral_centredFun hg, sub_zero]
+    rw [integral_sub (integrable_centeredFun hf) (integrable_centeredFun hg),
+      integral_centeredFun hf, integral_centeredFun hg, sub_zero]
   have h1 : ∫ x, (f - g) x ∂P = ∫ x, f x ∂P - ∫ x, g x ∂P := by
     simp only [Pi.sub_apply]
     exact integral_sub hf hg
   simp only [empProc, h0, h1]
   congr 1
   refine Finset.sum_congr rfl fun i _ => ?_
-  simp only [centredFun, Pi.sub_apply]
+  simp only [centeredFun, Pi.sub_apply]
   ring
 
 /-- The variance does not see the centring: `Var((f − Pf) − (g − Pg)) = Var(f − g)`. -/
-theorem variance_centredFun_sub {f g : 𝒳 → ℝ} (hfg : AEStronglyMeasurable (f - g) P) :
-    Var[centredFun P f - centredFun P g; P] = Var[f - g; P] := by
-  have : centredFun P f - centredFun P g =
+theorem variance_centeredFun_sub {f g : 𝒳 → ℝ} (hfg : AEStronglyMeasurable (f - g) P) :
+    Var[centeredFun P f - centeredFun P g; P] = Var[f - g; P] := by
+  have : centeredFun P f - centeredFun P g =
       fun x => (f - g) x - (∫ z, f z ∂P - ∫ z, g z ∂P) := by
     funext x
-    simp only [centredFun, Pi.sub_apply]
+    simp only [centeredFun, Pi.sub_apply]
     ring
   rw [this, variance_sub_const hfg]
 
-/-- On the centred class the squared `L₂(P)` distance is the variance:
+/-- On the centered class the squared `L₂(P)` distance is the variance:
 `P((f − Pf) − (g − Pg))² = Var_P(f − g)`. -/
-theorem integral_sq_centredFun_sub {f g : 𝒳 → ℝ} (hf : MemLp f 2 P) (hg : MemLp g 2 P) :
-    ∫ x, (centredFun P f - centredFun P g) x ^ 2 ∂P = Var[f - g; P] := by
-  have hm := (memLp_centredFun hf).sub (memLp_centredFun hg)
+theorem integral_sq_centeredFun_sub {f g : 𝒳 → ℝ} (hf : MemLp f 2 P) (hg : MemLp g 2 P) :
+    ∫ x, (centeredFun P f - centeredFun P g) x ^ 2 ∂P = Var[f - g; P] := by
+  have hm := (memLp_centeredFun hf).sub (memLp_centeredFun hg)
   rw [integral_sq_eq_variance_add_sq hm,
-    variance_centredFun_sub (hf.sub hg).aestronglyMeasurable]
-  have h0 : ∫ x, (centredFun P f - centredFun P g) x ∂P = 0 := by
+    variance_centeredFun_sub (hf.sub hg).aestronglyMeasurable]
+  have h0 : ∫ x, (centeredFun P f - centeredFun P g) x ∂P = 0 := by
     simp only [Pi.sub_apply]
-    rw [integral_sub (integrable_centredFun (hf.integrable one_le_two))
-      (integrable_centredFun (hg.integrable one_le_two)),
-      integral_centredFun (hf.integrable one_le_two),
-      integral_centredFun (hg.integrable one_le_two), sub_zero]
+    rw [integral_sub (integrable_centeredFun (hf.integrable one_le_two))
+      (integrable_centeredFun (hg.integrable one_le_two)),
+      integral_centeredFun (hf.integrable one_le_two),
+      integral_centeredFun (hg.integrable one_le_two), sub_zero]
   rw [h0]
   ring
 
-/-- The centred class of a `P`-Donsker class of measurable functions in `L₂(P)` satisfies the
-`L₂(P)` form `IsDonskerL2`: the `L₂(P)` semimetric on the centred class is `ρ_P` on `𝓕`, and
+/-- The centered class of a `P`-Donsker class of measurable functions in `L₂(P)` satisfies the
+`L₂(P)` form `IsDonskerL2`: the `L₂(P)` semimetric on the centered class is `ρ_P` on `𝓕`, and
 `IsDonsker.variance_net_and_equicontinuous` applies. No condition on the means is needed. -/
-theorem IsDonsker.isDonskerL2_centredClass {𝓕 : Set (𝒳 → ℝ)} (hD : IsDonsker P 𝓕)
+theorem IsDonsker.isDonskerL2_centeredClass {𝓕 : Set (𝒳 → ℝ)} (hD : IsDonsker P 𝓕)
     (hFm : ∀ f ∈ 𝓕, Measurable f) (hf2 : ∀ f ∈ 𝓕, MemLp f 2 P) :
-    IsDonskerL2 P (centredClass P 𝓕) := by
+    IsDonskerL2 P (centeredClass P 𝓕) := by
   classical
   obtain ⟨hnet, haec⟩ := hD.variance_net_and_equicontinuous hFm hf2
   refine ⟨?_, fun ε hε => ?_, fun x hx η hη => ?_⟩
   · rintro _ ⟨f, hf, rfl⟩
-    exact memLp_centredFun (hf2 f hf)
+    exact memLp_centeredFun (hf2 f hf)
   · obtain ⟨S, hS𝓕, hS⟩ := hnet (ε ^ 2) (by positivity)
-    refine ⟨S.image (centredFun P), ?_, ?_⟩
+    refine ⟨S.image (centeredFun P), ?_, ?_⟩
     · intro h hh
       rw [Finset.coe_image] at hh
       obtain ⟨g, hg, rfl⟩ := hh
       exact ⟨g, hS𝓕 hg, rfl⟩
     · rintro _ ⟨f, hf, rfl⟩
       obtain ⟨g, hgS, hg⟩ := hS f hf
-      refine ⟨centredFun P g, Finset.mem_image_of_mem _ hgS, ?_⟩
-      have hm := (memLp_centredFun (hf2 f hf)).sub (memLp_centredFun (hf2 g (hS𝓕 hgS)))
+      refine ⟨centeredFun P g, Finset.mem_image_of_mem _ hgS, ?_⟩
+      have hm := (memLp_centeredFun (hf2 f hf)).sub (memLp_centeredFun (hf2 g (hS𝓕 hgS)))
       refine eLpNorm_two_lt_of_integral_sq_lt_sq hm hε ?_
-      rw [integral_sq_centredFun_sub (hf2 f hf) (hf2 g (hS𝓕 hgS))]
+      rw [integral_sq_centeredFun_sub (hf2 f hf) (hf2 g (hS𝓕 hgS))]
       exact hg
   · obtain ⟨δ, hδ, hev⟩ := haec x hx η hη
     refine ⟨√δ, Real.sqrt_pos.2 hδ, hev.mono fun n hn => (measure_mono ?_).trans hn⟩
     rintro ω ⟨_, ⟨f, hf, rfl⟩, _, ⟨g, hg, rfl⟩, hfg, hgt⟩
     refine ⟨f, hf, g, hg, ?_, ?_⟩
-    · have hm := (memLp_centredFun (hf2 f hf)).sub (memLp_centredFun (hf2 g hg))
+    · have hm := (memLp_centeredFun (hf2 f hf)).sub (memLp_centeredFun (hf2 g hg))
       have := integral_sq_lt_of_eLpNorm_lt hm (Real.sqrt_pos.2 hδ) hfg
-      rwa [integral_sq_centredFun_sub (hf2 f hf) (hf2 g hg), Real.sq_sqrt hδ.le] at this
-    · rwa [empProc_centredFun_sub ((hf2 f hf).integrable one_le_two)
+      rwa [integral_sq_centeredFun_sub (hf2 f hf) (hf2 g hg), Real.sq_sqrt hδ.le] at this
+    · rwa [empProc_centeredFun_sub ((hf2 f hf).integrable one_le_two)
         ((hf2 g hg).integrable one_le_two)] at hgt
 
 omit [IsProbabilityMeasure P] in
-/-- The centred class of a pointwise measurable class with an integrable envelope is pointwise
+/-- The centered class of a pointwise measurable class with an integrable envelope is pointwise
 measurable (Example 2.3.4, p. 174): the means of the approximating sequence converge by
 dominated convergence. -/
-theorem IsPointwiseMeasurable.centredClass {𝓕 : Set (𝒳 → ℝ)} (hpm : IsPointwiseMeasurable 𝓕)
+theorem IsPointwiseMeasurable.centeredClass {𝓕 : Set (𝒳 → ℝ)} (hpm : IsPointwiseMeasurable 𝓕)
     {G : 𝒳 → ℝ} (hGi : Integrable G P) (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) :
-    IsPointwiseMeasurable (centredClass P 𝓕) := by
+    IsPointwiseMeasurable (centeredClass P 𝓕) := by
   obtain ⟨hFm, 𝓖, h𝓖𝓕, h𝓖c, happrox⟩ := hpm
-  refine ⟨?_, centredFun P '' 𝓖, image_mono h𝓖𝓕, h𝓖c.image _, ?_⟩
+  refine ⟨?_, centeredFun P '' 𝓖, image_mono h𝓖𝓕, h𝓖c.image _, ?_⟩
   · rintro _ ⟨f, hf, rfl⟩
     exact (hFm f hf).sub_const _
   · rintro _ ⟨f, hf, rfl⟩
     obtain ⟨a, ha𝓖, hlim⟩ := happrox f hf
-    refine ⟨fun m => centredFun P (a m), fun m => mem_image_of_mem _ (ha𝓖 m), fun x => ?_⟩
+    refine ⟨fun m => centeredFun P (a m), fun m => mem_image_of_mem _ (ha𝓖 m), fun x => ?_⟩
     have hint : Tendsto (fun m => ∫ z, a m z ∂P) atTop (𝓝 (∫ z, f z ∂P)) :=
       tendsto_integral_of_dominated_convergence G
         (fun m => (hFm _ (h𝓖𝓕 (ha𝓖 m))).aestronglyMeasurable) hGi
@@ -179,11 +179,11 @@ theorem IsPointwiseMeasurable.centredClass {𝓕 : Set (𝒳 → ℝ)} (hpm : Is
     exact (hlim x).sub hint
 
 omit [IsProbabilityMeasure P] in
-/-- An integrable envelope of `𝓕` gives the integrable envelope `G + PG` of the centred
+/-- An integrable envelope of `𝓕` gives the integrable envelope `G + PG` of the centered
 class. -/
-theorem abs_centredFun_le {𝓕 : Set (𝒳 → ℝ)} {G : 𝒳 → ℝ} (hGi : Integrable G P)
+theorem abs_centeredFun_le {𝓕 : Set (𝒳 → ℝ)} {G : 𝒳 → ℝ} (hGi : Integrable G P)
     (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) :
-    ∀ h ∈ centredClass P 𝓕, ∀ z, |h z| ≤ G z + ∫ y, G y ∂P := by
+    ∀ h ∈ centeredClass P 𝓕, ∀ z, |h z| ≤ G z + ∫ y, G y ∂P := by
   rintro _ ⟨f, hf, rfl⟩ z
   exact (abs_sub _ _).trans
     (add_le_add (hG f hf z) (abs_integral_le_integral_of_envelope hGi hG hf))
@@ -209,10 +209,10 @@ a pointwise measurable (Example 2.3.4, p. 174) `P`-Donsker class `𝓕` of squar
 functions with an integrable envelope, for every `ε > 0` there is `δ > 0` with
 `E* sup_{f, g ∈ 𝓕, Var_P(f − g) < δ} |𝔾ₙ(f − g)| ≤ ε` for all large `n`.
 
-Proof: the centred class satisfies `IsDonskerL2` (`IsDonsker.isDonskerL2_centredClass`), is
+Proof: the centered class satisfies `IsDonskerL2` (`IsDonsker.isDonskerL2_centeredClass`), is
 pointwise measurable and has an integrable envelope, so Lemma 2.3.11 in the library's form
 (`IsDonskerL2.exists_eventually_lintegral_empProcSup_pairDiff_le`) bounds the mean over its
-countable subclass; the supremum over `𝓕` is dominated by that over the centred class (same
+countable subclass; the supremum over `𝓕` is dominated by that over the centered class (same
 `𝔾ₙ`, and the `L₂(P)` semimetric there is `ρ_P`), which equals the supremum over the countable
 subclass (`supAbs_pairDiff_eq_of_net`), a measurable majorant. -/
 theorem IsDonsker.variance_mean_equicontinuous {𝓕 : Set (𝒳 → ℝ)} (hD : IsDonsker P 𝓕)
@@ -224,20 +224,20 @@ theorem IsDonsker.variance_mean_equicontinuous {𝓕 : Set (𝒳 → ℝ)} (hD :
           ENNReal.ofReal ε := by
   intro ε hε
   have hFm := hpm.1
-  have hDc := hD.isDonskerL2_centredClass hFm hf2
-  have hpmc := hpm.centredClass hGi hG
-  have hGc := abs_centredFun_le hGi hG
+  have hDc := hD.isDonskerL2_centeredClass hFm hf2
+  have hpmc := hpm.centeredClass hGi hG
+  have hGc := abs_centeredFun_le hGi hG
   have hGci : Integrable (fun z => G z + ∫ y, G y ∂P) P := hGi.add (integrable_const _)
   obtain ⟨hcm, 𝓖, h𝓖𝓕, h𝓖c, happrox⟩ := hpmc
   obtain ⟨δ, hδ, hev⟩ := hDc.exists_eventually_lintegral_empProcSup_pairDiff_le
-    (hpm.centredClass hGi hG) hGci hGc h𝓖𝓕 h𝓖c hε
+    (hpm.centeredClass hGi hG) hGci hGc h𝓖𝓕 h𝓖c hε
   refine ⟨δ ^ 2, by positivity, hev.mono fun n hn => ?_⟩
-  -- every member of the centred class has mean zero
-  have hmean : ∀ h ∈ centredClass P 𝓕, Integrable h P ∧ ∫ x, h x ∂P = 0 := by
+  -- every member of the centered class has mean zero
+  have hmean : ∀ h ∈ centeredClass P 𝓕, Integrable h P ∧ ∫ x, h x ∂P = 0 := by
     rintro _ ⟨f, hf, rfl⟩
-    exact ⟨integrable_centredFun ((hf2 f hf).integrable one_le_two),
-      integral_centredFun ((hf2 f hf).integrable one_le_two)⟩
-  have hpair : ∀ 𝓗 ⊆ centredClass P 𝓕, ∀ h ∈ pairDiff 𝓗 P δ, ∫ x, h x ∂P = 0 := by
+    exact ⟨integrable_centeredFun ((hf2 f hf).integrable one_le_two),
+      integral_centeredFun ((hf2 f hf).integrable one_le_two)⟩
+  have hpair : ∀ 𝓗 ⊆ centeredClass P 𝓕, ∀ h ∈ pairDiff 𝓗 P δ, ∫ x, h x ∂P = 0 := by
     rintro 𝓗 h𝓗 _ ⟨a, ha, b, hb, -, rfl⟩
     simp only [Pi.sub_apply]
     rw [integral_sub (hmean a (h𝓗 ha)).1 (hmean b (h𝓗 hb)).1, (hmean a (h𝓗 ha)).2,
@@ -251,15 +251,15 @@ theorem IsDonsker.variance_mean_equicontinuous {𝓕 : Set (𝒳 → ℝ)} (hD :
         (fun _ => (Real.sqrt n)⁻¹) y (fun _ => rfl),
       ← empProcSup_eq_supAbs_of_integral_eq_zero (hpair _ subset_rfl) y]
     refine iSup₂_le fun f hf => iSup₂_le fun g hg => iSup_le fun hv => ?_
-    have hm := (memLp_centredFun (hf2 f hf)).sub (memLp_centredFun (hf2 g hg))
-    have hL2 : eLpNorm (centredFun P f - centredFun P g) 2 P < ENNReal.ofReal δ := by
+    have hm := (memLp_centeredFun (hf2 f hf)).sub (memLp_centeredFun (hf2 g hg))
+    have hL2 : eLpNorm (centeredFun P f - centeredFun P g) 2 P < ENNReal.ofReal δ := by
       refine eLpNorm_two_lt_of_integral_sq_lt_sq hm hδ ?_
-      rw [integral_sq_centredFun_sub (hf2 f hf) (hf2 g hg)]
+      rw [integral_sq_centeredFun_sub (hf2 f hf) (hf2 g hg)]
       exact hv
     refine le_iSup₂_of_le (f := fun h _ => ENNReal.ofReal |empProc P h y|)
-      (centredFun P f - centredFun P g)
+      (centeredFun P f - centeredFun P g)
       ⟨_, mem_image_of_mem _ hf, _, mem_image_of_mem _ hg, hL2, rfl⟩ ?_
-    rw [empProc_centredFun_sub ((hf2 f hf).integrable one_le_two)
+    rw [empProc_centeredFun_sub ((hf2 f hf).integrable one_le_two)
       ((hf2 g hg).integrable one_le_two)]
   have hmeas : Measurable fun ω : ℕ → 𝒳 =>
       empProcSup P (pairDiff 𝓖 P δ) (fun i : Fin n => canonSample i ω) := by
@@ -295,7 +295,7 @@ theorem tfae_isDonsker_variance {𝓕 : Set (𝒳 → ℝ)} (hpm : IsPointwiseMe
         outerLIntegral (canonLaw P)
           (fun ω => varianceModulus P 𝓕 δ (fun i : Fin n => canonSample i ω)) ≤
             ENNReal.ofReal ε)].TFAE := by
-  have hB := isPointwiseCentredBounded_of_envelope hGi hG
+  have hB := isPointwiseCenteredBounded_of_envelope hGi hG
   tfae_have 1 → 3 := fun hD =>
     ⟨(hD.variance_net_and_equicontinuous hpm.1 hf2).1,
       hD.variance_mean_equicontinuous hpm hf2 hGi hG⟩

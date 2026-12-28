@@ -66,7 +66,7 @@ Theorem 2.12.1, p. 317): for arbitrary maps `Xᵢ : Ω → 𝒳` and any class w
 `sup_f |f(x) − Pf| < ∞` for every `x`, if `ℤₙ ∘ X ⇝ ν` in `ℓ^∞([0, 1] × 𝓕)`, then
 `𝔾ₙ ∘ X = ℤₙ(1, ·) ∘ X ⇝ ν ∘ r⁻¹` in `ℓ^∞(𝓕)`, `r(z) = z(1, ·)`. -/
 theorem weakConv_empProcLInfOf_of_weakConv_seqEmpProcLInfOf {𝓕 : Set (𝒳 → ℝ)}
-    (hB : IsPointwiseCentredBounded P 𝓕) {ν : Measure (LInf (Set.Icc (0 : ℝ) 1 × 𝓕))}
+    (hB : IsPointwiseCenteredBounded P 𝓕) {ν : Measure (LInf (Set.Icc (0 : ℝ) 1 × 𝓕))}
     (hw : WeakConv (fun _ : ℕ => μ)
       (fun n ω => seqEmpProcLInfOf P hB n (fun i => X i ω)) atTop ν) :
     WeakConv (fun _ : ℕ => μ)
@@ -82,7 +82,7 @@ variable [IsProbabilityMeasure P]
 `𝓕` of measurable functions (no further hypothesis) and i.i.d. observations `X₀, X₁, …` with law
 `P` on `(Ω, μ)`, the sequential empirical process
 `ℤₙ(s, f) = n^{-1/2} ∑_{i < ⌊ns⌋} (f(Xᵢ) − Pf)` converges weakly in `ℓ^∞([0, 1] × 𝓕)` to the
-Kiefer–Müller law (tight, centred Gaussian marginals with covariance `(s ∧ t)(Pfg − PfPg)`). -/
+Kiefer–Müller law (tight, centered Gaussian marginals with covariance `(s ∧ t)(Pfg − PfPg)`). -/
 theorem IsDonsker.exists_isKieferMullerLaw_weakConv_seqEmpProcLInfOf_of_iIndep
     {𝓕 : Set (𝒳 → ℝ)} [Nonempty 𝓕] (hD : IsDonsker P 𝓕) (hFm : ∀ f ∈ 𝓕, Measurable f)
     (hX : ∀ i, Measurable (X i)) (hind : iIndepFun X μ) (hlaw : ∀ i, μ.map (X i) = P) :
@@ -96,7 +96,7 @@ theorem IsDonsker.exists_isKieferMullerLaw_weakConv_seqEmpProcLInfOf_of_iIndep
 
 /-- **Problem 2.12.5 on a general probability space** (p. 322), for a nonempty pointwise
 measurable `P`-Donsker class and i.i.d. observations with law `P` on `(Ω, μ)`: the processes
-`ℤₙ(t, f)/(t ∨ 1)` converge weakly in `ℓ^∞([0, ∞) × 𝓕)` to a tight Borel law with centred
+`ℤₙ(t, f)/(t ∨ 1)` converge weakly in `ℓ^∞([0, ∞) × 𝓕)` to a tight Borel law with centered
 Gaussian marginals of covariance `(s ∧ t)(Pfg − PfPg)/((s ∨ 1)(t ∨ 1))`. As in the canonical
 form, the process is `0` on samples with an unbounded path. -/
 theorem IsDonsker.exists_weakConv_seqEmpProcDivLInf_of_pointwise_of_iIndep {𝓕 : Set (𝒳 → ℝ)}
@@ -166,7 +166,7 @@ theorem exists_isKieferMullerLaw_weakConv_seqEmpProcLInfOf_of_iIndep_halfStepCla
 `(ℝ^∞ × ℝ, Q^∞ ⊗ N(0, 1))` with `Xᵢ(x, z) = x_{i+1}`, the rational half-line indicators plus all
 constants (pointwise measurable and Donsker under every `Q`, with no finite envelope) satisfy the
 conclusions of both general-space theorems: for Problem 2.12.5 the limit is tight with the
-centred Gaussian marginals of covariance `(s ∧ t)(Pfg − PfPg)/((s ∨ 1)(t ∨ 1))`. -/
+centered Gaussian marginals of covariance `(s ∧ t)(Pfg − PfPg)/((s ∨ 1)(t ∨ 1))`. -/
 theorem weakConv_iSup_sqrt_mul_canonEmpiricalSup_of_iIndep_ratHalfLineAddConst (Q : Measure ℝ)
     [IsProbabilityMeasure Q] :
     (¬ ∃ G : ℝ → ℝ, ∀ h ∈ addConstClass ratHalfLineClass, ∀ z, |h z| ≤ G z) ∧

@@ -2,9 +2,9 @@
 Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
-import EmpiricalProcess.Literature.FangSantos
+import EmpiricalProcess.DirectionalDelta.Basic
 import EmpiricalProcess.Bootstrap.InProbability
-import EmpiricalProcess.Weak.Refinements
+import EmpiricalProcess.Weak.ExtendedContinuousMapping
 import EmpiricalProcess.Weak.Metrization
 
 /-!
@@ -13,7 +13,7 @@ import EmpiricalProcess.Weak.Metrization
 van der Vaart and Wellner, *Weak Convergence and Empirical Processes*, 2nd ed. (2023),
 Chapter 3.10, pp. 518–548. `D`, `E` are real normed spaces (the book allows metrizable
 topological vector spaces in §3.10.1); maps on subsets, derivatives on `D₀` and weak convergence
-follow the encodings of `Literature/FangSantos.lean` (`HadamardDiff`, `HadamardDirDiff`,
+follow the encodings of `DirectionalDelta/Basic.lean` (`HadamardDiff`, `HadamardDirDiff`,
 `WeakConv` with outer probabilities as measures of arbitrary sets).
 
 ## Main declarations
@@ -82,8 +82,8 @@ lines, where the stars are measurable covers with respect to the data and the we
 * The reduction by Problem 3.10.18 (extension of the derivative into a larger Banach space) to a
   derivative defined on all of `D` is not carried out; here the derivative is a total map assumed
   continuous on `D` (and additive on `D₀` for Theorem 3.10.11), not necessarily linear. Problem
-  3.10.18 itself is `exists_extension_dualBallLInf` (`Statistics/DeltaMethodProblems.lean`). (The
-  second lines of (3.10.10) are in `Statistics/DeltaMethodMeasurable.lean` for Theorems 3.10.11
+  3.10.18 itself is `exists_extension_dualBallLInf` (`Statistics/DeltaMethodCounterexamples.lean`).
+  (The second lines of (3.10.10) are in `Statistics/DeltaMethodMeasurable.lean` for Theorems 3.10.11
   and 3.10.13 and in `Statistics/DeltaMethodRateMeasurable.lean` for Theorem 3.10.15; Lemma
   3.10.7 and Theorem 3.10.15 are in `Statistics/DeltaMethodUniform.lean`, Theorem 3.10.17 in
   `Statistics/DeltaMethodStable.lean`. The book's discussion before Theorem 3.10.15 concerns the
@@ -93,7 +93,7 @@ lines, where the stars are measurable covers with respect to the data and the we
   `S(t) ∫ (1 − ΔΛ)⁻¹ dZ` with its covariance (Example 3.10.33). (The representation
   `φ'_A(α)(t) = ∫_{(0, t]} φ(A)(0, u) φ(A)(u, t] dα(u)` of the derivative in Lemma 3.10.32 for
   regulated directions, and the book's display of Problem 3.10.8 corrected by
-  `− α(0) φ(A)(0, t]`, are in `Statistics/ProductIntegralKernelBook.lean`; the differentiability
+  `− α(0) φ(A)(0, t]`, are in `Statistics/ProductIntegralKernelIterated.lean`; the differentiability
   of `A ↦ φ(A)(s, ·]` with an arbitrary lower end `s` is in
   `Statistics/ProductIntegralTwoParamMap.lean`. The two-parameter product integral
   `φ(A)(s, t]`, the forward and backward equations and the Duhamel equation with its
@@ -143,8 +143,8 @@ lines, where the stars are measurable covers with respect to the data and the we
   Problem 3.10.10 (`Statistics/ProductIntegralTwoParam.lean`) and Problem 3.10.11
   (`Statistics/TrimmingMap.lean`). Problems 3.10.1, 3.10.2 (with a correction), 3.10.9 (given
   Brouwer's fixed-point theorem; unconditionally in dimension one) and 3.10.18 are in
-  `Statistics/DeltaMethodProblems.lean`, Problem 3.10.4 (corrected, with a counterexample to the
-  stated tangent set) in `Statistics/QuantileQuantileMap.lean`. Problem 3.10.3 (corrected) is in
+  `Statistics/DeltaMethodCounterexamples.lean`, Problem 3.10.4 (corrected, with a counterexample to
+  the stated tangent set) in `Statistics/QuantileQuantileMap.lean`. Problem 3.10.3 (corrected) is in
   `Statistics/DeltaMethodGaussianIntegral.lean`, Problems 3.10.13 (parts (i) and (iii)) and
   3.10.14 (corrected) in `Statistics/CopulaSklar.lean`, Problem 3.10.15 in
   `Statistics/CopulaGaussian.lean`, Problem 3.10.16 in `Statistics/CopulaClayton.lean`, and the
@@ -331,7 +331,7 @@ theorem tendsto_measure_of_weakConv_dirac_zero {Y : ∀ n, Ω n → E}
 /-- **Consistency from a rate**: if `r_n → ∞` and `r_n (X_n − θ) ⇝ L` for a finite Borel `L`,
 then `μ_n*(‖X_n − θ‖ ≥ c) → 0` for every `c > 0` (outer probabilities; the portmanteau
 theorem on the closed sets `{‖x‖ ≥ k}`). No tightness of `L` is needed. Compare
-`tendsto_measure_lt_norm_inv_smul` (`Literature/FangSantosBootstrap.lean`), the same conclusion
+`tendsto_measure_lt_norm_inv_smul` (`DirectionalDelta/Bootstrap.lean`), the same conclusion
 for `Z_n = r_n (X_n − θ)` written as `‖r_n⁻¹ Z_n‖ > ε`, there proved from tightness of the
 limit. -/
 theorem tendsto_measure_le_norm_sub_of_weakConv {r : ℕ → ℝ} (hr : Tendsto r atTop atTop)

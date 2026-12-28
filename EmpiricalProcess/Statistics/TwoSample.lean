@@ -29,7 +29,7 @@ van der Vaart and Wellner (2023), §3.8 (pp. 506–511) and §3.9 (pp. 513–514
   `IsDonsker.weakConv_twoSampleProc`: the same under the book's predicate `IsDonsker`.
   `IsDonskerL2.weakConv_twoSampleProc`: the marginals are `N(0, (1 − r)Σ_P + rΣ_Q)`.
 * `IsDonskerL2.weakConv_twoSampleProc_null`: **Problem 3.8.1** (p. 511) and the null limit of
-  p. 507: for `P = Q`, the two-sample process converges to the limit of `𝔾ₙ` (centred
+  p. 507: for `P = Q`, the two-sample process converges to the limit of `𝔾ₙ` (centered
   Gaussian marginals of covariance `Σ_P`) along any `m, n → ∞`, without convergence of `m/N`,
   and `D_{m,n} ⇝ ‖𝔾_P‖_𝓕`.
 * `weakConv_twoSampleProc_of_l2Bracketing` and the non-vacuity example
@@ -39,7 +39,7 @@ van der Vaart and Wellner (2023), §3.8 (pp. 506–511) and §3.9 (pp. 513–514
   **Theorem 3.9.1** (p. 514), with the limit identified as `𝔾_H((f − Pf) × (g − Qg))`;
   `weakConv_norm_indepProc`: `‖ℤₙ‖_{𝓕×𝓖} ⇝ ‖ℤ_H‖_{𝓕×𝓖}` (under `H = P × Q` this is
   `Kₙ ⇝ ‖ℤ_H‖`, p. 514);
-  `integral_centredProd_mul_centredProd_prod`: the covariance factorization under
+  `integral_centeredProd_mul_centeredProd_prod`: the covariance factorization under
   `H = P × Q` (p. 514). `tendsto_measure_lt_mul_norm_mul_norm`: the negligibility of the
   remainder `𝔾ₙ f · (ℚₙ − Q) g`.
 
@@ -53,9 +53,9 @@ van der Vaart and Wellner (2023), §3.8 (pp. 506–511) and §3.9 (pp. 513–514
   of the limits is used. Measurability of the members of `𝓕` is assumed, for the marginals.
 * The limit's marginals are stated as convolutions (general form) or as `multivariateGaussian`
   with covariance `empiricalCovMatrix` of the canonical sample (`cov_P(f, g)`).
-* Theorem 3.9.1 assumes the centred product class `{(f − Pf) × (g − Qg)}` to be `H`-Donsker
+* Theorem 3.9.1 assumes the centered product class `{(f − Pf) × (g − Qg)}` to be `H`-Donsker
   instead of `𝓕 × 𝓖`; see `weakConv_indepProc`. The marginal means are `∫ f(x) dH(x, y)`.
-  `EmpiricalProcess.Donsker.Unions` discharges this hypothesis (`isDonsker_centredProdClass`)
+  `EmpiricalProcess.Donsker.Unions` discharges this hypothesis (`isDonsker_centeredProdClass`)
   and states the library's `L₂(P)` analogue of Theorem 3.9.1 under the book's hypotheses
   (`weakConv_indepProc_of_isDonskerL2`, `weakConv_indepProc_of_isDonskerL2_of_envelope`).
 
@@ -81,17 +81,18 @@ van der Vaart and Wellner (2023), §3.8 (pp. 506–511) and §3.9 (pp. 513–514
   from Corollary A.2.10 in `EmpiricalProcess.Statistics.GaussianUpperQuantile`. Not
   formalized: the absolute continuity of `‖𝔾_H‖_𝓕` (the book's reason for the strict
   crossing; not needed); the "only if" direction of Proposition A.5.3 (the "if" direction for
-  general scores is `tendsto_rankStdLaw_of_lindeberg`, `Statistics/RankCLTBook.lean`).
-  Example 3.8.5 is in `EmpiricalProcess.Statistics.TwoSampleUniversalClass`.
+  general scores is `tendsto_rankStdLaw_of_lindeberg`,
+  `Statistics/RankCLTDistributionFunction.lean`). Example 3.8.5 is in
+  `EmpiricalProcess.Statistics.TwoSampleUniversalClass`.
 * The permutation and bootstrap critical values and the alternatives of Problems 3.8.2–3.8.3
   (`k`-sample problems); their null limits are in `EmpiricalProcess.Statistics.KSample`.
   Problem 3.8.4 (deficient bootstrap) is false as stated:
   `not_condWeakConvOuterProb_defBootLaw` in `EmpiricalProcess.Statistics.DeficientBootstrap`.
-* The derivation of the convergence of `𝔾ₙ` on the centred product class from the book's
+* The derivation of the convergence of `𝔾ₙ` on the centered product class from the book's
   `IsDonsker` property of `𝓕 × 𝓖`, `𝓕`, `𝓖` (the `IsDonskerL2` route is in
   `EmpiricalProcess.Donsker.Unions`); the Gaussianity of the limit
   in Theorem 3.9.1 (here the limit is
-  identified as the image of the limit of `𝔾ₙ` on the centred product class); the Gaussian
+  identified as the image of the limit of `𝔾ₙ` on the centered product class); the Gaussian
   identification of the limit in Example 3.9.2 (its covariance is in
   `EmpiricalProcess.Statistics.IndependenceBootstrap`); the `Ẑₙ` and `K̂ₙ` assertions of
   Theorem 3.9.3 (bootstrap for `Kₙ`). Its `Ĝₙ` assertion is `ae_weakConv_indepBoot` in
@@ -230,7 +231,7 @@ end Independent
 
 /-! ### Scaled Gaussian convolutions -/
 
-/-- **Convolution of scaled centred Gaussians** (the library's own lemma): if `U ∼ N(0, S₁)` and
+/-- **Convolution of scaled centered Gaussians** (the library's own lemma): if `U ∼ N(0, S₁)` and
 `V ∼ N(0, S₂)` are independent, then `aU + bV ∼ N(0, a² S₁ + b² S₂)`. Proved through
 characteristic functions. -/
 theorem multivariateGaussian_map_smul_conv {ι' : Type*} [Fintype ι'] [DecidableEq ι']
@@ -261,8 +262,8 @@ variable {𝒳 : Type*} [MeasurableSpace 𝒳] {P Q : Measure 𝒳} [IsProbabili
 with `N = m + n`,
 `√(n/N) 𝔾ₘ − √(m/N) 𝔾'ₙ = √(mn/N) ((ℙₘ − ℚₙ) − (P − Q))` (`twoSampleProc_apply`),
 as an element of `ℓ^∞(𝓕)` under pointwise finiteness for `P` and `Q`. -/
-noncomputable def twoSampleProc (hBP : IsPointwiseCentredBounded P 𝓕)
-    (hBQ : IsPointwiseCentredBounded Q 𝓕) (m n : ℕ) (ω : (ℕ → 𝒳) × (ℕ → 𝒳)) : LInf 𝓕 :=
+noncomputable def twoSampleProc (hBP : IsPointwiseCenteredBounded P 𝓕)
+    (hBQ : IsPointwiseCenteredBounded Q 𝓕) (m n : ℕ) (ω : (ℕ → 𝒳) × (ℕ → 𝒳)) : LInf 𝓕 :=
   Real.sqrt (n / (m + n)) • empProcLInfOf P hBP (fun i : Fin m => canonSample i ω.1) -
     Real.sqrt (m / (m + n)) • empProcLInfOf Q hBQ (fun i : Fin n => canonSample i ω.2)
 
@@ -283,8 +284,8 @@ theorem sqrt_mul_inv_sqrt_sum_sub_eq {m : ℕ} (x : ℝ) (a : Fin m → ℝ) (c 
 
 omit [IsProbabilityMeasure P] [IsProbabilityMeasure Q] in
 /-- The two-sample process at `f`: `√(mn/N) ((ℙₘ f − ℚₙ f) − (Pf − Qf))` (§3.8, p. 506). -/
-theorem twoSampleProc_apply (hBP : IsPointwiseCentredBounded P 𝓕)
-    (hBQ : IsPointwiseCentredBounded Q 𝓕) (m n : ℕ) (ω : (ℕ → 𝒳) × (ℕ → 𝒳)) (f : 𝓕) :
+theorem twoSampleProc_apply (hBP : IsPointwiseCenteredBounded P 𝓕)
+    (hBQ : IsPointwiseCenteredBounded Q 𝓕) (m n : ℕ) (ω : (ℕ → 𝒳) × (ℕ → 𝒳)) (f : 𝓕) :
     twoSampleProc hBP hBQ m n ω f = Real.sqrt (m * n / (m + n)) *
       (((m : ℝ)⁻¹ * ∑ i : Fin m, (f : 𝒳 → ℝ) (ω.1 i) -
           (n : ℝ)⁻¹ * ∑ i : Fin n, (f : 𝒳 → ℝ) (ω.2 i)) -
@@ -305,7 +306,7 @@ theorem twoSampleProc_apply (hBP : IsPointwiseCentredBounded P 𝓕)
 omit [IsProbabilityMeasure P] in
 /-- The finite-dimensional marginals of the canonical empirical process are measurable. -/
 theorem measurable_coordVec_empProcLInfOf (hFm : ∀ f ∈ 𝓕, Measurable f)
-    (hB : IsPointwiseCentredBounded P 𝓕) {k : ℕ} (c : Fin k → 𝓕) (n : ℕ) :
+    (hB : IsPointwiseCenteredBounded P 𝓕) {k : ℕ} (c : Fin k → 𝓕) (n : ℕ) :
     Measurable fun ω : ℕ → 𝒳 =>
       coordVec c (empProcLInfOf P hB (fun i : Fin n => canonSample i ω)) := by
   refine (WithLp.measurable_toLp 2 _).comp (measurable_pi_iff.2 fun j => ?_)
@@ -348,7 +349,7 @@ independent `𝔾_P ∼ νP` and `𝔾_Q ∼ νQ`. Generalizations of the book's
 `λ ∈ (0, 1)`), `P ≠ Q` is allowed (the book's display combines this
 with `√(mn/N)(P − Q)`), and `ν_P`, `ν_Q` need not be Brownian bridges. -/
 theorem weakConv_twoSampleProc [Nonempty 𝓕] (hFm : ∀ f ∈ 𝓕, Measurable f)
-    (hBP : IsPointwiseCentredBounded P 𝓕) (hBQ : IsPointwiseCentredBounded Q 𝓕)
+    (hBP : IsPointwiseCenteredBounded P 𝓕) (hBQ : IsPointwiseCenteredBounded Q 𝓕)
     {νP νQ : Measure (LInf 𝓕)} [IsProbabilityMeasure νP] [IsProbabilityMeasure νQ]
     (htP : ∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf 𝓕), IsCompact K ∧ ENNReal.ofReal (1 - ε) ≤ νP K)
     (htQ : ∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf 𝓕), IsCompact K ∧ ENNReal.ofReal (1 - ε) ≤ νQ K)
@@ -417,8 +418,8 @@ theorem weakConv_twoSampleProc [Nonempty 𝓕] (hFm : ∀ f ∈ 𝓕, Measurable
 `νP`, `νQ`; no envelope needed), the two-sample process converges weakly to a tight law with
 the marginals of `√(1 − r) 𝔾_P − √r 𝔾_Q`. -/
 theorem IsDonsker.weakConv_twoSampleProc [Nonempty 𝓕] (hP : IsDonsker P 𝓕)
-    (hQ : IsDonsker Q 𝓕) (hFm : ∀ f ∈ 𝓕, Measurable f) (hBP : IsPointwiseCentredBounded P 𝓕)
-    (hBQ : IsPointwiseCentredBounded Q 𝓕) {ι : Type*} {l : Filter ι} [l.NeBot] {m n : ι → ℕ}
+    (hQ : IsDonsker Q 𝓕) (hFm : ∀ f ∈ 𝓕, Measurable f) (hBP : IsPointwiseCenteredBounded P 𝓕)
+    (hBQ : IsPointwiseCenteredBounded Q 𝓕) {ι : Type*} {l : Filter ι} [l.NeBot] {m n : ι → ℕ}
     (hm : Tendsto m l atTop) (hn : Tendsto n l atTop) {r : ℝ}
     (hr : Tendsto (fun i => (m i : ℝ) / (m i + n i)) l (𝓝 r)) :
     ∃ νP νQ ν : Measure (LInf 𝓕),
@@ -469,15 +470,15 @@ theorem posSemidef_empiricalCovMatrix_canon (h2 : ∀ f ∈ 𝓕, MemLp f 2 P) {
 /-- **The two-sample process under `L₂` Donsker hypotheses** (§3.8, pp. 506–507): if `𝓕` is
 `P`- and `Q`-Donsker in the `L₂` form, with integrable envelopes, and `m, n → ∞` with
 `m/N → r`, the two-sample process `√(mn/N)((ℙₘ − ℚₙ) − (P − Q))` converges weakly in
-`ℓ^∞(𝓕)` to a tight Borel law whose marginals are centred normal with covariance
+`ℓ^∞(𝓕)` to a tight Borel law whose marginals are centered normal with covariance
 `(1 − r) Σ_P + r Σ_Q`, where `Σ_P(f, g) = cov_P(f, g)` (written through the canonical sample,
 `empiricalCovMatrix`). These are the marginals of `√(1 − r) 𝔾_P − √r 𝔾_Q` for independent
 Brownian bridges; `r ∈ [0, 1]` may be an endpoint (p. 507 requires only `m/N → λ`). -/
 theorem IsDonskerL2.weakConv_twoSampleProc [Nonempty 𝓕] (hP : IsDonskerL2 P 𝓕)
     (hQ : IsDonskerL2 Q 𝓕) (hFm : ∀ f ∈ 𝓕, Measurable f) {GP GQ : 𝒳 → ℝ}
     (hGP : Integrable GP P) (hGPb : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ GP z) (hGQ : Integrable GQ Q)
-    (hGQb : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ GQ z) (hBP : IsPointwiseCentredBounded P 𝓕)
-    (hBQ : IsPointwiseCentredBounded Q 𝓕) {ι : Type*} {l : Filter ι} [l.NeBot] {m n : ι → ℕ}
+    (hGQb : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ GQ z) (hBP : IsPointwiseCenteredBounded P 𝓕)
+    (hBQ : IsPointwiseCenteredBounded Q 𝓕) {ι : Type*} {l : Filter ι} [l.NeBot] {m n : ι → ℕ}
     (hm : Tendsto m l atTop) (hn : Tendsto n l atTop) {r : ℝ}
     (hr : Tendsto (fun i => (m i : ℝ) / (m i + n i)) l (𝓝 r)) :
     ∃ ν : Measure (LInf 𝓕), IsProbabilityMeasure ν ∧
@@ -501,7 +502,7 @@ theorem IsDonskerL2.weakConv_twoSampleProc [Nonempty 𝓕] (hP : IsDonskerL2 P �
 /-- **Problem 3.8.1** (p. 511) and the null distribution in §3.8 (p. 507): if `𝓕` is
 `P`-Donsker (`L₂` form, integrable envelope) and both samples are drawn from `P`, then
 `√(mn/N)(ℙₘ − ℚₙ)` converges weakly in `ℓ^∞(𝓕)` to the same tight law `ν` as `𝔾ₙ` (with
-centred Gaussian marginals of covariance `Σ_P`, by `IsDonskerL2.exists_weakConv`), whenever
+centered Gaussian marginals of covariance `Σ_P`, by `IsDonskerL2.exists_weakConv`), whenever
 `m, n → ∞`, whether or not `m/N` converges (the book: "also
 if `m/n → 0` or does not converge"). Consequently the two-sample Kolmogorov–Smirnov statistic
 `D_{m,n} = √(mn/N) ‖ℙₘ − ℚₙ‖_𝓕` converges weakly to `‖𝔾_P‖_𝓕`. The proof passes to
@@ -509,7 +510,7 @@ ultrafilters finer than `l`, along which `m/N` converges by compactness of `[0, 
 identifies the limit by Lemma 1.5.3. -/
 theorem IsDonskerL2.weakConv_twoSampleProc_null [Nonempty 𝓕] (hP : IsDonskerL2 P 𝓕)
     (hFm : ∀ f ∈ 𝓕, Measurable f) {G : 𝒳 → ℝ} (hGi : Integrable G P)
-    (hGb : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) (hB : IsPointwiseCentredBounded P 𝓕) {ι : Type*}
+    (hGb : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) (hB : IsPointwiseCenteredBounded P 𝓕) {ι : Type*}
     {l : Filter ι} [l.NeBot] {m n : ι → ℕ} (hm : Tendsto m l atTop) (hn : Tendsto n l atTop) :
     ∃ ν : Measure (LInf 𝓕), IsProbabilityMeasure ν ∧
       (∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf 𝓕), IsCompact K ∧ ENNReal.ofReal (1 - ε) ≤ ν K) ∧
@@ -553,11 +554,11 @@ theorem IsDonskerL2.weakConv_twoSampleProc_null [Nonempty 𝓕] (hP : IsDonskerL
 
 /-- **The two-sample theorem for bracketing classes** (§3.8 with Theorem 2.5.6, p. 194): if
 `𝓕` is a nonempty class of measurable functions with finite `L₂(P)` and `L₂(Q)` bracketing
-integrals, the two-sample process converges weakly in `ℓ^∞(𝓕)` to a tight law with centred
+integrals, the two-sample process converges weakly in `ℓ^∞(𝓕)` to a tight law with centered
 normal marginals of covariance `(1 − r) Σ_P + r Σ_Q`. -/
 theorem weakConv_twoSampleProc_of_l2Bracketing [Nonempty 𝓕] (hFm : ∀ f ∈ 𝓕, Measurable f)
     (hJP : l2BracketingIntegral P 1 𝓕 ≠ ⊤) (hJQ : l2BracketingIntegral Q 1 𝓕 ≠ ⊤)
-    (hBP : IsPointwiseCentredBounded P 𝓕) (hBQ : IsPointwiseCentredBounded Q 𝓕) {ι : Type*}
+    (hBP : IsPointwiseCenteredBounded P 𝓕) (hBQ : IsPointwiseCenteredBounded Q 𝓕) {ι : Type*}
     {l : Filter ι} [l.NeBot] {m n : ι → ℕ} (hm : Tendsto m l atTop) (hn : Tendsto n l atTop)
     {r : ℝ} (hr : Tendsto (fun i => (m i : ℝ) / (m i + n i)) l (𝓝 r)) :
     ∃ ν : Measure (LInf 𝓕), IsProbabilityMeasure ν ∧
@@ -582,9 +583,9 @@ theorem measurable_of_mem_monotoneUnitClass {f : ℝ → ℝ} (hf : f ∈ monoto
     Measurable f :=
   hf.1.elim Monotone.measurable Antitone.measurable
 
-theorem isPointwiseCentredBounded_monotoneUnitClass (P : Measure ℝ) [IsProbabilityMeasure P] :
-    IsPointwiseCentredBounded P monotoneUnitClass :=
-  isPointwiseCentredBounded_of_envelope (G := fun _ => 1) (integrable_const 1) fun f hf z => by
+theorem isPointwiseCenteredBounded_monotoneUnitClass (P : Measure ℝ) [IsProbabilityMeasure P] :
+    IsPointwiseCenteredBounded P monotoneUnitClass :=
+  isPointwiseCenteredBounded_of_envelope (G := fun _ => 1) (integrable_const 1) fun f hf z => by
     rw [abs_le]
     exact ⟨by linarith [(hf.2 z).1], (hf.2 z).2⟩
 
@@ -605,8 +606,8 @@ theorem weakConv_twoSampleProc_monotoneUnitClass (P Q : Measure ℝ) [IsProbabil
       (∀ ε : ℝ, 0 < ε →
         ∃ K : Set (LInf monotoneUnitClass), IsCompact K ∧ ENNReal.ofReal (1 - ε) ≤ ν K) ∧
       WeakConv (fun _ : ι => (canonLaw P).prod (canonLaw Q))
-        (fun i ω => twoSampleProc (isPointwiseCentredBounded_monotoneUnitClass P)
-          (isPointwiseCentredBounded_monotoneUnitClass Q) (m i) (n i) ω) l ν ∧
+        (fun i ω => twoSampleProc (isPointwiseCenteredBounded_monotoneUnitClass P)
+          (isPointwiseCenteredBounded_monotoneUnitClass Q) (m i) (n i) ω) l ν ∧
       ∀ k (c : Fin k → monotoneUnitClass), ν.map (coordVec c) = multivariateGaussian 0
         ((1 - r) • empiricalCovMatrix (canonLaw P) canonSample (fun j => (c j : ℝ → ℝ)) +
           r • empiricalCovMatrix (canonLaw Q) canonSample (fun j => (c j : ℝ → ℝ))) :=
@@ -719,20 +720,20 @@ def liftFstClass (𝓕 : Set (𝒳 → ℝ)) : Set (𝒳 × 𝒴 → ℝ) := (fu
 /-- The class `{g ∘ π₂ : g ∈ 𝓖}` on `𝒳 × 𝒴`. -/
 def liftSndClass (𝓖 : Set (𝒴 → ℝ)) : Set (𝒳 × 𝒴 → ℝ) := (fun g z => g z.2) '' 𝓖
 
-/-- The centred product `(f − Pf) × (g − Qg)` (§3.9, p. 513), with `Pf = ∫ f(x) dH(x, y)` and
+/-- The centered product `(f − Pf) × (g − Qg)` (§3.9, p. 513), with `Pf = ∫ f(x) dH(x, y)` and
 `Qg = ∫ g(y) dH(x, y)` the marginal means. -/
-noncomputable def centredProd (H : Measure (𝒳 × 𝒴)) (f : 𝒳 → ℝ) (g : 𝒴 → ℝ) : 𝒳 × 𝒴 → ℝ :=
+noncomputable def centeredProd (H : Measure (𝒳 × 𝒴)) (f : 𝒳 → ℝ) (g : 𝒴 → ℝ) : 𝒳 × 𝒴 → ℝ :=
   fun z => (f z.1 - ∫ w, f w.1 ∂H) * (g z.2 - ∫ w, g w.2 ∂H)
 
 /-- The class `{(f − Pf) × (g − Qg) : f ∈ 𝓕, g ∈ 𝓖}`. -/
-noncomputable def centredProdClass (H : Measure (𝒳 × 𝒴)) (𝓕 : Set (𝒳 → ℝ)) (𝓖 : Set (𝒴 → ℝ)) :
+noncomputable def centeredProdClass (H : Measure (𝒳 × 𝒴)) (𝓕 : Set (𝒳 → ℝ)) (𝓖 : Set (𝒴 → ℝ)) :
     Set (𝒳 × 𝒴 → ℝ) :=
-  image2 (centredProd H) 𝓕 𝓖
+  image2 (centeredProd H) 𝓕 𝓖
 
 /-- The index map `(f, g) ↦ (f − Pf) × (g − Qg)`. -/
-noncomputable def centredProdIndex (H : Measure (𝒳 × 𝒴)) (𝓕 : Set (𝒳 → ℝ)) (𝓖 : Set (𝒴 → ℝ)) :
-    𝓕 × 𝓖 → centredProdClass H 𝓕 𝓖 :=
-  fun p => ⟨centredProd H p.1 p.2, mem_image2_of_mem p.1.2 p.2.2⟩
+noncomputable def centeredProdIndex (H : Measure (𝒳 × 𝒴)) (𝓕 : Set (𝒳 → ℝ)) (𝓖 : Set (𝒴 → ℝ)) :
+    𝓕 × 𝓖 → centeredProdClass H 𝓕 𝓖 :=
+  fun p => ⟨centeredProd H p.1 p.2, mem_image2_of_mem p.1.2 p.2.2⟩
 
 /-- The index map `(f, g) ↦ f ∘ π₁`. -/
 def liftFstIndex (𝓕 : Set (𝒳 → ℝ)) (𝓖 : Set (𝒴 → ℝ)) :
@@ -749,11 +750,11 @@ def liftSndIndex (𝓕 : Set (𝒳 → ℝ)) (𝓖 : Set (𝒴 → ℝ)) :
 `n^{-1/2} 𝔾ₙ(g ∘ π₂) = (ℚₙ − Q) g`, as an element of `ℓ^∞(𝓕 × 𝓖)`, at the sample
 `y = ((X₁, Y₁), …, (Xₙ, Yₙ))`. `indepProc_apply` gives the defining form
 `√n((ℍₙ − ℙₙ × ℚₙ)(f × g) − (H − P × Q)(f × g))`. -/
-noncomputable def indepProc (hBC : IsPointwiseCentredBounded H (centredProdClass H 𝓕 𝓖))
-    (hBA : IsPointwiseCentredBounded H (liftFstClass (𝒴 := 𝒴) 𝓕))
-    (hBB : IsPointwiseCentredBounded H (liftSndClass (𝒳 := 𝒳) 𝓖)) {n : ℕ}
+noncomputable def indepProc (hBC : IsPointwiseCenteredBounded H (centeredProdClass H 𝓕 𝓖))
+    (hBA : IsPointwiseCenteredBounded H (liftFstClass (𝒴 := 𝒴) 𝓕))
+    (hBB : IsPointwiseCenteredBounded H (liftSndClass (𝒳 := 𝒳) 𝓖)) {n : ℕ}
     (y : Fin n → 𝒳 × 𝒴) : LInf (𝓕 × 𝓖) :=
-  lInfPrecomp (centredProdIndex H 𝓕 𝓖) (empProcLInfOf H hBC y) -
+  lInfPrecomp (centeredProdIndex H 𝓕 𝓖) (empProcLInfOf H hBC y) -
     (Real.sqrt n)⁻¹ • lInfMulMap (liftFstIndex 𝓕 𝓖) (liftSndIndex 𝓕 𝓖)
       (empProcLInfOf H hBA y) (empProcLInfOf H hBB y)
 
@@ -778,9 +779,9 @@ theorem indep_algebra {n : ℕ} (a : Fin n → ℝ) (b : Fin n → ℝ) (A B C :
 /-- **The defining form of the independence process** (§3.9, p. 513): for `f`, `g` with
 `f ∘ π₁`, `g ∘ π₂`, `f × g` integrable under `H`,
 `ℤₙ(f, g) = √n((ℍₙ(f × g) − ℙₙ f ℚₙ g) − (H(f × g) − Pf Qg))`. -/
-theorem indepProc_apply (hBC : IsPointwiseCentredBounded H (centredProdClass H 𝓕 𝓖))
-    (hBA : IsPointwiseCentredBounded H (liftFstClass (𝒴 := 𝒴) 𝓕))
-    (hBB : IsPointwiseCentredBounded H (liftSndClass (𝒳 := 𝒳) 𝓖)) {n : ℕ}
+theorem indepProc_apply (hBC : IsPointwiseCenteredBounded H (centeredProdClass H 𝓕 𝓖))
+    (hBA : IsPointwiseCenteredBounded H (liftFstClass (𝒴 := 𝒴) 𝓕))
+    (hBB : IsPointwiseCenteredBounded H (liftSndClass (𝒳 := 𝒳) 𝓖)) {n : ℕ}
     (y : Fin n → 𝒳 × 𝒴) (p : 𝓕 × 𝓖)
     (hf : Integrable (fun z : 𝒳 × 𝒴 => (p.1 : 𝒳 → ℝ) z.1) H)
     (hg : Integrable (fun z : 𝒳 × 𝒴 => (p.2 : 𝒴 → ℝ) z.2) H)
@@ -795,10 +796,10 @@ theorem indepProc_apply (hBC : IsPointwiseCentredBounded H (centredProdClass H �
   set B := ∫ z, (g : 𝒴 → ℝ) z.2 ∂H
   set C := ∫ z, (f : 𝒳 → ℝ) z.1 * (g : 𝒴 → ℝ) z.2 ∂H
   dsimp only at hf hg hfg
-  have hint : ∫ z, centredProd H f g z ∂H = C - A * B := by
-    have e : centredProd H f g = fun z => ((f : 𝒳 → ℝ) z.1 * (g : 𝒴 → ℝ) z.2 -
+  have hint : ∫ z, centeredProd H f g z ∂H = C - A * B := by
+    have e : centeredProd H f g = fun z => ((f : 𝒳 → ℝ) z.1 * (g : 𝒴 → ℝ) z.2 -
         B * (f : 𝒳 → ℝ) z.1) - (A * (g : 𝒴 → ℝ) z.2 - A * B) := by
-      funext z; simp only [centredProd, A, B]; ring
+      funext z; simp only [centeredProd, A, B]; ring
     have h1 := integral_sub (hfg.sub (hf.const_mul B))
       ((hg.const_mul A).sub (integrable_const (A * B)))
     have h2 := integral_sub hfg (hf.const_mul B)
@@ -808,48 +809,48 @@ theorem indepProc_apply (hBC : IsPointwiseCentredBounded H (centredProdClass H �
     simp only [probReal_univ, smul_eq_mul, one_mul, A, B, C]
     ring
   simp only [indepProc, FunLike.coe_sub, FunLike.coe_smul, Pi.sub_apply, Pi.smul_apply, smul_eq_mul,
-    lInfPrecomp_apply, lInfMulMap_apply, empProcLInfOf_apply, empProc, centredProdIndex,
+    lInfPrecomp_apply, lInfMulMap_apply, empProcLInfOf_apply, empProc, centeredProdIndex,
     liftFstIndex, liftSndIndex]
   rw [hint]
   exact indep_algebra _ _ A B C
 
-/-- **Theorem 3.9.1** (p. 514), the library's form. Let the centred product class
+/-- **Theorem 3.9.1** (p. 514), the library's form. Let the centered product class
 `{(f − Pf) × (g − Qg)}` and the lifted classes `{f ∘ π₁ : f ∈ 𝓕}`, `{g ∘ π₂ : g ∈ 𝓖}` be
 `H`-Donsker. Then the independence processes `ℤₙ` converge weakly in `ℓ^∞(𝓕 × 𝓖)` to the
 tight law of `ℤ_H(f, g) = 𝔾_H((f − Pf) × (g − Qg))`: the image of the limit `ν` of the
-empirical process on the centred product class under `z ↦ z((f − Pf) × (g − Qg))`.
+empirical process on the centered product class under `z ↦ z((f − Pf) × (g − Qg))`.
 
 Deviation from the book: the book assumes `𝓕 × 𝓖`, `𝓕`, `𝓖` `H`-Donsker and `‖P‖_𝓕`,
 `‖Q‖_𝓖 < ∞`, and applies Slutsky's lemma to the third representation. The Slutsky argument
-needs `𝔾ₙ` on the centred products to converge, which follows from the book's hypotheses:
+needs `𝔾ₙ` on the centered products to converge, which follows from the book's hypotheses:
 `𝔾ₙ((f − Pf)(g − Qg)) = 𝔾ₙ(fg) − Qg 𝔾ₙ(f ∘ π₁) − Pf 𝔾ₙ(g ∘ π₂)` is a bounded linear image of
 `𝔾ₙ` on the finite union `𝓕 × 𝓖 ∪ 𝓕 ∘ π₁ ∪ 𝓖 ∘ π₂` (Donsker as a finite union of Donsker
 classes, the coefficients bounded by `‖P‖_𝓕`, `‖Q‖_𝓖`), followed by precomposition with a
-section of `centredProdIndex`. Here the Donsker property of the centred product class is the
+section of `centeredProdIndex`. Here the Donsker property of the centered product class is the
 hypothesis; `𝓕 × 𝓖` itself need not be Donsker. `EmpiricalProcess.Donsker.Unions` derives it
-(`isDonsker_centredProdClass`, from the union `𝓕 × 𝓖 ∪ 𝓕 ∘ π₁ ∪ 𝓖 ∘ π₂` being Donsker) and
+(`isDonsker_centeredProdClass`, from the union `𝓕 × 𝓖 ∪ 𝓕 ∘ π₁ ∪ 𝓖 ∘ π₂` being Donsker) and
 gives the library's `L₂(P)` analogue of the theorem under the book's hypotheses
 (`weakConv_indepProc_of_isDonskerL2`); finite unions are formalized only for `IsDonskerL2`. (The
-centred class is not covered by Theorem 2.10.8 / Example 2.10.9, p. 284: its members couple
+centered class is not covered by Theorem 2.10.8 / Example 2.10.9, p. 284: its members couple
 `f` and `g` and have index-dependent coefficients.) No measurability of the members is
 needed. The book's display of `ℤ_H` on p. 514 writes `g − Pg`; the intended `g − Qg` is used
 here. -/
-theorem weakConv_indepProc (hC : IsDonsker H (centredProdClass H 𝓕 𝓖))
+theorem weakConv_indepProc (hC : IsDonsker H (centeredProdClass H 𝓕 𝓖))
     (hA : IsDonsker H (liftFstClass (𝒴 := 𝒴) 𝓕))
     (hB : IsDonsker H (liftSndClass (𝒳 := 𝒳) 𝓖))
-    (hBC : IsPointwiseCentredBounded H (centredProdClass H 𝓕 𝓖))
-    (hBA : IsPointwiseCentredBounded H (liftFstClass (𝒴 := 𝒴) 𝓕))
-    (hBB : IsPointwiseCentredBounded H (liftSndClass (𝒳 := 𝒳) 𝓖)) :
-    ∃ ν : Measure (LInf (centredProdClass H 𝓕 𝓖)), IsProbabilityMeasure ν ∧
+    (hBC : IsPointwiseCenteredBounded H (centeredProdClass H 𝓕 𝓖))
+    (hBA : IsPointwiseCenteredBounded H (liftFstClass (𝒴 := 𝒴) 𝓕))
+    (hBB : IsPointwiseCenteredBounded H (liftSndClass (𝒳 := 𝒳) 𝓖)) :
+    ∃ ν : Measure (LInf (centeredProdClass H 𝓕 𝓖)), IsProbabilityMeasure ν ∧
       (∀ ε : ℝ, 0 < ε →
-        ∃ K : Set (LInf (centredProdClass H 𝓕 𝓖)), IsCompact K ∧ ENNReal.ofReal (1 - ε) ≤ ν K) ∧
+        ∃ K : Set (LInf (centeredProdClass H 𝓕 𝓖)), IsCompact K ∧ ENNReal.ofReal (1 - ε) ≤ ν K) ∧
       WeakConv (fun _ : ℕ => canonLaw H)
         (fun n ω => empProcLInfOf H hBC (fun i : Fin n => canonSample i ω)) atTop ν ∧
       (∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf (𝓕 × 𝓖)), IsCompact K ∧
-        ENNReal.ofReal (1 - ε) ≤ ν.map (lInfPrecomp (centredProdIndex H 𝓕 𝓖)) K) ∧
+        ENNReal.ofReal (1 - ε) ≤ ν.map (lInfPrecomp (centeredProdIndex H 𝓕 𝓖)) K) ∧
       WeakConv (fun _ : ℕ => canonLaw H)
         (fun n ω => indepProc hBC hBA hBB (fun i : Fin n => canonSample i ω)) atTop
-        (ν.map (lInfPrecomp (centredProdIndex H 𝓕 𝓖))) := by
+        (ν.map (lInfPrecomp (centeredProdIndex H 𝓕 𝓖))) := by
   obtain ⟨hBC', ν, hν, htν, hwC⟩ := hC
   obtain ⟨hBA', νA, hνA, htA, hwA⟩ := hA
   obtain ⟨hBB', νB, hνB, htB, hwB⟩ := hB
@@ -859,8 +860,8 @@ theorem weakConv_indepProc (hC : IsDonsker H (centredProdClass H 𝓕 𝓖))
       (fun n ω => empProcLInfOf H hBA (fun i : Fin n => canonSample i ω)) atTop νA := hwA
   have hwB : WeakConv (fun _ : ℕ => canonLaw H)
       (fun n ω => empProcLInfOf H hBB (fun i : Fin n => canonSample i ω)) atTop νB := hwB
-  have hW := hwC.map (continuous_lInfPrecomp (centredProdIndex H 𝓕 𝓖))
-  have htW := isTight_map_of_continuous htν (continuous_lInfPrecomp (centredProdIndex H 𝓕 𝓖))
+  have hW := hwC.map (continuous_lInfPrecomp (centeredProdIndex H 𝓕 𝓖))
+  have htW := isTight_map_of_continuous htν (continuous_lInfPrecomp (centeredProdIndex H 𝓕 𝓖))
   have hA' := (asymptoticallyTight_and_marginals_of_weakConv htA hwA).1
   have hB' := (asymptoticallyTight_and_marginals_of_weakConv htB hwB).1
   have hc : Tendsto (fun n : ℕ => (Real.sqrt n)⁻¹) atTop (𝓝 0) := by
@@ -885,18 +886,18 @@ theorem weakConv_indepProc (hC : IsDonsker H (centredProdClass H 𝓕 𝓖))
 /-- **The independence statistic** (p. 514): under the hypotheses of `weakConv_indepProc`,
 `‖ℤₙ‖_{𝓕×𝓖} ⇝ ‖ℤ_H‖_{𝓕×𝓖}`. Under `H = P × Q` (and integrability of `f ∘ π₁`, `g ∘ π₂`,
 `f × g`), `‖ℤₙ‖ = Kₙ = √n ‖ℍₙ − ℙₙ × ℚₙ‖_{𝓕×𝓖}` by `indepProc_apply`. -/
-theorem weakConv_norm_indepProc (hC : IsDonsker H (centredProdClass H 𝓕 𝓖))
+theorem weakConv_norm_indepProc (hC : IsDonsker H (centeredProdClass H 𝓕 𝓖))
     (hA : IsDonsker H (liftFstClass (𝒴 := 𝒴) 𝓕))
     (hB : IsDonsker H (liftSndClass (𝒳 := 𝒳) 𝓖))
-    (hBC : IsPointwiseCentredBounded H (centredProdClass H 𝓕 𝓖))
-    (hBA : IsPointwiseCentredBounded H (liftFstClass (𝒴 := 𝒴) 𝓕))
-    (hBB : IsPointwiseCentredBounded H (liftSndClass (𝒳 := 𝒳) 𝓖)) :
-    ∃ ν : Measure (LInf (centredProdClass H 𝓕 𝓖)),
+    (hBC : IsPointwiseCenteredBounded H (centeredProdClass H 𝓕 𝓖))
+    (hBA : IsPointwiseCenteredBounded H (liftFstClass (𝒴 := 𝒴) 𝓕))
+    (hBB : IsPointwiseCenteredBounded H (liftSndClass (𝒳 := 𝒳) 𝓖)) :
+    ∃ ν : Measure (LInf (centeredProdClass H 𝓕 𝓖)),
       WeakConv (fun _ : ℕ => canonLaw H)
         (fun n ω => empProcLInfOf H hBC (fun i : Fin n => canonSample i ω)) atTop ν ∧
       WeakConv (fun _ : ℕ => canonLaw H)
         (fun n ω => ‖indepProc hBC hBA hBB (fun i : Fin n => canonSample i ω)‖) atTop
-        ((ν.map (lInfPrecomp (centredProdIndex H 𝓕 𝓖))).map (‖·‖)) := by
+        ((ν.map (lInfPrecomp (centeredProdIndex H 𝓕 𝓖))).map (‖·‖)) := by
   obtain ⟨ν, -, -, hwC, -, hw⟩ := weakConv_indepProc hC hA hB hBC hBA hBB
   exact ⟨ν, hwC, hw.map continuous_norm⟩
 
@@ -921,15 +922,15 @@ theorem integral_snd_prod (g : 𝒴 → ℝ) : ∫ z, g z.2 ∂P.prod Q = ∫ y,
 p. 514): for `H = P × Q`,
 `H[((f₁ − Pf₁) × (g₁ − Qg₁)) ((f₂ − Pf₂) × (g₂ − Qg₂))] =
   P[(f₁ − Pf₁)(f₂ − Pf₂)] · Q[(g₁ − Qg₁)(g₂ − Qg₂)]`,
-i.e. `(Pf₁f₂ − Pf₁Pf₂)(Qg₁g₂ − Qg₁Qg₂)` for square-integrable members. (The centred products
+i.e. `(Pf₁f₂ − Pf₁Pf₂)(Qg₁g₂ − Qg₁Qg₂)` for square-integrable members. (The centered products
 have mean zero when `f`, `g` are integrable, so this is their covariance.) No integrability is
 needed for the identity itself (Bochner integrals of non-integrable functions are `0` on both
 sides). -/
-theorem integral_centredProd_mul_centredProd_prod (f₁ f₂ : 𝒳 → ℝ) (g₁ g₂ : 𝒴 → ℝ) :
-    ∫ z, centredProd (P.prod Q) f₁ g₁ z * centredProd (P.prod Q) f₂ g₂ z ∂P.prod Q =
+theorem integral_centeredProd_mul_centeredProd_prod (f₁ f₂ : 𝒳 → ℝ) (g₁ g₂ : 𝒴 → ℝ) :
+    ∫ z, centeredProd (P.prod Q) f₁ g₁ z * centeredProd (P.prod Q) f₂ g₂ z ∂P.prod Q =
       (∫ x, (f₁ x - ∫ x, f₁ x ∂P) * (f₂ x - ∫ x, f₂ x ∂P) ∂P) *
         ∫ y, (g₁ y - ∫ y, g₁ y ∂Q) * (g₂ y - ∫ y, g₂ y ∂Q) ∂Q := by
-  simp only [centredProd, integral_fst_prod, integral_snd_prod]
+  simp only [centeredProd, integral_fst_prod, integral_snd_prod]
   rw [← integral_prod_mul]
   congr 1
   funext z

@@ -2,7 +2,7 @@
 Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
-import EmpiricalProcess.Statistics.RandomEmpiricalLocalGradientSource
+import EmpiricalProcess.Statistics.RandomEmpiricalLocalGradientMoments
 import EmpiricalProcess.Probability.KleinRio
 import EmpiricalProcess.Donsker.Elliptical
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -296,7 +296,7 @@ theorem tendsto_mean_diffQuot_top :
   exact concrete_limit (p := ⊤) (q := 1) (by norm_num) rawMoment_top_finite
 
 /-- The derived source derivative limit is nonzero. -/
-theorem source_derivative_positive : 0 < Real.exp 1 := Real.exp_pos 1
+theorem exp_one_pos : 0 < Real.exp 1 := Real.exp_pos 1
 
 /-- This active p=2 local-gradient source example lies OUTSIDE the OLD global
 linear derivative-growth interface. No nonnegative constants bound its derivative

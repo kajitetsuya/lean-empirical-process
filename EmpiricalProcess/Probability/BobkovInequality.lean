@@ -435,7 +435,7 @@ lemma two_point_deriv_nonneg {q p : ℝ} (hqp : q ≤ p) :
 
 /-! ### The two-point inequality -/
 
-/-- **Bobkov's two-point inequality**, centred form: for `0 ≤ h ≤ x` and `x + h ≤ 1`,
+/-- **Bobkov's two-point inequality**, centered form: for `0 ≤ h ≤ x` and `x + h ≤ 1`,
 `2 I(x) ≤ √(I(x + h)² + h²) + √(I(x − h)² + h²)`. The right side is nondecreasing in `h`. -/
 theorem two_mul_gaussianIsoperimetricProfile_le {x h : ℝ} (hh : 0 ≤ h) (hhx : h ≤ x)
     (hxh : x + h ≤ 1) :

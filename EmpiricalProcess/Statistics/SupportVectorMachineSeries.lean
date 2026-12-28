@@ -6,7 +6,7 @@ import EmpiricalProcess.Statistics.ReproducingKernelSeries
 import EmpiricalProcess.Statistics.SupportVectorMachineMargin
 import EmpiricalProcess.Donsker.Rademacher
 import EmpiricalProcess.Symmetrization.Contraction
-import EmpiricalProcess.Literature.BednorzLatalaEstimates
+import EmpiricalProcess.BernoulliProcess.Estimates
 import EmpiricalProcess.Outer.Basic
 
 /-!
@@ -357,9 +357,9 @@ theorem sum_biSup_enorm_contraction_le {n : ℕ} {ι : Type*} (t : ι → Fin n 
     rcases abs_cases (∑ i, boolSign (e i) * φ i (t j i)) with ⟨h, _⟩ | ⟨h, _⟩ <;> rw [h] <;>
       linarith [hY0 e, hY'0 e]
   -- the two comparisons
-  have hc1 := EmpiricalProcess.BednorzLatala.sum_sup'_le_of_abs_sub_le hGne (fun _ => 0) x
+  have hc1 := EmpiricalProcess.BernoulliProcess.sum_sup'_le_of_abs_sub_le hGne (fun _ => 0) x
     (fun o i => φ i (x o i)) fun i s _ u _ => hφ i _ _
-  have hc2 := EmpiricalProcess.BednorzLatala.sum_sup'_le_of_abs_sub_le hGne (fun _ => 0) x
+  have hc2 := EmpiricalProcess.BernoulliProcess.sum_sup'_le_of_abs_sub_le hGne (fun _ => 0) x
     (fun o i => -φ i (x o i)) fun i s _ u _ => by rw [neg_sub_neg, abs_sub_comm]; exact hφ i _ _
   -- the maximum of the linear process is at most the supremum of its absolute value
   have hXle : ∀ e, ENNReal.ofReal (G.sup' hGne (X e)) ≤

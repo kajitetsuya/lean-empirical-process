@@ -571,7 +571,7 @@ indexed by a totally bounded semimetric space `(T, ρ)`, and assume
   `(n^{-1/2} f_t(Xᵢ))ᵢ`, whose Euclidean distances are the `L₂(ℙₙ)` distances (library
   convention: packing numbers, `ψ₂⁻¹(m) = √(log(1 + m))`).
 Then `𝔾ₙ f_t = n^{-1/2} ∑ᵢ (f_t(Xᵢ) − P f_t)` converges weakly in `ℓ^∞(T)` to a tight Borel law
-with centred Gaussian marginals of covariance `P (f_s − P f_s)(f_t − P f_t)` and almost all
+with centered Gaussian marginals of covariance `P (f_s − P f_s)(f_t − P f_t)` and almost all
 paths uniformly `ρ`-continuous: the class is `P`-Donsker.
 
 **Proof**: Theorem 2.11.1 for separable processes
@@ -667,7 +667,7 @@ index set `T = [0, 1]` with `ρ(s, t) = |s − t|`: for a law `Q` on `ℝ` with 
 `f_t(y) = y t` with envelope `|y|` satisfies every hypothesis (the random entropy condition through
 the Lipschitz bound `|f_s(y) − f_t(y)| ≤ |y| |s − t|`). Hence the empirical process
 `𝔾ₙ f_t = t n^{-1/2} ∑ᵢ (xᵢ − E y)` converges weakly in `ℓ^∞([0, 1])` to a tight law with
-centred Gaussian marginals of covariance `P (f_s − P f_s)(f_t − P f_t)`. The class is rank one,
+centered Gaussian marginals of covariance `P (f_s − P f_s)(f_t − P f_t)`. The class is rank one,
 so the example only shows that the hypotheses are jointly satisfiable, with a limit that is
 non-degenerate when `Q` is not a point mass. -/
 theorem exists_weakConv_iid_unitInterval_example (Q : Measure ℝ) [IsProbabilityMeasure Q]

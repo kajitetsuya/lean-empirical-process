@@ -2,7 +2,7 @@
 Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
-import EmpiricalProcess.Literature.GaussianComparisonMax
+import EmpiricalProcess.GaussianApproximation.ComparisonMax
 
 /-!
 # Slepian–Fernique–Marcus–Shepp inequalities for finite index sets
@@ -11,9 +11,9 @@ vdV&W (2023), Appendix A.2.1, Proposition A.2.5 (p. 606): the assertions other t
 comparison of expected maxima (`GaussianComparison.integral_vmax_mulVec_le`), for finite index
 sets.
 
-As in `EmpiricalProcess.Probability.GaussianComparison`, a centred Gaussian vector indexed by
+As in `EmpiricalProcess.Probability.GaussianComparison`, a centered Gaussian vector indexed by
 `Fin p` is represented as `X = Aξ` with `A : Matrix (Fin p) κ ℝ` and `ξ` standard normal on
-`ℝ^κ` (`gaussPi κ`); then `E Xᵢ² = ∑ₖ Aᵢₖ²` and `E(Xᵢ − Xⱼ)² = ∑ₖ (Aᵢₖ − Aⱼₖ)²`. Every centred
+`ℝ^κ` (`gaussPi κ`); then `E Xᵢ² = ∑ₖ Aᵢₖ²` and `E(Xᵢ − Xⱼ)² = ∑ₖ (Aᵢₖ − Aⱼₖ)²`. Every centered
 Gaussian vector has this form. Throughout, `X = Aξ` and `Y = Bη` with
 `E(Xᵢ − Xⱼ)² ≤ E(Yᵢ − Yⱼ)²` for all `i, j`.
 
@@ -171,7 +171,7 @@ lemma integrable_vmax_abs_mulVec [NeZero p] (A : Matrix (Fin p) κ ℝ) :
   simp
 
 /-- **Proposition A.2.5, third assertion** (vdV&W (2023), p. 606, finite index set). Let
-`X = Aξ`, `Y = Bη` be centred Gaussian vectors indexed by `Fin p` with `E Xᵢ² ≤ E Yᵢ²` and
+`X = Aξ`, `Y = Bη` be centered Gaussian vectors indexed by `Fin p` with `E Xᵢ² ≤ E Yᵢ²` and
 `E(Xᵢ − Xⱼ)² ≤ E(Yᵢ − Yⱼ)²` for all `i, j`. Then `E maxᵢ |Xᵢ| ≤ 2 E maxᵢ |Yᵢ|`.
 
 Deviation: the book assumes `E Xᵢ² = E Yᵢ²`; only `≤` is used. The proof is the book's: adjoin
@@ -326,7 +326,7 @@ variable {p : ℕ} [NeZero p] {κ₁ κ₂ : Type*} [Fintype κ₁] [Fintype κ�
 
 omit [NeZero p] in
 /-- **Kahane's inequality for products** (the comparison principle behind Slepian's lemma,
-cf. vdV&W (2023), Proposition A.2.5, p. 606). Let `X = Aξ`, `Y = Bη` be centred Gaussian
+cf. vdV&W (2023), Proposition A.2.5, p. 606). Let `X = Aξ`, `Y = Bη` be centered Gaussian
 vectors with `E Xᵢ² = E Yᵢ²` and `E(Xᵢ − Xⱼ)² ≤ E(Yᵢ − Yⱼ)²`. If `g ≥ 0` is decreasing in the
 sense `g' ≤ 0`, with `|g| ≤ 1` and bounded `g'`, `g''`, then `E ∏ᵢ g(Yᵢ) ≤ E ∏ᵢ g(Xᵢ)`.
 It is instantiated with the smooth step `g = GaussianComparisonMax.smoothStep` in
@@ -425,7 +425,7 @@ theorem measure_vmax_le_le_measure_vmax_lt (A : Matrix (Fin p) κ₁ ℝ) (B : M
     ENNReal.toReal_le_toReal (measure_ne_top _ _) (measure_ne_top _ _)] at hreal
 
 /-- **Slepian's inequality** (vdV&W (2023), Proposition A.2.5, fourth assertion, p. 606, finite
-index set). Let `X = Aξ`, `Y = Bη` be centred Gaussian vectors indexed by `Fin p` with
+index set). Let `X = Aξ`, `Y = Bη` be centered Gaussian vectors indexed by `Fin p` with
 `E Xᵢ² = E Yᵢ²` and `E(Xᵢ − Xⱼ)² ≤ E(Yᵢ − Yⱼ)²` for all `i, j`. Then for every real `λ`,
 `P(maxᵢ Xᵢ ≥ λ) ≤ P(maxᵢ Yᵢ ≥ λ)`.
 

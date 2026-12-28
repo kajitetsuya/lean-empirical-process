@@ -52,7 +52,7 @@ formalizes that route.
   relabelling step (p. 488) sets `N'_k = kν` for `k` outside the range of `c_n`, which is not
   integer valued; with `N'_k = ⌈kν⌉` the relabelling is carried out in
   `IsDonsker.weakConv_empProcLInfOf_randomIndex_relabel_of_iIndep`
-  (`EmpiricalProcess.Statistics.RandomSampleSizeBookRoute`). Theorem 3.6.1 for general `c_n` is
+  (`EmpiricalProcess.Statistics.RandomSampleSizeProductSpace`). Theorem 3.6.1 for general `c_n` is
   also proved by another route in `IsDonsker.weakConv_empProcLInfOf_randomIndex`.
 -/
 
@@ -119,7 +119,7 @@ theorem IsUniformContinuousFor.isTimeUniformContinuous {M : ℝ}
   intro ε hε
   obtain ⟨δ, hδ, hz⟩ := h ε hε
   refine ⟨δ, hδ, fun s t hst f => hz (s, f) (t, f) ?_⟩
-  have hself : centredL2Dist P (f : 𝒳 → ℝ) f = 0 := by simp [centredL2Dist]
+  have hself : centeredL2Dist P (f : 𝒳 → ℝ) f = 0 := by simp [centeredL2Dist]
   simpa [seqNaturalDist, hself] using hst
 
 variable [IsProbabilityMeasure P] {M : ℝ} {K : Measure (LInf (Set.Icc (0 : ℝ) M × 𝓕))}
@@ -286,7 +286,7 @@ section BookRoute
 /-- **`g(ℤₙ, N/n) = 𝔾_N`** (proof of Theorem 3.6.1, p. 488): for `N ≤ Mn`,
 `(N/n)^{-1/2} ℤₙ(N/n, ·) = 𝔾_N` in `ℓ^∞(𝓕)`. -/
 theorem randomTimeSliceLInf_seqEmpProcLInfRealOf
-    (hB : IsPointwiseCentredBounded P 𝓕) {M : ℝ} (hM : 0 ≤ M) {n N : ℕ}
+    (hB : IsPointwiseCenteredBounded P 𝓕) {M : ℝ} (hM : 0 ≤ M) {n N : ℕ}
     (hN : (N : ℝ) ≤ M * n) (x : ℕ → 𝒳) :
     randomTimeSliceLInf hM (seqEmpProcLInfRealOf P hB M n x, (N : ℝ) / n) =
       empProcLInfOf P hB (fun i : Fin N => x i) := by
@@ -299,7 +299,7 @@ theorem randomTimeSliceLInf_seqEmpProcLInfRealOf
   rw [randomTimeSliceLInf_of_mem hM _ hmem]
   ext f
   simp only [timeSliceLInf_apply, seqEmpProcLInfRealOf_apply, empProcLInfOf_apply,
-    empProc_eq_centredPartialSum, seqEmpProc]
+    empProc_eq_centeredPartialSum, seqEmpProc]
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · have hN0 : N = 0 := by
       have : (N : ℝ) ≤ 0 := by simpa using hN

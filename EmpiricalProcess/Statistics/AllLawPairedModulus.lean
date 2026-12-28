@@ -30,16 +30,16 @@ private theorem raw_close_pooled_intrinsic (P : Measure X) [IsProbabilityMeasure
     (hV : pooledVarianceDeviation P G n (x, y) ≤ ENNReal.ofReal (η ^ 2))
     {f g : X → ℝ} (hf : f ∈ G) (hg : g ∈ G)
     (hfg : eLpNorm (f - g) 2 P < ENNReal.ofReal (η / 2)) :
-    centredL2Dist (pooledEmpiricalMeasure x y) f g < ENNReal.ofReal (2 * η) := by
+    centeredL2Dist (pooledEmpiricalMeasure x y) f g < ENNReal.ofReal (2 * η) := by
   let : NeZero n := ⟨hn.ne'⟩
   have hmem (Q : Measure X) [IsProbabilityMeasure Q] (u : X → ℝ) (hu : u ∈ G) :
       MemLp u 2 Q :=
     (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 <|
         (eLpNorm_mono_real (hm u hu).aestronglyMeasurable (hGM u hu)).trans_lt
           (memLp_const M).eLpNorm_lt_top
-  have hσP : centredL2Dist P f g < ENNReal.ofReal η := by
-    calc centredL2Dist P f g ≤ 2 * eLpNorm (f - g) 2 P :=
-        centredL2Dist_le (hmem P f hf) (hmem P g hg)
+  have hσP : centeredL2Dist P f g < ENNReal.ofReal η := by
+    calc centeredL2Dist P f g ≤ 2 * eLpNorm (f - g) 2 P :=
+        centeredL2Dist_le (hmem P f hf) (hmem P g hg)
       _ < 2 * ENNReal.ofReal (η / 2) := by
         gcongr
         norm_num
@@ -48,11 +48,11 @@ private theorem raw_close_pooled_intrinsic (P : Measure X) [IsProbabilityMeasure
         congr 1
         ring
   have hp : Var[f - g; P] < η ^ 2 := by
-    have he := centredL2Dist_toReal_sq_eq_variance (hmem P f hf) (hmem P g hg)
-    change (centredL2Dist P f g).toReal ^ 2 = Var[f - g; P] at he
+    have he := centeredL2Dist_toReal_sq_eq_variance (hmem P f hf) (hmem P g hg)
+    change (centeredL2Dist P f g).toReal ^ 2 = Var[f - g; P] at he
     rw [← he]
     have hs := ENNReal.toReal_lt_of_lt_ofReal hσP
-    nlinarith [ENNReal.toReal_nonneg (a := centredL2Dist P f g)]
+    nlinarith [ENNReal.toReal_nonneg (a := centeredL2Dist P f g)]
   have hentry : ‖Var[f - g; pooledEmpiricalMeasure x y] - Var[f - g; P]‖ₑ ≤
       pooledVarianceDeviation P G n (x, y) := by
     unfold pooledVarianceDeviation
@@ -62,13 +62,13 @@ private theorem raw_close_pooled_intrinsic (P : Measure X) [IsProbabilityMeasure
     apply (le_abs_self _).trans
     exact (ENNReal.ofReal_le_ofReal_iff (sq_nonneg η)).1
       (by simpa only [Real.eNorm_eq_ofReal_abs] using hv)
-  have he := centredL2Dist_toReal_sq_eq_variance
+  have he := centeredL2Dist_toReal_sq_eq_variance
     (hmem (pooledEmpiricalMeasure x y) f hf) (hmem (pooledEmpiricalMeasure x y) g hg)
-  change (centredL2Dist (pooledEmpiricalMeasure x y) f g).toReal ^ 2 =
+  change (centeredL2Dist (pooledEmpiricalMeasure x y) f g).toReal ^ 2 =
     Var[f - g; pooledEmpiricalMeasure x y] at he
-  have hs : (centredL2Dist (pooledEmpiricalMeasure x y) f g).toReal < 2 * η := by
-    nlinarith [ENNReal.toReal_nonneg (a := centredL2Dist (pooledEmpiricalMeasure x y) f g)]
-  rw [← ENNReal.ofReal_toReal (centredL2Dist_ne_top
+  have hs : (centeredL2Dist (pooledEmpiricalMeasure x y) f g).toReal < 2 * η := by
+    nlinarith [ENNReal.toReal_nonneg (a := centeredL2Dist (pooledEmpiricalMeasure x y) f g)]
+  rw [← ENNReal.ofReal_toReal (centeredL2Dist_ne_top
     (hmem (pooledEmpiricalMeasure x y) f hf) (hmem (pooledEmpiricalMeasure x y) g hg))]
   exact (ENNReal.ofReal_lt_ofReal_iff (by positivity)).2 hs
 
@@ -116,7 +116,7 @@ theorem outerLIntegral_empModulus_le_allLaw_variance
       (Matrix.of fun j l => cov[(c j : X → ℝ), (c l : X → ℝ); (Q : Measure X)]))
     {C a : ℝ≥0∞} (hC : ∀ Q, ∫⁻ z, ‖z‖ₑ ∂ν Q ≤ C)
     (ha : ∀ Q, ∫⁻ z, lInfModulus (fun f g : G =>
-      centredL2Dist (Q : Measure X) (f : X → ℝ) g) (ENNReal.ofReal (2 * η)) z ∂ν Q ≤ a)
+      centeredL2Dist (Q : Measure X) (f : X → ℝ) g) (ENNReal.ofReal (2 * η)) z ∂ν Q ≤ a)
     {n : ℕ} (hn : 0 < n) :
     outerLIntegral (Measure.pi fun _ : Fin n => (P : Measure X))
         (empModulus (P : Measure X) G (η / 2)) ≤
@@ -152,10 +152,10 @@ theorem outerLIntegral_empModulus_le_allLaw_variance
           (memLp_const M).eLpNorm_lt_top
     have hglobal : R q ≤ B := by
       have hH : ∀ h ∈ H, ∃ f ∈ G, ∃ g ∈ G, h = f - g ∧
-          centredL2Dist (pooledEmpiricalMeasure q.1 q.2) f g < ⊤ := by
+          centeredL2Dist (pooledEmpiricalMeasure q.1 q.2) f g < ⊤ := by
         rintro h ⟨p, hp, rfl⟩
         refine ⟨p.1, hp.1, p.2, hp.2.1, rfl, lt_top_iff_ne_top.2 ?_⟩
-        exact centredL2Dist_ne_top (hmem p.1 hp.1) (hmem p.2 hp.2.1)
+        exact centeredL2Dist_ne_top (hmem p.1 hp.1) (hmem p.2 hp.2.1)
       have h := lintegral_paired_rademacher_le_bridge_modulus hm measurable_const hGM
         h0 hnH hn q.1 q.2 hH (ν Q) (ht Q) (hν Q)
       refine h.trans ?_
@@ -164,7 +164,7 @@ theorem outerLIntegral_empModulus_le_allLaw_variance
         _ = B := by dsimp [B]; ring
     by_cases hv : V q ≤ θ
     · have hH : ∀ h ∈ H, ∃ f ∈ G, ∃ g ∈ G, h = f - g ∧
-          centredL2Dist (pooledEmpiricalMeasure q.1 q.2) f g < ENNReal.ofReal (2 * η) := by
+          centeredL2Dist (pooledEmpiricalMeasure q.1 q.2) f g < ENNReal.ofReal (2 * η) := by
         rintro h ⟨p, hp, rfl⟩
         exact ⟨p.1, hp.1, p.2, hp.2.1, rfl,
           raw_close_pooled_intrinsic (P : Measure X) hm hGM hn q.1 q.2 hη hv

@@ -388,7 +388,7 @@ theorem population_mask_mass_le (n : ℕ) (ω : Sample) :
     div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)
   simpa only [Measure.real, ENNReal.toReal_ofReal hnonneg] using hr
 
-theorem original_observation_mem_active_iff (n : ℕ) (ω : Sample) (i : Fin n) :
+theorem mem_activeSet_iff_mem_eligible (n : ℕ) (ω : Sample) (i : Fin n) :
     ω i ∈ activeSet n ω ↔ ω i ∈ eligible n := by
   rw [mem_activeSet_iff]
   constructor
@@ -517,7 +517,7 @@ private theorem measurableSet_joint_activeSet (n : ℕ) :
   exact ((measurableSet_hitSet n j).preimage measurable_fst).inter
     ((measurableSet_scoreBin n j).preimage measurable_snd)
 
-theorem measurable_actual_joint_criterion (n : ℕ) :
+theorem measurable_joint_criterion (n : ℕ) :
     Measurable (fun p : Sample × Data ↦ theta (etaHat n p.1 p.2)) := by
   have hm : Measurable (fun p : Sample × Data ↦
       ({q : Sample × Data | q.2 ∈ activeSet n q.1}).indicator (1 : Sample × Data → ℝ) p) :=
@@ -533,12 +533,12 @@ theorem measurable_actual_joint_criterion (n : ℕ) :
   exact ((measurable_fst.comp (measurable_fst.comp measurable_snd)).add
     (hm.const_mul _)).prodMk (measurable_snd.comp (measurable_fst.comp measurable_snd))
 
-theorem integrable_actual_difference (n : ℕ) (ω : Sample) :
+theorem integrable_difference (n : ℕ) (ω : Sample) :
     Integrable (fun x ↦ theta (etaHat n ω x) - theta (rawBaseline x)) dataLaw := by
   simp_rw [theta_crossing]
   exact (integrable_const (1 : ℝ)).indicator (measurableSet_activeSet n ω)
 
-theorem integral_actual_difference (n : ℕ) (ω : Sample) :
+theorem integral_difference (n : ℕ) (ω : Sample) :
     (∫ x, theta (etaHat n ω x) - theta (rawBaseline x) ∂dataLaw) =
       dataLaw.real (activeSet n ω) := by
   simp_rw [theta_crossing]
@@ -559,28 +559,28 @@ private theorem sqrt_inv_mul_nat (n : ℕ) :
 noncomputable def countStatistic (n : ℕ) (ω : Sample) : ℝ :=
   (Real.sqrt n)⁻¹ * ∑ i : Fin n, (eligible n).indicator (1 : Data → ℝ) (ω i)
 
-noncomputable def originalStatistic (n : ℕ) (ω : Sample) : ℝ :=
+noncomputable def centeredStatistic (n : ℕ) (ω : Sample) : ℝ :=
   empProc dataLaw (fun x ↦ theta (etaHat n ω x) - theta (rawBaseline x)) (fun i : Fin n ↦ ω i)
 
-theorem originalStatistic_centered (n : ℕ) (ω : Sample) :
-    originalStatistic n ω = countStatistic n ω - Real.sqrt n * dataLaw.real (activeSet n ω) := by
+theorem centeredStatistic_eq (n : ℕ) (ω : Sample) :
+    centeredStatistic n ω = countStatistic n ω - Real.sqrt n * dataLaw.real (activeSet n ω) := by
   classical
   have hi (i : Fin n) : (activeSet n ω).indicator (1 : Data → ℝ) (ω i) =
       (eligible n).indicator (1 : Data → ℝ) (ω i) := by
     by_cases h : ω i ∈ eligible n
-    · simp [h, (original_observation_mem_active_iff n ω i).2 h]
+    · simp [h, (mem_activeSet_iff_mem_eligible n ω i).2 h]
     · have hn : ω (i : ℕ) ∉ activeSet n ω :=
-        fun h' ↦ h ((original_observation_mem_active_iff n ω i).1 h')
+        fun h' ↦ h ((mem_activeSet_iff_mem_eligible n ω i).1 h')
       simp only [indicator_of_notMem hn, indicator_of_notMem h]
-  unfold originalStatistic empProc
+  unfold centeredStatistic empProc
   simp_rw [theta_crossing, integral_indicator_one (measurableSet_activeSet n ω), hi]
   rw [Finset.sum_sub_distrib]
   simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
   rw [mul_sub, ← mul_assoc, sqrt_inv_mul_nat]
   rfl
 
-theorem originalStatistic_zero (ω : Sample) : originalStatistic 0 ω = 0 := by
-  simp [originalStatistic, empProc]
+theorem centeredStatistic_zero (ω : Sample) : centeredStatistic 0 ω = 0 := by
+  simp [centeredStatistic, empProc]
 
 theorem measurable_countStatistic (n : ℕ) : Measurable (countStatistic n) := by
   classical
@@ -590,23 +590,23 @@ theorem measurable_countStatistic (n : ℕ) : Measurable (countStatistic n) := b
   exact (measurable_const.indicator (measurableSet_eligible n)).comp
     (measurable_pi_apply (i : ℕ))
 
-theorem measurable_originalStatistic (n : ℕ) : Measurable (originalStatistic n) := by
-  have he : originalStatistic n = fun ω : Sample ↦
+theorem measurable_centeredStatistic (n : ℕ) : Measurable (centeredStatistic n) := by
+  have he : centeredStatistic n = fun ω : Sample ↦
       countStatistic n ω - Real.sqrt n * dataLaw.real (activeSet n ω) :=
-    funext (originalStatistic_centered n)
+    funext (centeredStatistic_eq n)
   rw [he]
   exact (measurable_countStatistic n).sub
     ((measurable_population_mask_mass n).const_mul _)
 
 theorem centered_gap_nonneg (n : ℕ) (ω : Sample) :
-    0 ≤ countStatistic n ω - originalStatistic n ω := by
-  rw [originalStatistic_centered]
+    0 ≤ countStatistic n ω - centeredStatistic n ω := by
+  rw [centeredStatistic_eq]
   have hp : 0 ≤ dataLaw.real (activeSet n ω) := measureReal_nonneg
   nlinarith [Real.sqrt_nonneg (n : ℝ)]
 
 theorem centered_gap_le (n : ℕ) (ω : Sample) :
-    countStatistic n ω - originalStatistic n ω ≤ 1 / ((n : ℝ) + 1) ^ 2 := by
-  rw [originalStatistic_centered]
+    countStatistic n ω - centeredStatistic n ω ≤ 1 / ((n : ℝ) + 1) ^ 2 := by
+  rw [centeredStatistic_eq]
   have hn : 0 ≤ (n : ℝ) := Nat.cast_nonneg n
   have hs := Real.sq_sqrt hn
   have hsn := Real.sqrt_nonneg (n : ℝ)
@@ -627,7 +627,7 @@ theorem centered_gap_le (n : ℕ) (ω : Sample) :
   nlinarith
 
 theorem centered_gap_le_quarter (n : ℕ) (hn : 0 < n) (ω : Sample) :
-    countStatistic n ω - originalStatistic n ω ≤ 1 / 4 := by
+    countStatistic n ω - centeredStatistic n ω ≤ 1 / 4 := by
   apply (centered_gap_le n ω).trans
   have hnR : (1 : ℝ) ≤ n := by exact_mod_cast hn
   have hd : 0 < ((n : ℝ) + 1) ^ 2 := by positivity
@@ -799,7 +799,7 @@ theorem measurable_normalizedRawVectorProfile (n : ℕ) :
   exact firstCoordinateCLM.continuous.measurable.comp
     (measurable_subtypeVal.comp (measurable_normalizedPerturbation n))
 
-theorem actual_uniform_product_vector_norm (n : ℕ) (ω : Sample) :
+theorem uniform_product_vector_norm (n : ℕ) (ω : Sample) :
     ‖normalizedRawVectorProfile n ω‖ = ‖normalizedPerturbation n ω‖ := by
   unfold normalizedRawVectorProfile
   rw [norm_firstCoordinateProfile]
@@ -823,7 +823,7 @@ theorem weakConv_normalizedRawVectorProfile :
     have hquot : (4 : ℝ) / n < ε := (div_lt_iff₀ hnR).2 (by
       have h := (div_lt_iff₀ hε).1 hlarge
       nlinarith)
-    rw [actual_uniform_product_vector_norm]
+    rw [uniform_product_vector_norm]
     exact (norm_normalizedPerturbation_le_inv n hn1 ω).trans_lt hquot
   apply tendsto_const_nhds.congr'
   filter_upwards [hb] with n hn
@@ -1066,8 +1066,8 @@ private theorem chebyshev_countStatistic_subsequence (j : ℕ) :
       _ = 4 / 9 := by norm_num
   exact (measure_mono he).trans (hc.trans (ENNReal.ofReal_le_ofReal hr))
 
-theorem originalStatistic_subsequence_lower (j : ℕ) :
-    ENNReal.ofReal (5 / 9) ≤ sampleLaw {ω | 1 < originalStatistic (subsequenceSize j) ω} := by
+theorem centeredStatistic_subsequence_lower (j : ℕ) :
+    ENNReal.ofReal (5 / 9) ≤ sampleLaw {ω | 1 < centeredStatistic (subsequenceSize j) ω} := by
   let a : Set Sample := {ω | countStatistic (subsequenceSize j) ω ≤ 5 / 4}
   have ha : MeasurableSet a :=
     measurableSet_le (measurable_countStatistic _) measurable_const
@@ -1091,38 +1091,38 @@ theorem originalStatistic_subsequence_lower (j : ℕ) :
   change ¬ (countStatistic (subsequenceSize j) ω ≤ (5 / 4 : ℝ)) at hω
   have hs : (5 / 4 : ℝ) < countStatistic (subsequenceSize j) ω := lt_of_not_ge hω
   have he := centered_gap_le_quarter (subsequenceSize j) (subsequenceSize_pos j) ω
-  change (1 : ℝ) < originalStatistic (subsequenceSize j) ω
+  change (1 : ℝ) < centeredStatistic (subsequenceSize j) ω
   linarith
 
-noncomputable def originalAbsoluteSup (n : ℕ) (ω : Sample) : ℝ :=
-  ⨆ _ : Unit, |originalStatistic n ω|
+noncomputable def absoluteSup (n : ℕ) (ω : Sample) : ℝ :=
+  ⨆ _ : Unit, |centeredStatistic n ω|
 
-theorem originalAbsoluteSup_eq (n : ℕ) (ω : Sample) :
-    originalAbsoluteSup n ω = |originalStatistic n ω| := by
-  simp [originalAbsoluteSup]
+theorem absoluteSup_eq (n : ℕ) (ω : Sample) :
+    absoluteSup n ω = |centeredStatistic n ω| := by
+  simp [absoluteSup]
 
-theorem measurable_originalAbsoluteSup (n : ℕ) : Measurable (originalAbsoluteSup n) := by
-  have hf : originalAbsoluteSup n = (fun ω : Sample ↦ |originalStatistic n ω|) := by
+theorem measurable_absoluteSup (n : ℕ) : Measurable (absoluteSup n) := by
+  have hf : absoluteSup n = (fun ω : Sample ↦ |centeredStatistic n ω|) := by
     funext ω
-    exact originalAbsoluteSup_eq n ω
+    exact absoluteSup_eq n ω
   rw [hf]
-  simpa only [Real.norm_eq_abs] using (measurable_originalStatistic n).norm
+  simpa only [Real.norm_eq_abs] using (measurable_centeredStatistic n).norm
 
-theorem not_tendsto_originalAbsoluteSup :
-    ¬ Tendsto (fun n : ℕ ↦ sampleLaw {ω | 1 < originalAbsoluteSup n ω}) atTop (𝓝 0) := by
+theorem not_tendsto_absoluteSup :
+    ¬ Tendsto (fun n : ℕ ↦ sampleLaw {ω | 1 < absoluteSup n ω}) atTop (𝓝 0) := by
   intro h
   have hc : Tendsto
-      (fun j : ℕ ↦ sampleLaw {ω | 1 < originalAbsoluteSup (subsequenceSize j) ω})
+      (fun j : ℕ ↦ sampleLaw {ω | 1 < absoluteSup (subsequenceSize j) ω})
       atTop (𝓝 (0 : ℝ≥0∞)) := h.comp tendsto_subsequenceSize
   have hl : ∀ j : ℕ, ENNReal.ofReal (5 / 9) ≤
-      sampleLaw {ω | 1 < originalAbsoluteSup (subsequenceSize j) ω} := by
+      sampleLaw {ω | 1 < absoluteSup (subsequenceSize j) ω} := by
     intro j
-    apply (originalStatistic_subsequence_lower j).trans
+    apply (centeredStatistic_subsequence_lower j).trans
     apply measure_mono
     intro ω hω
-    change (1 : ℝ) < originalStatistic (subsequenceSize j) ω at hω
-    change (1 : ℝ) < originalAbsoluteSup (subsequenceSize j) ω
-    rw [originalAbsoluteSup_eq]
+    change (1 : ℝ) < centeredStatistic (subsequenceSize j) ω at hω
+    change (1 : ℝ) < absoluteSup (subsequenceSize j) ω
+    rw [absoluteSup_eq]
     exact hω.trans_le (le_abs_self _)
   have hzero : ENNReal.ofReal (5 / 9) ≤ (0 : ℝ≥0∞) := ge_of_tendsto' hc hl
   have hpos : (0 : ℝ≥0∞) < ENNReal.ofReal (5 / 9) :=
@@ -1138,16 +1138,16 @@ structure AffineJointDifferencePremises : Prop where
   density_nonnegative : ∀ z, 0 ≤ density z
   density_proper : Integrable density jointLebesgue
   density_integral : (∫ z, density z ∂jointLebesgue) = 1
-  original_raw_law : dataLaw.map rawBaseline = jointLaw
+  raw_law : dataLaw.map rawBaseline = jointLaw
   raw_measurable : Measurable rawBaseline
   raw_not_essentially_bounded : ¬ ∃ R : ℝ, ∀ᵐ x ∂dataLaw, ‖rawBaseline x‖ ≤ R
   perturbation_space_closed : IsClosed (perturbations : Set (LInf Data))
   all_admissible_criteria : ∀ b : perturbations, Measurable (fun x ↦ theta (realize b x))
-  original_iid : iIndepFun (fun i (ω : Sample) ↦ ω i) sampleLaw
-  original_marginals : ∀ i : ℕ, sampleLaw.map (fun ω : Sample ↦ ω i) = dataLaw
+  iid : iIndepFun (fun i (ω : Sample) ↦ ω i) sampleLaw
+  marginals : ∀ i : ℕ, sampleLaw.map (fun ω : Sample ↦ ω i) = dataLaw
   profile_measurable : ∀ n : ℕ, Measurable (perturbation n)
   profile_finite_range : ∀ n : ℕ, (range (perturbation n)).Finite
-  actual_joint_criterion : ∀ n : ℕ,
+  joint_criterion : ∀ n : ℕ,
     Measurable (fun p : Sample × Data ↦ theta (etaHat n p.1 p.2))
   normalized_weak :
     WeakConv (fun _ : ℕ ↦ sampleLaw) normalizedPerturbation atTop (Measure.dirac 0)
@@ -1184,7 +1184,7 @@ structure AffineJointDifferencePremises : Prop where
     theta z = (Measure.dirac (0 : ℝ × ℝ)).real (Ici z)
   survival_open_support :
     (Measure.dirac (0 : ℝ × ℝ)) ((Ioo (-1 : ℝ) 1) ×ˢ Ioo (-1 : ℝ) 1)ᶜ = 0
-  finite_prefix_zero : ∀ ω : Sample, originalStatistic 0 ω = 0
+  finite_prefix_zero : ∀ ω : Sample, centeredStatistic 0 ω = 0
 
 /-- Every field of the named affine contract is derived from the actual density, bins,
 canonical sample and finite masks. No field is a hypothesis of this theorem. -/
@@ -1193,20 +1193,20 @@ theorem affineJointDifferencePremises_hold : AffineJointDifferencePremises where
   density_nonnegative := density_nonneg
   density_proper := integrable_density
   density_integral := integral_density
-  original_raw_law := map_dataLaw_rawBaseline
+  raw_law := map_dataLaw_rawBaseline
   raw_measurable := measurable_rawBaseline
   raw_not_essentially_bounded := not_ae_bounded_rawBaseline
   perturbation_space_closed := isClosed_perturbations
   all_admissible_criteria := measurable_all_admissible_criteria
-  original_iid := iid_observations
-  original_marginals := law_observation
+  iid := iid_observations
+  marginals := law_observation
   profile_measurable := measurable_perturbation
   profile_finite_range := finite_range_perturbation
-  actual_joint_criterion := measurable_actual_joint_criterion
+  joint_criterion := measurable_joint_criterion
   normalized_weak := weakConv_normalizedPerturbation
   normalized_bound := norm_normalizedPerturbation_le
   raw_vector_identity := normalizedRawVectorProfile_eval
-  raw_uniform_norm_identity := actual_uniform_product_vector_norm
+  raw_uniform_norm_identity := uniform_product_vector_norm
   raw_norm_Borel_measurable := measurable_normalizedRawVectorProfile
   raw_normalized_weak := weakConv_normalizedRawVectorProfile
   raw_carrier_sigma_compact := isSigmaCompact_rawLimitCarrier
@@ -1221,7 +1221,7 @@ theorem affineJointDifferencePremises_hold : AffineJointDifferencePremises where
   conditional_weak_continuity := weaklyContinuous_limitKernel
   survival_representation := theta_survival
   survival_open_support := survival_measure_open_box
-  finite_prefix_zero := originalStatistic_zero
+  finite_prefix_zero := centeredStatistic_zero
 
 /-- A complete actual counterexample to the NAMED affine difference-space contract:
 all its premises hold, but the ORIGINAL singleton-survival absolute empirical supremum
@@ -1229,7 +1229,7 @@ does not converge to zero in outer probability. An ordinary/essentially bounded 
 baseline convention excludes these objects. This is not an unqualified source verdict. -/
 theorem affineJointDifferenceCounterexample :
     AffineJointDifferencePremises ∧
-      ¬ Tendsto (fun n : ℕ ↦ sampleLaw {ω | 1 < originalAbsoluteSup n ω}) atTop (𝓝 0) :=
-  ⟨affineJointDifferencePremises_hold, not_tendsto_originalAbsoluteSup⟩
+      ¬ Tendsto (fun n : ℕ ↦ sampleLaw {ω | 1 < absoluteSup n ω}) atTop (𝓝 0) :=
+  ⟨affineJointDifferencePremises_hold, not_tendsto_absoluteSup⟩
 
 end EmpiricalProcess.JointInputCounterexample

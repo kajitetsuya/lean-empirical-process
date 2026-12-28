@@ -71,7 +71,7 @@ through the restrictions to `[0, Tₘ]` (including Aldous's condition on the res
 `EmpiricalProcess.Weak.SkorokhodHalfLineCriteria`; Theorem 1.14.18 and Corollary 1.14.19 without
 end point conditions, under an additional bound on `sup_{t ≤ T} ‖Xₙ(t)‖`, are in
 `EmpiricalProcess.Weak.SkorokhodHalfLineStoppingCriteria`, and without it in
-`EmpiricalProcess.Weak.SkorokhodHalfLineStoppingBook`. Not formalized: the applications in
+`EmpiricalProcess.Weak.SkorokhodHalfLineStoppingTightness`. Not formalized: the applications in
 §1.14.2.1–§1.14.2.4.
 -/
 

@@ -292,7 +292,7 @@ private theorem weight_mul_reciprocalTest (x : ℝ) :
   · simpa [weight, FiniteWeightedExample.weight, hx] using
       FiniteWeightedExample.weight_mul_reciprocalTest x
 
-private theorem actual_weighted_reciprocal (ρ : Measure ℝ) [IsFiniteMeasure ρ] :
+private theorem weighted_reciprocal (ρ : Measure ℝ) [IsFiniteMeasure ρ] :
     (∫ x, FiniteWeightedExample.reciprocalTest x
       ∂ρ.withDensity (fun x => ENNReal.ofReal (weight x))) = ρ.real univ + ρ.real {0} := by
   rw [integral_withDensity_eq_integral_toReal_smul measurable_weight.ennreal_ofReal
@@ -311,7 +311,7 @@ theorem weighted_test_exact (n : ℕ) :
     (∫ x, FiniteWeightedExample.reciprocalTest x
       ∂(varyingLaw n).withDensity (fun x => ENNReal.ofReal (weight x))) =
       2 + 3 * FiniteWeightedExample.step n := by
-  rw [actual_weighted_reciprocal, varying_total_mass]
+  rw [weighted_reciprocal, varying_total_mass]
   have ha : (varyingLaw n).real {0} = FiniteWeightedExample.step n := by
     have ht := congrArg ENNReal.toReal (input_atom n)
     rw [ENNReal.coe_toReal] at ht
@@ -325,7 +325,7 @@ theorem weighted_test_nonzero_limit :
       ∂(varyingLaw n).withDensity (fun x => ENNReal.ofReal (weight x))) atTop (𝓝 2) := by
   have hl : (∫ x, FiniteWeightedExample.reciprocalTest x
       ∂limitLaw.withDensity (fun x => ENNReal.ofReal (weight x))) = 2 := by
-    rw [actual_weighted_reciprocal, limit_total_mass]
+    rw [weighted_reciprocal, limit_total_mass]
     have h0 : limitLaw.real {0} = 0 := by
       rw [measureReal_def, limit_atom, ENNReal.toReal_zero]
     rw [h0, add_zero]
@@ -335,7 +335,7 @@ theorem weighted_test_zero_exact (n : ℕ) :
     (∫ x, FiniteWeightedExample.reciprocalTest x
       ∂(vanishingLaw n).withDensity (fun x => ENNReal.ofReal (weight x))) =
       FiniteWeightedExample.step n := by
-  rw [actual_weighted_reciprocal]
+  rw [weighted_reciprocal]
   have ha : (vanishingLaw n).real {0} = 0 := by
     simp [vanishingLaw, FiniteWeightedExample.smallLaw, Measure.real,
       normal_atom_zero]

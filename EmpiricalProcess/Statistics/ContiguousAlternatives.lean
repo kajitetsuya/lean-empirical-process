@@ -69,11 +69,11 @@ Lemma 3.11.11 for a general path satisfying (3.11.10) is proved in
 
 * The second assertion of Theorem 3.11.12 (`‖√n(Pₙ − P)f − Pfh‖_𝓕 → 0` and
   `√n(ℙₙ − Pₙ) ⇝ 𝔾` under `‖Pₙf²‖_𝓕 = O(1)`) and Example 3.11.13 are in
-  `EmpiricalProcess.Statistics.ContiguousAlternativesCentred` and (Example 3.11.13 in the book's
+  `EmpiricalProcess.Statistics.ContiguousAlternativesCentered` and (Example 3.11.13 in the book's
   form for `𝔾 ≢ 0`) `EmpiricalProcess.Statistics.KolmogorovSmirnovPower`; Theorem 3.11.9 is in
   `EmpiricalProcess.Statistics.ContiguityLogLikelihood`; §3.11.2 is in
   `EmpiricalProcess.Statistics.LANTriangular`, `ChangePointAlternatives`,
-  `ChangePointSequential` and `ChangePointCentred`.
+  `ChangePointSequential` and `Statistics.ChangePointCentered`.
 -/
 
 namespace EmpiricalProcess
@@ -225,8 +225,8 @@ theorem empProc_seqTake {f : 𝒳 → ℝ} (hf : Measurable f) (n : ℕ) (ω : �
 
 /-- The finite-dimensional marginals of `(𝔾ₙ, 𝔾ₙ)` on the formal union `𝓕 ⊕ 𝓖` are the
 vectors of the multivariate central limit theorem. -/
-theorem coordVec_sumLInf_empProcLInfOf {𝓕 𝓖 : Set (𝒳 → ℝ)} (hB𝓕 : IsPointwiseCentredBounded P 𝓕)
-    (hB𝓖 : IsPointwiseCentredBounded P 𝓖) (hm : ∀ t : 𝓕 ⊕ 𝓖, Measurable (sumVal t)) {k : ℕ}
+theorem coordVec_sumLInf_empProcLInfOf {𝓕 𝓖 : Set (𝒳 → ℝ)} (hB𝓕 : IsPointwiseCenteredBounded P 𝓕)
+    (hB𝓖 : IsPointwiseCenteredBounded P 𝓖) (hm : ∀ t : 𝓕 ⊕ 𝓖, Measurable (sumVal t)) {k : ℕ}
     (c : Fin k → 𝓕 ⊕ 𝓖) (n : ℕ) (ω : ℕ → 𝒳) :
     coordVec c (sumLInf (empProcLInfOf P hB𝓕 (seqTake n ω), empProcLInfOf P hB𝓖 (seqTake n ω))) =
       empiricalVec (canonLaw P) canonSample (fun j => sumVal (c j)) n ω := by
@@ -240,10 +240,10 @@ theorem coordVec_sumLInf_empProcLInfOf {𝓕 𝓖 : Set (𝒳 → ℝ)} (hB𝓕 
 
 /-- **Joint convergence on a formal union**: if `𝔾ₙ` is asymptotically tight in `ℓ^∞(𝓕)` and in
 `ℓ^∞(𝓖)` (classes of measurable `L₂(P)` functions, on `(𝒳^∞, P^∞)`), then `(𝔾ₙ, 𝔾ₙ)` converges
-weakly in `ℓ^∞(𝓕 ⊕ 𝓖)` to a tight Borel law with centred Gaussian marginals of covariance
+weakly in `ℓ^∞(𝓕 ⊕ 𝓖)` to a tight Borel law with centered Gaussian marginals of covariance
 `cov(f, g)`. This is the joint step in the proof of Theorem 3.11.12 (p. 555), with `𝓖 = {h}`. -/
 theorem exists_weakConv_sumLInf_empProc {𝓕 𝓖 : Set (𝒳 → ℝ)} [Nonempty (𝓕 ⊕ 𝓖)]
-    (hB𝓕 : IsPointwiseCentredBounded P 𝓕) (hB𝓖 : IsPointwiseCentredBounded P 𝓖)
+    (hB𝓕 : IsPointwiseCenteredBounded P 𝓕) (hB𝓖 : IsPointwiseCenteredBounded P 𝓖)
     (hm : ∀ t : 𝓕 ⊕ 𝓖, Measurable (sumVal t)) (h2 : ∀ t : 𝓕 ⊕ 𝓖, MemLp (sumVal t) 2 P)
     (hT𝓕 : AsymptoticallyTight (fun _ : ℕ => canonLaw P)
       (fun n ω => empProcLInfOf P hB𝓕 (seqTake n ω)) atTop)
@@ -277,7 +277,7 @@ variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasu
 
 /-- **Gaussian tilting** (the computation of Example 3.11.8, pp. 552–553, as it enters the proof of
 Theorem 3.11.12): if `X + uV` has characteristic function `exp(−(A + 2uB + u²s)/2)` at `1` for
-every real `u` (as for a centred Gaussian pair with `var X = A`, `cov(X, V) = B`, `var V = s`) and
+every real `u` (as for a centered Gaussian pair with `var X = A`, `cov(X, V) = B`, `var V = s`) and
 `exp(tV)` is integrable for every `t`, then `E e^{iX} e^{V} = exp(iB − A/2 + s/2)`. The proof
 continues `z ↦ E e^{iX} e^{zV}` analytically from the imaginary axis (the library's own route,
 as in `charFunDual_eq_mul_of_tiltIdentity`). -/
@@ -364,7 +364,7 @@ theorem continuous_tiltPair (t₀ : T) (s : ℝ) : Continuous (tiltPair (S := S)
   continuous_lInfInl.prodMk (Real.continuous_exp.comp
     ((continuous_apply_linf (Sum.inr t₀)).sub continuous_const))
 
-/-- A coordinate of a law on `ℓ^∞(T)` with centred Gaussian marginals of covariance `K` is
+/-- A coordinate of a law on `ℓ^∞(T)` with centered Gaussian marginals of covariance `K` is
 `N(0, K(t, t))`. -/
 theorem map_apply_linf_eq_gaussianReal {U : Type*} {ν : Measure (LInf U)} [IsProbabilityMeasure ν]
     {K : U → U → ℝ} (hK : ∀ k (c : Fin k → U), (Matrix.of fun j l => K (c j) (c l)).PosSemidef)
@@ -381,7 +381,7 @@ theorem map_apply_linf_eq_gaussianReal {U : Type*} {ν : Measure (LInf U)} [IsPr
 
 /-- **The marginals of the shifted limit** (Example 3.11.8, pp. 552–553, in `ℓ^∞`; the
 identification step in the proof of Theorem 3.11.12, p. 555). Let `ν` be a law on `ℓ^∞(S ⊕ T)` whose
-finite-dimensional marginals are centred Gaussian with a symmetric covariance kernel `K`, and
+finite-dimensional marginals are centered Gaussian with a symmetric covariance kernel `K`, and
 `t₀ ∈ T`. Then for `M = law (z|_S, exp(z(t₀) − K(t₀, t₀)/2))`, every marginal of Le Cam's law
 `L(B) = E 1_B(z|_S) exp(z(t₀) − K(t₀, t₀)/2)` is that of `z|_S + c` with `c(x) = K(x, t₀)`. -/
 theorem leCamLaw_map_coordVec_eq {ν : Measure (LInf (S ⊕ T))} [IsProbabilityMeasure ν]
@@ -533,7 +533,7 @@ section Main
 variable {𝒳 : Type*} [MeasurableSpace 𝒳] {P : Measure 𝒳} [IsProbabilityMeasure P]
 
 -- Overlaps with `covariance_canonSample_eq` (`EmpiricalProcess.Symmetrization.MultiplierCLT`),
--- which gives the centred form without square integrability; this form is the one used here.
+-- which gives the centered form without square integrability; this form is the one used here.
 /-- `cov(f(X₀), g(X₀)) = P(fg)` on `(𝒳^∞, P^∞)` when `Pg = 0`. -/
 theorem covariance_canonSample_of_integral_eq_zero {f g : 𝒳 → ℝ} (hf : Measurable f)
     (hg : Measurable g) (hf2 : MemLp f 2 P) (hg2 : MemLp g 2 P) (hg0 : ∫ x, g x ∂P = 0) :
@@ -546,7 +546,7 @@ theorem covariance_canonSample_of_integral_eq_zero {f g : 𝒳 → ℝ} (hf : Me
 
 /-- **Theorem 3.11.12, first assertion, from the local asymptotic normality expansion**
 (van der Vaart and Wellner (2023), p. 555). Let `𝓕` be a class of measurable `L₂(P)`
-functions, pointwise centred-bounded, such that `𝔾ₙ ⇝ ν` in `ℓ^∞(𝓕)` on `(𝒳^∞, P^∞)` with `ν`
+functions, pointwise centered-bounded, such that `𝔾ₙ ⇝ ν` in `ℓ^∞(𝓕)` on `(𝒳^∞, P^∞)` with `ν`
 tight (the `P`-Donsker property), and let `h ∈ L₂(P)` be measurable with `Ph = 0` such that the
 remainder `Rₙ` of the expansion of Lemma 3.11.11 tends to zero in `Pⁿ`-probability. Then
 `Pₙⁿ ◁▷ Pⁿ`, and under `Pₙⁿ` the empirical process `√n(ℙₙ − P)` converges weakly in `ℓ^∞(𝓕)` to
@@ -565,7 +565,7 @@ theorem weakConv_empProc_of_lan {Pn : ℕ → Measure 𝒳} [∀ n, IsProbabilit
     {h : 𝒳 → ℝ} (hhm : Measurable h) (hh2 : MemLp h 2 P) (hh0 : ∫ x, h x ∂P = 0)
     (hLAN : ∀ ε : ℝ, 0 < ε → Tendsto (fun n => (Measure.pi fun _ : Fin n => P)
       (lanRemainderSmall P Pn h n ε)ᶜ) atTop (𝓝 0))
-    {𝓕 : Set (𝒳 → ℝ)} (hB : IsPointwiseCentredBounded P 𝓕) (hFm : ∀ f ∈ 𝓕, Measurable f)
+    {𝓕 : Set (𝒳 → ℝ)} (hB : IsPointwiseCenteredBounded P 𝓕) (hFm : ∀ f ∈ 𝓕, Measurable f)
     (hF2 : ∀ f ∈ 𝓕, MemLp f 2 P) {ν : Measure (LInf 𝓕)} [IsProbabilityMeasure ν]
     (hνt : ∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf 𝓕), IsCompact K ∧ ENNReal.ofReal (1 - ε) ≤ ν K)
     (hν : WeakConv (fun _ : ℕ => canonLaw P) (fun n ω => empProcLInfOf P hB (seqTake n ω))
@@ -798,7 +798,7 @@ theorem weakConv_empProc_of_lan_of_isDonsker {Pn : ℕ → Measure 𝒳}
       (lanRemainderSmall P Pn h n ε)ᶜ) atTop (𝓝 0))
     {𝓕 : Set (𝒳 → ℝ)} (hD : IsDonsker P 𝓕) (hFm : ∀ f ∈ 𝓕, Measurable f)
     (hF2 : ∀ f ∈ 𝓕, MemLp f 2 P) {M : ℝ} (hM : ∀ f ∈ 𝓕, |∫ x, f x ∂P| ≤ M) :
-    ∃ hB : IsPointwiseCentredBounded P 𝓕, ∃ ν : Measure (LInf 𝓕), IsProbabilityMeasure ν ∧
+    ∃ hB : IsPointwiseCenteredBounded P 𝓕, ∃ ν : Measure (LInf 𝓕), IsProbabilityMeasure ν ∧
       (∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf 𝓕), IsCompact K ∧ ENNReal.ofReal (1 - ε) ≤ ν K) ∧
       WeakConv (fun _ : ℕ => canonLaw P) (fun n ω => empProcLInfOf P hB (seqTake n ω)) atTop ν ∧
       ∃ cv : LInf 𝓕, (∀ f : 𝓕, cv f = ∫ x, (f : 𝒳 → ℝ) x * h x ∂P) ∧
@@ -823,7 +823,7 @@ theorem weakConv_empProc_of_dqm (hLANst : LANExpansionStatement 𝒳) {Pn : ℕ 
     (hdqm : DifferentiableInQuadraticMean P Pn h)
     {𝓕 : Set (𝒳 → ℝ)} (hD : IsDonsker P 𝓕) (hFm : ∀ f ∈ 𝓕, Measurable f)
     (hF2 : ∀ f ∈ 𝓕, MemLp f 2 P) {M : ℝ} (hM : ∀ f ∈ 𝓕, |∫ x, f x ∂P| ≤ M) :
-    ∃ hB : IsPointwiseCentredBounded P 𝓕, ∃ ν : Measure (LInf 𝓕), IsProbabilityMeasure ν ∧
+    ∃ hB : IsPointwiseCenteredBounded P 𝓕, ∃ ν : Measure (LInf 𝓕), IsProbabilityMeasure ν ∧
       (∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf 𝓕), IsCompact K ∧ ENNReal.ofReal (1 - ε) ≤ ν K) ∧
       WeakConv (fun _ : ℕ => canonLaw P) (fun n ω => empProcLInfOf P hB (seqTake n ω)) atTop ν ∧
       ∃ cv : LInf 𝓕, (∀ f : 𝓕, cv f = ∫ x, (f : 𝒳 → ℝ) x * h x ∂P) ∧
@@ -1098,7 +1098,7 @@ and `Pg = 0` (score `h = g`), `Pₙⁿ ◁▷ Pⁿ` and under `Pₙⁿ` the empi
 `ℓ^∞` to `𝔾 + P(·g)`. -/
 theorem weakConv_empProc_linPath_ratHalfLine (P : Measure ℝ) [IsProbabilityMeasure P]
     {g : ℝ → ℝ} (hgm : Measurable g) (hg1 : ∀ x, |g x| ≤ 1) (hg0 : ∫ x, g x ∂P = 0) :
-    ∃ hB : IsPointwiseCentredBounded P ratHalfLineClass,
+    ∃ hB : IsPointwiseCenteredBounded P ratHalfLineClass,
     ∃ ν : Measure (LInf ratHalfLineClass), IsProbabilityMeasure ν ∧
       (∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf ratHalfLineClass), IsCompact K ∧
         ENNReal.ofReal (1 - ε) ≤ ν K) ∧

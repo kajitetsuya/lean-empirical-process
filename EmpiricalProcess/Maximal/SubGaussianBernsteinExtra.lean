@@ -18,8 +18,8 @@ van der Vaart and Wellner (2023), §2.2.3–2.2.4, pp. 152–153. This file comp
 
 * `exists_lintegral_iSup_le_sqrtLog`: **Corollary 2.2.9**, first display, with `√(log D(ε, d))`,
   derived from the `log(1 + D)` form `exists_lintegral_iSup_le_of_isSubGaussianProcess`.
-* `exists_subGaussian_corollary`: both displays of Corollary 2.2.9 with one constant, the second
-  being `E sup_t |X_t| ≤ E|X_{t₀}| + K ∫₀^∞ √(log D(ε, d)) dε`.
+* `exists_subGaussian_modulus_and_sup_le`: both displays of Corollary 2.2.9 with one constant, the
+  second being `E sup_t |X_t| ≤ E|X_{t₀}| + K ∫₀^∞ √(log D(ε, d)) dε`.
 * `moment_condition_of_lintegral_exp`, `lintegral_exp_le_of_moment_condition`: the remark after
   Lemma 2.2.10 (pp. 152–153), the exponential-moment form of the moment condition and its
   converse with `M ↦ 2M`, `v ↦ 2v`.
@@ -673,7 +673,7 @@ separable sub-Gaussian process,
 The second display follows from the first with `δ` above the diameter, through
 `|X_t| ≤ |X_{t₀}| + |X_t − X_{t₀}|`; when the diameter is infinite, `D(ε, d) ≥ 2` for every `ε`
 and the right side is infinite. Both expectations are lower integrals. -/
-theorem exists_subGaussian_corollary :
+theorem exists_subGaussian_modulus_and_sup_le :
     ∃ K : ℝ≥0, ∀ {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
       {T : Type*} [PseudoEMetricSpace T] (X : T → Ω → ℝ), (∀ t, AEMeasurable (X t) μ) →
       IsSubGaussianProcess X μ → ∀ D : Set T, D.Countable →

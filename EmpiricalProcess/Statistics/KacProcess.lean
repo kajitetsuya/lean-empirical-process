@@ -57,7 +57,7 @@ arbitrary sets; sup-norms are taken in `[0, ∞]`, so no measurability of suprem
 * As in `Statistics/Poissonization.lean`, the Donsker property enters the rate through the mean
   bound `E*‖S_m‖ ≤ C √m` (hypothesis `hC`), which the book obtains from Lemma 2.3.11
   (p. 178). For `IsDonskerL2` classes it is derived
-  (`IsDonskerL2.exists_piSumOuterMean_centred_le`) under two assumptions: the class is pointwise
+  (`IsDonskerL2.exists_piSumOuterMean_centered_le`) under two assumptions: the class is pointwise
   measurable, and it has an integrable envelope with `t² P(G > t) → 0`. The book obtains this
   envelope condition from the Donsker property (Corollary 2.3.13, p. 179); so does
   `IsDonskerL2.exists_envelope_tendsto_sq_mul_measure_lt`.
@@ -313,11 +313,11 @@ theorem measure_lt_randomEmpProc_sub_le (h𝓕 : ∀ f ∈ 𝓕, Integrable f P)
             (Real.sqrt n)⁻¹ * ∑ i ∈ range n, ((f : 𝒳 → ℝ) (p.1 i) - ∫ z, (f : 𝒳 → ℝ) z ∂P)‖ₑ} ≤
       ENNReal.ofReal (1 / M ^ 2) + ENNReal.ofReal (C * Real.sqrt M / K) +
         ENNReal.ofReal (C / K) :=
-  measure_lt_randomNormalizedSum_sub_le P _ (integrable_centred_of_mem P h𝓕)
-    (integral_centred_of_mem P h𝓕) hC0 hC hn hM hK
+  measure_lt_randomNormalizedSum_sub_le P _ (integrable_centered_of_mem P h𝓕)
+    (integral_centered_of_mem P h𝓕) hC0 hC hn hM hK
 
 /-- **Theorem 3.6.6, rate statement, for `IsDonskerL2` classes** (p. 491): under the hypotheses
-of `IsDonskerL2.exists_piSumOuterMean_centred_le` (a pointwise measurable `L₂(P)`-Donsker class
+of `IsDonskerL2.exists_piSumOuterMean_centered_le` (a pointwise measurable `L₂(P)`-Donsker class
 with an integrable envelope `G`, `t² P(G > t) → 0`), there is `C ≥ 0` such that for all `n ≥ 1`
 and `M, K > 0`, `P*(‖𝔾_{Nₙ} − 𝔾ₙ‖_𝓕 > 2K n^{−1/4}) ≤ M⁻² + C √M / K + C / K`. -/
 theorem IsDonskerL2.exists_measure_lt_randomEmpProc_sub_le (hD : IsDonskerL2 P 𝓕)
@@ -333,7 +333,7 @@ theorem IsDonskerL2.exists_measure_lt_randomEmpProc_sub_le (hD : IsDonskerL2 P �
             (Real.sqrt n)⁻¹ * ∑ i ∈ range n, ((f : 𝒳 → ℝ) (p.1 i) - ∫ z, (f : 𝒳 → ℝ) z ∂P)‖ₑ} ≤
       ENNReal.ofReal (1 / M ^ 2) + ENNReal.ofReal (C * Real.sqrt M / K) +
         ENNReal.ofReal (C / K) := by
-  obtain ⟨C, hC0, hC⟩ := hD.exists_piSumOuterMean_centred_le hpm hGi hG hGt
+  obtain ⟨C, hC0, hC⟩ := hD.exists_piSumOuterMean_centered_le hpm hGi hG hGt
   have hi : ∀ f ∈ 𝓕, Integrable f P := fun f hf =>
     hGi.mono' (hpm.1 f hf).aestronglyMeasurable
       (Eventually.of_forall fun z => by rw [Real.norm_eq_abs]; exact hG f hf z)
@@ -356,7 +356,7 @@ theorem exists_measure_lt_randomEmpProc_sub_le_of_vcSubgraph (h𝓕c : 𝓕.Coun
       ENNReal.ofReal (1 / M ^ 2) + ENNReal.ofReal (C * Real.sqrt M / K) +
         ENNReal.ofReal (C / K) := by
   obtain ⟨C, hC0, hC⟩ :=
-    exists_piSumOuterMean_centred_le_of_vcSubgraph P h𝓕c h𝓕m hVC hFm hF0 hF hF2
+    exists_piSumOuterMean_centered_le_of_vcSubgraph P h𝓕c h𝓕m hVC hFm hF0 hF hF2
   have h𝓕i : ∀ f ∈ 𝓕, Integrable f P := fun f hf =>
     (hF2.integrable one_le_two).mono' (h𝓕m f hf).aestronglyMeasurable
       (Eventually.of_forall fun z => by rw [Real.norm_eq_abs]; exact hF f hf z)
@@ -537,7 +537,7 @@ theorem meanLInfOf_apply (hP : BddAbove (range fun f : 𝓕 => |∫ z, (f : 𝒳
 `𝐙ₙ(f) = n^{−1/2}(𝐍ₙ f − n P f) = n^{−1/2}(∑_{i<k} f(ωᵢ) − n Pf)` at the sample `ω` and the
 sample size `k` (in the book `k = Nₙ ~ Po(n)`), under pointwise finiteness and `‖P‖_𝓕 < ∞`
 (the condition on p. 490 for bounded sample paths). -/
-noncomputable def kacProcLInf (hB : IsPointwiseCentredBounded P 𝓕)
+noncomputable def kacProcLInf (hB : IsPointwiseCenteredBounded P 𝓕)
     (hP : BddAbove (range fun f : 𝓕 => |∫ z, (f : 𝒳 → ℝ) z ∂P|)) (n k : ℕ) (ω : ℕ → 𝒳) :
     LInf 𝓕 :=
   ⟨fun f => (Real.sqrt n)⁻¹ * (∑ i ∈ range k, (f : 𝒳 → ℝ) (ω i) - n * ∫ z, (f : 𝒳 → ℝ) z ∂P),
@@ -560,7 +560,7 @@ noncomputable def kacProcLInf (hB : IsPointwiseCentredBounded P 𝓕)
       exact mul_le_mul_of_nonneg_left (hP.choose_spec (mem_range_self f)) (abs_nonneg _)⟩⟩
 
 @[simp]
-theorem kacProcLInf_apply (hB : IsPointwiseCentredBounded P 𝓕)
+theorem kacProcLInf_apply (hB : IsPointwiseCenteredBounded P 𝓕)
     (hP : BddAbove (range fun f : 𝓕 => |∫ z, (f : 𝒳 → ℝ) z ∂P|)) (n k : ℕ) (ω : ℕ → 𝒳)
     (f : 𝓕) :
     kacProcLInf P hB hP n k ω f =
@@ -570,7 +570,7 @@ theorem kacProcLInf_apply (hB : IsPointwiseCentredBounded P 𝓕)
 /-- The Kac decomposition `𝐙ₙ = 𝔾ₙ + n^{−1/2}(Nₙ − n) P + n^{−1/2}(S_{Nₙ} − Sₙ)`, a
 rearrangement of the representation on p. 490, evaluated at `f`; here the remainder is
 written as `(𝔾ₙ + n^{−1/2}(k − n)P − 𝐙ₙ)(f)`. -/
-theorem empProcLInfOf_add_sub_kacProcLInf_apply (hB : IsPointwiseCentredBounded P 𝓕)
+theorem empProcLInfOf_add_sub_kacProcLInf_apply (hB : IsPointwiseCenteredBounded P 𝓕)
     (hP : BddAbove (range fun f : 𝓕 => |∫ z, (f : 𝒳 → ℝ) z ∂P|)) (n k : ℕ) (ω : ℕ → 𝒳)
     (f : 𝓕) :
     (empProcLInfOf P hB (fun i : Fin n => canonSample i ω) +
@@ -598,7 +598,7 @@ marginals are those of `𝔾 + ξ P` for independent `𝔾 ∼ ν` and `ξ ∼ N
 `ξ (Pf₁, …, Pf_k)`. The mean bound is the form in which the Donsker property enters (the book
 uses Lemma 2.3.11 for it; see `IsDonskerL2.kac_weakConv` for a class where it is derived). -/
 theorem exists_weakConv_kacProcLInf [Nonempty 𝓕] (hFm : ∀ f ∈ 𝓕, Measurable f)
-    (hi : ∀ f ∈ 𝓕, Integrable f P) (hB : IsPointwiseCentredBounded P 𝓕)
+    (hi : ∀ f ∈ 𝓕, Integrable f P) (hB : IsPointwiseCenteredBounded P 𝓕)
     (hP : BddAbove (range fun f : 𝓕 => |∫ z, (f : 𝒳 → ℝ) z ∂P|))
     {ν : Measure (LInf 𝓕)} [IsProbabilityMeasure ν]
     (ht : ∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf 𝓕), IsCompact K ∧ ENNReal.ofReal (1 - ε) ≤ ν K)
@@ -675,7 +675,7 @@ theorem IsDonskerL2.kac_weakConv [Nonempty 𝓕] (hD : IsDonskerL2 P 𝓕)
     (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z)
     (hGt : Tendsto (fun t : ℝ≥0 => (t : ℝ≥0∞) ^ 2 * P {z | (t : ℝ≥0∞) < ENNReal.ofReal (G z)})
       atTop (𝓝 0)) :
-    ∃ (hB : IsPointwiseCentredBounded P 𝓕)
+    ∃ (hB : IsPointwiseCenteredBounded P 𝓕)
       (hP : BddAbove (range fun f : 𝓕 => |∫ z, (f : 𝒳 → ℝ) z ∂P|))
       (ν ν' : Measure (LInf 𝓕)),
       WeakConv (fun _ : ℕ => canonLaw P)
@@ -700,7 +700,7 @@ theorem IsDonskerL2.kac_weakConv [Nonempty 𝓕] (hD : IsDonskerL2 P 𝓕)
     rw [← Real.norm_eq_abs]
     exact norm_integral_le_of_norm_le hGi (Eventually.of_forall fun z => by
       rw [Real.norm_eq_abs]; exact hG f f.2 z)
-  obtain ⟨C, hC0, hC⟩ := hD.exists_piSumOuterMean_centred_le hpm hGi hG hGt
+  obtain ⟨C, hC0, hC⟩ := hD.exists_piSumOuterMean_centered_le hpm hGi hG hGt
   obtain ⟨hB, ν, hν, ht, hw⟩ := hD.isDonsker hFm hGi hG
   obtain ⟨ν', hν', htν', hw', hmarg⟩ :=
     exists_weakConv_kacProcLInf P hFm hi hB hP ht hw hC0 hC
@@ -736,7 +736,7 @@ example (P : Measure ℝ) [IsProbabilityMeasure P] :
 `{1_{[t, ∞)} : t ∈ ℝ}` (an uncountable class) under any law on `ℝ`: they form a `P`-Kac class. -/
 example (P : Measure ℝ) [IsProbabilityMeasure P] :
     haveI : Nonempty realHalfLineClass := ⟨⟨_, 0, rfl⟩⟩
-    ∃ (hB : IsPointwiseCentredBounded P realHalfLineClass)
+    ∃ (hB : IsPointwiseCenteredBounded P realHalfLineClass)
       (hP : BddAbove (range fun f : realHalfLineClass => |∫ z, (f : ℝ → ℝ) z ∂P|))
       (ν ν' : Measure (LInf realHalfLineClass)),
       WeakConv (fun _ : ℕ => canonLaw P)

@@ -2,9 +2,9 @@
 Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
-import EmpiricalProcess.Statistics.LocalPowerProblems
+import EmpiricalProcess.Statistics.LocalPowerExamples
 import EmpiricalProcess.Statistics.IndependenceCriticalValuesGaussian
-import EmpiricalProcess.Bootstrap.DonskerBookConverse
+import EmpiricalProcess.Bootstrap.DonskerFiniteEnvelopeConverse
 
 /-!
 # Local power of the tests of independence under contiguous alternatives
@@ -16,7 +16,7 @@ independence of §3.9 (pp. 513-517). This file does so for the objects of §3.9.
 The null hypothesis is `H = P × Q` on `𝒳 × 𝒴`. The alternatives are laws `Hₙ` on `𝒳 × 𝒴`
 that are differentiable in quadratic mean at `P × Q` with score `h` (condition (3.11.10),
 p. 554). The test statistic is `Kₙ = √n ‖ℍₙ − ℙₙ × ℚₙ‖_{𝓕×𝓖}` (p. 513). The independence process
-`ℤₙ = indepProc` is centred at the null law, and for every sample and integrable `f`, `g`,
+`ℤₙ = indepProc` is centered at the null law, and for every sample and integrable `f`, `g`,
 `ℤₙ(f, g) = √n (ℍₙ(f × g) − ℙₙ f ℚₙ g)` (`indepProc_prod_apply`), so that `‖ℤₙ‖_{𝓕×𝓖} = Kₙ`
 is a function of the sample alone; its law under `Hₙⁿ` gives the power.
 
@@ -41,11 +41,11 @@ is a function of the sample alone; its law under `Hₙⁿ` gives the power.
 
 ## Relation to the book
 
-The book writes `Kₙ = ‖ℤₙ + √n(H − P × Q)‖_{𝓕×𝓖}` with `ℤₙ` centred at the true law `H`
-(pp. 513-514). Here the true law `Hₙ` changes with `n`, so `ℤₙ` is centred at the null law and
+The book writes `Kₙ = ‖ℤₙ + √n(H − P × Q)‖_{𝓕×𝓖}` with `ℤₙ` centered at the true law `H`
+(pp. 513-514). Here the true law `Hₙ` changes with `n`, so `ℤₙ` is centered at the null law and
 the drift `√n(Hₙ − P × Q)` enters through the limit `Δ`, by Le Cam's third lemma
-(Theorem 3.11.12 with the class of centred products). The class hypotheses are those of the
-library's form of Theorem 3.9.1 (`weakConv_indepProc`): the class of centred products and the
+(Theorem 3.11.12 with the class of centered products). The class hypotheses are those of the
+library's form of Theorem 3.9.1 (`weakConv_indepProc`): the class of centered products and the
 classes `{f ∘ π₁}` and `{g ∘ π₂}` are `P × Q`-Donsker, with measurable square-integrable
 members. The book (Theorem 3.9.1, p. 514) assumes instead that `𝓕 × 𝓖`, `𝓕` and `𝓖` are
 `H`-Donsker with `‖P‖_𝓕 < ∞` and `‖Q‖_𝓖 < ∞`.
@@ -53,7 +53,7 @@ members. The book (Theorem 3.9.1, p. 514) assumes instead that `𝓕 × 𝓖`, `
 For the bootstrap test, the bootstrap process `Zb` may be any process indexed by any set `T`
 (in particular `Ẑₙ` on `𝓕 × 𝓖`, as in `ae_weakConv_indepBootZ`). The hypotheses are the
 conclusion `hZ` of Theorem 3.9.3 (`ae_weakConv_indepBootZ`) with a tight limit `νb` whose
-marginals are centred normal, and the requirement that the bootstrap critical value be an almost
+marginals are centered normal, and the requirement that the bootstrap critical value be an almost
 everywhere measurable function `C n` of the first `n` observations. The bootstrap limit `νb` is
 not identified with the null limit `ℤ_{P×Q}` in the statement. When `T = 𝓕 × 𝓖` and `νb` is the
 law of `ℤ_{P×Q}` (Theorem 3.9.3), the limiting size is `α`.
@@ -83,10 +83,10 @@ section Helpers
 variable {𝒳 𝒴 : Type*} [MeasurableSpace 𝒳] [MeasurableSpace 𝒴] {P : Measure 𝒳} {Q : Measure 𝒴}
   [IsProbabilityMeasure P] [IsProbabilityMeasure Q]
 
-/-- Under `H = P × Q` the centred product `(f − Pf) × (g − Qg)` has mean zero. No integrability
+/-- Under `H = P × Q` the centered product `(f − Pf) × (g − Qg)` has mean zero. No integrability
 is needed (the Bochner integral of a non-integrable function is `0`). -/
-theorem integral_centredProd_prod (f : 𝒳 → ℝ) (g : 𝒴 → ℝ) :
-    ∫ z, centredProd (P.prod Q) f g z ∂P.prod Q = 0 := by
+theorem integral_centeredProd_prod (f : 𝒳 → ℝ) (g : 𝒴 → ℝ) :
+    ∫ z, centeredProd (P.prod Q) f g z ∂P.prod Q = 0 := by
   have hP : ∫ x, (f x - ∫ w, f w.1 ∂P.prod Q) ∂P = 0 := by
     rw [integral_fst_prod P Q f]
     by_cases hf : Integrable f P
@@ -96,33 +96,33 @@ theorem integral_centredProd_prod (f : 𝒳 → ℝ) (g : 𝒴 → ℝ) :
         (ae_of_all _ fun x => sub_add_cancel _ _)
   have := integral_prod_mul (μ := P) (ν := Q) (fun x => f x - ∫ w, f w.1 ∂P.prod Q)
     (fun y => g y - ∫ w, g w.2 ∂P.prod Q)
-  simp only [centredProd]
+  simp only [centeredProd]
   rw [this, hP, zero_mul]
 
-/-- The centred product of measurable functions is measurable. -/
-theorem measurable_centredProd {H : Measure (𝒳 × 𝒴)} {f : 𝒳 → ℝ} {g : 𝒴 → ℝ}
-    (hf : Measurable f) (hg : Measurable g) : Measurable (centredProd H f g) :=
+/-- The centered product of measurable functions is measurable. -/
+theorem measurable_centeredProd {H : Measure (𝒳 × 𝒴)} {f : 𝒳 → ℝ} {g : 𝒴 → ℝ}
+    (hf : Measurable f) (hg : Measurable g) : Measurable (centeredProd H f g) :=
   ((hf.sub_const _).comp measurable_fst).mul ((hg.sub_const _).comp measurable_snd)
 
-/-- The centred product of square-integrable `f` and `g` is square integrable under `P × Q`. -/
-theorem memLp_centredProd_prod {f : 𝒳 → ℝ} {g : 𝒴 → ℝ} (hf : Measurable f) (hg : Measurable g)
-    (hf2 : MemLp f 2 P) (hg2 : MemLp g 2 Q) : MemLp (centredProd (P.prod Q) f g) 2 (P.prod Q) := by
+/-- The centered product of square-integrable `f` and `g` is square integrable under `P × Q`. -/
+theorem memLp_centeredProd_prod {f : 𝒳 → ℝ} {g : 𝒴 → ℝ} (hf : Measurable f) (hg : Measurable g)
+    (hf2 : MemLp f 2 P) (hg2 : MemLp g 2 Q) : MemLp (centeredProd (P.prod Q) f g) 2 (P.prod Q) := by
   have hP : MemLp (fun x => f x - ∫ w, f w.1 ∂P.prod Q) 2 P := hf2.sub (memLp_const _)
   have hQ' : MemLp (fun y => g y - ∫ w, g w.2 ∂P.prod Q) 2 Q := hg2.sub (memLp_const _)
   refine (memLp_two_iff_integrable_sq
-    (measurable_centredProd hf hg).aestronglyMeasurable).2 ?_
+    (measurable_centeredProd hf hg).aestronglyMeasurable).2 ?_
   refine (hP.integrable_sq.mul_prod hQ'.integrable_sq).congr (Eventually.of_forall fun z => ?_)
-  simp only [centredProd]
+  simp only [centeredProd]
   ring
 
 /-- **The independence process under the null law is the statistic of §3.9** (p. 513): with
-`ℤₙ` centred at `H = P × Q`, for every sample `y` and integrable `f`, `g`,
+`ℤₙ` centered at `H = P × Q`, for every sample `y` and integrable `f`, `g`,
 `ℤₙ(f, g) = √n (ℍₙ(f × g) − ℙₙ f ℚₙ g)`, so that `‖ℤₙ‖_{𝓕×𝓖} = Kₙ`. The sample need not come
 from `P × Q`. -/
 theorem indepProc_prod_apply {𝓕 : Set (𝒳 → ℝ)} {𝓖 : Set (𝒴 → ℝ)}
-    (hBC : IsPointwiseCentredBounded (P.prod Q) (centredProdClass (P.prod Q) 𝓕 𝓖))
-    (hBA : IsPointwiseCentredBounded (P.prod Q) (liftFstClass (𝒴 := 𝒴) 𝓕))
-    (hBB : IsPointwiseCentredBounded (P.prod Q) (liftSndClass (𝒳 := 𝒳) 𝓖)) {n : ℕ}
+    (hBC : IsPointwiseCenteredBounded (P.prod Q) (centeredProdClass (P.prod Q) 𝓕 𝓖))
+    (hBA : IsPointwiseCenteredBounded (P.prod Q) (liftFstClass (𝒴 := 𝒴) 𝓕))
+    (hBB : IsPointwiseCenteredBounded (P.prod Q) (liftSndClass (𝒳 := 𝒳) 𝓖)) {n : ℕ}
     (y : Fin n → 𝒳 × 𝒴) (p : 𝓕 × 𝓖) (hf : Integrable (p.1 : 𝒳 → ℝ) P)
     (hg : Integrable (p.2 : 𝒴 → ℝ) Q) :
     indepProc hBC hBA hBB y p = Real.sqrt n *
@@ -135,15 +135,15 @@ theorem indepProc_prod_apply {𝓕 : Set (𝒳 → ℝ)} {𝓖 : Set (𝒴 → �
   rw [indepProc_apply hBC hBA hBB y p hf' hg' (hf.mul_prod hg), integral_prod_mul,
     integral_fst_prod, integral_snd_prod, sub_self, sub_zero]
 
-/-- Under `P × Q` the variance of the centred product `(f − Pf) × (g − Qg)` is
+/-- Under `P × Q` the variance of the centered product `(f − Pf) × (g − Qg)` is
 `Var_P f · Var_Q g`. -/
-theorem variance_centredProd_prod {f : 𝒳 → ℝ} {g : 𝒴 → ℝ} (hf : Measurable f)
+theorem variance_centeredProd_prod {f : 𝒳 → ℝ} {g : 𝒴 → ℝ} (hf : Measurable f)
     (hg : Measurable g) :
-    Var[centredProd (P.prod Q) f g; P.prod Q] = Var[f; P] * Var[g; Q] := by
-  rw [variance_of_integral_eq_zero (measurable_centredProd hf hg).aemeasurable
-    (integral_centredProd_prod f g), variance_eq_integral hf.aemeasurable,
+    Var[centeredProd (P.prod Q) f g; P.prod Q] = Var[f; P] * Var[g; Q] := by
+  rw [variance_of_integral_eq_zero (measurable_centeredProd hf hg).aemeasurable
+    (integral_centeredProd_prod f g), variance_eq_integral hf.aemeasurable,
     variance_eq_integral hg.aemeasurable]
-  have := integral_centredProd_mul_centredProd_prod P Q f f g g
+  have := integral_centeredProd_mul_centeredProd_prod P Q f f g g
   simp only [← sq] at this
   exact this
 
@@ -155,21 +155,21 @@ variable {𝒳 𝒴 : Type*} [MeasurableSpace 𝒳] [MeasurableSpace 𝒴] {H : 
   {𝓕 : Set (𝒳 → ℝ)} {𝓖 : Set (𝒴 → ℝ)}
 
 /-- The independence process converges weakly along any sequence of laws of the samples under
-which the empirical process of the centred products converges and the correction term
+which the empirical process of the centered products converges and the correction term
 `n^{-1/2} 𝔾ₙ(f ∘ π₁) 𝔾ₙ(g ∘ π₂)` tends to zero in outer probability. -/
 private theorem weakConv_indepProc_of_main
-    {hBC : IsPointwiseCentredBounded H (centredProdClass H 𝓕 𝓖)}
-    {hBA : IsPointwiseCentredBounded H (liftFstClass (𝒴 := 𝒴) 𝓕)}
-    {hBB : IsPointwiseCentredBounded H (liftSndClass (𝒳 := 𝒳) 𝓖)}
+    {hBC : IsPointwiseCenteredBounded H (centeredProdClass H 𝓕 𝓖)}
+    {hBA : IsPointwiseCenteredBounded H (liftFstClass (𝒴 := 𝒴) 𝓕)}
+    {hBB : IsPointwiseCenteredBounded H (liftSndClass (𝒳 := 𝒳) 𝓖)}
     {μ : ∀ n : ℕ, Measure (Fin n → 𝒳 × 𝒴)} [∀ n, IsProbabilityMeasure (μ n)]
-    {L : Measure (LInf (centredProdClass H 𝓕 𝓖))} [IsProbabilityMeasure L]
+    {L : Measure (LInf (centeredProdClass H 𝓕 𝓖))} [IsProbabilityMeasure L]
     (hM : WeakConv μ (fun _ y => empProcLInfOf H hBC y) atTop L)
     (hR : ∀ ε : ℝ, 0 < ε → Tendsto (fun n => μ n {y : Fin n → 𝒳 × 𝒴 | ε < (Real.sqrt n)⁻¹ *
       (‖empProcLInfOf H hBA y‖ * ‖empProcLInfOf H hBB y‖)}) atTop (𝓝 0)) :
     WeakConv μ (fun _ y => indepProc hBC hBA hBB y) atTop
-      (L.map (lInfPrecomp (centredProdIndex H 𝓕 𝓖))) := by
-  have hW := hM.map (continuous_lInfPrecomp (centredProdIndex H 𝓕 𝓖))
-  have : IsProbabilityMeasure (L.map (lInfPrecomp (centredProdIndex H 𝓕 𝓖))) :=
+      (L.map (lInfPrecomp (centeredProdIndex H 𝓕 𝓖))) := by
+  have hW := hM.map (continuous_lInfPrecomp (centeredProdIndex H 𝓕 𝓖))
+  have : IsProbabilityMeasure (L.map (lInfPrecomp (centeredProdIndex H 𝓕 𝓖))) :=
     (Measure.isProbabilityMeasure_map_iff
       (continuous_lInfPrecomp _).measurable.aemeasurable).2 inferInstance
   have hW' := weakConv_add_const (c := (0 : LInf (𝓕 × 𝓖))) hW
@@ -194,51 +194,51 @@ variable {𝒳 𝒴 : Type*} [MeasurableSpace 𝒳] [MeasurableSpace 𝒴] {P : 
   {Hn : ℕ → Measure (𝒳 × 𝒴)} [∀ n, IsProbabilityMeasure (Hn n)] {h : 𝒳 × 𝒴 → ℝ}
 
 omit [IsProbabilityMeasure P] [IsProbabilityMeasure Q] in
-private theorem measurable_of_mem_centredProdClass (hFm : ∀ f ∈ 𝓕, Measurable f)
-    (hGm : ∀ g ∈ 𝓖, Measurable g) : ∀ ψ ∈ centredProdClass (P.prod Q) 𝓕 𝓖, Measurable ψ := by
+private theorem measurable_of_mem_centeredProdClass (hFm : ∀ f ∈ 𝓕, Measurable f)
+    (hGm : ∀ g ∈ 𝓖, Measurable g) : ∀ ψ ∈ centeredProdClass (P.prod Q) 𝓕 𝓖, Measurable ψ := by
   rintro _ ⟨f, hf, g, hg, rfl⟩
-  exact measurable_centredProd (hFm f hf) (hGm g hg)
+  exact measurable_centeredProd (hFm f hf) (hGm g hg)
 
-private theorem memLp_of_mem_centredProdClass (hFm : ∀ f ∈ 𝓕, Measurable f)
+private theorem memLp_of_mem_centeredProdClass (hFm : ∀ f ∈ 𝓕, Measurable f)
     (hGm : ∀ g ∈ 𝓖, Measurable g) (hF2 : ∀ f ∈ 𝓕, MemLp f 2 P) (hG2 : ∀ g ∈ 𝓖, MemLp g 2 Q) :
-    ∀ ψ ∈ centredProdClass (P.prod Q) 𝓕 𝓖, MemLp ψ 2 (P.prod Q) := by
+    ∀ ψ ∈ centeredProdClass (P.prod Q) 𝓕 𝓖, MemLp ψ 2 (P.prod Q) := by
   rintro _ ⟨f, hf, g, hg, rfl⟩
-  exact memLp_centredProd_prod (hFm f hf) (hGm g hg) (hF2 f hf) (hG2 g hg)
+  exact memLp_centeredProd_prod (hFm f hf) (hGm g hg) (hF2 f hf) (hG2 g hg)
 
 /-- The common core of the local-power results: the null limit `ν` of the empirical process of
-the centred products, the shift `cv`, and the null and alternative limits of `ℤₙ`. -/
+the centered products, the shift `cv`, and the null and alternative limits of `ℤₙ`. -/
 private theorem indepProc_core (hhm : Measurable h)
     (hdqm : DifferentiableInQuadraticMean (P.prod Q) Hn h)
-    (hC : IsDonsker (P.prod Q) (centredProdClass (P.prod Q) 𝓕 𝓖))
+    (hC : IsDonsker (P.prod Q) (centeredProdClass (P.prod Q) 𝓕 𝓖))
     (hA : IsDonsker (P.prod Q) (liftFstClass (𝒴 := 𝒴) 𝓕))
     (hB : IsDonsker (P.prod Q) (liftSndClass (𝒳 := 𝒳) 𝓖))
-    (hBC : IsPointwiseCentredBounded (P.prod Q) (centredProdClass (P.prod Q) 𝓕 𝓖))
-    (hBA : IsPointwiseCentredBounded (P.prod Q) (liftFstClass (𝒴 := 𝒴) 𝓕))
-    (hBB : IsPointwiseCentredBounded (P.prod Q) (liftSndClass (𝒳 := 𝒳) 𝓖))
+    (hBC : IsPointwiseCenteredBounded (P.prod Q) (centeredProdClass (P.prod Q) 𝓕 𝓖))
+    (hBA : IsPointwiseCenteredBounded (P.prod Q) (liftFstClass (𝒴 := 𝒴) 𝓕))
+    (hBB : IsPointwiseCenteredBounded (P.prod Q) (liftSndClass (𝒳 := 𝒳) 𝓖))
     (hFm : ∀ f ∈ 𝓕, Measurable f) (hGm : ∀ g ∈ 𝓖, Measurable g)
     (hF2 : ∀ f ∈ 𝓕, MemLp f 2 P) (hG2 : ∀ g ∈ 𝓖, MemLp g 2 Q) :
-    ∃ ν : Measure (LInf (centredProdClass (P.prod Q) 𝓕 𝓖)), IsProbabilityMeasure ν ∧
-      (∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf (centredProdClass (P.prod Q) 𝓕 𝓖)), IsCompact K ∧
+    ∃ ν : Measure (LInf (centeredProdClass (P.prod Q) 𝓕 𝓖)), IsProbabilityMeasure ν ∧
+      (∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf (centeredProdClass (P.prod Q) 𝓕 𝓖)), IsCompact K ∧
         ENNReal.ofReal (1 - ε) ≤ ν K) ∧
       WeakConv (fun _ : ℕ => canonLaw (P.prod Q))
         (fun n ω => empProcLInfOf (P.prod Q) hBC (seqTake n ω)) atTop ν ∧
-      ∃ cv : LInf (centredProdClass (P.prod Q) 𝓕 𝓖),
-        (∀ φ : centredProdClass (P.prod Q) 𝓕 𝓖, cv φ = ∫ z, (φ : 𝒳 × 𝒴 → ℝ) z * h z ∂P.prod Q) ∧
+      ∃ cv : LInf (centeredProdClass (P.prod Q) 𝓕 𝓖),
+        (∀ φ : centeredProdClass (P.prod Q) 𝓕 𝓖, cv φ = ∫ z, (φ : 𝒳 × 𝒴 → ℝ) z * h z ∂P.prod Q) ∧
       MutuallyContiguous (fun n => Measure.pi fun _ : Fin n => Hn n)
         (fun n => Measure.pi fun _ : Fin n => P.prod Q) atTop ∧
       WeakConv (fun n => Measure.pi fun _ : Fin n => P.prod Q)
         (fun _ y => indepProc hBC hBA hBB y) atTop
-        (ν.map (lInfPrecomp (centredProdIndex (P.prod Q) 𝓕 𝓖))) ∧
+        (ν.map (lInfPrecomp (centeredProdIndex (P.prod Q) 𝓕 𝓖))) ∧
       WeakConv (fun n => Measure.pi fun _ : Fin n => Hn n)
         (fun _ y => indepProc hBC hBA hBB y) atTop
-        ((ν.map (lInfPrecomp (centredProdIndex (P.prod Q) 𝓕 𝓖))).map
-          (· + lInfPrecomp (centredProdIndex (P.prod Q) 𝓕 𝓖) cv)) := by
-  set φ := centredProdIndex (P.prod Q) 𝓕 𝓖 with hφ
-  have hCm := measurable_of_mem_centredProdClass (P := P) (Q := Q) hFm hGm
-  have hC2 := memLp_of_mem_centredProdClass hFm hGm hF2 hG2
-  have hCM : ∀ ψ ∈ centredProdClass (P.prod Q) 𝓕 𝓖, |∫ z, ψ z ∂P.prod Q| ≤ 0 := by
+        ((ν.map (lInfPrecomp (centeredProdIndex (P.prod Q) 𝓕 𝓖))).map
+          (· + lInfPrecomp (centeredProdIndex (P.prod Q) 𝓕 𝓖) cv)) := by
+  set φ := centeredProdIndex (P.prod Q) 𝓕 𝓖 with hφ
+  have hCm := measurable_of_mem_centeredProdClass (P := P) (Q := Q) hFm hGm
+  have hC2 := memLp_of_mem_centeredProdClass hFm hGm hF2 hG2
+  have hCM : ∀ ψ ∈ centeredProdClass (P.prod Q) 𝓕 𝓖, |∫ z, ψ z ∂P.prod Q| ≤ 0 := by
     rintro _ ⟨f, hf, g, hg, rfl⟩
-    rw [integral_centredProd_prod, abs_zero]
+    rw [integral_centeredProd_prod, abs_zero]
   obtain ⟨hB0, ν, hν, htν, hnull, cv, hcv, hmc, halt⟩ :=
     weakConv_empProc_of_differentiableInQuadraticMean hhm hdqm hC hCm hC2 hCM
   have := hν
@@ -267,7 +267,7 @@ private theorem indepProc_core (hhm : Measurable h)
       (fun _ y => empProcLInfOf (P.prod Q) hBC y) atTop ν :=
     (weakConv_canonLaw_seqTake_iff (P.prod Q)
       (X := fun _ y => empProcLInfOf (P.prod Q) hBC y)).1 hnull
-  have hadd : ∀ c : LInf (centredProdClass (P.prod Q) 𝓕 𝓖), Continuous (· + c) :=
+  have hadd : ∀ c : LInf (centeredProdClass (P.prod Q) 𝓕 𝓖), Continuous (· + c) :=
     fun c => continuous_id.add continuous_const
   have hadd' : ∀ c : LInf (𝓕 × 𝓖), Continuous (· + c) :=
     fun c => continuous_id.add continuous_const
@@ -285,38 +285,38 @@ private theorem indepProc_core (hhm : Measurable h)
 
 /-- **Problem 3.11.4: the independence process under contiguous alternatives** (Theorem 3.11.12,
 p. 555, applied to §3.9). Let `𝓕`, `𝓖` be classes of measurable square-integrable functions such
-that the centred products `(f − Pf) × (g − Qg)` and the classes `{f ∘ π₁}`, `{g ∘ π₂}` are
+that the centered products `(f − Pf) × (g − Qg)` and the classes `{f ∘ π₁}`, `{g ∘ π₂}` are
 `P × Q`-Donsker (the hypotheses of Theorem 3.9.1), and let the alternatives `Hₙ` be
 differentiable in quadratic mean at `P × Q` with a measurable score `h` ((3.11.10), p. 554).
-Let `ν` be the null limit of the empirical process indexed by the centred products, so that
+Let `ν` be the null limit of the empirical process indexed by the centered products, so that
 `ν ∘ φ⁻¹`, with `φ` the reindexing by `𝓕 × 𝓖`, is the law of `ℤ_{P×Q}`. Then `ℤₙ ⇝ ℤ_{P×Q}`
 under `(P × Q)ⁿ`, the laws `Hₙⁿ` and `(P × Q)ⁿ` are mutually contiguous, and under `Hₙⁿ`,
 `ℤₙ ⇝ ℤ_{P×Q} + Δ` with `Δ(f, g) = (P × Q)[(f − Pf)(g − Qg) h]`. -/
 theorem weakConv_indepProc_of_differentiableInQuadraticMean (hhm : Measurable h)
     (hdqm : DifferentiableInQuadraticMean (P.prod Q) Hn h)
-    (hC : IsDonsker (P.prod Q) (centredProdClass (P.prod Q) 𝓕 𝓖))
+    (hC : IsDonsker (P.prod Q) (centeredProdClass (P.prod Q) 𝓕 𝓖))
     (hA : IsDonsker (P.prod Q) (liftFstClass (𝒴 := 𝒴) 𝓕))
     (hB : IsDonsker (P.prod Q) (liftSndClass (𝒳 := 𝒳) 𝓖))
-    (hBC : IsPointwiseCentredBounded (P.prod Q) (centredProdClass (P.prod Q) 𝓕 𝓖))
-    (hBA : IsPointwiseCentredBounded (P.prod Q) (liftFstClass (𝒴 := 𝒴) 𝓕))
-    (hBB : IsPointwiseCentredBounded (P.prod Q) (liftSndClass (𝒳 := 𝒳) 𝓖))
+    (hBC : IsPointwiseCenteredBounded (P.prod Q) (centeredProdClass (P.prod Q) 𝓕 𝓖))
+    (hBA : IsPointwiseCenteredBounded (P.prod Q) (liftFstClass (𝒴 := 𝒴) 𝓕))
+    (hBB : IsPointwiseCenteredBounded (P.prod Q) (liftSndClass (𝒳 := 𝒳) 𝓖))
     (hFm : ∀ f ∈ 𝓕, Measurable f) (hGm : ∀ g ∈ 𝓖, Measurable g)
     (hF2 : ∀ f ∈ 𝓕, MemLp f 2 P) (hG2 : ∀ g ∈ 𝓖, MemLp g 2 Q) :
-    ∃ ν : Measure (LInf (centredProdClass (P.prod Q) 𝓕 𝓖)), IsProbabilityMeasure ν ∧
-      (∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf (centredProdClass (P.prod Q) 𝓕 𝓖)), IsCompact K ∧
+    ∃ ν : Measure (LInf (centeredProdClass (P.prod Q) 𝓕 𝓖)), IsProbabilityMeasure ν ∧
+      (∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf (centeredProdClass (P.prod Q) 𝓕 𝓖)), IsCompact K ∧
         ENNReal.ofReal (1 - ε) ≤ ν K) ∧
       WeakConv (fun _ : ℕ => canonLaw (P.prod Q))
         (fun n ω => empProcLInfOf (P.prod Q) hBC (seqTake n ω)) atTop ν ∧
       WeakConv (fun n => Measure.pi fun _ : Fin n => P.prod Q)
         (fun _ y => indepProc hBC hBA hBB y) atTop
-        (ν.map (lInfPrecomp (centredProdIndex (P.prod Q) 𝓕 𝓖))) ∧
+        (ν.map (lInfPrecomp (centeredProdIndex (P.prod Q) 𝓕 𝓖))) ∧
       MutuallyContiguous (fun n => Measure.pi fun _ : Fin n => Hn n)
         (fun n => Measure.pi fun _ : Fin n => P.prod Q) atTop ∧
       ∃ Δ : LInf (𝓕 × 𝓖),
-        (∀ p : 𝓕 × 𝓖, Δ p = ∫ z, centredProd (P.prod Q) p.1 p.2 z * h z ∂P.prod Q) ∧
+        (∀ p : 𝓕 × 𝓖, Δ p = ∫ z, centeredProd (P.prod Q) p.1 p.2 z * h z ∂P.prod Q) ∧
       WeakConv (fun n => Measure.pi fun _ : Fin n => Hn n)
         (fun _ y => indepProc hBC hBA hBB y) atTop
-        ((ν.map (lInfPrecomp (centredProdIndex (P.prod Q) 𝓕 𝓖))).map (· + Δ)) := by
+        ((ν.map (lInfPrecomp (centeredProdIndex (P.prod Q) 𝓕 𝓖))).map (· + Δ)) := by
   obtain ⟨ν, hν, htν, hnull, cv, hcv, hmc, hZ0, hZ1⟩ :=
     indepProc_core hhm hdqm hC hA hB hBC hBA hBB hFm hGm hF2 hG2
   exact ⟨ν, hν, htν, hnull, hZ0, hmc, _, fun p => hcv _, hZ1⟩
@@ -334,52 +334,52 @@ variance `Var_P f · Var_Q g`). Then for every real `c`:
 Here `Kₙ = ‖ℤₙ‖` (`indepProc_prod_apply`), and the probabilities are outer probabilities. -/
 theorem tendsto_measure_norm_indepProc_gt_of_differentiableInQuadraticMean (hhm : Measurable h)
     (hdqm : DifferentiableInQuadraticMean (P.prod Q) Hn h)
-    (hC : IsDonsker (P.prod Q) (centredProdClass (P.prod Q) 𝓕 𝓖))
+    (hC : IsDonsker (P.prod Q) (centeredProdClass (P.prod Q) 𝓕 𝓖))
     (hA : IsDonsker (P.prod Q) (liftFstClass (𝒴 := 𝒴) 𝓕))
     (hB : IsDonsker (P.prod Q) (liftSndClass (𝒳 := 𝒳) 𝓖))
-    (hBC : IsPointwiseCentredBounded (P.prod Q) (centredProdClass (P.prod Q) 𝓕 𝓖))
-    (hBA : IsPointwiseCentredBounded (P.prod Q) (liftFstClass (𝒴 := 𝒴) 𝓕))
-    (hBB : IsPointwiseCentredBounded (P.prod Q) (liftSndClass (𝒳 := 𝒳) 𝓖))
+    (hBC : IsPointwiseCenteredBounded (P.prod Q) (centeredProdClass (P.prod Q) 𝓕 𝓖))
+    (hBA : IsPointwiseCenteredBounded (P.prod Q) (liftFstClass (𝒴 := 𝒴) 𝓕))
+    (hBB : IsPointwiseCenteredBounded (P.prod Q) (liftSndClass (𝒳 := 𝒳) 𝓖))
     (hFm : ∀ f ∈ 𝓕, Measurable f) (hGm : ∀ g ∈ 𝓖, Measurable g)
     (hF2 : ∀ f ∈ 𝓕, MemLp f 2 P) (hG2 : ∀ g ∈ 𝓖, MemLp g 2 Q)
     (hvar : ∃ f ∈ 𝓕, ∃ g ∈ 𝓖, 0 < Var[f; P] ∧ 0 < Var[g; Q]) :
-    ∃ ν : Measure (LInf (centredProdClass (P.prod Q) 𝓕 𝓖)), IsProbabilityMeasure ν ∧
+    ∃ ν : Measure (LInf (centeredProdClass (P.prod Q) 𝓕 𝓖)), IsProbabilityMeasure ν ∧
       WeakConv (fun _ : ℕ => canonLaw (P.prod Q))
         (fun n ω => empProcLInfOf (P.prod Q) hBC (seqTake n ω)) atTop ν ∧
-      ν.map (lInfPrecomp (centredProdIndex (P.prod Q) 𝓕 𝓖)) ≠ Measure.dirac 0 ∧
+      ν.map (lInfPrecomp (centeredProdIndex (P.prod Q) 𝓕 𝓖)) ≠ Measure.dirac 0 ∧
       ∃ Δ : LInf (𝓕 × 𝓖),
-        (∀ p : 𝓕 × 𝓖, Δ p = ∫ z, centredProd (P.prod Q) p.1 p.2 z * h z ∂P.prod Q) ∧
+        (∀ p : 𝓕 × 𝓖, Δ p = ∫ z, centeredProd (P.prod Q) p.1 p.2 z * h z ∂P.prod Q) ∧
       ∀ c : ℝ,
-        (ν.map (lInfPrecomp (centredProdIndex (P.prod Q) 𝓕 𝓖))).map (· + Δ)
+        (ν.map (lInfPrecomp (centeredProdIndex (P.prod Q) 𝓕 𝓖))).map (· + Δ)
           {z | ‖z‖ = c} = 0 ∧
         Tendsto (fun n => (Measure.pi fun _ : Fin n => Hn n)
           {y | c < ‖indepProc hBC hBA hBB y‖}) atTop
-          (𝓝 ((ν.map (lInfPrecomp (centredProdIndex (P.prod Q) 𝓕 𝓖))).map (· + Δ)
+          (𝓝 ((ν.map (lInfPrecomp (centeredProdIndex (P.prod Q) 𝓕 𝓖))).map (· + Δ)
             {z | c < ‖z‖})) ∧
         Tendsto (fun n => (Measure.pi fun _ : Fin n => P.prod Q)
           {y | c < ‖indepProc hBC hBA hBB y‖}) atTop
-          (𝓝 (ν.map (lInfPrecomp (centredProdIndex (P.prod Q) 𝓕 𝓖)) {z | c < ‖z‖})) ∧
+          (𝓝 (ν.map (lInfPrecomp (centeredProdIndex (P.prod Q) 𝓕 𝓖)) {z | c < ‖z‖})) ∧
         ∀ C : ∀ n : ℕ, (Fin n → 𝒳 × 𝒴) → ℝ,
           (∀ ε > 0, Tendsto (fun n => (Measure.pi fun _ : Fin n => P.prod Q)
             {y | ε < |C n y - c|}) atTop (𝓝 0)) →
           Tendsto (fun n => (Measure.pi fun _ : Fin n => Hn n)
             {y | C n y < ‖indepProc hBC hBA hBB y‖}) atTop
-            (𝓝 ((ν.map (lInfPrecomp (centredProdIndex (P.prod Q) 𝓕 𝓖))).map (· + Δ)
+            (𝓝 ((ν.map (lInfPrecomp (centeredProdIndex (P.prod Q) 𝓕 𝓖))).map (· + Δ)
               {z | c < ‖z‖})) ∧
           Tendsto (fun n => (Measure.pi fun _ : Fin n => P.prod Q)
             {y | C n y < ‖indepProc hBC hBA hBB y‖}) atTop
-            (𝓝 (ν.map (lInfPrecomp (centredProdIndex (P.prod Q) 𝓕 𝓖)) {z | c < ‖z‖})) := by
+            (𝓝 (ν.map (lInfPrecomp (centeredProdIndex (P.prod Q) 𝓕 𝓖)) {z | c < ‖z‖})) := by
   obtain ⟨ν, hν, htν, hnull, cv, hcv, hmc, hZ0, hZ1⟩ :=
     indepProc_core hhm hdqm hC hA hB hBC hBA hBB hFm hGm hF2 hG2
   have := hν
-  set φ := centredProdIndex (P.prod Q) 𝓕 𝓖 with hφ
-  have hCm := measurable_of_mem_centredProdClass (P := P) (Q := Q) hFm hGm
-  have hC2 := memLp_of_mem_centredProdClass hFm hGm hF2 hG2
+  set φ := centeredProdIndex (P.prod Q) 𝓕 𝓖 with hφ
+  have hCm := measurable_of_mem_centeredProdClass (P := P) (Q := Q) hFm hGm
+  have hC2 := memLp_of_mem_centeredProdClass hFm hGm hF2 hG2
   have hh2 : MemLp h 2 (P.prod Q) := memLp_two_of_differentiableInQuadraticMean hhm hdqm
   have hh0 : ∫ z, h z ∂P.prod Q = 0 := integral_eq_zero_of_differentiableInQuadraticMean hhm hdqm
   obtain ⟨hac, hmarg, hcoord⟩ :=
     map_add_absolutelyContinuous_of_weakConv_empProc hhm hh2 hh0 hBC hCm hC2 htν hnull hcv
-  have hadd : ∀ c : LInf (centredProdClass (P.prod Q) 𝓕 𝓖), Continuous (· + c) :=
+  have hadd : ∀ c : LInf (centeredProdClass (P.prod Q) 𝓕 𝓖), Continuous (· + c) :=
     fun c => continuous_id.add continuous_const
   have hadd' : ∀ c : LInf (𝓕 × 𝓖), Continuous (· + c) :=
     fun c => continuous_id.add continuous_const
@@ -402,8 +402,8 @@ theorem tendsto_measure_norm_indepProc_gt_of_differentiableInQuadraticMean (hhm 
   obtain ⟨f, hf, g, hg, hvf, hvg⟩ := hvar
   have hne : L0 ≠ Measure.dirac 0 := by
     refine ne_dirac_zero_of_map_eq_gaussianReal (t := ((⟨f, hf⟩, ⟨g, hg⟩) : 𝓕 × 𝓖))
-      (v := (Var[centredProd (P.prod Q) f g; P.prod Q]).toNNReal) ?_ ?_
-    · rw [Ne, Real.toNNReal_eq_zero, not_le, variance_centredProd_prod (hFm f hf) (hGm g hg)]
+      (v := (Var[centeredProd (P.prod Q) f g; P.prod Q]).toNNReal) ?_ ?_
+    · rw [Ne, Real.toNNReal_eq_zero, not_le, variance_centeredProd_prod (hFm f hf) (hGm g hg)]
       exact mul_pos hvf hvg
     · rw [hL0, Measure.map_map (continuous_apply_linf _).measurable
         (continuous_lInfPrecomp φ).measurable]
@@ -439,7 +439,7 @@ theorem tendsto_measure_norm_indepProc_gt_of_differentiableInQuadraticMean (hhm 
 /-- **Problem 3.11.4: local power of the bootstrap test of independence** (§3.9, p. 516).
 Under the hypotheses of `tendsto_measure_norm_indepProc_gt_of_differentiableInQuadraticMean`,
 suppose that the bootstrap independence process converges conditionally to a tight law `νb`
-with centred normal marginals for almost every data sequence (`hZ`, the conclusion of
+with centered normal marginals for almost every data sequence (`hZ`, the conclusion of
 Theorem 3.9.3, `ae_weakConv_indepBootZ`), that `0 < α < 1`, and that the bootstrap critical
 value `ĉₙ` (`indepBootCritVal`) is an almost everywhere measurable function `C n` of the first
 `n` observations. The bootstrap process `Zb` may be any process indexed by any set `T`, in
@@ -450,12 +450,12 @@ local power `Hₙⁿ(Kₙ > ĉₙ)` converges to `P(‖ℤ_{P×Q} + Δ‖ > c)`,
 and `νb` is the law of `ℤ_{P×Q}`, as in Theorem 3.9.3. -/
 theorem tendsto_measure_indepBootCritVal_lt_of_differentiableInQuadraticMean
     (hhm : Measurable h) (hdqm : DifferentiableInQuadraticMean (P.prod Q) Hn h)
-    (hC : IsDonsker (P.prod Q) (centredProdClass (P.prod Q) 𝓕 𝓖))
+    (hC : IsDonsker (P.prod Q) (centeredProdClass (P.prod Q) 𝓕 𝓖))
     (hA : IsDonsker (P.prod Q) (liftFstClass (𝒴 := 𝒴) 𝓕))
     (hB : IsDonsker (P.prod Q) (liftSndClass (𝒳 := 𝒳) 𝓖))
-    (hBC : IsPointwiseCentredBounded (P.prod Q) (centredProdClass (P.prod Q) 𝓕 𝓖))
-    (hBA : IsPointwiseCentredBounded (P.prod Q) (liftFstClass (𝒴 := 𝒴) 𝓕))
-    (hBB : IsPointwiseCentredBounded (P.prod Q) (liftSndClass (𝒳 := 𝒳) 𝓖))
+    (hBC : IsPointwiseCenteredBounded (P.prod Q) (centeredProdClass (P.prod Q) 𝓕 𝓖))
+    (hBA : IsPointwiseCenteredBounded (P.prod Q) (liftFstClass (𝒴 := 𝒴) 𝓕))
+    (hBB : IsPointwiseCenteredBounded (P.prod Q) (liftSndClass (𝒳 := 𝒳) 𝓖))
     (hFm : ∀ f ∈ 𝓕, Measurable f) (hGm : ∀ g ∈ 𝓖, Measurable g)
     (hF2 : ∀ f ∈ 𝓕, MemLp f 2 P) (hG2 : ∀ g ∈ 𝓖, MemLp g 2 Q)
     (hvar : ∃ f ∈ 𝓕, ∃ g ∈ 𝓖, 0 < Var[f; P] ∧ 0 < Var[g; Q])
@@ -470,19 +470,19 @@ theorem tendsto_measure_indepBootCritVal_lt_of_differentiableInQuadraticMean
     {C : ∀ n : ℕ, (Fin n → 𝒳 × 𝒴) → ℝ}
     (hCm : ∀ n, AEMeasurable (C n) (Measure.pi fun _ : Fin n => P.prod Q))
     (hCf : ∀ n z, indepBootCritVal Zb α n z = C n (seqTake n z)) :
-    ∃ ν : Measure (LInf (centredProdClass (P.prod Q) 𝓕 𝓖)), IsProbabilityMeasure ν ∧
+    ∃ ν : Measure (LInf (centeredProdClass (P.prod Q) 𝓕 𝓖)), IsProbabilityMeasure ν ∧
       WeakConv (fun _ : ℕ => canonLaw (P.prod Q))
         (fun n ω => empProcLInfOf (P.prod Q) hBC (seqTake n ω)) atTop ν ∧
-      ν.map (lInfPrecomp (centredProdIndex (P.prod Q) 𝓕 𝓖)) ≠ Measure.dirac 0 ∧
+      ν.map (lInfPrecomp (centeredProdIndex (P.prod Q) 𝓕 𝓖)) ≠ Measure.dirac 0 ∧
       ∃ Δ : LInf (𝓕 × 𝓖),
-        (∀ p : 𝓕 × 𝓖, Δ p = ∫ z, centredProd (P.prod Q) p.1 p.2 z * h z ∂P.prod Q) ∧
+        (∀ p : 𝓕 × 𝓖, Δ p = ∫ z, centeredProd (P.prod Q) p.1 p.2 z * h z ∂P.prod Q) ∧
         Tendsto (fun n => (Measure.pi fun _ : Fin n => Hn n)
           {y | C n y < ‖indepProc hBC hBA hBB y‖}) atTop
-          (𝓝 ((ν.map (lInfPrecomp (centredProdIndex (P.prod Q) 𝓕 𝓖))).map (· + Δ)
+          (𝓝 ((ν.map (lInfPrecomp (centeredProdIndex (P.prod Q) 𝓕 𝓖))).map (· + Δ)
             {z | upperQuantile (νb.map (‖·‖)) α < ‖z‖})) ∧
         Tendsto (fun n => (Measure.pi fun _ : Fin n => P.prod Q)
           {y | C n y < ‖indepProc hBC hBA hBB y‖}) atTop
-          (𝓝 (ν.map (lInfPrecomp (centredProdIndex (P.prod Q) 𝓕 𝓖))
+          (𝓝 (ν.map (lInfPrecomp (centeredProdIndex (P.prod Q) 𝓕 𝓖))
             {z | upperQuantile (νb.map (‖·‖)) α < ‖z‖})) := by
   set c := upperQuantile (νb.map (‖·‖)) α with hc
   have hae := ae_tendsto_indepBootCritVal_of_isTight htνb hνbm hZ hα0 hα1
@@ -528,7 +528,7 @@ section Example
 /-- The two-point law `½(δ₀ + δ₁)` on `ℝ`. -/
 private noncomputable def exLaw : Measure ℝ := (2 : ℝ≥0∞)⁻¹ • (Measure.dirac 0 + Measure.dirac 1)
 
-/-- The centred sign `u = −1` on `(−∞, 1/2]` and `1` elsewhere. -/
+/-- The centered sign `u = −1` on `(−∞, 1/2]` and `1` elsewhere. -/
 private noncomputable def exSign : ℝ → ℝ := fun x => if x ≤ 1 / 2 then -1 else 1
 
 private theorem isProbabilityMeasure_exLaw : IsProbabilityMeasure exLaw := ⟨by
@@ -590,14 +590,15 @@ the example, and the value `1` of the shift at `(u, u)`. -/
 private theorem exHyps :
     DifferentiableInQuadraticMean (exLaw.prod exLaw) (linPath (exLaw.prod exLaw) exIndepScore)
       exIndepScore ∧
-    IsDonsker (exLaw.prod exLaw) (centredProdClass (exLaw.prod exLaw) {exSign} {exSign}) ∧
+    IsDonsker (exLaw.prod exLaw) (centeredProdClass (exLaw.prod exLaw) {exSign} {exSign}) ∧
     IsDonsker (exLaw.prod exLaw) (liftFstClass (𝒴 := ℝ) {exSign}) ∧
     IsDonsker (exLaw.prod exLaw) (liftSndClass (𝒳 := ℝ) {exSign}) ∧
     (∀ f ∈ ({exSign} : Set (ℝ → ℝ)), Measurable f) ∧
     (∀ f ∈ ({exSign} : Set (ℝ → ℝ)), MemLp f 2 exLaw) ∧
     (∃ f ∈ ({exSign} : Set (ℝ → ℝ)), ∃ g ∈ ({exSign} : Set (ℝ → ℝ)),
       0 < Var[f; exLaw] ∧ 0 < Var[g; exLaw]) ∧
-    ∫ z, centredProd (exLaw.prod exLaw) exSign exSign z * exIndepScore z ∂exLaw.prod exLaw = 1 := by
+    ∫ z, centeredProd (exLaw.prod exLaw) exSign exSign z * exIndepScore z ∂exLaw.prod exLaw =
+      1 := by
   have hum := measurable_exSign
   have hu2 := memLp_exSign
   have hF : ∀ f ∈ ({exSign} : Set (ℝ → ℝ)), f = exSign := fun f hf => hf
@@ -606,9 +607,9 @@ private theorem exHyps :
     fun f hf => by rw [hF f hf]; exact hu2,
     ⟨exSign, rfl, exSign, rfl, by rw [variance_exSign]; exact one_pos,
       by rw [variance_exSign]; exact one_pos⟩, ?_⟩
-  · rw [centredProdClass, image2_singleton]
-    exact isDonsker_singleton (measurable_centredProd hum hum)
-      (memLp_centredProd_prod hum hum hu2 hu2)
+  · rw [centeredProdClass, image2_singleton]
+    exact isDonsker_singleton (measurable_centeredProd hum hum)
+      (memLp_centeredProd_prod hum hum hu2 hu2)
   · rw [liftFstClass, image_singleton]
     exact isDonsker_singleton (hum.comp measurable_fst)
       (memLp_of_abs_le_one (hum.comp measurable_fst) (fun z => abs_exSign_le z.1) 2)
@@ -619,20 +620,20 @@ private theorem exHyps :
       rw [integral_fst_prod exLaw exLaw exSign, integral_exSign]
     have hc2 : ∫ w, exSign w.2 ∂exLaw.prod exLaw = 0 := by
       rw [integral_snd_prod exLaw exLaw exSign, integral_exSign]
-    have h2 : ∀ z : ℝ × ℝ, centredProd (exLaw.prod exLaw) exSign exSign z * exIndepScore z = 1 :=
+    have h2 : ∀ z : ℝ × ℝ, centeredProd (exLaw.prod exLaw) exSign exSign z * exIndepScore z = 1 :=
       fun z => by
-        simp only [centredProd, exIndepScore, hc1, hc2, sub_zero]
+        simp only [centeredProd, exIndepScore, hc1, hc2, sub_zero]
         have := exSign_sq z.1
         have := exSign_sq z.2
         nlinarith
-    rw [show (fun z : ℝ × ℝ => centredProd (exLaw.prod exLaw) exSign exSign z * exIndepScore z) =
+    rw [show (fun z : ℝ × ℝ => centeredProd (exLaw.prod exLaw) exSign exSign z * exIndepScore z) =
       fun _ => (1 : ℝ) from funext h2]
     simp
 
 /-- A shift with the value of the example at `(u, u)` is not `0`. -/
 private theorem exShift_ne_zero {Δ : LInf (({exSign} : Set (ℝ → ℝ)) × ({exSign} : Set (ℝ → ℝ)))}
     (hΔ : ∀ p : ({exSign} : Set (ℝ → ℝ)) × ({exSign} : Set (ℝ → ℝ)),
-      Δ p = ∫ z, centredProd (exLaw.prod exLaw) p.1 p.2 z * exIndepScore z ∂exLaw.prod exLaw) :
+      Δ p = ∫ z, centeredProd (exLaw.prod exLaw) p.1 p.2 z * exIndepScore z ∂exLaw.prod exLaw) :
     Δ ≠ 0 := fun h0 => by
   have h1 := hΔ (⟨exSign, rfl⟩, ⟨exSign, rfl⟩)
   rw [h0] at h1
@@ -650,25 +651,25 @@ theorem tendsto_measure_norm_indepProc_gt_linPath_singleton :
     ∃ (P : Measure ℝ) (_ : IsProbabilityMeasure P) (u : ℝ → ℝ),
       P = (2 : ℝ≥0∞)⁻¹ • (Measure.dirac 0 + Measure.dirac 1) ∧
       u = (fun x => if x ≤ 1 / 2 then -1 else 1) ∧
-      ∃ (hBC : IsPointwiseCentredBounded (P.prod P) (centredProdClass (P.prod P) {u} {u}))
-        (hBA : IsPointwiseCentredBounded (P.prod P) (liftFstClass (𝒴 := ℝ) {u}))
-        (hBB : IsPointwiseCentredBounded (P.prod P) (liftSndClass (𝒳 := ℝ) {u}))
-        (ν : Measure (LInf (centredProdClass (P.prod P) {u} {u}))),
+      ∃ (hBC : IsPointwiseCenteredBounded (P.prod P) (centeredProdClass (P.prod P) {u} {u}))
+        (hBA : IsPointwiseCenteredBounded (P.prod P) (liftFstClass (𝒴 := ℝ) {u}))
+        (hBB : IsPointwiseCenteredBounded (P.prod P) (liftSndClass (𝒳 := ℝ) {u}))
+        (ν : Measure (LInf (centeredProdClass (P.prod P) {u} {u}))),
       IsProbabilityMeasure ν ∧
       WeakConv (fun _ : ℕ => canonLaw (P.prod P))
         (fun n ω => empProcLInfOf (P.prod P) hBC (seqTake n ω)) atTop ν ∧
-      ν.map (lInfPrecomp (centredProdIndex (P.prod P) {u} {u})) ≠ Measure.dirac 0 ∧
+      ν.map (lInfPrecomp (centeredProdIndex (P.prod P) {u} {u})) ≠ Measure.dirac 0 ∧
       ∃ Δ : LInf (({u} : Set (ℝ → ℝ)) × ({u} : Set (ℝ → ℝ))), Δ ≠ 0 ∧
         (∀ p : ({u} : Set (ℝ → ℝ)) × ({u} : Set (ℝ → ℝ)),
-          Δ p = ∫ z, centredProd (P.prod P) p.1 p.2 z * (u z.1 * u z.2) ∂P.prod P) ∧
+          Δ p = ∫ z, centeredProd (P.prod P) p.1 p.2 z * (u z.1 * u z.2) ∂P.prod P) ∧
       ∀ c : ℝ,
         Tendsto (fun n => (Measure.pi fun _ : Fin n => linPath (P.prod P)
             (fun z => u z.1 * u z.2) n) {y | c < ‖indepProc hBC hBA hBB y‖}) atTop
-          (𝓝 ((ν.map (lInfPrecomp (centredProdIndex (P.prod P) {u} {u}))).map (· + Δ)
+          (𝓝 ((ν.map (lInfPrecomp (centeredProdIndex (P.prod P) {u} {u}))).map (· + Δ)
             {z | c < ‖z‖})) ∧
         Tendsto (fun n => (Measure.pi fun _ : Fin n => P.prod P)
           {y | c < ‖indepProc hBC hBA hBB y‖}) atTop
-          (𝓝 (ν.map (lInfPrecomp (centredProdIndex (P.prod P) {u} {u})) {z | c < ‖z‖})) := by
+          (𝓝 (ν.map (lInfPrecomp (centeredProdIndex (P.prod P) {u} {u})) {z | c < ‖z‖})) := by
   obtain ⟨hdqm, hC, hA, hB, hFm, hF2, hvar, -⟩ := exHyps
   obtain ⟨ν, hν, hnull, hne, Δ, hΔ, hlim⟩ :=
     tendsto_measure_norm_indepProc_gt_of_differentiableInQuadraticMean measurable_exScore hdqm
@@ -691,24 +692,24 @@ theorem tendsto_measure_indepBootCritVal_lt_linPath_singleton {α : ℝ} (hα0 :
       P = (2 : ℝ≥0∞)⁻¹ • (Measure.dirac 0 + Measure.dirac 1) ∧
       u = (fun x => if x ≤ 1 / 2 then -1 else 1) ∧
       (∀ n z, indepBootCritVal (𝒳 := ℝ) (𝒴 := ℝ) (T := Unit) (fun _ _ _ => 0) α n z = 0) ∧
-      ∃ (hBC : IsPointwiseCentredBounded (P.prod P) (centredProdClass (P.prod P) {u} {u}))
-        (hBA : IsPointwiseCentredBounded (P.prod P) (liftFstClass (𝒴 := ℝ) {u}))
-        (hBB : IsPointwiseCentredBounded (P.prod P) (liftSndClass (𝒳 := ℝ) {u}))
-        (ν : Measure (LInf (centredProdClass (P.prod P) {u} {u}))),
+      ∃ (hBC : IsPointwiseCenteredBounded (P.prod P) (centeredProdClass (P.prod P) {u} {u}))
+        (hBA : IsPointwiseCenteredBounded (P.prod P) (liftFstClass (𝒴 := ℝ) {u}))
+        (hBB : IsPointwiseCenteredBounded (P.prod P) (liftSndClass (𝒳 := ℝ) {u}))
+        (ν : Measure (LInf (centeredProdClass (P.prod P) {u} {u}))),
       IsProbabilityMeasure ν ∧
       WeakConv (fun _ : ℕ => canonLaw (P.prod P))
         (fun n ω => empProcLInfOf (P.prod P) hBC (seqTake n ω)) atTop ν ∧
-      ν.map (lInfPrecomp (centredProdIndex (P.prod P) {u} {u})) ≠ Measure.dirac 0 ∧
+      ν.map (lInfPrecomp (centeredProdIndex (P.prod P) {u} {u})) ≠ Measure.dirac 0 ∧
       ∃ Δ : LInf (({u} : Set (ℝ → ℝ)) × ({u} : Set (ℝ → ℝ))), Δ ≠ 0 ∧
         (∀ p : ({u} : Set (ℝ → ℝ)) × ({u} : Set (ℝ → ℝ)),
-          Δ p = ∫ z, centredProd (P.prod P) p.1 p.2 z * (u z.1 * u z.2) ∂P.prod P) ∧
+          Δ p = ∫ z, centeredProd (P.prod P) p.1 p.2 z * (u z.1 * u z.2) ∂P.prod P) ∧
         Tendsto (fun n => (Measure.pi fun _ : Fin n => linPath (P.prod P)
             (fun z => u z.1 * u z.2) n) {y | 0 < ‖indepProc hBC hBA hBB y‖}) atTop
-          (𝓝 ((ν.map (lInfPrecomp (centredProdIndex (P.prod P) {u} {u}))).map (· + Δ)
+          (𝓝 ((ν.map (lInfPrecomp (centeredProdIndex (P.prod P) {u} {u}))).map (· + Δ)
             {z | 0 < ‖z‖})) ∧
         Tendsto (fun n => (Measure.pi fun _ : Fin n => P.prod P)
           {y | 0 < ‖indepProc hBC hBA hBB y‖}) atTop
-          (𝓝 (ν.map (lInfPrecomp (centredProdIndex (P.prod P) {u} {u})) {z | 0 < ‖z‖})) := by
+          (𝓝 (ν.map (lInfPrecomp (centeredProdIndex (P.prod P) {u} {u})) {z | 0 < ‖z‖})) := by
   obtain ⟨hdqm, hC, hA, hB, hFm, hF2, hvar, -⟩ := exHyps
   have htν : ∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf Unit), IsCompact K ∧
       ENNReal.ofReal (1 - ε) ≤ (Measure.dirac (0 : LInf Unit)) K := fun ε _ =>

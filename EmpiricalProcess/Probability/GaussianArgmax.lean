@@ -24,7 +24,7 @@ paths of this process attain their supremum at a unique point").
   regression coefficient `β(t) = cov(X_t, X_s) / var X_s`, countably many indices and sets
   `U`, `V` on which `β` is strictly separated, `P(sup_U (X + q) = sup_V (X + q) < ∞) = 0`
   (independence of `X_s` from `X − βX_s` and the absence of atoms of a nondegenerate Gaussian).
-* `ae_eq_of_isMax_add`: **Proposition A.2.25, general form**: for any (not necessarily centred)
+* `ae_eq_of_isMax_add`: **Proposition A.2.25, general form**: for any (not necessarily centered)
   Gaussian process `X` on a second-countable space, any deterministic drift `q` with
   `t ↦ X_t + q(t)` almost surely continuous, continuous covariance and nondegenerate increments,
   almost every path of `X + q` has at most one point of maximum.
@@ -42,11 +42,11 @@ paths of this process attain their supremum at a unique point").
   space, which is second countable; every finite-dimensional normed space is). No Hausdorff or
   metric assumption is used; the nondegeneracy `var(X_s − X_t) ≠ 0` separates points.
 * A deterministic drift `q` is allowed (no continuity of `q` alone is required, only almost sure
-  continuity of `X + q`); `q = 0` is the book. The process need not be centred (as in the book,
+  continuity of `X + q`); `q = 0` is the book. The process need not be centered (as in the book,
   which does not assume a zero mean).
 * The nondegeneracy is the book's `var(X_s − X_t) ≠ 0`. For a zero-mean process it is
   equivalent to "`X_s = X_t` almost surely only if `s = t`" (the form used in Theorem 3.2.10,
-  p. 401); for a non-centred process it is stronger than that.
+  p. 401); for a non-centered process it is stronger than that.
 * Sample paths are continuous only almost surely.
 * The book's conclusion "almost every sample path achieves its supremum at most at one point" is
   stated as: almost surely, any two points of maximum of the path coincide.
@@ -326,7 +326,7 @@ theorem bddAbove_and_sSup_eq_of_isMax {f : T → ℝ} [TopologicalSpace T] (hf :
   exact ⟨⟨f t₀, hub⟩, hlub.sSup_eq⟩
 
 /-- **Proposition A.2.25, general form** (p. 616). Let `X` be a Gaussian process (Mathlib's
-`IsGaussianProcess`, not necessarily centred) indexed by a second-countable topological space
+`IsGaussianProcess`, not necessarily centered) indexed by a second-countable topological space
 `T`, and `q : T → ℝ` a deterministic drift such that `t ↦ X_t(ω) + q(t)` is continuous for almost
 every `ω`. If `t ↦ cov(X_t, X_s)` is continuous for every `s` (asserted without proof in the
 book, see the module docstring) and `var(X_s − X_t) ≠ 0` for `s ≠ t`, then almost surely any two

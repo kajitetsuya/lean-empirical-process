@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 import EmpiricalProcess.Bracketing.MaximalEnvelope
 import EmpiricalProcess.Bracketing.MonotoneGeneral
 import EmpiricalProcess.Donsker.EntropyBound
-import EmpiricalProcess.Donsker.PermanenceMore
+import EmpiricalProcess.Donsker.PermanenceGlivenkoCantelli
 
 /-!
 # Donsker classes from bracketing on the cells of a partition (Examples 2.10.28–2.10.30)

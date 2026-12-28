@@ -16,12 +16,12 @@ pages.
 
 ## Main results
 
-* `lintegral_layerWeight_centredWeights_le_of_tail_le`,
-  `tendsto_lintegral_iSup_centredWeights_of_tail_le`, `centredWeights_conditions_of_tail_le`:
+* `lintegral_layerWeight_centeredWeights_le_of_tail_le`,
+  `tendsto_lintegral_iSup_centeredWeights_of_tail_le`, `centeredWeights_conditions_of_tail_le`:
   if the tails of the shifted weights `Wₙᵢ − aₙ` are dominated, uniformly in `n` and `i`, by a
   measurable `q` with `∫₀^∞ q(t)^{1/2} dt < ∞`, then the layer condition `hlay` (with constant
   `2 ∫₀^∞ q^{1/2}`) and the maximum condition `hmax` of `tendsto_measure_dBL_exchCondLaw` hold.
-* `tendsto_measure_abs_mean_sq_centredWeights_sub`: the weak law of large numbers for
+* `tendsto_measure_abs_mean_sq_centeredWeights_sub`: the weak law of large numbers for
   `n⁻¹ ∑ (Wₙᵢ − W̄ₙ)²` from those for `n⁻¹ ∑ (Wₙᵢ − aₙ)²` and `n⁻¹ ∑ (Wₙᵢ − aₙ)`.
 * `tendsto_measure_abs_mean_comp_pi_sub`: the weak law of large numbers under the product laws
   `Rⁿ` on `ℝⁿ`, from the strong law.
@@ -45,7 +45,7 @@ pages.
   here the layer condition and the second condition (in expectation,
   `n^{-1/2} E maxᵢ |Wₙᵢ − W̄ₙ| → 0`) are derived from a tail domination
   `Q n (|Wₙᵢ − aₙ| > t) ≤ q(t)` of the uncentred weights, which needs no exchangeability. The
-  shift `aₙ` is arbitrary since the centred weights do not depend on it.
+  shift `aₙ` is arbitrary since the centered weights do not depend on it.
 * Nonnegative weights and `c > 0` are not assumed; `c² = 0` gives the degenerate limit.
 * For i.i.d. weights the library also has Theorem 3.7.13 by a separate route
   (`tendsto_measure_dBL_wildCondLaw`), and for Efron's weights the bootstrap theorems of
@@ -55,17 +55,17 @@ pages.
 
 * Example 3.7.9 (the Bayesian bootstrap, `Wᵢ = Yᵢ/Ȳ`) as an instance of (3.7.8): since
   `Wᵢ ≤ n`, the tail-domination route needs the lower-tail bound `P(Ȳ ≤ E Y/2) ≤ e^{−κn}`;
-  both are in `Statistics/ExchangeableBootstrapExamplesMore.lean` (`bayesWeightLaw_conditions`).
+  both are in `Statistics/ExchangeableBootstrapWeightLaws.lean` (`bayesWeightLaw_conditions`).
   Theorem 3.7.13 for these weights is also proved separately as
   `tendsto_measure_dBL_bayesCondLaw`.
 * Example 3.7.11 (`√(n/k)` times multinomial `(k; 1/n, …, 1/n)` weights, `k → ∞`): when
   `k/n → 0` the tail of `Wₙ₁ − aₙ` at `t ≈ √(n/k)` is of order `k/n ≈ t⁻²`, so in general no
   single `q` with `∫₀^∞ q^{1/2} < ∞` dominates all `n`. Tail bounds depending on `n` give the
-  conditions in `Statistics/ExchangeableBootstrapExamplesMore.lean`
+  conditions in `Statistics/ExchangeableBootstrapWeightLaws.lean`
   (`subsampleWeightLaw_conditions`).
 * Lemma 3.7.16, the Glivenko–Cantelli analogue for exchangeable weights: in probability, in
-  `Statistics/ExchangeableBootstrapExamplesMore.lean`
-  (`tendsto_measure_measure_wSup_centredClass_gt`).
+  `Statistics/ExchangeableBootstrapWeightLaws.lean`
+  (`tendsto_measure_measure_wSup_centeredClass_gt`).
 * The measurability and almost sure clauses of Theorem 3.7.13 are proved in
   `Statistics/ExchangeableBootstrapAS.lean` (`ae_tendsto_dBL_exchCondLaw`, in the form of a
   null exceptional set of sample sequences; `condAsymptoticallyMeasurableAS_exchProc`,
@@ -125,12 +125,12 @@ theorem layerWeight_sub_const_le {ι : Type*} [Fintype ι] (v : ι → ℝ) (c :
 
 variable {n : ℕ}
 
-/-- The centred weights in terms of the weights shifted by any constant `a`. -/
-theorem centredWeights_eq_sub (w : Fin n → ℝ) (a : ℝ) :
-    centredWeights w = fun i => (w i - a) - (n : ℝ)⁻¹ * ∑ j, (w j - a) := by
+/-- The centered weights in terms of the weights shifted by any constant `a`. -/
+theorem centeredWeights_eq_sub (w : Fin n → ℝ) (a : ℝ) :
+    centeredWeights w = fun i => (w i - a) - (n : ℝ)⁻¹ * ∑ j, (w j - a) := by
   funext i
   have hn : (n : ℝ) ≠ 0 := by exact_mod_cast (Fin.pos i).ne'
-  simp only [centredWeights, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ,
+  simp only [centeredWeights, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ,
     Fintype.card_fin, nsmul_eq_mul]
   rw [mul_sub, ← mul_assoc, inv_mul_cancel₀ hn, one_mul]
   ring
@@ -238,18 +238,18 @@ theorem lintegral_ofReal_abs_mean_sub_le_of_tail_le
 `t > 0`, then `E ∫₀^∞ √#{i : |wᵢ − w̄| > t} dt ≤ 2 √n ∫₀^∞ q(t)^{1/2} dt`. For an exchangeable
 law and `q` the tail of `w₁ − a` this is the bound of the first condition of (3.7.8)
 (p. 500) by `2 ‖w₁ − a‖_{2,1}` instead of `‖w₁ − w̄‖_{2,1}`. -/
-theorem lintegral_layerWeight_centredWeights_le_of_tail_le
+theorem lintegral_layerWeight_centeredWeights_le_of_tail_le
     (hq : ∀ i t, 0 < t → Q {w | t < |w i - a|} ≤ q t) :
-    ∫⁻ w, layerWeight (centredWeights w) ∂Q ≤
+    ∫⁻ w, layerWeight (centeredWeights w) ∂Q ≤
       ENNReal.ofReal √(n : ℝ) * (2 * ∫⁻ t in Ioi 0, q t ^ (2⁻¹ : ℝ)) := by
   set L := ∫⁻ t in Ioi 0, q t ^ (2⁻¹ : ℝ)
-  have hpt : ∀ w : Fin n → ℝ, layerWeight (centredWeights w) ≤
+  have hpt : ∀ w : Fin n → ℝ, layerWeight (centeredWeights w) ≤
       layerWeight (fun i => w i - a) +
         ENNReal.ofReal √(n : ℝ) * ENNReal.ofReal |(n : ℝ)⁻¹ * ∑ j, (w j - a)| := by
     intro w
-    rw [centredWeights_eq_sub w a]
+    rw [centeredWeights_eq_sub w a]
     simpa using layerWeight_sub_const_le (fun i => w i - a) ((n : ℝ)⁻¹ * ∑ j, (w j - a))
-  calc ∫⁻ w, layerWeight (centredWeights w) ∂Q
+  calc ∫⁻ w, layerWeight (centeredWeights w) ∂Q
       ≤ ∫⁻ w, (layerWeight (fun i => w i - a) +
           ENNReal.ofReal √(n : ℝ) * ENNReal.ofReal |(n : ℝ)⁻¹ * ∑ j, (w j - a)|) ∂Q :=
         lintegral_mono hpt
@@ -266,9 +266,9 @@ theorem lintegral_layerWeight_centredWeights_le_of_tail_le
 
 /-- **Tail domination bounds the expected maximum**: if `Q(|wᵢ − a| > t) ≤ q(t)` for all `i`
 and `t > 0`, then `E maxᵢ |wᵢ − w̄| ≤ ∫₀^∞ min(1, n q(t)) dt + ∫₀^∞ q(t)^{1/2} dt`. -/
-theorem lintegral_iSup_enorm_centredWeights_le_of_tail_le
+theorem lintegral_iSup_enorm_centeredWeights_le_of_tail_le
     (hq : ∀ i t, 0 < t → Q {w | t < |w i - a|} ≤ q t) :
-    ∫⁻ w, ⨆ i, ‖centredWeights w i‖ₑ ∂Q ≤
+    ∫⁻ w, ⨆ i, ‖centeredWeights w i‖ₑ ∂Q ≤
       (∫⁻ t in Ioi 0, min 1 (n * q t)) + ∫⁻ t in Ioi 0, q t ^ (2⁻¹ : ℝ) := by
   set A : Set ((Fin n → ℝ) × ℝ) := ⋃ i, {p | p.2 < |p.1 i - a|} with hA
   have hAm : MeasurableSet A := MeasurableSet.iUnion fun i =>
@@ -305,18 +305,18 @@ theorem lintegral_iSup_enorm_centredWeights_le_of_tail_le
             _ ≤ ∑ i, Q {w : Fin n → ℝ | t < |w i - a|} := measure_iUnion_fintype_le _ _
             _ ≤ ∑ _i : Fin n, q t := Finset.sum_le_sum fun i _ => hq i t ht
             _ = n * q t := by simp
-  have hpt : ∀ w : Fin n → ℝ, ⨆ i, ‖centredWeights w i‖ₑ ≤
+  have hpt : ∀ w : Fin n → ℝ, ⨆ i, ‖centeredWeights w i‖ₑ ≤
       (⨆ i, ‖w i - a‖ₑ) + ENNReal.ofReal |(n : ℝ)⁻¹ * ∑ j, (w j - a)| := by
     intro w
     refine iSup_le fun i => ?_
-    rw [centredWeights_eq_sub w a]
+    rw [centeredWeights_eq_sub w a]
     calc ‖(w i - a) - (n : ℝ)⁻¹ * ∑ j, (w j - a)‖ₑ
         ≤ ‖w i - a‖ₑ + ‖(n : ℝ)⁻¹ * ∑ j, (w j - a)‖ₑ := eNorm_sub_le
       _ ≤ _ := by
           rw [Real.eNorm_eq_ofReal_abs ((n : ℝ)⁻¹ * _)]
           gcongr
           exact le_iSup (fun i => ‖w i - a‖ₑ) i
-  calc ∫⁻ w, ⨆ i, ‖centredWeights w i‖ₑ ∂Q
+  calc ∫⁻ w, ⨆ i, ‖centeredWeights w i‖ₑ ∂Q
       ≤ ∫⁻ w, ((⨆ i, ‖w i - a‖ₑ) + ENNReal.ofReal |(n : ℝ)⁻¹ * ∑ j, (w j - a)|) ∂Q :=
         lintegral_mono hpt
     _ = ∫⁻ w, ⨆ i, ‖w i - a‖ₑ ∂Q +
@@ -333,12 +333,12 @@ section TailDominationLimit
 /-- **Tail domination gives the maximum condition** `n^{-1/2} E maxᵢ |Wₙᵢ − W̄ₙ| → 0` (the
 second condition of (3.7.8), p. 500, in expectation): if `Q n (|wᵢ − aₙ| > t) ≤ q(t)` for all
 `n`, `i` and `t > 0`, with `q` measurable and `∫₀^∞ q(t)^{1/2} dt < ∞`. -/
-theorem tendsto_lintegral_iSup_centredWeights_of_tail_le (Q : ∀ n : ℕ, Measure (Fin n → ℝ))
+theorem tendsto_lintegral_iSup_centeredWeights_of_tail_le (Q : ∀ n : ℕ, Measure (Fin n → ℝ))
     [∀ n, IsProbabilityMeasure (Q n)] (a : ℕ → ℝ) {q : ℝ → ℝ≥0∞} (hqm : Measurable q)
     (hq : ∀ n (i : Fin n) t, 0 < t → Q n {w | t < |w i - a n|} ≤ q t)
     (hL : ∫⁻ t in Ioi 0, q t ^ (2⁻¹ : ℝ) ≠ ∞) :
     Tendsto (fun n : ℕ => (ENNReal.ofReal √(n : ℝ))⁻¹ *
-      ∫⁻ w, ⨆ i, ‖centredWeights w i‖ₑ ∂Q n) atTop (𝓝 0) := by
+      ∫⁻ w, ⨆ i, ‖centeredWeights w i‖ₑ ∂Q n) atTop (𝓝 0) := by
   set L := ∫⁻ t in Ioi 0, q t ^ (2⁻¹ : ℝ)
   set F : ℕ → ℝ → ℝ≥0∞ := fun n t => (ENNReal.ofReal √(n : ℝ))⁻¹ * min 1 (n * q t) with hF
   have hbound : ∀ n t, F n t ≤ q t ^ (2⁻¹ : ℝ) := by
@@ -370,9 +370,9 @@ theorem tendsto_lintegral_iSup_centredWeights_of_tail_le (Q : ∀ n : ℕ, Measu
   rw [add_zero] at hsum
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hsum
     (fun n => bot_le) (fun n => ?_)
-  calc (ENNReal.ofReal √(n : ℝ))⁻¹ * ∫⁻ w, ⨆ i, ‖centredWeights w i‖ₑ ∂Q n
+  calc (ENNReal.ofReal √(n : ℝ))⁻¹ * ∫⁻ w, ⨆ i, ‖centeredWeights w i‖ₑ ∂Q n
       ≤ (ENNReal.ofReal √(n : ℝ))⁻¹ * ((∫⁻ t in Ioi 0, min 1 (n * q t)) + L) :=
-        mul_le_mul_right (lintegral_iSup_enorm_centredWeights_le_of_tail_le (Q n) (a n)
+        mul_le_mul_right (lintegral_iSup_enorm_centeredWeights_le_of_tail_le (Q n) (a n)
           (hq n)) _
     _ = (∫⁻ t in Ioi 0, F n t) + (ENNReal.ofReal √(n : ℝ))⁻¹ * L := by
         rw [mul_add, hF, lintegral_const_mul _ (measurable_const.min (hqm.const_mul _))]
@@ -382,33 +382,33 @@ theorem tendsto_lintegral_iSup_centredWeights_of_tail_le (Q : ∀ n : ℕ, Measu
 `2 ∫₀^∞ q(t)^{1/2} dt` and the maximum condition, whenever
 `Q n (|wᵢ − aₙ| > t) ≤ q(t)` for all `n`, `i` and `t > 0`, `q` is measurable and
 `∫₀^∞ q(t)^{1/2} dt < ∞`. Exchangeability is not needed. -/
-theorem centredWeights_conditions_of_tail_le (Q : ∀ n : ℕ, Measure (Fin n → ℝ))
+theorem centeredWeights_conditions_of_tail_le (Q : ∀ n : ℕ, Measure (Fin n → ℝ))
     [∀ n, IsProbabilityMeasure (Q n)] (a : ℕ → ℝ) {q : ℝ → ℝ≥0∞} (hqm : Measurable q)
     (hq : ∀ n (i : Fin n) t, 0 < t → Q n {w | t < |w i - a n|} ≤ q t)
     (hL : ∫⁻ t in Ioi 0, q t ^ (2⁻¹ : ℝ) ≠ ∞) :
     2 * ∫⁻ t in Ioi 0, q t ^ (2⁻¹ : ℝ) ≠ ∞ ∧
-    (∀ n : ℕ, ∫⁻ w, layerWeight (centredWeights w) ∂Q n ≤
+    (∀ n : ℕ, ∫⁻ w, layerWeight (centeredWeights w) ∂Q n ≤
       ENNReal.ofReal √(n : ℝ) * (2 * ∫⁻ t in Ioi 0, q t ^ (2⁻¹ : ℝ))) ∧
     Tendsto (fun n : ℕ => (ENNReal.ofReal √(n : ℝ))⁻¹ *
-      ∫⁻ w, ⨆ i, ‖centredWeights w i‖ₑ ∂Q n) atTop (𝓝 0) :=
+      ∫⁻ w, ⨆ i, ‖centeredWeights w i‖ₑ ∂Q n) atTop (𝓝 0) :=
   ⟨ENNReal.mul_ne_top ENNReal.ofNat_ne_top hL,
-    fun n => lintegral_layerWeight_centredWeights_le_of_tail_le (Q n) (a n) (hq n),
-    tendsto_lintegral_iSup_centredWeights_of_tail_le Q a hqm hq hL⟩
+    fun n => lintegral_layerWeight_centeredWeights_le_of_tail_le (Q n) (a n) (hq n),
+    tendsto_lintegral_iSup_centeredWeights_of_tail_le Q a hqm hq hL⟩
 
 end TailDominationLimit
 
-/-! ### Weak laws of large numbers for the centred weights -/
+/-! ### Weak laws of large numbers for the centered weights -/
 
 section WeakLaw
 
 /-- `n⁻¹ ∑ (wᵢ − w̄)² = n⁻¹ ∑ (wᵢ − a)² − (n⁻¹ ∑ (wᵢ − a))²` for every shift `a`. -/
-theorem mean_sq_centredWeights {n : ℕ} (w : Fin n → ℝ) (a : ℝ) :
-    (n : ℝ)⁻¹ * ∑ i, centredWeights w i ^ 2 =
+theorem mean_sq_centeredWeights {n : ℕ} (w : Fin n → ℝ) (a : ℝ) :
+    (n : ℝ)⁻¹ * ∑ i, centeredWeights w i ^ 2 =
       (n : ℝ)⁻¹ * ∑ i, (w i - a) ^ 2 - ((n : ℝ)⁻¹ * ∑ i, (w i - a)) ^ 2 := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · simp
   have hn' : (n : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
-  rw [centredWeights_eq_sub w a]
+  rw [centeredWeights_eq_sub w a]
   set m := (n : ℝ)⁻¹ * ∑ j, (w j - a) with hm
   have hsum : ∑ i, (w i - a) = n * m := by
     rw [hm, ← mul_assoc, mul_inv_cancel₀ hn', one_mul]
@@ -424,14 +424,14 @@ theorem mean_sq_centredWeights {n : ℕ} (w : Fin n → ℝ) (a : ℝ) :
 /-- **The weak law of large numbers for `n⁻¹ ∑ (Wₙᵢ − W̄ₙ)²`** (the third condition of
 (3.7.8), p. 500) from the weak laws `n⁻¹ ∑ (Wₙᵢ − aₙ)² → s` and `n⁻¹ ∑ (Wₙᵢ − aₙ) → m` in
 probability, with limit `s − m²`. -/
-theorem tendsto_measure_abs_mean_sq_centredWeights_sub (Q : ∀ n : ℕ, Measure (Fin n → ℝ))
+theorem tendsto_measure_abs_mean_sq_centeredWeights_sub (Q : ∀ n : ℕ, Measure (Fin n → ℝ))
     (a : ℕ → ℝ) {s m : ℝ}
     (hs : ∀ ε > 0, Tendsto (fun n : ℕ =>
       Q n {w | ε < |(n : ℝ)⁻¹ * ∑ i, (w i - a n) ^ 2 - s|}) atTop (𝓝 0))
     (hm : ∀ ε > 0, Tendsto (fun n : ℕ =>
       Q n {w | ε < |(n : ℝ)⁻¹ * ∑ i, (w i - a n) - m|}) atTop (𝓝 0)) :
     ∀ ε > 0, Tendsto (fun n : ℕ =>
-      Q n {w | ε < |(n : ℝ)⁻¹ * ∑ i, centredWeights w i ^ 2 - (s - m ^ 2)|}) atTop (𝓝 0) := by
+      Q n {w | ε < |(n : ℝ)⁻¹ * ∑ i, centeredWeights w i ^ 2 - (s - m ^ 2)|}) atTop (𝓝 0) := by
   intro ε hε
   have hc : 0 < 2 * |m| + 2 := by positivity
   set δ := min 1 (ε / (2 * |m| + 2)) with hδ
@@ -444,7 +444,7 @@ theorem tendsto_measure_abs_mean_sq_centredWeights_sub (Q : ∀ n : ℕ, Measure
     (fun n => (measure_mono ?_).trans (measure_union_le _ _))
   intro w hw
   simp only [mem_ofPred_eq, mem_union] at hw ⊢
-  rw [mean_sq_centredWeights w (a n)] at hw
+  rw [mean_sq_centeredWeights w (a n)] at hw
   by_contra hcon
   push Not at hcon
   obtain ⟨h1, h2⟩ := hcon
@@ -523,12 +523,12 @@ needed. -/
 theorem pi_exchangeableWeightConditions (R : Measure ℝ) [IsProbabilityMeasure R]
     (hR : lorentzNorm R 2 ≠ ∞) :
     (∀ n, IsExchangeableLaw (Measure.pi fun _ : Fin n => R)) ∧ 2 * lorentzNorm R 2 ≠ ∞ ∧
-    (∀ n : ℕ, ∫⁻ w, layerWeight (centredWeights w) ∂(Measure.pi fun _ : Fin n => R) ≤
+    (∀ n : ℕ, ∫⁻ w, layerWeight (centeredWeights w) ∂(Measure.pi fun _ : Fin n => R) ≤
       ENNReal.ofReal √(n : ℝ) * (2 * lorentzNorm R 2)) ∧
     Tendsto (fun n : ℕ => (ENNReal.ofReal √(n : ℝ))⁻¹ *
-      ∫⁻ w, ⨆ i, ‖centredWeights w i‖ₑ ∂(Measure.pi fun _ : Fin n => R)) atTop (𝓝 0) ∧
+      ∫⁻ w, ⨆ i, ‖centeredWeights w i‖ₑ ∂(Measure.pi fun _ : Fin n => R)) atTop (𝓝 0) ∧
     ∀ ε > 0, Tendsto (fun n : ℕ => (Measure.pi fun _ : Fin n => R)
-      {w | ε < |(n : ℝ)⁻¹ * ∑ i, centredWeights w i ^ 2 -
+      {w | ε < |(n : ℝ)⁻¹ * ∑ i, centeredWeights w i ^ 2 -
         (∫ x, x ^ 2 ∂R - (∫ x, x ∂R) ^ 2)|}) atTop (𝓝 0) := by
   set q : ℝ → ℝ≥0∞ := fun t => R {x | t < |x|} with hq
   have hqm : Measurable q := by
@@ -540,7 +540,7 @@ theorem pi_exchangeableWeightConditions (R : Measure ℝ) [IsProbabilityMeasure 
     simp only [sub_zero]
     exact ((measurePreserving_eval (fun _ : Fin n => R) i).measure_preimage
       (measurableSet_lt measurable_const continuous_abs.measurable).nullMeasurableSet).le
-  obtain ⟨hL2, hlay, hmax⟩ := centredWeights_conditions_of_tail_le
+  obtain ⟨hL2, hlay, hmax⟩ := centeredWeights_conditions_of_tail_le
     (fun n => Measure.pi fun _ : Fin n => R) (fun _ => 0) hqm htail hR
   refine ⟨fun n => isExchangeableLaw_pi R, hL2, hlay, hmax, ?_⟩
   have h2 := memLp_id_two_of_lorentzNorm_ne_top R hR
@@ -556,7 +556,7 @@ theorem pi_exchangeableWeightConditions (R : Measure ℝ) [IsProbabilityMeasure 
     have := tendsto_measure_abs_mean_comp_pi_sub R (g := fun x => x) measurable_id
       (integrable_of_lorentzNorm_ne_top R hR) hε
     simpa using this
-  exact tendsto_measure_abs_mean_sq_centredWeights_sub _ (fun _ => 0) hs hm
+  exact tendsto_measure_abs_mean_sq_centeredWeights_sub _ (fun _ => 0) hs hm
 
 end IIDWeights
 
@@ -719,7 +719,7 @@ theorem lintegral_efronTail_ne_top :
   exact (((exp_neg_integrableOn_Ioi 0 (by norm_num : (0 : ℝ) < 2⁻¹)).const_mul
     (C ^ (2⁻¹ : ℝ))).lintegral_lt_top).ne
 
-/-- The centred indicator `1{I j = I l} − 1/n` of a coincidence of two resampled indices. -/
+/-- The centered indicator `1{I j = I l} − 1/n` of a coincidence of two resampled indices. -/
 noncomputable def efronPairDev (I : Fin n → Fin n) (j l : Fin n) : ℝ :=
   (if I j = I l then (1 : ℝ) else 0) - (n : ℝ)⁻¹
 
@@ -984,17 +984,17 @@ theorem efronWeightLaw_conditions :
     (∀ n, IsExchangeableLaw (efronWeightLaw n)) ∧
     2 * ∫⁻ t in Ioi 0, ENNReal.ofReal (Real.exp (Real.exp 1 - 1) * Real.exp (-t)) ^ (2⁻¹ : ℝ)
       ≠ ∞ ∧
-    (∀ n : ℕ, ∫⁻ w, layerWeight (centredWeights w) ∂efronWeightLaw n ≤
+    (∀ n : ℕ, ∫⁻ w, layerWeight (centeredWeights w) ∂efronWeightLaw n ≤
       ENNReal.ofReal √(n : ℝ) * (2 * ∫⁻ t in Ioi 0,
         ENNReal.ofReal (Real.exp (Real.exp 1 - 1) * Real.exp (-t)) ^ (2⁻¹ : ℝ))) ∧
     Tendsto (fun n : ℕ => (ENNReal.ofReal √(n : ℝ))⁻¹ *
-      ∫⁻ w, ⨆ i, ‖centredWeights w i‖ₑ ∂efronWeightLaw n) atTop (𝓝 0) ∧
+      ∫⁻ w, ⨆ i, ‖centeredWeights w i‖ₑ ∂efronWeightLaw n) atTop (𝓝 0) ∧
     ∀ ε > 0, Tendsto (fun n : ℕ => efronWeightLaw n
-      {w | ε < |(n : ℝ)⁻¹ * ∑ i, centredWeights w i ^ 2 - 1|}) atTop (𝓝 0) := by
+      {w | ε < |(n : ℝ)⁻¹ * ∑ i, centeredWeights w i ^ 2 - 1|}) atTop (𝓝 0) := by
   have hqm : Measurable fun t : ℝ =>
       ENNReal.ofReal (Real.exp (Real.exp 1 - 1) * Real.exp (-t)) :=
     (by fun_prop : Measurable fun t : ℝ => Real.exp (Real.exp 1 - 1) * Real.exp (-t)).ennreal_ofReal
-  obtain ⟨hL2, hlay, hmax⟩ := centredWeights_conditions_of_tail_le efronWeightLaw (fun _ => 0)
+  obtain ⟨hL2, hlay, hmax⟩ := centeredWeights_conditions_of_tail_le efronWeightLaw (fun _ => 0)
     hqm (fun n i t _ => efronWeightLaw_tail_le i t) lintegral_efronTail_ne_top
   refine ⟨isExchangeableLaw_efronWeightLaw, hL2, hlay, hmax, ?_⟩
   have hm : ∀ ε > 0, Tendsto (fun n : ℕ => efronWeightLaw n
@@ -1010,7 +1010,7 @@ theorem efronWeightLaw_conditions :
     simp only [Set.mem_ofPred_eq, not_lt, sub_zero, sum_resampleCounts]
     rw [inv_mul_cancel₀ (by exact_mod_cast hn.ne'), sub_self, abs_zero]
     exact hε.le
-  have h := tendsto_measure_abs_mean_sq_centredWeights_sub efronWeightLaw (fun _ => 0)
+  have h := tendsto_measure_abs_mean_sq_centeredWeights_sub efronWeightLaw (fun _ => 0)
     (fun ε hε => tendsto_efronWeightLaw_mean_sq hε) hm
   norm_num at h
   exact h
@@ -1040,7 +1040,7 @@ theorem exchCondLaw_efronWeightLaw {𝒳 : Type*} {𝓕 : Set (𝒳 → ℝ)} {G
     simp_rw [resampleCounts_eq_sum, Finset.sum_mul]
     rw [Finset.sum_comm]
     simp
-  rw [hfib, centredWeights_eq_sub (resampleCounts I) 1]
+  rw [hfib, centeredWeights_eq_sub (resampleCounts I) 1]
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · simp
   have hn' : (n : ℝ) ≠ 0 := by exact_mod_cast hn.ne'

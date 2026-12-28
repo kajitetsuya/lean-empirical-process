@@ -4,7 +4,7 @@ SPDX-License-Identifier: Apache-2.0
 -/
 import EmpiricalProcess.Symmetrization.DonskerEnvelopeTail
 import EmpiricalProcess.Symmetrization.MomentConvergence
-import EmpiricalProcess.Donsker.CharacterizationMore
+import EmpiricalProcess.Donsker.CharacterizationSufficiency
 
 /-!
 # The Kac central limit theorem: Kac ⇒ Donsker
@@ -32,7 +32,7 @@ Poisson law). The Kac process of a class `𝓕` is `𝐙ₙ = n^{−1/2}(𝐍ₙ
   `E N(∑_{i<Nₙ} Z(Xᵢ)) ≤ C √n` for all `n`.
 * `exists_piSumOuterMean_le_of_kacSum_stochBounded`: with Le Cam's lemma 3.6.5, the bound
   `E‖∑_{i<m} Zᵢ‖_T ≤ C √m` for zero-mean processes over a countable index set.
-  `exists_piSumOuterMean_centred_le_of_kac`: the mean bound
+  `exists_piSumOuterMean_centered_le_of_kac`: the mean bound
   `E*‖∑_{i<m} (δ_{Xᵢ} − P)‖_𝓕 ≤ C √m` for a pointwise measurable class with an integrable
   envelope whose Kac process converges weakly.
 * `IsKac.isDonsker`: **Theorem 3.6.6, "Kac ⇒ Donsker"**. `IsDonsker.isKac` repackages the
@@ -360,7 +360,7 @@ the data, are `O_P(√n)` in `sup_t |·|`, then `E‖∑_{i < m} Zᵢ‖_T ≤ C
 Deviation: the book assumes the Kac process converges weakly to a tight limit; here only the
 stochastic boundedness of the Kac sums is used. The index set is countable, so that the
 suprema are measurable; for pointwise measurable classes see
-`exists_piSumOuterMean_centred_le_of_kac`. -/
+`exists_piSumOuterMean_centered_le_of_kac`. -/
 theorem exists_piSumOuterMean_le_of_kacSum_stochBounded
     (hZm : ∀ t, Measurable fun x => Z x t) (hZi : ∀ t, Integrable (fun x => Z x t) P)
     (hZ0 : ∀ t, ∫ x, Z x t ∂P = 0) (hfin : ∀ x, supNorm (Z x) ≠ ⊤)
@@ -545,7 +545,7 @@ the Kac process `𝐙ₙ = n^{−1/2}(𝐍ₙ − nP)` on `(𝒳^∞, P^∞) × 
 finiteness conditions make the sample paths bounded (the book requires a finite envelope and
 `‖P‖_𝓕 < ∞`). -/
 def IsKac (P : Measure 𝒳) [IsProbabilityMeasure P] (𝓕 : Set (𝒳 → ℝ)) : Prop :=
-  ∃ (hB : IsPointwiseCentredBounded P 𝓕)
+  ∃ (hB : IsPointwiseCenteredBounded P 𝓕)
     (hP : BddAbove (range fun f : 𝓕 => |∫ z, (f : 𝒳 → ℝ) z ∂P|)) (ν : Measure (LInf 𝓕)),
     IsProbabilityMeasure ν ∧
     (∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf 𝓕), IsCompact K ∧ ENNReal.ofReal (1 - ε) ≤ ν K) ∧
@@ -555,9 +555,9 @@ def IsKac (P : Measure 𝒳) [IsProbabilityMeasure P] (𝓕 : Set (𝒳 → ℝ)
 variable {P : Measure 𝒳} [IsProbabilityMeasure P] {𝓕 : Set (𝒳 → ℝ)}
 
 omit [IsProbabilityMeasure P] in
-/-- The Kac sum of the centred evaluations over a subclass `𝓖 ⊆ 𝓕`, in terms of the Kac
+/-- The Kac sum of the centered evaluations over a subclass `𝓖 ⊆ 𝓕`, in terms of the Kac
 process: `∑_{i<k} (g(ωᵢ) − Pg) = √n 𝐙ₙ(g) − (k − n) Pg` for `n ≥ 1`. -/
-theorem kacSum_centred_eq (hB : IsPointwiseCentredBounded P 𝓕)
+theorem kacSum_centered_eq (hB : IsPointwiseCenteredBounded P 𝓕)
     (hP : BddAbove (range fun f : 𝓕 => |∫ z, (f : 𝒳 → ℝ) z ∂P|)) {𝓖 : Set (𝒳 → ℝ)}
     (h𝓖 : 𝓖 ⊆ 𝓕) {n : ℕ} (hn : 0 < n) (p : (ℕ → 𝒳) × ℕ) (g : 𝓖) :
     kacSum (fun x (g : 𝓖) => (g : 𝒳 → ℝ) x - ∫ z, (g : 𝒳 → ℝ) z ∂P) p g =
@@ -572,7 +572,7 @@ theorem kacSum_centred_eq (hB : IsPointwiseCentredBounded P 𝓕)
 to a Borel probability measure, then for every subclass `𝓖 ⊆ 𝓕` and `ε > 0` there is `M` with
 `P(sup_{g ∈ 𝓖} |∑_{i < Nₙ} (g(Xᵢ) − Pg)| > M √n) ≤ ε` eventually. The proof bounds the Kac sum by
 `√n ‖𝐙ₙ‖_𝓕 + |Nₙ − n| ‖P‖_𝓕` and uses Chebyshev's inequality for `Nₙ ~ Po(n)`. -/
-theorem exists_eventually_measure_lt_supNorm_kacSum_le (hB : IsPointwiseCentredBounded P 𝓕)
+theorem exists_eventually_measure_lt_supNorm_kacSum_le (hB : IsPointwiseCenteredBounded P 𝓕)
     (hP : BddAbove (range fun f : 𝓕 => |∫ z, (f : 𝒳 → ℝ) z ∂P|)) {ν : Measure (LInf 𝓕)}
     [IsProbabilityMeasure ν]
     (hw : WeakConv (fun n : ℕ => (canonLaw P).prod (poissonMeasure (n : ℝ≥0)))
@@ -629,7 +629,7 @@ theorem exists_eventually_measure_lt_supNorm_kacSum_le (hB : IsPointwiseCentredB
     have hcoord : |kacProcLInf P hB hP n p.2 p.1 ⟨g, h𝓖 g.2⟩| ≤ M₁ :=
       (lp.norm_apply_le_norm ENNReal.top_ne_zero _ _).trans hZ
     have hPg := hB' ⟨g, h𝓖 g.2⟩
-    rw [kacSum_centred_eq hB hP h𝓖 hn0]
+    rw [kacSum_centered_eq hB hP h𝓖 hn0]
     calc |Real.sqrt n * kacProcLInf P hB hP n p.2 p.1 ⟨g, h𝓖 g.2⟩ -
           ((p.2 : ℝ) - n) * ∫ z, (g : 𝒳 → ℝ) z ∂P|
         ≤ Real.sqrt n * M₁ + |(p.2 : ℝ) - n| * B' := by
@@ -665,9 +665,9 @@ Theorem 3.6.6, p. 491, "Kac ⇒ Donsker": Lemma 2.3.11 for the i.i.d. Poisson pr
 then Le Cam's lemma 3.6.5). For a pointwise measurable class (Example 2.3.4, p. 174) with an
 integrable envelope whose Kac process converges weakly to a Borel probability measure. Tightness
 of the limit is not used. -/
-theorem exists_piSumOuterMean_centred_le_of_kac (hpm : IsPointwiseMeasurable 𝓕) {G : 𝒳 → ℝ}
+theorem exists_piSumOuterMean_centered_le_of_kac (hpm : IsPointwiseMeasurable 𝓕) {G : 𝒳 → ℝ}
     (hGi : Integrable G P) (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z)
-    (hB : IsPointwiseCentredBounded P 𝓕)
+    (hB : IsPointwiseCenteredBounded P 𝓕)
     (hP : BddAbove (range fun f : 𝓕 => |∫ z, (f : 𝒳 → ℝ) z ∂P|)) {ν : Measure (LInf 𝓕)}
     [IsProbabilityMeasure ν]
     (hw : WeakConv (fun n : ℕ => (canonLaw P).prod (poissonMeasure (n : ℝ≥0)))
@@ -687,17 +687,17 @@ theorem exists_piSumOuterMean_centred_le_of_kac (hpm : IsPointwiseMeasurable �
     exact ENNReal.ofReal_le_ofReal ((hB x).choose_spec (mem_range_self (⟨g, h𝓖𝓕 g.2⟩ : 𝓕)))
   obtain ⟨C, hC0, hC⟩ := exists_piSumOuterMean_le_of_kacSum_stochBounded (P := P)
     (Z := fun x (g : 𝓖) => (g : 𝒳 → ℝ) x - ∫ z, (g : 𝒳 → ℝ) z ∂P)
-    (fun g => (h𝓕m g (h𝓖𝓕 g.2)).sub_const _) (integrable_centred_of_mem P hi)
-    (integral_centred_of_mem P hi) hfin
+    (fun g => (h𝓕m g (h𝓖𝓕 g.2)).sub_const _) (integrable_centered_of_mem P hi)
+    (integral_centered_of_mem P hi) hfin
     (fun ε hε => exists_eventually_measure_lt_supNorm_kacSum_le hB hP hw h𝓖𝓕 hε)
   refine ⟨C, hC0, fun m => ?_⟩
   rcases Nat.eq_zero_or_pos m with rfl | hm
-  · rw [piSumOuterMean_centred_fin_zero]; exact zero_le
+  · rw [piSumOuterMean_centered_fin_zero]; exact zero_le
   refine le_trans (le_of_eq ?_) (hC m)
   unfold piSumOuterMean
   congr 1
   funext x
-  rw [iSup_enorm_sum_centred_eq_empProcSup P hm x, iSup_enorm_sum_centred_eq_empProcSup P hm x,
+  rw [iSup_enorm_sum_centered_eq_empProcSup P hm x, iSup_enorm_sum_centered_eq_empProcSup P hm x,
     empProcSup_eq_of_pointwise h𝓖𝓕 (fun f hf => (h𝓕m f hf).aestronglyMeasurable) happrox hGi hG x]
 
 /-- **Theorem 3.6.6, "Kac ⇒ Donsker"** (van der Vaart and Wellner (2023), p. 491): a `P`-Kac
@@ -708,7 +708,7 @@ The proof is the book's. The Kac sums are `O_P(√n)`
 (`exists_eventually_measure_lt_supNorm_kacSum_le`); as sums of `n` i.i.d. Poisson processes in
 law they have `E‖·‖ ≤ C √n` (Lemma 2.3.11, `exists_lintegral_kacSum_le_of_stochBounded`);
 Le Cam's lemma 3.6.5 transfers the bound to the empirical sums
-(`exists_piSumOuterMean_centred_le_of_kac`). Then `‖𝔾ₙ + n^{−1/2}(Nₙ − n) P − 𝐙ₙ‖_𝓕 → 0` in
+(`exists_piSumOuterMean_centered_le_of_kac`). Then `‖𝔾ₙ + n^{−1/2}(Nₙ − n) P − 𝐙ₙ‖_𝓕 → 0` in
 outer probability (`measure_lt_kacEmpirical_sub_le`, the first half of the proof), so `𝔾ₙ` is
 asymptotically tight as the difference of the asymptotically tight `𝐙ₙ` and
 `n^{−1/2}(Nₙ − n) P` up to a negligible term. Its marginals converge by the multivariate central
@@ -730,7 +730,7 @@ theorem IsKac.isDonsker (hK : IsKac P 𝓕) (hpm : IsPointwiseMeasurable 𝓕) {
   have hi : ∀ f ∈ 𝓕, Integrable f P := fun f hf =>
     hGi.mono' (hpm.1 f hf).aestronglyMeasurable
       (Eventually.of_forall fun z => by rw [Real.norm_eq_abs]; exact hG f hf z)
-  obtain ⟨C, hC0, hC⟩ := exists_piSumOuterMean_centred_le_of_kac hpm hGi hG hB hP hw
+  obtain ⟨C, hC0, hC⟩ := exists_piSumOuterMean_centered_le_of_kac hpm hGi hG hB hP hw
   set m := meanLInfOf P hP
   set Q : ℕ → Measure ((ℕ → 𝒳) × ℕ) := fun n => (canonLaw P).prod (poissonMeasure (n : ℝ≥0))
   -- `𝔾ₙ + n^{−1/2}(Nₙ − n) P − 𝐙ₙ → 0` in outer probability
@@ -807,7 +807,7 @@ theorem IsDonsker.isKac (hD : IsDonsker P 𝓕) (hpm : IsPointwiseMeasurable �
     {G : 𝒳 → ℝ} (hGi : Integrable G P) (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z)
     (hf2 : ∀ f ∈ 𝓕, MemLp f 2 P) : IsKac P 𝓕 := by
   rcases isEmpty_or_nonempty 𝓕 with h | h
-  · have hB : IsPointwiseCentredBounded P 𝓕 := fun x => by
+  · have hB : IsPointwiseCenteredBounded P 𝓕 := fun x => by
       rw [range_eq_empty]
       exact bddAbove_empty
     have hP : BddAbove (range fun f : 𝓕 => |∫ z, (f : 𝒳 → ℝ) z ∂P|) := by

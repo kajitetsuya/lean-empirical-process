@@ -13,7 +13,7 @@ van der Vaart and Wellner (2023), *Weak Convergence and Empirical Processes*, 2n
 then the class `{A f : f ∈ 𝓕}` is `P`-pre-Gaussian."
 
 **The statement is false as printed**, even for a continuous *linear* `A` (so under either
-reading of "continuous"). Pre-Gaussianity (§2.1.2, p. 138) is governed by the centred seminorm
+reading of "continuous"). Pre-Gaussianity (§2.1.2, p. 138) is governed by the centered seminorm
 `ρ_P(f) = ‖f − P f‖_{P,2}`, which ignores constants, while `A` need not map constants to
 constants. Take `𝓕 = {c : c ∈ ℝ}`, the constants: the Brownian bridge vanishes on `𝓕`, so `𝓕` is
 pre-Gaussian (it is even Donsker). For `h ∈ L₂(P)` with `Var_P h > 0`, the rank-one operator
@@ -52,7 +52,7 @@ pre-Gaussian class is totally bounded for `ρ_P` (p. 138, via Example 1.5.10).
   library and is not proved here. With only `A` continuous (nonlinear), the bounded-means version
   is also false in general; that counterexample is not formalized.
 * The image class is a set of functions, each a representative of an element of `L₂(P)`. The
-  conclusions here depend only on the `P`-equivalence classes (`centredL2Dist_congr_ae`), so they
+  conclusions here depend only on the `P`-equivalence classes (`centeredL2Dist_congr_ae`), so they
   hold for every choice of representatives.
 -/
 
@@ -63,22 +63,22 @@ open scoped ENNReal InnerProductSpace
 
 variable {𝒳 : Type*} [MeasurableSpace 𝒳] {P : Measure 𝒳} [IsProbabilityMeasure P]
 
-/-! ### The centred distance -/
+/-! ### The centered distance -/
 
 omit [IsProbabilityMeasure P] in
 /-- `ρ_P(f − g)` depends only on the `P`-equivalence classes of `f` and `g`. -/
-theorem centredL2Dist_congr_ae {f f' g g' : 𝒳 → ℝ} (hf : f =ᵐ[P] f') (hg : g =ᵐ[P] g') :
-    centredL2Dist P f g = centredL2Dist P f' g' := by
-  unfold centredL2Dist
+theorem centeredL2Dist_congr_ae {f f' g g' : 𝒳 → ℝ} (hf : f =ᵐ[P] f') (hg : g =ᵐ[P] g') :
+    centeredL2Dist P f g = centeredL2Dist P f' g' := by
+  unfold centeredL2Dist
   rw [integral_congr_ae hf, integral_congr_ae hg]
   exact eLpNorm_congr_ae ((hf.sub hg).sub (ae_eq_refl _))
 
 omit [IsProbabilityMeasure P] in
 /-- `ρ_P(a h − b h) = |a − b| ‖h − P h‖_{P,2}`. -/
-theorem centredL2Dist_mul_left (h : 𝒳 → ℝ) (a b : ℝ) :
-    centredL2Dist P (fun x => a * h x) (fun x => b * h x) =
+theorem centeredL2Dist_mul_left (h : 𝒳 → ℝ) (a b : ℝ) :
+    centeredL2Dist P (fun x => a * h x) (fun x => b * h x) =
       ‖a - b‖ₑ * eLpNorm (fun x => h x - ∫ y, h y ∂P) 2 P := by
-  unfold centredL2Dist
+  unfold centeredL2Dist
   rw [integral_const_mul, integral_const_mul, ← eLpNorm_const_smul]
   congr 1
   funext x
@@ -93,10 +93,10 @@ at `ρ_P`-distance at least `δ` from all of `N`, then `𝓖` is not pre-Gaussia
 theorem not_isPreGaussian_of_forall_finset {𝓖 : Set (𝒳 → ℝ)} (hg2 : ∀ g ∈ 𝓖, MemLp g 2 P)
     {δ : ℝ} (hδ : 0 < δ)
     (h : ∀ N : Finset (𝒳 → ℝ), (N : Set (𝒳 → ℝ)) ⊆ 𝓖 →
-      ∃ g ∈ 𝓖, ∀ g' ∈ N, ENNReal.ofReal δ ≤ centredL2Dist P g g') :
+      ∃ g ∈ 𝓖, ∀ g' ∈ N, ENNReal.ofReal δ ≤ centeredL2Dist P g g') :
     ¬ IsPreGaussian P 𝓖 := by
   intro hpg
-  obtain ⟨δ₀, hδ₀, hnet⟩ := hpg.exists_centred_net hg2 one_pos
+  obtain ⟨δ₀, hδ₀, hnet⟩ := hpg.exists_centered_net hg2 one_pos
   obtain ⟨N, hN, hcov, -⟩ := hnet (min δ (δ₀ / 2)) (lt_min hδ (by positivity))
     (lt_of_le_of_lt (min_le_right _ _) (by linarith))
   obtain ⟨g, hg, hfar⟩ := h N hN
@@ -122,8 +122,8 @@ theorem not_isPreGaussian_of_ae_eq_mul {h : 𝒳 → ℝ} (hh : MemLp h 2 P)
   set c : ℝ := C + σ.toReal⁻¹ with hcdef
   obtain ⟨g, hg, hgc⟩ := hall c
   refine ⟨g, hg, fun g' hg' => ?_⟩
-  rw [centredL2Dist_congr_ae hgc (hcoef g' (hN hg')),
-    centredL2Dist_mul_left h c (coef g'), ← hσdef]
+  rw [centeredL2Dist_congr_ae hgc (hcoef g' (hN hg')),
+    centeredL2Dist_mul_left h c (coef g'), ← hσdef]
   have hle : |coef g'| ≤ C :=
     Finset.single_le_sum (f := fun g' => |coef g'|) (fun _ _ => abs_nonneg _) hg'
   have h1 : σ.toReal⁻¹ ≤ |c - coef g'| := by
@@ -191,7 +191,7 @@ theorem isPreGaussian_const_and_not_isPreGaussian_l2Image {h : 𝒳 → ℝ} (hh
       coeFn_meanSmulL2_toLp_const hh c (memLp_const c)⟩
 
 /-- `1_{true} − 1/2` is not `boolLaw`-a.e. zero. -/
-theorem eLpNorm_boolTrueIndicator_centred_ne_zero :
+theorem eLpNorm_boolTrueIndicator_centered_ne_zero :
     eLpNorm (fun b => boolTrueIndicator b - ∫ y, boolTrueIndicator y ∂boolLaw) 2 boolLaw ≠ 0 := by
   rw [integral_boolTrueIndicator]
   intro h0
@@ -213,6 +213,6 @@ theorem exists_continuousLinearMap_not_isPreGaussian_l2Image :
     MemLp.of_bound (measurable_of_finite _).aestronglyMeasurable 1
       (ae_of_all _ fun b => by cases b <;> simp [boolTrueIndicator])
   exact ⟨_, isPreGaussian_const_and_not_isPreGaussian_l2Image hh
-    eLpNorm_boolTrueIndicator_centred_ne_zero⟩
+    eLpNorm_boolTrueIndicator_centered_ne_zero⟩
 
 end EmpiricalProcess

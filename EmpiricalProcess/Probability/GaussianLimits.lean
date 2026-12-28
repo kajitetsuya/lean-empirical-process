@@ -246,7 +246,7 @@ theorem tendsto_of_hasGaussianLaw_prod_of_tendsto_ae {Y : ℕ → Ω → ℝ} {Y
     simpa using (hv.add (hc.const_mul 2)).add_const Var[Y'; P]
 
 /-- **Continuity of the covariance of a Gaussian process with almost surely continuous paths.**
-Let `X` be a Gaussian process (Mathlib's `IsGaussianProcess`, not necessarily centred) indexed by
+Let `X` be a Gaussian process (Mathlib's `IsGaussianProcess`, not necessarily centered) indexed by
 a sequential space `T` (e.g. any first-countable space), and
 `q : T → ℝ` deterministic with `t ↦ X_t + q(t)` almost surely continuous. Then
 `t ↦ cov(X_t, X_s)` is continuous for every `s`. This is the continuity of `β` that the proof of

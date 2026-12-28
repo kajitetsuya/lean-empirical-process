@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 import EmpiricalProcess.Statistics.TrimmingMap
 import EmpiricalProcess.Statistics.CompositionMap
 import EmpiricalProcess.Statistics.DeltaMethod
-import EmpiricalProcess.Literature.WeightedEmpiricalDF
+import EmpiricalProcess.Distortion.WeightedEmpiricalDF
 import Mathlib.MeasureTheory.Constructions.HaarToSphere
 import Mathlib.Analysis.LocallyConvex.HahnBanach
 
@@ -92,7 +92,7 @@ set `ℋ` is needed. Near `P` (where `0 ∈ K_Q`) the trimmed mean is the compos
   and the path property are hypotheses here; they are discharged in
   `Statistics/DeltaMethodExamplesCLT.lean` (`weakConv_trimmedMean_empirical`). The limit is
   identified as `N(0, Cov(IF(X)))`, `IF(x) = T'_P(δ_x − P)`, in
-  `Statistics/DeltaMethodExamplesFinal.lean` (`weakConv_trimmedMean_empirical_gaussian`,
+  `Statistics/DeltaMethodExamplesStopped.lean` (`weakConv_trimmedMean_empirical_gaussian`,
   `covariance_trimInfl`). Its covariance reduction to a double integral over
   `S^{d−1} × S^{d−1}` is proved in `Statistics/TrimmedMeanCovariance.lean`,
   with the empirical limit and explicit nonzero uniform example in

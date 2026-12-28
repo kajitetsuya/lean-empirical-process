@@ -10,7 +10,7 @@ import EmpiricalProcess.Weak.BoundedFunctions
 # Theorem 3.2.10 through Theorem 2.11.24 (localized criterion processes)
 
 van der Vaart and Wellner (2023), §3.2.2, Theorem 3.2.10 (pp. 400–401), i.i.d. case under a
-uniform entropy condition. The book obtains the convergence of the centred localized criterion
+uniform entropy condition. The book obtains the convergence of the centered localized criterion
 `h ↦ (rₙ²/√n)𝔾ₙ(m_{θ₀+h/rₙ} − m_{θ₀})` in `ℓ^∞(K)` from Theorems 2.11.24/2.11.25 (p. 400). Here
 it is derived from Theorem 2.11.24 (`Donsker/ChangingClasses.lean`) and supplied as the
 hypothesis `hconv` of `ArgmaxLimits.weakConv_localCrit_argmax_add_drift`.
@@ -61,14 +61,14 @@ section Localized
 variable {𝒳 : Type*} [MeasurableSpace 𝒳] {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- The localized classes of §3.2.2 (p. 400), `(aₙ/√n)(m_{θₙ + h/rₙ} − m_{θₙ}) 1{θₙ + h/rₙ ∈ Θ}`
-indexed by `h ∈ K`, whose empirical process is the centred localized criterion
+indexed by `h ∈ K`, whose empirical process is the centered localized criterion
 `ArgmaxLimits.localCrit Θ aₙ rₙ θₙ (ℙₙ m − P m)` (`localCrit_empirical_eq`). The book: `aₙ = rₙ²`,
 `θₙ = θ₀`, `Θ` open. -/
 noncomputable def localCritClass (Θ : Set E) (a r : ℕ → ℝ) (θc : ℕ → E) (m : E → 𝒳 → ℝ)
     (K : Set E) (n : ℕ) (h : K) (z : 𝒳) : ℝ :=
   (Real.sqrt n)⁻¹ * Θ.indicator (fun θ => a n * (m θ z - m (θc n) z)) (θc n + (r n)⁻¹ • (h : E))
 
-/-- **The centred localized criterion is an empirical process** (p. 400:
+/-- **The centered localized criterion is an empirical process** (p. 400:
 `(rₙ²/√n) 𝔾ₙ(m_{θ₀+h/rₙ} − m_{θ₀}) = rₙ² ℙₙ(m_{θ₀+h/rₙ} − m_{θ₀}) − rₙ² P(m_{θ₀+h/rₙ} − m_{θ₀})`):
 for `n ≥ 1`, `localCrit Θ aₙ rₙ θₙ (ℙₙ m − P m)(h) = 𝔾ₙ (localCritClass … n h)`, when `m_θ` is
 integrable for `θ ∈ Θ` and the localized function is integrable (which gives the integrability
@@ -112,7 +112,7 @@ i.i.d. `P`, let `m_θ` (`θ ∈ E`) be measurable criterion functions with `m_θ
 (integrability at the centres `θₙ` is not assumed), and let `K ⊆ E` be compact. If the localized
 classes `localCritClass Θ a r θc m K` satisfy the hypotheses of Theorem 2.11.24
 (`ChangingClassUniformEntropy`, with `ρ` the norm distance on `K`) and their covariances converge
-to `Kc`, then the centred localized criterion
+to `Kc`, then the centered localized criterion
 `h ↦ aₙ((ℙₙ − P)m_{θₙ+h/rₙ} − (ℙₙ − P)m_{θₙ}) 1{θₙ + h/rₙ ∈ Θ}` converges weakly in `ℓ^∞(K)` to
 the law of any process `G'` whose law on `ℓ^∞(K)` is tight with marginals `N(0, Kc)`.
 

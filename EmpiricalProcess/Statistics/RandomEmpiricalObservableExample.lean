@@ -2,7 +2,7 @@
 Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
-import EmpiricalProcess.Statistics.RandomEmpiricalObservableSource
+import EmpiricalProcess.Statistics.RandomEmpiricalObservableInputs
 import EmpiricalProcess.Probability.KleinRio
 import Mathlib.MeasureTheory.MeasurableSpace.CountablyGenerated
 
@@ -114,7 +114,7 @@ private theorem lipschitzWith_criterion (t : Unit) : LipschitzWith 1 (criterion 
 private theorem abs_criterion_le_one (t : Unit) (u : ℝ × ℝ) : |criterion t u| ≤ 1 :=
   Real.abs_sin_le_one _
 
-private theorem sourceEntropy_ne_top (A : Set (ℝ × ℝ)) :
+private theorem coveringEntropy_ne_top (A : Set (ℝ × ℝ)) :
     finitelyDiscreteCoveringEntropyIntegral
       (range fun t => fun u : A => criterion t u)
       (by
@@ -214,7 +214,7 @@ theorem tendsto_measure_remainder {x : ℝ} (hx : 0 < x) :
   have h := RandomEmpirical.tendsto_measure_sup_empProc_comp_observable_weakConv
     (μ := canonLaw law) (obs := canonSample)
     measurable_canonSample (iIndepFun_canonSample _) (identDistrib_canonSample _)
-    lipschitzWith_criterion abs_criterion_le_one (fun A _ => sourceEntropy_ne_top A)
+    lipschitzWith_criterion abs_criterion_le_one (fun A _ => coveringEntropy_ne_top A)
     (η₀ := eta0) (measurable_criterion_profile (1 / 4, 1))
     ⟨‖((1 / 4, 1) : ℝ × ℝ)‖, fun z => norm_profile_le _ z⟩
     (ev := fun c z => profile c z) profile_nonexpansive measurable_criterion_local
@@ -457,7 +457,7 @@ and isometric, all scalar criteria are proper and measurable, the old raw
 measurability inputs fail, and the actual normalized raw estimator has a derived
 tight weak law. The original empirical conclusion is active, with both signed
 nonzero size-one branches of probability one half. -/
-theorem observable_source_example :
+theorem isometry_embedding_and_not_measurable_eta0 :
     Isometry embedding ∧ ¬ Measurable eta0 ∧ ¬ Measurable (profile (0, 1)) ∧
       (∀ c t, Measurable (fun z => criterion t (profile c z)) ∧
         Integrable (fun z => criterion t (profile c z)) law) ∧

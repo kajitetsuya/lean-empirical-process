@@ -68,7 +68,7 @@ hypotheses.
   multiplier process `∑ ξᵢ f(Xᵢ)` at a sample where `sup_{f,g} |ℙₙ(f − g)² − P(f − g)²|` is
   small, so that `L₂(P)`-separated points stay separated in `L₂(ℙₙ)`; the expected supremum over
   each cell of a fixed net is then controlled by (A). This avoids constructing the law of
-  `𝔾 + ξ P` on `ℓ^∞(𝓖)` and Proposition A.2.3 (`∫ ‖z‖ dν < ∞`; for tight laws with centred
+  `𝔾 + ξ P` on `ℓ^∞(𝓖)` and Proposition A.2.3 (`∫ ‖z‖ dν < ∞`; for tight laws with centered
   Gaussian marginals it is `exists_lintegral_exp_mul_sq_norm_lt_top_of_isGaussian` in
   `EmpiricalProcess.Symmetrization.DonskerEnvelopeTail`). The
   covering argument (cells of a net, `#F ≤ m · maxⱼ #(F ∩ Aⱼ)`) is the book's; a maximal

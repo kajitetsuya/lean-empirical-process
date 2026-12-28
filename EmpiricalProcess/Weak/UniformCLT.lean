@@ -20,13 +20,13 @@ underlying laws, measured in the bounded Lipschitz distance `dBL`.
   semidefinite), by Lévy's continuity theorem.
 * `eventually_dBL_sum_multivariateGaussian_le_of_lindeberg`: the **uniform Lindeberg–Feller
   theorem**. For triangular arrays indexed by `a` (along a countably generated filter) and by
-  `i ∈ ι` (the underlying laws), with independent centred rows, covariance sums converging to
+  `i ∈ ι` (the underlying laws), with independent centered rows, covariance sums converging to
   `S_i` uniformly in `i`, `sup_i ‖S_i‖ < ∞` and the Lindeberg condition uniformly in `i`,
   `sup_i d_BL(law(∑_m Y_{a,i,m}), N(0, S_i)) → 0`.
 * `eventually_dBL_inv_sqrt_smul_sum_le_of_identDistrib`: **Proposition A.5.2, qualitative
   form**, for i.i.d. rows: if `sup_i E‖Z_i‖² 1{‖Z_i‖ > M} → 0` as `M → ∞`, then
   `sup_i d_BL(law(n^{-1/2} ∑_{k<n} X_{n,i,k}), N(0, E Z_i Z_iᵀ)) → 0` for i.i.d. copies
-  `X_{n,i,k}` of the centred vector `Z_i`; `eventually_dBL_inv_sqrt_smul_sum_le_uniform` is the
+  `X_{n,i,k}` of the centered vector `Z_i`; `eventually_dBL_inv_sqrt_smul_sum_le_uniform` is the
   case of one i.i.d. sequence per law.
 
 ## Method and deviations (the library's own)
@@ -174,7 +174,7 @@ private lemma subseq_dBL_close
 p. 627, to triangular arrays in Lindeberg form; Proposition A.5.2 is its i.i.d. case,
 `eventually_dBL_inv_sqrt_smul_sum_le_of_identDistrib`). For each `a` (along a countably
 generated filter `l`, e.g. `n → ∞`) and each `i ∈ ι` (the underlying laws), let `Y_{a,i,m}`
-(`m ∈ κ a i`, a finite type) be independent centred square-integrable random vectors in
+(`m ∈ κ a i`, a finite type) be independent centered square-integrable random vectors in
 `ℝ^ι'`. Let `S_i` be positive
 semidefinite matrices with uniformly bounded entries (`hSb`), and assume that, uniformly in `i`,
 `∑_m E Y_{a,i,m} Y_{a,i,m}ᵀ − S_i → 0` entrywise (`hS`) and the Lindeberg condition
@@ -274,7 +274,7 @@ variable {ι ι' : Type*} [Fintype ι'] [DecidableEq ι']
 
 /-- **Proposition A.5.2 (uniform central limit theorem), qualitative form, for i.i.d. rows**
 (van der Vaart and Wellner, 2023, Appendix A.5, p. 627). For each `i ∈ ι` (the book's
-`P ∈ 𝒫`) let `Z i` be a centred random vector in `ℝ^ι'` with second-moment matrix
+`P ∈ 𝒫`) let `Z i` be a centered random vector in `ℝ^ι'` with second-moment matrix
 `Σ_i = E Z Zᵀ`, and assume the second moments are uniformly integrable:
 `sup_i E‖Z_i‖² 1{‖Z_i‖ > M} → 0` as `M → ∞`. For each `n` and `i`, let `X n i 0, …, X n i (n−1)`
 be independent copies of `Z i` on some probability space `(Ω n i, μ n i)`. Then
@@ -385,7 +385,7 @@ theorem eventually_dBL_inv_sqrt_smul_sum_le_of_identDistrib {Ω : ℕ → ι →
       (integrable_indicator_lt_sq (h2 i).norm _) fun ω => indicator_lt_sq_anti hnM _) (hM i)
 
 /-- **Proposition A.5.2, qualitative form, for one i.i.d. sequence per law** (p. 627): for each
-`i`, let `X i 0, X i 1, …` be i.i.d. centred random vectors in `ℝ^ι'` on `(Ω i, μ i)` with
+`i`, let `X i 0, X i 1, …` be i.i.d. centered random vectors in `ℝ^ι'` on `(Ω i, μ i)` with
 `sup_i E‖X i 0‖² 1{‖X i 0‖ > M} → 0` as `M → ∞`. Then
 `sup_i d_BL(law(n^{-1/2} ∑_{k<n} X i k), N(0, E X_{i0} X_{i0}ᵀ)) → 0`. This is the case
 `Ω n i = Ω i`, `Z i = X i 0` of `eventually_dBL_inv_sqrt_smul_sum_le_of_identDistrib`. -/

@@ -2,9 +2,9 @@
 Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
-import EmpiricalProcess.Statistics.LocalPowerProblems
+import EmpiricalProcess.Statistics.LocalPowerExamples
 import EmpiricalProcess.Donsker.LipschitzPointwise
-import EmpiricalProcess.Donsker.CharacterizationMore
+import EmpiricalProcess.Donsker.CharacterizationSufficiency
 
 /-!
 # Local asymptotic power of the test based on `Aₙ⁺` (Problem 3.11.5)
@@ -13,7 +13,7 @@ van der Vaart and Wellner (2023), §3.11, Problems and Complements 5 (p. 558): f
 observations with distribution function `F` on `[0, 1]`, testing `F = F₀` (uniform) against
 `F ≥ F₀` with strict inequality somewhere, investigate the local asymptotic power of the tests
 based on `Aₙ⁺ = ∫₀¹ (√n(𝔽ₙ − F₀))⁺ dt` and `Bₙ = ∫₀¹ √n(𝔽ₙ − F₀) dt`. The statistic `Bₙ` is
-treated in `EmpiricalProcess.Statistics.LocalPowerProblems`; this file treats `Aₙ⁺`.
+treated in `EmpiricalProcess.Statistics.LocalPowerExamples`; this file treats `Aₙ⁺`.
 
 ## Main results
 
@@ -154,7 +154,7 @@ theorem integral_lowerHalfLine_unitInterval {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 
 /-- For a sample `y`, `posPartIntegral` of the empirical process `𝔾ₙ` (under the uniform law
 on `[0, 1]`, indexed by the lower half-line indicators) is `Aₙ⁺(y)`: the process is
 `√n(𝔽ₙ(t−) − t)`, which differs from `√n(𝔽ₙ(t) − t)` only at the finitely many `t = yᵢ`. -/
-theorem posPartIntegral_empProcLInfOf {hB : IsPointwiseCentredBounded
+theorem posPartIntegral_empProcLInfOf {hB : IsPointwiseCenteredBounded
     (volume.restrict (Icc (0 : ℝ) 1)) realLowerHalfLineClass} {n : ℕ} (y : Fin n → ℝ) :
     posPartIntegral (empProcLInfOf (volume.restrict (Icc (0 : ℝ) 1)) hB y) = posPartStat y := by
   have hval : ∀ t ∈ Icc (0 : ℝ) 1, t ∉ range y →
@@ -225,7 +225,7 @@ theorem lowerHalfLine_isDonsker_and_bounded :
     rw [← Real.norm_eq_abs]
     refine (norm_integral_le_of_norm_le_const (ae_of_all _ (hb f hf))).trans ?_
     simp
-  have hB : IsPointwiseCentredBounded P realLowerHalfLineClass := fun x => by
+  have hB : IsPointwiseCenteredBounded P realLowerHalfLineClass := fun x => by
     refine ⟨2, ?_⟩
     rintro _ ⟨f, rfl⟩
     have h1 := realLowerHalfLineClass_le_one f.1 f.2 x
@@ -233,7 +233,7 @@ theorem lowerHalfLine_isDonsker_and_bounded :
     calc |(f : ℝ → ℝ) x - ∫ z, (f : ℝ → ℝ) z ∂P| ≤ |(f : ℝ → ℝ) x| + |∫ z, (f : ℝ → ℝ) z ∂P| :=
           abs_sub _ _
       _ ≤ 2 := by linarith
-  exact ⟨hFm, hF2, hM, (isDonsker_iff_isDonskerL2_and_pointwiseCentredBounded hFm hF2 hM).2
+  exact ⟨hFm, hF2, hM, (isDonsker_iff_isDonskerL2_and_pointwiseCenteredBounded hFm hF2 hM).2
     ⟨isDonskerL2_realLowerHalfLineClass P, hB⟩⟩
 
 /-- **Problem 3.11.5, the statistic `Aₙ⁺`** (p. 558): let `X₁, …, Xₙ` be i.i.d. from
@@ -264,7 +264,7 @@ continuous mapping theorem to the limit under the alternatives given by Theorem 
 theorem posPartStat_localPower_of_differentiableInQuadraticMean {Pn : ℕ → Measure ℝ}
     [∀ n, IsProbabilityMeasure (Pn n)] {h : ℝ → ℝ} (hhm : Measurable h)
     (hdqm : DifferentiableInQuadraticMean (volume.restrict (Icc (0 : ℝ) 1)) Pn h) :
-    ∃ (hB : IsPointwiseCentredBounded (volume.restrict (Icc (0 : ℝ) 1)) realLowerHalfLineClass)
+    ∃ (hB : IsPointwiseCenteredBounded (volume.restrict (Icc (0 : ℝ) 1)) realLowerHalfLineClass)
       (ν : Measure (LInf realLowerHalfLineClass)), IsProbabilityMeasure ν ∧
       WeakConv (fun n => Measure.pi fun _ : Fin n => volume.restrict (Icc (0 : ℝ) 1))
         (fun _ y => empProcLInfOf (volume.restrict (Icc (0 : ℝ) 1)) hB y) atTop ν ∧

@@ -16,7 +16,7 @@ without proof; the library's exchangeable bootstrap results take it as the hypot
 
 ## Setting and notation
 
-The scores are centred, `∑ aᵢ = ∑ bᵢ = 0` (general scores reduce to this case; see the
+The scores are centered, `∑ aᵢ = ∑ bᵢ = 0` (general scores reduce to this case; see the
 docstring of `RankCLT`), `A² = ∑ a²`, `B² = ∑ b²`. `rankCharFun a b t = N!⁻¹ ∑_σ e^{i t Sσ}` is
 the characteristic function of `S` and `rankLindebergRatio a b ε` is the Lindeberg ratio
 `L(ε) = ∑_{(i,j) : √N |aᵢ bⱼ| > ε A B} aᵢ² bⱼ² / (A² B²)` of Proposition A.5.3.
@@ -66,13 +66,14 @@ Normalize `A² B² = N − 1`, so that `E S² = 1`, and let `φ(t) = E e^{itS}`.
   suffices, as in Motoo (1957), "On the Hoeffding's
   combinatorial central limit theorem", Ann. Inst. Statist. Math. 8, 145–154. `rankCLT`
   therefore does not use those hypotheses of `RankCLT`.
-* The theorem holds along any filter, for arrays that are centred and nondegenerate only
+* The theorem holds along any filter, for arrays that are centered and nondegenerate only
   eventually, and comes with the explicit error bound `norm_rankCharFun_sub_exp_le`.
-* Only the "if" direction is proved, for centred scores and in characteristic-function form
+* Only the "if" direction is proved, for centered scores and in characteristic-function form
   (convergence in distribution follows by Lévy's continuity theorem). The book's form (general
   scores, standardization by `E S` and `σ(S)`, weak convergence of the law) is
-  `tendsto_rankStdLaw_of_lindeberg` in `Statistics/RankCLTBook.lean`. The "only if" direction
-  is `tendsto_rankLindebergRatio_of_tendsto_rankStdLaw` in `Statistics/RankCLTConverse.lean`.
+  `tendsto_rankStdLaw_of_lindeberg` in `Statistics/RankCLTDistributionFunction.lean`. The "only if"
+  direction is `tendsto_rankLindebergRatio_of_tendsto_rankStdLaw` in
+  `Statistics/RankCLTConverse.lean`.
 -/
 
 namespace EmpiricalProcess
@@ -121,7 +122,7 @@ theorem rankSwapDiff_mul_swap (a b : Fin N → ℝ) (σ : Equiv.Perm (Fin N)) (i
     Equiv.swap_apply_right]
   ring
 
-/-- `∑ᵢ ∑ⱼ (xᵢ − xⱼ)(yᵢ − yⱼ) = 2 N ∑ᵢ xᵢ yᵢ` for centred `x`. -/
+/-- `∑ᵢ ∑ⱼ (xᵢ − xⱼ)(yᵢ − yⱼ) = 2 N ∑ᵢ xᵢ yᵢ` for centered `x`. -/
 theorem sum_sum_sub_mul_sub {x : Fin N → ℝ} (hx : ∑ i, x i = 0) (y : Fin N → ℝ)
     (hy : ∑ i, y i = 0) :
     ∑ i, ∑ j, (x i - x j) * (y i - y j) = 2 * N * ∑ i, x i * y i := by
@@ -133,7 +134,7 @@ theorem sum_sum_sub_mul_sub {x : Fin N → ℝ} (hx : ∑ i, x i = 0) (y : Fin N
   rw [sum_mul_natCast_mul]
   ring
 
-/-- `∑ᵢ ∑ⱼ (xᵢ − xⱼ)² (yᵢ − yⱼ)² = 2 N ∑ xᵢ² yᵢ² + 2 ∑ x² ∑ y² + 4 (∑ xᵢ yᵢ)²` for centred
+/-- `∑ᵢ ∑ⱼ (xᵢ − xⱼ)² (yᵢ − yⱼ)² = 2 N ∑ xᵢ² yᵢ² + 2 ∑ x² ∑ y² + 4 (∑ xᵢ yᵢ)²` for centered
 `x` and `y`. -/
 theorem sum_sum_sub_mul_sub_sq {x : Fin N → ℝ} (hx : ∑ i, x i = 0) (y : Fin N → ℝ)
     (hy : ∑ i, y i = 0) :
@@ -238,14 +239,14 @@ theorem sum_perm_rankSwapDiff_mul (a b : Fin N → ℝ) (f : ℝ → ℂ) (i j :
   simp only [Equiv.coe_mulRight, rankStat_mul_swap, rankSwapDiff_mul_swap, ofReal_neg,
     neg_mul, Finset.sum_neg_distrib]
 
-/-- `∑ᵢ ∑ⱼ Dσ(i, j) = 2 N Sσ` for centred scores. -/
+/-- `∑ᵢ ∑ⱼ Dσ(i, j) = 2 N Sσ` for centered scores. -/
 theorem sum_sum_rankSwapDiff {a b : Fin N → ℝ} (ha : ∑ i, a i = 0) (hb : ∑ i, b i = 0)
     (σ : Equiv.Perm (Fin N)) :
     ∑ i, ∑ j, rankSwapDiff a b σ i j = 2 * N * rankStat a b σ :=
   sum_sum_sub_mul_sub ha (fun i => b (σ i)) (by rw [Equiv.sum_comp σ b, hb])
 
 /-- **Stein's identity for the rank statistic** (exchangeable pair given by a uniformly chosen
-transposition): for centred scores and every `f : ℝ → ℂ`,
+transposition): for centered scores and every `f : ℝ → ℂ`,
 `4 N ∑_σ Sσ f(Sσ) = ∑_σ ∑ᵢ ∑ⱼ Dσ(i, j) (f(Sσ) − f(Sσ − Dσ(i, j)))`. -/
 theorem stein_rankStat {a b : Fin N → ℝ} (ha : ∑ i, a i = 0) (hb : ∑ i, b i = 0)
     (f : ℝ → ℂ) :
@@ -354,7 +355,7 @@ theorem hasDerivAt_rankCharFun (a b : Fin N → ℝ) (t : ℝ) :
     simpa using this
   exact (h1.cexp).congr_deriv (by ring)
 
-/-- **The Stein bound for the characteristic function**: for centred scores, `φ(t) =
+/-- **The Stein bound for the characteristic function**: for centered scores, `φ(t) =
 rankCharFun a b t` satisfies
 `4 N ‖φ'(t) + t φ(t)‖ ≤ N!⁻¹ ∑_σ (|t| |∑ᵢ ∑ⱼ Dσ(i,j)² − 4N| +
 ∑ᵢ ∑ⱼ |Dσ(i,j)| ‖e^{−itD} − 1 + itD‖)`, `D = rankSwapDiff`. -/
@@ -680,7 +681,7 @@ theorem sum_perm_sum_sum_comp_off (G : Fin N → Fin N → ℝ) :
     Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
   field_simp
 
-/-- `∑ᵢ ∑ⱼ Dσ(i, j)² = 2 N ∑ᵢ aᵢ² b_{σ i}² + 2 ∑ a² ∑ b² + 4 Sσ²` for centred scores. -/
+/-- `∑ᵢ ∑ⱼ Dσ(i, j)² = 2 N ∑ᵢ aᵢ² b_{σ i}² + 2 ∑ a² ∑ b² + 4 Sσ²` for centered scores. -/
 theorem sum_sum_rankSwapDiff_sq {a b : Fin N → ℝ} (ha : ∑ i, a i = 0) (hb : ∑ i, b i = 0)
     (σ : Equiv.Perm (Fin N)) :
     ∑ i, ∑ j, rankSwapDiff a b σ i j ^ 2 =
@@ -880,7 +881,7 @@ theorem avg_perm_sum_sum_rankSwapDiff_sq_ite_le (a b : Fin N → ℝ) (δ : ℝ)
         field_simp
         ring
 
-/-- **The Stein bound**, normalized form: for centred scores with `∑ a² ∑ b² = N − 1`,
+/-- **The Stein bound**, normalized form: for centered scores with `∑ a² ∑ b² = N − 1`,
 `N ≥ 2`, `δ ≥ 0` and `φ = rankCharFun a b`,
 `‖φ'(t) + t φ(t)‖ ≤ |t| (Γ(η)/N + √(η² + 1/(N − 1))/2 + 2/N) + 2 t² δ + 32 |t| Γ(δ/4)/N`. -/
 theorem norm_deriv_add_mul_rankCharFun_le_lind (hN : 2 ≤ N) (ha : ∑ i, a i = 0)
@@ -1007,7 +1008,7 @@ theorem norm_sub_exp_neg_sq_le_of_deriv {φ φ' : ℝ → ℂ} (hφ : ∀ s, Has
 
 variable {a b : Fin N → ℝ}
 
-/-- **Quantitative rank central limit theorem**, normalized form: for centred scores with
+/-- **Quantitative rank central limit theorem**, normalized form: for centered scores with
 `∑ a² ∑ b² = N − 1`, `N ≥ 2`, `η ∈ ℝ` and `δ ≥ 0`,
 `‖E e^{i t S} − e^{−t²/2}‖ ≤ |t| (|t| (Γ(η)/N + √(η² + 1/(N − 1))/2 + 2/N) + 2 t² δ +
 32 |t| Γ(δ/4)/N)`, where `S = ∑ᵢ aᵢ b_{σ i}` for a uniform permutation `σ` and
@@ -1125,7 +1126,7 @@ theorem rankLindSum_const_mul_div_le {a b : Fin N → ℝ} (hN : 1 ≤ N)
         have : 0 ≤ X / P := div_nonneg hX0 hAB.le
         nlinarith
 
-/-- **Quantitative rank central limit theorem**: for centred scores `a, b ∈ ℝᴺ`, `N ≥ 2`,
+/-- **Quantitative rank central limit theorem**: for centered scores `a, b ∈ ℝᴺ`, `N ≥ 2`,
 `A² = ∑ a² > 0`, `B² = ∑ b² > 0`, `η ∈ ℝ` and `δ ≥ 0`, the rank statistic `S = ∑ᵢ aᵢ b_{σ i}`
 (`σ` a uniform permutation) standardized by `A B/√(N − 1)` satisfies
 `‖E e^{i t √(N−1) S/(A B)} − e^{−t²/2}‖ ≤
@@ -1165,8 +1166,8 @@ theorem norm_rankCharFun_sub_exp_le {a b : Fin N → ℝ} (hN : 2 ≤ N) (ha : �
 
 /-- **The rank central limit theorem under the Lindeberg condition** (Hájek (1961), Motoo
 (1957); van der Vaart and Wellner (2023), Proposition A.5.3, p. 627, the "if" direction, for
-centred scores): let `N k → ∞` along a filter and let `a k, b k ∈ ℝ^{N k}` be eventually
-centred with `A² = ∑ a² > 0` and `B² = ∑ b² > 0`, and satisfy the Lindeberg condition
+centered scores): let `N k → ∞` along a filter and let `a k, b k ∈ ℝ^{N k}` be eventually
+centered with `A² = ∑ a² > 0` and `B² = ∑ b² > 0`, and satisfy the Lindeberg condition
 `rankLindebergRatio (a k) (b k) ε → 0` for every `ε > 0`. Then
 `E exp(i t √(N − 1) Sₖ/(A B)) → exp(−t²/2)` for every `t`, where `Sₖ = ∑ᵢ aₖᵢ b_{k, σ i}`.
 
@@ -1241,7 +1242,7 @@ theorem tendsto_add_self_atTop : Tendsto (fun k : ℕ => k + k) atTop atTop :=
 noncomputable def twoSampleSigns (k : ℕ) : Fin (k + k) → ℝ :=
   fun i => if (i : ℕ) < k then 1 else -1
 
-/-- The two-sample sign scores are centred. -/
+/-- The two-sample sign scores are centered. -/
 theorem sum_twoSampleSigns (k : ℕ) : ∑ i, twoSampleSigns k i = 0 := by
   rw [Fin.sum_univ_add]
   simp [twoSampleSigns]

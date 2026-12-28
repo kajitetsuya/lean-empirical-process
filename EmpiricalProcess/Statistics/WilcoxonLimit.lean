@@ -3,11 +3,11 @@ Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
 import EmpiricalProcess.Statistics.DeltaMethodExamplesCov
-import EmpiricalProcess.Statistics.DeltaMethodExamplesFinal
+import EmpiricalProcess.Statistics.DeltaMethodExamplesStopped
 import EmpiricalProcess.Statistics.CopulaSklar
 import EmpiricalProcess.Statistics.GaussianUpperQuantile
 import EmpiricalProcess.Bootstrap.Exchangeable
-import EmpiricalProcess.Donsker.CharacterizationMore
+import EmpiricalProcess.Donsker.CharacterizationSufficiency
 
 /-!
 # The Wilcoxon statistic: joint limit, Mann–Whitney form and null distribution
@@ -63,7 +63,7 @@ the independence of the two Brownian bridges is shown at the level of finite-dim
   `L`, not as a product of measures on `ℓ^∞(ℝ) × ℓ^∞(ℝ)` (whose Borel σ-field is not the
   product σ-field, the space being non-separable).
 * The book's alternative route through the representation of Theorem 3.10.4 is not used: the
-  derivative evaluated at the empirical pair is an exact sum of two independent centred
+  derivative evaluated at the empirical pair is an exact sum of two independent centered
   averages (`stieltjesDerivAt_wilcoxon_emp`), whose central limit theorem identifies the law.
 -/
 
@@ -159,7 +159,7 @@ theorem posSemidef_cdfBridgeCovMatrix (P : Measure ℝ) [IsProbabilityMeasure P]
 /-- The scaled one-sample coordinates `a_k (𝔾_{m_k}(1{· ≤ s_j}))_j` converge to
 `N(0, c² Σ_F(s))` when `a_k → c`. -/
 private theorem weakConv_coordVec_wilcoxon_one (P : Measure ℝ) [IsProbabilityMeasure P]
-    (hB : IsPointwiseCentredBounded P wilcoxonClass) {m : ℕ → ℕ} (hm : Tendsto m atTop atTop)
+    (hB : IsPointwiseCenteredBounded P wilcoxonClass) {m : ℕ → ℕ} (hm : Tendsto m atTop atTop)
     {a : ℕ → ℝ} {c : ℝ} (ha : Tendsto a atTop (𝓝 c)) {k : ℕ} (s : Fin k → ℝ) :
     WeakConv (fun _ : ℕ => canonLaw P)
       (fun i ω => a i • coordVec (wilcoxonFn ∘ s)
@@ -180,7 +180,7 @@ private theorem weakConv_coordVec_wilcoxon_one (P : Measure ℝ) [IsProbabilityM
   rwa [multivariateGaussian_map_const_smul (posSemidef_cdfBridgeCovMatrix P s)] at h2
 
 private theorem coordVec_wilcoxon_fst (P : Measure ℝ) [IsProbabilityMeasure P]
-    (hB : IsPointwiseCentredBounded P wilcoxonClass) (m n : ℕ) {k : ℕ} (s : Fin k → ℝ)
+    (hB : IsPointwiseCenteredBounded P wilcoxonClass) (m n : ℕ) {k : ℕ} (s : Fin k → ℝ)
     (x : ℕ → ℝ) :
     coordVec s (wilcoxonRate m n • (empCdfLInf (fun i : Fin m => x i) - cdfLInf P)) =
       Real.sqrt ((n : ℝ) / (m + n)) • coordVec (wilcoxonFn ∘ s)

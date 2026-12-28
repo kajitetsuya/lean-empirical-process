@@ -33,7 +33,7 @@ regular for compact sets (every finite Borel measure on `ℝᵖ`) the inequality
 * `IsLogConcaveMeasure.integrable_exp_abs_div`: if `a > 0` and `μ(|f| ≤ a) ≥ 24/25`, then
   `E e^{|f|/(4a)} ≤ 3/2` (and the exponential moment is finite). With Chebyshev's inequality this
   gives the `ψ₁`–`L²` comparison of linear functionals of log-concave vectors
-  (`EmpiricalProcess.Literature.HighDimLogConcave`).
+  (`EmpiricalProcess.GaussianApproximation.LogConcave`).
 * `isLogConcaveMeasure_of_measureReal`: a criterion for finite measures in real form.
 
 ## Method

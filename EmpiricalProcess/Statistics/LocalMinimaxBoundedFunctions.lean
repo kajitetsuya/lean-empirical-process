@@ -3,7 +3,7 @@ Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
 import EmpiricalProcess.Statistics.LocalMinimaxAsymptotic
-import EmpiricalProcess.Weak.BoundedFunctionsMore
+import EmpiricalProcess.Weak.BoundedFunctionsMeasurable
 
 /-!
 # The minimax theorem in `ℓ^∞(𝓕)`

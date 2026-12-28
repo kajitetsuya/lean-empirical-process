@@ -2,7 +2,7 @@
 Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
-import EmpiricalProcess.Literature.FangSantos
+import EmpiricalProcess.DirectionalDelta.Basic
 import EmpiricalProcess.Weak.Argmax
 import EmpiricalProcess.Weak.AlmostSureRepresentation
 import EmpiricalProcess.Weak.EmpiricalDonsker
@@ -123,7 +123,7 @@ assumed from the start (p. 417).
   extension theorem (Dugundji's, outside the book). For finite-dimensional `E` a continuous
   linear `G` exists (`exists_continuousLinearMap_leftInverse`).
 * Hadamard differentiability is `HadamardDirDiff Ψ Θ θ₀ univ Ψ'` of
-  `EmpiricalProcess.Literature.FangSantos` (sequences `tₙ ↓ 0`, `hₙ → h`, `θ₀ + tₙhₙ ∈ Θ`);
+  `EmpiricalProcess.DirectionalDelta.Basic` (sequences `tₙ ↓ 0`, `hₙ → h`, `θ₀ + tₙhₙ ∈ Θ`);
   the two-sided `HadamardDiff` implies it (`hadamardDirDiff_of_hadamardDiff`).
 * Tightness of the limit `Z` is never used: weak convergence to a finite Borel law suffices
   for `O_P(1)` (`WeakConv.exists_eventually_measure_norm_gt_le`). For the first assertion

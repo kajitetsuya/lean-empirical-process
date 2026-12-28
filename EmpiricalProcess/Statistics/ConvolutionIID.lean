@@ -4,8 +4,8 @@ SPDX-License-Identifier: Apache-2.0
 -/
 import EmpiricalProcess.Statistics.ConvolutionLimitPoints
 import EmpiricalProcess.Statistics.ConvolutionGeneral
-import EmpiricalProcess.Literature.FangSantosOpen
-import EmpiricalProcess.Literature.FangSantosQMD
+import EmpiricalProcess.DirectionalDelta.Open
+import EmpiricalProcess.DirectionalDelta.QMD
 
 /-!
 # Local asymptotic normality of i.i.d. experiments (Example 3.12.1, Problem 3.12.2)
@@ -230,7 +230,7 @@ product space, `ġ : H → (𝒳 → ℝ)` a map into measurable functions with
 `⟨h₁, h₂⟩ = ∫ ġ_{h₁} ġ_{h₂} dP`, and for every `h` let `t ↦ P_{h,t}` be a path of probability
 measures differentiable in quadratic mean at `0` with score `ġ_h`, the path for `h = 0` being
 constant. Then the experiments `P_{n,h} = (P_{h,1/√n})ⁿ` are asymptotically normal: with
-`Δₙ,ₕ = log dPₙ,ₕ/dPₙ,₀ + ½‖h‖²`, the vectors `(Δₙ,ₕⱼ)ⱼ` converge under `Pⁿ` to the centred normal
+`Δₙ,ₕ = log dPₙ,ₕ/dPₙ,₀ + ½‖h‖²`, the vectors `(Δₙ,ₕⱼ)ⱼ` converge under `Pⁿ` to the centered normal
 law with covariance `⟨hᵢ, hⱼ⟩`. -/
 theorem asymptoticallyNormal_iidLocalExperiment {P : Measure 𝒳} [IsProbabilityMeasure P]
     {path : H → ℝ → Measure 𝒳} [∀ h t, IsProbabilityMeasure (path h t)]

@@ -32,7 +32,7 @@ The law of `n Ȳₙ` is the binomial distribution `Bin(n, p)`, and the statement
 * `binomial_measure_eq_le`: **the first display**, with `K₁ = 20/p₀²`.
 * `binomial_measure_ge_le`: **the second display on `λ ≤ √n`**, `t ≤ λ`, with `K₂ = 25/p₀²`.
 * `binomial_measure_ge_le_self`: **the third display**, for every `λ > 0`, with `K₂ = 25/p₀²`.
-* `not_forall_binomial_measure_ge_le_printed`: **the printed second display is false**.
+* `not_forall_binomial_measure_ge_le`: **the printed second display is false**.
 * `binomial_measure_lower_eq`, `binomial_measure_abs_ge_le`: lower deviations by symmetry, and
   the two-sided second display, the form used for an absolute binomial deviation.
 
@@ -540,7 +540,7 @@ theorem binomial_measure_eq_le {p0 : ℝ} (hp0 : 0 < p0) (n : ℕ) (p : I) (hp0p
 `P(√n (Ȳₙ − p) ≥ t) ≤ (K₂/λ) e^{−(2λ² + λ⁴/(4n))} e^{5λ(λ − t)}` with `K₂ = 25/p₀²`.
 The book states this for `0 < t < λ` without the restriction `λ ≤ √n`, which its proof uses
 (the bound `h′(x) ≤ 5x` for `x = λ/√n ≤ 1`); without it the display is false
-(`not_forall_binomial_measure_ge_le_printed`). The case `t = λ` is included. -/
+(`not_forall_binomial_measure_ge_le`). The case `t = λ` is included. -/
 theorem binomial_measure_ge_le {p0 : ℝ} (hp0 : 0 < p0) (n : ℕ) (p : I) (hp0p : p0 ≤ p)
     (hp1 : (p : ℝ) ≤ 1 - p0) {t x : ℝ} (ht : 0 < t) (htx : t ≤ x) (hxn : x ≤ √n) :
     Bin(n, p) {k : ℕ | t ≤ √n * ((k : ℝ) / n - p)} ≤
@@ -687,7 +687,7 @@ theorem binomial_measure_ge_le_self {p0 : ℝ} (hp0 : 0 < p0) (n : ℕ) (p : I) 
 `0 < t < λ` with no upper bound on `λ`. For every `p₀ ∈ (0, 1/2]` and every constant `K₂`,
 with `p = 1/2` (so `p₀ ≤ p ≤ 1 − p₀`), `n = 1` and `t = 1/4`, there is `λ > t` at which
 `(K₂/λ) e^{−(2λ² + λ⁴/(4n))} e^{5λ(λ − t)} < P(√n (Ȳₙ − p) ≥ t) = 1/2`. -/
-theorem not_forall_binomial_measure_ge_le_printed (K2 : ℝ) :
+theorem not_forall_binomial_measure_ge_le (K2 : ℝ) :
     ∃ x : ℝ, 1 / 4 < x ∧
       ENNReal.ofReal (K2 / x * exp (-(2 * x ^ 2 + x ^ 4 / (4 * (1 : ℕ)))) *
         exp (5 * x * (x - 1 / 4))) <

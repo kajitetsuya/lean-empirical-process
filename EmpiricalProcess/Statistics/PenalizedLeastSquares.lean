@@ -13,7 +13,7 @@ minimizes `ℙₙ(Y − θ)² + λₙ² J²(θ)` for a penalty `J ≥ 0` (the bo
 `J²(θ) = ∫₀¹ (θ⁽ᵏ⁾)²`). The book applies Theorem 3.4.6 with the criterion
 `Mₙ(θ) = 2ℙₙ(θ − θ₀)e − ℙₙ(θ − θ₀)²`, the centring `M̄ₙ(θ) = −ℙₙ(θ − θ₀)²`, the empirical
 `L₂`-distance `dₙ`, and the modulus (3.4.21) of the multiplier process over
-`{θ : ℙₙ(θ − θ₀)² < δ², J(θ) < δ/λₙ}`, centred at an approximation `θₙ` of `θ₀`.
+`{θ : ℙₙ(θ − θ₀)² < δ², J(θ) < δ/λₙ}`, centered at an approximation `θₙ` of `θ₀`.
 
 ## Main results
 

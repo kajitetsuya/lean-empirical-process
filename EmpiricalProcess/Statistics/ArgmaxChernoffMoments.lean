@@ -44,7 +44,7 @@ variance parameter `v > 0` (its symmetry about `−c/(2b)` is not stated here).
 
 Symmetry: `ℤ(−·)` is a two-sided Brownian motion and `−ĝ` maximizes `ℤ(−h) − h²`, so the
 version-independence of the law of the maximizer applies. Moments: on a version with continuous
-paths and linear growth, `S = sup_{r ∈ ℚ} |ℤ(r)|/(1 + |r|)` is the supremum of a centred Gaussian
+paths and linear growth, `S = sup_{r ∈ ℚ} |ℤ(r)|/(1 + |r|)` is the supremum of a centered Gaussian
 process with variances `|r|/(1 + |r|)² ≤ 1`, so by Borell's inequality `S − E S` is
 sub-Gaussian; and `ĝ² ≤ ℤ(ĝ) ≤ S(1 + |ĝ|)` (compare with `h = 0`) gives `|ĝ| ≤ 1 + 2S`. The
 moment statements transfer to every version since they depend only on the law of `ĝ`.

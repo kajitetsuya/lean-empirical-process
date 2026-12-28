@@ -18,11 +18,11 @@ Let `nⱼ/N → rⱼ > 0` and `H = ∑ⱼ rⱼ Pⱼ` (`kSampleMix`). Under a fix
 
 ## Main results
 
-* `exists_kSampleSqSum_limit_of_isTight`: from a tight law with centred normal marginals
+* `exists_kSampleSqSum_limit_of_isTight`: from a tight law with centered normal marginals
   `N(0, S c)`, a tight law with the marginals of `∑_{j<k} Zⱼ²`, `Zⱼ` i.i.d. `N(0, S c)`.
 * `isStrictUpperQuantile_map_norm_of_kSampleSqSum`: **the norm of `∑_{j<k} 𝔾ⱼ²` crosses every
-  `α ∈ (0, 1)` strictly at its upper `α`-quantile**, for any tight centred Gaussian `𝔾`. The
-  proof writes `‖∑ⱼ 𝔾ⱼ²‖_T = ‖𝕃‖²_{T×B}` for the centred Gaussian process
+  `α ∈ (0, 1)` strictly at its upper `α`-quantile**, for any tight centered Gaussian `𝔾`. The
+  proof writes `‖∑ⱼ 𝔾ⱼ²‖_T = ‖𝕃‖²_{T×B}` for the centered Gaussian process
   `𝕃(t, v) = ∑ⱼ vⱼ 𝔾ⱼ(t)` indexed by `T` times the closed unit ball `B` of `ℝ^k`, and applies
   Corollary A.2.10 (p. 610) to `𝕃`. This discharges the crossing hypothesis of the library's
   critical-value theorems for `‖K‖_𝓕`. The absence of an atom at a positive point is
@@ -81,7 +81,7 @@ private lemma continuous_restrict_first {A B C : Type*} [TopologicalSpace A]
   exact hf.comp (show Continuous (fun x : B => (a, x)) from continuous_const.prodMk continuous_id)
 
 /-- **The law of `∑_{j<k} 𝔾ⱼ²` for i.i.d. copies of a tight Gaussian law**: if `ν_P` is a tight
-Borel law on `ℓ^∞(T)` with centred Gaussian marginals `N(0, S c)`, then for every `k` there is a
+Borel law on `ℓ^∞(T)` with centered Gaussian marginals `N(0, S c)`, then for every `k` there is a
 tight Borel law on `ℓ^∞(T)` whose marginal at `c = (t₁, …, t_d)` is the law of `∑_{j<k} Zⱼ²`
 (squares coordinatewise) for i.i.d. `Zⱼ ∼ N(0, S c)`. It is unique
 (`measure_eq_of_map_coordVec_eq_of_isTight`). -/
@@ -145,7 +145,7 @@ section PairLimit
 variable {I : Type*} {k : ℕ}
 
 /-- **The pairwise limit law from a tight Gaussian law**: if `ν_P` is a tight Borel law on
-`ℓ^∞(I)` with centred normal marginals `N(0, S c)`, then for every weight vector `u` there is a
+`ℓ^∞(I)` with centered normal marginals `N(0, S c)`, then for every weight vector `u` there is a
 tight Borel law on `ℓ^∞(Fin k × Fin k × I)` whose marginal at `(iₐ, jₐ, tₐ)ₐ` is the law of
 `(u(jₐ) Z_{iₐ}(a) − u(iₐ) Z_{jₐ}(a))ₐ` for i.i.d. `Zⱼ ∼ N(0, S (tₐ)ₐ)` (the law of
 `kSamplePairMap u` of `k` i.i.d. copies of `𝔾 ∼ ν_P`). -/
@@ -214,7 +214,7 @@ section Crossing
 
 variable {T : Type*} {k d : ℕ}
 
-/-- The linear image `a ↦ ∑ⱼ Cⱼ(a) yⱼ(a)` of `k` i.i.d. `N(0, S)` vectors in `ℝ^d` is centred
+/-- The linear image `a ↦ ∑ⱼ Cⱼ(a) yⱼ(a)` of `k` i.i.d. `N(0, S)` vectors in `ℝ^d` is centered
 normal. Proved through characteristic functions. -/
 private theorem map_sum_diag_pi_multivariateGaussian {S : Matrix (Fin d) (Fin d) ℝ}
     (hS : S.PosSemidef) (C : Fin k → Fin d → ℝ) :
@@ -350,7 +350,7 @@ private theorem norm_ballLin_sq (g : Fin k → LInf T) :
     _ = ‖∑ j, g j * g j‖ := Real.sq_sqrt (norm_nonneg _)
 
 /-- The law `ν` of `∑_{j<k} 𝔾ⱼ²` has `‖·‖`-law equal to the law of `‖𝕃‖²` for a tight
-centred Gaussian law of `𝕃(t, v) = ∑ⱼ vⱼ 𝔾ⱼ(t)` on `ℓ^∞(T × B)`. -/
+centered Gaussian law of `𝕃(t, v) = ∑ⱼ vⱼ 𝔾ⱼ(t)` on `ℓ^∞(T × B)`. -/
 private theorem exists_ballLin_limit [Nonempty T]
     {νP : Measure (LInf T)} [IsProbabilityMeasure νP]
     (htP : ∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf T), IsCompact K ∧ ENNReal.ofReal (1 - ε) ≤ νP K)
@@ -452,11 +452,11 @@ private theorem exists_ballLin_limit [Nonempty T]
 
 /-- **Strict crossing for the norm of `∑_{j<k} 𝔾ⱼ²`** (Corollary A.2.10, p. 610, through a
 Gaussian process on a larger index set). Let `ν_P` be a tight Borel law on `ℓ^∞(T)` with
-centred normal marginals `N(0, S c)`, and let `ν` be a tight Borel law on `ℓ^∞(T)` whose
+centered normal marginals `N(0, S c)`, and let `ν` be a tight Borel law on `ℓ^∞(T)` whose
 marginal at `c` is the law of `∑_{j<k} Zⱼ²` for i.i.d. `Zⱼ ∼ N(0, S c)` (the law of
 `∑_{j<k} 𝔾ⱼ²` for i.i.d. `𝔾ⱼ ∼ ν_P`). Then for every `α ∈ (0, 1)` the law of `‖·‖` under `ν`
 crosses `α` strictly at its upper `α`-quantile. The proof writes
-`‖∑ⱼ 𝔾ⱼ²‖_T = ‖𝕃‖²_{T×B}` with the centred Gaussian process `𝕃(t, v) = ∑ⱼ vⱼ 𝔾ⱼ(t)` indexed by
+`‖∑ⱼ 𝔾ⱼ²‖_T = ‖𝕃‖²_{T×B}` with the centered Gaussian process `𝕃(t, v) = ∑ⱼ vⱼ 𝔾ⱼ(t)` indexed by
 `T` times the unit ball `B` of `ℝ^k`. -/
 theorem isStrictUpperQuantile_map_norm_of_kSampleSqSum [Nonempty T]
     {νP : Measure (LInf T)} [IsProbabilityMeasure νP]
@@ -493,7 +493,7 @@ theorem isStrictUpperQuantile_map_norm_of_kSampleSqSum [Nonempty T]
     rw [hL, h.upperQuantile_eq]
     exact h
 
-/-- A centred normal law with a nonzero diagonal entry of its covariance is not `δ₀`. -/
+/-- A centered normal law with a nonzero diagonal entry of its covariance is not `δ₀`. -/
 private theorem multivariateGaussian_ne_dirac_zero {S : Matrix (Fin d) (Fin d) ℝ}
     (hS : S.PosSemidef) {a : Fin d} (ha : S a a ≠ 0) :
     multivariateGaussian 0 S ≠ Measure.dirac 0 := by

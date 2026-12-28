@@ -26,7 +26,7 @@ condition, condition (2.12.7) and convergence of the covariances.
 * `exists_weakConv_partialSumLInf`: **Theorem 2.12.6**, for sets `c t` indexed by any totally
   bounded semimetric space `(T, ρ)` (the book's case is `T = 𝒞`, `ρ(C, D) = Q(C △ D)`), with
   the weights `Y_{ni}` realized as measurable functions on arbitrary coordinate spaces. The
-  limit is a tight Borel law on `ℓ^∞(T)` with centred Gaussian marginals and almost all paths
+  limit is a tight Borel law on `ℓ^∞(T)` with centered Gaussian marginals and almost all paths
   uniformly `ρ`-continuous.
 * `exists_weakConv_partialSumLInf_classical`: **Example 2.12.3** (p. 319): the classical
   partial-sum process `n^{-1/2} ∑_{i ≤ nt} Yᵢ` on `[0, 1]` (cells `[0, t]`, Dirac measures at
@@ -65,7 +65,7 @@ Ingredients, each of independent use:
   `tendsto_measure_dist_pathVec_of_randomEntropy` in
   `EmpiricalProcess.Donsker.RandomEntropyCountable`). Here `T` is arbitrary, and `θₙ → 0` is
   proved directly for the partial-sum processes: truncation of `Y²` at `η²`, the Lindeberg
-  condition, (2.12.7), and symmetrization plus chaining for the centred truncated part, whose
+  condition, (2.12.7), and symmetrization plus chaining for the centered truncated part, whose
   summands are bounded by `η²`. The conclusion then follows from the mean form
   `exists_weakConv_of_entropyModulus_of_lindeberg`.
 * **Index set.** `T` is any totally bounded semimetric space and `c : T → 𝒜`; the book's
@@ -73,7 +73,7 @@ Ingredients, each of independent use:
   case it follows from the entropy hypothesis with `μ = Q` (finite packing numbers in `L₂(Q)`,
   and `Q(C △ D) = ‖1_C − 1_D‖²_{Q,2}`), p. 320; that derivation is
   `totallyBounded_of_dist_le_measureReal_symmDiff` in
-  `EmpiricalProcess.Donsker.PartialSumExamplesMore`.
+  `EmpiricalProcess.Donsker.PartialSumLatticeExamples`.
 * **Uniform entropy.** The condition is a bound `D(ε, 𝒞, L₂(μ)) ≤ N(ε)` for every probability
   measure `μ`, with `∫₀¹ ψ₂⁻¹(N(ε)) dε < ∞` (`ψ₂⁻¹(m) = √(log(1 + m))`, packing numbers: the
   library's convention), instead of (2.5.1) over finitely discrete measures. The two forms are
@@ -89,10 +89,10 @@ Ingredients, each of independent use:
   Example 2.12.9, the remarks on p. 321 (uniform convergence of `Qₙ` and the bracketing
   sufficient condition for (2.12.7)), Problems 2.12.1–2.12.2 and the derivation of total
   boundedness of `(𝒞, L₁(Q))` from the uniform entropy condition are in
-  `EmpiricalProcess.Donsker.PartialSumExamplesMore`.
+  `EmpiricalProcess.Donsker.PartialSumLatticeExamples`.
 * Problems 2.12.3–2.12.8 are not formalized here. Problems 2.12.4, 2.12.7 and 2.12.8 are in
-  `EmpiricalProcess.Donsker.SequentialProblems`; the reductions toward Problems 2.12.3, 2.12.5
-  and 2.12.6 are in `EmpiricalProcess.Donsker.SequentialProblemsMore`, Problem 2.12.3 (through
+  `EmpiricalProcess.Donsker.KieferMuller`; the reductions toward Problems 2.12.3, 2.12.5
+  and 2.12.6 are in `EmpiricalProcess.Donsker.SequentialPaths`, Problem 2.12.3 (through
   Theorem 2.11.9) in `EmpiricalProcess.Donsker.SequentialArray`, and Problems 2.12.5 and 2.12.6
   (partial: limit not identified) in `EmpiricalProcess.Donsker.SequentialHalfLine`.
 -/
@@ -958,7 +958,7 @@ include hc hYm hY2 in
 hypotheses of Theorem 2.12.6, for all `ε₀, κ > 0` there is `δ > 0` with
 `P(sup_{ρ(s,t)<δ} ∑ᵢ Y_{ni}² (Q_{ni}(c s) − Q_{ni}(c t))² > ε₀) ≤ κ` eventually.
 The proof splits `Y² = (Y² − min(Y², η²)) + (min(Y², η²) − E min(Y², η²)) + E min(Y², η²)`: the
-first part is small by the Lindeberg condition, the last by (2.12.7), and the centred middle part
+first part is small by the Lindeberg condition, the last by (2.12.7), and the centered middle part
 by symmetrization and chaining with the uniform entropy condition, because its summands are
 bounded by `η²` (`entropyModulus_weightedSqIncrVec_le`). This replaces the book's appeal to
 Hoffmann-Jørgensen's inequality. -/
@@ -1364,7 +1364,7 @@ zero and
 * (2.12.7): `sup_{ρ(s,t)<δₙ} ∑ᵢ E Y_{ni}² (Q_{ni}(c s) − Q_{ni}(c t))² → 0` for every `δₙ ↓ 0`;
 * convergence of the covariances `∑ᵢ E Y_{ni}² Q_{ni}(c s) Q_{ni}(c t) → K(s, t)`.
 Here `(T, ρ)` is any totally bounded semimetric space indexing the sets. Then
-`Sₙ(t) = ∑ᵢ Y_{ni} Q_{ni}(c t)` converges weakly in `ℓ^∞(T)` to a tight Borel law with centred
+`Sₙ(t) = ∑ᵢ Y_{ni} Q_{ni}(c t)` converges weakly in `ℓ^∞(T)` to a tight Borel law with centered
 Gaussian marginals of covariance `K`, almost all of whose paths are uniformly `ρ`-continuous.
 
 **Relation to the book.** The book's statement is `T = 𝒞` with `ρ(C, D) = Q(C △ D)` for a

@@ -27,7 +27,7 @@ the upper `α`-quantile of the conditional law of `‖K̂‖_𝓕` given `z`.
 * `pi_unifLaw`: the product of uniform laws on finite sets is the uniform law on the product.
 * `tendsto_dBL_unifLaw_norm_kSampleChiSqMap` (deterministic core): if independent random
   elements `Ĝ_{α,j}` of `ℓ^∞(𝓕)` with finite uniform laws have laws converging in `d_BL` to a
-  tight law `ν_P` with centred Gaussian marginals, and `u_α` are unit vectors, then the law of
+  tight law `ν_P` with centered Gaussian marginals, and `u_α` are unit vectors, then the law of
   `‖∑ⱼ (Ĝⱼ − uⱼ ∑ₗ uₗ Ĝₗ)²‖_𝓕` converges in `d_BL` to `L = ν ∘ ‖·‖⁻¹`, where `ν` is the null
   limit of Problem 3.8.2 (marginals of `∑_{j<k} 𝔾ⱼ²`). No convergence of `u_α` is needed.
 * `exists_pos_forall_dBL_kSampleBootLaw_lt`: the uniform form: `d_BL` of the conditional law of
@@ -321,7 +321,7 @@ private theorem weakConv_coordVec_kSampleChiSqMap {T : ℕ → Fin (k + 1) → T
 `j = 0, …, k` let `a_{ij} : T_{ij} → ℓ^∞(I)` be a map on a finite nonempty set, so that
 `unifLaw a_{ij}` is the law of `a_{ij}(t)` for uniform `t`, and let `u_i` be unit vectors in
 `ℝ^{k+1}`. Suppose `d_BL(unifLaw a_{ij}, ν_P) → 0` for every `j`, where `ν_P` is tight with
-centred Gaussian marginals `N(0, S c)`, and let `ν` be a tight law whose marginal at `c` is the
+centered Gaussian marginals `N(0, S c)`, and let `ν` be a tight law whose marginal at `c` is the
 law of `∑_{j<k} Zⱼ²` for i.i.d. `Zⱼ ∼ N(0, S c)`. Then, for independent uniform indices `tⱼ`,
 the law of `‖∑ⱼ (a_{ij}(tⱼ) − u_{ij} ∑ₗ u_{il} a_{il}(tₗ))²‖` converges to `ν ∘ ‖·‖⁻¹` in `d_BL`.
 The weights `u_i` need not converge. -/
@@ -534,7 +534,7 @@ variable {𝒳 : Type*} {𝓕 : Set (𝒳 → ℝ)} {G : 𝒳 → ℝ} [Nonempty
 include hG htP hS hmP htν hmν
 
 /-- **Uniform closeness of the bootstrap law** (the quantitative form of the conditional
-convergence): with `ν_P` tight with centred Gaussian marginals `N(0, S c)` and `ν` the null limit
+convergence): with `ν_P` tight with centered Gaussian marginals `N(0, S c)` and `ν` the null limit
 of `K` (marginals of `∑_{j<k} Zⱼ²`, `Zⱼ` i.i.d. `N(0, S c)`), for every `ε > 0` there is
 `δ > 0` such that, for all pooled data `z` of any size `N > 0` and all sizes `n₀, …, n_k` with
 `∑ⱼ nⱼ > 0`, if each one-sample bootstrap law `poolBootLawLInf hG z nⱼ` (the law of
@@ -667,13 +667,13 @@ theorem kSamplePool_finSigmaFinEquiv {k : ℕ} (n : Fin k → ℕ) (ω : Fin k �
 /-- **Asymptotic level of the bootstrap `k`-sample test** (Problem 3.8.2, last sentence, with
 §3.8.2). Under the null hypothesis, with `k + 1` independent samples from `P` on the product of
 canonical spaces and every `nⱼ → ∞` (no condition on the ratios), let `ν_P` be the limit of the
-empirical process (tight, centred Gaussian marginals `N(0, S c)`) and `ν` the null limit of `K`.
+empirical process (tight, centered Gaussian marginals `N(0, S c)`) and `ν` the null limit of `K`.
 If the conditional laws of the one-sample bootstrap processes `√nⱼ(ℙ̂ⱼ − ℍ_N)` of the pooled
 sample converge to `ν_P` in outer probability (Theorem 3.8.6 with resample size `nⱼ`), and
 `ν ∘ ‖·‖⁻¹` crosses `α` strictly at `c` without an atom there, then `ĉ_α → c` in outer
 probability and `P*(‖K‖_𝓕 > ĉ_α) → α`. -/
 theorem tendsto_measure_kSampleBootCritVal_lt [Nonempty 𝓕] {P : Measure 𝒳}
-    [IsProbabilityMeasure P] (hFm : ∀ f ∈ 𝓕, Measurable f) (hB : IsPointwiseCentredBounded P 𝓕)
+    [IsProbabilityMeasure P] (hFm : ∀ f ∈ 𝓕, Measurable f) (hB : IsPointwiseCenteredBounded P 𝓕)
     (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) {νP : Measure (LInf 𝓕)} [IsProbabilityMeasure νP]
     (htP : ∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf 𝓕), IsCompact K ∧ ENNReal.ofReal (1 - ε) ≤ νP K)
     (hwP : WeakConv (fun _ : ℕ => canonLaw P)

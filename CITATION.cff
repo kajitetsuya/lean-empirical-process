@@ -2,14 +2,14 @@ cff-version: 1.2.0
 message: "If you use this library, please cite it as below."
 type: software
 title: "EmpiricalProcess: empirical process theory in Lean 4"
-version: 0.2.0
+version: 0.3.0
 license: Apache-2.0
 repository-code: "https://github.com/kajitetsuya/lean-empirical-process"
 authors:
   - family-names: Kaji
     given-names: Tetsuya
     website: "https://kajitetsuya.github.io/"
-abstract: "A Lean 4 library, built on Mathlib, that formalizes selected results of van der Vaart and Wellner (2023), Weak Convergence and Empirical Processes: outer integrals and weak convergence of nonmeasurable maps, maximal inequalities, Vapnik-Chervonenkis and bracketing entropy, Glivenko-Cantelli and Donsker theorems, the bootstrap, the delta method, M- and Z-estimators, heterogeneous samples, and Hellinger and likelihood bounds."
+abstract: "A Lean 4 library, built on Mathlib, for empirical process theory and its statistical applications, for independent and dependent observations. It covers outer integrals and weak convergence of nonmeasurable maps, maximal inequalities, Vapnik-Chervonenkis and bracketing entropy, Glivenko-Cantelli and Donsker theorems, the bootstrap, the delta method, M- and Z-estimators, heterogeneous samples, and Hellinger and likelihood bounds. A second library covers uniform laws of large numbers, Donsker theorems, sequential processes, and the block bootstrap for mixing sequences and triangular arrays. The main reference is van der Vaart and Wellner (2023), Weak Convergence and Empirical Processes, and the results for dependent data draw on Rio (2017) and several papers."
 references:
   - type: book
     authors:
@@ -23,3 +23,12 @@ references:
       name: Springer
     year: 2023
     doi: "10.1007/978-3-031-29040-4"
+  - type: book
+    authors:
+      - family-names: Rio
+        given-names: Emmanuel
+    title: "Asymptotic Theory of Weakly Dependent Random Processes"
+    publisher:
+      name: Springer
+    year: 2017
+    doi: "10.1007/978-3-662-54323-8"

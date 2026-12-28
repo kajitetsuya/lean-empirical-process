@@ -58,7 +58,7 @@ omit [MeasurableSpace 𝒳] in
 Theorem 3.10.11, p. 524, for the weighted bootstrap of §3.7.2, p. 500, with i.i.d. weights,
 Example 3.7.12, p. 501), for an additive directional derivative. For data `X₀, X₁, …` on
 `(Ω, μ)`, an estimator `P_n ∈ ℓ^∞(𝓕)` and the bootstrap version `P̂_n = P_n + n^{-1/2} Ĝ_n` with
-`Ĝ_n(w) = n^{-1/2} ∑ (w_i − w̄) δ_{X_i}` (`multProcLInf` at the centred weights) and weights
+`Ĝ_n(w) = n^{-1/2} ∑ (w_i − w̄) δ_{X_i}` (`multProcLInf` at the centered weights) and weights
 `w ∈ ℝⁿ` with the product law `Rⁿ`: if `φ` is Hadamard directionally differentiable at `P`
 tangentially to `D₀`, with a derivative continuous on all of `ℓ^∞(𝓕)` and additive on `D₀`,
 where `D₀ + D₀ ⊆ D₀`, for all large `n` `P_n ∈ D_φ`, `P̂_n ∈ D_φ` for `Rⁿ`-almost every weight
@@ -174,7 +174,7 @@ theorem HadamardDiff.conditionalDeltaMethod_wild_of_forall (hG : ∀ f ∈ 𝓕,
 /-- **The conditional delta method for the multiplier process** (van der Vaart and Wellner
 (2023), Theorem 3.10.11, p. 524, with the multiplier process of §2.9, p. 271), for an additive
 directional derivative: as `HadamardDirDiff.standardBootstrap_of_additive_wild`, with
-`P̂_n = P_n + n^{-1/2} 𝔾'_n`, `𝔾'_n(w) = n^{-1/2} ∑ w_i (δ_{X_i} − P₀)` (`multProcCentredLInf`)
+`P̂_n = P_n + n^{-1/2} 𝔾'_n`, `𝔾'_n(w) = n^{-1/2} ∑ w_i (δ_{X_i} − P₀)` (`multProcCenteredLInf`)
 and multipliers `w ∈ ℝⁿ` with the product law `Qⁿ`, and the bootstrap consistency
 `P*(d_BL(multCondLaw P₀ hGi hG Q (X₀, …, X_{n−1}), ν) > ε) → 0` (the conclusion of
 `tendsto_measure_dBL_multCondLaw`, Theorem 2.9.6). The instance `W_n = (Fin n → ℝ)`,
@@ -183,7 +183,7 @@ and multipliers `w ∈ ℝⁿ` with the product law `Qⁿ`, and the bootstrap co
 Notation: `P₀ : Measure 𝒳` is the law of the data, while `P : ℓ^∞(𝓕)` is the point at which `φ`
 is differentiated (the centre of `√n(P_n − P)`); for `P_n = ℙ_n`, `P` is `P₀` viewed in
 `ℓ^∞(𝓕)`, but no relation between them is assumed. Feasibility: the multiplier process is
-centred at the unknown `P₀`, so `P̂_n` cannot be computed from the data and this is not a
+centered at the unknown `P₀`, so `P̂_n` cannot be computed from the data and this is not a
 feasible bootstrap; it is a proof device. Here `P₀` enters only through `P̂_n` and the
 consistency hypothesis `hboot`. -/
 theorem HadamardDirDiff.standardBootstrap_of_additive_mult {P₀ : Measure 𝒳}
@@ -195,9 +195,9 @@ theorem HadamardDirDiff.standardBootstrap_of_additive_mult {P₀ : Measure 𝒳}
     (hlin : ∀ x ∈ D₀, ∀ y ∈ D₀, φ' (x + y) = φ' x + φ' y) {Pn : ℕ → Ω → LInf 𝓕}
     (hPn : ∀ᶠ n in atTop, ∀ ω, Pn n ω ∈ Dφ)
     (hPh : ∀ᶠ n in atTop, ∀ ω, ∀ᵐ w ∂(Measure.pi fun _ : Fin n => Q), Pn n ω +
-      (√(n : ℝ))⁻¹ • multProcCentredLInf P₀ hGi hG (fun i => (w i, X i ω)) ∈ Dφ)
+      (√(n : ℝ))⁻¹ • multProcCenteredLInf P₀ hGi hG (fun i => (w i, X i ω)) ∈ Dφ)
     (hφm : ∀ᶠ n in atTop, ∀ ω, AEMeasurable (fun w : Fin n → ℝ => φ (Pn n ω +
-      (√(n : ℝ))⁻¹ • multProcCentredLInf P₀ hGi hG (fun i => (w i, X i ω))))
+      (√(n : ℝ))⁻¹ • multProcCenteredLInf P₀ hGi hG (fun i => (w i, X i ω))))
       (Measure.pi fun _ : Fin n => Q))
     {ν : Measure (LInf 𝓕)}
     (hconv : WeakConv (fun _ : ℕ => μ) (fun n ω => √(n : ℝ) • (Pn n ω - P)) atTop ν)
@@ -206,18 +206,18 @@ theorem HadamardDirDiff.standardBootstrap_of_additive_mult {P₀ : Measure 𝒳}
       (fun i : Fin n => X i ω)) ν}) atTop (𝓝 0)) :
     ∀ ε : ℝ, 0 < ε → Tendsto (fun n => μ {ω | ε < dBL ((Measure.pi fun _ : Fin n => Q).map
       fun w => √(n : ℝ) • (φ (Pn n ω + (√(n : ℝ))⁻¹ •
-        multProcCentredLInf P₀ hGi hG (fun i => (w i, X i ω))) - φ (Pn n ω)))
+        multProcCenteredLInf P₀ hGi hG (fun i => (w i, X i ω))) - φ (Pn n ω)))
       (ν.map φ')}) atTop (𝓝 0) := by
   have hr : Tendsto (fun n : ℕ => √(n : ℝ)) atTop atTop :=
     Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop
   refine hφ.standardBootstrap_of_additive_weights hφ' hadd hlin hr (Ω := fun _ => Ω)
     (μ := fun _ => μ) (W := fun n => Fin n → ℝ) (ξ := fun n => Measure.pi fun _ : Fin n => Q)
     (Pn := Pn) (Ph := fun n ω w => Pn n ω + (√(n : ℝ))⁻¹ •
-      multProcCentredLInf P₀ hGi hG (fun i => (w i, X i ω)))
+      multProcCenteredLInf P₀ hGi hG (fun i => (w i, X i ω)))
     hPn hPh (Eventually.of_forall fun n ω => ?_) hφm hconv hcpt fun ε hε => (hboot ε hε).congr' ?_
-  · have h1 := continuous_multProcCentredLInf_weights hGi hG (fun i : Fin n => X i ω)
+  · have h1 := continuous_multProcCenteredLInf_weights hGi hG (fun i : Fin n => X i ω)
     exact (show Continuous fun w : Fin n → ℝ => Pn n ω + (√(n : ℝ))⁻¹ •
-        multProcCentredLInf P₀ hGi hG (fun i => (w i, X i ω)) by
+        multProcCenteredLInf P₀ hGi hG (fun i => (w i, X i ω)) by
       fun_prop).measurable.aemeasurable
   · filter_upwards [eventually_ge_atTop 1] with n hn
     have hs : √(n : ℝ) ≠ 0 := Real.sqrt_ne_zero'.2 (by exact_mod_cast hn)

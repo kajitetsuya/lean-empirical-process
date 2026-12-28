@@ -55,7 +55,7 @@ Donsker property through the multiplier inequalities of §2.9. With `𝓕_δ = {
    `E* sup_{𝓕_δ} |k⁻¹ ∑ eᵢ (h(Xᵢ) − P h)| ≤ 2 E*‖ℙₖ − P‖_{𝓕_δ}`.
 3. *Centering* (the library's own step): `|P h| ≤ ‖h‖_{P,2} < δ` on `𝓕_δ` and
    `E_e |k^{-1/2} ∑ eᵢ| ≤ 1`, so the uncentred Rademacher average of `radSupMean` exceeds
-   `√k` times the centred one by at most `δ`
+   `√k` times the centered one by at most `δ`
    (`lintegral_radSupMean_pairDiff_le_two_mul_outerLIntegral`:
    `E E_e sup_{𝓕_δ} |k^{-1/2} ∑ eᵢ h(Xᵢ)| ≤ 2 E*‖𝔾ₖ‖_{𝓕_δ} + δ` on `(𝒳ᵏ, Pᵏ)`).
 4. *Transfer* to an i.i.d. sequence on `Ω` through the countable subclass of a pointwise

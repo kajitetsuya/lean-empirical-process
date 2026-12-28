@@ -31,7 +31,7 @@ private theorem exists_scalar_grid (C : ℝ) {r : ℝ} (hr : 0 < r) :
   obtain ⟨y, hy, hxy⟩ := mem_iUnion₂.1 (hcov hxc)
   exact ⟨y, hG.mem_toFinset.2 hy, by simpa only [Metric.mem_ball, Real.dist_eq] using hxy⟩
 
-private theorem uniform_nets_of_centred_and_means {I A : Type*}
+private theorem uniform_nets_of_centered_and_means {I A : Type*}
     (F : Set A) (ρ d : I → A → A → ℝ≥0∞) (m : I → A → ℝ) {C : ℝ}
     (hmean : ∀ i, ∀ a ∈ F, |m i a| ≤ C)
     (htri : ∀ i a b c, ρ i a c ≤ ρ i a b + ρ i c b)
@@ -101,16 +101,16 @@ private theorem uniform_l2_nets_of_intrinsic {𝓕 : Set (𝒳 → ℝ)}
     (hF : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ F z) (hSI : IsUniformlySqIntegrable P F)
     (hnet : ∀ r : ℝ, 0 < r → ∃ N : ℕ, ∀ i, ∃ S : Finset (𝒳 → ℝ), S.card ≤ N ∧
       (S : Set (𝒳 → ℝ)) ⊆ 𝓕 ∧
-        ∀ f ∈ 𝓕, ∃ g ∈ S, centredL2Dist (P i) f g < ENNReal.ofReal r) :
+        ∀ f ∈ 𝓕, ∃ g ∈ S, centeredL2Dist (P i) f g < ENNReal.ofReal r) :
     ∀ r : ℝ, 0 < r → ∃ N : ℕ, ∀ i, ∃ S : Finset (𝒳 → ℝ), S.card ≤ N ∧
       (S : Set (𝒳 → ℝ)) ⊆ 𝓕 ∧
         ∀ f ∈ 𝓕, ∃ g ∈ S, eLpNorm (f - g) 2 (P i) < ENNReal.ofReal r := by
   obtain ⟨C, -, hC⟩ := hSI.exists_abs_integral_le hFm hF0
-  exact uniform_nets_of_centred_and_means 𝓕 (fun i => centredL2Dist (P i))
+  exact uniform_nets_of_centered_and_means 𝓕 (fun i => centeredL2Dist (P i))
     (fun i f g => eLpNorm (f - g) 2 (P i)) (fun i f => ∫ z, f z ∂P i)
     (fun i f hf => (hC i).2 f (hF f hf))
-    (fun i f g h => centredL2Dist_triangle f g h)
-    (fun i f g => eLpNorm_sub_le_centredL2Dist f g) hnet
+    (fun i f g h => centeredL2Dist_triangle f g h)
+    (fun i f g => eLpNorm_sub_le_centeredL2Dist f g) hnet
 
 private theorem members_memLp_of_uniformSI {𝓕 : Set (𝒳 → ℝ)}
     (h𝓕m : ∀ f ∈ 𝓕, Measurable f) {F : 𝒳 → ℝ}
@@ -125,12 +125,12 @@ private theorem members_memLp_of_uniformSI {𝓕 : Set (𝒳 → ℝ)}
 private theorem empirical_l2_event_to_intrinsic (Q : Measure 𝒳) [IsProbabilityMeasure Q]
     {𝓕 : Set (𝒳 → ℝ)} (hmem : ∀ f ∈ 𝓕, MemLp f 2 Q) {x δ : ℝ} (hx : 0 < x)
     {n : ℕ} (y : Fin n → 𝒳) (hy : ENNReal.ofReal x < empModulus Q 𝓕 (δ / 2) y) :
-    ∃ f ∈ 𝓕, ∃ g ∈ 𝓕, centredL2Dist Q f g < ENNReal.ofReal δ ∧
+    ∃ f ∈ 𝓕, ∃ g ∈ 𝓕, centeredL2Dist Q f g < ENNReal.ofReal δ ∧
       x < |empProc Q (f - g) y| := by
   simp only [empModulus, lt_iSup_iff] at hy
   obtain ⟨f, hf, g, hg, hfg, hGn⟩ := hy
   refine ⟨f, hf, g, hg, ?_, ?_⟩
-  · refine (centredL2Dist_le (hmem f hf) (hmem g hg)).trans_lt ?_
+  · refine (centeredL2Dist_le (hmem f hf) (hmem g hg)).trans_lt ?_
     have h := ENNReal.mul_lt_mul_left (by norm_num : (2 : ℝ≥0∞) ≠ 0)
       ENNReal.ofNat_ne_top hfg
     have hs : 2 * eLpNorm (f - g) 2 Q < 2 * ENNReal.ofReal (δ / 2) := by
@@ -147,7 +147,7 @@ private theorem uniform_l2_aec_of_intrinsic {𝓕 : Set (𝒳 → ℝ)}
     (hmem : ∀ i, ∀ f ∈ 𝓕, MemLp f 2 (P i))
     (hAEC : ∀ x : ℝ, 0 < x → ∀ η : ℝ≥0∞, 0 < η → ∃ δ : ℝ, 0 < δ ∧
       ∀ᶠ n in atTop, ∀ i, (Measure.pi fun _ : Fin n => P i)
-        {y | ∃ f ∈ 𝓕, ∃ g ∈ 𝓕, centredL2Dist (P i) f g < ENNReal.ofReal δ ∧
+        {y | ∃ f ∈ 𝓕, ∃ g ∈ 𝓕, centeredL2Dist (P i) f g < ENNReal.ofReal δ ∧
           x < |empProc (P i) (f - g) y|} ≤ η) :
     ∀ x : ℝ, 0 < x → ∀ η : ℝ≥0∞, 0 < η → ∃ δ : ℝ, 0 < δ ∧
       ∀ᶠ n in atTop, ∀ i, (Measure.pi fun _ : Fin n => P i)
@@ -156,21 +156,21 @@ private theorem uniform_l2_aec_of_intrinsic {𝓕 : Set (𝒳 → ℝ)}
   obtain ⟨δ, hδ, hev⟩ := hAEC x hx η hη
   refine ⟨δ / 2, by positivity, hev.mono fun n hn i => ?_⟩
   have hsub : {y : Fin n → 𝒳 | ENNReal.ofReal x < empModulus (P i) 𝓕 (δ / 2) y} ⊆
-      {y | ∃ f ∈ 𝓕, ∃ g ∈ 𝓕, centredL2Dist (P i) f g < ENNReal.ofReal δ ∧
+      {y | ∃ f ∈ 𝓕, ∃ g ∈ 𝓕, centeredL2Dist (P i) f g < ENNReal.ofReal δ ∧
         x < |empProc (P i) (f - g) y|} := by
     intro y hy
     exact empirical_l2_event_to_intrinsic (P i) (𝓕 := 𝓕) (x := x) (δ := δ)
       (hmem i) hx y hy
   exact (measure_mono hsub).trans (hn i)
 
-private theorem centredL2Dist_toReal_sq (Q : Measure 𝒳) [IsProbabilityMeasure Q]
+private theorem centeredL2Dist_toReal_sq (Q : Measure 𝒳) [IsProbabilityMeasure Q]
     {f g : 𝒳 → ℝ} (hf : MemLp f 2 Q) (hg : MemLp g 2 Q) :
-    (centredL2Dist Q f g).toReal ^ 2 = Var[f - g; Q] := by
+    (centeredL2Dist Q f g).toReal ^ 2 = Var[f - g; Q] := by
   have hc : MemLp (fun x => (f - g) x - ∫ z, (f - g) z ∂Q) 2 Q :=
     (hf.sub hg).sub (memLp_const _)
-  have he : centredL2Dist Q f g =
+  have he : centeredL2Dist Q f g =
       eLpNorm (fun x => (f - g) x - ∫ z, (f - g) z ∂Q) 2 Q := by
-    unfold centredL2Dist
+    unfold centeredL2Dist
     have hi : (∫ z, (f - g) z ∂Q) = (∫ z, f z ∂Q) - ∫ z, g z ∂Q := by
       simpa only [Pi.sub_apply] using
         integral_sub (hf.integrable one_le_two) (hg.integrable one_le_two)
@@ -242,9 +242,9 @@ private theorem path_event_to_intrinsic {Q : Measure 𝒳} {𝓕 : Set (𝒳 →
     (hF : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ F z) {n : ℕ} (y : Fin n → 𝒳)
     {x δ : ℝ} (hx : 0 < x)
     (hy : ENNReal.ofReal x < lInfModulus
-      (fun f g : 𝓕 => centredL2Dist Q (f : 𝒳 → ℝ) g) (ENNReal.ofReal δ)
+      (fun f g : 𝓕 => centeredL2Dist Q (f : 𝒳 → ℝ) g) (ENNReal.ofReal δ)
       (empProcLInf Q hFi hF y)) :
-    ∃ f ∈ 𝓕, ∃ g ∈ 𝓕, centredL2Dist Q f g < ENNReal.ofReal δ ∧
+    ∃ f ∈ 𝓕, ∃ g ∈ 𝓕, centeredL2Dist Q f g < ENNReal.ofReal δ ∧
       x < |empProc Q (f - g) y| := by
   have hi : ∀ f ∈ 𝓕, Integrable f Q := fun f hf =>
     hFi.mono' (h𝓕m f hf).aestronglyMeasurable (ae_of_all _ fun z => by
@@ -267,18 +267,18 @@ private theorem intrinsic_limit_probability {𝓕 : Set (𝒳 → ℝ)}
       (fun _n y => empProcLInf (P i) (hFi i) hF y) atTop (L i))
     (hAEC : ∀ x : ℝ, 0 < x → ∀ η : ℝ≥0∞, 0 < η → ∃ δ : ℝ, 0 < δ ∧
       ∀ᶠ n in atTop, ∀ i, (Measure.pi fun _ : Fin n => P i)
-        {y | ∃ f ∈ 𝓕, ∃ g ∈ 𝓕, centredL2Dist (P i) f g < ENNReal.ofReal δ ∧
+        {y | ∃ f ∈ 𝓕, ∃ g ∈ 𝓕, centeredL2Dist (P i) f g < ENNReal.ofReal δ ∧
           x < |empProc (P i) (f - g) y|} ≤ η) :
     ∀ x : ℝ, 0 < x → ∀ η : ℝ, 0 < η → ∃ δ : ℝ, 0 < δ ∧ ∀ i,
       L i {z | ENNReal.ofReal x < lInfModulus
-        (fun f g : 𝓕 => centredL2Dist (P i) (f : 𝒳 → ℝ) g)
+        (fun f g : 𝓕 => centeredL2Dist (P i) (f : 𝒳 → ℝ) g)
         (ENNReal.ofReal δ) z} ≤ ENNReal.ofReal η := by
   have : ∀ i, IsProbabilityMeasure (L i) := hLp
   intro x hx η hη
   obtain ⟨δ, hδ, hev⟩ := hAEC x hx (ENNReal.ofReal η) (ENNReal.ofReal_pos.2 hη)
   refine ⟨δ, hδ, fun i => ?_⟩
   let U : Set (LInf 𝓕) := {z | ENNReal.ofReal x < lInfModulus
-    (fun f g : 𝓕 => centredL2Dist (P i) (f : 𝒳 → ℝ) g) (ENNReal.ofReal δ) z}
+    (fun f g : 𝓕 => centeredL2Dist (P i) (f : 𝒳 → ℝ) g) (ENNReal.ofReal δ) z}
   have hU : IsOpen U := isOpen_lt_lInfModulus _ _ _
   refine ((hW i).le_liminf_one_sub_measure_of_isOpen hU).trans ?_
   refine liminf_le_of_frequently_le' (Eventually.frequently ?_)
@@ -297,10 +297,10 @@ private theorem intrinsic_limit_probability {𝓕 : Set (𝒳 → ℝ)}
 omit [∀ i, IsProbabilityMeasure (P i)] in
 private theorem internalize_intrinsic_nets {𝓕 : Set (𝒳 → ℝ)} (h𝓕 : 𝓕.Nonempty)
     (hnet : ∀ r : ℝ, 0 < r → ∃ N : ℕ, ∀ i, ∃ S : Finset (𝒳 → ℝ), S.card ≤ N ∧
-      ∀ f ∈ 𝓕, ∃ g ∈ S, centredL2Dist (P i) f g < ENNReal.ofReal r) :
+      ∀ f ∈ 𝓕, ∃ g ∈ S, centeredL2Dist (P i) f g < ENNReal.ofReal r) :
     ∀ r : ℝ, 0 < r → ∃ N : ℕ, ∀ i, ∃ S : Finset (𝒳 → ℝ), S.card ≤ N ∧
       (S : Set (𝒳 → ℝ)) ⊆ 𝓕 ∧
-      ∀ f ∈ 𝓕, ∃ g ∈ S, centredL2Dist (P i) f g < ENNReal.ofReal r := by
+      ∀ f ∈ 𝓕, ∃ g ∈ S, centeredL2Dist (P i) f g < ENNReal.ofReal r := by
   classical
   obtain ⟨f₀, hf₀⟩ := h𝓕
   intro r hr
@@ -308,7 +308,7 @@ private theorem internalize_intrinsic_nets {𝓕 : Set (𝒳 → ℝ)} (h𝓕 : 
   refine ⟨N, fun i => ?_⟩
   obtain ⟨S, hSc, hS⟩ := hN i
   let cell (g : 𝒳 → ℝ) : Set (𝒳 → ℝ) :=
-    {f | f ∈ 𝓕 ∧ centredL2Dist (P i) f g < ENNReal.ofReal (r / 4)}
+    {f | f ∈ 𝓕 ∧ centeredL2Dist (P i) f g < ENNReal.ofReal (r / 4)}
   let rep (g : 𝒳 → ℝ) := if h : (cell g).Nonempty then h.some else f₀
   have hrep : ∀ g, rep g ∈ 𝓕 := by
     intro g
@@ -322,12 +322,12 @@ private theorem internalize_intrinsic_nets {𝓕 : Set (𝒳 → ℝ)} (h𝓕 : 
   · intro f hf
     obtain ⟨g, hg, hfg⟩ := hS f hf
     have hc : (cell g).Nonempty := ⟨f, hf, hfg⟩
-    have hrg : centredL2Dist (P i) (rep g) g < ENNReal.ofReal (r / 4) := by
+    have hrg : centeredL2Dist (P i) (rep g) g < ENNReal.ofReal (r / 4) := by
       simpa only [rep, dite_eq_left hc] using hc.some_mem.2
     refine ⟨rep g, Finset.mem_image.2 ⟨g, hg, rfl⟩, ?_⟩
-    calc centredL2Dist (P i) f (rep g) ≤
-        centredL2Dist (P i) f g + centredL2Dist (P i) (rep g) g :=
-          centredL2Dist_triangle f g (rep g)
+    calc centeredL2Dist (P i) f (rep g) ≤
+        centeredL2Dist (P i) f g + centeredL2Dist (P i) (rep g) g :=
+          centeredL2Dist_triangle f g (rep g)
       _ ≤ ENNReal.ofReal (r / 4) + ENNReal.ofReal (r / 4) := add_le_add hfg.le hrg.le
       _ = ENNReal.ofReal (r / 2) := by
         rw [← ENNReal.ofReal_add (by positivity) (by positivity)]
@@ -360,10 +360,10 @@ theorem exists_uniformPreGaussian_intrinsic_expected {𝓕 : Set (𝒳 → ℝ)}
     (hSI : IsUniformlySqIntegrable P F)
     (hnet : ∀ r : ℝ, 0 < r → ∃ N : ℕ, ∀ i, ∃ S : Finset (𝒳 → ℝ), S.card ≤ N ∧
       (∀ g ∈ S, Measurable g ∧ MemLp g 2 (P i)) ∧
-      ∀ f ∈ 𝓕, ∃ g ∈ S, centredL2Dist (P i) f g < ENNReal.ofReal r)
+      ∀ f ∈ 𝓕, ∃ g ∈ S, centeredL2Dist (P i) f g < ENNReal.ofReal r)
     (hAEC : ∀ x : ℝ, 0 < x → ∀ η : ℝ≥0∞, 0 < η → ∃ δ : ℝ, 0 < δ ∧
       ∀ᶠ n in atTop, ∀ i, (Measure.pi fun _ : Fin n => P i)
-        {y | ∃ f ∈ 𝓕, ∃ g ∈ 𝓕, centredL2Dist (P i) f g < ENNReal.ofReal δ ∧
+        {y | ∃ f ∈ 𝓕, ∃ g ∈ 𝓕, centeredL2Dist (P i) f g < ENNReal.ofReal δ ∧
           x < |empProc (P i) (f - g) y|} ≤ η) :
     ∃ hFi : ∀ i, Integrable F (P i), ∃ L : I → Measure (LInf 𝓕),
       (∀ i, IsProbabilityMeasure (L i)) ∧
@@ -374,9 +374,9 @@ theorem exists_uniformPreGaussian_intrinsic_expected {𝓕 : Set (𝒳 → ℝ)}
         (fun _n y => empProcLInf (P i) (hFi i) hF y) atTop (L i)) ∧
       (∀ ε : ℝ, 0 < ε → ∃ δ : ℝ, 0 < δ ∧ ∀ r : ℝ, 0 < r → r ≤ δ → ∀ i,
         Integrable (fun z => (lInfModulus
-          (fun f g : 𝓕 => centredL2Dist (P i) (f : 𝒳 → ℝ) g)
+          (fun f g : 𝓕 => centeredL2Dist (P i) (f : 𝒳 → ℝ) g)
           (ENNReal.ofReal r) z).toReal) (L i) ∧
-        ∫ z, (lInfModulus (fun f g : 𝓕 => centredL2Dist (P i) (f : 𝒳 → ℝ) g)
+        ∫ z, (lInfModulus (fun f g : 𝓕 => centeredL2Dist (P i) (f : 𝒳 → ℝ) g)
           (ENNReal.ofReal r) z).toReal ∂L i ≤ ε) ∧
       (∃ C : ℝ, 0 ≤ C ∧ ∀ i, Integrable (fun z : LInf 𝓕 => ‖z‖) (L i) ∧
         ∫ z : LInf 𝓕, ‖z‖ ∂L i ≤ C) ∧
@@ -406,7 +406,7 @@ theorem exists_uniformPreGaussian_intrinsic_expected {𝓕 : Set (𝒳 → ℝ)}
     isCenteredGaussianProcess_of_bridge (P := P i) (F := fun t : 𝓕 => (t : 𝒳 → ℝ))
       (ν := L i) (fun t => hmem i t.1 t.2) (hm i)
   have ht : ∀ i, IsTightMeasureSet {L i} := fun i => tight_of_compact_probability (L i) (hLt i)
-  let ρ : I → 𝓕 → 𝓕 → ℝ≥0∞ := fun i f g => centredL2Dist (P i) (f : 𝒳 → ℝ) g
+  let ρ : I → 𝓕 → 𝓕 → ℝ≥0∞ := fun i f g => centeredL2Dist (P i) (f : 𝒳 → ℝ) g
   have hv : ∀ i (r : ℝ), 0 < r → ∀ s t, ρ i s t < ENNReal.ofReal r →
       Var[fun z : LInf 𝓕 => z s - z t; L i] ≤ r ^ 2 := by
     intro i r hr s t hst
@@ -414,11 +414,11 @@ theorem exists_uniformPreGaussian_intrinsic_expected {𝓕 : Set (𝒳 → ℝ)}
       (ν := L i) (fun f => hmem i f.1 f.2) (hm i) s t
     change Var[fun z : LInf 𝓕 => z s - z t; L i] =
       Var[(s : 𝒳 → ℝ) - (t : 𝒳 → ℝ); P i] at he
-    rw [← centredL2Dist_toReal_sq (P i) (f := (s : 𝒳 → ℝ)) (g := (t : 𝒳 → ℝ))
+    rw [← centeredL2Dist_toReal_sq (P i) (f := (s : 𝒳 → ℝ)) (g := (t : 𝒳 → ℝ))
       (hmem i s.1 s.2) (hmem i t.1 t.2)] at he
     have hst' : (ρ i s t).toReal < r := by
       have h := (ENNReal.toReal_lt_toReal
-        (centredL2Dist_ne_top (hmem i s.1 s.2) (hmem i t.1 t.2))
+        (centeredL2Dist_ne_top (hmem i s.1 s.2) (hmem i t.1 t.2))
         ENNReal.ofReal_ne_top).2 hst
       simpa only [ENNReal.toReal_ofReal hr.le] using h
     have hpos : 0 ≤ (ρ i s t).toReal := ENNReal.toReal_nonneg
@@ -444,7 +444,7 @@ theorem exists_uniformPreGaussian_intrinsic_expected {𝓕 : Set (𝒳 → ℝ)}
       ∀ t, ∃ s ∈ S, ρ i t s < ENNReal.ofReal r := by
     intro i
     obtain ⟨S, hSc, hSF, hcov⟩ := hN i
-    obtain ⟨R, hRc, hR⟩ := subtype_net S hSF (centredL2Dist (P i)) (ENNReal.ofReal r) hcov
+    obtain ⟨R, hRc, hR⟩ := subtype_net S hSF (centeredL2Dist (P i)) (ENNReal.ofReal r) hcov
     exact ⟨R, hRc.trans hSc, hR⟩
   have hn := uniform_integrable_norm_of_modulus L (fun i => (hg i).isGaussianProcess) ρ
     (by positivity : 0 ≤ 1 + B) (fun i => (hE r hr le_rfl i).1)

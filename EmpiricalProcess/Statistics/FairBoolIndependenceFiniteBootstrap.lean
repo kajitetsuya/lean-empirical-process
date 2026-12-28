@@ -160,7 +160,7 @@ theorem bootstrapStatisticLaw_nonconstant :
   rw [h0] at he
   exact (ENNReal.ofReal_pos.2 (by norm_num : (0 : ℝ) < 1 / 4)).ne' he.symm
 
-private theorem native_critical_as_law (z : ℕ → Bool × Bool) (n : ℕ) (α : ℝ) :
+private theorem map_indepBootCritVal (z : ℕ → Bool × Bool) (n : ℕ) (α : ℝ) :
     indepBootCritVal bootstrapProcess α n z = upperQuantile (bootstrapStatisticLaw z n) α := by
   unfold indepBootCritVal bootstrapStatisticLaw
   simp_rw [norm_bootstrapProcess]
@@ -202,17 +202,17 @@ private theorem paired_strict_quantile {α : ℝ} (hα0 : 0 < α) (hα : α < 1 
 in (0,1/4), by exact finite conditional laws (§3.9, p. 515). This witness
 restriction is separate from `bootstrap_local_power`, which covers EVERY
 alpha in (0,1). -/
-theorem native_critical_values_differ {α : ℝ} (hα0 : 0 < α) (hα : α < 1 / 4) :
+theorem indepBootCritVal_ne {α : ℝ} (hα0 : 0 < α) (hα : α < 1 / 4) :
     indepBootCritVal bootstrapProcess α 2 falseSequence = 0 ∧
       indepBootCritVal bootstrapProcess α 2 pairedSequence = Real.sqrt 2 / 4 ∧
       indepBootCritVal bootstrapProcess α 2 falseSequence ≠
         indepBootCritVal bootstrapProcess α 2 pairedSequence := by
   have hα1 : α < 1 := by linarith
   have hf : indepBootCritVal bootstrapProcess α 2 falseSequence = 0 := by
-    rw [native_critical_as_law, bootstrapStatisticLaw_false]
+    rw [map_indepBootCritVal, bootstrapStatisticLaw_false]
     exact (isStrictUpperQuantile_dirac_zero hα0 hα1).upperQuantile_eq
   have hp : indepBootCritVal bootstrapProcess α 2 pairedSequence = Real.sqrt 2 / 4 := by
-    rw [native_critical_as_law]
+    rw [map_indepBootCritVal]
     exact (paired_strict_quantile hα0 hα).upperQuantile_eq
   exact ⟨hf, hp, by rw [hf, hp]; exact witness_height_pos.ne⟩
 

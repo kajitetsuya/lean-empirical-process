@@ -16,10 +16,10 @@ Example 3.10.20 (Nelson–Aalen, pp. 529–530), Example 3.10.33 (Kaplan–Meier
 Example 3.10.35 (multivariate trimming, pp. 542–543), with Lemma 1.5.3 (p. 34) and Lemma 3.10.8
 (p. 522). The limit theorems of `Statistics/DeltaMethodExamplesCov.lean`,
 `Statistics/DeltaMethodExamplesCovKM.lean`, `Statistics/KaplanMeierLimit.lean`,
-`Statistics/KaplanMeierFG.lean` and `Statistics/DeltaMethodExamplesFinal.lean` identify the
-finite-dimensional laws of these limits as centred multivariate normal laws. This file identifies
+`Statistics/KaplanMeierFG.lean` and `Statistics/DeltaMethodExamplesStopped.lean` identify the
+finite-dimensional laws of these limits as centered multivariate normal laws. This file identifies
 the limit laws themselves: each is a tight Borel law on `ℓ^∞` under which the coordinate process
-is a centred Gaussian process with an explicit covariance kernel, and it is the only tight law
+is a centered Gaussian process with an explicit covariance kernel, and it is the only tight law
 with that property.
 
 ## Setting and notation
@@ -31,7 +31,7 @@ motion is Mathlib's `IsPreBrownianReal`: a process indexed by `ℝ≥0` whose fi
 are those of standard Brownian motion (no path regularity). The censoring notation (`censPair`,
 `naVar`, `greenwoodInt`, `kmInfl`, …) is that of `Statistics/DeltaMethodExamplesCovKM.lean`, and
 the trimming notation (`TrimmingHyp`, `trimDeriv`, `trimInfl`) that of
-`Statistics/DeltaMethodExamplesFinal.lean`.
+`Statistics/DeltaMethodExamplesStopped.lean`.
 
 ## Main declarations
 
@@ -45,15 +45,15 @@ the trimming notation (`TrimmingHyp`, `trimDeriv`, `trimInfl`) that of
   `isGaussianProcess_coord_of_map_coordVec_eq` (normal marginals with any means and covariances
   give a Gaussian coordinate process) and **`isCenteredGaussianProcess_coord_of_map_coordVec_eq`**:
   if `K` is positive semidefinite and every marginal of `L` is `N(0, (K(t_j, t_l))_{jl})`, the
-  coordinate process under `L` is a centred Gaussian process with kernel `K`.
+  coordinate process under `L` is a centered Gaussian process with kernel `K`.
   `isCenteredGaussianProcess_coord_iff` is the equivalence.
 * **Uniqueness and Gaussianity of the law.** **`eq_of_isCenteredGaussianProcess_coord`**: two tight
-  laws on `ℓ^∞(T)` whose coordinate processes are centred Gaussian with the same kernel are equal
+  laws on `ℓ^∞(T)` whose coordinate processes are centered Gaussian with the same kernel are equal
   (from Lemma 1.5.3, `measure_eq_of_map_coordVec_eq_of_isTight`).
   `isGaussian_of_isGaussianProcess_coord`: a tight law with a Gaussian coordinate process is a
   Gaussian measure on `ℓ^∞(T)` (Lemma 3.10.8, `isGaussian_map_of_isGaussianProcess`).
 * **Time-changed Brownian motion.** `isCenteredGaussianProcess_timeChange`: for a pre-Brownian
-  motion `B`, a nondecreasing `C ≥ 0` and any `a`, `t ↦ a(t) B(C(t))` is centred Gaussian with
+  motion `B`, a nondecreasing `C ≥ 0` and any `a`, `t ↦ a(t) B(C(t))` is centered Gaussian with
   kernel `a(s) a(t) C(s ∧ t)`; `map_coordVec_eq_map_timeChange`: a law on `ℓ^∞(T)` whose
   coordinate process has this kernel has the finite-dimensional laws of `a · (B ∘ C)`.
   `monotone_and_nonneg_of_posSemidef_min` and `monotone_and_nonneg_of_covariance_min`: a positive
@@ -62,12 +62,12 @@ the trimming notation (`TrimmingHyp`, `trimDeriv`, `trimInfl`) that of
   under a map continuous on `V`.
 * **Nelson–Aalen** (Example 3.10.20). `monotone_naVar`,
   **`weakConv_nelsonAalen_censored_gaussianProcess`**: the limit law `L'` of `√n(Λ̂_n − Λ)` is
-  tight and its coordinate process is centred Gaussian with kernel `C(s ∧ t)`, `C = naVar`;
+  tight and its coordinate process is centered Gaussian with kernel `C(s ∧ t)`, `C = naVar`;
   **`map_coordVec_eq_brownian_naVar`**: its finite-dimensional laws are those of `B ∘ C` for every
   pre-Brownian motion `B` (the book's `Z(C)`, p. 530).
 * **Kaplan–Meier** (Example 3.10.33). `monotone_greenwoodInt`,
   **`weakConv_kaplanMeier_censored_gaussianProcess`**: the limit law of `√n(Ŝ_n − S)` is tight and
-  its coordinate process is centred Gaussian with the Greenwood kernel
+  its coordinate process is centered Gaussian with the Greenwood kernel
   `S(s) S(t) C̃(s ∧ t)`, `C̃ = greenwoodInt`; `map_coordVec_eq_brownian_greenwood`: its
   finite-dimensional laws are those of `t ↦ S(t) B(C̃(t))`. Under independent censoring, in terms
   of `F` and `G`: `greenwoodKernel_censLaw`, **`weakConv_kaplanMeier_censLaw_gaussianProcess`**
@@ -75,7 +75,7 @@ the trimming notation (`TrimmingHyp`, `trimDeriv`, `trimInfl`) that of
   `map_coordVec_eq_brownian_censLaw`.
 * **Trimming** (Example 3.10.35). `memLp_trimInfl` and
   **`weakConv_trimMap_empirical_gaussianProcess`**: the limit law of `√n(R_{ℙ_n} − R_P)` in
-  `ℓ^∞(S^{d−1})` is tight and its coordinate process is centred Gaussian with kernel
+  `ℓ^∞(S^{d−1})` is tight and its coordinate process is centered Gaussian with kernel
   `cov(ψ_u, ψ_w)`, `ψ_u = trimInfl` (closed form `covariance_trimInfl`).
 
 In each application, `eq_of_isCenteredGaussianProcess_coord` and
@@ -87,7 +87,7 @@ the stated kernel, and it is a Gaussian measure on `ℓ^∞`.
 The bridge writes `z ↦ (z(t))_{t ∈ I}` for a finite set `I` as a linear image of one
 `coordVec c`, so normal marginals give a Gaussian process; the mean and covariance are read from
 one- and two-point marginals. Conversely, two Gaussian laws on `ℝ^k` with the same mean and
-covariance agree (`IsGaussian.ext`), which identifies the marginals of a centred Gaussian
+covariance agree (`IsGaussian.ext`), which identifies the marginals of a centered Gaussian
 process. Tightness of each limit law is transported from the tight input limit through the
 derivative, which is continuous on the closed set that carries the input law. The marginal
 statements of the imported files concern a possibly different input limit; weak limits are unique
@@ -111,7 +111,7 @@ statements of the imported files concern a possibly different input limit; weak 
   finite-dimensional laws is not stated there.
 * Example 3.10.35 (pp. 542–543) states the covariance of the trimming limit; tightness of the
   input limit `𝔾_P` comes from the Donsker property of the half-spaces (p. 542). Here the
-  trimming limit is shown to be tight and is identified as the tight centred Gaussian law
+  trimming limit is shown to be tight and is identified as the tight centered Gaussian law
   with that covariance. No Brownian representation is given or claimed.
 
 ## Open items
@@ -136,7 +136,7 @@ section Kernel
 
 variable {T Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 
-/-- **A centred Gaussian process with covariance kernel `K`**: `X` is a Gaussian process
+/-- **A centered Gaussian process with covariance kernel `K`**: `X` is a Gaussian process
 (Mathlib's `IsGaussianProcess`: all finite-dimensional laws are Gaussian), `E X_t = 0` for every
 `t`, and `cov(X_s, X_t) = K(s, t)` for all `s`, `t`. -/
 structure IsCenteredGaussianProcess (X : T → Ω → ℝ) (K : T → T → ℝ) (P : Measure Ω) : Prop where
@@ -152,7 +152,7 @@ theorem posSemidef_of_covariance [IsProbabilityMeasure P] {f : T → Ω → ℝ}
   posSemidef_empiricalCovMatrix (μ := P) (X := fun _ : ℕ => (id : Ω → Ω))
     (f := fun j => f (c j)) fun j => hf (c j)
 
-/-- The kernel of a centred Gaussian process is positive semidefinite. -/
+/-- The kernel of a centered Gaussian process is positive semidefinite. -/
 theorem IsCenteredGaussianProcess.posSemidef {X : T → Ω → ℝ} {K : T → T → ℝ}
     (hX : IsCenteredGaussianProcess X K P) {k : ℕ} (c : Fin k → T) :
     (Matrix.of fun j l => K (c j) (c l)).PosSemidef := by
@@ -176,7 +176,7 @@ theorem hasGaussianLaw_toLp_of_isGaussianProcess {X : T → Ω → ℝ} (hX : Is
   funext ω
   rfl
 
-/-- **Finite-dimensional laws of a centred Gaussian process with kernel `K`**: the vector
+/-- **Finite-dimensional laws of a centered Gaussian process with kernel `K`**: the vector
 `(X_{c_1}, …, X_{c_k})` is `N(0, (K(c_j, c_l))_{jl})`. -/
 theorem IsCenteredGaussianProcess.map_toLp_eq {X : T → Ω → ℝ} {K : T → T → ℝ}
     (hX : IsCenteredGaussianProcess X K P) {k : ℕ} (c : Fin k → T) :
@@ -212,7 +212,7 @@ theorem IsCenteredGaussianProcess.map_toLp_eq {X : T → Ω → ℝ} {K : T → 
 
 /-- **Time-changed Brownian motion**: for a pre-Brownian motion `B` (Mathlib's
 `IsPreBrownianReal`), a nondecreasing `C ≥ 0` and any `a`, the process `t ↦ a(t) B(C(t))` is a
-centred Gaussian process with covariance `a(s) a(t) C(s ∧ t)`. -/
+centered Gaussian process with covariance `a(s) a(t) C(s ∧ t)`. -/
 theorem isCenteredGaussianProcess_timeChange {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B P)
     [LinearOrder T] {C : T → ℝ} (hC : Monotone C) (hC0 : ∀ t, 0 ≤ C t) (a : T → ℝ) :
     IsCenteredGaussianProcess (fun t ω => a t * B (C t).toNNReal ω)
@@ -289,7 +289,7 @@ theorem isGaussianProcess_coord_of_map_coordVec_eq {L : Measure (LInf T)}
 
 /-- **Bridge from marginals to the process.** Let `K` be a positive semidefinite kernel on `T`.
 If every finite-dimensional marginal of `L` on `ℓ^∞(T)` is `N(0, (K(t_j, t_l))_{jl})`, then the
-coordinate process under `L` is a centred Gaussian process with covariance kernel `K`. -/
+coordinate process under `L` is a centered Gaussian process with covariance kernel `K`. -/
 theorem isCenteredGaussianProcess_coord_of_map_coordVec_eq {L : Measure (LInf T)}
     {K : T → T → ℝ}
     (hK : ∀ k (c : Fin k → T), (Matrix.of fun j l => K (c j) (c l)).PosSemidef)
@@ -318,7 +318,7 @@ theorem isCenteredGaussianProcess_coord_of_map_coordVec_eq {L : Measure (LInf T)
     simpa [coordVec, Function.comp_def] using h
 
 /-- **Characterization**: for a positive semidefinite kernel `K`, the coordinate process under a
-measure `L` on `ℓ^∞(T)` is a centred Gaussian process with covariance `K` if and only if every
+measure `L` on `ℓ^∞(T)` is a centered Gaussian process with covariance `K` if and only if every
 finite-dimensional marginal of `L` is `N(0, (K(t_j, t_l))_{jl})`. -/
 theorem isCenteredGaussianProcess_coord_iff {L : Measure (LInf T)} {K : T → T → ℝ}
     (hK : ∀ k (c : Fin k → T), (Matrix.of fun j l => K (c j) (c l)).PosSemidef) :
@@ -328,7 +328,7 @@ theorem isCenteredGaussianProcess_coord_iff {L : Measure (LInf T)} {K : T → T 
   ⟨fun h _ c => h.map_toLp_eq c, isCenteredGaussianProcess_coord_of_map_coordVec_eq hK⟩
 
 /-- **Uniqueness of the tight Gaussian law with kernel `K`** (Lemma 1.5.3, p. 34): two tight Borel
-measures on `ℓ^∞(T)` under which the coordinate process is centred Gaussian with the same
+measures on `ℓ^∞(T)` under which the coordinate process is centered Gaussian with the same
 covariance kernel are equal. -/
 theorem eq_of_isCenteredGaussianProcess_coord {ν₁ ν₂ : Measure (LInf T)} {K : T → T → ℝ}
     (h₁ : IsCenteredGaussianProcess (fun t (z : LInf T) => z t) K ν₁)
@@ -359,7 +359,7 @@ theorem isGaussian_of_isGaussianProcess_coord {L : Measure (LInf T)}
   rwa [ENNReal.ofReal_toReal hεt] at this
 
 /-- **Identification with a time-changed Brownian motion.** If the coordinate process under `L`
-is centred Gaussian with covariance `a(s) a(t) C(s ∧ t)`, `C` nondecreasing and nonnegative, then
+is centered Gaussian with covariance `a(s) a(t) C(s ∧ t)`, `C` nondecreasing and nonnegative, then
 for every pre-Brownian motion `B` the finite-dimensional laws of `L` are those of
 `t ↦ a(t) B(C(t))`. -/
 theorem map_coordVec_eq_map_timeChange [LinearOrder T] {L : Measure (LInf T)} {a C : T → ℝ}
@@ -414,7 +414,7 @@ observations with law `P` and `H̄(τ) = P(Z ≥ τ) > 0`, there is a tight prob
 the weak limit of `√n((H_n^{uc}, H̄_n) − (H^{uc}, H̄))` for the pairs stopped at `τ`
 (`censEmpPair τ`, `censPair P τ`), such that `√n(Λ̂_n − Λ)` converges weakly
 in `ℓ^∞(ℝ)` to `L' = L ∘ Λ'⁻¹`, `L'` is tight, and the coordinate process under `L'` is a
-centred Gaussian process with covariance `C(s ∧ t)`, `C = naVar`. By
+centered Gaussian process with covariance `C(s ∧ t)`, `C = naVar`. By
 `eq_of_isCenteredGaussianProcess_coord`, `L'` is the only tight law with this property; by
 `isGaussian_of_isGaussianProcess_coord` it is a Gaussian measure on `ℓ^∞(ℝ)`. -/
 theorem weakConv_nelsonAalen_censored_gaussianProcess [MeasurableSpace (LInf ℝ × LInf ℝ)]
@@ -451,7 +451,7 @@ theorem weakConv_nelsonAalen_censored_gaussianProcess [MeasurableSpace (LInf ℝ
     exact isCenteredGaussianProcess_coord_of_map_coordVec_eq hK hmarg
 
 /-- **Finite-dimensional laws of the Nelson–Aalen limit: those of `B ∘ C`** (p. 530: "distributed as
-`Z(C)` for a standard Brownian motion `Z`"): if the coordinate process under `L'` is centred
+`Z(C)` for a standard Brownian motion `Z`"): if the coordinate process under `L'` is centered
 Gaussian with covariance `C(s ∧ t)`, `C = naVar` (as for the limit law of
 `weakConv_nelsonAalen_censored_gaussianProcess`), then for every pre-Brownian motion `B` the
 finite-dimensional laws of `L'` are those of `t ↦ B(C(t))`. -/
@@ -492,7 +492,7 @@ theorem monotone_greenwoodInt (hτ : 0 < P.real (censRiskSet τ)) :
 observations with law `P` and `H̄(τ) > 0` (atoms, ties and `ΔΛ(τ) = 1` allowed), there is a tight
 probability measure `L`, the weak limit of `√n((H_n^{uc}, H̄_n) − (H^{uc}, H̄))` for the pairs
 stopped at `τ` (`censEmpPair τ`, `censPair P τ`), such that `√n(Ŝ_n − S)` converges weakly in
-`ℓ^∞(ℝ)` to `L' = L ∘ φ'⁻¹`, `L'` is tight, and the coordinate process under `L'` is a centred
+`ℓ^∞(ℝ)` to `L' = L ∘ φ'⁻¹`, `L'` is tight, and the coordinate process under `L'` is a centered
 Gaussian process with the Greenwood covariance
 `S(s) S(t) ∫_{(−∞, s ∧ t ∧ τ]} dΛ / ((1 − ΔΛ) H̄)` (`greenwoodInt`). -/
 theorem weakConv_kaplanMeier_censored_gaussianProcess [MeasurableSpace (LInf ℝ × LInf ℝ)]
@@ -535,7 +535,7 @@ theorem weakConv_kaplanMeier_censored_gaussianProcess [MeasurableSpace (LInf ℝ
     exact isCenteredGaussianProcess_coord_of_map_coordVec_eq hK hmarg
 
 /-- **Finite-dimensional laws of the Kaplan–Meier limit: those of `S · (B ∘ C̃)`**: if the
-coordinate process under `L'` is centred Gaussian with the Greenwood covariance (as for the
+coordinate process under `L'` is centered Gaussian with the Greenwood covariance (as for the
 limit law of `weakConv_kaplanMeier_censored_gaussianProcess`), then for every pre-Brownian
 motion `B` the
 finite-dimensional laws of `L'` are those of `t ↦ S(t) B(C̃(t))`, `S` the Kaplan–Meier map of
@@ -575,7 +575,7 @@ theorem greenwoodKernel_censLaw (hF : 0 < F.real (Ici τ)) (hG : 0 < G.real (Ici
 /-- **Example 3.10.33 under independent censoring, the limit process in `F`, `G` form**: for
 i.i.d. observations from `censLaw F G` with `F[τ, ∞) > 0` and `G[τ, ∞) > 0`, the limit law `L'` of
 `√n(Ŝ_n − (1 − F(· ∧ τ)))` in `ℓ^∞(ℝ)` is tight and the coordinate process under `L'` is a
-centred Gaussian process with the Greenwood covariance
+centered Gaussian process with the Greenwood covariance
 `(1 − F(s ∧ τ))(1 − F(t ∧ τ)) ∫_{(−∞, s ∧ t ∧ τ]} dF/((1 − F)(1 − F_−)(1 − G_−))`. -/
 theorem weakConv_kaplanMeier_censLaw_gaussianProcess [MeasurableSpace (LInf ℝ × LInf ℝ)]
     [BorelSpace (LInf ℝ × LInf ℝ)] (F G : Measure ℝ) [IsProbabilityMeasure F]
@@ -676,7 +676,7 @@ hypotheses of Lemma 3.10.34 (`TrimmingHyp`), there is a tight probability measur
 limit of
 `√n(ℙ_n − P)` in `ℓ^∞(S^{d−1} × ℝ)` (indexing the half-spaces `{x : ⟨v, x⟩ ≤ r}`), such
 that `√n(R_{ℙ_n} − R_P)` converges weakly in `ℓ^∞(S^{d−1})` to
-`L' = L ∘ φ'_P⁻¹`, `L'` is tight, and the coordinate process under `L'` is a centred Gaussian
+`L' = L ∘ φ'_P⁻¹`, `L'` is tight, and the coordinate process under `L'` is a centered Gaussian
 process with covariance `cov(ψ_u, ψ_w)`, `ψ_u = trimInfl` (closed form `covariance_trimInfl`). -/
 theorem weakConv_trimMap_empirical_gaussianProcess [Nontrivial E] (H : TrimmingHyp μ α ε V p) :
     ∃ L : Measure (LInf (𝕊 × ℝ)), IsProbabilityMeasure L ∧

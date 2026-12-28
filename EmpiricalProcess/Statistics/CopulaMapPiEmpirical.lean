@@ -39,7 +39,7 @@ the end-to-end delta method for the empirical copula of an i.i.d. sample.
   `erealCdfPi_eq_comp_of_Iic` (the representation `H = C(F_1, …, F_d)` on `ℝ^ι` extends to
   `ℝ̄^ι`).
 * `weakConv_erealCdfPi_empirical`: `√n(ℍ_n − H) ⇝ L` in `ℓ^∞(ℝ̄^ι)`, `L` the image of the
-  `P`-Brownian bridge on the orthant indicators (centred Gaussian marginals with covariance
+  `P`-Brownian bridge on the orthant indicators (centered Gaussian marginals with covariance
   `cov(1{X ≤ s}, 1{X ≤ t})`), tight, with almost all paths in `copulaTangentPi F`, for every law
   on `ℝ^ι` with atomless marginals.
 * **`weakConv_empiricalCopulaPi`**: Example 3.10.31 in dimension `d`, end to end. Under the
@@ -729,7 +729,7 @@ input of Example 3.10.31 in dimension `d`): for i.i.d. observations with any law
 whose marginals have no atoms (the canonical sample under `canonLaw P`),
 `√n(ℍ_n − H) ⇝ L = ν ∘ Ψ⁻¹` in `ℓ^∞(ℝ̄^ι)`, with `ℍ_n`, `H` the empirical and true distribution
 functions on `ℝ̄^ι`, `ν` the limit of the empirical process on the orthant indicators (a tight
-Borel law with centred Gaussian marginals of covariance `cov(1{X ≤ s}, 1{X ≤ t})`, i.e. the
+Borel law with centered Gaussian marginals of covariance `cov(1{X ≤ s}, 1{X ≤ t})`, i.e. the
 `P`-Brownian bridge) and `Ψ = lInfPrecomp erealOrthantFn`. The limit `L` is tight, and almost
 all its paths are of the form `k(F_1, …, F_d)` with `k` continuous on `[0, 1]^ι`. -/
 theorem weakConv_erealCdfPi_empirical (P : Measure (ι → ℝ)) [IsProbabilityMeasure P]

@@ -17,7 +17,7 @@ proportions `nⱼ/N` for the level of the tests.
 ## Main results
 
 * `kSamplePairBootTest_of_l2Bracketing`: under bracketing entropy, sizes `nⱼ → ∞` with
-  `nⱼ ≥ c N` and `nⱼ/N → rⱼ`: weak convergence of the pairwise array to a tight centred Gaussian
+  `nⱼ ≥ c N` and `nⱼ/N → rⱼ`: weak convergence of the pairwise array to a tight centered Gaussian
   law, conditional convergence of the bootstrap law of every continuous statistic `T`, and
   convergence of the critical values and asymptotic level `α` given a strict crossing without
   atom.
@@ -68,7 +68,7 @@ convergence of the empirical process to it, and Theorem 3.8.6 for the pooled sam
 samples (`exists_condWeakConvOuterProb_poolBootLawLInf_kSamplePool`). -/
 private theorem kSamplePairNull_setup [Nonempty 𝓕] {P : Measure 𝒳} [IsProbabilityMeasure P]
     (hpm : IsPointwiseMeasurable 𝓕) (hGP : MemLp G 2 P) (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z)
-    (hJ : l2BracketingIntegral P 1 𝓕 ≠ ⊤) (hB : IsPointwiseCentredBounded P 𝓕) {k : ℕ}
+    (hJ : l2BracketingIntegral P 1 𝓕 ≠ ⊤) (hB : IsPointwiseCenteredBounded P 𝓕) {k : ℕ}
     {ι : Type*} {l : Filter ι} [l.NeBot] [l.IsCountablyGenerated] {n : ι → Fin (k + 1) → ℕ}
     (hn : ∀ j, Tendsto (fun i => n i j) l atTop) {c : ℝ} (hc : 0 < c)
     (hnc : ∀ j, ∀ᶠ i in l, c * ∑ q, (n i q : ℝ) ≤ n i j) :
@@ -98,7 +98,7 @@ Let `𝓕` be pointwise measurable with an envelope `G ∈ L₂(P)` and a finite
 integral, and let `k + 1` independent i.i.d. samples from `P` have sizes `nⱼ → ∞` with
 `nⱼ ≥ c ∑ₗ nₗ` eventually (`c > 0`) and `nⱼ/∑ₗ nₗ → rⱼ`, along a countably generated filter.
 Then the pairwise array `√(nᵢnⱼ/N)(ℙ_{i,nᵢ} − ℙ_{j,nⱼ})` converges weakly to a tight law `ν`
-whose marginals are centred Gaussian, `N(0, kSamplePairCov √r I J Cov_P)`; for every continuous
+whose marginals are centered Gaussian, `N(0, kSamplePairCov √r I J Cov_P)`; for every continuous
 statistic `T` of the array (the book's `kSamplePairSumNorm` and `‖·‖`), `T ⇝ ν ∘ T⁻¹`, the
 conditional law of the bootstrap statistic converges to `ν ∘ T⁻¹` in outer probability, and
 whenever `ν ∘ T⁻¹` crosses `α` strictly at `c'` without an atom, the bootstrap critical value
@@ -106,7 +106,7 @@ converges to `c'` in outer probability and `P*(T > ĉ_α) → α`. -/
 theorem kSamplePairBootTest_of_l2Bracketing [Nonempty 𝓕] {P : Measure 𝒳}
     [IsProbabilityMeasure P] (hpm : IsPointwiseMeasurable 𝓕) (hGP : MemLp G 2 P)
     (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) (hJ : l2BracketingIntegral P 1 𝓕 ≠ ⊤)
-    (hB : IsPointwiseCentredBounded P 𝓕) {k : ℕ} {ι : Type*} {l : Filter ι} [l.NeBot]
+    (hB : IsPointwiseCenteredBounded P 𝓕) {k : ℕ} {ι : Type*} {l : Filter ι} [l.NeBot]
     [l.IsCountablyGenerated] {n : ι → Fin (k + 1) → ℕ}
     (hn : ∀ j, Tendsto (fun i => n i j) l atTop) {c : ℝ} (hc : 0 < c)
     (hnc : ∀ j, ∀ᶠ i in l, c * ∑ q, (n i q : ℝ) ≤ n i j) {r : Fin (k + 1) → ℝ}
@@ -160,7 +160,7 @@ to ultrafilters, along which the weights `√(nⱼ/N)` converge. -/
 theorem tendsto_measure_kSamplePairBootCritVal_lt_of_l2Bracketing [Nonempty 𝓕]
     {P : Measure 𝒳} [IsProbabilityMeasure P] (hpm : IsPointwiseMeasurable 𝓕)
     (hGP : MemLp G 2 P) (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) (hJ : l2BracketingIntegral P 1 𝓕 ≠ ⊤)
-    (hB : IsPointwiseCentredBounded P 𝓕) {k : ℕ} {ι : Type*} {l : Filter ι} [l.NeBot]
+    (hB : IsPointwiseCenteredBounded P 𝓕) {k : ℕ} {ι : Type*} {l : Filter ι} [l.NeBot]
     [l.IsCountablyGenerated] {n : ι → Fin (k + 1) → ℕ}
     (hn : ∀ j, Tendsto (fun i => n i j) l atTop) {c : ℝ} (hc : 0 < c)
     (hnc : ∀ j, ∀ᶠ i in l, c * ∑ q, (n i q : ℝ) ≤ n i j)
@@ -234,7 +234,7 @@ of atoms come from Corollary A.2.10 (`isStrictUpperQuantile_map_norm_kSamplePair
 theorem kSamplePairBootTest_norm_of_l2Bracketing [Nonempty 𝓕] {P : Measure 𝒳}
     [IsProbabilityMeasure P] (hpm : IsPointwiseMeasurable 𝓕) (hGP : MemLp G 2 P)
     (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) (hJ : l2BracketingIntegral P 1 𝓕 ≠ ⊤)
-    (hB : IsPointwiseCentredBounded P 𝓕) {k : ℕ} {ι : Type*} {l : Filter ι} [l.NeBot]
+    (hB : IsPointwiseCenteredBounded P 𝓕) {k : ℕ} {ι : Type*} {l : Filter ι} [l.NeBot]
     [l.IsCountablyGenerated] {n : ι → Fin (k + 2) → ℕ}
     (hn : ∀ j, Tendsto (fun i => n i j) l atTop) {c : ℝ} (hc : 0 < c)
     (hnc : ∀ j, ∀ᶠ i in l, c * ∑ q, (n i q : ℝ) ≤ n i j) {f : 𝒳 → ℝ} (hf : f ∈ 𝓕)
@@ -336,7 +336,7 @@ theorem kSamplePairBootTest_norm_twoPoint {α : ℝ} (hα0 : 0 < α) (hα1 : α 
         canonLaw ((2 : ℝ≥0∞)⁻¹ • (Measure.dirac (0 : ℝ) + Measure.dirac 1)))
       {ω | kSamplePairBootCritVal ratHalfLineClass_le_one
           (kSamplePool (kSamplePairOscSizes i) ω) (kSamplePairOscSizes i) (‖·‖) α <
-        ‖kSamplePairProc (isPointwiseCentredBounded_ratHalfLineClass
+        ‖kSamplePairProc (isPointwiseCenteredBounded_ratHalfLineClass
           ((2 : ℝ≥0∞)⁻¹ • (Measure.dirac (0 : ℝ) + Measure.dirac 1)))
           (kSamplePairOscSizes i) ω‖}) atTop (𝓝 (ENNReal.ofReal α)) := by
   have : Nonempty ratHalfLineClass := ⟨⟨_, mem_range_self (0 : ℚ)⟩⟩
@@ -357,7 +357,7 @@ theorem condWeakConvOuterProb_kSamplePairBootLaw_sum_ratHalfLine (P : Measure �
     ∃ ν : Measure (LInf (Fin 3 × Fin 3 × ratHalfLineClass)), IsProbabilityMeasure ν ∧
       WeakConv (fun _ : ℕ => Measure.pi fun _ : Fin 3 => canonLaw P)
         (fun i ω => kSamplePairSumNorm (kSamplePairProc
-          (isPointwiseCentredBounded_ratHalfLineClass P)
+          (isPointwiseCenteredBounded_ratHalfLineClass P)
           (fun j : Fin 3 => ((j : ℕ) + 1) * (i + 1)) ω)) atTop
         (ν.map kSamplePairSumNorm) ∧
       CondWeakConvOuterProb (Measure.pi fun _ : Fin 3 => canonLaw P)
@@ -368,7 +368,7 @@ theorem condWeakConvOuterProb_kSamplePairBootLaw_sum_ratHalfLine (P : Measure �
   have : Nonempty ratHalfLineClass := ⟨⟨_, mem_range_self (0 : ℚ)⟩⟩
   obtain ⟨hpm, hJ⟩ := ratHalfLineClass_facts_pair P
   obtain ⟨ν, hν, -, -, -, hw, hcond, -⟩ := kSamplePairBootTest_of_l2Bracketing (k := 2) hpm
-    (memLp_const 1) ratHalfLineClass_le_one hJ (isPointwiseCentredBounded_ratHalfLineClass P)
+    (memLp_const 1) ratHalfLineClass_le_one hJ (isPointwiseCenteredBounded_ratHalfLineClass P)
     (fun j => tendsto_atTop_mono (fun i => Nat.le_mul_of_pos_left _ (Nat.succ_pos _))
       (tendsto_add_atTop_nat 1)) (c := 1 / 6) (by norm_num)
     (fun j => Eventually.of_forall fun i => kSamplePairSizes_ge i j)
@@ -387,23 +387,23 @@ theorem ne_kSamplePairLimit_ratHalfLine (P : Measure ℝ) [IsProbabilityMeasure 
     (hq : 0 < variance ((Ici (q : ℝ)).indicator fun _ => (1 : ℝ)) P) :
     ∃ ν ν' : Measure (LInf (Fin 3 × Fin 3 × ratHalfLineClass)),
       WeakConv (fun _ : ℕ => Measure.pi fun _ : Fin 3 => canonLaw P)
-        (fun i ω => kSamplePairProc (isPointwiseCentredBounded_ratHalfLineClass P)
+        (fun i ω => kSamplePairProc (isPointwiseCenteredBounded_ratHalfLineClass P)
           (fun j : Fin 3 => ((j : ℕ) + 1) * (i + 1)) ω) atTop ν ∧
       WeakConv (fun _ : ℕ => Measure.pi fun _ : Fin 3 => canonLaw P)
-        (fun i ω => kSamplePairProc (isPointwiseCentredBounded_ratHalfLineClass P)
+        (fun i ω => kSamplePairProc (isPointwiseCenteredBounded_ratHalfLineClass P)
           (fun _ : Fin 3 => i + 1) ω) atTop ν' ∧
       ν ≠ ν' := by
   have : Nonempty ratHalfLineClass := ⟨⟨_, mem_range_self (0 : ℚ)⟩⟩
   obtain ⟨hpm, hJ⟩ := ratHalfLineClass_facts_pair P
   obtain ⟨ν, -, -, hmν, hw, -⟩ := kSamplePairBootTest_of_l2Bracketing (k := 2) hpm
-    (memLp_const 1) ratHalfLineClass_le_one hJ (isPointwiseCentredBounded_ratHalfLineClass P)
+    (memLp_const 1) ratHalfLineClass_le_one hJ (isPointwiseCenteredBounded_ratHalfLineClass P)
     (fun j => tendsto_atTop_mono (fun i => Nat.le_mul_of_pos_left _ (Nat.succ_pos _))
       (tendsto_add_atTop_nat 1)) (c := 1 / 6) (by norm_num)
     (fun j => Eventually.of_forall fun i => kSamplePairSizes_ge i j)
     (r := fun j => ((j : ℕ) + 1 : ℝ) / 6) (fun j => tendsto_kSamplePairSizes_ratio j)
     continuous_norm
   obtain ⟨ν', -, -, hmν', hw', -⟩ := kSamplePairBootTest_of_l2Bracketing (k := 2) hpm
-    (memLp_const 1) ratHalfLineClass_le_one hJ (isPointwiseCentredBounded_ratHalfLineClass P)
+    (memLp_const 1) ratHalfLineClass_le_one hJ (isPointwiseCenteredBounded_ratHalfLineClass P)
     (n := fun i _ => i + 1) (fun _ => tendsto_add_atTop_nat 1) (c := 1 / 3) (by norm_num)
     (fun j => Eventually.of_forall fun i => by
       simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]

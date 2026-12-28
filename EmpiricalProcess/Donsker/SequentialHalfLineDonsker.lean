@@ -137,7 +137,7 @@ theorem asymptoticallyTight_seqEmpProcDivLInf_of_integrable {𝓕 : Set (𝒳 �
 separability: let `𝓕` be a nonempty pointwise measurable class (`IsPointwiseMeasurable`) that is
 Donsker in the library's `L₂` form (`IsDonskerL2`), with an integrable envelope `G`. Then on
 `(𝒳^∞, P^∞)` the process `ℤₙ/(t ∨ 1)` (`seqEmpProcDivLInf`) converges weakly to a tight Borel
-probability measure on `ℓ^∞([0, ∞) × 𝓕)` with centred Gaussian marginals of covariance
+probability measure on `ℓ^∞([0, ∞) × 𝓕)` with centered Gaussian marginals of covariance
 `(s ∧ t)(Pfg − PfPg)/((s ∨ 1)(t ∨ 1))`. Compared with `exists_weakConv_seqEmpProcDivLInf`, the
 hypothesis `IsPointwiseSeparable` is dropped. The book assumes only that `𝓕` is
 Donsker; this form adds pointwise measurability, `IsDonskerL2` and an integrable envelope, and

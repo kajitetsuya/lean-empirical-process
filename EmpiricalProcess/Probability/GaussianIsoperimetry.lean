@@ -76,7 +76,7 @@ is proved in `EmpiricalProcess.Probability.Ehrhard`, but this file does not use 
   `Φ(c) ≤ γ[a, b] ⟹ Φ(c + t) ≤ γ(a − t, b + t)`. For finitely many closed intervals, those
   whose enlargements meet are merged into their hull (same enlargement, larger mass); once the
   enlargements are disjoint the masses add. A Borel set is approximated from inside by a compact
-  set, covered by finitely many intervals of length `ε` centred in it.
+  set, covered by finitely many intervals of length `ε` centered in it.
 
 ## Deviations from the book
 
@@ -1290,7 +1290,7 @@ theorem cdf_add_le_measureReal_thickening_iUnionIcc (ht : 0 < t) :
 
 /-- **The Gaussian isoperimetric inequality on the line** for `N(0, 1)`: for a Borel set
 `A ⊆ ℝ`, `t > 0` and `Φ(a) ≤ γ(A)`, `Φ(a + t) ≤ γ(Aᵗ)`. Inner regularity reduces `A` to a compact
-set, which is covered by finitely many short closed intervals centred in it
+set, which is covered by finitely many short closed intervals centered in it
 (`cdf_add_le_measureReal_thickening_iUnionIcc`). -/
 theorem cdf_add_le_gaussianReal_thickening {A : Set ℝ} (hA : MeasurableSet A) {a t : ℝ}
     (ht : 0 < t) (ha : Φ a ≤ (gaussianReal 0 1).real A) :

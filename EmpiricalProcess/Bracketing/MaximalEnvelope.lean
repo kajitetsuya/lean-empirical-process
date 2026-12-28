@@ -2,7 +2,7 @@
 Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
-import EmpiricalProcess.Bracketing.MaximalMore
+import EmpiricalProcess.Bracketing.MaximalStandardized
 import EmpiricalProcess.Bracketing.L2Donsker
 
 /-!

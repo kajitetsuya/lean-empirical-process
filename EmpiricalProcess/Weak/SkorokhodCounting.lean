@@ -3,7 +3,7 @@ Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
 import EmpiricalProcess.Weak.WeakConvThroughMaps
-import EmpiricalProcess.Weak.SkorokhodHalfLineMore
+import EmpiricalProcess.Weak.SkorokhodHalfLineCounterexamples
 
 /-!
 # Counting processes in `D[0, ∞)` (Theorem 1.14.25, corrected)

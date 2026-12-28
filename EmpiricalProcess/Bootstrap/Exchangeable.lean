@@ -19,11 +19,11 @@ here).
 
 Data `X₀, X₁, …` are i.i.d. on `(Ω, μ)` with law `P` (`hP : μ.map (X 0) = P`). For data
 `x : Fin n → 𝒳` and multipliers `ξ : Fin n → ℝ`, the multiplier process is the library's
-`multProcCentredLInf P hGi hG (fun i => (ξ i, x i)) = n^{-1/2} ∑ ξᵢ (δ_{xᵢ} − P) ∈ ℓ^∞(𝓕)`. It is
+`multProcCenteredLInf P hGi hG (fun i => (ξ i, x i)) = n^{-1/2} ∑ ξᵢ (δ_{xᵢ} − P) ∈ ℓ^∞(𝓕)`. It is
 linear, hence continuous, in `ξ`, so for i.i.d. multipliers with law `Q` its conditional law
 given the data is the Borel measure `multCondLaw P hGi hG Q x` on `ℓ^∞(𝓕)`, and the book's
 `sup_{h ∈ BL₁} |E_ξ h(𝔾'ₙ) − E h(𝔾)|` is `dBL (multCondLaw … x) ν` (also in the product-space
-form `condBLDist`, `condBLDist_multProcCentredLInf`). As the book remarks (p. 272), no
+form `condBLDist`, `condBLDist_multProcCenteredLInf`). As the book remarks (p. 272), no
 measurability in the data is needed for this, and the probabilities of events in `ω` are outer
 probabilities. The weighted bootstrap `Ĝₙ = n^{-1/2} ∑ (Wᵢ − W̄) δ_{Xᵢ}` (§3.7.2, p. 500) with
 i.i.d. weights has conditional law `wildCondLaw`.
@@ -59,7 +59,7 @@ i.i.d. weights has conditional law `wildCondLaw`.
   assumes only that `𝓕` is Donsker.
 * Variance one is generalized to `σ² = ∫ ξ² dQ` (finite by `‖ξ‖_{2,1} < ∞`); the limit then has
   covariance `σ² cov(f(X), g(X))` (hypothesis `hνm`).
-* The book reduces to `Pf = 0`; here the oscillation of the centred process is bounded by that
+* The book reduces to `Pf = 0`; here the oscillation of the centered process is bounded by that
   of `n^{-1/2} ∑ ξᵢ δ_{Xᵢ}` on `𝓕_δ` plus `δ |n^{-1/2} ∑ ξᵢ|`, and `E|n^{-1/2} ∑ ξᵢ| ≤ 1 + σ²`
   (`lintegral_ofReal_abs_inv_sqrt_sum_le`; the bound is the library's own).
 * Lemma 2.9.5: the book cites the Lindeberg CLT; here the product of characteristic functions is
@@ -78,15 +78,15 @@ i.i.d. weights has conditional law `wildCondLaw`.
 * The **second clauses** (asymptotic measurability of `𝔾'ₙ`, Theorem 2.9.6 (ii), and of `Ĝₙ`
   jointly in data and weights; see `multiplier_condWeakConvOuterProb`) and the almost sure
   Theorem 2.9.7 are proved elsewhere. Both clauses of Theorem 2.9.6 and its converse are in
-  `Bootstrap/DonskerBookMultiplier.lean`, `Bootstrap/DonskerBookConverse.lean` and
-  `Bootstrap/DonskerBookFinite.lean`; Theorem 2.9.7 (both clauses, both directions) is in
+  `Bootstrap/DonskerPoissonMultiplier.lean`, `Bootstrap/DonskerFiniteEnvelopeConverse.lean` and
+  `Bootstrap/DonskerFiniteEnvelopeIff.lean`; Theorem 2.9.7 (both clauses, both directions) is in
   `Bootstrap/MultiplierAlmostSure.lean` and `Bootstrap/MultiplierAlmostSureConverse.lean`.
   For Theorem 3.7.13 the measurability clause
   `E_W h(Ĝₙ)* − E_W h(Ĝₙ)_* → 0` and the almost sure and outer almost sure parts are proved
   elsewhere: `condAsymptoticallyMeasurableAS_exchProc`, `ae_tendsto_dBL_exchCondLaw`
   (`Statistics/ExchangeableBootstrapAS.lean`) and `tendstoOuterAS_dBL_exchCondLaw`,
   `prodCondWeakConvOuterAS_exchProc` (`Statistics/ExchangeableBootstrapOuterAS.lean`).
-* The converse (ii) ⇒ (i) of Theorem 2.9.6 (in `Bootstrap/DonskerBookConverse.lean`).
+* The converse (ii) ⇒ (i) of Theorem 2.9.6 (in `Bootstrap/DonskerFiniteEnvelopeConverse.lean`).
 * Theorem 3.7.13 for **exchangeable, non-i.i.d. weights** is not in this file; it is in
   `Statistics/ExchangeableBootstrap*.lean`. The first assertion is
   `tendsto_measure_dBL_exchCondLaw` (`Statistics/ExchangeableBootstrap.lean`, given `RankCLT`,
@@ -102,7 +102,7 @@ i.i.d. weights has conditional law `wildCondLaw`.
   A.1.10 is `hoeffding_avg_le`, `hoeffding_card_smul_sum_le`
   (`Statistics/PermutationProcess.lean`). The conditions (3.7.8) enter in the library's form
   (the layer condition `hlay` implied by the first condition,
-  `lintegral_layerWeight_centredWeights_le`; `tendsto_measure_exists_sq_gt` for the second).
+  `lintegral_layerWeight_centeredWeights_le`; `tendsto_measure_exists_sq_gt` for the second).
   The examples: without replacement and the delete-`hₙ` jackknife (Example 3.7.14,
   `withoutReplacementWeights_conditions`,
   `exists_tendsto_measure_dBL_withoutReplacement_ratHalfLine`);
@@ -132,7 +132,7 @@ open scoped ENNReal NNReal RealInnerProductSpace Matrix
 
 section Deterministic
 
-/-- Second-order expansion of the characteristic function of a centred law with finite second
+/-- Second-order expansion of the characteristic function of a centered law with finite second
 moment: `φ(t) = 1 − σ² t²/2 + o(t²)`, `σ² = ∫ x² dQ`. -/
 theorem charFun_sub_one_add_isLittleO {Q : Measure ℝ} [IsProbabilityMeasure Q]
     (h2 : MemLp id 2 Q) (h0 : ∫ x, x ∂Q = 0) :
@@ -150,7 +150,7 @@ theorem charFun_sub_one_add_isLittleO {Q : Measure ℝ} [IsProbabilityMeasure Q]
   ring
 
 /-- **Product limit for characteristic functions** (the Lindeberg step of Lemma 2.9.5,
-p. 270): for a centred law `Q` with `σ² = ∫ x² dQ < ∞` and a triangular array `s n i` with
+p. 270): for a centered law `Q` with `σ² = ∫ x² dQ < ∞` and a triangular array `s n i` with
 `∑ᵢ (s n i)² → V` and `maxᵢ |s n i| → 0`, `∏ᵢ φ_Q(s n i) → exp(−σ² V / 2)`. -/
 theorem tendsto_prod_charFun {Q : Measure ℝ} [IsProbabilityMeasure Q] (h2 : MemLp id 2 Q)
     (h0 : ∫ x, x ∂Q = 0) {s : (n : ℕ) → Fin n → ℝ} {V : ℝ}
@@ -320,7 +320,7 @@ variable {k : ℕ}
 /-- **Pathwise conditional multiplier CLT** (proof of Lemma 2.9.5, p. 270): if the empirical
 second moments `n⁻¹ ∑_{i<n} yᵢⱼ yᵢₗ` converge to `M j l`, then the characteristic function of
 `multMeanLaw Q y n` converges to `exp(−σ² ∑_{j,l} tⱼ tₗ M j l / 2)`, `σ² = ∫ x² dQ`, for every
-`t`, for a centred `Q` with a finite second moment. -/
+`t`, for a centered `Q` with a finite second moment. -/
 theorem tendsto_charFun_multMeanLaw {Q : Measure ℝ} [IsProbabilityMeasure Q] (h2 : MemLp id 2 Q)
     (h0 : ∫ x, x ∂Q = 0) {y : ℕ → EuclideanSpace ℝ (Fin k)} {M : Fin k → Fin k → ℝ}
     (hM : ∀ j l, Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * ∑ i ∈ Finset.range n, y i j * y i l) atTop
@@ -388,7 +388,7 @@ theorem tendsto_charFun_multMeanLaw {Q : Measure ℝ} [IsProbabilityMeasure Q] (
 variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
 
 /-- **Lemma 2.9.5** (p. 270), with variance `σ² = ∫ x² dQ` in place of `1`: let `Y₀, Y₁, …` be
-i.i.d. random vectors in `ℝᵏ` with `E Y₀ = 0` and `E‖Y₀‖² < ∞`, and let `Q` be a centred law with
+i.i.d. random vectors in `ℝᵏ` with `E Y₀ = 0` and `E‖Y₀‖² < ∞`, and let `Q` be a centered law with
 a finite second moment. For almost every `ω`, the conditional law `multMeanLaw Q (Y · ω) n` of
 `n^{-1/2} ∑_{i<n} ξᵢ Yᵢ(ω)` given the data converges weakly to `N(0, σ² cov Y₀)`. The book's proof
 invokes the Lindeberg CLT; here the product of characteristic functions is compared directly with
@@ -430,48 +430,48 @@ section Process
 variable {𝒳 : Type*} [MeasurableSpace 𝒳] {P : Measure 𝒳} {𝓕 : Set (𝒳 → ℝ)} {G : 𝒳 → ℝ}
 
 /-- For fixed data `x`, the multiplier process is linear in the multipliers. -/
-theorem isLinearMap_multProcCentredLInf (hGi : Integrable G P)
+theorem isLinearMap_multProcCenteredLInf (hGi : Integrable G P)
     (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) {n : ℕ} (x : Fin n → 𝒳) :
-    IsLinearMap ℝ fun ξ : Fin n → ℝ => multProcCentredLInf P hGi hG (fun i => (ξ i, x i)) := by
+    IsLinearMap ℝ fun ξ : Fin n → ℝ => multProcCenteredLInf P hGi hG (fun i => (ξ i, x i)) := by
   refine ⟨fun a b => ?_, fun c a => ?_⟩
   · ext f
-    simp only [FunLike.coe_add, Pi.add_apply, multProcCentredLInf_apply, Pi.add_apply, add_mul,
+    simp only [FunLike.coe_add, Pi.add_apply, multProcCenteredLInf_apply, Pi.add_apply, add_mul,
       Finset.sum_add_distrib, mul_add]
   · ext f
-    simp only [FunLike.coe_smul, Pi.smul_apply, multProcCentredLInf_apply, smul_eq_mul,
+    simp only [FunLike.coe_smul, Pi.smul_apply, multProcCenteredLInf_apply, smul_eq_mul,
       Finset.mul_sum]
     exact Finset.sum_congr rfl fun i _ => by ring
 
-theorem continuous_multProcCentredLInf_weights (hGi : Integrable G P)
+theorem continuous_multProcCenteredLInf_weights (hGi : Integrable G P)
     (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) {n : ℕ} (x : Fin n → 𝒳) :
-    Continuous fun ξ : Fin n → ℝ => multProcCentredLInf P hGi hG (fun i => (ξ i, x i)) :=
-  ((isLinearMap_multProcCentredLInf hGi hG x).mk' _).continuous_of_finiteDimensional
+    Continuous fun ξ : Fin n → ℝ => multProcCenteredLInf P hGi hG (fun i => (ξ i, x i)) :=
+  ((isLinearMap_multProcCenteredLInf hGi hG x).mk' _).continuous_of_finiteDimensional
 
 /-- **The conditional law of the multiplier process given the data** `x : Fin n → 𝒳`: the law
 of `𝔾'ₙ = n^{-1/2} ∑ᵢ ξᵢ (δ_{xᵢ} − P)` in `ℓ^∞(𝓕)` when `ξ₁, …, ξₙ` are i.i.d. with law `Q`
 (§2.9, p. 271; the book's `E_ξ h(𝔾'ₙ)` is `∫ h d(multCondLaw P hGi hG Q x)`, see
-`condBLDist_multProcCentredLInf`). -/
+`condBLDist_multProcCenteredLInf`). -/
 noncomputable def multCondLaw (P : Measure 𝒳) (hGi : Integrable G P)
     (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) (Q : Measure ℝ) {n : ℕ} (x : Fin n → 𝒳) :
     Measure (LInf 𝓕) :=
-  (Measure.pi fun _ : Fin n => Q).map fun ξ => multProcCentredLInf P hGi hG (fun i => (ξ i, x i))
+  (Measure.pi fun _ : Fin n => Q).map fun ξ => multProcCenteredLInf P hGi hG (fun i => (ξ i, x i))
 
 instance (hGi : Integrable G P) (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) (Q : Measure ℝ)
     [IsProbabilityMeasure Q] {n : ℕ} (x : Fin n → 𝒳) :
     IsProbabilityMeasure (multCondLaw P hGi hG Q x) :=
   (Measure.isProbabilityMeasure_map_iff
-    (continuous_multProcCentredLInf_weights hGi hG x).measurable.aemeasurable).2 inferInstance
+    (continuous_multProcCenteredLInf_weights hGi hG x).measurable.aemeasurable).2 inferInstance
 
 omit [MeasurableSpace 𝒳] in
 /-- The product-space form `sup_{h ∈ BL₁} |E_ξ h(𝔾'ₙ) − ∫ h dL|` of Theorem 2.9.6 equals the
 bounded Lipschitz distance of `multCondLaw`. -/
-theorem condBLDist_multProcCentredLInf {Ω : Type*} [MeasurableSpace 𝒳] {P : Measure 𝒳}
+theorem condBLDist_multProcCenteredLInf {Ω : Type*} [MeasurableSpace 𝒳] {P : Measure 𝒳}
     (hGi : Integrable G P) (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) (Q : Measure ℝ) {n : ℕ}
     (x : Ω → Fin n → 𝒳) (L : Measure (LInf 𝓕)) (ω : Ω) :
     condBLDist (Measure.pi fun _ : Fin n => Q)
-      (fun ω ξ => multProcCentredLInf P hGi hG (fun i => (ξ i, x ω i))) L ω =
+      (fun ω ξ => multProcCenteredLInf P hGi hG (fun i => (ξ i, x ω i))) L ω =
       dBL (multCondLaw P hGi hG Q (x ω)) L :=
-  condBLDist_eq_dBL (continuous_multProcCentredLInf_weights hGi hG (x ω)).measurable.aemeasurable L
+  condBLDist_eq_dBL (continuous_multProcCenteredLInf_weights hGi hG (x ω)).measurable.aemeasurable L
 
 /-- `|P h| ≤ δ` when `‖h‖_{P,2} < δ`, for a probability measure `P`. -/
 theorem abs_integral_le_of_eLpNorm_lt [IsProbabilityMeasure P] {h : 𝒳 → ℝ} (hh : MemLp h 2 P)
@@ -486,10 +486,10 @@ theorem abs_integral_le_of_eLpNorm_lt [IsProbabilityMeasure P] {h : 𝒳 → ℝ
 /-- **The oscillation of the multiplier process** at multipliers `ξ` and data `x`: for
 `‖s − t‖_{P,2} < δ`, `𝔾'ₙ s − 𝔾'ₙ t = n^{-1/2} ∑ ξᵢ (s − t)(xᵢ) − (n^{-1/2} ∑ ξᵢ) P(s − t)` and
 `|P(s − t)| ≤ δ`, so `osc_δ(𝔾'ₙ) ≤ ‖n^{-1/2} ∑ ξᵢ δ_{xᵢ}‖_{𝓕_δ} + δ |n^{-1/2} ∑ ξᵢ|`. -/
-theorem ofReal_oscSup_multProcCentredLInf_le [IsProbabilityMeasure P] (hGi : Integrable G P)
+theorem ofReal_oscSup_multProcCenteredLInf_le [IsProbabilityMeasure P] (hGi : Integrable G P)
     (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) (hf2 : ∀ f ∈ 𝓕, MemLp f 2 P) (δ : ℝ) {n : ℕ}
     (x : Fin n → 𝒳) (ξ : Fin n → ℝ) :
-    ENNReal.ofReal (oscSup (l2Dist P 𝓕) δ (multProcCentredLInf P hGi hG (fun i => (ξ i, x i))))
+    ENNReal.ofReal (oscSup (l2Dist P 𝓕) δ (multProcCenteredLInf P hGi hG (fun i => (ξ i, x i))))
       ≤ supAbs (pairDiff 𝓕 P δ) (fun h => (√(n : ℝ))⁻¹ * ∑ i, ξ i * h (x i)) +
         ENNReal.ofReal (δ * |(√(n : ℝ))⁻¹ * ∑ i, ξ i|) := by
   refine ofReal_oscSup_le fun s t hst => ?_
@@ -502,11 +502,11 @@ theorem ofReal_oscSup_multProcCentredLInf_le [IsProbabilityMeasure P] (hGi : Int
   have hP := abs_integral_le_of_eLpNorm_lt hst2 hδ hlt
   have hsi := (hf2 s s.2).integrable one_le_two
   have hti := (hf2 t t.2).integrable one_le_two
-  have heq : multProcCentredLInf P hGi hG (fun i => (ξ i, x i)) s -
-      multProcCentredLInf P hGi hG (fun i => (ξ i, x i)) t =
+  have heq : multProcCenteredLInf P hGi hG (fun i => (ξ i, x i)) s -
+      multProcCenteredLInf P hGi hG (fun i => (ξ i, x i)) t =
       (√(n : ℝ))⁻¹ * ∑ i, ξ i * ((s : 𝒳 → ℝ) - (t : 𝒳 → ℝ)) (x i) -
         ((√(n : ℝ))⁻¹ * ∑ i, ξ i) * ∫ z, ((s : 𝒳 → ℝ) - (t : 𝒳 → ℝ)) z ∂P := by
-    simp only [multProcCentredLInf_apply, Pi.sub_apply]
+    simp only [multProcCenteredLInf_apply, Pi.sub_apply]
     rw [integral_sub hsi hti]
     simp only [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul]
     ring
@@ -542,12 +542,12 @@ theorem lintegral_osc_multCondLaw_le [IsProbabilityMeasure P] (hGi : Integrable 
     ENNReal.measurable_ofReal.comp (by fun_prop)
   rw [← lintegral_add_right _ hm]
   refine (lintegral_map_le _
-    (continuous_multProcCentredLInf_weights hGi hG x).measurable.aemeasurable).trans
+    (continuous_multProcCenteredLInf_weights hGi hG x).measurable.aemeasurable).trans
     (lintegral_mono fun ξ => ?_)
   exact (ENNReal.ofReal_le_ofReal (min_le_right _ _)).trans
-    (ofReal_oscSup_multProcCentredLInf_le hGi hG hf2 δ x ξ)
+    (ofReal_oscSup_multProcCenteredLInf_le hGi hG hf2 δ x ξ)
 
-/-- `E_ξ |n^{-1/2} ∑ ξᵢ| ≤ 1 + E ξ²` for i.i.d. centred multipliers with a finite second
+/-- `E_ξ |n^{-1/2} ∑ ξᵢ| ≤ 1 + E ξ²` for i.i.d. centered multipliers with a finite second
 moment (through `|a| ≤ 1 + a²` and `Var(n^{-1/2} ∑ ξᵢ) ≤ E ξ²`). -/
 theorem lintegral_ofReal_abs_inv_sqrt_sum_le (Q : Measure ℝ) [IsProbabilityMeasure Q]
     (h2 : MemLp id 2 Q) (h0 : ∫ x, x ∂Q = 0) (n : ℕ) :
@@ -788,8 +788,8 @@ theorem exists_eventually_measure_lintegral_osc_multCondLaw_le_of_integrable
 /-- **Conditional asymptotic equicontinuity of the multiplier process in probability** (proof of
 Theorem 2.9.6, p. 272, last step): for every `ε, r > 0` there is `δ > 0` such that, for all large
 `n`, `P*(∫_* min(2, osc_δ) dL(𝔾'ₙ | X) > ε) ≤ r`. The book bounds `E_ξ ‖𝔾'ₙ‖*_{𝓕_δ}` and takes
-outer expectations; here the oscillation of the centred process is split into
-`‖n^{-1/2} ∑ ξᵢ δ_{Xᵢ}‖_{𝓕_δ}` and `δ |n^{-1/2} ∑ ξᵢ|` (`ofReal_oscSup_multProcCentredLInf_le`;
+outer expectations; here the oscillation of the centered process is split into
+`‖n^{-1/2} ∑ ξᵢ δ_{Xᵢ}‖_{𝓕_δ}` and `δ |n^{-1/2} ∑ ξᵢ|` (`ofReal_oscSup_multProcCenteredLInf_le`;
 the second term, the library's own device, replaces the book's reduction to `Pf = 0`), the
 first is integrated over the data through the countable subclass and bounded by the multiplier
 inequality `limsup_weightedMean_le` (Lemma 2.9.1) and `hrad`, and Markov's inequality concludes. -/
@@ -892,14 +892,14 @@ theorem continuous_dBL_map_weightedSum (Q : Measure ℝ) [IsProbabilityMeasure Q
 variable {𝒳 : Type*} [MeasurableSpace 𝒳] {P : Measure 𝒳} {𝓕 : Set (𝒳 → ℝ)} {G : 𝒳 → ℝ}
 
 /-- The values of the multiplier process at finitely many members are the multiplier mean of the
-centred vectors `(φⱼ(xᵢ) − P φⱼ)ⱼ`. -/
-theorem coordVec_multProcCentredLInf (hGi : Integrable G P) (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z)
+centered vectors `(φⱼ(xᵢ) − P φⱼ)ⱼ`. -/
+theorem coordVec_multProcCenteredLInf (hGi : Integrable G P) (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z)
     (φ : Fin m → 𝓕) {n : ℕ} (x : Fin n → 𝒳) (ξ : Fin n → ℝ) :
-    coordVec φ (multProcCentredLInf P hGi hG (fun i => (ξ i, x i))) =
+    coordVec φ (multProcCenteredLInf P hGi hG (fun i => (ξ i, x i))) =
       (√(n : ℝ))⁻¹ • ∑ i, ξ i • WithLp.toLp 2
         (fun j => (φ j : 𝒳 → ℝ) (x i) - ∫ z, (φ j : 𝒳 → ℝ) z ∂P) := by
   ext j
-  simp [coordVec, multProcCentredLInf_apply]
+  simp [coordVec, multProcCenteredLInf_apply]
 
 theorem map_coordVec_multCondLaw (hGi : Integrable G P) (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z)
     (Q : Measure ℝ) (φ : Fin m → 𝓕) (u : ℕ → 𝒳) (n : ℕ) :
@@ -907,10 +907,10 @@ theorem map_coordVec_multCondLaw (hGi : Integrable G P) (hG : ∀ f ∈ 𝓕, �
       multMeanLaw Q (fun i => WithLp.toLp 2
         (fun j => (φ j : 𝒳 → ℝ) (u i) - ∫ z, (φ j : 𝒳 → ℝ) z ∂P)) n := by
   rw [multCondLaw, Measure.map_map (continuous_coordVec φ).measurable
-    (continuous_multProcCentredLInf_weights hGi hG _).measurable, multMeanLaw]
+    (continuous_multProcCenteredLInf_weights hGi hG _).measurable, multMeanLaw]
   congr 1
   funext ξ
-  exact coordVec_multProcCentredLInf hGi hG φ (fun i : Fin n => u i) ξ
+  exact coordVec_multProcCenteredLInf hGi hG φ (fun i : Fin n => u i) ξ
 
 variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {X : ℕ → Ω → 𝒳}
@@ -1050,7 +1050,7 @@ theorem continuous_wildProc (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) {n : ℕ
 /-- **The conditional law of the weighted (wild) bootstrap process given the data** `x`: the
 law of `Ĝₙ = n^{-1/2} ∑ᵢ (Wᵢ − W̄) δ_{xᵢ}` (§3.7.2, p. 500) when the weights `W₁, …, Wₙ` are
 i.i.d. with law `R` (Example 3.7.12, p. 501). It is written with the uncentred multiplier process
-`multProcLInf` at the centred weights `Wᵢ − W̄`. -/
+`multProcLInf` at the centered weights `Wᵢ − W̄`. -/
 noncomputable def wildCondLaw (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) (R : Measure ℝ) {n : ℕ}
     (x : Fin n → 𝒳) : Measure (LInf 𝓕) :=
   (Measure.pi fun _ : Fin n => R).map fun w =>
@@ -1063,7 +1063,7 @@ instance (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) (R : Measure ℝ) [IsProbab
 
 omit [MeasurableSpace 𝒳] in
 /-- The weighted bootstrap is invariant under a common shift of the weights, so its conditional
-law depends on the weight law `R` only through the centred law `R ∘ (· − m)⁻¹`. -/
+law depends on the weight law `R` only through the centered law `R ∘ (· − m)⁻¹`. -/
 theorem wildCondLaw_map_sub (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) (R : Measure ℝ)
     [IsProbabilityMeasure R] (m : ℝ) {n : ℕ} (x : Fin n → 𝒳) :
     wildCondLaw hG (R.map fun t => t - m) x = wildCondLaw hG R x := by
@@ -1087,16 +1087,16 @@ theorem wildCondLaw_map_sub (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) (R : Mea
 
 variable {P : Measure 𝒳}
 
-/-- The weighted bootstrap process at centred multipliers `ξ` is the multiplier process minus
+/-- The weighted bootstrap process at centered multipliers `ξ` is the multiplier process minus
 `ξ̄ 𝔾ₙ`:
 `n^{-1/2} ∑ (ξᵢ − ξ̄) δ_{xᵢ} = n^{-1/2} ∑ ξᵢ (δ_{xᵢ} − P) − ξ̄ · n^{-1/2} ∑ (δ_{xᵢ} − P)`. -/
 theorem wildProc_eq (hGi : Integrable G P) (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) {n : ℕ}
     (x : Fin n → 𝒳) (ξ : Fin n → ℝ) :
     multProcLInf hG (fun i => (ξ i - (n : ℝ)⁻¹ * ∑ j, ξ j, x i)) =
-      multProcCentredLInf P hGi hG (fun i => (ξ i, x i)) -
+      multProcCenteredLInf P hGi hG (fun i => (ξ i, x i)) -
         ((n : ℝ)⁻¹ * ∑ i, ξ i) • empProcLInf P hGi hG x := by
   ext f
-  simp only [multProcLInf_apply, multProcCentredLInf_apply, FunLike.coe_sub, FunLike.coe_smul,
+  simp only [multProcLInf_apply, multProcCenteredLInf_apply, FunLike.coe_sub, FunLike.coe_smul,
     Pi.sub_apply, Pi.smul_apply, smul_eq_mul, empProcLInf_apply, empProc]
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · simp
@@ -1106,7 +1106,7 @@ theorem wildProc_eq (hGi : Integrable G P) (hG : ∀ f ∈ 𝓕, ∀ z, |f z| �
   field_simp
   ring
 
-/-- **Comparison of the weighted bootstrap with the multiplier process**: for centred
+/-- **Comparison of the weighted bootstrap with the multiplier process**: for centered
 multipliers with `σ² = ∫ ξ² dQ < ∞`,
 `d_BL(L(Ĝₙ | x), ν) ≤ d_BL(L(𝔾'ₙ | x), ν) + (1 + σ²) n^{-1/2} ‖𝔾ₙ(x)‖_𝓕`, since
 `‖Ĝₙ − 𝔾'ₙ‖ = |n^{-1/2} ∑ ξᵢ| · n^{-1/2} ‖𝔾ₙ(x)‖` (`wildProc_eq`). -/
@@ -1125,7 +1125,7 @@ theorem dBL_wildCondLaw_le [IsProbabilityMeasure P] (hGi : Integrable G P)
   have hTi : Integrable T ρ :=
     ((memLp_finsetSum Finset.univ fun i _ => hcoord i).const_mul _).integrable one_le_two
   have hdist : ∀ ξ, dist (multProcLInf hG (fun i => (ξ i - (n : ℝ)⁻¹ * ∑ j, ξ j, x i)))
-      (multProcCentredLInf P hGi hG (fun i => (ξ i, x i))) = |T ξ| * c := by
+      (multProcCenteredLInf P hGi hG (fun i => (ξ i, x i))) = |T ξ| * c := by
     intro ξ
     rw [wildProc_eq hGi hG x ξ, dist_eq_norm, sub_sub_cancel_left, norm_neg, norm_smul,
       Real.norm_eq_abs, hT, hc]
@@ -1141,10 +1141,10 @@ theorem dBL_wildCondLaw_le [IsProbabilityMeasure P] (hGi : Integrable G P)
     exact (ENNReal.ofReal_le_ofReal_iff (add_nonneg zero_le_one
       (integral_nonneg fun t => sq_nonneg t))).1 h
   have hwm := (continuous_wildProc hG x).measurable
-  have hmm := (continuous_multProcCentredLInf_weights hGi hG x).measurable
+  have hmm := (continuous_multProcCenteredLInf_weights hGi hG x).measurable
   have hdi : Integrable (fun ξ => dist (multProcLInf hG
       (fun i => (ξ i - (n : ℝ)⁻¹ * ∑ j, ξ j, x i)))
-      (multProcCentredLInf P hGi hG (fun i => (ξ i, x i)))) ρ := by
+      (multProcCenteredLInf P hGi hG (fun i => (ξ i, x i)))) ρ := by
     simp_rw [hdist]
     exact hTi.abs.mul_const c
   have h1 := dBL_triangle (wildCondLaw hG Q x) (multCondLaw P hGi hG Q x) ν
@@ -1206,7 +1206,7 @@ Let `X₀, X₁, …` be i.i.d. with law `P`, let `𝓕` be pointwise measurable
 an integrable envelope `G`, members in `L₂(P)` and finite `L₂(P)`-nets at every radius, satisfying
 the Rademacher asymptotic equicontinuity in mean `hrad` (implied by the Donsker property). Let the
 multipliers be i.i.d. with a law `Q` with `∫ ξ dQ = 0` and `‖ξ‖_{2,1} < ∞` (no normalization of the
-variance), and let `ν` be a Borel probability measure on `ℓ^∞(𝓕)` whose marginals are centred
+variance), and let `ν` be a Borel probability measure on `ℓ^∞(𝓕)` whose marginals are centered
 Gaussian with covariance `σ² cov(f(X₀), g(X₀))`, `σ² = ∫ ξ² dQ`, and almost all of whose paths are
 uniformly `L₂(P)`-continuous (the law of `σ 𝔾` for the `P`-Brownian bridge `𝔾`). Then the
 conditional law `multCondLaw` of `𝔾'ₙ = n^{-1/2} ∑ ξᵢ (δ_{Xᵢ} − P)` given `X₀, …, X_{n−1}` converges
@@ -1300,7 +1300,7 @@ with an envelope `G ∈ L₂(P)` and finite `L₂(P)`-nets at every radius, sati
 asymptotic equicontinuity in mean `hrad` (implied by the Donsker property, see
 `exists_weakConv_and_tendsto_measure_dBL_multCondLaw`). Let the multipliers be i.i.d. with a law
 `Q` with `∫ ξ dQ = 0` and `‖ξ‖_{2,1} < ∞` (no normalization of the variance), and let `ν` be a
-Borel probability measure on `ℓ^∞(𝓕)` whose marginals are centred Gaussian with covariance
+Borel probability measure on `ℓ^∞(𝓕)` whose marginals are centered Gaussian with covariance
 `σ² cov(f(X₀), g(X₀))`, `σ² = ∫ ξ² dQ`, and almost all of whose paths are uniformly
 `L₂(P)`-continuous (the law of `σ 𝔾` for the `P`-Brownian bridge `𝔾`). Then the conditional law
 `multCondLaw` of `𝔾'ₙ = n^{-1/2} ∑ ξᵢ (δ_{Xᵢ} − P)` given `X₀, …, X_{n−1}` converges to `ν` in the
@@ -1362,18 +1362,18 @@ theorem multiplier_condWeakConvOuterProb (hX : ∀ i, Measurable (X i)) (hind : 
     CondWeakConvOuterProb μ (fun n ω => multCondLaw P (hG2.integrable one_le_two) hG Q
       (fun i : Fin n => X i ω)) atTop ν ∧
     TendstoOuterProb μ (fun n ω => condBLDist (Measure.pi fun _ : Fin n => Q)
-      (fun ω ξ => multProcCentredLInf P (hG2.integrable one_le_two) hG
+      (fun ω ξ => multProcCenteredLInf P (hG2.integrable one_le_two) hG
         (fun i => (ξ i, X i ω))) ν ω) atTop fun _ => 0 := by
   have h : CondWeakConvOuterProb μ (fun n ω => multCondLaw P (hG2.integrable one_le_two) hG Q
       (fun i : Fin n => X i ω)) atTop ν := condWeakConvOuterProb_iff.2 fun ε hε =>
     tendsto_measure_dBL_multCondLaw hX hind hid hP hpm hG2 hG hnet hrad Q hQ0 hL hνm hνc ε hε
   refine ⟨h, ?_⟩
   have he : (fun n ω => condBLDist (Measure.pi fun _ : Fin n => Q)
-      (fun ω ξ => multProcCentredLInf P (hG2.integrable one_le_two) hG
+      (fun ω ξ => multProcCenteredLInf P (hG2.integrable one_le_two) hG
         (fun i => (ξ i, X i ω))) ν ω) =
       fun n ω => dBL (multCondLaw P (hG2.integrable one_le_two) hG Q
         (fun i : Fin n => X i ω)) ν :=
-    funext fun n => funext fun ω => condBLDist_multProcCentredLInf
+    funext fun n => funext fun ω => condBLDist_multProcCenteredLInf
       (hG2.integrable one_le_two) hG Q (fun ω (i : Fin n) => X i ω) ν ω
   rw [he]
   exact h
@@ -1383,7 +1383,7 @@ weights as in Example 3.7.12, p. 501): under the hypotheses of `tendsto_measure_
 and `hGC`, `n^{-1/2} ‖𝔾ₙ‖_𝓕 = ‖ℙₙ − P‖_𝓕 → 0` in outer probability (the Glivenko–Cantelli
 property in probability; it follows from asymptotic tightness of `𝔾ₙ` by
 `tendsto_measure_inv_sqrt_mul_norm_lt`), the conditional law `wildCondLaw` of
-`Ĝₙ = n^{-1/2} ∑ (Wᵢ − W̄) δ_{Xᵢ}` given the data, for weights `Wᵢ` i.i.d. with the centred law
+`Ĝₙ = n^{-1/2} ∑ (Wᵢ − W̄) δ_{Xᵢ}` given the data, for weights `Wᵢ` i.i.d. with the centered law
 `Q`, converges to `ν` (the law of `c 𝔾`, `c² = ∫ ξ² dQ = var W`) in the bounded Lipschitz
 distance in outer probability. Weight laws with a nonzero mean are covered by
 `tendsto_measure_dBL_wildCondLaw_of_mean`. The proof compares `Ĝₙ` with the multiplier process
@@ -1434,7 +1434,7 @@ theorem tendsto_measure_dBL_wildCondLaw (hX : ∀ i, Measurable (X i)) (hind : i
   linarith
 
 /-- `tendsto_measure_dBL_wildCondLaw` for an **uncentred** weight law `R`: the hypotheses are put
-on the centred law `R ∘ (· − m)⁻¹` (`m` is meant to be the mean of `R`, though only the centring
+on the centered law `R ∘ (· − m)⁻¹` (`m` is meant to be the mean of `R`, though only the centring
 hypothesis `hR0` is used), through `wildCondLaw_map_sub`. -/
 theorem tendsto_measure_dBL_wildCondLaw_of_mean (hX : ∀ i, Measurable (X i))
     (hind : iIndepFun X μ) (hid : ∀ i, IdentDistrib (X i) (X 0) μ μ) {P : Measure 𝒳}
@@ -1465,7 +1465,7 @@ theorem tendsto_measure_dBL_wildCondLaw_of_mean (hX : ∀ i, Measurable (X i))
     (R.map fun t => t - m) hR0 hRL hνm hνc ε hε
   simpa only [wildCondLaw_map_sub] using h
 
-/-- Scaling a centred multivariate Gaussian law: `N(0, S) ∘ (a ·)⁻¹ = N(0, a² S)`. -/
+/-- Scaling a centered multivariate Gaussian law: `N(0, S) ∘ (a ·)⁻¹ = N(0, a² S)`. -/
 theorem multivariateGaussian_map_const_smul {k : ℕ} {S : Matrix (Fin k) (Fin k) ℝ}
     (hS : S.PosSemidef) (a : ℝ) :
     (multivariateGaussian (0 : EuclideanSpace ℝ (Fin k)) S).map (a • ·) =

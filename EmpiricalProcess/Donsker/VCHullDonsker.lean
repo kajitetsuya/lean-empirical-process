@@ -3,7 +3,7 @@ Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
 import EmpiricalProcess.Donsker.UniformEntropyDonsker
-import EmpiricalProcess.VC.HullsMore
+import EmpiricalProcess.VC.HullsEntropy
 import EmpiricalProcess.VC.Examples
 
 /-!

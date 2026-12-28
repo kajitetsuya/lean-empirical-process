@@ -40,7 +40,7 @@ an integral of `wSup 𝓗`.
 * `radMean_le_add`, `radMean_mono`: subadditivity and monotonicity of the Rademacher means.
 * `lintegral_enorm_mul_radMean_le`: `‖ξ‖₁ E‖∑ εᵢ Zᵢ‖ ≤ E‖∑ εᵢ ξᵢ Zᵢ‖` for integrable `ξ`.
 * `multiplier_inequalities_of_symmetric`: **Lemma 2.9.1** for symmetric `ξ`, constants `1, 1, 1`.
-* `multiplier_inequalities`: **Lemma 2.9.1** for centred `ξ`, constants `1/2, 2, 2`.
+* `multiplier_inequalities`: **Lemma 2.9.1** for centered `ξ`, constants `1/2, 2, 2`.
 * `limsup_signedMean_le`, `tendsto_signedMean_iff`, `tendsto_weightedMean_iff`: the transfer of
   asymptotic equicontinuity in mean between multiplier and Rademacher processes (proof of
   Theorem 2.9.2), with `tendsto_lintegral_iSup_enorm_div_sqrt` (`E maxᵢ|ξᵢ| = o(√n)` under
@@ -58,7 +58,7 @@ an integral of `wSup 𝓗`.
   (`radMean_le_add`) into `n₀ − 1` terms, bounded by `(n₀ − 1) E‖Z₁‖`, and `k − n₀ + 1` terms.
 * **Centred multipliers.** The book reduces to symmetric multipliers through `ξᵢ − ηᵢ` and the
   corrected triangle inequality of Problem 2.9.2, obtaining `2√2`. Here the pairs `(ξᵢ, Xᵢ)`
-  are treated as an i.i.d. sample indexed by `{(t, x) ↦ t h(x)}`, whose members are centred, and
+  are treated as an i.i.d. sample indexed by `{(t, x) ↦ t h(x)}`, whose members are centered, and
   the library's Lemma 2.3.1 and Lemma 2.3.6 (left inequality) give the constant `2` in place of
   `2√2`. This needs `E|ξ| < ∞`, `E ξ = 0` and `P`-integrable members (the book's `E*‖Z‖ < ∞`).
 * **`E maxᵢ |ξᵢ| = o(√n)`** is derived directly from `‖ξ‖_{2,1} < ∞` by dominated
@@ -1119,7 +1119,7 @@ theorem integral_multClass_eq_zero {Q : Measure ℝ} [SFinite Q] (hQ0 : ∫ x, x
   obtain ⟨h, -, rfl⟩ := hf
   rw [integral_prod_mul (fun t : ℝ => t) h, hQ0, zero_mul]
 
-/-- **Lemma 2.9.1 for centred multipliers, symmetrization** (p. 267, the reduction of the
+/-- **Lemma 2.9.1 for centered multipliers, symmetrization** (p. 267, the reduction of the
 general case): if `E ξ = 0`, `E|ξ| < ∞` and every `h ∈ 𝓗` is `P`-integrable, then
 `E‖∑ ξᵢ Zᵢ‖_𝓗 ≤ 2 E‖∑ εᵢ ξᵢ Zᵢ‖_𝓗` (Lemma 2.3.1, p. 172, for the pairs `(ξᵢ, Xᵢ)`). -/
 theorem lintegral_weightedMean_le_two_mul (hc : 𝓗.Countable) (hm : ∀ h ∈ 𝓗, Measurable h)
@@ -1176,7 +1176,7 @@ theorem lintegral_weightedMean_le_two_mul (hc : 𝓗.Countable) (hm : ∀ h ∈ 
     mul_left_comm] at h
   exact (ENNReal.mul_le_mul_iff_right hc0 ENNReal.ofReal_ne_top).1 h
 
-/-- **Lemma 2.9.1 for centred multipliers, desymmetrization** (p. 267): under the hypotheses of
+/-- **Lemma 2.9.1 for centered multipliers, desymmetrization** (p. 267): under the hypotheses of
 `lintegral_weightedMean_le_two_mul`, `E‖∑ εᵢ ξᵢ Zᵢ‖_𝓗 ≤ 2 E‖∑ ξᵢ Zᵢ‖_𝓗` (Lemma 2.3.6, p. 175,
 left inequality, for the pairs `(ξᵢ, Xᵢ)`). -/
 theorem lintegral_signedMean_le_two_mul (hc : 𝓗.Countable) (hm : ∀ h ∈ 𝓗, Measurable h)
@@ -1260,7 +1260,7 @@ theorem multiplier_inequalities_of_symmetric (hc : 𝓗.Countable)
   rw [lintegral_weightedMean_eq hc hm hQs n]
   exact ⟨lintegral_enorm_mul_radMean_le hc hm Q hQ n, lintegral_signedMean_le hc hm Q n n₀⟩
 
-/-- **Lemma 2.9.1** (pp. 267–268), **centred multipliers**, for i.i.d. `ξᵢ` with `E ξ = 0`
+/-- **Lemma 2.9.1** (pp. 267–268), **centered multipliers**, for i.i.d. `ξᵢ` with `E ξ = 0`
 independent of the data and `P`-integrable members of `𝓗`:
 `½ ‖ξ‖₁ E‖∑ εᵢ Zᵢ‖ ≤ E‖∑ ξᵢ Zᵢ‖ ≤ 2 (n₀ − 1) E‖Z₁‖ E maxᵢ |ξᵢ| +
   2 √n ‖ξ‖_{2,1} max_{n₀ ≤ k ≤ n} E‖k^{-1/2} ∑_{i = n₀}^{k} εᵢ Zᵢ‖`.
@@ -1283,7 +1283,7 @@ theorem multiplier_inequalities (hc : 𝓗.Countable) (hm : ∀ h ∈ 𝓗, Meas
     (lintegral_weightedMean_le_two_mul hc hm hi Q hQ hQ0 n).trans
       (mul_le_mul_right (lintegral_signedMean_le hc hm Q n n₀) 2)⟩
 
-/-- **The equicontinuity transfer of Theorem 2.9.2** (p. 269), in mean, for centred
+/-- **The equicontinuity transfer of Theorem 2.9.2** (p. 269), in mean, for centered
 multipliers with `‖ξ‖_{2,1} < ∞` and `ξ ≠ 0`: for a countable class of `P`-integrable measurable
 functions with `E‖Z₁‖_𝓗 < ∞`, `E‖n^{-1/2} ∑ ξᵢ Zᵢ‖_𝓗 → 0` if and only if
 `E‖n^{-1/2} ∑ εᵢ Zᵢ‖_𝓗 → 0`. Applied to `𝓕_δ` (or `𝓕_{δₙ}`) this is the equivalence of the

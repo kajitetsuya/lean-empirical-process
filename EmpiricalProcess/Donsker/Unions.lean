@@ -29,8 +29,8 @@ and §3.9 (Theorem 3.9.1, pp. 513–514).
   with `h(c, j) ∈ 𝓗` integrable and `|a(c, j)| ≤ M` (bounded linear reindexing, through the
   Lipschitz map `lInfLinComb`). `IsDonsker.add_of_union`, `isDonsker_add_of_isDonskerL2`: the
   sum part of Example 2.10.9 (p. 284), `𝓕 + 𝓖` is `P`-Donsker.
-* `isDonsker_centredProdClass`: if `𝓕 × 𝓖 ∪ 𝓕 ∘ π₁ ∪ 𝓖 ∘ π₂` (`indepUnionClass`) is
-  `H`-Donsker with integrable members and `‖P‖_𝓕, ‖Q‖_𝓖 < ∞`, then the centred product class
+* `isDonsker_centeredProdClass`: if `𝓕 × 𝓖 ∪ 𝓕 ∘ π₁ ∪ 𝓖 ∘ π₂` (`indepUnionClass`) is
+  `H`-Donsker with integrable members and `‖P‖_𝓕, ‖Q‖_𝓖 < ∞`, then the centered product class
   `{(f − Pf) × (g − Qg)}` is `H`-Donsker, via
   `𝔾ₙ((f − Pf)(g − Qg)) = 𝔾ₙ(f × g) − Qg 𝔾ₙ(f ∘ π₁) − Pf 𝔾ₙ(g ∘ π₂)`. This discharges the extra
   hypothesis of `weakConv_indepProc`.
@@ -40,7 +40,7 @@ and §3.9 (Theorem 3.9.1, pp. 513–514).
   `H`-integrable envelope `E` of the union. (`‖P‖_𝓕, ‖Q‖_𝓖 < ∞` already follow from
   `IsDonskerL2`, by `L₂(P)` total boundedness; the envelope is needed only for the bridge
   `IsDonskerL2.isDonsker`.) The second form derives all pointwise-finiteness conditions from `E`
-  (`isPointwiseCentredBounded_centredProdClass_of_envelope` and the `liftFst`/`liftSnd`
+  (`isPointwiseCenteredBounded_centeredProdClass_of_envelope` and the `liftFst`/`liftSnd`
   versions); `indepUnionClass_envelope` builds `E` from envelopes of `𝓕` and `𝓖`.
   Non-vacuity: `weakConv_indepProc_of_finite` (finite classes of bounded measurable functions,
   any `H`).
@@ -78,7 +78,7 @@ and §3.9 (Theorem 3.9.1, pp. 513–514).
   `IsDonsker.add_of_union` assumes `𝓕 ∪ 𝓖` Donsker; `IsDonsker.union` in
   `EmpiricalProcess.Donsker.Characterization` needs measurable `L₂(P)` members and an envelope).
 * The Gaussianity of the limit in Theorem 3.9.1 is not formalized here: the limit is identified
-  as the image of the limit of `𝔾ₙ` on the centred class. It would follow from the Gaussian
+  as the image of the limit of `𝔾ₙ` on the centered class. It would follow from the Gaussian
   marginals in `IsDonskerL2.exists_weakConv` on the union, uniqueness of weak limits, and the
   linear image of a Gaussian vector.
 -/
@@ -414,7 +414,7 @@ theorem IsDonsker.of_continuous_map {𝓗 𝓒 : Set (𝒳 → ℝ)} (hD : IsDon
       ∀ c : 𝓒, Φ z c = empProc P c y) :
     IsDonsker P 𝓒 := by
   obtain ⟨hB, ν, hν, htν, hw⟩ := hD
-  have hB' : IsPointwiseCentredBounded P 𝓒 := by
+  have hB' : IsPointwiseCenteredBounded P 𝓒 := by
     intro x
     refine ⟨‖Φ (empProcLInfOf P hB (fun _ : Fin 1 => x))‖, ?_⟩
     rintro _ ⟨c, rfl⟩
@@ -529,30 +529,30 @@ theorem liftSndClass_subset_indepUnionClass :
     liftSndClass (𝒳 := 𝒳) 𝓖 ⊆ indepUnionClass 𝓕 𝓖 :=
   subset_union_right
 
-/-- **The centred product class is Donsker** (the step of the proof of Theorem 3.9.1, p. 513,
+/-- **The centered product class is Donsker** (the step of the proof of Theorem 3.9.1, p. 513,
 left implicit in the book), under the library's general hypotheses: the union
 `𝓕 × 𝓖 ∪ 𝓕 ∘ π₁ ∪ 𝓖 ∘ π₂` is `H`-Donsker with `H`-integrable members, and
 `‖P‖_𝓕 = sup_f |∫ f(x) dH| ≤ M_P`, `‖Q‖_𝓖 ≤ M_Q`. Then `{(f − Pf) × (g − Qg)}` is `H`-Donsker:
 `(f − Pf)(g − Qg) = PfQg + f × g − Qg · f ∘ π₁ − Pf · g ∘ π₂`, a bounded linear image
 (`IsDonsker.linearImage`). No measurability is used. -/
-theorem isDonsker_centredProdClass (hU : IsDonsker H (indepUnionClass 𝓕 𝓖))
+theorem isDonsker_centeredProdClass (hU : IsDonsker H (indepUnionClass 𝓕 𝓖))
     (hint : ∀ u ∈ indepUnionClass 𝓕 𝓖, Integrable u H) {MP MQ : ℝ}
     (hP : ∀ f ∈ 𝓕, |∫ z, f z.1 ∂H| ≤ MP) (hQ : ∀ g ∈ 𝓖, |∫ z, g z.2 ∂H| ≤ MQ) :
-    IsDonsker H (centredProdClass H 𝓕 𝓖) := by
+    IsDonsker H (centeredProdClass H 𝓕 𝓖) := by
   classical
-  have hpick : ∀ c : centredProdClass H 𝓕 𝓖, ∃ p : (𝒳 → ℝ) × (𝒴 → ℝ),
-      p.1 ∈ 𝓕 ∧ p.2 ∈ 𝓖 ∧ centredProd H p.1 p.2 = c := by
+  have hpick : ∀ c : centeredProdClass H 𝓕 𝓖, ∃ p : (𝒳 → ℝ) × (𝒴 → ℝ),
+      p.1 ∈ 𝓕 ∧ p.2 ∈ 𝓖 ∧ centeredProd H p.1 p.2 = c := by
     rintro ⟨_, f, hf, g, hg, rfl⟩
     exact ⟨(f, g), hf, hg, rfl⟩
   choose p hp1 hp2 hpc using hpick
   let A : (𝒳 → ℝ) → ℝ := fun f => ∫ z, f z.1 ∂H
   let B : (𝒴 → ℝ) → ℝ := fun g => ∫ z, g z.2 ∂H
-  let h : centredProdClass H 𝓕 𝓖 → Fin 3 → indepUnionClass 𝓕 𝓖 := fun c =>
+  let h : centeredProdClass H 𝓕 𝓖 → Fin 3 → indepUnionClass 𝓕 𝓖 := fun c =>
     ![⟨fun z => (p c).1 z.1 * (p c).2 z.2,
         tensorClass_subset_indepUnionClass (mem_image2_of_mem (hp1 c) (hp2 c))⟩,
       ⟨fun z => (p c).1 z.1, liftFstClass_subset_indepUnionClass (mem_image_of_mem _ (hp1 c))⟩,
       ⟨fun z => (p c).2 z.2, liftSndClass_subset_indepUnionClass (mem_image_of_mem _ (hp2 c))⟩]
-  let a : centredProdClass H 𝓕 𝓖 → Fin 3 → ℝ := fun c => ![1, -B (p c).2, -A (p c).1]
+  let a : centeredProdClass H 𝓕 𝓖 → Fin 3 → ℝ := fun c => ![1, -B (p c).2, -A (p c).1]
   refine hU.linearImage a h (fun c => A (p c).1 * B (p c).2) (M := 1 + |MP| + |MQ|) ?_
     (fun c j => hint _ (h c j).2) ?_
   · intro c j
@@ -564,7 +564,7 @@ theorem isDonsker_centredProdClass (hU : IsDonsker H (indepUnionClass 𝓕 𝓖)
       Matrix.cons_val, abs_neg, abs_one] <;> linarith
   · intro c z
     rw [← hpc c]
-    simp only [h, a, A, B, Fin.sum_univ_three, Matrix.cons_val, centredProd]
+    simp only [h, a, A, B, Fin.sum_univ_three, Matrix.cons_val, centeredProd]
     ring
 
 /-- **The library's `L₂(P)` analogue of Theorem 3.9.1** (p. 514). Let `𝓕`, `𝓖` be classes
@@ -574,8 +574,8 @@ the conclusion of `weakConv_indepProc` holds: `ℤₙ ⇝ ℤ_H(f, g) = 𝔾_H((
 `ℓ^∞(𝓕 × 𝓖)`.
 
 The proof follows the book's: `𝓕 × 𝓖 ∪ 𝓕 ∘ π₁ ∪ 𝓖 ∘ π₂` is `IsDonskerL2` (`IsDonskerL2.union`),
-hence `H`-Donsker (`IsDonskerL2.isDonsker`), so the centred product class and the lifted classes
-are `H`-Donsker (`isDonsker_centredProdClass`, `IsDonsker.mono`), and `weakConv_indepProc`
+hence `H`-Donsker (`IsDonskerL2.isDonsker`), so the centered product class and the lifted classes
+are `H`-Donsker (`isDonsker_centeredProdClass`, `IsDonsker.mono`), and `weakConv_indepProc`
 applies. Deviations: `IsDonskerL2` (the library's working form) in place of `IsDonsker` for the
 three hypotheses. Book-style `IsDonsker` hypotheses can be converted with the necessity bridge
 `IsDonsker.isDonskerL2` (`EmpiricalProcess.Donsker.Characterization`, which imports this file)
@@ -584,10 +584,10 @@ for measurable `L₂(H)` members with bounded means; that variant is not stated.
 integrable envelope is needed only for the bridge
 `IsDonskerL2.isDonsker` (the proof also uses its bound `∫ E dH` on the means). Nonemptiness of
 the union is the library's assumption. The limit is identified as an image of the limit of `𝔾ₙ`
-on the centred class; its Gaussianity is not formalized here. The pointwise-finiteness
+on the centered class; its Gaussianity is not formalized here. The pointwise-finiteness
 arguments `hBC`, `hBA`, `hBB` are propositions (any proofs);
 `weakConv_indepProc_of_isDonskerL2_of_envelope` derives them from `E`
-(`isPointwiseCentredBounded_centredProdClass_of_envelope` and the `liftFst`/`liftSnd`
+(`isPointwiseCenteredBounded_centeredProdClass_of_envelope` and the `liftFst`/`liftSnd`
 versions). -/
 theorem weakConv_indepProc_of_isDonskerL2 [Nonempty (indepUnionClass 𝓕 𝓖)]
     (hFm : ∀ f ∈ 𝓕, Measurable f)
@@ -595,19 +595,19 @@ theorem weakConv_indepProc_of_isDonskerL2 [Nonempty (indepUnionClass 𝓕 𝓖)]
     (hA : IsDonskerL2 H (liftFstClass (𝒴 := 𝒴) 𝓕))
     (hB : IsDonskerL2 H (liftSndClass (𝒳 := 𝒳) 𝓖)) {E : 𝒳 × 𝒴 → ℝ} (hEi : Integrable E H)
     (hE : ∀ u ∈ indepUnionClass 𝓕 𝓖, ∀ z, |u z| ≤ E z)
-    (hBC : IsPointwiseCentredBounded H (centredProdClass H 𝓕 𝓖))
-    (hBA : IsPointwiseCentredBounded H (liftFstClass (𝒴 := 𝒴) 𝓕))
-    (hBB : IsPointwiseCentredBounded H (liftSndClass (𝒳 := 𝒳) 𝓖)) :
-    ∃ ν : Measure (LInf (centredProdClass H 𝓕 𝓖)), IsProbabilityMeasure ν ∧
+    (hBC : IsPointwiseCenteredBounded H (centeredProdClass H 𝓕 𝓖))
+    (hBA : IsPointwiseCenteredBounded H (liftFstClass (𝒴 := 𝒴) 𝓕))
+    (hBB : IsPointwiseCenteredBounded H (liftSndClass (𝒳 := 𝒳) 𝓖)) :
+    ∃ ν : Measure (LInf (centeredProdClass H 𝓕 𝓖)), IsProbabilityMeasure ν ∧
       (∀ ε : ℝ, 0 < ε →
-        ∃ K : Set (LInf (centredProdClass H 𝓕 𝓖)), IsCompact K ∧ ENNReal.ofReal (1 - ε) ≤ ν K) ∧
+        ∃ K : Set (LInf (centeredProdClass H 𝓕 𝓖)), IsCompact K ∧ ENNReal.ofReal (1 - ε) ≤ ν K) ∧
       WeakConv (fun _ : ℕ => canonLaw H)
         (fun n ω => empProcLInfOf H hBC (fun i : Fin n => canonSample i ω)) atTop ν ∧
       (∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf (𝓕 × 𝓖)), IsCompact K ∧
-        ENNReal.ofReal (1 - ε) ≤ ν.map (lInfPrecomp (centredProdIndex H 𝓕 𝓖)) K) ∧
+        ENNReal.ofReal (1 - ε) ≤ ν.map (lInfPrecomp (centeredProdIndex H 𝓕 𝓖)) K) ∧
       WeakConv (fun _ : ℕ => canonLaw H)
         (fun n ω => indepProc hBC hBA hBB (fun i : Fin n => canonSample i ω)) atTop
-        (ν.map (lInfPrecomp (centredProdIndex H 𝓕 𝓖))) := by
+        (ν.map (lInfPrecomp (centeredProdIndex H 𝓕 𝓖))) := by
   have hUL2 : IsDonskerL2 H (indepUnionClass 𝓕 𝓖) := (hT.union hA).union hB
   have hUm : ∀ u ∈ indepUnionClass 𝓕 𝓖, Measurable u := by
     rintro u ((⟨f, hf, g, hg, rfl⟩ | ⟨f, hf, rfl⟩) | ⟨g, hg, rfl⟩)
@@ -621,7 +621,7 @@ theorem weakConv_indepProc_of_isDonskerL2 [Nonempty (indepUnionClass 𝓕 𝓖)]
     rw [← Real.norm_eq_abs]
     exact norm_integral_le_of_norm_le hEi (Eventually.of_forall fun z => by
       rw [Real.norm_eq_abs]; exact hE u hu z)
-  have hC := isDonsker_centredProdClass hU hint
+  have hC := isDonsker_centeredProdClass hU hint
     (fun f hf => hmean _ (liftFstClass_subset_indepUnionClass (mem_image_of_mem _ hf)))
     (fun g hg => hmean _ (liftSndClass_subset_indepUnionClass (mem_image_of_mem _ hg)))
   exact weakConv_indepProc hC (hU.mono liftFstClass_subset_indepUnionClass)
@@ -646,33 +646,33 @@ theorem indepUnionClass_envelope {F : 𝒳 → ℝ} {G : 𝒴 → ℝ} (hF : ∀
 
 omit [IsProbabilityMeasure H] in
 /-- Pointwise finiteness of `𝓕 ∘ π₁` from an `H`-integrable envelope of `indepUnionClass`. -/
-theorem isPointwiseCentredBounded_liftFstClass_of_envelope {E : 𝒳 × 𝒴 → ℝ}
+theorem isPointwiseCenteredBounded_liftFstClass_of_envelope {E : 𝒳 × 𝒴 → ℝ}
     (hEi : Integrable E H) (hE : ∀ u ∈ indepUnionClass 𝓕 𝓖, ∀ z, |u z| ≤ E z) :
-    IsPointwiseCentredBounded H (liftFstClass (𝒴 := 𝒴) 𝓕) :=
-  isPointwiseCentredBounded_of_envelope hEi fun u hu =>
+    IsPointwiseCenteredBounded H (liftFstClass (𝒴 := 𝒴) 𝓕) :=
+  isPointwiseCenteredBounded_of_envelope hEi fun u hu =>
     hE u (liftFstClass_subset_indepUnionClass hu)
 
 omit [IsProbabilityMeasure H] in
 /-- Pointwise finiteness of `𝓖 ∘ π₂` from an `H`-integrable envelope of `indepUnionClass`. -/
-theorem isPointwiseCentredBounded_liftSndClass_of_envelope {E : 𝒳 × 𝒴 → ℝ}
+theorem isPointwiseCenteredBounded_liftSndClass_of_envelope {E : 𝒳 × 𝒴 → ℝ}
     (hEi : Integrable E H) (hE : ∀ u ∈ indepUnionClass 𝓕 𝓖, ∀ z, |u z| ≤ E z) :
-    IsPointwiseCentredBounded H (liftSndClass (𝒳 := 𝒳) 𝓖) :=
-  isPointwiseCentredBounded_of_envelope hEi fun u hu =>
+    IsPointwiseCenteredBounded H (liftSndClass (𝒳 := 𝒳) 𝓖) :=
+  isPointwiseCenteredBounded_of_envelope hEi fun u hu =>
     hE u (liftSndClass_subset_indepUnionClass hu)
 
-/-- Pointwise finiteness of the centred product class from an `H`-integrable envelope `E` of
+/-- Pointwise finiteness of the centered product class from an `H`-integrable envelope `E` of
 `indepUnionClass`: with `m = ∫ E dH` (so `|Pf|, |Qg| ≤ m`),
 `|(f − Pf)(g − Qg)| ≤ |fg| + |Qg||f| + |Pf||g| + |Pf||Qg| ≤ E + 2mE + m²`, an integrable
-envelope of the centred class. -/
-theorem isPointwiseCentredBounded_centredProdClass_of_envelope {E : 𝒳 × 𝒴 → ℝ}
+envelope of the centered class. -/
+theorem isPointwiseCenteredBounded_centeredProdClass_of_envelope {E : 𝒳 × 𝒴 → ℝ}
     (hEi : Integrable E H) (hE : ∀ u ∈ indepUnionClass 𝓕 𝓖, ∀ z, |u z| ≤ E z) :
-    IsPointwiseCentredBounded H (centredProdClass H 𝓕 𝓖) := by
+    IsPointwiseCenteredBounded H (centeredProdClass H 𝓕 𝓖) := by
   set m := ∫ z, E z ∂H with hmdef
   have hmean : ∀ u ∈ indepUnionClass 𝓕 𝓖, |∫ z, u z ∂H| ≤ m := fun u hu => by
     rw [← Real.norm_eq_abs]
     exact norm_integral_le_of_norm_le hEi (Eventually.of_forall fun z => by
       rw [Real.norm_eq_abs]; exact hE u hu z)
-  refine isPointwiseCentredBounded_of_envelope (G := fun z => E z + 2 * m * E z + m ^ 2)
+  refine isPointwiseCenteredBounded_of_envelope (G := fun z => E z + 2 * m * E z + m ^ 2)
     ((hEi.add (hEi.const_mul (2 * m))).add (integrable_const _)) ?_
   rintro _ ⟨f, hf, g, hg, rfl⟩ z
   have hf' := liftFstClass_subset_indepUnionClass (𝓖 := 𝓖) (mem_image_of_mem _ hf)
@@ -692,9 +692,9 @@ theorem isPointwiseCentredBounded_centredProdClass_of_envelope {E : 𝒳 × 𝒴
     rw [abs_mul]; exact mul_le_mul hA hgz (abs_nonneg _) hm0
   have h3 : |A * B| ≤ m * m := by
     rw [abs_mul]; exact mul_le_mul hA hB (abs_nonneg _) hm0
-  have e : centredProd H f g z = f z.1 * g z.2 - B * f z.1 - A * g z.2 + A * B := by
-    simp only [centredProd, A, B]; ring
-  show |centredProd H f g z| ≤ E z + 2 * m * E z + m ^ 2
+  have e : centeredProd H f g z = f z.1 * g z.2 - B * f z.1 - A * g z.2 + A * B := by
+    simp only [centeredProd, A, B]; ring
+  show |centeredProd H f g z| ≤ E z + 2 * m * E z + m ^ 2
   rw [e, abs_le]
   obtain ⟨a1, a2⟩ := abs_le.1 hfg
   obtain ⟨b1, b2⟩ := abs_le.1 h1
@@ -705,28 +705,29 @@ theorem isPointwiseCentredBounded_centredProdClass_of_envelope {E : 𝒳 × 𝒴
 
 /-- **The library's `L₂(P)` analogue of Theorem 3.9.1** (p. 514), with all pointwise-finiteness
 conditions derived from the envelope: the conclusion of `weakConv_indepProc_of_isDonskerL2`
-for the proofs `isPointwiseCentredBounded_centredProdClass_of_envelope`,
-`isPointwiseCentredBounded_liftFstClass_of_envelope` and
-`isPointwiseCentredBounded_liftSndClass_of_envelope`. -/
+for the proofs `isPointwiseCenteredBounded_centeredProdClass_of_envelope`,
+`isPointwiseCenteredBounded_liftFstClass_of_envelope` and
+`isPointwiseCenteredBounded_liftSndClass_of_envelope`. -/
 theorem weakConv_indepProc_of_isDonskerL2_of_envelope [Nonempty (indepUnionClass 𝓕 𝓖)]
     (hFm : ∀ f ∈ 𝓕, Measurable f) (hGm : ∀ g ∈ 𝓖, Measurable g)
     (hT : IsDonskerL2 H (tensorClass 𝓕 𝓖)) (hA : IsDonskerL2 H (liftFstClass (𝒴 := 𝒴) 𝓕))
     (hB : IsDonskerL2 H (liftSndClass (𝒳 := 𝒳) 𝓖)) {E : 𝒳 × 𝒴 → ℝ} (hEi : Integrable E H)
     (hE : ∀ u ∈ indepUnionClass 𝓕 𝓖, ∀ z, |u z| ≤ E z) :
-    ∃ ν : Measure (LInf (centredProdClass H 𝓕 𝓖)), IsProbabilityMeasure ν ∧
+    ∃ ν : Measure (LInf (centeredProdClass H 𝓕 𝓖)), IsProbabilityMeasure ν ∧
       (∀ ε : ℝ, 0 < ε →
-        ∃ K : Set (LInf (centredProdClass H 𝓕 𝓖)), IsCompact K ∧ ENNReal.ofReal (1 - ε) ≤ ν K) ∧
+        ∃ K : Set (LInf (centeredProdClass H 𝓕 𝓖)), IsCompact K ∧ ENNReal.ofReal (1 - ε) ≤ ν K) ∧
       WeakConv (fun _ : ℕ => canonLaw H)
-        (fun n ω => empProcLInfOf H (isPointwiseCentredBounded_centredProdClass_of_envelope hEi hE)
+        (fun n ω => empProcLInfOf H
+          (isPointwiseCenteredBounded_centeredProdClass_of_envelope hEi hE)
           (fun i : Fin n => canonSample i ω)) atTop ν ∧
       (∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf (𝓕 × 𝓖)), IsCompact K ∧
-        ENNReal.ofReal (1 - ε) ≤ ν.map (lInfPrecomp (centredProdIndex H 𝓕 𝓖)) K) ∧
+        ENNReal.ofReal (1 - ε) ≤ ν.map (lInfPrecomp (centeredProdIndex H 𝓕 𝓖)) K) ∧
       WeakConv (fun _ : ℕ => canonLaw H)
-        (fun n ω => indepProc (isPointwiseCentredBounded_centredProdClass_of_envelope hEi hE)
-          (isPointwiseCentredBounded_liftFstClass_of_envelope hEi hE)
-          (isPointwiseCentredBounded_liftSndClass_of_envelope hEi hE)
+        (fun n ω => indepProc (isPointwiseCenteredBounded_centeredProdClass_of_envelope hEi hE)
+          (isPointwiseCenteredBounded_liftFstClass_of_envelope hEi hE)
+          (isPointwiseCenteredBounded_liftSndClass_of_envelope hEi hE)
           (fun i : Fin n => canonSample i ω)) atTop
-        (ν.map (lInfPrecomp (centredProdIndex H 𝓕 𝓖))) :=
+        (ν.map (lInfPrecomp (centeredProdIndex H 𝓕 𝓖))) :=
   weakConv_indepProc_of_isDonskerL2 hFm hGm hT hA hB hEi hE _ _ _
 
 omit [MeasurableSpace 𝒳] [MeasurableSpace 𝒴] [IsProbabilityMeasure H] in
@@ -746,24 +747,24 @@ pointwise-finiteness conditions are derived from the constant envelope. -/
 theorem weakConv_indepProc_of_finite [Nonempty (indepUnionClass 𝓕 𝓖)] (hF : 𝓕.Finite)
     (hG : 𝓖.Finite) (hFm : ∀ f ∈ 𝓕, Measurable f) (hGm : ∀ g ∈ 𝓖, Measurable g) {C : ℝ}
     (hFC : ∀ f ∈ 𝓕, ∀ x, |f x| ≤ C) (hGC : ∀ g ∈ 𝓖, ∀ y, |g y| ≤ C) :
-    ∃ ν : Measure (LInf (centredProdClass H 𝓕 𝓖)), IsProbabilityMeasure ν ∧
+    ∃ ν : Measure (LInf (centeredProdClass H 𝓕 𝓖)), IsProbabilityMeasure ν ∧
       (∀ ε : ℝ, 0 < ε →
-        ∃ K : Set (LInf (centredProdClass H 𝓕 𝓖)), IsCompact K ∧ ENNReal.ofReal (1 - ε) ≤ ν K) ∧
+        ∃ K : Set (LInf (centeredProdClass H 𝓕 𝓖)), IsCompact K ∧ ENNReal.ofReal (1 - ε) ≤ ν K) ∧
       WeakConv (fun _ : ℕ => canonLaw H)
-        (fun n ω => empProcLInfOf H (isPointwiseCentredBounded_centredProdClass_of_envelope
+        (fun n ω => empProcLInfOf H (isPointwiseCenteredBounded_centeredProdClass_of_envelope
           (integrable_const (μ := H) _) (indepUnionClass_bound hFC hGC))
           (fun i : Fin n => canonSample i ω)) atTop ν ∧
       (∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf (𝓕 × 𝓖)), IsCompact K ∧
-        ENNReal.ofReal (1 - ε) ≤ ν.map (lInfPrecomp (centredProdIndex H 𝓕 𝓖)) K) ∧
+        ENNReal.ofReal (1 - ε) ≤ ν.map (lInfPrecomp (centeredProdIndex H 𝓕 𝓖)) K) ∧
       WeakConv (fun _ : ℕ => canonLaw H)
-        (fun n ω => indepProc (isPointwiseCentredBounded_centredProdClass_of_envelope
+        (fun n ω => indepProc (isPointwiseCenteredBounded_centeredProdClass_of_envelope
             (integrable_const (μ := H) _) (indepUnionClass_bound hFC hGC))
-          (isPointwiseCentredBounded_liftFstClass_of_envelope
+          (isPointwiseCenteredBounded_liftFstClass_of_envelope
             (integrable_const (μ := H) _) (indepUnionClass_bound hFC hGC))
-          (isPointwiseCentredBounded_liftSndClass_of_envelope
+          (isPointwiseCenteredBounded_liftSndClass_of_envelope
             (integrable_const (μ := H) _) (indepUnionClass_bound hFC hGC))
           (fun i : Fin n => canonSample i ω)) atTop
-        (ν.map (lInfPrecomp (centredProdIndex H 𝓕 𝓖))) := by
+        (ν.map (lInfPrecomp (centeredProdIndex H 𝓕 𝓖))) := by
   have hb := indepUnionClass_bound (𝓕 := 𝓕) (𝓖 := 𝓖) hFC hGC
   have hm : ∀ u ∈ indepUnionClass 𝓕 𝓖, Measurable u := by
     rintro u ((⟨f, hf, g, hg, rfl⟩ | ⟨f, hf, rfl⟩) | ⟨g, hg, rfl⟩)

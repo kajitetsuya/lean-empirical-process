@@ -3,7 +3,7 @@ Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
 import EmpiricalProcess.Weak.StableConvergence
-import EmpiricalProcess.Weak.Refinements
+import EmpiricalProcess.Weak.ExtendedContinuousMapping
 
 /-!
 # The stable delta method (§3.10.4)

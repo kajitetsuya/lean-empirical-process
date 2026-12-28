@@ -436,12 +436,12 @@ theorem tendsto_sq_mul_iSup_measure_lt_empProcSup (hX : ∀ i, Measurable (X i))
     iSup_enorm_sub_integral_eq_of_pointwise h𝓖𝓕
       (fun f hf => (h𝓕m f hf).aestronglyMeasurable) happrox hGi hG
   have hm𝓖 : ∀ g ∈ 𝓖, Measurable g := fun g hg => h𝓕m g (h𝓖𝓕 hg)
-  set Z := centredEval P 𝓖 X
-  obtain ⟨hZm, hZ, hZid, -⟩ := centredEval_iid hX hind hid hm𝓖 hGi fun g hg => hG g (h𝓖𝓕 hg)
+  set Z := centeredEval P 𝓖 X
+  obtain ⟨hZm, hZ, hZid, -⟩ := centeredEval_iid hX hind hid hm𝓖 hGi fun g hg => hG g (h𝓖𝓕 hg)
   have hN := isSupNormLike_supNorm (T := 𝓖)
   have hFm := measurable_empProcSup (P := P) h𝓖c hm𝓖
   have hsup : ∀ ω, supNorm (Z 0 ω) = ⨆ g ∈ 𝓖, ‖g (X 0 ω) - ∫ y, g y ∂P‖ₑ := fun ω => by
-    simp only [supNorm, Z, centredEval]
+    simp only [supNorm, Z, centeredEval]
     rw [iSup_subtype']
   -- the measures agree for `n ≥ 1`
   have hconv : ∀ n, 1 ≤ n → ∀ M : ℝ≥0∞, μ {ω | M < empProcSup P 𝓕 (fun i : Fin n => X i ω)} =
@@ -481,7 +481,7 @@ variable {𝒳 : Type*} [MeasurableSpace 𝒳] {P : Measure 𝒳} [IsProbability
 measurable class with an integrable envelope satisfying the library's `L₂(P)` Donsker property,
 `x² sup_n P(‖𝔾ₙ‖_𝓕 > x) → 0` on the canonical space. Stochastic boundedness comes from the
 uniform mean bound `IsDonskerL2.exists_lintegral_empProcSup_le` and the weak second moment from
-Corollary 2.3.13 (`tendsto_sq_mul_measure_lt_iSup_centred_of_donsker`). -/
+Corollary 2.3.13 (`tendsto_sq_mul_measure_lt_iSup_centered_of_donsker`). -/
 theorem IsDonskerL2.tendsto_sq_mul_iSup_measure_lt_empProcSup {𝓕 : Set (𝒳 → ℝ)}
     (hD : IsDonskerL2 P 𝓕) (hpm : IsPointwiseMeasurable 𝓕) {G : 𝒳 → ℝ}
     (hGi : Integrable G P) (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) :
@@ -491,7 +491,7 @@ theorem IsDonskerL2.tendsto_sq_mul_iSup_measure_lt_empProcSup {𝓕 : Set (𝒳 
   obtain ⟨C, -, hC⟩ := hD.exists_lintegral_empProcSup_le hpm hGi hG
   obtain ⟨hf2, hnet, haec⟩ := hD
   have hmap := map_canonSample P 0
-  have hwm := tendsto_sq_mul_measure_lt_iSup_centred_of_donsker (μ := canonLaw P)
+  have hwm := tendsto_sq_mul_measure_lt_iSup_centered_of_donsker (μ := canonLaw P)
     (X := canonSample) measurable_canonSample (iIndepFun_canonSample P)
     (identDistrib_canonSample P) hpm (G := G) (by rw [hmap]; exact hGi) hG
     (by rw [hmap]; exact hf2) (by rw [hmap]; exact hnet) (by rw [hmap]; exact haec)

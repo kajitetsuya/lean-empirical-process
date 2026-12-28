@@ -17,7 +17,7 @@ the problem are `T = kSamplePairSumNorm` and `T = ‖·‖`).
 
 ## Main results
 
-* `map_kSamplePairVec_pi_multivariateGaussian`, `kSamplePairCov`: the null limit is a centred
+* `map_kSamplePairVec_pi_multivariateGaussian`, `kSamplePairCov`: the null limit is a centered
   Gaussian law; the entry `(i, j, f)` has variance `(rᵢ + rⱼ) Var f` (`kSamplePairCov_single`).
 * `ne_of_map_coordVec_kSamplePair`: **the null limit depends on `r`**: two laws with the
   marginals of the limits for `r` and `r'` differ as soon as `rᵢ + rⱼ ≠ r'ᵢ + r'ⱼ` for some
@@ -317,7 +317,7 @@ private theorem weakConv_coordVec_kSamplePairMap {T : ℕ → Fin k → Type*}
 
 /-- **Deterministic core of the bootstrap for Problem 3.8.3.** For `i ∈ ℕ` and `j < k` let
 `a_{ij} : T_{ij} → ℓ^∞(I)` be maps on finite nonempty sets with `d_BL(unifLaw a_{ij}, ν_P) → 0`,
-`ν_P` tight with centred Gaussian marginals `N(0, S c)`, and let weights `u_i ∈ [0, 1]^k`
+`ν_P` tight with centered Gaussian marginals `N(0, S c)`, and let weights `u_i ∈ [0, 1]^k`
 converge to `u₀`. Let `ν` be a tight law whose marginal at `(iₐ, jₐ, tₐ)ₐ` is the law of
 `(u₀(jₐ) Z_{iₐ}(a) − u₀(iₐ) Z_{jₐ}(a))ₐ` for i.i.d. `Zⱼ ∼ N(0, S t)`. Then for every continuous
 `T`, the law of `T(kSamplePairMap u_i (a_{ij}(tⱼ))ⱼ)` under independent uniform indices `tⱼ`
@@ -489,7 +489,7 @@ variable {𝒳 : Type*} {𝓕 : Set (𝒳 → ℝ)} {G : 𝒳 → ℝ} [Nonempty
 include hG htP hmP htν hmν hT
 
 /-- **Uniform closeness of the bootstrap law of a pairwise statistic.** Let `ν_P` be tight with
-centred Gaussian marginals `N(0, S c)`, `ν` the null limit of the pairwise array for proportions
+centered Gaussian marginals `N(0, S c)`, `ν` the null limit of the pairwise array for proportions
 `r` (marginals of `(√r_{jₐ} Zᵢₐ(a) − √r_{iₐ} Zⱼₐ(a))ₐ`, `Zⱼ` i.i.d. `N(0, S)`), and `T`
 continuous. For every `ε > 0` there is `δ > 0` such that, for all pooled data `z` of any size
 `N > 0` and all sizes `n` whose weights `√(nⱼ/∑ₗ nₗ)` are within `δ` of `√rⱼ`, if each
@@ -625,7 +625,7 @@ variable {𝒳 : Type*} [MeasurableSpace 𝒳] {𝓕 : Set (𝒳 → ℝ)} {G : 
 
 /-- **Asymptotic level of the bootstrap tests of Problem 3.8.3.** Under the null hypothesis,
 with `k ≥ 1` independent samples from `P` on the product of canonical spaces, every `nⱼ → ∞`
-and `nⱼ/N → rⱼ`, let `ν_P` be the limit of the empirical process (tight, centred Gaussian
+and `nⱼ/N → rⱼ`, let `ν_P` be the limit of the empirical process (tight, centered Gaussian
 marginals `N(0, S c)`) and `ν` the null limit of the pairwise array (`weakConv_kSamplePairProc`),
 and let `T` be a continuous statistic of the array (for instance `kSamplePairSumNorm` or `‖·‖`).
 If the conditional laws of the one-sample bootstrap processes `√nⱼ(ℙ̂ⱼ − ℍ_N)` of the pooled
@@ -633,7 +633,7 @@ sample converge to `ν_P` in outer probability, and `ν ∘ T⁻¹` crosses `α`
 an atom there, then `ĉ_α → c` in outer probability and `P*(T > ĉ_α) → α`. -/
 theorem tendsto_measure_kSamplePairBootCritVal_lt {k : ℕ} [NeZero k] [Nonempty 𝓕]
     {P : Measure 𝒳} [IsProbabilityMeasure P] (hFm : ∀ f ∈ 𝓕, Measurable f)
-    (hB : IsPointwiseCentredBounded P 𝓕) (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z)
+    (hB : IsPointwiseCenteredBounded P 𝓕) (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z)
     {νP : Measure (LInf 𝓕)} [IsProbabilityMeasure νP]
     (htP : ∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf 𝓕), IsCompact K ∧ ENNReal.ofReal (1 - ε) ≤ νP K)
     (hwP : WeakConv (fun _ : ℕ => canonLaw P)
@@ -744,7 +744,7 @@ two samples, proportions `r ≥ 0` summing to `1`, and `S(f, f) > 0` for some `f
 statistic `sup_{i≠j} √(nᵢnⱼ/N)‖ℙ_{i,nᵢ} − ℙ_{j,nⱼ}‖_𝓕`) of a tight law `ν` with the marginals of
 the null limit has, for every `α ∈ (0, 1)`, a strict crossing at its upper `α`-quantile, which is
 positive and carries no atom (Corollary A.2.10, through
-`isStrictUpperQuantile_upperQuantile_map_norm_of_isTight`: the limit is a tight centred
+`isStrictUpperQuantile_upperQuantile_map_norm_of_isTight`: the limit is a tight centered
 Gaussian law, and some entry `(i, j, f)` has variance `(rᵢ + rⱼ) S(f, f) > 0`). -/
 theorem isStrictUpperQuantile_map_norm_kSamplePair
     {S : ∀ d : ℕ, (Fin d → I) → Matrix (Fin d) (Fin d) ℝ} (hS : ∀ d c, (S d c).PosSemidef)

@@ -8,7 +8,7 @@ import Mathlib.Probability.Independence.InfinitePi
 /-!
 # Feller's converse to the Lindeberg–Feller theorem
 
-For a triangular array of centred real random variables `Z_{ni}` (`i` in a finite type `κ n`)
+For a triangular array of centered real random variables `Z_{ni}` (`i` in a finite type `κ n`)
 with finite variances `σ²_{ni} = E Z_{ni}²`, suppose that
 
 * the variances are uniformly asymptotically negligible: `maxᵢ σ²_{ni} → 0`;
@@ -86,7 +86,7 @@ section OneSummand
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
 
-/-- For a centred `Z` with `E Z² < ∞`: `|E e^{i t Z} − 1| ≤ 5 t² E Z²`. -/
+/-- For a centered `Z` with `E Z² < ∞`: `|E e^{i t Z} − 1| ≤ 5 t² E Z²`. -/
 private theorem norm_integral_cexp_sub_one_le {Z : Ω → ℝ} (h2 : MemLp Z 2 P)
     (h0 : ∫ ω, Z ω ∂P = 0) (t : ℝ) :
     ‖∫ ω, exp ((t * Z ω : ℝ) * I) ∂P - 1‖ ≤ 5 * t ^ 2 * ∫ ω, Z ω ^ 2 ∂P := by
@@ -129,7 +129,7 @@ variable {ι : Type*} {l : Filter ι} {Ω : ι → Type*} [∀ n, MeasurableSpac
   [∀ n, Fintype (κ n)]
 
 /-- **Feller's converse of the Lindeberg–Feller theorem** (analytic form): let `Z n i`
-(`i ∈ κ n`, a finite type) be centred real variables on `(Ω n, P n)` with `E Z² < ∞`, such that
+(`i ∈ κ n`, a finite type) be centered real variables on `(Ω n, P n)` with `E Z² < ∞`, such that
 the variances are uniformly asymptotically negligible (`∀ δ > 0`, eventually
 `E Z_{ni}² ≤ δ` for all `i`), `∑ᵢ E Z_{ni}² → v`, and `∏ᵢ E e^{i t Z_{ni}} → e^{−v t²/2}` for
 every `t`. Then `∑ᵢ E Z_{ni}² 1{|Z_{ni}| > ε} → 0` for every `ε > 0`.
@@ -269,7 +269,7 @@ theorem tendsto_lindeberg_of_tendsto_prod_integral_cexp {Z : ∀ n, κ n → Ω 
 
 omit [∀ n, IsProbabilityMeasure (P n)] in
 /-- **Feller's converse of the Lindeberg–Feller theorem** (probabilistic form): let
-`Y n i` (`i ∈ κ n`) be independent centred real variables on `(Ω n, P n)` with finite variances,
+`Y n i` (`i ∈ κ n`) be independent centered real variables on `(Ω n, P n)` with finite variances,
 uniformly asymptotically negligible (`∀ δ > 0`, eventually `E Y_{ni}² ≤ δ` for all `i`), with
 `∑ᵢ E Y_{ni}² → v`. If `∑ᵢ Y_{ni}` converges in distribution to `N(0, v)`, then the Lindeberg
 condition `∑ᵢ E Y_{ni}² 1{|Y_{ni}| > ε} → 0` holds for every `ε > 0`. -/
@@ -309,7 +309,7 @@ section Example
 
 /-- **Non-vacuity of the Feller converse**: for an i.i.d. sequence `X` with mean zero and
 variance `1` on a probability space, the rows `Y_{ni} = X_i/√n` (`i < n`) are independent,
-centred, uniformly asymptotically negligible, and their sums converge in distribution to
+centered, uniformly asymptotically negligible, and their sums converge in distribution to
 `N(0, 1)` (classical central limit theorem, `tendstoInDistribution_inv_sqrt_mul_sum_of_lindeberg`);
 the Feller converse then returns the Lindeberg condition
 `n⁻¹ ∑_{i<n} E X_i² 1{|X_i| > ε √n} → 0`. -/

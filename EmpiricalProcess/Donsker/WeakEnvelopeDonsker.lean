@@ -45,7 +45,7 @@ square integrable, and the brackets are measured in the weak `L₂` pseudonorm
 * Weak `L₂` brackets need only measurable endpoints (the book asks for endpoints of finite norm);
   dropping a requirement only lowers bracketing numbers, so this is weaker than the book.
 * The members are assumed in `L₂(P)`. In the book this is implicit: covering numbers in `L₂(P)`
-  are defined for a subset of `L₂(P)` with balls centred at functions of finite norm
+  are defined for a subset of `L₂(P)` with balls centered at functions of finite norm
   (Definition 2.1.5, p. 132), so a finite covering integral forces `𝓕 ⊆ L₂(P)`. The library's
   packing numbers do not, so `L₂` membership is stated separately. It does not follow from the
   other hypotheses: a single function `f` with `P(|f| > x) = o(x⁻²)` but `P f² = ∞` has packing

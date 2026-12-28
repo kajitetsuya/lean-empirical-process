@@ -3,7 +3,7 @@ Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
 import EmpiricalProcess.Donsker.GaussianDominatedCLT
-import EmpiricalProcess.Donsker.CharacterizationMore
+import EmpiricalProcess.Donsker.CharacterizationSufficiency
 import EmpiricalProcess.Donsker.WeakEnvelopeChain
 
 /-!
@@ -564,7 +564,7 @@ theorem isDonsker_of_gaussianDominated (hcrit : GaussianContinuityMajorizingCrit
   obtain ⟨f₀, hf₀⟩ := h𝓕.some
   have hG0 : ∀ z, 0 ≤ G z := fun z => (abs_nonneg _).trans (hG f₀ hf₀ z)
   have hGi : Integrable G P := integrable_of_hasWeakSecondMoment hGm hG0 hGw
-  have hB := isPointwiseCentredBounded_of_envelope hGi hG
+  have hB := isPointwiseCenteredBounded_of_envelope hGi hG
   -- admissible partitions for `e_P` and for `ρ`, refined jointly
   obtain ⟨c₁, hn₁, hc₁, Δ₁, h0₁, hk₁, hd₁, ht₁⟩ := exists_cellTail_of_isGaussianDominatedBy hcrit he
   obtain ⟨c₂, hn₂, hc₂, Δ₂, h0₂, hk₂, hd₂, ht₂⟩ := exists_cellTail_of_isGaussianDominatedBy hcrit hρ

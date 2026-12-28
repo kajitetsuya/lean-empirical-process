@@ -40,7 +40,7 @@ Theorems 3.8.1–3.8.2 and 3.8.6–3.8.7, and the strict crossing from Corollary
   statistic `T_{m,n}` with the limit law `‖𝔾_P‖_𝓕`, if `𝔾_P` is not degenerate.
 * `tendsto_permCritVal_ksStat_of_donsker`: **`c̃_{m,n} → c_P` in outer probability and almost
   surely**; `tendsto_measure_permCritVal_lt_of_donsker`: **`P*(T_{m,n} > c̃_{m,n}) → α`**.
-* `ne_dirac_zero_of_map_coordVec_eq`: a law with a non-degenerate centred normal marginal is not
+* `ne_dirac_zero_of_map_coordVec_eq`: a law with a non-degenerate centered normal marginal is not
   `δ₀`; it discharges the non-degeneracy hypothesis.
 * `tendsto_critVal_ratHalfLine`: non-vacuity with a non-degenerate limit, the
   Kolmogorov–Smirnov class of rational half-line indicators for every law `P` on `ℝ` with a
@@ -445,7 +445,7 @@ end Null
 
 section NonDegenerate
 
-/-- **A law with a non-degenerate centred normal marginal is not `δ₀`**: if
+/-- **A law with a non-degenerate centered normal marginal is not `δ₀`**: if
 `ν ∘ (z ↦ (z(φ₁), …, z(φ_d)))⁻¹ = N(0, S)` and `xᵀ S x > 0` for some `x`, then `ν ≠ δ₀`
 (compare the characteristic functions at `x`). -/
 theorem ne_dirac_zero_of_map_coordVec_eq {T : Type*} {ν : Measure (LInf T)} {d : ℕ}
@@ -602,8 +602,8 @@ theorem tendsto_critVal_ratHalfLine (P : Measure ℝ) [IsProbabilityMeasure P] {
         fun _ : Fin 1 => ⟨_, hfq⟩) ?_
     rw [hPX]; exact hq
   -- the null limit of `D_{n,n}`
-  have hB : IsPointwiseCentredBounded P ratHalfLineClass :=
-    isPointwiseCentredBounded_of_envelope (integrable_const 1) ratHalfLineClass_le_one
+  have hB : IsPointwiseCenteredBounded P ratHalfLineClass :=
+    isPointwiseCenteredBounded_of_envelope (integrable_const 1) ratHalfLineClass_le_one
   obtain ⟨νP, hνPp, htP, -, hmP, -, hwN⟩ := hD.weakConv_twoSampleProc_null hmeas
     (integrable_const 1) ratHalfLineClass_le_one hB (l := atTop) (m := id) (n := id) tendsto_id
     tendsto_id

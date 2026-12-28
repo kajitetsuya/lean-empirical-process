@@ -22,10 +22,10 @@ For the critical values to have the asymptotic level `α` exactly, the law `L` o
 ## Main results
 
 * `measure_singleton_map_norm_of_kSampleSqSum`: **the law of `‖∑_{j<k} 𝔾ⱼ²‖_T` has no atom
-  in `(0, ∞)`**, for any tight centred Gaussian `𝔾` on `ℓ^∞(T)`, `T` nonempty. As for the
-  strict crossing, `‖∑ⱼ 𝔾ⱼ²‖_T = ‖𝕃‖²_{T×B}` with the centred Gaussian process
+  in `(0, ∞)`**, for any tight centered Gaussian `𝔾` on `ℓ^∞(T)`, `T` nonempty. As for the
+  strict crossing, `‖∑ⱼ 𝔾ⱼ²‖_T = ‖𝕃‖²_{T×B}` with the centered Gaussian process
   `𝕃(t, v) = ∑ⱼ vⱼ 𝔾ⱼ(t)` indexed by `T` times the closed unit ball `B` of `ℝ^k`; the norm
-  of a tight centred Gaussian law other than `δ₀` has no atoms (Corollary A.2.10, p. 610,
+  of a tight centered Gaussian law other than `δ₀` has no atoms (Corollary A.2.10, p. 610,
   and its proof).
 * `kSampleBootTest_level_of_l2Bracketing`, `kSamplePermTest_level_of_l2Bracketing`: **the
   bootstrap and permutation `k`-sample tests have asymptotic level exactly `α`** for every
@@ -65,7 +65,7 @@ section NoAtom
 
 variable {T : Type*} {k d : ℕ}
 
-/-- The linear image `a ↦ ∑ⱼ Cⱼ(a) yⱼ(a)` of `k` i.i.d. `N(0, S)` vectors in `ℝ^d` is centred
+/-- The linear image `a ↦ ∑ⱼ Cⱼ(a) yⱼ(a)` of `k` i.i.d. `N(0, S)` vectors in `ℝ^d` is centered
 normal. Proved through characteristic functions. -/
 private theorem map_sum_diag_pi_gaussian_noAtom {S : Matrix (Fin d) (Fin d) ℝ}
     (hS : S.PosSemidef) (C : Fin k → Fin d → ℝ) :
@@ -203,7 +203,7 @@ private theorem norm_noAtomBallLin_sq (g : Fin k → LInf T) :
     _ = ‖∑ j, g j * g j‖ := Real.sq_sqrt (norm_nonneg _)
 
 /-- The law of `‖∑_{j<k} 𝔾ⱼ²‖` is the law of `‖𝕃‖²` for a tight law on `ℓ^∞(T × B)` with
-centred normal marginals (the law of `𝕃(t, v) = ∑ⱼ vⱼ 𝔾ⱼ(t)`). -/
+centered normal marginals (the law of `𝕃(t, v) = ∑ⱼ vⱼ 𝔾ⱼ(t)`). -/
 private theorem exists_noAtomBallLin_limit [Nonempty T]
     {νP : Measure (LInf T)} [IsProbabilityMeasure νP]
     (htP : ∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf T), IsCompact K ∧ ENNReal.ofReal (1 - ε) ≤ νP K)
@@ -298,7 +298,7 @@ private theorem exists_noAtomBallLin_limit [Nonempty T]
 
 /-- **No atoms in `(0, ∞)` for the norm of `∑_{j<k} 𝔾ⱼ²`** (Corollary A.2.10, p. 610, and its
 proof, through a Gaussian process on a larger index set). Let `ν_P` be a tight Borel law on
-`ℓ^∞(T)` with centred normal marginals `N(0, S c)`, and let `ν` be a tight Borel law on
+`ℓ^∞(T)` with centered normal marginals `N(0, S c)`, and let `ν` be a tight Borel law on
 `ℓ^∞(T)` whose marginal at `c` is the law of `∑_{j<k} Zⱼ²` for i.i.d. `Zⱼ ∼ N(0, S c)` (the
 law of `∑_{j<k} 𝔾ⱼ²` for i.i.d. `𝔾ⱼ ∼ ν_P`). Then the law of `‖·‖` under `ν` gives no mass
 to any `c > 0`. -/
@@ -381,7 +381,7 @@ probability, and `P*(‖K‖_𝓕 > ĉ_α) → α`. -/
 theorem kSampleBootTest_level_of_l2Bracketing [Nonempty 𝓕] {P : Measure 𝒳}
     [IsProbabilityMeasure P] (hpm : IsPointwiseMeasurable 𝓕) (hGP : MemLp G 2 P)
     (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) (hJ : l2BracketingIntegral P 1 𝓕 ≠ ⊤)
-    (hB : IsPointwiseCentredBounded P 𝓕) {k : ℕ} (hk : k ≠ 0) {ι : Type*} {l : Filter ι}
+    (hB : IsPointwiseCenteredBounded P 𝓕) {k : ℕ} (hk : k ≠ 0) {ι : Type*} {l : Filter ι}
     [l.NeBot] [l.IsCountablyGenerated] {n : ι → Fin (k + 1) → ℕ}
     (hn : ∀ j, Tendsto (fun i => n i j) l atTop) {c : ℝ} (hc : 0 < c)
     (hnc : ∀ j, ∀ᶠ i in l, c * ∑ q, (n i q : ℝ) ≤ n i j) {f : 𝒳 → ℝ} (hf : f ∈ 𝓕)
@@ -425,7 +425,7 @@ probability, and `P*(‖K‖_𝓕 > c̃_α) → α`. -/
 theorem kSamplePermTest_level_of_l2Bracketing [Nonempty 𝓕] {P : Measure 𝒳}
     [IsProbabilityMeasure P] (hpm : IsPointwiseMeasurable 𝓕) (hGm : Measurable G)
     (hGP : MemLp G 2 P) (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) (hJ : l2BracketingIntegral P 1 𝓕 ≠ ⊤)
-    (hB : IsPointwiseCentredBounded P 𝓕) {k : ℕ} (hk : k ≠ 0) {ι : Type*} {l : Filter ι}
+    (hB : IsPointwiseCenteredBounded P 𝓕) {k : ℕ} (hk : k ≠ 0) {ι : Type*} {l : Filter ι}
     [l.NeBot] [l.IsCountablyGenerated] {n : ι → Fin (k + 1) → ℕ}
     (hn : ∀ j, Tendsto (fun i => n i j) l atTop) {r : Fin (k + 1) → ℝ} (hr0 : ∀ j, 0 < r j)
     (hr : ∀ j, Tendsto (fun i => (n i j : ℝ) / ∑ q, (n i q : ℝ)) l (𝓝 (r j)))
@@ -533,14 +533,14 @@ theorem kSampleBootTest_level_ratHalfLine (P : Measure ℝ) [IsProbabilityMeasur
         {ω | kSampleBootCritVal ratHalfLineClass_le_one
           (kSamplePool (fun j : Fin 3 => ((j : ℕ) + 1) * (i + 1)) ω)
           (fun j : Fin 3 => ((j : ℕ) + 1) * (i + 1)) α <
-            ‖kSampleProc (isPointwiseCentredBounded_ratHalfLineClass P)
+            ‖kSampleProc (isPointwiseCenteredBounded_ratHalfLineClass P)
               (fun j : Fin 3 => ((j : ℕ) + 1) * (i + 1)) ω‖})
         atTop (𝓝 (ENNReal.ofReal α)) := by
   have : Nonempty ratHalfLineClass := ⟨⟨_, mem_range_self (0 : ℚ)⟩⟩
   obtain ⟨hpm, hJ⟩ := ratHalfLineClass_facts_level P
   obtain ⟨ν, hν, htν, hmν, -, hpos, -, hatom, hch, hlev⟩ :=
     kSampleBootTest_level_of_l2Bracketing (k := 2) hpm (memLp_const 1) ratHalfLineClass_le_one
-      hJ (isPointwiseCentredBounded_ratHalfLineClass P) two_ne_zero tendsto_threeSizes
+      hJ (isPointwiseCenteredBounded_ratHalfLineClass P) two_ne_zero tendsto_threeSizes
       (c := 1 / 6) (by norm_num) (fun j => Eventually.of_forall fun i => threeSizes_ge i j)
       (mem_range_self q) hq hα0 hα1
   exact ⟨ν, hν, htν, hmν, hpos, hatom, hch, hlev⟩
@@ -569,14 +569,14 @@ theorem kSamplePermTest_level_ratHalfLine (P : Measure ℝ) [IsProbabilityMeasur
         {ω | kSamplePermCritVal ratHalfLineClass_le_one
           (fun j : Fin 3 => ((j : ℕ) + 1) * (i + 1))
           (kSamplePool (fun j : Fin 3 => ((j : ℕ) + 1) * (i + 1)) ω) α <
-            ‖kSampleProc (isPointwiseCentredBounded_ratHalfLineClass P)
+            ‖kSampleProc (isPointwiseCenteredBounded_ratHalfLineClass P)
               (fun j : Fin 3 => ((j : ℕ) + 1) * (i + 1)) ω‖})
         atTop (𝓝 (ENNReal.ofReal α)) := by
   have : Nonempty ratHalfLineClass := ⟨⟨_, mem_range_self (0 : ℚ)⟩⟩
   obtain ⟨hpm, hJ⟩ := ratHalfLineClass_facts_level P
   obtain ⟨ν, hν, htν, hmν, -, hpos, -, hatom, hct, hlev⟩ :=
     kSamplePermTest_level_of_l2Bracketing (k := 2) hpm measurable_const (memLp_const 1)
-      ratHalfLineClass_le_one hJ (isPointwiseCentredBounded_ratHalfLineClass P) two_ne_zero
+      ratHalfLineClass_le_one hJ (isPointwiseCenteredBounded_ratHalfLineClass P) two_ne_zero
       tendsto_threeSizes (fun j => by positivity) tendsto_threeSizes_ratio
       (mem_range_self q) hq hα0 hα1
   exact ⟨ν, hν, htν, hmν, hpos, hatom, hct, hlev⟩
@@ -607,7 +607,7 @@ theorem kSampleBootTest_level_twoPoint {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1
         {ω | kSampleBootCritVal ratHalfLineClass_le_one
           (kSamplePool (fun j : Fin 3 => ((j : ℕ) + 1) * (i + 1)) ω)
           (fun j : Fin 3 => ((j : ℕ) + 1) * (i + 1)) α <
-            ‖kSampleProc (isPointwiseCentredBounded_ratHalfLineClass
+            ‖kSampleProc (isPointwiseCenteredBounded_ratHalfLineClass
               ((2 : ℝ≥0∞)⁻¹ • (Measure.dirac (0 : ℝ) + Measure.dirac 1)))
               (fun j : Fin 3 => ((j : ℕ) + 1) * (i + 1)) ω‖})
         atTop (𝓝 (ENNReal.ofReal α)) :=
@@ -640,7 +640,7 @@ theorem kSamplePermTest_level_twoPoint {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1
         {ω | kSamplePermCritVal ratHalfLineClass_le_one
           (fun j : Fin 3 => ((j : ℕ) + 1) * (i + 1))
           (kSamplePool (fun j : Fin 3 => ((j : ℕ) + 1) * (i + 1)) ω) α <
-            ‖kSampleProc (isPointwiseCentredBounded_ratHalfLineClass
+            ‖kSampleProc (isPointwiseCenteredBounded_ratHalfLineClass
               ((2 : ℝ≥0∞)⁻¹ • (Measure.dirac (0 : ℝ) + Measure.dirac 1)))
               (fun j : Fin 3 => ((j : ℕ) + 1) * (i + 1)) ω‖})
         atTop (𝓝 (ENNReal.ofReal α)) :=

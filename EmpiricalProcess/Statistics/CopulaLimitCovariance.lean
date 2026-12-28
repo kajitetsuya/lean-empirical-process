@@ -19,7 +19,7 @@ scale: `𝔾_P(ψ_u)` with `ψ_u(x) = 1{x ≤ F⁻¹(u)} − Σ_i Ċ_i(u) 1{x_i 
 
 `weakConv_empiricalCopulaPi` (`Statistics/CopulaMapPiEmpirical.lean`) gives the limit as the
 image `L ∘ φ'_H⁻¹` of the limit `L` of `√n(ℍ_n − H)` under the derivative `copulaDerivPi`. This
-file identifies that image through its finite-dimensional marginals: centred normal with
+file identifies that image through its finite-dimensional marginals: centered normal with
 covariance `cov_P(ψ_{u_j}, ψ_{u_l})`.
 
 ## Main declarations
@@ -41,7 +41,7 @@ covariance `cov_P(ψ_{u_j}, ψ_{u_l})`.
   the hypotheses of `weakConv_empiricalCopulaPi` (whose deviations from the book, such as the
   bound `|Ċ_i| ≤ M` and continuity of `C` on the closed cube, carry over).
 * "The limit is `𝔾_P ψ_u`" is stated as: the limit law is tight and its finite-dimensional
-  marginals are centred normal with covariance `cov_P(ψ_{u_j}, ψ_{u_l})`; that a tight Borel law
+  marginals are centered normal with covariance `cov_P(ψ_{u_j}, ψ_{u_l})`; that a tight Borel law
   on `ℓ^∞` is determined by these marginals, and that this limit is the one of
   `weakConv_empiricalCopulaPi` (uniqueness of weak limits), are not restated here. The quantiles
   are those on `ℝ̄` (`ordQuantile (erealMargCdf P i)`), as in `copulaDerivPi`.
@@ -305,7 +305,7 @@ theorem ordQuantile_erealMargCdf_unifCubePi (i : ι) {u : ℝ} (hu0 : 0 < u) (hu
   change sInf {t : EReal | u ≤ erealMargCdf (unifCubePi ι) i t} = (u : EReal)
   rw [hlevel, csInf_Ici]
 
-/-- The centred indicator `1{y ≤ s} − s`. -/
+/-- The centered indicator `1{y ≤ s} − s`. -/
 private noncomputable def unifPsiFactor (s y : ℝ) : ℝ := (Iic s).indicator 1 y - s
 
 private theorem measurable_unifPsiFactor (s : ℝ) : Measurable (unifPsiFactor s) :=
@@ -426,7 +426,7 @@ private theorem hasDerivAt_prod_update' [Fintype ι] [DecidableEq ι] (i : ι) (
 
 /-- **The completely tucked Brownian sheet** (Example 3.10.31, p. 538): for i.i.d. observations
 uniform on `[0, 1]²` (independence copula), `√n(ℂ_n − C) ⇝ 𝔾` in `ℓ^∞((0, 1)²)` for a tight law
-whose finite-dimensional marginals are centred normal with
+whose finite-dimensional marginals are centered normal with
 `cov(𝔾(s, t), 𝔾(u, v)) = (s ∧ u − su)(t ∧ v − tv)`. -/
 theorem weakConv_empiricalCopulaPi_unifCubePi_two_gaussian :
     ∃ G : Measure (LInf (Fin 2 → Ioo (0 : ℝ) 1)), IsProbabilityMeasure G ∧

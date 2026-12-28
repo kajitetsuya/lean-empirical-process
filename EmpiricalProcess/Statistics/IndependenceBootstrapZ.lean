@@ -18,10 +18,10 @@ van der Vaart and Wellner (2023), §3.9, Theorem 3.9.3 and the discussion after 
   `Wα ⇝ ν ∘ Φ⁻¹`.
 * `indepLimitMap`: the bounded linear map
   `w ↦ (t ↦ w(f_t × g_t) − w(f_t × 1) Qg_t − Pf_t w(1 × g_t))` of the proof of Theorem 3.9.3.
-* `map_multivariateGaussian_mulVec`: linear images of centred Gaussian laws on `ℝᵏ`.
+* `map_multivariateGaussian_mulVec`: linear images of centered Gaussian laws on `ℝᵏ`.
 * `ae_weakConv_indepBootZ`: **Theorem 3.9.3, second assertion**: for almost every data
   sequence, `Ẑₙ = √n(Ĥₙ − P̂ₙ × Q̂ₙ)` converges conditionally to a tight law whose marginals are
-  centred Gaussian with covariance `(P f_s f_t − Pf_s Pf_t)(Q g_s g_t − Qg_s Qg_t)`, the
+  centered Gaussian with covariance `(P f_s f_t − Pf_s Pf_t)(Q g_s g_t − Qg_s Qg_t)`, the
   covariance of the limit `Z_{P×Q}` of the independence process under `H = P × Q` (p. 514).
 * `outerUpperQuantile`, `tendsto_outerUpperQuantile_of_weakConv`: the upper `α`-quantile
   `inf {t : P*(T > t) ≤ α}` of an arbitrary statistic `T` converges when `T ⇝ L` and `L` crosses
@@ -43,7 +43,7 @@ van der Vaart and Wellner (2023), §3.9, Theorem 3.9.3 and the discussion after 
   book applies the convergence of `Ĝₙ` at `f × 1` and `1 × g`, so the conditions of Theorem 3.9.3
   (here those of `ae_weakConv_indepBoot`) are imposed on the class
   `𝓕 × 𝓖 ∪ 𝓕 × {1} ∪ {1} × 𝓖`. When `1 ∈ 𝓕` and `1 ∈ 𝓖` one may take `S = T`.
-* The limit is described by its finite-dimensional laws (centred Gaussian with the covariance
+* The limit is described by its finite-dimensional laws (centered Gaussian with the covariance
   of `Z_{P×Q}`) and its tightness; these determine it (Lemma 1.5.3). The book's description
   `𝔾_{P×Q}(f × g) − 𝔾_{P×Q}(f × 1)Qg − Pf 𝔾_{P×Q}(1 × g)` is the construction in the proof.
 * Critical values are defined with outer probabilities, `ĉₙ = inf {t : P*(K̂ₙ > t) ≤ α}`
@@ -51,7 +51,7 @@ van der Vaart and Wellner (2023), §3.9, Theorem 3.9.3 and the discussion after 
   nothing for `α < 1`. Convergence of `ĉₙ` needs the strict crossing
   `IsStrictUpperQuantile` of the law of `‖Z_{P×Q}‖` at its upper `α`-quantile, a hypothesis
   here: the book states no condition; positive density of the norm near `c` (the condition of
-  p. 509) suffices. For a tight limit with centred normal marginals it holds by Corollary
+  p. 509) suffices. For a tight limit with centered normal marginals it holds by Corollary
   A.2.10, and `EmpiricalProcess.Statistics.IndependenceCriticalValuesGaussian` states the
   results without it.
 * The level and consistency statements are about outer probabilities in the data; they assume
@@ -71,7 +71,7 @@ The four Glivenko–Cantelli hypotheses of `ae_weakConv_indepBootZ` (on `{f'_s f
 ## Not formalized
 
 * A non-degenerate end-to-end example of the bootstrap test of independence (convergence of
-  `ĉₙ` and exact level). The strict crossing of `‖Z_{P×Q}‖` holds for every tight centred
+  `ĉₙ` and exact level). The strict crossing of `‖Z_{P×Q}‖` holds for every tight centered
   Gaussian limit by Corollary A.2.10
   (`EmpiricalProcess.Statistics.IndependenceCriticalValuesGaussian`).
 * The conditional weak convergence of the whole permutation independence process
@@ -192,13 +192,13 @@ theorem continuous_indepLimitMap (a b c : T → S) (U V : LInf T) :
 
 end LimitMap
 
-/-! ### Linear images of centred Gaussian laws -/
+/-! ### Linear images of centered Gaussian laws -/
 
 section GaussianImage
 
 variable {κ ι : Type*} [Fintype κ] [Fintype ι] [DecidableEq κ] [DecidableEq ι]
 
-/-- **The image of a centred Gaussian law under a linear map** of `ℝ^ι` to `ℝ^κ`:
+/-- **The image of a centered Gaussian law under a linear map** of `ℝ^ι` to `ℝ^κ`:
 `N(0, S) ∘ (v ↦ A v)⁻¹ = N(0, A S Aᵀ)`, for positive semidefinite `S`. -/
 theorem map_multivariateGaussian_mulVec {C : Matrix ι ι ℝ} (hC : C.PosSemidef)
     (A : Matrix κ ι ℝ) :
@@ -376,7 +376,7 @@ there for the deviations), containing `f_t × g_t`, `f_t × 1` and `1 × g_t` at
 `jg t` for every `t ∈ T`. `Zb z n x` is any element of `ℓ^∞(T)` with the defining values at the
 bootstrap sample `x`.
 
-Conclusion: there is a tight Borel law `ν` on `ℓ^∞(T)` whose marginals are centred Gaussian
+Conclusion: there is a tight Borel law `ν` on `ℓ^∞(T)` whose marginals are centered Gaussian
 with covariance `(P f_s f_t − Pf_s Pf_t)(Q g_s g_t − Qg_s Qg_t)` (the covariance of
 `Z_{P×Q}`, p. 514) such that `Ẑₙ ⇝ ν` under the bootstrap laws `(ℙₙ × ℚₙ)ⁿ` for `H^∞`-almost
 every data sequence `z`, under both the null hypothesis and alternatives.
@@ -507,7 +507,7 @@ theorem ae_weakConv_indepBootZ [Nonempty S] (hS : TotallyBounded (univ : Set S))
         (f' s' p.1 * g' s' p.2 - ∫ q, f' s' q.1 * g' s' q.2 ∂P.prod Q) ∂P.prod Q =
         (∫ x, f' s x * f' s' x ∂P) * (∫ y, g' s y * g' s' y ∂Q) -
           ((∫ x, f' s x ∂P) * (∫ y, g' s y ∂Q)) * ((∫ x, f' s' x ∂P) * ∫ y, g' s' y ∂Q) :=
-      fun s s' => integral_prod_centred_mul_eq (hfm s) (hfm s') (hgm s) (hgm s') (hsqP s)
+      fun s s' => integral_prod_centered_mul_eq (hfm s) (hfm s') (hgm s) (hgm s') (hsqP s)
         (hsqP s') (hsqQ s) (hsqQ s')
     have hmat : A * C' * Aᵀ = Matrix.of fun j l =>
         ((∫ x, f (c j) x * f (c l) x ∂P) - (∫ x, f (c j) x ∂P) * ∫ x, f (c l) x ∂P) *

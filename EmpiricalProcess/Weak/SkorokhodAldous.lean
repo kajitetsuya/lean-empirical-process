@@ -84,7 +84,7 @@ and the characterization of tightness stated on p. 88 are in
 Lemma 1.14.12 and Theorem 1.14.13, is in `EmpiricalProcess.Weak.SkorokhodHalfLine`; Theorem 1.14.18
 (the analogue of Theorem 1.14.8 on `D[0, ∞)`), under an additional bound on
 `sup_{t ≤ T} ‖Xₙ(t)‖`, is in `EmpiricalProcess.Weak.SkorokhodHalfLineStoppingCriteria`, and
-without it in `EmpiricalProcess.Weak.SkorokhodHalfLineStoppingBook`.
+without it in `EmpiricalProcess.Weak.SkorokhodHalfLineStoppingTightness`.
 -/
 
 namespace EmpiricalProcess

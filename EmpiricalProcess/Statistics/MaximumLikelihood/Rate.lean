@@ -35,7 +35,7 @@ the package (`outerLIntegral_sample_empProcSup_le`, constant `80`) rather than a
 
 ## Generalizations relative to the book's Theorem 3.4.12
 
-* The criterion is centred at `p₀`, so the Bernstein and entropy bounds need no ratio
+* The criterion is centered at `p₀`, so the Bernstein and entropy bounds need no ratio
   condition; `p₀/pₙ ≤ K` enters only through the comparator and is replaced by the much weaker
   squared log-tail bound (and, more generally, by `(ℙₙ log(p₀/pₙ))⁺ = O*_P(aₙ²)`).
 * `pₙ` need not lie in the sieve, need not be a density in `outerBigO_hdist_mle`, and `P₀ ≪ Pₙ`

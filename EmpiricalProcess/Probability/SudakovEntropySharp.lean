@@ -16,7 +16,7 @@ book's constant `√(2π log 2)` and the book's functional: with `A = univ` the 
 bound for the restricted process.
 
 The Gaussian conventions are those of `EmpiricalProcess.Donsker.SudakovEntropy`: `ν` is a Borel
-law on `ℓ^∞(T)` whose finite-dimensional marginals are centred Gaussian with covariance kernel
+law on `ℓ^∞(T)` whose finite-dimensional marginals are centered Gaussian with covariance kernel
 `Γ` (`ν.map (coordVec c) = multivariateGaussian 0 (Γ(cᵢ, cⱼ))`), the pseudometric of `T` is
 dominated by the intrinsic (standard-deviation) semimetric,
 `d(s, t)² ≤ Γ(s, s) − 2 Γ(s, t) + Γ(t, t)` (equality is allowed: `d = ρ`), and
@@ -39,7 +39,7 @@ dominated by the intrinsic (standard-deviation) semimetric,
 
 ## Route
 
-The book's: the coordinates of a finite `ε`-separated set `F = {t₁, …, t_N}` form the centred
+The book's: the coordinates of a finite `ε`-separated set `F = {t₁, …, t_N}` form the centered
 Gaussian vector `√S ξ` (`S = (Γ(tᵢ, tⱼ))`, `LipschitzGaussianization.map_mulVec_gaussPi`), whose
 increments are at least `ε`; `SudakovSharp.sudakov_minoration_sharp` (Slepian's inequality and
 `E max_{i ≤ N} Zᵢ ≥ (π log 2)^{−1/2} √(log N)`) gives
@@ -222,7 +222,7 @@ lemma gaussSup_nonneg
 
 /-- **Sudakov's inequality with the book's constant, finite separated sets** (van der Vaart and
 Wellner (2023), Proposition A.2.6, first assertion, p. 607). Let `ν` be a Borel law on
-`ℓ^∞(T)` whose finite-dimensional marginals are centred Gaussian with covariance kernel `Γ`,
+`ℓ^∞(T)` whose finite-dimensional marginals are centered Gaussian with covariance kernel `Γ`,
 let the pseudometric of `T` be dominated by the intrinsic semimetric,
 `d(s, t)² ≤ Γ(s, s) − 2 Γ(s, t) + Γ(t, t)`, and let `∫ ‖z‖ dν < ∞`. Then for every `A ⊆ T`,
 `ε ≥ 0` and finite `ε`-separated `F ⊆ A` (pairwise distance `> ε`, Mathlib's `IsSeparated`;
@@ -328,7 +328,7 @@ lemma continuous_linPath : Continuous linPath :=
     exact norm_le_pi_norm (ξ - ξ') 0)
 
 /-- **Non-vacuity of `mul_sqrt_log_coveringNumber_le_gaussSup`**: the law `ν` of the path
-`t ↦ ξ t` on `T = [0, 1]` with `ξ ~ N(0, 1)`, a Borel law on `ℓ^∞([0, 1])` with centred Gaussian
+`t ↦ ξ t` on `T = [0, 1]` with `ξ ~ N(0, 1)`, a Borel law on `ℓ^∞([0, 1])` with centered Gaussian
 marginals of covariance kernel `Γ(s, t) = s t`, whose intrinsic semimetric is the usual metric
 `|s − t|`, satisfies all the hypotheses (with `d = ρ`); the conclusion is Sudakov's bound with
 the book's constant for every `A ⊆ [0, 1]`. -/

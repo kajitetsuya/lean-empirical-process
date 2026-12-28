@@ -554,7 +554,7 @@ variable {𝒳 : Type*} [MeasurableSpace 𝒳] {E : Type*} [NormedAddCommGroup E
 /-- **Weak convergence of the localized criterion process under (3.2.8)** (van der Vaart and
 Wellner (2023), proof of Theorem 3.2.10, p. 401). Under the hypotheses of
 `exists_changingClassUniformEntropy_localCritClass` on a compact `K` and `m_θ ∈ L₁(P)` for
-`θ ∈ Θ`, if the covariances of the localized classes converge to `Kc`, then the centred
+`θ ∈ Θ`, if the covariances of the localized classes converge to `Kc`, then the centered
 localized criterion `h ↦ rₙ²(ℙₙ − P)(m_{θ₀+h/rₙ} − m_θ₀) 1{θ₀ + h/rₙ ∈ Θ}` converges weakly in
 `ℓ^∞(K)` to the law of any process whose law on `ℓ^∞(K)` is tight with marginals `N(0, Kc)`.
 Proof: `exists_changingClassUniformEntropy_localCritClass` and
@@ -634,7 +634,7 @@ first display of the theorem (`hLind`), the second (`hdisp`) and (3.2.11) (`hvar
 for `E(G(g) − G(h))²`); the uniform entropy condition (3.2.8) (`NormalizedLocalUniformEntropy`)
 with the library's measurability conditions on the localized classes (`hsep`, `hmeas`, for all
 large `n` on every compact `K`); `rₙ → ∞` with `rₙ² φ(1/rₙ) = √n` and `aₙ = rₙ²` eventually. Let
-`G` be a process whose restrictions to compacta are tight in `ℓ^∞(K)` with centred Gaussian
+`G` be a process whose restrictions to compacta are tight in `ℓ^∞(K)` with centered Gaussian
 marginals of covariance `(v(s, 0) + v(t, 0) − v(s, t))/2`. Then the remaining hypotheses of
 `ArgmaxLimits.weakConv_localCrit_argmax_add_drift` (drift `q`, unique maximizer `ĥ` of `G + q`,
 near maximization of `θ ↦ ℙₙ m_θ`, tightness of `rₙ(θ̂ₙ − θ₀)`) give `rₙ(θ̂ₙ − θ₀) ⇝ ĥ`.
@@ -735,13 +735,14 @@ variable {𝒳 : Type*} [MeasurableSpace 𝒳] {E : Type*} [NormedAddCommGroup E
 omit [NormedSpace ℝ E] in
 /-- **(3.2.8) for VC-type classes**: if every class `𝓜_δ` (`0 < δ < δ₀`) with envelope `M_δ` is
 VC-type with the same constants `(A, v)`, `D(ε ‖M_δ‖_{Q,2}, 𝓜_δ, L₂(Q)) ≤ (A/ε)^v` for every
-empirical `Q` and `0 < ε ≤ 1` (`CCKModuli.IsVCType`), then `NormalizedLocalUniformEntropy`
+empirical `Q` and `0 < ε ≤ 1` (`SupremumCoupling.IsVCType`), then `NormalizedLocalUniformEntropy`
 holds. -/
 theorem normalizedLocalUniformEntropy_of_isVCType {m : E → 𝒳 → ℝ} {θ0 : E} {M : ℝ → 𝒳 → ℝ}
     {δ0 A v : ℝ} (hA : 0 ≤ A) (hv : 0 ≤ v)
-    (h : ∀ δ, 0 < δ → δ < δ0 → CCKModuli.IsVCType (MEstimators.critDiffClass m θ0 δ) (M δ) A v) :
+    (h : ∀ δ, 0 < δ → δ < δ0 →
+      SupremumCoupling.IsVCType (MEstimators.critDiffClass m θ0 δ) (M δ) A v) :
     NormalizedLocalUniformEntropy m θ0 M δ0 := by
-  have hbound := CCKModuli.setLIntegral_youngInv_psiExp_two_le_log
+  have hbound := SupremumCoupling.setLIntegral_youngInv_psiExp_two_le_log
     (D := fun u => ENNReal.ofReal (A ^ v * (1 / u) ^ v)) (Real.rpow_nonneg hA v) hv one_pos
     le_rfl (fun u _ _ => le_rfl)
   refine ne_top_of_le_ne_top ENNReal.ofReal_ne_top (le_trans ?_ hbound)
@@ -987,7 +988,7 @@ private theorem continuous_gaussMeanCrit_param (z : ℝ) :
 /-- The classes `𝓜_δ = {m_θ − m₀ : |θ| < δ}` of the Gaussian mean model with envelopes
 `δ(|x| + 3)` are VC-type with constants `(6, 1)` for `0 < δ < 3`. -/
 private theorem gaussMean_isVCType_critDiffClass {δ : ℝ} (hδ : 0 < δ) (hδ3 : δ < 3) :
-    CCKModuli.IsVCType (critDiffClass gaussMeanCrit 0 δ) (δ • fun x : ℝ => |x| + 3) 6 1 := by
+    SupremumCoupling.IsVCType (critDiffClass gaussMeanCrit 0 δ) (δ • fun x : ℝ => |x| + 3) 6 1 := by
   have h := isVCType_of_lipschitz_param (d := 1) (Θ := {θ : Fin 1 → ℝ | ‖θ‖ < δ}) (θ₀ := 0)
     (R := δ) (fun θ hθ => by rw [sub_zero]; exact le_of_lt hθ)
     (f := fun θ z => gaussMeanCrit (θ 0) z - gaussMeanCrit 0 z)

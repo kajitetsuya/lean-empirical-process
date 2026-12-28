@@ -2,7 +2,7 @@
 Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
-import EmpiricalProcess.VC.HullsMore
+import EmpiricalProcess.VC.HullsEntropy
 
 /-!
 # Entropy of bounded VC-major classes (Lemma 2.6.14)

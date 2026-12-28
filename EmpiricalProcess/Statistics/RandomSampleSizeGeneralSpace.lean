@@ -141,16 +141,16 @@ theorem IsDonsker.exists_blockOsc_le_of_iIndep {𝓕 : Set (𝒳 → ℝ)} (hD :
     ∃ K : ℕ, 2 ≤ K ∧ ∀ᶠ m : ℕ in atTop, μ {ω | ∃ j < K,
       ∃ a ∈ Set.Icc (m * j / K) (min m (m * (j + 1) / K)),
       ∃ b ∈ Set.Icc (m * j / K) (min m (m * (j + 1) / K)), ∃ f ∈ 𝓕,
-        x * √(m : ℝ) < |centredPartialSum P f (fun i => X i ω) a -
-          centredPartialSum P f (fun i => X i ω) b|} ≤ ENNReal.ofReal η := by
+        x * √(m : ℝ) < |centeredPartialSum P f (fun i => X i ω) a -
+          centeredPartialSum P f (fun i => X i ω) b|} ≤ ENNReal.ofReal η := by
   obtain ⟨K, hK, hev⟩ := hD.exists_canonLaw_blockOsc_le hFm hx hη
   refine ⟨K, hK, hev.mono fun m hm => le_trans ?_ hm⟩
   rw [← map_seq_eq_canonLaw hX hind hlaw]
   exact Measure.le_map_apply (measurable_seq_of_forall hX).aemeasurable {ω' : ℕ → 𝒳 | ∃ j < K,
       ∃ a ∈ Set.Icc (m * j / K) (min m (m * (j + 1) / K)),
       ∃ b ∈ Set.Icc (m * j / K) (min m (m * (j + 1) / K)), ∃ f ∈ 𝓕,
-        x * √(m : ℝ) < |centredPartialSum P f (fun i => canonSample i ω') a -
-          centredPartialSum P f (fun i => canonSample i ω') b|}
+        x * √(m : ℝ) < |centeredPartialSum P f (fun i => canonSample i ω') a -
+          centeredPartialSum P f (fun i => canonSample i ω') b|}
 
 /-- **Theorem 3.6.4** (Donsker random sample size, p. 489) **on a general probability space**:
 let `𝓕` be a `P`-Donsker class of measurable functions (`IsDonsker`, p. 130) and `X₀, X₁, …`
@@ -403,8 +403,8 @@ theorem IsDonsker.weakConv_empProcLInfOf_randomIndex_of_iIndep {𝓕 : Set (𝒳
     set E3 : Set Ω := {ω | ∃ j < K,
       ∃ p ∈ Set.Icc (m * j / K) (min m (m * (j + 1) / K)),
       ∃ q ∈ Set.Icc (m * j / K) (min m (m * (j + 1) / K)), ∃ f ∈ 𝓕,
-        x * √(m : ℝ) < |centredPartialSum P f (fun i => X i ω) p -
-          centredPartialSum P f (fun i => X i ω) q|}
+        x * √(m : ℝ) < |centeredPartialSum P f (fun i => X i ω) p -
+          centeredPartialSum P f (fun i => X i ω) q|}
     have hincl : {ω | Gp (N n ω) ω ∈ F} ⊆ E1 ∪ E2 ∪ E3 ∪
         ⋃ j ∈ Finset.range r, (B j ∩ {ω | Gp (a j n) ω ∈ Metric.cthickening ρ F}) := by
       intro ω hω
@@ -475,8 +475,8 @@ theorem IsDonsker.weakConv_empProcLInfOf_randomIndex_of_iIndep {𝓕 : Set (𝒳
       refine lp.norm_le_of_forall_le hρ.le fun f => ?_
       have hb : ∀ j' < K, ∀ p' ∈ Set.Icc (m * j' / K) (min m (m * (j' + 1) / K)),
           ∀ q' ∈ Set.Icc (m * j' / K) (min m (m * (j' + 1) / K)),
-            |centredPartialSum P f (fun i => X i ω) p' -
-              centredPartialSum P f (fun i => X i ω) q'| ≤ x * √(m : ℝ) :=
+            |centeredPartialSum P f (fun i => X i ω) p' -
+              centeredPartialSum P f (fun i => X i ω) q'| ≤ x * √(m : ℝ) :=
         fun j' hj' p' hp' q' hq' => h3 j' hj' p' hp' q' hq' f f.2
       have := abs_empProc_sub_le_of_block hK2 hb hpm hqm hq0 hpq hmq
       simp only [hGpdef, FunLike.coe_sub, Pi.sub_apply, empProcLInfOf_apply, Real.norm_eq_abs]

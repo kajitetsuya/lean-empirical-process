@@ -68,7 +68,7 @@ negligibility) is proved in `Probability/FellerConverse.lean`
 
 * Outer expectations: the book's §2.11 Lindeberg condition is on `E*‖Z_{ni}‖²_𝓕 1{…}`; here it is
   stated for a measurable square-integrable envelope `G_{ni} ≥ |Z_{ni}(·, t)|` (e.g. a measurable
-  cover), and the centred envelope `G_{ni} + E G_{ni}` is derived
+  cover), and the centered envelope `G_{ni} + E G_{ni}` is derived
   (`tendsto_sum_lindeberg_add_integral`).
 * All hypotheses are required for every `n`; versions with `∀ᶠ n` are not stated.
 * Condition (2.8.6) of §2.8 and the setting of Lemma 2.9.5 are not connected to this file
@@ -257,7 +257,7 @@ private lemma lindeberg_integral_remainder {Z : Ω → ℝ} (h2 : MemLp Z 2 P)
   simp
   ring
 
-/-- **The Lindeberg estimate for one summand**: for a centred `Z` with `E Z² < ∞` and
+/-- **The Lindeberg estimate for one summand**: for a centered `Z` with `E Z² < ∞` and
 `0 ≤ ε ≤ 1`, `|E e^{iZ} − (1 − E Z²/2)| ≤ ε E Z² + 4 E Z² 1{|Z| > ε}`. -/
 theorem norm_integral_cexp_sub_one_add_le_lindeberg {Z : Ω → ℝ} (h2 : MemLp Z 2 P)
     (h0 : ∫ ω, Z ω ∂P = 0) {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε ≤ 1) :
@@ -304,7 +304,7 @@ variable {ι : Type*} {l : Filter ι} {Ω : ι → Type*} [∀ n, MeasurableSpac
   [∀ n, Fintype (κ n)]
 
 /-- **Lindeberg's product limit** (the analytic core of the Lindeberg–Feller theorem): for a
-triangular array of centred real variables `Z n i` with `E Z² < ∞`, if
+triangular array of centered real variables `Z n i` with `E Z² < ∞`, if
 `∑ᵢ E Z_{ni}² → v` and the Lindeberg condition `∑ᵢ E Z_{ni}² 1{|Z_{ni}| > ε} → 0` holds for
 every `ε > 0`, then `∏ᵢ E e^{i Z_{ni}} → e^{−v/2}`. No independence is needed for this
 statement, and the index filter `l` is arbitrary. -/
@@ -402,7 +402,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [Measurabl
 
 omit [CompleteSpace E] in
 /-- **Characteristic functions in the Lindeberg–Feller theorem** (projection form): for rows of
-independent `E`-valued vectors `Y n i` whose projections `⟪Y n i, t⟫` are centred, square
+independent `E`-valued vectors `Y n i` whose projections `⟪Y n i, t⟫` are centered, square
 integrable, have `∑ᵢ E⟪Y_{ni}, t⟫² → q` and satisfy the one-dimensional Lindeberg condition,
 the characteristic function of `∑ᵢ Y_{ni}` at `t` converges to `e^{−q/2}`. -/
 theorem tendsto_charFun_sum_of_lindeberg {ι : Type*} {l : Filter ι} {Ω : ι → Type*}
@@ -434,10 +434,10 @@ omit [CompleteSpace E] in
 /-- **The Lindeberg–Feller central limit theorem** (projection form, general finite-dimensional
 inner product space `E`): for each `n`, let `Y n i` (`i ∈ κ n`, a finite type) be independent
 `E`-valued random vectors on `(Ω n, P n)`. Suppose that for every direction `t`, the
-projections `⟪Y_{ni}, t⟫` are centred and square integrable, `∑ᵢ E⟪Y_{ni}, t⟫² → q(t)`, and
+projections `⟪Y_{ni}, t⟫` are centered and square integrable, `∑ᵢ E⟪Y_{ni}, t⟫² → q(t)`, and
 `∑ᵢ E⟪Y_{ni}, t⟫² 1{|⟪Y_{ni}, t⟫| > ε} → 0` for every `ε > 0`. Then `∑ᵢ Y_{ni}` converges in
 distribution to every probability measure `ν` with characteristic function `e^{−q(t)/2}`
-(the centred Gaussian law with quadratic form `q`). The Lindeberg condition is required only
+(the centered Gaussian law with quadratic form `q`). The Lindeberg condition is required only
 for the projections, which is weaker than the condition on norms
 (`tendstoInDistribution_sum_of_lindeberg_norm`). -/
 theorem tendstoInDistribution_sum_of_lindeberg [FiniteDimensional ℝ E]
@@ -481,7 +481,7 @@ theorem indicator_inner_le_indicator_norm (y t : E) (ε : ℝ) :
     exact mul_nonneg (sq_nonneg _) (indicator_nonneg (fun x _ => sq_nonneg x) _)
 
 /-- **The Lindeberg–Feller central limit theorem** (norm form): for each `n`, let `Y n i`
-(`i ∈ κ n`) be independent, centred, square-integrable random vectors in a finite-dimensional
+(`i ∈ κ n`) be independent, centered, square-integrable random vectors in a finite-dimensional
 inner product space `E`, with `∑ᵢ E⟪Y_{ni}, t⟫² → q(t)` for every `t` and
 `∑ᵢ E‖Y_{ni}‖² 1{‖Y_{ni}‖ > ε} → 0` for every `ε > 0`. Then `∑ᵢ Y_{ni} ⇝ ν` for every probability
 measure `ν` with characteristic function `e^{−q(t)/2}`. -/
@@ -564,7 +564,7 @@ theorem sum_integral_inner_sq_eq {ι' : Type*} [Fintype ι']
 
 /-- **The multivariate Lindeberg–Feller central limit theorem** with the Gaussian limit
 `N(0, S)` on `ℝ^ι` (Mathlib's `multivariateGaussian 0 S`): for each `n`, let `Y n i` (`i ∈ κ n`)
-be independent, centred random vectors in `EuclideanSpace ℝ ι` with finite second moments such
+be independent, centered random vectors in `EuclideanSpace ℝ ι` with finite second moments such
 that `∑ᵢ E Y_{ni} Y_{ni}ᵀ → S` entrywise and `∑ᵢ E‖Y_{ni}‖² 1{‖Y_{ni}‖ > ε} → 0` for every
 `ε > 0`. Then `∑ᵢ Y_{ni} ⇝ N(0, S)`. The limit `S` is automatically positive semidefinite (it
 is a limit of sums of second-moment matrices), so no such hypothesis is needed. -/
@@ -601,7 +601,7 @@ theorem tendstoInDistribution_sum_multivariateGaussian_of_lindeberg {ι' : Type*
   simp [neg_div]
 
 /-- **The Lindeberg–Feller central limit theorem on the real line**: for each `n`, let
-`Y n i` (`i ∈ κ n`) be independent centred real random variables with finite variances,
+`Y n i` (`i ∈ κ n`) be independent centered real random variables with finite variances,
 `∑ᵢ E Y_{ni}² → v` and `∑ᵢ E Y_{ni}² 1{|Y_{ni}| > ε} → 0` for every `ε > 0`. Then
 `∑ᵢ Y_{ni} ⇝ N(0, v)`. -/
 theorem tendstoInDistribution_sum_gaussianReal_of_lindeberg {Y : ∀ n, κ n → Ω n → ℝ}
@@ -695,13 +695,13 @@ theorem tendsto_natCast_mul_integral_indicator_inv_sqrt_mul {f : Ω → ℝ} (h2
     one_mul]
 
 /-- **Non-vacuity: the Lindeberg–Feller theorem contains the classical CLT.** For an i.i.d.
-sequence `X₀, X₁, …` of centred real variables with finite variance `σ² = E X₀²`, the rows
+sequence `X₀, X₁, …` of centered real variables with finite variance `σ² = E X₀²`, the rows
 `Y_{ni} = n^{-1/2} Xᵢ` (`i < n`) satisfy every hypothesis of
 `tendstoInDistribution_sum_gaussianReal_of_lindeberg`; the Lindeberg sum is
 `E X₀² 1{|X₀| > ε√n}`, which tends to zero by dominated convergence. Hence
 `n^{-1/2} ∑_{i<n} Xᵢ ⇝ N(0, σ²)`. This is only a non-vacuity check: the i.i.d. CLT itself is
 already in Mathlib (`ProbabilityTheory.tendstoInDistribution_inv_sqrt_mul_sum` and
-`tendstoInDistribution_inv_sqrt_mul_sum_sub`, `Mathlib/Probability/CentralLimitTheorem.lean`). -/
+`tendstoInDistribution_inv_sqrt_mul_sum_sub`, `Probability/CentralLimitTheorem.lean`). -/
 theorem tendstoInDistribution_inv_sqrt_mul_sum_of_lindeberg {X : ℕ → Ω → ℝ}
     (hind : iIndepFun X μ) (hid : ∀ i, IdentDistrib (X i) (X 0) μ μ) (h2 : MemLp (X 0) 2 μ)
     (h0 : ∫ ω, X 0 ω ∂μ = 0) :
@@ -782,13 +782,13 @@ theorem indicator_norm_le_of_abs_le {k : ℕ} {w : EuclideanSpace ℝ (Fin k)} {
 /-- **Marginal convergence for sums of independent processes** (the step "the Lindeberg
 condition for norms implies the Lindeberg condition for marginals" in the proofs of
 Theorems 2.11.1 and 2.11.9, pp. 297 and 301): in the product-space setting of §2.11, with
-`Xₙ(x)(t) = ∑ᵢ (Z_{ni}(xᵢ, t) − E Z_{ni}(·, t))` under `⊗ᵢ P_{ni}`, suppose that the centred
+`Xₙ(x)(t) = ∑ᵢ (Z_{ni}(xᵢ, t) − E Z_{ni}(·, t))` under `⊗ᵢ P_{ni}`, suppose that the centered
 processes have measurable square-integrable envelopes `F_{ni}` satisfying the Lindeberg condition
 `∑ᵢ E F_{ni}² 1{F_{ni} > ε} → 0` and that the covariance functions converge to `K`. Then every
 marginal `(Xₙ(t₁), …, Xₙ(t_k))` converges weakly to `N(0, (K(tⱼ, tₗ))ⱼₗ)`. This discharges the
 marginal hypothesis `hmarg` of `exists_weakConv_of_lipschitz` (Example 2.11.13) and of the other
 §2.11 theorems stated with marginal convergence as a hypothesis, with
-`Lm k c = multivariateGaussian 0 (K (c j) (c l))`. The envelope is of the centred process;
+`Lm k c = multivariateGaussian 0 (K (c j) (c l))`. The envelope is of the centered process;
 the book's condition on `‖Z_{ni}‖_𝓕` itself implies this one
 (`weakConv_coordVec_multivariateGaussian_of_lindeberg_envelope`). -/
 theorem weakConv_coordVec_multivariateGaussian_of_lindeberg
@@ -805,7 +805,7 @@ theorem weakConv_coordVec_multivariateGaussian_of_lindeberg
     (k : ℕ) (c : Fin k → T) :
     WeakConv (fun n => Measure.pi (P n)) (fun n x => coordVec c (X n x)) atTop
       (multivariateGaussian 0 (Matrix.of fun j l => K (c j) (c l))) := by
-  -- centred coordinates
+  -- centered coordinates
   set g : ∀ n, Fin (m n) → 𝒳 n → T → ℝ := fun n i y t => Z n i y t - ∫ y', Z n i y' t ∂P n i
     with hg
   have hgm : ∀ n i t, Measurable fun y => g n i y t := fun n i t => (hZm n i t).sub_const _
@@ -890,7 +890,7 @@ theorem le_add_indicator_lt_sq_div {η : ℝ} (hη : 0 < η) (x : ℝ) :
     push Not at h
     simp only [zero_div, add_zero]; exact h
 
-/-- **The uncentred Lindeberg condition gives a centred envelope** (the reduction implicit in the
+/-- **The uncentred Lindeberg condition gives a centered envelope** (the reduction implicit in the
 proofs of Theorems 2.11.1 and 2.11.9, pp. 297 and 301): if nonnegative envelopes `G_{ni}` with
 `E G_{ni}² < ∞` satisfy `∑ᵢ E G_{ni}² 1{G_{ni} > η} → 0` for every `η > 0`, then so do
 `F_{ni} = G_{ni} + E G_{ni}`. Indeed `E G_{ni} ≤ η + η⁻¹ ∑ᵢ E G² 1{G > η} ≤ ε/2` for all `i`
@@ -955,7 +955,7 @@ theorem tendsto_sum_lindeberg_add_integral {κ : ℕ → Type*} [∀ n, Fintype 
 and 2.11.9, pp. 297 and 301): as `weakConv_coordVec_multivariateGaussian_of_lindeberg`, but with
 a measurable square-integrable envelope `G_{ni} ≥ |Z_{ni}(·, t)|` of the **uncentred** processes
 satisfying `∑ᵢ E G_{ni}² 1{G_{ni} > η} → 0`. With `G_{ni}` a measurable cover of `‖Z_{ni}‖_𝓕`
-this is the book's condition `∑ᵢ E*‖Z_{ni}‖²_𝓕 1{‖Z_{ni}‖_𝓕 > η} → 0`. The centred envelope is
+this is the book's condition `∑ᵢ E*‖Z_{ni}‖²_𝓕 1{‖Z_{ni}‖_𝓕 > η} → 0`. The centered envelope is
 `G_{ni} + E G_{ni}` (`tendsto_sum_lindeberg_add_integral`). -/
 theorem weakConv_coordVec_multivariateGaussian_of_lindeberg_envelope [Nonempty T]
     {X : ∀ n, (Fin (m n) → 𝒳 n) → LInf T}

@@ -169,12 +169,12 @@ variable {M : ℝ} {𝓕 : Set (𝒳 → ℝ)}
 
 /-- **The intrinsic semimetric `ρ₂` of the Kiefer–Müller process** (p. 317), through its formula:
 `ρ₂((s, f), (t, g)) = (|s − t| (σ²(f) 1{s > t} + σ²(g) 1{s ≤ t}) + (s ∧ t) ρ_P²(f − g))^{1/2}`,
-with `σ²(f) = Var_P f` and `ρ_P(f − g) = sd_P(f − g)` (`centredL2Dist`). -/
+with `σ²(f) = Var_P f` and `ρ_P(f − g) = sd_P(f − g)` (`centeredL2Dist`). -/
 noncomputable def seqIntrinsicDist (P : Measure 𝒳) {M : ℝ} {𝓕 : Set (𝒳 → ℝ)}
     (p q : Set.Icc (0 : ℝ) M × 𝓕) : ℝ :=
   √(|(p.1 : ℝ) - q.1| *
     (if (q.1 : ℝ) < p.1 then Var[(p.2 : 𝒳 → ℝ); P] else Var[(q.2 : 𝒳 → ℝ); P]) +
-      min (p.1 : ℝ) q.1 * (centredL2Dist P p.2 q.2).toReal ^ 2)
+      min (p.1 : ℝ) q.1 * (centeredL2Dist P p.2 q.2).toReal ^ 2)
 
 /-- Under a Kiefer–Müller law `K` the `L₂` semimetric `(E(z(p) − z(q))²)^{1/2}` of `K` is
 `seqIntrinsicDist`. -/
@@ -188,7 +188,7 @@ theorem IsKieferMullerLaw.lpSemimetric_two_toReal_eq_seqIntrinsicDist [IsProbabi
 theorem seqIntrinsicDist_sq_le {S : ℝ} (hS : ∀ f ∈ 𝓕, Var[f; P] ≤ S)
     (p q : Set.Icc (0 : ℝ) M × 𝓕) :
     seqIntrinsicDist P p q ^ 2 ≤
-      S * |(p.1 : ℝ) - q.1| + M * (centredL2Dist P p.2 q.2).toReal ^ 2 := by
+      S * |(p.1 : ℝ) - q.1| + M * (centeredL2Dist P p.2 q.2).toReal ^ 2 := by
   have hV0 : 0 ≤ (if (q.1 : ℝ) < p.1 then Var[(p.2 : 𝒳 → ℝ); P] else
       Var[(q.2 : 𝒳 → ℝ); P]) := by
     split_ifs <;> exact variance_nonneg _ _
@@ -214,14 +214,14 @@ theorem exists_seqNaturalDist_lt_imp_seqIntrinsicDist_lt {S : ℝ} (hS0 : 0 ≤ 
   have hη1 : η ≤ 1 := min_le_left _ _
   have hη2 : η ≤ δ ^ 2 / (S + M + 1) := min_le_right _ _
   simp only [seqNaturalDist] at hpq
-  have hρ0 := ENNReal.toReal_nonneg (a := centredL2Dist P p.2 q.2)
+  have hρ0 := ENNReal.toReal_nonneg (a := centeredL2Dist P p.2 q.2)
   have hst : |(p.1 : ℝ) - q.1| < η := by linarith
-  have hρ : (centredL2Dist P p.2 q.2).toReal < η := by
+  have hρ : (centeredL2Dist P p.2 q.2).toReal < η := by
     linarith [abs_nonneg ((p.1 : ℝ) - q.1)]
-  have key : S * |(p.1 : ℝ) - q.1| + M * (centredL2Dist P p.2 q.2).toReal ^ 2 < δ ^ 2 := by
+  have key : S * |(p.1 : ℝ) - q.1| + M * (centeredL2Dist P p.2 q.2).toReal ^ 2 < δ ^ 2 := by
     have h1 : S * |(p.1 : ℝ) - q.1| ≤ S * η := mul_le_mul_of_nonneg_left hst.le hS0
-    have h2 : (centredL2Dist P p.2 q.2).toReal ^ 2 ≤ η := by nlinarith
-    have h3 : M * (centredL2Dist P p.2 q.2).toReal ^ 2 ≤ M * η :=
+    have h2 : (centeredL2Dist P p.2 q.2).toReal ^ 2 ≤ η := by nlinarith
+    have h3 : M * (centeredL2Dist P p.2 q.2).toReal ^ 2 ≤ M * η :=
       mul_le_mul_of_nonneg_left h2 hM
     have h4 : (S + M) * η ≤ (S + M) * (δ ^ 2 / (S + M + 1)) :=
       mul_le_mul_of_nonneg_left hη2 (by positivity)
@@ -243,8 +243,8 @@ private theorem exists_variance_le_of_seqNaturalDist_net [IsProbabilityMeasure P
   refine exists_variance_le_of_net hf2 (A := Prod.snd '' A) (hA.image _) fun f => ?_
   obtain ⟨a, ha, hpa⟩ := hcov (s, f)
   refine ⟨a.2, mem_image_of_mem _ ha, ?_⟩
-  have hfin := centredL2Dist_ne_top (P := P) (hf2 _ f.2) (hf2 _ a.2.2)
-  have h1 : (centredL2Dist P f a.2).toReal < 1 := by
+  have hfin := centeredL2Dist_ne_top (P := P) (hf2 _ f.2) (hf2 _ a.2.2)
+  have h1 : (centeredL2Dist P f a.2).toReal < 1 := by
     simp only [seqNaturalDist] at hpa
     linarith [abs_nonneg ((s : ℝ) - a.1)]
   exact (ENNReal.toReal_lt_toReal hfin ENNReal.one_ne_top).1 (by simpa using h1)
@@ -261,7 +261,7 @@ variable [IsProbabilityMeasure P] {𝓕 : Set (𝒳 → ℝ)}
 converges weakly to the Kiefer–Müller law (Theorems 1.5.7 and 1.5.4 with the marginal central
 limit theorem). -/
 theorem exists_weakConv_seqEmpProcLInfOf_of_equicontinuousFor [Nonempty 𝓕]
-    (hB : IsPointwiseCentredBounded P 𝓕) (hFm : ∀ f ∈ 𝓕, Measurable f)
+    (hB : IsPointwiseCenteredBounded P 𝓕) (hFm : ∀ f ∈ 𝓕, Measurable f)
     (hf2 : ∀ f ∈ 𝓕, MemLp f 2 P)
     (hT : ∀ ε : ℝ, 0 < ε → ∃ A : Set (Set.Icc (0 : ℝ) 1 × 𝓕), A.Finite ∧
       ∀ p, ∃ a ∈ A, seqNaturalDist P p a < ε)
@@ -286,7 +286,7 @@ theorem exists_weakConv_seqEmpProcLInfOf_of_equicontinuousFor [Nonempty 𝓕]
 
 /-- Asymptotic equicontinuity for any `d` holds trivially on an empty class. -/
 private theorem asymptoticallyEquicontinuousFor_of_isEmpty (h𝓕 : IsEmpty 𝓕)
-    (hB : IsPointwiseCentredBounded P 𝓕) (d : Set.Icc (0 : ℝ) 1 × 𝓕 →
+    (hB : IsPointwiseCenteredBounded P 𝓕) (d : Set.Icc (0 : ℝ) 1 × 𝓕 →
       Set.Icc (0 : ℝ) 1 × 𝓕 → ℝ) :
     AsymptoticallyEquicontinuousFor (fun _ : ℕ => canonLaw P)
       (fun n ω => seqEmpProcLInfOf P hB n (fun i => canonSample i ω)) atTop d := by
@@ -304,7 +304,7 @@ semimetric `|s − t| + ρ_P(f − g)`, then the sequential empirical process `�
 uniformly equicontinuous in outer probability for the intrinsic semimetric `ρ₂` of the
 Kiefer–Müller process if and only if it is for the natural semimetric. -/
 theorem asymptoticallyEquicontinuousFor_seqIntrinsicDist_iff
-    (hB : IsPointwiseCentredBounded P 𝓕) (hFm : ∀ f ∈ 𝓕, Measurable f)
+    (hB : IsPointwiseCenteredBounded P 𝓕) (hFm : ∀ f ∈ 𝓕, Measurable f)
     (hf2 : ∀ f ∈ 𝓕, MemLp f 2 P)
     (hT : ∀ ε : ℝ, 0 < ε → ∃ A : Set (Set.Icc (0 : ℝ) 1 × 𝓕), A.Finite ∧
       ∀ p, ∃ a ∈ A, seqNaturalDist P p a < ε) :
@@ -334,7 +334,7 @@ semimetric**: for a class `𝓕` of measurable square-integrable functions with
 `sup_f |f(x) − Pf| < ∞` for every `x`, `𝓕` is `P`-Donsker if and only if `[0, 1] × 𝓕` is totally
 bounded for `|s − t| + ρ_P(f − g)` and `ℤₙ` is asymptotically equicontinuous for it. -/
 theorem isDonsker_iff_asymptoticallyEquicontinuousFor_seqNaturalDist
-    (hB : IsPointwiseCentredBounded P 𝓕) (hFm : ∀ f ∈ 𝓕, Measurable f)
+    (hB : IsPointwiseCenteredBounded P 𝓕) (hFm : ∀ f ∈ 𝓕, Measurable f)
     (hf2 : ∀ f ∈ 𝓕, MemLp f 2 P) :
     IsDonsker P 𝓕 ↔
       (∀ ε : ℝ, 0 < ε → ∃ A : Set (Set.Icc (0 : ℝ) 1 × 𝓕), A.Finite ∧
@@ -365,7 +365,7 @@ The book does not state this equivalence; it is derived from Theorem 2.12.1 with
 and Addendum 1.5.8 (through `isDonsker_iff_asymptoticallyEquicontinuousFor_seqNaturalDist` and
 `asymptoticallyEquicontinuousFor_seqIntrinsicDist_iff`). -/
 theorem isDonsker_iff_asymptoticallyEquicontinuousFor_seqIntrinsicDist
-    (hB : IsPointwiseCentredBounded P 𝓕) (hFm : ∀ f ∈ 𝓕, Measurable f)
+    (hB : IsPointwiseCenteredBounded P 𝓕) (hFm : ∀ f ∈ 𝓕, Measurable f)
     (hf2 : ∀ f ∈ 𝓕, MemLp f 2 P) :
     IsDonsker P 𝓕 ↔
       (∀ ε : ℝ, 0 < ε → ∃ A : Set (Set.Icc (0 : ℝ) 1 × 𝓕), A.Finite ∧

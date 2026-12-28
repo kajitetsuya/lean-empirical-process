@@ -85,7 +85,7 @@ noncomputable def direction (z : Data) : Value := (clamp z.2 - 1, 0)
 Concrete example for the observable refinement of van der Vaart and Wellner
 (2023), Lemma 3.13.14, p.575; standing conditions pp.569–570. -/
 noncomputable def row (n : ℕ) : Data → Value :=
-  ObservableComposition.sourcePath eta0 direction n
+  ObservableComposition.perturbedPath eta0 direction n
 
 private noncomputable def scalarRow (n : ℕ) (t : ℝ) : ℝ :=
   1 + (Real.sqrt n)⁻¹ * (clamp t - 1)
@@ -95,13 +95,13 @@ private theorem row_fst (n : ℕ) (z : Data) : (row n z).1 = scalarRow n z.2 := 
 
 private theorem row_snd (n : ℕ) (z : Data) :
     (row n z).2 = ObservableExample.hiddenValue z.1.2 := by
-  simp [row, ObservableComposition.sourcePath, eta0, direction]
+  simp [row, ObservableComposition.perturbedPath, eta0, direction]
 
 /-- The ORIGINAL fixed path equals its baseline at n=0.
 Concrete example for the observable refinement of van der Vaart and Wellner
 (2023), Lemma 3.13.14, p.575; standing conditions pp.569–570. -/
 theorem row_zero : row 0 = eta0 := by
-  exact ObservableComposition.sourcePath_zero eta0 direction
+  exact ObservableComposition.perturbedPath_zero eta0 direction
 
 private theorem scalarRow_one (t : ℝ) : scalarRow 1 t = clamp t := by
   simp [scalarRow]
@@ -124,9 +124,9 @@ theorem row_not_measurable (n : ℕ) : ¬ Measurable (row n) := by
       ObservableExample.profile (0, 1) := by
     funext z
     apply Prod.ext
-    · simp [row, ObservableComposition.sourcePath, eta0, direction, clamp,
+    · simp [row, ObservableComposition.perturbedPath, eta0, direction, clamp,
         ObservableExample.profile]
-    · simp [row, ObservableComposition.sourcePath, eta0, direction,
+    · simp [row, ObservableComposition.perturbedPath, eta0, direction,
         ObservableExample.profile]
   exact heq ▸ hsub
 
@@ -464,7 +464,7 @@ private theorem criterionClass_measurable : ∀ φ ∈ criterionClass, Measurabl
   have hφ' : φ = criterion := mem_singleton_iff.mp hφ
   exact hφ' ▸ measurable_criterion
 
-private theorem source_entropy_finite : finitelyDiscreteCoveringEntropyIntegral criterionClass
+private theorem coveringEntropy_finite : finitelyDiscreteCoveringEntropyIntegral criterionClass
     criterionClass_measurable envelope measurable_criterion 1 ≠ ⊤ := by
   let S : Submodule ℝ (Value → ℝ) := Submodule.span ℝ {criterion}
   have : FiniteDimensional ℝ S := inferInstance
@@ -534,7 +534,7 @@ The first positive row has infinite envelope L2 norm. No convergence, entropy,
 integrability, or Lindeberg outcome is assumed. Observable source refinement of
 van der Vaart and Wellner (2023), Lemma 3.13.14, p.575; condition(i) of Theorem
 3.13.9, p.572, with the standing measurability conventions on pp.569–570. -/
-theorem tendsto_original_outer_event {Ω : Type*} [MeasurableSpace Ω]
+theorem tendsto_measure_sup_criterion_path {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) [IsProbabilityMeasure μ] {X : ℕ → Ω → Data}
     (hX : ∀ i, Measurable (X i)) (hind : iIndepFun X μ)
     (hlaw : ∀ i, μ.map (X i) = law) {x : ℝ} (hx : 0 < x) :
@@ -553,9 +553,9 @@ theorem tendsto_original_outer_event {Ω : Type*} [MeasurableSpace Ω]
     intro φ hφ u
     rw [show φ = criterion from mem_singleton_iff.mp hφ]
     exact criterion_abs_le_envelope u
-  have hmain := ObservableComposition.tendsto_measure_sup_empProc_comp_source_path
+  have hmain := ObservableComposition.tendsto_measure_sup_empProc_comp_perturbedPath
     law μ hX hind hlaw criterionClass_measurable measurable_criterion envelope_nonneg
-    hbound source_entropy_finite eta0 direction hm0 hmn measurable_criterion_eta0
+    hbound coveringEntropy_finite eta0 direction hm0 hmn measurable_criterion_eta0
     measurable_criterion_row difference_pMeasurable squared_difference_pMeasurable
     envelope_baseline_eLpNorm_finite envelope_eventually_eLpNorm_bounded
     (fun _ hε => envelope_lindeberg hε) tendsto_class_real_risk hx
@@ -568,7 +568,7 @@ theorem tendsto_canonical_outer_event {x : ℝ} (hx : 0 < x) :
     Tendsto (fun n => canonLaw law {ω | x <
       |empProc law (criterion ∘ row n - criterion ∘ eta0)
         (fun i : Fin n => canonSample i ω)|}) atTop (𝓝 0) := by
-  exact tendsto_original_outer_event (canonLaw law) measurable_canonSample
+  exact tendsto_measure_sup_criterion_path (canonLaw law) measurable_canonSample
     (iIndepFun_canonSample _) (fun i => map_canonSample law i) hx
 
 /-- The statistic is the ORIGINAL empirical process with the actual population center.

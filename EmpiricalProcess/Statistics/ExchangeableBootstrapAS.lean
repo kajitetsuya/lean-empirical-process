@@ -79,7 +79,7 @@ stars of the measurability clause are the measurable cover and minorant on the p
   is a strengthening.
 * **Lemma 3.7.16** is not used in the book's proof of Theorem 3.7.13 (it enters the proof of
   Theorem 3.7.2), and its almost sure form is not formalized; the in-probability form for
-  countable classes is `tendsto_measure_measure_wSup_centredClass_gt`.
+  countable classes is `tendsto_measure_measure_wSup_centeredClass_gt`.
 -/
 
 namespace EmpiricalProcess
@@ -135,9 +135,9 @@ theorem exists_ae_limsup_exchSupMean_le (hX : ∀ i, Measurable (X i)) (hind : i
         ENNReal.ofReal ε)
     (Q : ∀ n : ℕ, Measure (Fin n → ℝ)) [∀ n, IsProbabilityMeasure (Q n)]
     (hQ : ∀ n, IsExchangeableLaw (Q n)) {L : ℝ≥0∞} (hL : L ≠ ∞)
-    (hlay : ∀ n : ℕ, ∫⁻ w, layerWeight (centredWeights w) ∂Q n ≤ ENNReal.ofReal √(n : ℝ) * L)
+    (hlay : ∀ n : ℕ, ∫⁻ w, layerWeight (centeredWeights w) ∂Q n ≤ ENNReal.ofReal √(n : ℝ) * L)
     (hmax : Tendsto (fun n : ℕ => (ENNReal.ofReal √(n : ℝ))⁻¹ *
-      ∫⁻ w, ⨆ i, ‖centredWeights w i‖ₑ ∂Q n) atTop (𝓝 0))
+      ∫⁻ w, ⨆ i, ‖centeredWeights w i‖ₑ ∂Q n) atTop (𝓝 0))
     {ε : ℝ} (hε : 0 < ε) :
     ∃ δ > 0, ∀ᵐ ω ∂μ, limsup (fun n => exchSupMean (pairDiff 𝓕 P δ) (Q n)
       (fun i : Fin n => X i ω)) atTop ≤ 16 * L * ENNReal.ofReal ε := by
@@ -296,7 +296,7 @@ theorem exists_ae_limsup_exchSupMean_le (hX : ∀ i, Measurable (X i)) (hind : i
     rw [envAvg_eq]
   obtain ⟨R, hR⟩ : ∃ R : ℕ → ℝ≥0∞, R = fun n : ℕ =>
       4 * (n₀ : ℝ≥0∞) * ENNReal.ofReal ((∑ i ∈ Finset.range n, F (X i ω)) / n) *
-        ((ENNReal.ofReal √(n : ℝ))⁻¹ * ∫⁻ w, ⨆ i, ‖centredWeights w i‖ₑ ∂Q n) +
+        ((ENNReal.ofReal √(n : ℝ))⁻¹ * ∫⁻ w, ⨆ i, ‖centeredWeights w i‖ₑ ∂Q n) +
       4 * L * ENNReal.ofReal (μ[W | symmSigma X n] ω) := ⟨_, rfl⟩
   have hbound : ∀ n ≥ n₀ + 1, exchSupMean (pairDiff 𝓕 P δ) (Q n)
       (fun i : Fin n => X i ω) ≤ R n := by
@@ -306,7 +306,7 @@ theorem exists_ae_limsup_exchSupMean_le (hX : ∀ i, Measurable (X i)) (hind : i
         exchSupMean 𝓗 (Q n) (fun i : Fin n => X i ω) := by
       refine lintegral_congr fun w => ?_
       exact supAbs_pairDiff_eq hG2 hFm hG h𝓖F happrox δ
-        (fun i => (√(n : ℝ))⁻¹ * centredWeights w i) (fun i : Fin n => X i ω) fun h => by
+        (fun i => (√(n : ℝ))⁻¹ * centeredWeights w i) (fun i : Fin n => X i ω) fun h => by
           rw [Finset.mul_sum]
           exact Finset.sum_congr rfl fun i _ => by ring
     have hMx : (⨆ K ∈ Finset.Icc (n₀ + 1) n, permRadAvg 𝓗 (fun i : Fin n => X i ω) K) ≤
@@ -314,14 +314,14 @@ theorem exists_ae_limsup_exchSupMean_le (hX : ∀ i, Measurable (X i)) (hind : i
       refine iSup₂_le fun K hK => ?_
       have hK' := Finset.mem_Icc.1 hK
       exact hAω n K hK'.1 hK'.2
-    have hlay' : ENNReal.ofReal (√(n : ℝ))⁻¹ * ∫⁻ w, layerWeight (centredWeights w) ∂Q n ≤ L := by
+    have hlay' : ENNReal.ofReal (√(n : ℝ))⁻¹ * ∫⁻ w, layerWeight (centeredWeights w) ∂Q n ≤ L := by
       rw [ENNReal.ofReal_inv_of_pos hn0]
       calc _ ≤ (ENNReal.ofReal √(n : ℝ))⁻¹ * (ENNReal.ofReal √(n : ℝ) * L) :=
             mul_le_mul_right (hlay n) _
         _ ≤ L := by
             rw [← mul_assoc]
             exact mul_le_of_le_one_left zero_le (inv_mul_self_le_one _)
-    have hcen := centredEnvAvg_le 𝓗 (fun i : Fin n => X i ω)
+    have hcen := centeredEnvAvg_le 𝓗 (fun i : Fin n => X i ω)
     rw [henv] at hcen
     rw [heq, hR]
     refine (exchSupMean_le 𝓗 (hQ n) _ (n₀ := n₀ + 1) (by omega)).trans ?_
@@ -329,16 +329,16 @@ theorem exists_ae_limsup_exchSupMean_le (hX : ∀ i, Measurable (X i)) (hind : i
     have hc' : ENNReal.ofReal (√(n : ℝ))⁻¹ = (ENNReal.ofReal √(n : ℝ))⁻¹ :=
       ENNReal.ofReal_inv_of_pos hn0
     calc ENNReal.ofReal (√(n : ℝ))⁻¹ * (2 * ((n₀ : ℝ≥0∞) *
-          centredEnvAvg 𝓗 (fun i : Fin n => X i ω) * ∫⁻ w, ⨆ i, ‖centredWeights w i‖ₑ ∂Q n +
-          2 * (∫⁻ w, layerWeight (centredWeights w) ∂Q n) *
+          centeredEnvAvg 𝓗 (fun i : Fin n => X i ω) * ∫⁻ w, ⨆ i, ‖centeredWeights w i‖ₑ ∂Q n +
+          2 * (∫⁻ w, layerWeight (centeredWeights w) ∂Q n) *
             ⨆ K ∈ Finset.Icc (n₀ + 1) n, permRadAvg 𝓗 (fun i : Fin n => X i ω) K))
-        = 2 * (n₀ : ℝ≥0∞) * centredEnvAvg 𝓗 (fun i : Fin n => X i ω) *
-            (ENNReal.ofReal (√(n : ℝ))⁻¹ * ∫⁻ w, ⨆ i, ‖centredWeights w i‖ₑ ∂Q n) +
-          4 * (ENNReal.ofReal (√(n : ℝ))⁻¹ * ∫⁻ w, layerWeight (centredWeights w) ∂Q n) *
+        = 2 * (n₀ : ℝ≥0∞) * centeredEnvAvg 𝓗 (fun i : Fin n => X i ω) *
+            (ENNReal.ofReal (√(n : ℝ))⁻¹ * ∫⁻ w, ⨆ i, ‖centeredWeights w i‖ₑ ∂Q n) +
+          4 * (ENNReal.ofReal (√(n : ℝ))⁻¹ * ∫⁻ w, layerWeight (centeredWeights w) ∂Q n) *
             ⨆ K ∈ Finset.Icc (n₀ + 1) n, permRadAvg 𝓗 (fun i : Fin n => X i ω) K := by
           ring
       _ ≤ 2 * (n₀ : ℝ≥0∞) * (2 * ENNReal.ofReal ((∑ i ∈ Finset.range n, F (X i ω)) / n)) *
-            (ENNReal.ofReal (√(n : ℝ))⁻¹ * ∫⁻ w, ⨆ i, ‖centredWeights w i‖ₑ ∂Q n) +
+            (ENNReal.ofReal (√(n : ℝ))⁻¹ * ∫⁻ w, ⨆ i, ‖centeredWeights w i‖ₑ ∂Q n) +
           4 * L * ENNReal.ofReal (μ[W | symmSigma X n] ω) := by
           gcongr
       _ = _ := by rw [hc']; ring
@@ -394,15 +394,15 @@ theorem ae_tendsto_dBL_map_coordVec_exchCondLaw (hR : RankCLT) (hX : ∀ i, Meas
     (Q : ∀ n : ℕ, Measure (Fin n → ℝ)) [∀ n, IsProbabilityMeasure (Q n)]
     (hQ : ∀ n, IsExchangeableLaw (Q n)) {τ2 : ℝ}
     (hW2 : ∀ ε > 0, Tendsto (fun n : ℕ =>
-      Q n {w | ε < |(n : ℝ)⁻¹ * ∑ i, centredWeights w i ^ 2 - τ2|}) atTop (𝓝 0))
+      Q n {w | ε < |(n : ℝ)⁻¹ * ∑ i, centeredWeights w i ^ 2 - τ2|}) atTop (𝓝 0))
     (hWmax : ∀ ε > 0, Tendsto (fun n : ℕ =>
-      Q n {w | ∃ i, ε * n < centredWeights w i ^ 2}) atTop (𝓝 0))
+      Q n {w | ∃ i, ε * n < centeredWeights w i ^ 2}) atTop (𝓝 0))
     {ν : Measure (LInf 𝓕)} [IsProbabilityMeasure ν]
     (hνm : ν.map (coordVec φ) = multivariateGaussian 0
       (τ2 • empiricalCovMatrix μ X fun j => (φ j : 𝒳 → ℝ))) :
     ∀ᵐ ω ∂μ, Tendsto (fun n => dBL ((exchCondLaw hG (Q n) (fun i : Fin n => X i ω)).map
       (coordVec φ)) (ν.map (coordVec φ))) atTop (𝓝 0) := by
-  have hτ := nonneg_of_tendsto_measure_centredWeights hW2
+  have hτ := nonneg_of_tendsto_measure_centeredWeights hW2
   have hG2' : MemLp G 2 (μ.map (X 0)) := by rw [hP]; exact hG2
   set ψ : 𝒳 → EuclideanSpace ℝ (Fin m) := fun z => WithLp.toLp 2 fun j => (φ j : 𝒳 → ℝ) z
     with hψ
@@ -455,11 +455,11 @@ theorem ae_tendsto_dBL_exchCondLaw (hR : RankCLT) (hX : ∀ i, Measurable (X i))
         ENNReal.ofReal ε)
     (Q : ∀ n : ℕ, Measure (Fin n → ℝ)) [∀ n, IsProbabilityMeasure (Q n)]
     (hQ : ∀ n, IsExchangeableLaw (Q n)) {L : ℝ≥0∞} (hL : L ≠ ∞)
-    (hlay : ∀ n : ℕ, ∫⁻ w, layerWeight (centredWeights w) ∂Q n ≤ ENNReal.ofReal √(n : ℝ) * L)
+    (hlay : ∀ n : ℕ, ∫⁻ w, layerWeight (centeredWeights w) ∂Q n ≤ ENNReal.ofReal √(n : ℝ) * L)
     (hmax : Tendsto (fun n : ℕ => (ENNReal.ofReal √(n : ℝ))⁻¹ *
-      ∫⁻ w, ⨆ i, ‖centredWeights w i‖ₑ ∂Q n) atTop (𝓝 0)) {τ2 : ℝ}
+      ∫⁻ w, ⨆ i, ‖centeredWeights w i‖ₑ ∂Q n) atTop (𝓝 0)) {τ2 : ℝ}
     (hW2 : ∀ ε > 0, Tendsto (fun n : ℕ =>
-      Q n {w | ε < |(n : ℝ)⁻¹ * ∑ i, centredWeights w i ^ 2 - τ2|}) atTop (𝓝 0))
+      Q n {w | ε < |(n : ℝ)⁻¹ * ∑ i, centeredWeights w i ^ 2 - τ2|}) atTop (𝓝 0))
     {ν : Measure (LInf 𝓕)} [IsProbabilityMeasure ν]
     (hνm : ∀ k (φ : Fin k → 𝓕), ν.map (coordVec φ) = multivariateGaussian 0
       (τ2 • empiricalCovMatrix μ X fun j => (φ j : 𝒳 → ℝ)))
@@ -592,29 +592,29 @@ theorem condCoverGap_exchProc_ae_le (hX : ∀ i, Measurable (X i)) {P : Measure 
     exact (hFm f (h𝓖F hf)).sub (hFm g (h𝓖F hg))
   -- the oscillation bound over the countable subclass
   set S : (Ω × (Fin n → ℝ)) → ℝ≥0∞ := fun p => supAbs 𝓗
-    (fun g => (√(n : ℝ))⁻¹ * ∑ i, centredWeights p.2 i * g (X i p.1)) with hSdef
+    (fun g => (√(n : ℝ))⁻¹ * ∑ i, centeredWeights p.2 i * g (X i p.1)) with hSdef
   have hSm : Measurable S := by
     refine Measurable.biSup _ hc fun g hg => ?_
     refine ENNReal.measurable_ofReal.comp (continuous_abs.measurable.comp ?_)
     exact (Finset.measurable_sum _ fun i _ =>
-      (((measurable_pi_apply i).comp (measurable_centredWeights.comp measurable_snd)).mul
+      (((measurable_pi_apply i).comp (measurable_centeredWeights.comp measurable_snd)).mul
         ((hm g hg).comp ((hX i).comp measurable_fst)))).const_mul _
   have hSeq : ∀ p : Ω × (Fin n → ℝ), supAbs (pairDiff 𝓕 P δ)
-      (fun g => (√(n : ℝ))⁻¹ * ∑ i, centredWeights p.2 i * g (X i p.1)) = S p := fun p =>
+      (fun g => (√(n : ℝ))⁻¹ * ∑ i, centeredWeights p.2 i * g (X i p.1)) = S p := fun p =>
     supAbs_pairDiff_eq hG2 hFm hG h𝓖F happrox δ
-      (fun i => (√(n : ℝ))⁻¹ * centredWeights p.2 i) (fun i : Fin n => X i p.1) fun g => by
+      (fun i => (√(n : ℝ))⁻¹ * centeredWeights p.2 i) (fun i : Fin n => X i p.1) fun g => by
         rw [Finset.mul_sum]
         exact Finset.sum_congr rfl fun i _ => by ring
   -- the projection onto the net
   set Y : Ω × (Fin n → ℝ) → LInf 𝓕 := fun p => exchProc hG (fun i : Fin n => X i p.1) p.2
     with hY
   have hcv : ∀ p, coordVec φ (Y p) = WithLp.toLp 2 fun j =>
-      (√(n : ℝ))⁻¹ * ∑ i, centredWeights p.2 i * (φ j : 𝒳 → ℝ) (X i p.1) := fun p => rfl
+      (√(n : ℝ))⁻¹ * ∑ i, centeredWeights p.2 i * (φ j : 𝒳 → ℝ) (X i p.1) := fun p => rfl
   have hcvm : Measurable fun p => coordVec φ (Y p) := by
     simp only [hcv]
     refine (WithLp.measurable_toLp 2 _).comp (measurable_pi_iff.2 fun j => ?_)
     exact (Finset.measurable_sum _ fun i _ =>
-      (((measurable_pi_apply i).comp (measurable_centredWeights.comp measurable_snd)).mul
+      (((measurable_pi_apply i).comp (measurable_centeredWeights.comp measurable_snd)).mul
         ((hFm _ (φ j).2).comp ((hX i).comp measurable_fst)))).const_mul _
   have hhc : Continuous h := hh.2.continuous
   set B : Ω × (Fin n → ℝ) → ℝ := fun p => h (realStep jf (coordVec φ (Y p))) with hB
@@ -666,9 +666,9 @@ theorem condAsymptoticallyMeasurableAS_exchProc (hX : ∀ i, Measurable (X i))
         ENNReal.ofReal ε)
     (Q : ∀ n : ℕ, Measure (Fin n → ℝ)) [∀ n, IsProbabilityMeasure (Q n)]
     (hQ : ∀ n, IsExchangeableLaw (Q n)) {L : ℝ≥0∞} (hL : L ≠ ∞)
-    (hlay : ∀ n : ℕ, ∫⁻ w, layerWeight (centredWeights w) ∂Q n ≤ ENNReal.ofReal √(n : ℝ) * L)
+    (hlay : ∀ n : ℕ, ∫⁻ w, layerWeight (centeredWeights w) ∂Q n ≤ ENNReal.ofReal √(n : ℝ) * L)
     (hmax : Tendsto (fun n : ℕ => (ENNReal.ofReal √(n : ℝ))⁻¹ *
-      ∫⁻ w, ⨆ i, ‖centredWeights w i‖ₑ ∂Q n) atTop (𝓝 0)) :
+      ∫⁻ w, ⨆ i, ‖centeredWeights w i‖ₑ ∂Q n) atTop (𝓝 0)) :
     CondAsymptoticallyMeasurableAS μ Q
       (fun n ω w => exchProc hG (fun i : Fin n => X i ω) w) atTop := by
   intro h hh
@@ -720,9 +720,9 @@ theorem condAsymptoticallyMeasurableOuterProb_exchProc (hX : ∀ i, Measurable (
         ENNReal.ofReal ε)
     (Q : ∀ n : ℕ, Measure (Fin n → ℝ)) [∀ n, IsProbabilityMeasure (Q n)]
     (hQ : ∀ n, IsExchangeableLaw (Q n)) {L : ℝ≥0∞} (hL : L ≠ ∞)
-    (hlay : ∀ n : ℕ, ∫⁻ w, layerWeight (centredWeights w) ∂Q n ≤ ENNReal.ofReal √(n : ℝ) * L)
+    (hlay : ∀ n : ℕ, ∫⁻ w, layerWeight (centeredWeights w) ∂Q n ≤ ENNReal.ofReal √(n : ℝ) * L)
     (hmax : Tendsto (fun n : ℕ => (ENNReal.ofReal √(n : ℝ))⁻¹ *
-      ∫⁻ w, ⨆ i, ‖centredWeights w i‖ₑ ∂Q n) atTop (𝓝 0)) :
+      ∫⁻ w, ⨆ i, ‖centeredWeights w i‖ₑ ∂Q n) atTop (𝓝 0)) :
     CondAsymptoticallyMeasurableOuterProb (fun _ => μ) Q
       (fun n ω w => exchProc hG (fun i : Fin n => X i ω) w) atTop := by
   intro h hh ε hε
@@ -762,11 +762,11 @@ theorem exists_weakConv_and_ae_tendsto_dBL_exchCondLaw (hR : RankCLT)
         x < |empProc P (f - g) (fun i : Fin n => X i ω)|} ≤ η)
     (Q : ∀ n : ℕ, Measure (Fin n → ℝ)) [∀ n, IsProbabilityMeasure (Q n)]
     (hQ : ∀ n, IsExchangeableLaw (Q n)) {L : ℝ≥0∞} (hL : L ≠ ∞)
-    (hlay : ∀ n : ℕ, ∫⁻ w, layerWeight (centredWeights w) ∂Q n ≤ ENNReal.ofReal √(n : ℝ) * L)
+    (hlay : ∀ n : ℕ, ∫⁻ w, layerWeight (centeredWeights w) ∂Q n ≤ ENNReal.ofReal √(n : ℝ) * L)
     (hmax : Tendsto (fun n : ℕ => (ENNReal.ofReal √(n : ℝ))⁻¹ *
-      ∫⁻ w, ⨆ i, ‖centredWeights w i‖ₑ ∂Q n) atTop (𝓝 0)) {τ2 : ℝ}
+      ∫⁻ w, ⨆ i, ‖centeredWeights w i‖ₑ ∂Q n) atTop (𝓝 0)) {τ2 : ℝ}
     (hW2 : ∀ ε > 0, Tendsto (fun n : ℕ =>
-      Q n {w | ε < |(n : ℝ)⁻¹ * ∑ i, centredWeights w i ^ 2 - τ2|}) atTop (𝓝 0)) :
+      Q n {w | ε < |(n : ℝ)⁻¹ * ∑ i, centeredWeights w i ^ 2 - τ2|}) atTop (𝓝 0)) :
     ∃ ν : Measure (LInf 𝓕), IsProbabilityMeasure ν ∧
       (∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf 𝓕), IsCompact K ∧ ENNReal.ofReal (1 - ε) ≤ ν K) ∧
       WeakConv (fun _ : ℕ => μ) (fun n ω => empProcLInf P (hG2.integrable one_le_two) hG
@@ -776,7 +776,7 @@ theorem exists_weakConv_and_ae_tendsto_dBL_exchCondLaw (hR : RankCLT)
       CondAsymptoticallyMeasurableAS μ Q
         (fun n ω w => exchProc hG (fun i : Fin n => X i ω) w) atTop := by
   subst hP
-  have hτ := nonneg_of_tendsto_measure_centredWeights hW2
+  have hτ := nonneg_of_tendsto_measure_centeredWeights hW2
   have hf2 : ∀ f ∈ 𝓕, MemLp f 2 (μ.map (X 0)) := fun f hf =>
     (memLp_comp_of_envelope (hX 0) hG2 (hpm.1 f hf) (hG f hf)).1
   obtain ⟨ν, hνp, htight, hw, hmarg⟩ := exists_weakConv_empProcLInf hX hind hid hpm.1
@@ -852,11 +852,11 @@ theorem exists_weakConv_and_ae_tendsto_dBL_exchCondLaw_unconditional
         x < |empProc P (f - g) (fun i : Fin n => X i ω)|} ≤ η)
     (Q : ∀ n : ℕ, Measure (Fin n → ℝ)) [∀ n, IsProbabilityMeasure (Q n)]
     (hQ : ∀ n, IsExchangeableLaw (Q n)) {L : ℝ≥0∞} (hL : L ≠ ∞)
-    (hlay : ∀ n : ℕ, ∫⁻ w, layerWeight (centredWeights w) ∂Q n ≤ ENNReal.ofReal √(n : ℝ) * L)
+    (hlay : ∀ n : ℕ, ∫⁻ w, layerWeight (centeredWeights w) ∂Q n ≤ ENNReal.ofReal √(n : ℝ) * L)
     (hmax : Tendsto (fun n : ℕ => (ENNReal.ofReal √(n : ℝ))⁻¹ *
-      ∫⁻ w, ⨆ i, ‖centredWeights w i‖ₑ ∂Q n) atTop (𝓝 0)) {τ2 : ℝ}
+      ∫⁻ w, ⨆ i, ‖centeredWeights w i‖ₑ ∂Q n) atTop (𝓝 0)) {τ2 : ℝ}
     (hW2 : ∀ ε > 0, Tendsto (fun n : ℕ =>
-      Q n {w | ε < |(n : ℝ)⁻¹ * ∑ i, centredWeights w i ^ 2 - τ2|}) atTop (𝓝 0)) :
+      Q n {w | ε < |(n : ℝ)⁻¹ * ∑ i, centeredWeights w i ^ 2 - τ2|}) atTop (𝓝 0)) :
     ∃ ν : Measure (LInf 𝓕), IsProbabilityMeasure ν ∧
       (∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf 𝓕), IsCompact K ∧ ENNReal.ofReal (1 - ε) ≤ ν K) ∧
       WeakConv (fun _ : ℕ => μ) (fun n ω => empProcLInf P (hG2.integrable one_le_two) hG
@@ -872,8 +872,8 @@ theorem exists_weakConv_and_ae_tendsto_dBL_exchCondLaw_unconditional
 without replacement; with `k n = n − h n`, `h n → ∞`, this includes the delete-`hₙ`
 jackknife). After centring,
 `withoutReplacementWeights` are the book's weights `n (k (n − k))^{-1/2} 1{i ≤ k}`
-(`centredWeights_withoutReplacement_book`). For every law `P` on `ℝ`, the rational
-half-line indicators and the without-replacement weights with `k n ≤ n`, `k n → ∞`,
+(`centeredWeights_indicator_lt_eq_withoutReplacementWeights`). For every law `P` on `ℝ`, the
+rational half-line indicators and the without-replacement weights with `k n ≤ n`, `k n → ∞`,
 `n − k n → ∞` satisfy all hypotheses of
 `exists_weakConv_and_ae_tendsto_dBL_exchCondLaw_unconditional` on the canonical space; almost
 surely the conditional law of `Ĝₙ` converges to the law `ν` of the `P`-Brownian bridge, and the

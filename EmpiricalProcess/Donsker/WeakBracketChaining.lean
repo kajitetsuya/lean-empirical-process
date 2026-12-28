@@ -844,7 +844,7 @@ theorem abs_bPiece_le_lev {j₀ j : ℕ} (htr : ∀ i y t, C.D j₀ i y t ≤ C.
     exact (C.lev_pos _ _).le
   · exact (C.abs_bPiece_le _ _ _ _ _).trans (C.βPiece_le hlt _ _ _)
 
-/-- The centred chain increment `∑ᵢ (Uᵢ(t) − E Uᵢ(t))`, `Uᵢ(t) = Zᵢ(t) − Zᵢ(π_{j₀} t)`. -/
+/-- The centered chain increment `∑ᵢ (Uᵢ(t) − E Uᵢ(t))`, `Uᵢ(t) = Zᵢ(t) − Zᵢ(π_{j₀} t)`. -/
 noncomputable def centeredIncr (j₀ : ℕ) (x : Fin k → 𝒳) (t : T) : ℝ :=
   ∑ i, ((W i (x i) t - W i (x i) (C.rep j₀ t)) -
     ∫ y, (W i y t - W i y (C.rep j₀ t)) ∂Q i)

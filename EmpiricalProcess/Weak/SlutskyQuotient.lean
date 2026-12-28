@@ -2,14 +2,14 @@
 Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
-import EmpiricalProcess.Weak.Refinements
+import EmpiricalProcess.Weak.ExtendedContinuousMapping
 
 /-!
 # Slutsky's lemma for quotients
 
 van der Vaart and Wellner (2023), p. 32, after Example 1.4.7: if `Xα ⇝ X` and `Yα ⇝ c` with
 `c` a constant, then `Xα / Yα ⇝ X / c` provided `c ≠ 0`. The sum and product forms are
-`weakConv_add_const` and `weakConv_smul_const` in `EmpiricalProcess.Weak.Refinements`.
+`weakConv_add_const` and `weakConv_smul_const` in `EmpiricalProcess.Weak.ExtendedContinuousMapping`.
 
 The book obtains all three from the joint convergence `(Xα, Yα) ⇝ (X, c)` (Example 1.4.7)
 and the continuous mapping theorem. Division is not continuous at `y = 0`, so here the map

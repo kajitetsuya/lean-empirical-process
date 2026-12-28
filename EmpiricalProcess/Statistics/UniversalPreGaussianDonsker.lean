@@ -77,7 +77,7 @@ theorem uniformDonsker_of_allLawPreGaussian
       (Matrix.of fun j l => cov[(c j : X → ℝ), (c l : X → ℝ); (Q : Measure X)]))
     {C : ℝ≥0∞} (hCt : C ≠ ⊤) (hC : ∀ Q, ∫⁻ z, ‖z‖ₑ ∂ν Q ≤ C)
     (hE : ∀ ε : ℝ≥0∞, 0 < ε → ∃ r : ℝ, 0 < r ∧ ∀ Q,
-      ∫⁻ z, lInfModulus (fun f g : G => centredL2Dist (Q : Measure X)
+      ∫⁻ z, lInfModulus (fun f g : G => centeredL2Dist (Q : Measure X)
         (f : X → ℝ) g) (ENNReal.ofReal r) z ∂ν Q ≤ ε) :
     ∃ hFi : ∀ Q : ProbabilityMeasure X, Integrable F (Q : Measure X),
       (∀ Q : ProbabilityMeasure X,
@@ -86,9 +86,9 @@ theorem uniformDonsker_of_allLawPreGaussian
       (∀ η : ℝ, 0 < η → ∃ δ : ℝ, 0 < δ ∧ ∀ r : ℝ, 0 < r → r ≤ δ →
         ∀ Q : ProbabilityMeasure X,
         Integrable (fun z => (lInfModulus
-          (fun f g : G => centredL2Dist (Q : Measure X) (f : X → ℝ) g)
+          (fun f g : G => centeredL2Dist (Q : Measure X) (f : X → ℝ) g)
             (ENNReal.ofReal r) z).toReal) (ν Q) ∧
-          ∫ z, (lInfModulus (fun f g : G => centredL2Dist (Q : Measure X)
+          ∫ z, (lInfModulus (fun f g : G => centeredL2Dist (Q : Measure X)
             (f : X → ℝ) g) (ENNReal.ofReal r) z).toReal ∂ν Q ≤ η) ∧
       (∃ B : ℝ, 0 ≤ B ∧ ∀ Q : ProbabilityMeasure X,
         Integrable (fun z : LInf G => ‖z‖) (ν Q) ∧

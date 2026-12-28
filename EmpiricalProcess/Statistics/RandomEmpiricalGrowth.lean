@@ -34,7 +34,7 @@ Lemma 3.13.16 (p. 576): Hadamard differentiability of the drift map `η ↦ Pθ�
   different sufficient interface. The source's local RAW outer-moment condition over
   ACTUAL measurable profiles in a true function `L_p(P)` ball is formalized directly for
   scalar `C1` functions on finite-dimensional value spaces in
-  `EmpiricalProcess.Statistics.RandomEmpiricalLocalGradientSource`, through
+  `EmpiricalProcess.Statistics.RandomEmpiricalLocalGradientMoments`, through
   `hadamardDiff_mean_of_rawLocalGradient`. No implication from that local condition to
   this global growth bound is asserted: the fair-Bool `exp(u²)` client in
   `RandomEmpiricalLocalGradientExample` proves the separation for the old `p = 2` bound.

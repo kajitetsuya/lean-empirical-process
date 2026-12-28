@@ -2,7 +2,7 @@
 Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
-import EmpiricalProcess.Literature.CubeRootBootstrap
+import EmpiricalProcess.CubeRoot.Bootstrap
 import EmpiricalProcess.Statistics.MEstimators
 
 /-!
@@ -38,7 +38,7 @@ Theorem 2.11.25 in `EmpiricalProcess.Statistics.ArgmaxChangingClassesBracketing`
   space, with separate scales `a` (criterion) and `r` (parameter); the library's
   `CubeRoot.localize` is the case `a = r²` (`localize_eq_localCrit`).
 * `weakConv_localCrit_argmax`: `rₙ(θ̂ₙ − θₙ) ⇝ argmax Z` when the localized criteria converge.
-* `weakConv_localCrit_argmax_add_drift`: **Theorem 3.2.10, general form** (centred process plus
+* `weakConv_localCrit_argmax_add_drift`: **Theorem 3.2.10, general form** (centered process plus
   deterministic drift): `aₙ`, `rₙ`, deterministic centres `θₙ`, deterministic centring criteria
   `M̄ₙ` and drift limit `q` all general.
 * `eventually_abs_localCrit_sub_le`, `tendsto_localCrit_of_expansion`: the drift converges
@@ -66,7 +66,7 @@ Theorem 2.11.25 in `EmpiricalProcess.Statistics.ArgmaxChangingClassesBracketing`
 * Criterion scale `aₙ` and parameter scale `rₙ` are independent (the book: `aₙ = rₙ²`, forced by
   its quadratic drift); with the expansion of degree `β` the scale is `aₙ = rₙ^β`. Nonsmooth
   drifts (for instance `β = 1`, `q(h) = −|h|`) are covered.
-* Centres `θₙ` and centring criteria `M̄ₙ` may depend on `n` (e.g. a bootstrap centred at
+* Centres `θₙ` and centring criteria `M̄ₙ` may depend on `n` (e.g. a bootstrap centered at
   `θ̂ₙ` along a fixed sample, as in `CubeRoot.weakConv_reshapedBootstrap_argmax_of_fixedSample`).
 * Near maximization `Mₙ(θ̂ₙ) ≥ sup Mₙ − o_P(aₙ⁻¹)` is the event form of `Argmax.lean`:
   `P*(∃ θ ∈ Sₙ, Mₙ(θ̂ₙ) + ε/aₙ < Mₙ(θ)) → 0` for every `ε > 0`. The book requires near
@@ -76,7 +76,7 @@ Theorem 2.11.25 in `EmpiricalProcess.Statistics.ArgmaxChangingClassesBracketing`
 * The "twice continuously differentiable with nonsingular `V`" of Theorem 3.2.10 is replaced by the
   two-term expansion, which the book's footnote ♯ (p. 400) says suffices; nonsingularity of `V`
   is used in the book only for the rate and the uniqueness of the maximizer, which are inputs
-  here. `V` is a continuous bilinear form (as in `CubeRootBootstrap.lean`); the book's `½h′Vh`
+  here. `V` is a continuous bilinear form (as in `CubeRoot/Bootstrap.lean`); the book's `½h′Vh`
   is `½ V h h`.
 * Restrictions to compacta are given as data, as in `Argmax.lean`. The drift
   `aₙ(M̄ₙ(θₙ + h/rₙ) − M̄ₙ(θₙ))1{·}` need not be bounded on compacta for every `n`: uniform
@@ -88,7 +88,7 @@ Theorem 2.11.25 in `EmpiricalProcess.Statistics.ArgmaxChangingClassesBracketing`
 
 ## Not formalized
 
-* The weak convergence of the centred process `h ↦ (rₙ²/√n)𝔾ₙ(m_{θ₀+h/rₙ} − m_{θ₀})` in
+* The weak convergence of the centered process `h ↦ (rₙ²/√n)𝔾ₙ(m_{θ₀+h/rₙ} − m_{θ₀})` in
   `ℓ^∞(K)` is the hypothesis `hconv` here; its limit `G` is arbitrary (the book: zero-mean
   Gaussian). Under the hypotheses of Theorem 2.11.24 for the localized classes it is derived in
   `EmpiricalProcess.Statistics.ArgmaxChangingClasses` (`weakConv_localCrit_of_changingClass`,
@@ -458,7 +458,7 @@ theorem weakConv_localCrit_argmax [MeasurableSpace E] [OpensMeasurableSpace E]
     (tendsto_measure_exists_localCrit_lt hθc hr ha hθnΘ hnear)
 
 /-- **Theorem 3.2.10, general form** (M-estimator, asymptotic distribution; pp. 400–401): the
-centred localized process
+centered localized process
 `Gₙ(h) = aₙ((Mₙ − M̄ₙ)(θₙ + h/rₙ) − (Mₙ − M̄ₙ)(θₙ))1{θₙ + h/rₙ ∈ Θ}` converges to `G` in `ℓ^∞(K)`
 for every compact `K` (the book: Theorems 2.11.24/2.11.25 and the Lindeberg–Feller theorem;
 derived from Theorem 2.11.24 in `weakConv_localCrit_argmax_of_changingClass` and from
@@ -604,7 +604,7 @@ theorem tendsto_localCrit_of_quadExpansion {Θ : Set E} {θ0 : E} (hΘ : Θ ∈ 
 
 /-- **Theorem 3.2.10 with the drift from an expansion of degree `β`**: `θ₀` an interior point of
 `Θ`, `rₙ → ∞`, `aₙ = rₙ^β`, `M(θ₀ + k) = M(θ₀) + q(k) + o(‖k‖^β)` with `q` positively homogeneous
-of degree `β ≥ 0` and bounded on compacta; the centred localized process
+of degree `β ≥ 0` and bounded on compacta; the centered localized process
 `rₙ^β((Mₙ − M)(θ₀ + h/rₙ) − (Mₙ − M)(θ₀))1{·}` converges to `G` in `ℓ^∞(K)` for every compact `K`;
 almost all paths of `G + q` are upper semicontinuous with a unique maximum at a tight `ĥ`;
 `rₙ(θ̂ₙ − θ₀)` is tight and `Mₙ(θ̂ₙ) ≥ sup_Θ Mₙ − o_P(rₙ^{−β})`. Then `rₙ(θ̂ₙ − θ₀) ⇝ ĥ`. -/
@@ -638,12 +638,12 @@ theorem weakConv_argmax_of_expansion [MeasurableSpace E] [OpensMeasurableSpace E
     (hrpos.mono fun i hi => Real.rpow_pos_of_pos hi β) hGK hGK' hGK'm hconv hq'b
     (tendsto_localCrit_of_expansion hΘ hr hβ hq hexp) hθnΘ hnear hntight hlm hpath hltight
 
-/-- **Theorem 3.2.10** (p. 400) in the book's quadratic form, with the convergence of the centred
+/-- **Theorem 3.2.10** (p. 400) in the book's quadratic form, with the convergence of the centered
 process (from Theorems 2.11.24/2.11.25; see `Statistics/ArgmaxChangingClasses.lean` for the
 uniform entropy case and `Statistics/ArgmaxChangingClassesBracketing.lean` for the bracketing
 case), uniqueness of the maximizer (Proposition A.2.25) and
 tightness of `rₙ(θ̂ₙ − θ₀)` (Theorem 3.2.5) as inputs: if `θ₀` is an interior point of `Θ`,
-`rₙ → ∞`, `M(θ₀ + k) = M(θ₀) + ½ V k k + o(‖k‖²)`, the centred process
+`rₙ → ∞`, `M(θ₀ + k) = M(θ₀) + ½ V k k + o(‖k‖²)`, the centered process
 `rₙ²((Mₙ − M)(θ₀ + h/rₙ) − (Mₙ − M)(θ₀))1{·}` converges to `G` in `ℓ^∞(K)` for every compact `K`,
 almost all paths of `h ↦ G(h) + ½ V h h` are upper semicontinuous with a unique maximum at a
 tight `ĥ`, `rₙ(θ̂ₙ − θ₀)` is tight and `Mₙ(θ̂ₙ) ≥ sup_Θ Mₙ − o_P(rₙ⁻²)`, then

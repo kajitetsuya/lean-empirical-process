@@ -4,7 +4,7 @@ SPDX-License-Identifier: Apache-2.0
 -/
 import EmpiricalProcess.Statistics.SievedMEstimators
 import EmpiricalProcess.Bracketing.L2Defs
-import EmpiricalProcess.Literature.DoubleMLLinear
+import EmpiricalProcess.DoubleML.Linear
 
 /-!
 # Least-squares regression with random design (§3.4.7)
@@ -18,7 +18,7 @@ zero and sub-exponential tails, `E e^{2Mt|e|} < ∞` for some `t > 0`.
 `boundedOuterProb_leastSquares` (in `SievedMEstimators.lean`) gives the rate of the
 least-squares estimator under two modulus hypotheses: the multiplier term
 `sup |n^{-1/2} ∑ (θ − θ₀)(Xᵢ)eᵢ|` (the display on p. 450) and the deviation term
-`sup |𝔾ₙ(θ − θ₀)²|` of the centred criterion (not displayed in the book). This file discharges
+`sup |𝔾ₙ(θ − θ₀)²|` of the centered criterion (not displayed in the book). This file discharges
 both by the book's argument:
 
 * the Bernstein-norm display on p. 449,

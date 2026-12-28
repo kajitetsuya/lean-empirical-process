@@ -55,7 +55,7 @@ hypothesis; their limits are non-degenerate when `σ² > 0`.
 Example 2.12.9 (smoothed partial sums indexed by a VC-class on `[0, 1]^d`, with the convergence
 of the covariances for non-nested partitions and the total boundedness of `(𝒞, L₁(λ))`) and the
 sufficient conditions for (2.12.7) through uniform convergence of `Qₙ` and bracketing (p. 321,
-Problems 2.12.1–2.12.2) are in `EmpiricalProcess.Donsker.PartialSumExamplesMore`.
+Problems 2.12.1–2.12.2) are in `EmpiricalProcess.Donsker.PartialSumLatticeExamples`.
 -/
 
 namespace EmpiricalProcess

@@ -37,12 +37,12 @@ literature is used.
 ## Main results
 
 * `exists_brownianBridge_zero`: the Brownian bridge with every path continuous and `X(0) = 0`.
-* `exists_brownianMotion`: Brownian motion on `[0, ∞)`, a centred Gaussian process with
+* `exists_brownianMotion`: Brownian motion on `[0, ∞)`, a centered Gaussian process with
   covariance `s ∧ t`, every path continuous, vanishing at `0`, of at most linear growth.
 * `exists_isBrownianReal`: a process satisfying Mathlib's `IsBrownianReal`, with every path
   continuous.
 * `isGaussianProcess_sumElim_prod`, `isCenteredGaussianProcess_sumElim_prod`: independent
-  (centred) Gaussian processes on a product space form a (centred) Gaussian process indexed by
+  (centered) Gaussian processes on a product space form a (centered) Gaussian process indexed by
   the disjoint union, with kernel `sumKernel`.
 * `exists_twoSidedBrownianMotion`: two-sided Brownian motion with covariance
   `twoSidedBrownianCov v s t = v (s ∧ t − s ∧ 0 − 0 ∧ t)`.
@@ -144,7 +144,7 @@ theorem doobTime_cov (s t : ℝ≥0) :
 
 /-- **Brownian motion on `[0, ∞)` with every path continuous.** There is a process
 `(B_t)_{t ≥ 0}` on a probability space `(Ω, P)`, with measurable coordinates, every path
-continuous and vanishing at `0`, and every path of at most linear growth, which is a centred
+continuous and vanishing at `0`, and every path of at most linear growth, which is a centered
 Gaussian process with covariance `s ∧ t`. It is `B(t) = (1 + t) X(t / (1 + t))` for the Brownian
 bridge `X` of `exists_brownianBridge_zero`. -/
 theorem exists_brownianMotion :
@@ -265,9 +265,9 @@ theorem isGaussianProcess_sumElim_prod {X : S → Ω₁ → ℝ} {Y : T → Ω�
 def sumKernel (K₁ : S → S → ℝ) (K₂ : T → T → ℝ) : S ⊕ T → S ⊕ T → ℝ :=
   Sum.elim (fun s => Sum.elim (K₁ s) 0) fun t => Sum.elim 0 (K₂ t)
 
-/-- **Independent centred Gaussian processes.** If `X` is a centred Gaussian process with kernel
+/-- **Independent centered Gaussian processes.** If `X` is a centered Gaussian process with kernel
 `K₁` under `P₁` and `Y` one with kernel `K₂` under `P₂`, then on `(Ω₁ × Ω₂, P₁ ⊗ P₂)` the process
-`X ⊔ Y` indexed by `S ⊕ T` is a centred Gaussian process with kernel `sumKernel K₁ K₂`. -/
+`X ⊔ Y` indexed by `S ⊕ T` is a centered Gaussian process with kernel `sumKernel K₁ K₂`. -/
 theorem isCenteredGaussianProcess_sumElim_prod {X : S → Ω₁ → ℝ} {Y : T → Ω₂ → ℝ}
     {K₁ : S → S → ℝ} {K₂ : T → T → ℝ} (hX : IsCenteredGaussianProcess X K₁ P₁)
     (hY : IsCenteredGaussianProcess Y K₂ P₂) :
@@ -347,7 +347,7 @@ theorem continuous_twoSidedPath (v : ℝ) {b₁ b₂ : ℝ≥0 → ℝ} (h₁ : 
 
 /-- **Two-sided Brownian motion with every path continuous.** For every `v ≥ 0` there is a
 process `(G_s)_{s ∈ ℝ}` on a probability space `(Ω, P)`, with measurable coordinates, every path
-continuous, vanishing at `0` and of at most linear growth, which is a centred Gaussian process
+continuous, vanishing at `0` and of at most linear growth, which is a centered Gaussian process
 with covariance `v (s ∧ t − s ∧ 0 − 0 ∧ t)` (`twoSidedBrownianCov`). It is
 `G_s = √v (B₁(s⁺) + B₂(s⁻))` for two independent copies `B₁`, `B₂` of the Brownian motion of
 `exists_brownianMotion`, on the product space. -/
@@ -468,7 +468,7 @@ theorem exists_isCompact_le_map_continuousMapToLInf_path {P : Measure Ω} [IsPro
   rw [ENNReal.ofReal_sub _ hε.le, ENNReal.ofReal_one, tsub_le_iff_right, ← hsum]
   gcongr
 
-/-- **Finite-dimensional laws on `ℓ^∞(T)`**: for a centred Gaussian process with kernel `K` and
+/-- **Finite-dimensional laws on `ℓ^∞(T)`**: for a centered Gaussian process with kernel `K` and
 continuous paths, the law of `(z(t_1), …, z(t_k))` under the law of the path map is
 `N(0, (K(t_j, t_l))_{jl})`. -/
 theorem map_coordVec_map_continuousMapToLInf_path {P : Measure Ω} {K : T → T → ℝ}
@@ -533,7 +533,7 @@ theorem exists_isCompact_le_map_restrictLInf_path {P : Measure Ω} [IsProbabilit
   exact exists_isCompact_le_map_continuousMapToLInf_path (X := fun s : K => X s)
     (fun s => hXm s) _ ε hε
 
-/-- The finite-dimensional laws on `ℓ^∞(K)` of the restriction to a compact set of a centred
+/-- The finite-dimensional laws on `ℓ^∞(K)` of the restriction to a compact set of a centered
 Gaussian process with kernel `C` and continuous paths are `N(0, (C(t_j, t_l))_{jl})`. -/
 theorem map_coordVec_map_restrictLInf_path {P : Measure Ω} {C : E → E → ℝ}
     (hX : IsCenteredGaussianProcess X C P) (hXm : ∀ t, Measurable (X t))
@@ -568,7 +568,7 @@ theorem twoSidedBrownianCov_incr (v s t : ℝ) :
   rw [← key]
   ring
 
-/-- The variance of an increment of a centred Gaussian process with kernel `K`:
+/-- The variance of an increment of a centered Gaussian process with kernel `K`:
 `Var(X_s − X_t) = K(s, s) − K(s, t) − K(t, s) + K(t, t)`. -/
 theorem IsCenteredGaussianProcess.variance_sub {T Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} {X : T → Ω → ℝ} {K : T → T → ℝ} (hX : IsCenteredGaussianProcess X K P)
@@ -668,7 +668,7 @@ properties that argmax theorems for cube-root asymptotics take as hypotheses (va
 Wellner (2023), Theorem 3.2.2, p. 394, and Example 3.2.14, p. 404; Kim and Pollard (1990),
 Ann. Statist. 18, Lemma 2.6). For `v ≥ 0` and `c > 0` there are, on a probability space
 `(Ω, P)`:
-* a process `G₀(ω, s)`, `s ∈ ℝ`, with every path continuous, that is a centred Gaussian process
+* a process `G₀(ω, s)`, `s ∈ ℝ`, with every path continuous, that is a centered Gaussian process
   with covariance `v (s ∧ t − s ∧ 0 − 0 ∧ t)` (a two-sided Brownian motion with variance
   parameter `v`);
 * for every compact `K ⊆ ℝ`, its restriction `G₀K K : Ω → ℓ^∞(K)`, Borel measurable, with a tight

@@ -3,7 +3,7 @@ Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
 import EmpiricalProcess.Statistics.CompositionMap
-import EmpiricalProcess.Literature.WeightedEmpiricalDF
+import EmpiricalProcess.Distortion.WeightedEmpiricalDF
 import Mathlib.MeasureTheory.VectorMeasure.IntegrationByParts
 
 /-!

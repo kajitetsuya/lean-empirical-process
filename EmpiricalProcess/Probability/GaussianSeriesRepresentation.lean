@@ -13,7 +13,7 @@ import Mathlib.Analysis.InnerProductSpace.GramSchmidtOrtho
 /-!
 # Series representation of a Gaussian measure on a separable Banach space
 
-Let `μ` be a centred Gaussian measure on a separable real Banach space `E` (Mathlib's
+Let `μ` be a centered Gaussian measure on a separable real Banach space `E` (Mathlib's
 `IsGaussian`: every continuous linear functional has a normal law under `μ`). There are vectors
 `hⱼ ∈ E` such that for every i.i.d. `N(0, 1)` sequence `Z₀, Z₁, …` the series `∑ⱼ Zⱼ hⱼ`
 converges almost surely in `E` and its sum has law `μ`. This is the series representation that
@@ -34,7 +34,7 @@ kernel Hilbert spaces of Gaussian priors*, Section 4; see also Ledoux and Talagr
   and its sum has law `μ`.
 * `ae_tendsto_seriesVec_of_iIndepFun`, `map_seriesLimit_of_iIndepFun`: the same for every
   i.i.d. `N(0, 1)` sequence on any probability space; `map_add_seriesLimit_seriesVec` for a
-  Gaussian `μ` with any mean (series for the centred part `centred μ`, plus the mean).
+  Gaussian `μ` with any mean (series for the centered part `centered μ`, plus the mean).
 * `seriesUnitBall_subset_rkhsUnitBall`: the image of the open unit ball of `ℓ²` under the series
   map lies in the open unit ball of the reproducing kernel Hilbert space (`rkhsUnitBall`: the
   vectors `∫ f(x) x dμ(x)`, `f` in the closure of `E*` in `L²(μ)`, `‖f‖ < 1`).
@@ -133,27 +133,27 @@ lemma inner_toLp (L M : StrongDual ℝ E) :
 
 variable {μ}
 
-/-- Every functional has mean zero under a centred Gaussian `μ`. -/
-lemma integral_dual_of_centred (hμ : ∫ x, x ∂μ = 0) (L : StrongDual ℝ E) :
+/-- Every functional has mean zero under a centered Gaussian `μ`. -/
+lemma integral_dual_of_centered (hμ : ∫ x, x ∂μ = 0) (L : StrongDual ℝ E) :
     ∫ x, L x ∂μ = 0 := by
   rw [IsGaussian.integral_dual L, hμ, map_zero]
 
-/-- Under a centred Gaussian `μ`, `Cov(L, M)` is the `L²(μ)` inner product. -/
-lemma covariance_dual_of_centred (hμ : ∫ x, x ∂μ = 0) (L M : StrongDual ℝ E) :
+/-- Under a centered Gaussian `μ`, `Cov(L, M)` is the `L²(μ)` inner product. -/
+lemma covariance_dual_of_centered (hμ : ∫ x, x ∂μ = 0) (L M : StrongDual ℝ E) :
     cov[L, M; μ] = ⟪StrongDual.toLp μ 2 L, StrongDual.toLp μ 2 M⟫ := by
   rw [inner_toLp, covariance]
-  simp only [integral_dual_of_centred hμ, sub_zero]
+  simp only [integral_dual_of_centered hμ, sub_zero]
 
-/-- Under a centred Gaussian `μ`, `Var(L)` is the squared `L²(μ)` norm. -/
-lemma variance_dual_of_centred (hμ : ∫ x, x ∂μ = 0) (L : StrongDual ℝ E) :
+/-- Under a centered Gaussian `μ`, `Var(L)` is the squared `L²(μ)` norm. -/
+lemma variance_dual_of_centered (hμ : ∫ x, x ∂μ = 0) (L : StrongDual ℝ E) :
     Var[L; μ] = ‖StrongDual.toLp μ 2 L‖ ^ 2 := by
-  rw [← covariance_self (by fun_prop), covariance_dual_of_centred hμ, real_inner_self_eq_norm_sq]
+  rw [← covariance_self (by fun_prop), covariance_dual_of_centered hμ, real_inner_self_eq_norm_sq]
 
-/-- Under a centred Gaussian `μ`, the law of `L` is `N(0, ‖L‖²_{L²(μ)})`. -/
-lemma map_dual_of_centred (hμ : ∫ x, x ∂μ = 0) (L : StrongDual ℝ E) :
+/-- Under a centered Gaussian `μ`, the law of `L` is `N(0, ‖L‖²_{L²(μ)})`. -/
+lemma map_dual_of_centered (hμ : ∫ x, x ∂μ = 0) (L : StrongDual ℝ E) :
     μ.map L = gaussianReal 0 (‖StrongDual.toLp μ 2 L‖ ^ 2).toNNReal := by
-  rw [IsGaussian.map_eq_gaussianReal L, integral_dual_of_centred hμ,
-    variance_dual_of_centred hμ]
+  rw [IsGaussian.map_eq_gaussianReal L, integral_dual_of_centered hμ,
+    variance_dual_of_centered hμ]
 
 /-- Functionals with the same class in `L²(μ)` agree `μ`-almost everywhere. -/
 lemma ae_eq_of_toLp_eq {L M : StrongDual ℝ E}
@@ -319,7 +319,7 @@ lemma inner_toLp_residual (L : StrongDual ℝ E) (n : ℕ) {t : ℕ} (ht : t ≤
   · simp [h]
   · rw [real_inner_self_eq_norm_sq, h]; ring
 
-/-- **Gaussian conditional expectation.** For centred `μ`, every functional `L` and every `n`,
+/-- **Gaussian conditional expectation.** For centered `μ`, every functional `L` and every `n`,
 `E[L | ℱₙ] = ∑_{j ≤ n} L(hⱼ) ℓⱼ` almost surely. -/
 lemma condExp_dual (hμ : ∫ x, x ∂μ = 0) (L : StrongDual ℝ E) (n : ℕ) :
     μ[(L : E → ℝ) | dualFiltration μ n] =ᵐ[μ]
@@ -341,7 +341,7 @@ lemma condExp_dual (hμ : ∫ x, x ∂μ = 0) (L : StrongDual ℝ E) (n : ℕ) :
       cases i <;> rfl
     have hI := hGP.indepFun_of_covariance_eq_zero (fun _ => R.continuous.aemeasurable)
       (fun t => (dualBasis μ t).continuous.aemeasurable) fun _ t => by
-        rw [covariance_dual_of_centred hμ, toLp_dualBasis]
+        rw [covariance_dual_of_centered hμ, toLp_dualBasis]
         exact inner_toLp_residual L n t.2
     rw [IndepFun_iff_Indep] at hI
     have hF : (dualFiltration μ n : MeasurableSpace E) = MeasurableSpace.comap
@@ -355,7 +355,7 @@ lemma condExp_dual (hμ : ∫ x, x ∂μ = 0) (L : StrongDual ℝ E) (n : ℕ) :
   have hRce : μ[(R : E → ℝ) | dualFiltration μ n] =ᵐ[μ] 0 := by
     have := condExp_indep_eq R.continuous.measurable.comap_le ((dualFiltration μ).le n)
       (comap_measurable (R : E → ℝ)).stronglyMeasurable hindep
-    rw [integral_dual_of_centred hμ] at this
+    rw [integral_dual_of_centered hμ] at this
     exact this
   have hgm : StronglyMeasurable[dualFiltration μ n] g := by
     refine Finset.stronglyMeasurable_fun_sum _ fun j hj => ?_
@@ -369,7 +369,7 @@ lemma condExp_dual (hμ : ∫ x, x ∂μ = 0) (L : StrongDual ℝ E) (n : ℕ) :
   filter_upwards [hRce] with x hx
   simp [hx]
 
-/-- `E[x | ℱₙ] = Sₙ(x)` almost surely, for centred `μ`. -/
+/-- `E[x | ℱₙ] = Sₙ(x)` almost surely, for centered `μ`. -/
 lemma condExp_id_eq_partialSum (hμ : ∫ x, x ∂μ = 0) (n : ℕ) :
     μ[id | dualFiltration μ n] =ᵐ[μ] partialSum μ n := by
   have hid : Integrable (id : E → E) μ := IsGaussian.integrable_id
@@ -406,7 +406,7 @@ lemma condExp_id_iSup :
   rw [map_sub, sub_eq_zero]
   exact hx k
 
-/-- **The series representation on `(E, μ)`.** For a centred Gaussian measure `μ` on a separable
+/-- **The series representation on `(E, μ)`.** For a centered Gaussian measure `μ` on a separable
 Banach space, `∑_{j ≤ n} ℓⱼ(x) hⱼ → x` for `μ`-almost every `x`. -/
 theorem ae_tendsto_partialSum (hμ : ∫ x, x ∂μ = 0) :
     ∀ᵐ x ∂μ, Tendsto (fun n => partialSum μ n x) atTop (𝓝 x) := by
@@ -423,7 +423,7 @@ section Laws
 
 variable {μ : Measure E} [IsGaussian μ]
 
-/-- The functionals `ℓⱼ` are independent under a centred Gaussian `μ`. -/
+/-- The functionals `ℓⱼ` are independent under a centered Gaussian `μ`. -/
 theorem iIndepFun_dualBasis (hμ : ∫ x, x ∂μ = 0) :
     iIndepFun (fun j (x : E) => dualBasis μ j x) μ := by
   have hGP := isGaussianProcess_dual (μ := μ) (ι := (t : ℕ) × (fun _ : ℕ => Unit) t)
@@ -431,17 +431,17 @@ theorem iIndepFun_dualBasis (hμ : ∫ x, x ∂μ = 0) :
   have hcov : ∀ i j : ℕ, i ≠ j → ∀ (_ : Unit) (_ : Unit),
       cov[(dualBasis μ i : E → ℝ), (dualBasis μ j : E → ℝ); μ] = 0 := by
     intro i j hij _ _
-    rw [covariance_dual_of_centred hμ, toLp_dualBasis, toLp_dualBasis]
+    rw [covariance_dual_of_centered hμ, toLp_dualBasis, toLp_dualBasis]
     exact inner_orthoSeq_of_ne μ hij
   have h := @IsGaussianProcess.iIndepFun_of_covariance_eq_zero ℕ E _ μ (fun _ => Unit)
     (fun j _ (x : E) => dualBasis μ j x) hGP
     (fun j _ => (dualBasis μ j).continuous.aemeasurable) hcov
   exact h.comp (fun _ f => f ()) fun _ => measurable_pi_apply ()
 
-/-- The law of `ℓⱼ` under a centred Gaussian `μ` is `N(0, ‖eⱼ‖²)`, with `‖eⱼ‖ ∈ {0, 1}`. -/
+/-- The law of `ℓⱼ` under a centered Gaussian `μ` is `N(0, ‖eⱼ‖²)`, with `‖eⱼ‖ ∈ {0, 1}`. -/
 theorem map_dualBasis (hμ : ∫ x, x ∂μ = 0) (j : ℕ) :
     μ.map (dualBasis μ j) = gaussianReal 0 (‖orthoSeq μ j‖ ^ 2).toNNReal := by
-  rw [map_dual_of_centred hμ, toLp_dualBasis]
+  rw [map_dual_of_centered hμ, toLp_dualBasis]
 
 /-- `‖eⱼ‖ hⱼ = hⱼ`, since `hⱼ = 0` when `eⱼ = 0`. -/
 lemma norm_orthoSeq_smul_seriesVec (j : ℕ) :
@@ -450,7 +450,7 @@ lemma norm_orthoSeq_smul_seriesVec (j : ℕ) :
   · rw [seriesVec_eq_zero_of_orthoSeq_eq_zero μ h, smul_zero]
   · rw [h, one_smul]
 
-/-- The joint law of `(ℓⱼ)ⱼ` under a centred Gaussian `μ` is the image of `N(0, 1)^ℕ` under
+/-- The joint law of `(ℓⱼ)ⱼ` under a centered Gaussian `μ` is the image of `N(0, 1)^ℕ` under
 `z ↦ (‖eⱼ‖ zⱼ)ⱼ`. -/
 theorem map_dualBasis_seq (hμ : ∫ x, x ∂μ = 0) :
     μ.map (fun x j => dualBasis μ j x) =
@@ -503,9 +503,9 @@ lemma sum_smul_norm_orthoSeq (n : ℕ) (z : ℕ → ℝ) :
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [mul_comm, mul_smul, norm_orthoSeq_smul_seriesVec]
 
-/-- **The series representation of a centred Gaussian measure, canonical space** (van der Vaart
+/-- **The series representation of a centered Gaussian measure, canonical space** (van der Vaart
 and Wellner (2023), proof of Proposition A.2.13, p. 612, citing van der Vaart and van Zanten
-(2008), Section 4). For a centred Gaussian measure `μ` on a separable real Banach space, the
+(2008), Section 4). For a centered Gaussian measure `μ` on a separable real Banach space, the
 series `∑ⱼ zⱼ hⱼ` (`hⱼ = seriesVec μ j`) converges for `N(0, 1)^ℕ`-almost every `z`. -/
 theorem ae_exists_tendsto_seriesVec (hμ : ∫ x, x ∂μ = 0) :
     ∀ᵐ z ∂GeometricBorell.gaussianSeq, ∃ y,
@@ -527,8 +527,8 @@ theorem ae_exists_tendsto_seriesVec (hμ : ∫ x, x ∂μ = 0) :
   obtain ⟨y, hy⟩ := hz
   exact ⟨y, by simpa only [sum_smul_norm_orthoSeq] using hy⟩
 
-/-- **The series representation of a centred Gaussian measure, canonical space** (van der Vaart
-and Wellner (2023), proof of Proposition A.2.13, p. 612). For a centred Gaussian measure `μ` on a
+/-- **The series representation of a centered Gaussian measure, canonical space** (van der Vaart
+and Wellner (2023), proof of Proposition A.2.13, p. 612). For a centered Gaussian measure `μ` on a
 separable real Banach space, the sum of the series `∑ⱼ zⱼ hⱼ` under `z ∼ N(0, 1)^ℕ` has law `μ`.
 Convergence holds almost surely by `ae_exists_tendsto_seriesVec`. -/
 theorem map_seriesLimit_seriesVec (hμ : ∫ x, x ∂μ = 0) :
@@ -554,9 +554,9 @@ theorem map_seriesLimit_seriesVec (hμ : ∫ x, x ∂μ = 0) :
           rw [map_dualBasis_seq hμ]
     _ = μ := by rw [Measure.map_map hY hΦ, Measure.map_congr hYΦ, Measure.map_id]
 
-/-- **The series representation of a centred Gaussian measure** (van der Vaart and Wellner
+/-- **The series representation of a centered Gaussian measure** (van der Vaart and Wellner
 (2023), proof of Proposition A.2.13, p. 612, citing van der Vaart and van Zanten (2008),
-Section 4). Let `μ` be a centred Gaussian measure on a separable real Banach space and let
+Section 4). Let `μ` be a centered Gaussian measure on a separable real Banach space and let
 `Z₀, Z₁, …` be i.i.d. `N(0, 1)` on any probability space. Then `∑ⱼ Zⱼ hⱼ` converges almost
 surely, `hⱼ = seriesVec μ j`, to `X = seriesLimit (seriesVec μ) Z`. -/
 theorem ae_tendsto_seriesVec_of_iIndepFun (hμ : ∫ x, x ∂μ = 0) {Ω : Type*} [MeasurableSpace Ω]
@@ -576,7 +576,7 @@ theorem ae_tendsto_seriesVec_of_iIndepFun (hμ : ∫ x, x ∂μ = 0) {Ω : Type*
   rw [seriesLimit, hy.limUnder_eq]
   exact hy
 
-/-- **The series representation of a centred Gaussian measure: the law.** In the setting of
+/-- **The series representation of a centered Gaussian measure: the law.** In the setting of
 `ae_tendsto_seriesVec_of_iIndepFun`, the sum `X = ∑ⱼ Zⱼ hⱼ` has law `μ`. -/
 theorem map_seriesLimit_of_iIndepFun (hμ : ∫ x, x ∂μ = 0) {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {Z : ℕ → Ω → ℝ} (hZm : ∀ j, Measurable (Z j))
@@ -593,7 +593,7 @@ theorem map_seriesLimit_of_iIndepFun (hμ : ∫ x, x ∂μ = 0) {Ω : Type*} [Me
 
 end Representation
 
-/-! ### Non-centred measures and the canonical coordinates -/
+/-! ### Non-centered measures and the canonical coordinates -/
 
 section NonCentred
 
@@ -609,23 +609,23 @@ lemma map_coord_gaussianSeq (j : ℕ) :
 
 variable (μ : Measure E) [IsGaussian μ]
 
-/-- The centred version `μ(· + m)` of a Gaussian measure `μ` with mean `m = ∫ x dμ(x)`. -/
-noncomputable abbrev centred : Measure E := μ.map fun x => x - ∫ y, y ∂μ
+/-- The centered version `μ(· + m)` of a Gaussian measure `μ` with mean `m = ∫ x dμ(x)`. -/
+noncomputable abbrev centered : Measure E := μ.map fun x => x - ∫ y, y ∂μ
 
-/-- The centred version of `μ` has mean zero. -/
-lemma integral_centred : ∫ x, x ∂centred μ = 0 := by
+/-- The centered version of `μ` has mean zero. -/
+lemma integral_centered : ∫ x, x ∂centered μ = 0 := by
   rw [integral_map (by fun_prop) (by fun_prop),
     integral_sub (IsGaussian.integrable_fun_id (μ := μ)) (integrable_const _), integral_const,
     probReal_univ, one_smul, sub_self]
 
 omit [CompleteSpace E] [SecondCountableTopology E] [BorelSpace E] [IsGaussian μ] in
-/-- A centred `μ` is its own centred version. -/
-lemma centred_eq_self (hμ : ∫ x, x ∂μ = 0) : centred μ = μ := by
-  simp [centred, hμ]
+/-- A centered `μ` is its own centered version. -/
+lemma centered_eq_self (hμ : ∫ x, x ∂μ = 0) : centered μ = μ := by
+  simp [centered, hμ]
 
 omit [CompleteSpace E] [SecondCountableTopology E] [IsGaussian μ] in
-/-- Translating the centred version by the mean recovers `μ`. -/
-lemma map_add_centred : (centred μ).map (fun x => ∫ y, y ∂μ + x) = μ := by
+/-- Translating the centered version by the mean recovers `μ`. -/
+lemma map_add_centered : (centered μ).map (fun x => ∫ y, y ∂μ + x) = μ := by
   rw [Measure.map_map (by fun_prop) (by fun_prop)]
   convert Measure.map_id
   funext x
@@ -633,17 +633,17 @@ lemma map_add_centred : (centred μ).map (fun x => ∫ y, y ∂μ + x) = μ := b
 
 /-- **The series representation of a Gaussian measure with any mean, canonical space.** For a
 Gaussian measure `μ` on a separable real Banach space with mean `m = ∫ x dμ(x)`, and
-`hⱼ = seriesVec (centred μ) j`, the series `m + ∑ⱼ zⱼ hⱼ` converges for `N(0, 1)^ℕ`-almost every
+`hⱼ = seriesVec (centered μ) j`, the series `m + ∑ⱼ zⱼ hⱼ` converges for `N(0, 1)^ℕ`-almost every
 `z` (by `ae_exists_tendsto_seriesVec`) and its sum has law `μ`. -/
 theorem map_add_seriesLimit_seriesVec :
     GeometricBorell.gaussianSeq.map
-      (fun z => ∫ y, y ∂μ + seriesLimit (seriesVec (centred μ)) z) = μ := by
+      (fun z => ∫ y, y ∂μ + seriesLimit (seriesVec (centered μ)) z) = μ := by
   calc GeometricBorell.gaussianSeq.map
-        (fun z => ∫ y, y ∂μ + seriesLimit (seriesVec (centred μ)) z)
-      = (GeometricBorell.gaussianSeq.map (seriesLimit (seriesVec (centred μ)))).map
+        (fun z => ∫ y, y ∂μ + seriesLimit (seriesVec (centered μ)) z)
+      = (GeometricBorell.gaussianSeq.map (seriesLimit (seriesVec (centered μ)))).map
           (fun x => ∫ y, y ∂μ + x) :=
         (Measure.map_map (by fun_prop) (measurable_seriesLimit _)).symm
-    _ = μ := by rw [map_seriesLimit_seriesVec (integral_centred μ), map_add_centred]
+    _ = μ := by rw [map_seriesLimit_seriesVec (integral_centered μ), map_add_centered]
 
 end NonCentred
 
@@ -660,7 +660,7 @@ noncomputable def dualClosure : Submodule ℝ (Lp ℝ 2 μ) :=
 
 /-- The open unit ball of the reproducing kernel Hilbert space of a Gaussian measure `μ`
 (van der Vaart and Wellner (2023), p. 612): the vectors `∫ f(x) x dμ(x)` with `f` in the closure
-of `E*` in `L²(μ)` and `‖f‖_{L²(μ)} < 1`. For centred `μ` this is the image of the open unit
+of `E*` in `L²(μ)` and `‖f‖_{L²(μ)} < 1`. For centered `μ` this is the image of the open unit
 ball under the isometry `f ↦ E[f(X) X]` from the closure of `E*` onto the reproducing kernel
 Hilbert space. -/
 def rkhsUnitBall : Set E :=
@@ -763,7 +763,7 @@ theorem seriesUnitBall_subset_rkhsUnitBall :
 
 end RKHS
 
-/-- **Non-vacuity of the series representation.** `N(0, 1)` on `ℝ` is a centred Gaussian measure,
+/-- **Non-vacuity of the series representation.** `N(0, 1)` on `ℝ` is a centered Gaussian measure,
 so the series `∑ⱼ zⱼ hⱼ` of its representation converges `N(0, 1)^ℕ`-almost surely and its sum
 has law `N(0, 1)`. -/
 theorem map_seriesLimit_seriesVec_gaussianReal :

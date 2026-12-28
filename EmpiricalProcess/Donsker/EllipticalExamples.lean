@@ -771,8 +771,8 @@ theorem integral_empProc_sub_sq_eq_tsum_watson {n : ℕ} (y : Fin n → ℝ)
 
 **Correction to the book.** The book prints the constraint with `π² j²` in place of `4π² j²`.
 With that weight `‖𝔾ₙ‖²_𝓕 = ∑ⱼ (𝔾ₙ²(√2 cos 2πj·) + 𝔾ₙ²(√2 sin 2πj·))/(π² j²)` is four times the
-Watson statistic (`tsum_empProc_sq_watsonPrinted_eq`; for `n = 1` and the observation `1/2`,
-the Watson statistic is `1/12` and the printed class gives `1/3`). Integration by parts gives
+Watson statistic (`tsum_empProc_sq_mul_watsonBasis_eq_four_mul`; for `n = 1` and the observation
+`1/2`, the Watson statistic is `1/12` and the printed class gives `1/3`). Integration by parts gives
 the coefficient `1/(2πj)` of `𝔾ₙ(√2 cos 2πj·)`, hence the weight `(2πj)²`.
 
 **Proof route (deviation).** As for `isGreatest_empProc_sq_cramerVonMisesClass`: both sides are
@@ -794,7 +794,7 @@ theorem isGreatest_empProc_sq_watsonClass {n : ℕ} (y : Fin n → ℝ)
 /-- A check of the Watson normalization: for one observation at `1/2`, the Watson statistic
 `∫₀¹ (𝔾₁(t) − ∫₀¹ 𝔾₁)² dt` equals `1/12` (with the book's printed weight `π² j²` the
 supremum over the class is four times as large, `1/3`, by
-`tsum_empProc_sq_watsonPrinted_eq`). -/
+`tsum_empProc_sq_mul_watsonBasis_eq_four_mul`). -/
 theorem watsonStatistic_single_half :
     ∫ t in (0 : ℝ)..1, (empProc (volume.restrict (Icc (0 : ℝ) 1))
         ((Iic t).indicator fun _ => (1 : ℝ)) ![(1 / 2 : ℝ)] - ∫ s in (0 : ℝ)..1,
@@ -812,7 +812,7 @@ statistic.** With the printed constraint `∑ⱼ (c²_{2j-1} + c²_{2j}) π² j�
 elliptical class of `(π j)⁻¹ × watsonBasis`, and its series `∑ᵢ 𝔾ₙ(fᵢ)²` (which is `‖𝔾ₙ‖²_𝓕` by
 `isGreatest_empProc_sq_ellipticalClass`) equals `4 ∫₀¹ (𝔾ₙ(t) − ∫₀¹ 𝔾ₙ)² dt` at every sample
 in `[0, 1]`. This records the misprint corrected in `isGreatest_empProc_sq_watsonClass`. -/
-theorem tsum_empProc_sq_watsonPrinted_eq {n : ℕ} (y : Fin n → ℝ)
+theorem tsum_empProc_sq_mul_watsonBasis_eq_four_mul {n : ℕ} (y : Fin n → ℝ)
     (hy : ∀ i, y i ∈ Icc (0 : ℝ) 1) :
     ∑' i, empProc (volume.restrict (Icc (0 : ℝ) 1))
         (fun x => (π * (((i / 2 : ℕ) : ℝ) + 1))⁻¹ * watsonBasis i x) y ^ 2 =

@@ -3,7 +3,7 @@ Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
 import EmpiricalProcess.Statistics.FiniteEmpiricalGaussianBridge
-import EmpiricalProcess.Statistics.LiteralRademacherGaussian
+import EmpiricalProcess.Statistics.RademacherGaussianAbsSup
 import EmpiricalProcess.Donsker.LipschitzDonsker
 
 /-!
@@ -29,7 +29,7 @@ private theorem lintegral_enorm_stdGaussian_le_one :
     ((memLp_id_gaussianReal' 1 ENNReal.one_ne_top).integrable le_rfl).abs
   simp_rw [Real.eNorm_eq_ofReal_abs]
   rw [← ofReal_integral_eq_lintegral_ofReal hi (Eventually.of_forall abs_nonneg),
-    BednorzLatala.integral_abs_gaussianReal]
+    BernoulliProcess.integral_abs_gaussianReal]
   have hratio : 2 / Real.pi ≤ 1 := (div_le_one Real.pi_pos).2 Real.two_le_pi
   have hs : Real.sqrt (2 / Real.pi) ≤ 1 := by
     simpa only [Real.sqrt_one] using Real.sqrt_le_sqrt hratio
@@ -78,8 +78,8 @@ private theorem rademacher_gaussian_pair_family
       refine le_iSup_of_le p ?_
       rw [hp]
     · exact le_iSup_of_le (⟨a p, ⟨p, rfl⟩⟩ : S) le_rfl
-  simpa only [hs, BednorzLatala.stdGaussianPi] using
-    (lintegral_literal_rademacher_le_gaussian h0 hneg)
+  simpa only [hs, BernoulliProcess.stdGaussianPi] using
+    (lintegral_iSup_abs_rademacher_le_gaussian h0 hneg)
 
 /-- The global conditional Rademacher bound used in the all-law remark
 (van der Vaart and Wellner (2023), p. 262). For EVERY fixed sample, the
@@ -105,7 +105,7 @@ theorem lintegral_rademacher_globalPairs_le_allLaw
       ENNReal.ofReal (Real.sqrt (Real.pi / 2)) * (2 * (C + ENNReal.ofReal M)) := by
   let Q := empiricalMeasure y
   have : IsProbabilityMeasure Q := isProbabilityMeasure_empiricalMeasure y hn
-  let L (ξ : Fin n → ℝ) := multProcCentredLInf Q
+  let L (ξ : Fin n → ℝ) := multProcCenteredLInf Q
     (integrable_empiricalMeasure y (measurable_const : Measurable (fun _ : X => M)))
     hGM (fun i => (ξ i, y i))
   let Z (ξ : Fin n → ℝ) := (Real.sqrt n)⁻¹ * ∑ i, ξ i
@@ -133,7 +133,7 @@ theorem lintegral_rademacher_globalPairs_le_allLaw
         ((∫ x, (p.1 : X → ℝ) x ∂Q) - ∫ x, (p.2 : X → ℝ) x ∂Q) := by
     intro p ξ
     dsimp [L, Z]
-    simp only [multProcCentredLInf_apply, Finset.mul_sum, Finset.sum_mul]
+    simp only [multProcCenteredLInf_apply, Finset.mul_sum, Finset.sum_mul]
     rw [← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
     apply Finset.sum_congr rfl
     intro i _hi
@@ -152,7 +152,7 @@ theorem lintegral_rademacher_globalPairs_le_allLaw
           (mul_le_mul' le_rfl (hmeanSub p))
       _ = _ := by ring
   have hLm : Measurable (fun ξ : Fin n → ℝ => ‖L ξ‖ₑ) :=
-    (continuous_multProcCentredLInf_weights (integrable_empiricalMeasure y measurable_const)
+    (continuous_multProcCenteredLInf_weights (integrable_empiricalMeasure y measurable_const)
       hGM y).measurable.eNorm
   have hGauss : (∫⁻ ξ, ⨆ p : G × G, ‖∑ i,
       ((Real.sqrt n)⁻¹ * ((p.1 : X → ℝ) (y i) - (p.2 : X → ℝ) (y i))) * ξ i‖ₑ

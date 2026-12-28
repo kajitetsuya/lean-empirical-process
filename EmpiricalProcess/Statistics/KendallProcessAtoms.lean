@@ -25,7 +25,7 @@ points of `[a, b]`. The book's (ii) asks for a regular version `κ` of the condi
 * `weakConv_kendall_edf_pi_gaussian_of_atoms`: **Corollary 3.13.20 with the limit identified,
   without continuity of `F`**: under (i)–(ii) and the condition `κ(s)(D) = 0` for `s ∈ [a, b]`
   (the conditional laws at the levels in `[a, b]` do not charge the hyperplanes of atoms),
-  Kendall's process converges in `ℓ^∞[a, b]` to the tight centred Gaussian law with covariance
+  Kendall's process converges in `ℓ^∞[a, b]` to the tight centered Gaussian law with covariance
   `cov_P(f_s, f_t)`. When the coordinate marginals have no atoms, `D = ∅`
   (`coordAtomSet_eq_empty`) and this is `weakConv_kendall_edf_pi_gaussian`.
 * `tendsto_measure_sup_kendall_sub_empProc_edf_pi_of_atoms`: the asymptotic linearity
@@ -548,7 +548,7 @@ theorem tendsto_measure_sup_kendall_sub_empProc_edf_pi_of_atoms (P : Measure (ι
 and Wellner (2023), p. 581): under the hypotheses of
 `tendsto_measure_sup_kendall_sub_empProc_edf_pi_of_atoms` (the book's (i)–(ii) and `κ(s)(D) = 0`
 for `s ∈ [a, b]`), there is a tight Borel probability measure `ν` on `ℓ^∞[a, b]` under which the
-coordinate process is a centred Gaussian process with covariance `cov_P(f_s, f_t)` (marginals
+coordinate process is a centered Gaussian process with covariance `cov_P(f_s, f_t)` (marginals
 `N(0, (cov_P(f_{θⱼ}, f_{θₗ}))_{j,l})`), a Gaussian measure and the only tight law with these
 marginals, such that `(𝔾ₙ f_θ) ⇝ ν` and Kendall's process `√n(𝕂ₙ − K₀) ⇝ ν` in `ℓ^∞[a, b]`.
 With atomless coordinate marginals this is `weakConv_kendall_edf_pi_gaussian`. Deviations from
@@ -612,7 +612,7 @@ theorem weakConv_kendall_edf_pi_gaussian_of_atoms (P : Measure (ι → ℝ))
 
 /-- **Corollary 3.13.20 in the book's form, without continuity of `F`**: under the hypotheses of
 `weakConv_kendall_edf_pi_gaussian_of_atoms`, Kendall's process converges weakly in `ℓ^∞[a, b]`
-to every tight Borel law under which the coordinate process is a centred Gaussian process with
+to every tight Borel law under which the coordinate process is a centered Gaussian process with
 covariance `cov_P(f_s, f_t)` (the law of `𝔾_P f_θ`). Non-vacuity: as for
 `weakConv_kendall_edf_pi_gaussian_of_atoms`. -/
 theorem weakConv_kendall_edf_pi_of_isCenteredGaussianProcess_of_atoms (P : Measure (ι → ℝ))

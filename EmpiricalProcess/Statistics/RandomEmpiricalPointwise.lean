@@ -6,7 +6,7 @@ import EmpiricalProcess.Statistics.RandomEmpiricalUniform
 import EmpiricalProcess.Symmetrization.DonskerMoments
 import EmpiricalProcess.Donsker.LipschitzPointwise
 import EmpiricalProcess.Statistics.RandomEmpiricalSurvival
-import EmpiricalProcess.Literature.CubeRootBootstrapFidi
+import EmpiricalProcess.CubeRoot.BootstrapFidi
 
 /-!
 # Random empirical processes on pointwise measurable classes
@@ -29,7 +29,7 @@ L2 radius `rₙ` and squared-risk rate `O*_P(rₙ²)`, controlling the actual di
 General composition propagation is in `RandomEmpiricalPMeasurableComposition`, with the
 actual composed differences and their squares explicitly P-measurable. Fixed-class library
 `J(1)` finiteness implies small-radius continuity by `RandomEmpiricalFiniteEntropy`, with
-the supremum outside the integral. `SourceUniformEntropy` supplies the open external
+the supremum outside the integral. `Statistics.CoveringUniformEntropy` supplies the open external
 L2 covering comparison and source-shaped P-measurable variance, rate and composition
 statements, with its finitely discrete and empty-class conventions explicit. The literal
 original-class Theorem 3.13.8 is refuted through the source bracketing branch in

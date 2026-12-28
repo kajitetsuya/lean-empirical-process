@@ -3,7 +3,7 @@ Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
 import EmpiricalProcess.Weak.MeansSigned
-import EmpiricalProcess.Weak.Refinements
+import EmpiricalProcess.Weak.ExtendedContinuousMapping
 
 /-!
 # Dominated convergence of outer means under weak convergence

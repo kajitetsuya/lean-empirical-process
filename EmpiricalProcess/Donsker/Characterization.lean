@@ -63,7 +63,7 @@ i.e. `IsDonskerL2`. This is the converse of the library's `IsDonskerL2.isDonsker
   sufficiency bridge `IsDonskerL2.isDonsker`, which is stated under an envelope.
 
 See also `Donsker.CharacterizationMore` for the sufficiency halves without an envelope
-(`IsDonskerL2.isDonsker_of_pointwiseCentredBounded`, Problem 2.1.2;
+(`IsDonskerL2.isDonsker_of_pointwiseCenteredBounded`, Problem 2.1.2;
 `isDonsker_of_net_equicontinuous`, Problem 2.1.3; `isDonsker_iff_variance_net_and_equicontinuous`,
 the `ρ_P` form on p. 139) and `Donsker.CharacterizationMean` for Corollary 2.3.12.
 
@@ -79,7 +79,7 @@ the `ρ_P` form on p. 139) and `Donsker.CharacterizationMean` for Corollary 2.3.
   `IsDonsker.lpPointwiseClosure'`).
 * `isDonsker_iff_isDonskerL2` assumes `𝓕` nonempty; nonemptiness serves only the sufficiency
   bridge `IsDonskerL2.isDonsker`. The empty class is `P`-Donsker by `isDonsker_of_isEmpty`, and
-  `isDonsker_iff_isDonskerL2_and_pointwiseCentredBounded` needs neither an envelope nor
+  `isDonsker_iff_isDonskerL2_and_pointwiseCenteredBounded` needs neither an envelope nor
   nonemptiness (both in `Donsker.CharacterizationMore`).
 * Example: the constants show that `sup_f |Pf| < ∞` cannot be dropped in
   `IsDonsker.isDonskerL2` (module docstring of `Donsker.Predicates`); this counterexample is not
@@ -480,7 +480,7 @@ variable {𝒳 : Type*} [MeasurableSpace 𝒳] {P : Measure 𝒳} [IsProbability
 characterization on p. 139, through the central limit theorem): if `𝔾ₙ ⇝ ν` in `ℓ^∞(𝓕)`, then for
 measurable `f, g ∈ 𝓕 ∩ L₂(P)` the law of `z ↦ z(f) − z(g)` under `ν` is `N(0, Var_P(f − g))`. -/
 theorem map_sub_eq_gaussianReal_of_weakConv {𝓕 : Set (𝒳 → ℝ)}
-    (hB : IsPointwiseCentredBounded P 𝓕) {ν : Measure (LInf 𝓕)} [IsProbabilityMeasure ν]
+    (hB : IsPointwiseCenteredBounded P 𝓕) {ν : Measure (LInf 𝓕)} [IsProbabilityMeasure ν]
     (hw : WeakConv (fun _ : ℕ => canonLaw P)
       (fun n ω => empProcLInfOf P hB (fun i : Fin n => canonSample i ω)) atTop ν)
     {f g : 𝓕} (hfm : Measurable (f : 𝒳 → ℝ)) (hgm : Measurable (g : 𝒳 → ℝ))
@@ -531,7 +531,7 @@ theorem map_sub_eq_gaussianReal_of_weakConv {𝓕 : Set (𝒳 → ℝ)}
 
 /-- Under a Donsker limit `ν`, the truncated `L₁` semimetric of `ν` is `Ψ(Var_P(f − g))`. -/
 theorem truncDist_eq_gaussTrunc_of_weakConv {𝓕 : Set (𝒳 → ℝ)}
-    (hB : IsPointwiseCentredBounded P 𝓕) {ν : Measure (LInf 𝓕)} [IsProbabilityMeasure ν]
+    (hB : IsPointwiseCenteredBounded P 𝓕) {ν : Measure (LInf 𝓕)} [IsProbabilityMeasure ν]
     (hw : WeakConv (fun _ : ℕ => canonLaw P)
       (fun n ω => empProcLInfOf P hB (fun i : Fin n => canonSample i ω)) atTop ν)
     {f g : 𝓕} (hfm : Measurable (f : 𝒳 → ℝ)) (hgm : Measurable (g : 𝒳 → ℝ))

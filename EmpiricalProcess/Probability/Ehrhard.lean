@@ -72,13 +72,13 @@ applies to the sections and `γₙ(A_w) → P(A)` in probability
   implies every such reading.
 * **Generality and the Banach-space case.** Proved for the standard Gaussian measure on any
   finite-dimensional real inner product space, for every law `m + TZ` with `T` continuous linear
-  from a finite-dimensional space into any real normed space (non-centred allowed), for
+  from a finite-dimensional space into any real normed space (non-centered allowed), for
   `N(0, 1)^ℕ`, and for Gaussian series `X = ∑ⱼ Zⱼ hⱼ` almost surely in a real Banach space with
   any sequence `hⱼ` (completeness only). The book reduces a general Gaussian random element of a
   separable Banach space to the finite-dimensional case through its series representation (van
   der Vaart and van Zanten (2008), Section 4, cited in the proof of Proposition A.2.13). Here the
   results are stated for Gaussian series through the hypothesis `hX` of
-  `exists_measurableSet_subset_preimage_add`; the non-centred case `X = m + ∑ⱼ Zⱼ hⱼ` follows by
+  `exists_measurableSet_subset_preimage_add`; the non-centered case `X = m + ∑ⱼ Zⱼ hⱼ` follows by
   translation (`exists_measurableSet_subset_preimage_add_of_add`). The representation is proved
   in `GaussianSeriesRepresentation.lean`, and `GaussianBanachIsoperimetry.lean` derives the
   proposition for every Gaussian measure on a separable Banach space
@@ -1188,7 +1188,7 @@ representation; here the representation is the hypothesis `hX`. That fact is pro
 `GaussianSeries.ae_tendsto_seriesVec_of_iIndepFun` and
 `GaussianSeries.map_seriesLimit_of_iIndepFun`, and
 `GaussianBanach.exists_measurableSet_subset_preimage_add_of_map_eq` is the resulting form without
-the hypothesis. For the non-centred case see `exists_measurableSet_subset_preimage_add_of_add`. -/
+the hypothesis. For the non-centered case see `exists_measurableSet_subset_preimage_add_of_add`. -/
 theorem exists_measurableSet_subset_preimage_add {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {Z : ℕ → Ω → ℝ} (hZm : ∀ j, Measurable (Z j))
     (hZ : ∀ j, P.map (Z j) = gaussianReal 0 1) (hind : iIndepFun Z P) (h : ℕ → V) {X : Ω → V}
@@ -1234,7 +1234,7 @@ theorem exists_measurableSet_subset_preimage_add {Ω : Type*} [MeasurableSpace �
 
 omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E]
   [BorelSpace E] in
-/-- **Proposition A.2.7 for a non-centred Gaussian series** (vdV&W (2023), p. 607). As
+/-- **Proposition A.2.7 for a non-centered Gaussian series** (vdV&W (2023), p. 607). As
 `exists_measurableSet_subset_preimage_add`, for `Y = m + ∑ⱼ Zⱼ hⱼ` almost surely with `m ∈ V`,
 by translation: `λ(A − m) + (1 − λ)(B − m) = λA + (1 − λ)B − m`. -/
 theorem exists_measurableSet_subset_preimage_add_of_add {Ω : Type*} [MeasurableSpace Ω]

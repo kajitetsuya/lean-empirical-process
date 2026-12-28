@@ -23,13 +23,13 @@ and asserts, for every `t > 0`, `P(‖𝔾ₙ‖_F > t) ≤ ((D t ∨ √V)/√V
 
 * `HasPolyBracketing`: condition (2.14.26), with the library's bracketing numbers (measurable,
   square-integrable endpoints, brackets of `L₂(P)` size `< ε`).
-* `exists_measure_tail_gt_printed_polyBracketing`, `not_forall_tail_le_printed_polyBracketing`:
+* `exists_measure_tail_gt_polyBracketing`, `not_polyBracketTailBound`:
   **the printed Theorem 2.14.28 is false under (2.14.26) for small `t`**, by the same example as
   under (2.14.25): the fair coin, one indicator, `n = 1`.
 * `TalagrandPolyBracketTailBound`: the power-`V` bound for `t ≥ √V` and `K ≥ 1` under
   (2.14.26), which is Talagrand (1994), Theorem 1.3 under its hypothesis (ii), as an explicit
   hypothesis.
-* `exists_measure_lt_iSup_abs_empProc_le_corrected_bracketing`: **Theorem 2.14.28 under
+* `exists_measure_lt_iSup_abs_empProc_le_max_bracketing`: **Theorem 2.14.28 under
   (2.14.26) in the corrected form, for every `t > 0`**, from `TalagrandPolyBracketTailBound`.
 * `hasPolyBracketing_smulClass`: non-vacuity. The class `{c g : 0 ≤ c ≤ 1}` for a measurable
   `g : 𝒳 → [0, 1]` (infinite for `g ≠ 0`) satisfies (2.14.26) with `K = 4`, `V = 1`;
@@ -123,7 +123,7 @@ private theorem isPointwiseSeparable_singletonB (P : Measure 𝒳) (f : 𝒳 →
 satisfy every hypothesis of the theorem with (2.14.26) (pointwise separable, measurable,
 `[0, 1]`-valued, polynomial `L₂(P)` bracketing numbers), but for `n = 1` and some `t > 0`,
 `((D t ∨ √V)/√V)^V e^{−2t²} < P(‖𝔾ₙ‖_F > t) = 1`. -/
-theorem exists_measure_tail_gt_printed_polyBracketing (K : ℝ) {V : ℝ} (hV : 0 < V) (D : ℝ) :
+theorem exists_measure_tail_gt_polyBracketing (K : ℝ) {V : ℝ} (hV : 0 < V) (D : ℝ) :
     ∃ (P : Measure Bool) (_ : IsProbabilityMeasure P) (f : Bool → ℝ) (t : ℝ),
       IsPointwiseSeparable P {f} {f} ∧ Measurable f ∧ (∀ x, 0 ≤ f x ∧ f x ≤ 1) ∧
       HasPolyBracketing P ({f} : Set (Bool → ℝ)) K V ∧ 0 < t ∧
@@ -153,8 +153,8 @@ universe u
 /-- The printed statement of **Theorem 2.14.28** (p. 346) under (2.14.26) for a given `K`: some
 constant `D` works for every `V ≥ 1`, every pointwise separable class of measurable
 `[0, 1]`-valued functions satisfying (2.14.26), every `n ≥ 1` and every `t > 0`. It is false
-(`not_forall_tail_le_printed_polyBracketing`). -/
-def PrintedPolyBracketTailBound (K : ℝ) : Prop :=
+(`not_polyBracketTailBound`). -/
+def PolyBracketTailBound (K : ℝ) : Prop :=
   ∃ D : ℝ, ∀ V : ℝ, 1 ≤ V → ∀ {𝒳 : Type u} [MeasurableSpace 𝒳] (P : Measure 𝒳)
     [IsProbabilityMeasure P] (F G : Set (𝒳 → ℝ)), IsPointwiseSeparable P F G →
     (∀ f ∈ F, Measurable f) → (∀ f ∈ F, ∀ x, 0 ≤ f x ∧ f x ≤ 1) →
@@ -164,11 +164,11 @@ def PrintedPolyBracketTailBound (K : ℝ) : Prop :=
 
 /-- **The printed Theorem 2.14.28 under (2.14.26) is false** for every `K` (already on `Bool`,
 with `V = 1`, `n = 1` and a single indicator). -/
-theorem not_forall_tail_le_printed_polyBracketing (K : ℝ) :
-    ¬ PrintedPolyBracketTailBound.{0} K := by
+theorem not_polyBracketTailBound (K : ℝ) :
+    ¬ PolyBracketTailBound.{0} K := by
   rintro ⟨D, hD⟩
   obtain ⟨P, hP, f, t, hsep, hfm, hf01, hbr, ht, hlt⟩ :=
-    exists_measure_tail_gt_printed_polyBracketing K one_pos D
+    exists_measure_tail_gt_polyBracketing K one_pos D
   have := hD 1 le_rfl P {f} {f} hsep (by simpa using hfm) (by simpa using hf01) hbr 1
     one_pos t ht
   exact (lt_irrefl _ (hlt.trans_le this))
@@ -207,10 +207,10 @@ the hypothesis), such that for every `V ≥ 1`, every pointwise separable class 
 `P(‖𝔾ₙ‖_F > t) ≤ (D (t ∨ √V)/√V)^V e^{−2t²}`.
 
 Deviation from the book: the printed factor is `(D t ∨ √V)/√V`, which makes the statement false
-for small `t` (`not_forall_tail_le_printed_polyBracketing`); the two factors agree for `t ≥ √V`
-and `D ≥ 1` (`polyTailBound_corrected_eq_printed`). The power `V` is not proved: it is the
+for small `t` (`not_polyBracketTailBound`); the two factors agree for `t ≥ √V`
+and `D ≥ 1` (`max_mul_div_eq_mul_max_div`). The power `V` is not proved: it is the
 hypothesis. -/
-theorem exists_measure_lt_iSup_abs_empProc_le_corrected_bracketing {K : ℝ} (hK : 1 ≤ K)
+theorem exists_measure_lt_iSup_abs_empProc_le_max_bracketing {K : ℝ} (hK : 1 ≤ K)
     (hT : TalagrandPolyBracketTailBound.{u} K) :
     ∃ D : ℝ, 0 < D ∧ ∀ V : ℝ, 1 ≤ V → ∀ {𝒳 : Type u} [MeasurableSpace 𝒳] (P : Measure 𝒳)
       [IsProbabilityMeasure P] (F G : Set (𝒳 → ℝ)), IsPointwiseSeparable P F G →
@@ -229,7 +229,7 @@ theorem exists_measure_lt_iSup_abs_empProc_le_corrected_bracketing {K : ℝ} (hK
     all_goals exact le_max_left _ _
   · refine (prob_le_one).trans ?_
     rw [← ENNReal.ofReal_one]
-    refine ENNReal.ofReal_le_ofReal (one_le_polyTailBound_corrected (le_max_right _ _) hV0 ?_)
+    refine ENNReal.ofReal_le_ofReal (one_le_polyTailBound_max (le_max_right _ _) hV0 ?_)
     have := Real.sq_sqrt hV0.le
     nlinarith
 
@@ -314,7 +314,7 @@ theorem hasPolyBracketing_smulClass (P : Measure 𝒳) [IsProbabilityMeasure P] 
     · rintro _ ⟨c, hc, rfl⟩
       exact ⟨0, hmono _ _ hc.1, hmono _ _ hc.2⟩
 
-/-- **Non-vacuity of `exists_measure_lt_iSup_abs_empProc_le_corrected_bracketing`**: apart from
+/-- **Non-vacuity of `exists_measure_lt_iSup_abs_empProc_le_max_bracketing`**: apart from
 the cited hypothesis, its hypotheses hold with `K = 4`, `V = 1`: for a probability measure `P` and a
 measurable `g : 𝒳 → [0, 1]`, the class `{c g : 0 ≤ c ≤ 1}` is pointwise separable, measurable,
 `[0, 1]`-valued and satisfies (2.14.26). The class is infinite for `g ≠ 0`
@@ -334,7 +334,7 @@ example (P : Measure 𝒳) [IsProbabilityMeasure P] {g : 𝒳 → ℝ} (hgm : Me
 
 /-- **A concrete infinite instance.** For the indicator `g = 1{true}` on `Bool` (non-constant
 under the fair coin), the class `{c g : 0 ≤ c ≤ 1}` is infinite, and it satisfies every
-non-cited hypothesis of `exists_measure_lt_iSup_abs_empProc_le_corrected_bracketing` under the
+non-cited hypothesis of `exists_measure_lt_iSup_abs_empProc_le_max_bracketing` under the
 fair coin, with `K = 4`, `V = 1`. -/
 theorem infinite_smulClass_indTrue :
     (smulClass indTrueB).Infinite ∧

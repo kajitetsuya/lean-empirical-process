@@ -29,7 +29,7 @@ is the statement that `‖X‖` has no atoms.
   derived from the general one (a symmetric `μ ≠ δ₀` is not a point mass,
   `ne_dirac_of_map_neg_eq_self`).
 * `measure_norm_eq_eq_zero_of_isTight`: the same for a tight law on `ℓ^∞(T)` (not separable)
-  whose finite-dimensional marginals are centred multivariate normal, for instance the law of a
+  whose finite-dimensional marginals are centered multivariate normal, for instance the law of a
   tight Brownian bridge. The law is carried by a separable closed subspace, on which it is
   Gaussian (Lemma 3.10.8 and the Hahn–Banach theorem) and symmetric.
 * `multivariateGaussian_map_neg`: `N(0, Σ)` on `ℝᵏ` is symmetric.
@@ -296,7 +296,7 @@ section LInf
 
 variable {T : Type*}
 
-/-- A tight law on `ℓ^∞(T)` with centred multivariate normal marginals is symmetric. -/
+/-- A tight law on `ℓ^∞(T)` with centered multivariate normal marginals is symmetric. -/
 theorem map_neg_eq_self_of_isTight {ν : Measure (LInf T)} [IsProbabilityMeasure ν]
     (ht : ∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf T), IsCompact K ∧ ENNReal.ofReal (1 - ε) ≤ ν K)
     (hmarg : ∀ k (c : Fin k → T), ∃ S : Matrix (Fin k) (Fin k) ℝ,
@@ -317,7 +317,7 @@ theorem map_neg_eq_self_of_isTight {ν : Measure (LInf T)} [IsProbabilityMeasure
 /-- **Corollary A.2.10 for tight Gaussian laws on `ℓ^∞(T)`** (van der Vaart and Wellner (2023),
 p. 610, continuity part; the strict increase is
 `GaussianConvexLevel.measure_norm_eq_eq_zero_and_strictMonoOn_of_isTight`): let `ν` be a
-tight law on `ℓ^∞(T)` whose finite-dimensional marginals are centred multivariate normal (for
+tight law on `ℓ^∞(T)` whose finite-dimensional marginals are centered multivariate normal (for
 instance the law of a tight Brownian bridge), and `ν ≠ δ₀`.
 Then `ν{‖z‖ = c} = 0` for every real `c`. The space `ℓ^∞(T)` need not be separable: `ν` is carried
 by the closed linear span `V` of a σ-compact set of full measure, which is separable; the
@@ -325,7 +325,7 @@ restriction of `ν` to `V` is Gaussian (Lemma 3.10.8, `isGaussian_map_of_isGauss
 the Hahn–Banach theorem) and symmetric, and `measure_norm_eq_eq_zero_of_isGaussian` applies.
 Non-vacuity: the Brownian bridge law `ν` of
 `EmpiricalProcess.tendsto_measure_norm_gt_linPath_singleton` satisfies all hypotheses (its
-marginals are centred normal by `map_add_absolutelyContinuous_of_weakConv_empProc`, and
+marginals are centered normal by `map_add_absolutelyContinuous_of_weakConv_empProc`, and
 `ν ≠ δ₀`). -/
 theorem measure_norm_eq_eq_zero_of_isTight {ν : Measure (LInf T)} [IsProbabilityMeasure ν]
     (ht : ∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf T), IsCompact K ∧ ENNReal.ofReal (1 - ε) ≤ ν K)

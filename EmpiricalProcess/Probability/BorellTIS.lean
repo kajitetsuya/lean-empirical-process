@@ -213,7 +213,7 @@ theorem exists_lipschitzWith_map_iSup_eq [Nonempty ι] {X : ι → Ω → ℝ}
 (vdV&W (2023), Proposition A.2.1, second inequality, p. 603, Maurey–Pisier constant): for a
 Gaussian process `(Xᵢ)` on a finite nonempty index set with `Var Xᵢ ≤ σ²`,
 `E exp(r (maxᵢ Xᵢ − E maxᵢ Xᵢ)) ≤ exp(π² r² σ² / 8)` for every real `r`. The process need not be
-centred. -/
+centered. -/
 theorem lintegral_exp_mul_iSup_sub_le_of_finite [Nonempty ι] {X : ι → Ω → ℝ}
     (hX : IsGaussianProcess X P) {σ : ℝ} (hσ : ∀ i, Var[X i; P] ≤ σ ^ 2) (r : ℝ) :
     ∫⁻ ω, ENNReal.ofReal (Real.exp (r * ((⨆ i, X i ω) - ∫ ω', ⨆ i, X i ω' ∂P))) ∂P
@@ -295,7 +295,7 @@ bounded above and whose supremum `supₜ Xₜ` is integrable. Then for every rea
 
 The proof follows the book: the finite case (`lintegral_exp_mul_iSup_sub_le_of_finite`) along
 an increasing sequence of finite subsets exhausting `T`, with monotone convergence for the means
-and Fatou's lemma for the moment generating functions. The process need not be centred. -/
+and Fatou's lemma for the moment generating functions. The process need not be centered. -/
 theorem lintegral_exp_mul_iSup_sub_le [Countable T] [Nonempty T] {X : T → Ω → ℝ}
     (hX : IsGaussianProcess X P) {σ : ℝ} (hσ : ∀ t, Var[X t; P] ≤ σ ^ 2)
     (hbdd : ∀ᵐ ω ∂P, BddAbove (range fun t => X t ω))
@@ -516,7 +516,7 @@ lemma ofReal_exp_lt_half {s u : ℝ} (hs : 0 < s)
         Real.exp_lt_exp.2 (neg_lt_neg hlog)
     _ = 1 / 2 := by rw [Real.exp_neg, Real.exp_log two_pos, one_div]
 
-/-- **A median is within `π s √(log 2 / 2)` of the mean** for a variable `Y` whose centred
+/-- **A median is within `π s √(log 2 / 2)` of the mean** for a variable `Y` whose centered
 version satisfies the two tail bounds of Borell's inequality with parameter `s > 0`. -/
 theorem abs_sub_integral_le_of_tails {s : ℝ} (hs : 0 < s)
     (hup : ∀ u : ℝ, 0 ≤ u →
@@ -786,7 +786,7 @@ Gaussian process on a countable nonempty index set whose sample paths are a.s. b
 the Maurey–Pisier constant: if `Var Xₜ ≤ σ²` for all `t`, then `E‖X‖ < ∞`
 (`integrable_iSup_abs_of_ae_bddAbove`) and for `u ≥ 0`,
 `P(|‖X‖ − E‖X‖| ≥ u) ≤ 2 exp(−2u²/(π²σ²))`, `‖X‖ = supₜ |Xₜ|`. The book has
-`2 exp(−u²/(2σ²))`, assumes a finite median and a centred process, and allows separable
+`2 exp(−u²/(2σ²))`, assumes a finite median and a centered process, and allows separable
 processes on uncountable index sets. -/
 theorem measure_le_abs_iSup_abs_sub_le_of_ae_bddAbove [Countable T] [Nonempty T]
     {X : T → Ω → ℝ} (hX : IsGaussianProcess X P) {σ : ℝ} (hσ : ∀ t, Var[X t; P] ≤ σ ^ 2)

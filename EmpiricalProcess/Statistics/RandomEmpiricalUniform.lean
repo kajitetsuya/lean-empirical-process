@@ -3,7 +3,7 @@ Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
 import EmpiricalProcess.Statistics.RandomEmpiricalMaximal
-import EmpiricalProcess.Maximal.UniformEntropyMore
+import EmpiricalProcess.Maximal.UniformEntropyVariance
 
 /-!
 # Random empirical processes: the uniform-entropy maximal-inequality steps
@@ -64,13 +64,13 @@ this file under uniform entropy, for classes that depend on `n`.
   `RandomEmpiricalCompositionSpikes` discharges those conditions without pointwise approximants.
 * **Entropy integral.** `uniformEntropyIntegral` uses packing numbers, `ψ₂⁻¹(m) = √log(1 + m)`
   and the supremum over empirical measures (see `EmpiricalProcess.Maximal.UniformEntropy`); it is
-  compared with the source's open external L2 covering integral in `SourceUniformEntropy`,
-  using safe doubled radii and the finitely discrete source supremum. The full source
-  supremum dominates that subfamily for nonempty classes or the same stated empty-class
-  convention. Source-shaped P-measurable variance, rate and composition statements follow.
-  The packing integrand is not bounded below by `1`; where the book uses `J(δ) ≥ δ`
-  (Theorem 3.13.8) the term `δ` is added explicitly or absorbed using an eligible unit-envelope
-  law in the source-shaped version.
+  compared with the source's open external L2 covering integral in
+  `Statistics.CoveringUniformEntropy`, using safe doubled radii and the finitely discrete source
+  supremum. The full source supremum dominates that subfamily for nonempty classes or the same
+  stated empty-class convention. Source-shaped P-measurable variance, rate and composition
+  statements follow. The packing integrand is not bounded below by `1`; where the book uses
+  `J(δ) ≥ δ` (Theorem 3.13.8) the term `δ` is added explicitly or absorbed using an eligible
+  unit-envelope law in the source-shaped version.
 * **Lindeberg condition** (p. 570): `‖Fₙ‖_{P,2} ≤ C` for all `n` (equivalent to `P Fₙ² = O(1)`
   for the asymptotic statements here) and the strict tail
   `P Fₙ² 1{Fₙ > ε √n} → 0`; the envelopes are nonnegative.
@@ -83,11 +83,11 @@ this file under uniform entropy, for classes that depend on `n`.
   the literal printed squared-risk premise at its printed entropy radius is not asserted
   to suffice. Actual difference-class control remains explicit in the P-measurable rate.
   The printed base subtraction does not follow from entropy of the original classes alone:
-  `BaseClassCounterexample.theorem_3_13_4_counterexample` and
-  `BaseClassCounterexample.theorem_3_13_5_counterexample` in `RandomEmpiricalBaseCounterexample`
-  refute the literal statements without base/difference control, the latter through the
-  bracketing branch. The literal rate statement is likewise refuted by
-  `BaseClassCounterexample.theorem_3_13_8_counterexample` in
+  `BaseClassCounterexample.exists_isDonsker_not_tendsto_sup_empProc` and
+  `BaseClassCounterexample.exists_entropy_not_tendsto_sup_empProc` in
+  `RandomEmpiricalBaseCounterexample` refute the literal statements without base/difference control,
+  the latter through the bracketing branch. The literal rate statement is likewise refuted by
+  `BaseClassCounterexample.exists_entropy_rate_not_tendsto_sup_empProc` in
   `RandomEmpiricalRateCounterexample`, with exact source bracketing entropy and rate balance.
   This is independent of the separate norm-versus-squared-risk discrepancy.
   The corrected P-measurable theorem
@@ -107,7 +107,7 @@ this file under uniform entropy, for classes that depend on `n`.
   measurable envelope, `tendsto_uniformEntropyIntegral_zero_of_ne_top` in
   `RandomEmpiricalFiniteEntropy` now derives this from finite library `J(1)`, keeping the
   supremum outside the integral. The general P-measurable composition theorem uses that
-  finite-entropy hypothesis directly. `SourceUniformEntropy` supplies the formal open
+  finite-entropy hypothesis directly. `Statistics.CoveringUniformEntropy` supplies the formal open
   external covering comparison and the source-shaped finite-entropy composition theorem,
   with the finitely discrete and empty-class conventions stated there.
 

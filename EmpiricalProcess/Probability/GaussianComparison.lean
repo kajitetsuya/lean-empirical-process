@@ -2,7 +2,7 @@
 Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
-import EmpiricalProcess.Literature.GaussianApprox
+import EmpiricalProcess.GaussianApproximation.Basic
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.MeasureTheory.Integral.Pi
@@ -17,9 +17,9 @@ import Mathlib.Analysis.Real.Pi.Bounds
 Finite-dimensional Gaussian tools from vdV&W (2023), Appendix A.2.1 (pp. 603–607), aimed at
 the Gaussianization step of Theorem 2.10.8 (Lemmas 2.10.16–2.10.18, pp. 286–287).
 
-A centred Gaussian vector is represented as `X = Aξ` with `A : Matrix ι κ ℝ` and `ξ` standard
+A centered Gaussian vector is represented as `X = Aξ` with `A : Matrix ι κ ℝ` and `ξ` standard
 normal on `ℝ^κ` (`gaussPi κ`, the product of `N(0,1)` laws); its covariance is `A Aᵀ` and
-`E(Xᵢ − Xⱼ)² = ∑ₖ (Aᵢₖ − Aⱼₖ)²` (`mul_transpose_increment`). Every centred Gaussian vector in
+`E(Xᵢ − Xⱼ)² = ∑ₖ (Aᵢₖ − Aⱼₖ)²` (`mul_transpose_increment`). Every centered Gaussian vector in
 `ℝ^ι` has this form (e.g. `A` a square root of the covariance), so nothing is lost; the
 statements for laws (`multivariateGaussian`) are not restated here.
 
@@ -73,7 +73,7 @@ statements for laws (`multivariateGaussian`) are not restated here.
 ## Not formalized
 
 * Proposition A.2.3 (the integrability of `exp(β ‖X‖²)` for some `β > 0`, for tight laws on
-  `ℓ^∞(T)` with centred Gaussian marginals, is
+  `ℓ^∞(T)` with centered Gaussian marginals, is
   `exists_lintegral_exp_mul_sq_norm_lt_top_of_isGaussian` in
   `EmpiricalProcess.Symmetrization.DonskerEnvelopeTail`), Proposition A.2.4.
 * Of the other assertions of Proposition A.2.5: continuity of sample paths. (For finite index
@@ -442,7 +442,7 @@ lemma integrable_mulVec_apply (M : Matrix ι κ ℝ) (i : ι) :
   exact integrable_finsetSum _ fun k _ => (integrable_coord k).const_mul _
 
 omit [Fintype ι] in
-/-- A linear image of a standard Gaussian vector is centred: `E (Mξ)ᵢ = 0`. -/
+/-- A linear image of a standard Gaussian vector is centered: `E (Mξ)ᵢ = 0`. -/
 lemma integral_mulVec_apply_eq_zero (M : Matrix ι κ ℝ) (i : ι) :
     ∫ x, (M *ᵥ x) i ∂gaussPi κ = 0 := by
   simp_rw [mulVec_apply_eq_sum]
@@ -470,7 +470,7 @@ lemma mul_transpose_rotation {A B : Matrix ι κ ℝ} (hAB : A * B.transpose = 0
 
 /-- **Gaussian interpolation (Kahane-type comparison) for independent representations.**
 Let `ξ ~ N(0, I)` on `ℝ^κ` and let `X = Aξ`, `Y = Bξ` with `A Bᵀ = 0` (so `X` and `Y` are
-independent centred Gaussian vectors with covariances `A Aᵀ` and `B Bᵀ`). If
+independent centered Gaussian vectors with covariances `A Aᵀ` and `B Bᵀ`). If
 `∑ᵢⱼ (B Bᵀ − A Aᵀ)ᵢⱼ ∂ᵢ∂ⱼF ≥ 0` everywhere, then `E F(X) ≤ E F(Y)`.
 
 The proof differentiates `θ ↦ E F(cos θ · X + sin θ · Y)` on `[0, π/2]` and applies Gaussian
@@ -591,7 +591,7 @@ lemma integral_comp_restrict_inr {g : (κ₂ → ℝ) → ℝ} (hg : Continuous 
   have mp := measurePreserving_restrict_inr (κ₁ := κ₁) (κ₂ := κ₂)
   rw [← mp.map_eq, integral_map mp.measurable.aemeasurable hg.aestronglyMeasurable]
 
-/-- **Gaussian comparison (Kahane-type inequality).** Let `X = Aξ` and `Y = Bη` be centred
+/-- **Gaussian comparison (Kahane-type inequality).** Let `X = Aξ` and `Y = Bη` be centered
 Gaussian vectors in `ℝ^ι` with covariance matrices `A Aᵀ` and `B Bᵀ` (`ξ`, `η` standard normal
 on `ℝ^κ₁`, `ℝ^κ₂`). If `F` has bounded first and second partial derivatives and
 `∑ᵢⱼ (B Bᵀ − A Aᵀ)ᵢⱼ ∂ᵢ∂ⱼF ≥ 0` everywhere, then `E F(X) ≤ E F(Y)`. The library's general
@@ -768,7 +768,7 @@ lemma integrable_vmax_abs_sub [NeZero p] (A : Matrix (Fin p) κ ℝ) (i₀ : Fin
 variable {κ₁ κ₂ : Type*} [Fintype κ₁] [Fintype κ₂]
 
 /-- **Sudakov–Fernique inequality** (vdV&W (2023), Proposition A.2.5, first assertion, p. 606,
-for a finite index set). Let `X = Aξ` and `Y = Bη` be centred Gaussian vectors indexed by
+for a finite index set). Let `X = Aξ` and `Y = Bη` be centered Gaussian vectors indexed by
 `Fin p` (`ξ`, `η` standard normal). If `E(Xᵢ − Xⱼ)² ≤ E(Yᵢ − Yⱼ)²` for all `i, j`, i.e.
 `∑ₖ (Aᵢₖ − Aⱼₖ)² ≤ ∑ₖ (Bᵢₖ − Bⱼₖ)²`, then `E maxᵢ Xᵢ ≤ E maxᵢ Yᵢ`.
 
@@ -966,7 +966,7 @@ lemma sum_one_apply_sq_le (N : ℕ) (i : Fin N) :
   simp [Matrix.one_apply]
 
 /-- **Sudakov's minoration, reduction step** (vdV&W (2023), proof of Proposition A.2.6, p. 607).
-If `X = Aξ` is a centred Gaussian vector indexed by `Fin (n+1)` with `E(Xᵢ − Xⱼ)² ≥ ε²` for
+If `X = Aξ` is a centered Gaussian vector indexed by `Fin (n+1)` with `E(Xᵢ − Xⱼ)² ≥ ε²` for
 `i ≠ j`, then `E maxᵢ Xᵢ ≥ (ε/√2) E maxᵢ Zᵢ` for `Z₀, …, Zₙ` i.i.d. `N(0,1)`. -/
 theorem sudakov_reduction {κ : Type*} [Fintype κ] (A : Matrix (Fin (n + 1)) κ ℝ) {ε : ℝ}
     (hε : 0 ≤ ε) (hsep : ∀ i j, i ≠ j → ε ^ 2 ≤ ∑ k, (A i k - A j k) ^ 2) :
@@ -1000,7 +1000,7 @@ theorem sudakov_minoration_of_le {κ : Type*} [Fintype κ] (A : Matrix (Fin (n +
     (sudakov_reduction A hε hsep)
 
 /-- **Sudakov's minoration** (vdV&W (2023), Proposition A.2.6, p. 607, finite form). Let
-`X = Aξ` be a centred Gaussian vector indexed by `N = n + 1` points that are `ε`-separated in
+`X = Aξ` be a centered Gaussian vector indexed by `N = n + 1` points that are `ε`-separated in
 the standard-deviation semimetric, `E(Xᵢ − Xⱼ)² ≥ ε²` for `i ≠ j`. If `n ≥ e √(2π)`, then
 `E maxᵢ Xᵢ ≥ ((1 − e⁻¹)/√2) · ε · √(log (n / (e √(2π))))`.
 
@@ -1048,7 +1048,7 @@ end Sudakov
 /-! ### Borell's inequality (stated here, proved in `GaussianConcentrationSharp`) -/
 
 /-- The finite-dimensional form of **Borell's inequality** (vdV&W (2023), Proposition A.2.1,
-second inequality, p. 603), stated as a hypothesis for later use: for a centred Gaussian vector
+second inequality, p. 603), stated as a hypothesis for later use: for a centered Gaussian vector
 `X = Aξ` indexed by `Fin (n+1)` with maximal variance `σ² ≥ maxᵢ ∑ₖ Aᵢₖ²`,
 `P(|maxᵢ Xᵢ − E maxᵢ Xᵢ| ≥ λ) ≤ 2 exp(−λ²/(2σ²))`. (The book states it for `‖X‖ = supₜ |Xₜ|`;
 the form for `maxᵢ Xᵢ` follows from the same Lemma A.2.2, which rests on the Gaussian

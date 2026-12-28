@@ -4,7 +4,7 @@ SPDX-License-Identifier: Apache-2.0
 -/
 import EmpiricalProcess.Statistics.ExchangeableBootstrapOuterAS
 import EmpiricalProcess.Statistics.ExchangeableBootstrapExamples
-import EmpiricalProcess.Bootstrap.DonskerBookMultiplier
+import EmpiricalProcess.Bootstrap.DonskerPoissonMultiplier
 import EmpiricalProcess.Donsker.GlivenkoCantelliMeasurable
 
 /-!
@@ -18,7 +18,7 @@ book's normalization. Page numbers are printed pages.
 
 Data `X₀, X₁, …` are i.i.d. with law `P`; multipliers `ξ₁, …, ξₙ` are i.i.d. with law `R` on
 `(ℝⁿ, Rⁿ)`, independent of the data. The multiplier process is the library's
-`multProcCentredLInf P hGi hG (fun i => (ξ i, X i ω)) = n^{-1/2} ∑ ξᵢ (δ_{Xᵢ} − P) ∈ ℓ^∞(𝓕)`.
+`multProcCenteredLInf P hGi hG (fun i => (ξ i, X i ω)) = n^{-1/2} ∑ ξᵢ (δ_{Xᵢ} − P) ∈ ℓ^∞(𝓕)`.
 `ProdCondWeakConvOuterAS` asks that `sup_{h ∈ BL₁} |E_ξ h(𝔾'ₙ) − ∫ h dν| → 0` outer almost surely
 (almost uniformly) and that `E_ξ h(𝔾'ₙ)* − E_ξ h(𝔾'ₙ)_* → 0` almost surely for every `h ∈ BL₁`,
 the stars being taken jointly in the data and the multipliers: the two assertions of (ii).
@@ -30,7 +30,7 @@ the isoperimetric inequality of Lemma 2.9.8. Here the theorem is reduced instead
 almost sure exchangeable bootstrap (Theorem 3.7.13, `prodCondWeakConvOuterAS_exchProc`) with the
 same i.i.d. weights (Example 3.7.12, `pi_exchangeableWeightConditions`):
 `𝔾'ₙ − Ĝₙ = (n^{-1/2} ∑ ξᵢ) (ℙₙ − P)` with `Ĝₙ = n^{-1/2} ∑ (ξᵢ − ξ̄) δ_{Xᵢ}`
-(`edist_multProcCentredLInf_exchProc_le`), `E|n^{-1/2} ∑ ξᵢ| ≤ 1 + E ξ²`, and
+(`edist_multProcCenteredLInf_exchProc_le`), `E|n^{-1/2} ∑ ξᵢ| ≤ 1 + E ξ²`, and
 `‖ℙₙ − P‖*_𝓕 → 0` almost surely (the Glivenko–Cantelli property, which a Donsker class with an
 integrable envelope has: `tendsto_measure_exists_lt_abs_empDev_of_donsker` and Lemma 2.4.6).
 The transfer of both clauses along such a perturbation is the general
@@ -40,14 +40,14 @@ The transfer of both clauses along such a perturbation is the general
 
 * `ProdCondWeakConvOuterAS.of_edist_le`: transfer along a perturbation
   `d(Y'ₙ, Yₙ) ≤ |Tₙ(w)| Δₙ(ω)` with `E|Tₙ|` bounded and measurable `Δₙ → 0` almost surely.
-* `prodCondWeakConvOuterAS_multProcCentredLInf`: **Theorem 2.9.7, (i) ⇒ (ii)**, limit given, a
+* `prodCondWeakConvOuterAS_multProcCenteredLInf`: **Theorem 2.9.7, (i) ⇒ (ii)**, limit given, a
   general multiplier variance `σ² = ∫ ξ² dR` (limit with the marginals of `σ 𝔾`), and the
   Glivenko–Cantelli majorant as a hypothesis.
-* `prodCondWeakConvOuterAS_multProcCentredLInf_of_donsker`: for Donsker classes in the library's
+* `prodCondWeakConvOuterAS_multProcCenteredLInf_of_donsker`: for Donsker classes in the library's
   form (finite `L₂(P)`-nets and asymptotic equicontinuity), general sample space.
-* `IsDonsker.prodCondWeakConvOuterAS_multProcCentredLInf`: for `P`-Donsker classes
+* `IsDonsker.prodCondWeakConvOuterAS_multProcCenteredLInf`: for `P`-Donsker classes
   (`IsDonsker`, p. 130) on the canonical space, with an envelope in `L₂(P)`.
-* `exists_prodCondWeakConvOuterAS_multProcCentredLInf_ratHalfLine`: non-vacuity.
+* `exists_prodCondWeakConvOuterAS_multProcCenteredLInf_ratHalfLine`: non-vacuity.
 * `ae_tendsto_multMeanLaw_of_integral_sq_eq_one`: Lemma 2.9.5 with `E ξ² = 1` (the general form
   is `ae_tendsto_multMeanLaw`).
 
@@ -61,7 +61,7 @@ The converse, (ii) ⇒ (i), and the equivalence are in
   means are bounded) the two agree, and the equivalence in the converse file is stated with
   `P‖f − Pf‖²_𝓕 < ∞` exactly.
 * The multipliers need mean zero and `‖ξ‖_{2,1} < ∞` only; their variance is general in
-  `prodCondWeakConvOuterAS_multProcCentredLInf`.
+  `prodCondWeakConvOuterAS_multProcCenteredLInf`.
 * The proof route is not the book's (see Method); Lemma 2.9.8 and Corollary 2.9.9 for general
   multipliers are not used here. They are formalized, for countable classes, in
   `EmpiricalProcess.Bootstrap.MultiplierIsoperimetry` and
@@ -296,12 +296,12 @@ theorem empProc_eq_sqrt_mul_empDev {Ω : Type*} (X : ℕ → Ω → 𝒳)
 `𝔾'ₙ = n^{-1/2} ∑ ξᵢ (δ_{xᵢ} − P)` and `Ĝₙ = n^{-1/2} ∑ (ξᵢ − ξ̄) δ_{xᵢ}`,
 `‖𝔾'ₙ − Ĝₙ‖_𝓕 = |n^{-1/2} ∑ ξᵢ| ‖ℙₙ − P‖_𝓕`; here bounded by `|n^{-1/2} ∑ ξᵢ| S` for any
 `S ≥ ‖ℙₙ − P‖_𝓕 = sup_f n^{-1/2} |𝔾ₙ f|`. -/
-theorem edist_multProcCentredLInf_exchProc_le (hGi : Integrable G P)
+theorem edist_multProcCenteredLInf_exchProc_le (hGi : Integrable G P)
     (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) {n : ℕ} (x : Fin n → 𝒳) (ξ : Fin n → ℝ) {S : ℝ≥0∞}
     (hS : ∀ f ∈ 𝓕, ENNReal.ofReal ((√(n : ℝ))⁻¹ * |empProc P f x|) ≤ S) :
-    edist (multProcCentredLInf P hGi hG (fun i => (ξ i, x i))) (exchProc hG x ξ) ≤
+    edist (multProcCenteredLInf P hGi hG (fun i => (ξ i, x i))) (exchProc hG x ξ) ≤
       ENNReal.ofReal |(√(n : ℝ))⁻¹ * ∑ i, ξ i| * S := by
-  have heq : multProcCentredLInf P hGi hG (fun i => (ξ i, x i)) - exchProc hG x ξ =
+  have heq : multProcCenteredLInf P hGi hG (fun i => (ξ i, x i)) - exchProc hG x ξ =
       ((n : ℝ)⁻¹ * ∑ i, ξ i) • empProcLInf P hGi hG x := by
     rw [show exchProc hG x ξ = multProcLInf hG (fun i => (ξ i - (n : ℝ)⁻¹ * ∑ j, ξ j, x i))
       from rfl, wildProc_eq hGi hG x ξ, sub_sub_cancel]
@@ -357,7 +357,7 @@ process `𝔾'ₙ = n^{-1/2} ∑ ξᵢ (δ_{Xᵢ} − P)` satisfies `ProdCondWea
 `ν` that has the Gaussian marginals of `σ 𝔾` (`σ² = ∫ ξ² dR`, `hνm`) and `L₂(P)`-uniformly
 continuous paths (`hνc`). Proved by comparison with the exchangeable bootstrap at the same
 weights (see the module docstring). -/
-theorem prodCondWeakConvOuterAS_multProcCentredLInf (hX : ∀ i, Measurable (X i))
+theorem prodCondWeakConvOuterAS_multProcCenteredLInf (hX : ∀ i, Measurable (X i))
     (hind : iIndepFun X μ) (hid : ∀ i, IdentDistrib (X i) (X 0) μ μ) {P : Measure 𝒳}
     [IsProbabilityMeasure P] (hP : μ.map (X 0) = P) {𝓕 : Set (𝒳 → ℝ)}
     (hpm : IsPointwiseMeasurable 𝓕) {G : 𝒳 → ℝ} (hG2 : MemLp G 2 P)
@@ -377,7 +377,7 @@ theorem prodCondWeakConvOuterAS_multProcCentredLInf (hX : ∀ i, Measurable (X i
     (hνc : ∀ᵐ z ∂ν, ∀ ε : ℝ, 0 < ε → ∃ δ : ℝ, 0 < δ ∧ ∀ s t : 𝓕,
       eLpNorm ((s : 𝒳 → ℝ) - (t : 𝒳 → ℝ)) 2 P < ENNReal.ofReal δ → |z s - z t| ≤ ε) :
     ProdCondWeakConvOuterAS μ (fun n => Measure.pi fun _ : Fin n => R)
-      (fun n ω ξ => multProcCentredLInf P (hG2.integrable one_le_two) hG
+      (fun n ω ξ => multProcCenteredLInf P (hG2.integrable one_le_two) hG
         (fun i : Fin n => (ξ i, X i ω))) atTop ν := by
   obtain ⟨hQ, hL2, hlay, hmax, hW2⟩ := pi_exchangeableWeightConditions R hL
   have hτ : ∫ x, x ^ 2 ∂R - (∫ x, x ∂R) ^ 2 = ∫ x, x ^ 2 ∂R := by rw [hR0]; ring
@@ -387,11 +387,11 @@ theorem prodCondWeakConvOuterAS_multProcCentredLInf (hX : ∀ i, Measurable (X i
   obtain ⟨Δ, hΔm, hΔle, hΔ⟩ := hGC
   have h2 : MemLp id 2 R := memLp_id_two_of_lorentzNorm_ne_top R hL
   refine hex.of_edist_le (fun n ω => (continuous_exchProc hG _).measurable)
-    (fun n ω => (continuous_multProcCentredLInf_weights _ hG _).measurable)
+    (fun n ω => (continuous_multProcCenteredLInf_weights _ hG _).measurable)
     (T := fun n ξ => (√(n : ℝ))⁻¹ * ∑ i, ξ i) (fun n => by fun_prop)
     (C := 1 + ENNReal.ofReal (∫ x, x ^ 2 ∂R)) (by simp)
     (fun n => lintegral_ofReal_abs_inv_sqrt_sum_le R h2 hR0 n) hΔm hΔ fun n ω ξ => ?_
-  refine edist_multProcCentredLInf_exchProc_le _ hG _ ξ fun f hf => (le_trans ?_ (hΔle n ω))
+  refine edist_multProcCenteredLInf_exchProc_le _ hG _ ξ fun f hf => (le_trans ?_ (hΔle n ω))
   refine le_trans ?_ (le_iSup₂_of_le (f := fun f (_ : f ∈ 𝓕) =>
     ENNReal.ofReal |empDev P X n f ω|) f hf le_rfl)
   refine ENNReal.ofReal_le_ofReal ?_
@@ -441,7 +441,7 @@ with an envelope `G ∈ L₂(P)`, finite `L₂(P)`-nets (`hnet`) and asymptotica
 `ν`, a measurable majorant of `‖ℙₙ − P‖_𝓕` tending to zero almost surely (`hGC`), and i.i.d.
 multipliers of mean zero, variance one and `‖ξ‖_{2,1} < ∞`, the multiplier process satisfies
 `ProdCondWeakConvOuterAS` with limit `ν`. -/
-theorem prodCondWeakConvOuterAS_multProcCentredLInf_of_donsker (hX : ∀ i, Measurable (X i))
+theorem prodCondWeakConvOuterAS_multProcCenteredLInf_of_donsker (hX : ∀ i, Measurable (X i))
     (hind : iIndepFun X μ) (hid : ∀ i, IdentDistrib (X i) (X 0) μ μ) {P : Measure 𝒳}
     [IsProbabilityMeasure P] (hP : μ.map (X 0) = P) {𝓕 : Set (𝒳 → ℝ)}
     (hpm : IsPointwiseMeasurable 𝓕) {G : 𝒳 → ℝ} (hG2 : MemLp G 2 P)
@@ -460,7 +460,7 @@ theorem prodCondWeakConvOuterAS_multProcCentredLInf_of_donsker (hX : ∀ i, Meas
     (R : Measure ℝ) [IsProbabilityMeasure R] (hR0 : ∫ x, x ∂R = 0)
     (hR1 : ∫ x, x ^ 2 ∂R = 1) (hL : lorentzNorm R 2 ≠ ∞) :
     ProdCondWeakConvOuterAS μ (fun n => Measure.pi fun _ : Fin n => R)
-      (fun n ω ξ => multProcCentredLInf P (hG2.integrable one_le_two) hG
+      (fun n ω ξ => multProcCenteredLInf P (hG2.integrable one_le_two) hG
         (fun i : Fin n => (ξ i, X i ω))) atTop ν := by
   subst hP
   have hGi := hG2.integrable one_le_two
@@ -479,7 +479,7 @@ theorem prodCondWeakConvOuterAS_multProcCentredLInf_of_donsker (hX : ∀ i, Meas
       ((∫ x, x ^ 2 ∂R) • empiricalCovMatrix μ X fun j => (φ j : 𝒳 → ℝ)) := fun k φ => by
     rw [hR1, one_smul]
     exact map_coordVec_eq_multivariateGaussian_of_weakConv hX hind hid hpm.1 hGi hG hf2 hw φ
-  exact prodCondWeakConvOuterAS_multProcCentredLInf hX hind hid rfl hpm hG2 hG hnet hrad hGC R
+  exact prodCondWeakConvOuterAS_multProcCenteredLInf hX hind hid rfl hpm hG2 hG hnet hrad hGC R
     hR0 hL hνm (ae_uniformContinuous_empProcLInf_limit hGi hG hf2 haec hw)
 
 end Main
@@ -500,19 +500,19 @@ multiplier process `𝔾'ₙ = n^{-1/2} ∑ ξᵢ (δ_{Xᵢ} − P)` satisfies
 for every `h ∈ BL₁` (`ProdCondWeakConvOuterAS`). Deviations: pointwise measurability and an
 `L₂(P)` envelope of `𝓕` in place of the book's `P*‖f − Pf‖²_𝓕 < ∞` (equivalent when the means
 are bounded; the equivalence with the book's condition is
-`isDonsker_and_lintegral_centredSup_sq_iff_exists_prodCondWeakConvOuterAS`). The
+`isDonsker_and_lintegral_centeredSup_sq_iff_exists_prodCondWeakConvOuterAS`). The
 Glivenko–Cantelli property used in the proof is derived from the Donsker property and the
 envelope. -/
-theorem IsDonsker.prodCondWeakConvOuterAS_multProcCentredLInf (hD : IsDonsker P 𝓕)
+theorem IsDonsker.prodCondWeakConvOuterAS_multProcCenteredLInf (hD : IsDonsker P 𝓕)
     (hpm : IsPointwiseMeasurable 𝓕) {H : 𝒳 → ℝ} (hH2 : MemLp H 2 P)
-    (hH : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ H z) (hB : IsPointwiseCentredBounded P 𝓕)
+    (hH : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ H z) (hB : IsPointwiseCenteredBounded P 𝓕)
     {ν : Measure (LInf 𝓕)} [IsProbabilityMeasure ν]
     (hw : WeakConv (fun _ : ℕ => canonLaw P)
       (fun n ω => empProcLInfOf P hB (fun i : Fin n => canonSample i ω)) atTop ν)
     (R : Measure ℝ) [IsProbabilityMeasure R] (hR0 : ∫ x, x ∂R = 0)
     (hR1 : ∫ x, x ^ 2 ∂R = 1) (hL : lorentzNorm R 2 ≠ ∞) :
     ProdCondWeakConvOuterAS (canonLaw P) (fun n => Measure.pi fun _ : Fin n => R)
-      (fun n ω ξ => multProcCentredLInf P (hH2.integrable one_le_two) hH
+      (fun n ω ξ => multProcCenteredLInf P (hH2.integrable one_le_two) hH
         (fun i : Fin n => (ξ i, canonSample i ω))) atTop ν := by
   have hHi := hH2.integrable one_le_two
   have hf2 : ∀ f ∈ 𝓕, MemLp f 2 P := fun f hf => hD.memLp_two hf (hpm.1 f hf)
@@ -523,7 +523,7 @@ theorem IsDonsker.prodCondWeakConvOuterAS_multProcCentredLInf (hD : IsDonsker P 
     tendsto_measure_exists_lt_abs_empDev_of_donsker measurable_canonSample
       (iIndepFun_canonSample P) (identDistrib_canonSample P) (map_canonSample P 0) hpm.1 hHi hH
       hf2 hnet haec hx⟩
-  exact prodCondWeakConvOuterAS_multProcCentredLInf_of_donsker measurable_canonSample
+  exact prodCondWeakConvOuterAS_multProcCenteredLInf_of_donsker measurable_canonSample
     (iIndepFun_canonSample P) (identDistrib_canonSample P) (map_canonSample P 0) hpm hH2 hH hnet
     haec hw (hW.isGlivenkoCantelli_of_integrable hHi hH).2 R hR0 hR1 hL
 
@@ -538,16 +538,16 @@ half-line indicators `{1_{[q, ∞)} : q ∈ ℚ}` form a pointwise measurable `P
 the envelope `1 ∈ L₂(P)`, and with Rademacher multipliers (mean `0`, variance `1`,
 `‖ξ‖_{2,1} = 1`) the multiplier process satisfies `ProdCondWeakConvOuterAS` with limit the law
 `ν` of the `P`-Brownian bridge. -/
-theorem exists_prodCondWeakConvOuterAS_multProcCentredLInf_ratHalfLine (P : Measure ℝ)
+theorem exists_prodCondWeakConvOuterAS_multProcCenteredLInf_ratHalfLine (P : Measure ℝ)
     [IsProbabilityMeasure P] :
-    ∃ hB : IsPointwiseCentredBounded P ratHalfLineClass,
+    ∃ hB : IsPointwiseCenteredBounded P ratHalfLineClass,
       ∃ ν : Measure (LInf ratHalfLineClass), IsProbabilityMeasure ν ∧
       (∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf ratHalfLineClass), IsCompact K ∧
         ENNReal.ofReal (1 - ε) ≤ ν K) ∧
       WeakConv (fun _ : ℕ => canonLaw P)
         (fun n ω => empProcLInfOf P hB (fun i : Fin n => canonSample i ω)) atTop ν ∧
       ProdCondWeakConvOuterAS (canonLaw P) (fun n => Measure.pi fun _ : Fin n => radLaw)
-        (fun n ω ξ => multProcCentredLInf P ((memLp_const (1 : ℝ)).integrable one_le_two)
+        (fun n ω ξ => multProcCenteredLInf P ((memLp_const (1 : ℝ)).integrable one_le_two)
           ratHalfLineClass_le_one (fun i : Fin n => (ξ i, canonSample i ω))) atTop ν := by
   have hm : ∀ f ∈ ratHalfLineClass, Measurable f := by
     rintro _ ⟨q, rfl⟩
@@ -564,7 +564,7 @@ theorem exists_prodCondWeakConvOuterAS_multProcCentredLInf_ratHalfLine (P : Meas
     refine ne_top_of_le_ne_top ENNReal.ofReal_ne_top (lorentzNorm_le_of_ae_abs_le (c := 1) ?_)
     filter_upwards [radLaw_abs_eq_one] with x hx
     exact hx.le
-  exact ⟨hB, ν, hν, htight, hw, hD.prodCondWeakConvOuterAS_multProcCentredLInf hpm
+  exact ⟨hB, ν, hν, htight, hw, hD.prodCondWeakConvOuterAS_multProcCenteredLInf hpm
     (memLp_const 1) ratHalfLineClass_le_one hB hw radLaw integral_radLaw integral_sq_radLaw hL⟩
 
 end Examples

@@ -68,7 +68,7 @@ Theorem 2.10.22 with Example 2.10.25 (pp. 290–291), the entropy of products `�
 * **Book error in Example 2.10.25** (p. 291). The book takes `L = (G, F)` with orders
   `α = (1, 1)`, which does not satisfy (2.10.21): with `F = G = 1`, `f = g = 1` and
   `f' = g' = 1 − a`, the left side is `(2a − a²)² ≈ 4a²` and the right side is `2a²`
-  (`not_holderLipschitz_mul_book_constants`, at `a = 1/2`). The correct choice is
+  (`not_holderLipschitz_mul_crossed_constants`, at `a = 1/2`). The correct choice is
   `L = (√2 G, √2 F)` (`enorm_mul_sub_mul_rpow_two_le`), used here; the conclusion of the
   example is unaffected.
 -/
@@ -477,7 +477,7 @@ not empirical measures when `Q` is; the bound transfers to the library's suprema
 empirical measures through their equality with the suprema over finitely discrete measures
 (`EmpiricalProcess.Donsker.UniformEntropyDiscrete`). The weights are `2G²`
 and `2F²`, i.e. `L = (√2 G, √2 F)` in (2.10.21); the book's `L = (G, F)` is too small
-(`not_holderLipschitz_mul_book_constants`). -/
+(`not_holderLipschitz_mul_crossed_constants`). -/
 theorem lpPackingNumber_image2_mul_le (Q : Measure 𝒳) {𝓕 𝓖 : Set (𝒳 → ℝ)}
     (h𝓕m : ∀ f ∈ 𝓕, Measurable f) (h𝓖m : ∀ g ∈ 𝓖, Measurable g) {F G : 𝒳 → ℝ}
     (hFm : Measurable F) (hGm : Measurable G) (hF : ∀ f ∈ 𝓕, ∀ x, |f x| ≤ F x)
@@ -529,7 +529,7 @@ theorem lpPackingNumber_image2_mul_le (Q : Measure 𝒳) {𝓕 𝓖 : Set (𝒳 
 `F = G = 1`, `L = (G, F)` and orders `(1, 1)`, the condition
 `|φ(f, g) − φ(f', g')|² ≤ G² |f − f'|² + F² |g − g'|²` fails at `f = g = 1`,
 `f' = g' = 1/2`: the left side is `9/16`, the right side `1/2`. -/
-theorem not_holderLipschitz_mul_book_constants :
+theorem not_holderLipschitz_mul_crossed_constants :
     ¬ ((1 : ℝ) * 1 - (1 / 2) * (1 / 2)) ^ 2 ≤
       (1 : ℝ) ^ 2 * (1 - 1 / 2) ^ 2 + (1 : ℝ) ^ 2 * (1 - 1 / 2) ^ 2 := by
   norm_num

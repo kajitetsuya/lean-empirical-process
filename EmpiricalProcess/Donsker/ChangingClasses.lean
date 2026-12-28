@@ -574,7 +574,7 @@ theorem sum_integral_cov_changingClassArray (P : Measure 𝒳) (f : ℕ → T �
   rw [mul_inv_cancel₀ (by exact_mod_cast hn.ne'), one_mul]
 
 omit [PseudoMetricSpace T] in
-/-- The empirical process `𝔾ₙ f_{n,t}` is the centred sum of the i.i.d. array. -/
+/-- The empirical process `𝔾ₙ f_{n,t}` is the centered sum of the i.i.d. array. -/
 theorem sum_changingClassArray_sub (P : Measure 𝒳) (f : ℕ → T → 𝒳 → ℝ) (n : ℕ)
     (x : Fin n → 𝒳) (t : T) :
     ∑ i, (changingClassArray f n i (x i) t - ∫ y, changingClassArray f n i y t ∂P) =
@@ -676,7 +676,7 @@ under a uniform entropy condition). Under the hypotheses of
 `asymptoticallyEquicontinuous_changingClasses_of_uniformEntropy`, if `(T, ρ)` is totally bounded
 and the covariance functions `P f_{n,s} f_{n,t} − P f_{n,s} P f_{n,t}` converge pointwise to `K`,
 then `𝔾ₙ f_{n,t}` converges weakly in `ℓ^∞(T)` to a tight Borel law whose marginals are the
-centred Gaussian laws `N(0, (K(tⱼ, tₗ))ⱼₗ)`, and almost all of its paths are uniformly
+centered Gaussian laws `N(0, (K(tⱼ, tₗ))ⱼₗ)`, and almost all of its paths are uniformly
 `ρ`-continuous.
 
 **Hypotheses compared with the book.** (2.11.23) as in the book, with `P*` replaced by `P` for the

@@ -52,7 +52,7 @@ deviations listed below.
   bound is explicit, `h` and the net scale `r` are chosen small at the end.
 * The proof route for `E θₙ² → 0` differs from the book's. The book applies Proposition A.1.5 to
   the symmetrized sum `∑ εᵢ aᵢ²` and then desymmetrizes with Lemma 2.3.6. Here the mean-zero form
-  of Proposition A.1.5 is applied to the centred sum `∑ (aᵢ² − E aᵢ²)` directly, and its quantile
+  of Proposition A.1.5 is applied to the centered sum `∑ (aᵢ² − E aᵢ²)` directly, and its quantile
   is bounded by Chebyshev's inequality and the symmetrization in probability, Lemma 2.3.7,
   followed by the conditional net bound.
 * `E G_{ni}² < ∞` is assumed for every `n` (hypothesis `hG2`, inherited from
@@ -726,7 +726,7 @@ packing number of `(T, dₙ)` at scale `r/2` exceeds `M` with probability at mos
 
 The proof route differs from the book's, which applies Proposition A.1.5 to the symmetrized sum
 `∑ εᵢ aᵢ²` and then desymmetrizes with Lemma 2.3.6. Here the mean-zero Proposition A.1.5 is
-applied to the centred squared increments (`lintegral_indepCenteredSup_closePairSq_le`), and its
+applied to the centered squared increments (`lintegral_indepCenteredSup_closePairSq_le`), and its
 quantile is bounded through Chebyshev's inequality (`half_le_measure_abs_sum_sub_le`), the
 symmetrization Lemma 2.3.7 (`measure_indepCenteredSup_lt_le`) and the conditional net bound
 (`measure_indepSignedSup_closePairSq_lt_le`). The book then solves `c ≤ ζ + ζ √c`; here the bound

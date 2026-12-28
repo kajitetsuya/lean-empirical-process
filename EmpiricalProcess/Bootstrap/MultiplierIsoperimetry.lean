@@ -3,7 +3,7 @@ Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
 import EmpiricalProcess.Probability.ProductIsoperimetry
-import EmpiricalProcess.Bootstrap.DonskerBookLevy
+import EmpiricalProcess.Bootstrap.DonskerFiniteEnvelopeLevy
 import Mathlib.MeasureTheory.Integral.Pi
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.Probability.Distributions.Gaussian.Real

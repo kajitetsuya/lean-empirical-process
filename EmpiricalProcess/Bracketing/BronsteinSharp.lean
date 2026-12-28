@@ -37,7 +37,7 @@ proved for every `n ≥ 2` in `Bracketing/BronsteinDistance.lean`
   `log N_[](η) ≲ η^{−(n − 1)p/2}`.
 
 The consequences for convex functions (Corollary 2.7.15 of the book without the logarithm) are
-in `Literature/ConvexRegressionSharp.lean`.
+in `ConvexRegression/BronsteinSharp.lean`.
 
 ## The hypothesis
 

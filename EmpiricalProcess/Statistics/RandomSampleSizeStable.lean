@@ -473,7 +473,7 @@ theorem tendsto_setIntegral_of_tendsto_dist {E : Type*} [PseudoMetricSpace E]
 variable {𝒳 : Type*} [m𝒳 : MeasurableSpace 𝒳] {X : ℕ → Ω → 𝒳}
 
 omit mΩ in
-/-- Vectors of normalized centred sums over index sets `I_j` are measurable for any σ-field
+/-- Vectors of normalized centered sums over index sets `I_j` are measurable for any σ-field
 making the `Xᵢ`, `i ∈ ⋃ⱼ I_j`, measurable. -/
 theorem measurable_toLp_mul_sum {m : MeasurableSpace Ω} {k : ℕ} (I : Fin k → Finset ℕ)
     (hXm : ∀ j, ∀ i ∈ I j, Measurable[m] (X i)) (φ : Fin k → 𝒳 → ℝ)
@@ -734,7 +734,7 @@ noncomputable def seqEmpProcLInfM (P : Measure 𝒳) {G : 𝒳 → ℝ} (hGi : I
       show ‖seqEmpProc P n x p.1 p.2‖ ≤ _
       rw [Real.norm_eq_abs, seqEmpProc, abs_mul,
         abs_of_nonneg (inv_nonneg.2 (Real.sqrt_nonneg _))]
-      exact mul_le_mul_of_nonneg_left (abs_centredPartialSum_le hGi (hG p.2 p.2.2) x
+      exact mul_le_mul_of_nonneg_left (abs_centeredPartialSum_le hGi (hG p.2 p.2.2) x
         (natFloor_mul_le_mul p.1.2.2)) (inv_nonneg.2 (Real.sqrt_nonneg _))⟩⟩
 
 /-- **Rescaling time** from `[0, 1]` to `[0, M]`: `(R_M z)(s, f) = √M z(s/M, f)`. It maps the
@@ -790,7 +790,7 @@ theorem seqEmpProcLInfM_zero (P : Measure 𝒳) {G : 𝒳 → ℝ} (hGi : Integr
   ext p
   show seqEmpProc P n x p.1 p.2 = √((0 : ℕ) : ℝ) * _
   have hp : (p.1 : ℝ) = 0 := le_antisymm (by exact_mod_cast p.1.2.2) p.1.2.1
-  simp [seqEmpProc, hp, centredPartialSum]
+  simp [seqEmpProc, hp, centeredPartialSum]
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {X : ℕ → Ω → 𝒳} {P : Measure 𝒳} [IsProbabilityMeasure P]

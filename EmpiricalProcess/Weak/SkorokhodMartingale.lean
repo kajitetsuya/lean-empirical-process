@@ -3,8 +3,8 @@ Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
 import EmpiricalProcess.Weak.SkorokhodLenglart
-import EmpiricalProcess.Weak.SkorokhodHalfLineStoppingBook
-import EmpiricalProcess.Weak.BallHilbertMore
+import EmpiricalProcess.Weak.SkorokhodHalfLineStoppingTightness
+import EmpiricalProcess.Weak.BallHilbertCriteria
 
 /-!
 # Theorem 1.14.27: tightness of martingales through the predictable quadratic variation

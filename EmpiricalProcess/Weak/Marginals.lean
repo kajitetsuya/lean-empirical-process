@@ -66,7 +66,7 @@ variable {𝒳 : Type*} [MeasurableSpace 𝒳] {Ω : Type*} [MeasurableSpace Ω]
 
 /-- **The bracketing Donsker theorem** (Theorem 2.5.6, p. 194) with the envelope obtained from
 the bracketing condition: there is a square-integrable envelope `G` for which `𝔾ₙ` converges
-weakly in `ℓ^∞(𝓕)` to a tight Borel probability measure with centred normal marginals of
+weakly in `ℓ^∞(𝓕)` to a tight Borel probability measure with centered normal marginals of
 covariance `cov(f(X₀), g(X₀))`. The class is assumed nonempty (the empty class is trivially
 Donsker). (The law of the limit does not depend on the envelope, which
 only certifies that the sample paths are bounded.) -/

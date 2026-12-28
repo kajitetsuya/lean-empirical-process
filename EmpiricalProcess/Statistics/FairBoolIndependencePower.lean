@@ -2,7 +2,7 @@
 Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
-import EmpiricalProcess.Statistics.FairBoolIndependenceOriginal
+import EmpiricalProcess.Statistics.FairBoolIndependenceProcess
 import EmpiricalProcess.Statistics.LANDQM
 
 /-!
@@ -57,14 +57,14 @@ theorem limitingCritical_properties {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1) :
 /-- Almost-sure convergence of the ACTUAL native bootstrap critical
 values to the pinned Gaussian critical value, for every alpha in (0,1)
 (Theorem 3.9.3 and its critical-value consequence, pp. 515–516). -/
-theorem ae_tendsto_native_critical {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1) :
+theorem ae_tendsto_indepBootCritVal {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1) :
     ∀ᵐ z ∂canonLaw nullLaw,
       Tendsto (fun n => indepBootCritVal bootstrapProcess α n z) atTop
         (𝓝 (limitingCritical α)) :=
   ae_tendsto_indepBootCritVal_of_isTight gaussianLaw_compact gaussian_marginal_form
-    ae_weakConv_actual_bootstrap hα0 hα1
+    ae_weakConv_bootstrap hα0 hα1
 
-private theorem native_critical_measurable {α : ℝ} (hα1 : α < 1) (n : ℕ) :
+private theorem measurable_indepBootCritVal {α : ℝ} (hα1 : α < 1) (n : ℕ) :
     AEStronglyMeasurable (indepBootCritVal bootstrapProcess α n) (canonLaw nullLaw) := by
   have he : indepBootCritVal bootstrapProcess α n =
       fun z => criticalValue α n (seqTake n z) :=
@@ -87,7 +87,7 @@ theorem tendsto_critical_probability {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1) 
     Measurable.of_eval fun _ => measurable_pi_apply _
   have hmeas := tendstoInMeasure_iff_dist.1
     (tendstoInMeasure_of_tendsto_ae (g := fun _ => limitingCritical α)
-      (native_critical_measurable hα1) (ae_tendsto_native_critical hα0 hα1))
+      (measurable_indepBootCritVal hα1) (ae_tendsto_indepBootCritVal hα0 hα1))
   have hn : ∀ ε : ℝ, 0 < ε → Tendsto (fun n => (Measure.pi fun _ : Fin n => nullLaw)
       {y | ε < |criticalValue α n y - limitingCritical α|}) atTop (𝓝 0) := by
     intro ε hε
@@ -165,7 +165,7 @@ theorem bootstrap_local_power {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1) :
         {y | criticalValue α n y < statistic y}) atTop
           (𝓝 (gaussianReal (1 / 4) (1 / 16 : ℝ).toNNReal
             {x : ℝ | limitingCritical α < |x|})) := by
-  obtain ⟨hC, hA, hB⟩ := donsker_original_classes
+  obtain ⟨hC, hA, hB⟩ := isDonsker_centeredProdClass_and_lifts
   let hBC := hC.fst
   let hBA := hA.fst
   let hBB := hB.fst
@@ -199,23 +199,23 @@ theorem bootstrap_local_power {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1) :
     (hlimits (limitingCritical α)).2.2.2 (criticalValue α) hcritical
   let : IsProbabilityMeasure ν := hν
   let ρ : Measure (LInf (indicatorClass × indicatorClass)) :=
-    ν.map (lInfPrecomp (centredProdIndex (fairLaw.prod fairLaw) indicatorClass indicatorClass))
-  have hc : Continuous reindexOriginal := continuous_lInfPrecomp _
-  have he : ρ.map reindexOriginal = gaussianLaw :=
-    @original_limit_reindex_eq_gaussianLaw hBC ν hν hnull
+    ν.map (lInfPrecomp (centeredProdIndex (fairLaw.prod fairLaw) indicatorClass indicatorClass))
+  have hc : Continuous reindexProcess := continuous_lInfPrecomp _
+  have he : ρ.map reindexProcess = gaussianLaw :=
+    @limit_map_reindex_eq_gaussianLaw hBC ν hν hnull
   have hnorm : ρ.map (fun z => ‖z‖) = gaussianLaw.map (‖·‖) := by
     rw [← he, Measure.map_map continuous_norm.measurable hc.measurable]
     apply Measure.map_congr
-    exact Eventually.of_forall fun z => (norm_reindexOriginal z).symm
+    exact Eventually.of_forall fun z => (norm_reindexProcess z).symm
   let p0 : indicatorClass × indicatorClass :=
     (⟨indicatorTrue, rfl⟩, ⟨indicatorTrue, rfl⟩)
-  have hd : Δ p0 = 1 / 4 := (hΔ p0).trans centred_product_moments.2.2.1
+  have hd : Δ p0 = 1 / 4 := (hΔ p0).trans centered_product_moments.2.2.1
   have hshift (z : LInf (indicatorClass × indicatorClass)) :
-      ‖z + Δ‖ = |(reindexOriginal z) () + 1 / 4| := by
-    rw [← norm_reindexOriginal (z + Δ), norm_unit_path]
+      ‖z + Δ‖ = |(reindexProcess z) () + 1 / 4| := by
+    rw [← norm_reindexProcess (z + Δ), norm_unit_path]
     change |z p0 + Δ p0| = |z p0 + 1 / 4|
     rw [hd]
-  have hscalar : ρ.map (fun z => (reindexOriginal z) ()) =
+  have hscalar : ρ.map (fun z => (reindexProcess z) ()) =
       gaussianReal 0 (1 / 16 : ℝ).toNNReal := by
     have h := congrArg (fun L : Measure (LInf Unit) => L.map (fun z => z ())) he
     rw [Measure.map_map (continuous_apply_linf ()).measurable hc.measurable] at h
@@ -245,11 +245,11 @@ theorem bootstrap_local_power {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1) :
       _ = ρ {z | limitingCritical α < ‖z + Δ‖} :=
         Measure.map_apply (continuous_id.add continuous_const).measurable
           (measurableSet_lt measurable_const continuous_norm.measurable)
-      _ = ρ {z | limitingCritical α < |(reindexOriginal z) () + 1 / 4|} := by
+      _ = ρ {z | limitingCritical α < |(reindexProcess z) () + 1 / 4|} := by
         congr 1
         ext z
         rw [Set.mem_ofPred_eq, Set.mem_ofPred_eq, hshift]
-      _ = (ρ.map (fun z => (reindexOriginal z) ()))
+      _ = (ρ.map (fun z => (reindexProcess z) ()))
           {x : ℝ | limitingCritical α < |x + 1 / 4|} :=
         (Measure.map_apply ((continuous_apply_linf ()).comp hc).measurable hshiftBorel).symm
       _ = gaussianReal 0 (1 / 16 : ℝ).toNNReal

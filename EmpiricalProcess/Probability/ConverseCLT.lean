@@ -553,7 +553,7 @@ theorem stochBounded_of_tendstoInDistribution {Y : Ω' → ℝ}
 
 /-- **Stochastic boundedness forces mean zero**: for i.i.d. real `Xᵢ`, if
 `n^{−1/2}(X₀ + ⋯ + X_{n−1})` is stochastically bounded, then `E X₀ = 0` (and `E X₀² < ∞` by
-`memLp_two_of_stochBounded`). The proof compares with the central limit theorem for the centred
+`memLp_two_of_stochBounded`). The proof compares with the central limit theorem for the centered
 sums (`tendstoInDistribution_inv_sqrt_mul_sum_sub`): `√n E X₀` is the difference of two
 stochastically bounded sequences, hence bounded. -/
 theorem integral_eq_zero_of_stochBounded (hindep : iIndepFun X μ)

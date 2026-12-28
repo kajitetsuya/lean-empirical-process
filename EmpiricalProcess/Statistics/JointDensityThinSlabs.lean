@@ -964,7 +964,7 @@ RAW base and scalar-output kernel. All RAW conditioning coordinates are retained
 
 Local measure-transport identity used for van der Vaart and Wellner (2023), Lemma 3.13.17, pp.
 577–578. -/
-theorem actual_joint_law_scalarFirst
+theorem joint_law_scalarFirst
     {Data : Type*} [MeasurableSpace Data] (P : Measure Data) [IsProbabilityMeasure P]
     {U W : Data → ι → ℝ} (hU : Measurable U) (hW : Measurable W)
     (κ : Kernel (ι → ℝ) (ι → ℝ)) [IsMarkovKernel κ]
@@ -989,7 +989,7 @@ information.
 
 Local measure-transport identity used for van der Vaart and Wellner (2023), Lemma 3.13.17, pp.
 577–578. -/
-theorem actual_joint_law_scalarFirst_restrict
+theorem joint_law_scalarFirst_restrict
     {Data : Type*} [MeasurableSpace Data] (P : Measure Data) [IsProbabilityMeasure P]
     {U W : Data → ι → ℝ} (hU : Measurable U) (hW : Measurable W)
     (κ : Kernel (ι → ℝ) (ι → ℝ)) [IsMarkovKernel κ]
@@ -1007,7 +1007,7 @@ theorem actual_joint_law_scalarFirst_restrict
   have : SFinite (reference (ι := {k : ι // k ≠ j})) := by
     change SFinite (Measure.pi (fun _ : {k : ι // k ≠ j} ↦ (volume : Measure ℝ)))
     infer_instance
-  rw [actual_joint_law_scalarFirst P hU hW κ hlaw j, hUlaw,
+  rw [joint_law_scalarFirst P hU hW κ hlaw j, hUlaw,
     densityLaw_map_scalarFirst]
   congr 1
   exact product_density_eq_restricted_rest _ _ hC fun p hp ↦ by
@@ -1123,7 +1123,7 @@ theorem tendsto_inv_mul_joint_face_of_direction_perturbation
       exact h
     exact ⟨fun k ↦ by rw [← hcoord k]; exact hv.1 k.1,
       fun k ↦ by rw [← hcoord k]; exact hv.2 k.1⟩
-  have hprod := actual_joint_law_scalarFirst_restrict P hU hY Kc hPc f hUlaw j
+  have hprod := joint_law_scalarFirst_restrict P hU hY Kc hPc f hUlaw j
     (C := C) isClosed_Icc.measurableSet hz
   have : IsMarkovKernel (scalarFirstKernel j Kc) := scalarFirstKernel_isMarkov j Kc
   obtain ⟨F, -, hF⟩ := exists_density_bound_of_raw_bound hU hf hf0 hUlaw

@@ -2,7 +2,7 @@
 Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
-import EmpiricalProcess.Statistics.RankCLTBook
+import EmpiricalProcess.Statistics.RankCLTDistributionFunction
 
 /-!
 # Hoeffding's combinatorial central limit theorem
@@ -11,7 +11,7 @@ For a square array `c : Fin N → Fin N → ℝ` and a permutation `σ` uniforml
 `N!` permutations of `{1, …, N}`, Hoeffding's combinatorial statistic is
 `S = ∑ᵢ c(i, σ i)` (`combStat`). The linear rank statistic `∑ᵢ aᵢ b_{σ i}` of van der Vaart
 and Wellner (2023), Proposition A.5.3 (p. 627), is the case `c(i, k) = aᵢ bₖ` of rank one.
-This file proves the central limit theorem for general arrays that are doubly centred (all row
+This file proves the central limit theorem for general arrays that are doubly centered (all row
 and column sums vanish), under a Lindeberg condition and a condition on the cross term
 `V = ∑ᵢ ∑ⱼ c(i, σ j) c(j, σ i)` (`combCross`), which holds for arrays of bounded rank.
 
@@ -23,22 +23,22 @@ whose index functions are products: by the Cramér–Wold device, a linear combi
 ## Main results
 
 * `stein_combStat`: Stein's identity for the exchangeable pair `(σ, σ ∘ (I J))`.
-* `sum_sum_combSwapDiff_sq`: `∑ᵢ ∑ⱼ D(i, j)² = 2 N U + 2 C + 2 S² + 2 V` for a doubly centred
+* `sum_sum_combSwapDiff_sq`: `∑ᵢ ∑ⱼ D(i, j)² = 2 N U + 2 C + 2 S² + 2 V` for a doubly centered
   array, where `D(i, j)` is the change of `S` under the transposition of `i` and `j`,
   `U = ∑ᵢ c(i, σ i)²` and `C = ∑ᵢ ∑ₖ c(i, k)²`.
-* `avg_perm_combStat_sq`: `E S² = C/(N − 1)` for a doubly centred array (Hoeffding's variance
+* `avg_perm_combStat_sq`: `E S² = C/(N − 1)` for a doubly centered array (Hoeffding's variance
   formula).
 * `norm_combCharFun_sub_exp_le_of_normalized`: **a quantitative combinatorial central limit
-  theorem**: for a doubly centred array with `C = N − 1`, `N ≥ 2`, `η ∈ ℝ`, `δ ≥ 0`,
+  theorem**: for a doubly centered array with `C = N − 1`, `N ≥ 2`, `η ∈ ℝ`, `δ ≥ 0`,
   `‖E e^{i t S} − e^{−t²/2}‖ ≤
   |t| (|t| (Γ(η)/N + √(η² + 1/(N − 1))/2 + (3 + E|V|)/(2N)) + 8 t² δ + 32 |t| Γ(δ/4)/N)`,
   where `Γ(η) = ∑ᵢ ∑ₖ c(i, k)² 1{|c(i, k)| > η}` (`combLindSum`).
 * `tendsto_combCharFun_of_lindeberg`: **Hoeffding's combinatorial central limit theorem** along
-  any filter: for doubly centred arrays with `N⁻² ∑ c² → v`, the Lindeberg condition
+  any filter: for doubly centered arrays with `N⁻² ∑ c² → v`, the Lindeberg condition
   `N⁻² Γ(ε √N) → 0` for every `ε > 0` and `N⁻² E|V| → 0`, the statistic `N^{-1/2} S` is
   asymptotically `N(0, v)` (in characteristic-function form). The variance `v = 0` is allowed.
 * `avg_perm_abs_combCross_le_of_lowRank`: for an array `c(i, k) = ∑_p a_p(i) b_p(k)` with
-  centred `b_p`, `E|V| ≤ (∑_p ∑ a_p²)(∑_p ∑ b_p²)/(N − 1)`; this discharges the condition on
+  centered `b_p`, `E|V| ≤ (∑_p ∑ a_p²)(∑_p ∑ b_p²)/(N − 1)`; this discharges the condition on
   `V` for arrays of bounded rank.
 * Non-vacuity with arrays of rank two and a non-degenerate limit: Problem 3.9.1,
   `ae_tendsto_dBL_permIndepLaw_example_rankTwo` in
@@ -131,12 +131,12 @@ theorem combSwapDiff_mul_swap (c : Fin N → Fin N → ℝ) (σ : Equiv.Perm (Fi
     Equiv.swap_apply_right]
   ring
 
-/-- `∑ᵢ ∑ⱼ c(i, σ j) = 0` when the rows of `c` are centred. -/
+/-- `∑ᵢ ∑ⱼ c(i, σ j) = 0` when the rows of `c` are centered. -/
 theorem sum_sum_comp_off_eq_zero {c : Fin N → Fin N → ℝ} (hrow : ∀ i, ∑ k, c i k = 0)
     (σ : Equiv.Perm (Fin N)) : ∑ i, ∑ j, c i (σ j) = 0 :=
   Finset.sum_eq_zero fun i _ => by rw [Equiv.sum_comp σ (c i), hrow i]
 
-/-- `∑ᵢ ∑ⱼ D(i, j) = 2 N S` when the rows of `c` are centred. -/
+/-- `∑ᵢ ∑ⱼ D(i, j) = 2 N S` when the rows of `c` are centered. -/
 theorem sum_sum_combSwapDiff {c : Fin N → Fin N → ℝ} (hrow : ∀ i, ∑ k, c i k = 0)
     (σ : Equiv.Perm (Fin N)) :
     ∑ i, ∑ j, combSwapDiff c σ i j = 2 * N * combStat c σ := by
@@ -147,7 +147,7 @@ theorem sum_sum_combSwapDiff {c : Fin N → Fin N → ℝ} (hrow : ∀ i, ∑ k,
   simp only [← Finset.mul_sum]
   ring
 
-/-- **The sum of squared changes** for a doubly centred array:
+/-- **The sum of squared changes** for a doubly centered array:
 `∑ᵢ ∑ⱼ D(i, j)² = 2 N ∑ᵢ c(i, σ i)² + 2 ∑ᵢ ∑ₖ c(i, k)² + 2 S² + 2 V`. -/
 theorem sum_sum_combSwapDiff_sq {c : Fin N → Fin N → ℝ} (hrow : ∀ i, ∑ k, c i k = 0)
     (hcol : ∀ k, ∑ i, c i k = 0) (σ : Equiv.Perm (Fin N)) :
@@ -237,7 +237,7 @@ theorem sum_perm_mul_comp_eq_of_ne_of_sum_eq_zero (u v : Fin N → ℝ) (hv : �
   rw [eq_div_iff hN1]
   linarith
 
-/-- **Hoeffding's variance formula**: for a doubly centred array and `N ≥ 2`,
+/-- **Hoeffding's variance formula**: for a doubly centered array and `N ≥ 2`,
 `N!⁻¹ ∑_σ S(σ)² = ∑ᵢ ∑ₖ c(i, k)²/(N − 1)`. -/
 theorem avg_perm_combStat_sq (hN : 2 ≤ N) {c : Fin N → Fin N → ℝ}
     (hrow : ∀ i, ∑ k, c i k = 0) (hcol : ∀ k, ∑ i, c i k = 0) :
@@ -293,7 +293,7 @@ theorem sum_perm_combSwapDiff_mul (c : Fin N → Fin N → ℝ) (f : ℝ → ℂ
   simp only [Equiv.coe_mulRight, combStat_mul_swap, combSwapDiff_mul_swap, ofReal_neg,
     neg_mul, Finset.sum_neg_distrib]
 
-/-- **Stein's identity for the combinatorial statistic**: for an array with centred rows and
+/-- **Stein's identity for the combinatorial statistic**: for an array with centered rows and
 every `f : ℝ → ℂ`,
 `4 N ∑_σ S f(S) = ∑_σ ∑ᵢ ∑ⱼ D(i, j) (f(S) − f(S − D(i, j)))`. -/
 theorem stein_combStat {c : Fin N → Fin N → ℝ} (hrow : ∀ i, ∑ k, c i k = 0) (f : ℝ → ℂ) :
@@ -346,7 +346,7 @@ theorem hasDerivAt_combCharFun (c : Fin N → Fin N → ℝ) (t : ℝ) :
     simpa using this
   exact (h1.cexp).congr_deriv (by ring)
 
-/-- **The Stein bound for the characteristic function**: for an array with centred rows,
+/-- **The Stein bound for the characteristic function**: for an array with centered rows,
 `φ = combCharFun c` satisfies
 `4 N ‖φ'(t) + t φ(t)‖ ≤ N!⁻¹ ∑_σ (|t| |∑ᵢ ∑ⱼ D² − 4N| + ∑ᵢ ∑ⱼ |D| ‖e^{−itD} − 1 + itD‖)`. -/
 theorem norm_deriv_add_mul_combCharFun_le {c : Fin N → Fin N → ℝ}
@@ -433,7 +433,7 @@ section SteinBound
 
 variable {N : ℕ} {c : Fin N → Fin N → ℝ}
 
-/-- Under the normalization `∑ c² = N − 1`, for a doubly centred array:
+/-- Under the normalization `∑ c² = N − 1`, for a doubly centered array:
 `N!⁻¹ ∑_σ |∑ᵢ ∑ⱼ D² − 4N| ≤ 4 Γ(η) + 2 N √(η² + 1/(N − 1)) + 6 + 2 E|V|`. -/
 theorem avg_perm_abs_sum_sum_combSwapDiff_sq_sub_le (hN : 2 ≤ N)
     (hrow : ∀ i, ∑ k, c i k = 0) (hcol : ∀ k, ∑ i, c i k = 0)
@@ -598,7 +598,7 @@ theorem avg_perm_sum_sum_combSwapDiff_sq_ite_le (c : Fin N → Fin N → ℝ) (�
         ring
 
 open Complex in
-/-- **The Stein bound**, normalized form: for a doubly centred array with `∑ c² = N − 1`,
+/-- **The Stein bound**, normalized form: for a doubly centered array with `∑ c² = N − 1`,
 `N ≥ 2`, `δ ≥ 0` and `φ = combCharFun c`,
 `‖φ'(t) + t φ(t)‖ ≤ |t| (Γ(η)/N + √(η² + 1/(N − 1))/2 + (3 + E|V|)/(2N)) + 8 t² δ +
 32 |t| Γ(δ/4)/N`. -/
@@ -675,7 +675,7 @@ theorem norm_deriv_add_mul_combCharFun_le_lind (hN : 2 ≤ N)
   exact le_of_mul_le_mul_left key (by positivity)
 
 /-- **Quantitative combinatorial central limit theorem**, normalized form: for a doubly
-centred array with `∑ c² = N − 1`, `N ≥ 2`, `η ∈ ℝ` and `δ ≥ 0`,
+centered array with `∑ c² = N − 1`, `N ≥ 2`, `η ∈ ℝ` and `δ ≥ 0`,
 `‖E e^{i t S} − e^{−t²/2}‖ ≤ |t| (|t| (Γ(η)/N + √(η² + 1/(N − 1))/2 + (3 + E|V|)/(2N)) +
 8 t² δ + 32 |t| Γ(δ/4)/N)`. -/
 theorem norm_combCharFun_sub_exp_le_of_normalized (hN : 2 ≤ N)
@@ -805,7 +805,7 @@ theorem combCross_lowRank {d : ℕ} (a b : Fin d → Fin N → ℝ) (σ : Equiv.
         exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
 
 /-- **The cross term of an array of bounded rank**: for `c(i, k) = ∑_p a_p(i) b_p(k)` with
-centred `b_p` and `N ≥ 2`, `E|V| ≤ (∑_p ∑ᵢ a_p(i)²)(∑_p ∑ₖ b_p(k)²)/(N − 1)`. -/
+centered `b_p` and `N ≥ 2`, `E|V| ≤ (∑_p ∑ᵢ a_p(i)²)(∑_p ∑ₖ b_p(k)²)/(N − 1)`. -/
 theorem avg_perm_abs_combCross_le_of_lowRank (hN : 2 ≤ N) {d : ℕ} (a b : Fin d → Fin N → ℝ)
     (hb : ∀ p, ∑ k, b p k = 0) :
     (N.factorial : ℝ)⁻¹ * ∑ σ : Equiv.Perm (Fin N),
@@ -883,7 +883,7 @@ theorem tendsto_natCast_div_natCast_sub_one_of_tendsto {ι : Type*} {l : Filter 
 open Complex in
 /-- **Hoeffding's combinatorial central limit theorem** (Hoeffding (1951), with Motoo's (1957)
 Lindeberg condition), in characteristic-function form, along any filter. Let `N n → ∞` and let
-`c n` be arrays whose rows and columns are eventually centred, with
+`c n` be arrays whose rows and columns are eventually centered, with
 * `N⁻² ∑ᵢ ∑ₖ c(i, k)² → v` (then `N^{-1/2} S` has variance `→ v`, by
   `avg_perm_combStat_sq`),
 * the Lindeberg condition `N⁻² ∑ᵢ ∑ₖ c(i, k)² 1{|c(i, k)| > ε √N} → 0` for every `ε > 0`,

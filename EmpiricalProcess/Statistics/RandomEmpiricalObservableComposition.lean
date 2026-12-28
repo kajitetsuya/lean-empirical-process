@@ -4,7 +4,7 @@ SPDX-License-Identifier: Apache-2.0
 -/
 import EmpiricalProcess.Statistics.RandomEmpiricalUniform
 import EmpiricalProcess.Statistics.RandomEmpiricalPMeasurableComposition
-import EmpiricalProcess.Statistics.SourceUniformEntropy
+import EmpiricalProcess.Statistics.CoveringUniformEntropy
 
 /-!
 # Observable composition and eventual original-envelope bounds
@@ -594,7 +594,7 @@ eventual square integrability and a bounded real-risk supremum from the envelope
 bounds. Early Bochner defaults are not used as L2 estimates. The ORIGINAL event,
 class and observations are retained. Source form of van der Vaart and Wellner
 (2023), Lemma 3.13.14, p.575, with the Lindeberg convention of p.570. -/
-theorem tendsto_measure_sup_empProc_comp_source
+theorem tendsto_measure_sup_empProc_comp_of_risk
     {𝒴 Ω : Type*} [MeasurableSpace 𝒴] [MeasurableSpace Ω]
     (P : Measure 𝒳) [IsProbabilityMeasure P] (μ : Measure Ω) [IsProbabilityMeasure μ]
     {X : ℕ → Ω → 𝒳} (hX : ∀ i, Measurable (X i)) (hind : iIndepFun X μ)
@@ -628,7 +628,7 @@ theorem tendsto_measure_sup_empProc_comp_source
 omit [MeasurableSpace 𝒳] in
 /-- The literal fixed-input path in van der Vaart and Wellner (2023),
 Lemma 3.13.14, p.575. No raw data-map measurability is built into this definition. -/
-noncomputable def sourcePath {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+noncomputable def perturbedPath {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     (eta0 h0 : 𝒳 → V) (n : ℕ) : 𝒳 → V :=
   fun z ↦ eta0 z + (Real.sqrt n)⁻¹ • h0 z
 
@@ -636,10 +636,10 @@ omit [MeasurableSpace 𝒳] in
 /-- The fixed source path is exactly its baseline at n0 by the inverse-zero
 convention, without asserting a probability empirical law at that index.
 Endpoint convention for van der Vaart and Wellner (2023), Lemma 3.13.14, p.575. -/
-theorem sourcePath_zero {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
-    (eta0 h0 : 𝒳 → V) : sourcePath eta0 h0 0 = eta0 := by
+theorem perturbedPath_zero {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+    (eta0 h0 : 𝒳 → V) : perturbedPath eta0 h0 0 = eta0 := by
   funext z
-  simp [sourcePath]
+  simp [perturbedPath]
 
 /-- The actual fixed path of printed Lemma 3.13.14 gives condition(i) on the
 SAME iid observations, from observable criteria/envelope, suitable difference
@@ -647,7 +647,7 @@ and square classes, source entropy/Lindeberg/REAL risk and only an eventual
 original bound. No nuisance weak law or desired replacement limit is supplied.
 van der Vaart and Wellner (2023), Theorem 3.13.9(i), p.572 and Lemma 3.13.14,
 p.575. The value-space generalization to a real normed space is explicit. -/
-theorem tendsto_measure_sup_empProc_comp_source_path
+theorem tendsto_measure_sup_empProc_comp_perturbedPath
     {V Ω : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     [MeasurableSpace V] [MeasurableSpace Ω]
     (P : Measure 𝒳) [IsProbabilityMeasure P] (μ : Measure Ω) [IsProbabilityMeasure μ]
@@ -657,24 +657,24 @@ theorem tendsto_measure_sup_empProc_comp_source_path
     (henv0 : ∀ u, 0 ≤ env u) (hΦenv : ∀ φ ∈ Φ, ∀ u, |φ u| ≤ env u)
     (hJ : finitelyDiscreteCoveringEntropyIntegral Φ hΦm env henv 1 ≠ ⊤) (eta0 h0 : 𝒳 → V)
     (heta0 : ∀ φ ∈ Φ, Measurable (φ ∘ eta0))
-    (hg : ∀ n, ∀ φ ∈ Φ, Measurable (φ ∘ sourcePath eta0 h0 n))
-    (he₀ : Measurable (env ∘ eta0)) (he : ∀ n, Measurable (env ∘ sourcePath eta0 h0 n))
-    (hD : ∀ n, IsPMeasurableClass P ((fun φ => φ ∘ sourcePath eta0 h0 n - φ ∘ eta0) '' Φ))
+    (hg : ∀ n, ∀ φ ∈ Φ, Measurable (φ ∘ perturbedPath eta0 h0 n))
+    (he₀ : Measurable (env ∘ eta0)) (he : ∀ n, Measurable (env ∘ perturbedPath eta0 h0 n))
+    (hD : ∀ n, IsPMeasurableClass P ((fun φ => φ ∘ perturbedPath eta0 h0 n - φ ∘ eta0) '' Φ))
     (hSq : ∀ n, IsPMeasurableClass P
-      ((fun f z => f z ^ 2) '' ((fun φ => φ ∘ sourcePath eta0 h0 n - φ ∘ eta0) '' Φ)))
+      ((fun f z => f z ^ 2) '' ((fun φ => φ ∘ perturbedPath eta0 h0 n - φ ∘ eta0) '' Φ)))
     (h₀2 : eLpNorm (env ∘ eta0) 2 P ≠ ⊤)
     (hg2 : ∃ C : ℝ, ∀ᶠ n : ℕ in atTop,
-      eLpNorm (env ∘ sourcePath eta0 h0 n) 2 P ≤ ENNReal.ofReal C)
+      eLpNorm (env ∘ perturbedPath eta0 h0 n) 2 P ≤ ENNReal.ofReal C)
     (hLind : ∀ ε : ℝ, 0 < ε → Tendsto (fun n : ℕ => ∫⁻ z,
-      {z | ε * Real.sqrt n < env (sourcePath eta0 h0 n z)}.indicator
-        (fun z => ENNReal.ofReal (env (sourcePath eta0 h0 n z) ^ 2)) z ∂P) atTop (𝓝 0))
+      {z | ε * Real.sqrt n < env (perturbedPath eta0 h0 n z)}.indicator
+        (fun z => ENNReal.ofReal (env (perturbedPath eta0 h0 n z) ^ 2)) z ∂P) atTop (𝓝 0))
     (hRisk : Tendsto (fun n ↦ ⨆ φ : Φ,
-      ∫ z, (φ.1 (sourcePath eta0 h0 n z) - φ.1 (eta0 z)) ^ 2 ∂P) atTop (𝓝 0))
+      ∫ z, (φ.1 (perturbedPath eta0 h0 n z) - φ.1 (eta0 z)) ^ 2 ∂P) atTop (𝓝 0))
     {x : ℝ} (hx : 0 < x) :
     Tendsto (fun n => μ {ω | ∃ φ ∈ Φ,
-      x < |empProc P (φ ∘ sourcePath eta0 h0 n - φ ∘ eta0) (fun i : Fin n => X i ω)|})
+      x < |empProc P (φ ∘ perturbedPath eta0 h0 n - φ ∘ eta0) (fun i : Fin n => X i ω)|})
       atTop (𝓝 0) := by
-  exact tendsto_measure_sup_empProc_comp_source P μ hX hind hlaw hΦm henv henv0 hΦenv
+  exact tendsto_measure_sup_empProc_comp_of_risk P μ hX hind hlaw hΦm henv henv0 hΦenv
     hJ heta0 hg he₀ he hD hSq h₀2 hg2 hLind hRisk hx
 
 end EmpiricalProcess.ObservableComposition

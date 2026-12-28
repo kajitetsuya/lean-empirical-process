@@ -911,7 +911,7 @@ of maximum, almost surely, of `h ↦ W(h) + cgh − ½κh²` (a.s. unique by Pro
 `W` is a two-sided Brownian motion with variance parameter `F₀(1 − F₀)g` (the book: the minimizer
 of `√(F(1 − F)g(t)) ℤ(h) + ½h²f(t)g(t) − xg(t)h`; `−W` is again such a motion).
 
-**Derived here**: `0 < F₀ < 1` and `H′(t) = F₀g`; the convergence of the centred localized
+**Derived here**: `0 < F₀ < 1` and `H′(t) = F₀g`; the convergence of the centered localized
 criterion in `ℓ^∞(K)` for every compact `K` through Theorem 2.11.25
 (`changingClassBracketing_statusLocalClass`, `tendsto_cov_statusLocalClass`); the uniform
 convergence on compacta of the drift, including the term `−xn^{1/3}ℙₙ(1{T ≤ t + hn^{−1/3}} −

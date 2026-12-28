@@ -66,8 +66,8 @@ private theorem sum_Ico_sub_succ (f : ℕ → ℝ) {k N : ℕ} (h : k ≤ N) :
   | base => simp
   | succ N hkN ih => rw [Finset.sum_Ico_succ_top hkN, ih]; ring
 
-/-- For `ρ > 0`, the centred normal law with variance `vρ²` gives `(−∞, Mρ]` the same mass as
-the centred normal law with variance `v` gives `(−∞, M]`. -/
+/-- For `ρ > 0`, the centered normal law with variance `vρ²` gives `(−∞, Mρ]` the same mass as
+the centered normal law with variance `v` gives `(−∞, M]`. -/
 private theorem gaussianReal_Iic_mul_eq {v ρ : ℝ} (hv : 0 ≤ v) (hρ : 0 < ρ) (M : ℝ) :
     gaussianReal 0 (v * ρ ^ 2).toNNReal (Iic (M * ρ)) = gaussianReal 0 v.toNNReal (Iic M) := by
   have h : gaussianReal 0 (v * ρ ^ 2).toNNReal =
@@ -84,7 +84,7 @@ private theorem gaussianReal_Iic_mul_eq {v ρ : ℝ} (hv : 0 ≤ v) (hρ : 0 < �
   rw [mul_comm M ρ]
   exact mul_le_mul_iff_of_pos_left hρ
 
-/-- A nondegenerate centred normal law gives `(−∞, M]` mass `< 1`. -/
+/-- A nondegenerate centered normal law gives `(−∞, M]` mass `< 1`. -/
 private theorem gaussianReal_Iic_lt_one {v : ℝ≥0} (hv : v ≠ 0) (M : ℝ) :
     gaussianReal 0 v (Iic M) < 1 := by
   have hpos : gaussianReal 0 v (Ioi M) ≠ 0 := fun h0 =>

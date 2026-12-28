@@ -22,14 +22,14 @@ class of functions on `ℝ × 𝒳`.
   measure-preserving map of the sample space (used for `x ↦ f(x)` read on the pairs and for the
   shift `(t, x) ↦ (t − μ, x)` of the multipliers).
 * `IsDonskerL2.exists_weakConv_jointMultProcLInf`: **Corollary 2.9.3**. The pair
-  `(𝔾ₙ, 𝔾'ₙ)` of the empirical and the centred multiplier process, as one element of
+  `(𝔾ₙ, 𝔾'ₙ)` of the empirical and the centered multiplier process, as one element of
   `ℓ^∞(𝓕 ⊕ 𝓕)` (`jointMultProcLInf`), converges weakly to a tight Borel law whose
-  finite-dimensional marginals are centred Gaussian with the block-diagonal covariance
+  finite-dimensional marginals are centered Gaussian with the block-diagonal covariance
   `jointMultCov`: `P(fg) − PfPg` on each copy of `𝓕` (times `E ξ²` on the second), and `0`
   between the copies.
-* `IsDonskerL2.exists_weakConv_nonCentredMultProcLInf`: **Corollary 2.9.4**. For multipliers
+* `IsDonskerL2.exists_weakConv_nonCenteredMultProcLInf`: **Corollary 2.9.4**. For multipliers
   with mean `μ` and variance `σ² > 0`, `n^{-1/2} ∑ (ξᵢ δ_{Xᵢ} − μ P)` converges weakly in
-  `ℓ^∞(𝓕)` to a tight Borel law with centred Gaussian marginals of covariance
+  `ℓ^∞(𝓕)` to a tight Borel law with centered Gaussian marginals of covariance
   `(σ² + μ²) P(fg) − μ² PfPg` (`E ξ² P(fg) − μ² PfPg`).
 
 ## Deviations from the book
@@ -42,7 +42,7 @@ class of functions on `ℝ × 𝒳`.
 * **Form of the limit.** The book describes the limits as `(𝔾, 𝔾')` with `𝔾, 𝔾'` independent
   Brownian bridges (2.9.3) and as `μ𝔾 + σ𝔾' + σ Z P` (2.9.4, p. 270).
   Here the limits are given by their
-  finite-dimensional marginals: centred Gaussian with the stated covariances. For a tight law
+  finite-dimensional marginals: centered Gaussian with the stated covariances. For a tight law
   these determine the law (Lemma 1.5.3, `measure_eq_of_map_coordVec_eq_of_isTight`); the
   vanishing cross-covariance in 2.9.3 is the book's independence at the level of marginals, and
   the covariance in 2.9.4 is the one the book states, `(σ² + μ²) P(fg) − μ² Pf Pg`, that of
@@ -134,22 +134,22 @@ theorem integral_prod_snd_eq (Q : Measure ℝ) [IsProbabilityMeasure Q] (f : �
   have := integral_prod_mul (μ := Q) (ν := P) (fun _ : ℝ => (1 : ℝ)) f
   simpa using this
 
-/-- The centred pair class `{(t, x) ↦ t (f(x) − Pf)}` is `L₂`-Donsker under `Q ⊗ P` whenever the
-centred multiplier process converges weakly to a tight law (step 1 of the proof of
-`isDonskerL2_of_weakConv_multProcCentredLInf`). -/
-theorem isDonskerL2_centredMultClass_of_weakConv {𝓕 : Set (𝒳 → ℝ)}
+/-- The centered pair class `{(t, x) ↦ t (f(x) − Pf)}` is `L₂`-Donsker under `Q ⊗ P` whenever the
+centered multiplier process converges weakly to a tight law (step 1 of the proof of
+`isDonskerL2_of_weakConv_multProcCenteredLInf`). -/
+theorem isDonskerL2_centeredMultClass_of_weakConv {𝓕 : Set (𝒳 → ℝ)}
     (hFm : ∀ f ∈ 𝓕, Measurable f) {G : 𝒳 → ℝ} (hG2 : MemLp G 2 P)
     (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) (Q : Measure ℝ) [IsProbabilityMeasure Q]
     (hQ2 : MemLp id 2 Q) {ν : Measure (LInf 𝓕)} [IsProbabilityMeasure ν]
     (htight : ∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf 𝓕), IsCompact K ∧ ENNReal.ofReal (1 - ε) ≤ ν K)
     (hw : WeakConv (fun _ : ℕ => canonLaw (Q.prod P))
-      (fun n ω => multProcCentredLInf P (hG2.integrable one_le_two) hG
+      (fun n ω => multProcCenteredLInf P (hG2.integrable one_le_two) hG
         (fun i : Fin n => canonSample i ω)) atTop ν) :
-    IsDonskerL2 (Q.prod P) (centredMultClass P 𝓕) := by
+    IsDonskerL2 (Q.prod P) (centeredMultClass P 𝓕) := by
   have hf2 : ∀ f ∈ 𝓕, MemLp f 2 P := fun f hf =>
     hG2.of_le (hFm f hf).aestronglyMeasurable (Eventually.of_forall fun z => by
       rw [Real.norm_eq_abs, Real.norm_eq_abs]; exact (hG f hf z).trans (le_abs_self _))
-  refine (isDonsker_centredMultClass_of_weakConv (hG2.integrable one_le_two) hG Q
+  refine (isDonsker_centeredMultClass_of_weakConv (hG2.integrable one_le_two) hG Q
     (hQ2.integrable one_le_two) htight hw).isDonskerL2 ?_ ?_ (M := 0) ?_
   · rintro _ ⟨f, hf, rfl⟩
     exact measurable_fst.mul (((hFm f hf).sub_const _).comp measurable_snd)
@@ -184,12 +184,12 @@ variable {P : Measure 𝒳}
 
 /-- **The pair `(𝔾ₙ, 𝔾'ₙ)`** of Corollary 2.9.3 (p. 270) at the pairs `zᵢ = (ξᵢ, Xᵢ)`, as an
 element of `ℓ^∞(𝓕 ⊕ 𝓕)`: the empirical process `𝔾ₙ f = n^{-1/2} ∑ (f(Xᵢ) − Pf)` on the first
-copy of `𝓕` and the centred multiplier process `𝔾'ₙ f = n^{-1/2} ∑ ξᵢ (f(Xᵢ) − Pf)` on the
+copy of `𝓕` and the centered multiplier process `𝔾'ₙ f = n^{-1/2} ∑ ξᵢ (f(Xᵢ) − Pf)` on the
 second. -/
 noncomputable def jointMultProcLInf (P : Measure 𝒳) {𝓕 : Set (𝒳 → ℝ)} {G : 𝒳 → ℝ}
     (hGi : Integrable G P) (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) {n : ℕ} (z : Fin n → ℝ × 𝒳) :
     LInf (𝓕 ⊕ 𝓕) :=
-  lInfSum (empProcLInf P hGi hG fun i => (z i).2) (multProcCentredLInf P hGi hG z)
+  lInfSum (empProcLInf P hGi hG fun i => (z i).2) (multProcCenteredLInf P hGi hG z)
 
 /-- The covariance `P((f − Pf)(g − Pg))` of the `P`-Brownian bridge. -/
 noncomputable def bridgeCov (P : Measure 𝒳) (f g : 𝒳 → ℝ) : ℝ :=
@@ -206,7 +206,7 @@ noncomputable def jointMultCov (P : Measure 𝒳) (Q : Measure ℝ) {𝓕 : Set 
 
 /-- The class on `ℝ × 𝒳` whose empirical process is the pair `(𝔾ₙ, 𝔾'ₙ)`. -/
 noncomputable def jointMultClass (P : Measure 𝒳) (𝓕 : Set (𝒳 → ℝ)) : Set (ℝ × 𝒳 → ℝ) :=
-  (fun f => f ∘ Prod.snd) '' 𝓕 ∪ centredMultClass P 𝓕
+  (fun f => f ∘ Prod.snd) '' 𝓕 ∪ centeredMultClass P 𝓕
 
 /-- The index map `𝓕 ⊕ 𝓕 → jointMultClass P 𝓕`. -/
 noncomputable def jointMultIndex (P : Measure 𝒳) (𝓕 : Set (𝒳 → ℝ)) : 𝓕 ⊕ 𝓕 → jointMultClass P 𝓕
@@ -275,14 +275,14 @@ theorem covariance_jointMultIndex {𝓕 : Set (𝒳 → ℝ)} (hFm : ∀ f ∈ �
 of the preceding theorem" omit it, and without it the conclusion fails) in the library's form
 (`IsDonskerL2`, pointwise measurability, an envelope in `L₂(P)`; multipliers with `E ξ = 0`,
 `0 < E ξ²`, `‖ξ‖_{2,1} < ∞`, independent of the data), the pair `(𝔾ₙ, 𝔾'ₙ)` of the empirical
-process and the centred multiplier process, as an element of `ℓ^∞(𝓕 ⊕ 𝓕)`, converges weakly to a
-tight Borel law whose finite-dimensional marginals are centred Gaussian with covariance
+process and the centered multiplier process, as an element of `ℓ^∞(𝓕 ⊕ 𝓕)`, converges weakly to a
+tight Borel law whose finite-dimensional marginals are centered Gaussian with covariance
 `jointMultCov`: the two components are uncorrelated (hence, being jointly Gaussian, independent)
 Brownian bridges, the second scaled by `(E ξ²)^{1/2}` (the book takes `E ξ² = 1`).
 
 Proof: both components are empirical processes of the pairs `(ξᵢ, Xᵢ)`, indexed by
 `x ↦ f(x)` (Donsker by `IsDonskerL2.comp_measurePreserving` along `(t, x) ↦ x`) and by
-`(t, x) ↦ t (f(x) − Pf)` (Donsker by Theorem 2.9.2, `isDonskerL2_centredMultClass_of_weakConv`);
+`(t, x) ↦ t (f(x) − Pf)` (Donsker by Theorem 2.9.2, `isDonskerL2_centeredMultClass_of_weakConv`);
 the union of the two classes is Donsker (`IsDonskerL2.union`), and the marginal covariances are
 computed directly. The book argues instead through joint asymptotic tightness of the two
 coordinates and the multivariate CLT. -/
@@ -307,8 +307,8 @@ theorem IsDonskerL2.exists_weakConv_jointMultProcLInf {𝓕 : Set (𝒳 → ℝ)
     rw [← Real.norm_eq_abs]
     exact norm_integral_le_of_norm_le hGi.norm (Eventually.of_forall fun z => by
       rw [Real.norm_eq_abs, Real.norm_eq_abs]; exact (hG f hf z).trans (le_abs_self _))
-  obtain ⟨ν₀, hν₀, ht₀, hw₀, -⟩ := hD.exists_weakConv_multProcCentredLInf hpm hG2 hG Q hQ0 hL hQ2
-  have hDc := isDonskerL2_centredMultClass_of_weakConv hFm hG2 hG Q hQm ht₀ hw₀
+  obtain ⟨ν₀, hν₀, ht₀, hw₀, -⟩ := hD.exists_weakConv_multProcCenteredLInf hpm hG2 hG Q hQ0 hL hQ2
+  have hDc := isDonskerL2_centeredMultClass_of_weakConv hFm hG2 hG Q hQm ht₀ hw₀
   have hDs := hD.comp_measurePreserving (measurePreserving_snd (μ := Q) (ν := P)) hFm
   have hU : IsDonskerL2 (Q.prod P) (jointMultClass P 𝓕) := hDs.union hDc
   set E : ℝ × 𝒳 → ℝ := fun y => (1 + |y.1|) * (‖G y.2‖ + ∫ x, ‖G x‖ ∂P) with hEdef
@@ -348,7 +348,7 @@ theorem IsDonskerL2.exists_weakConv_jointMultProcLInf {𝓕 : Set (𝒳 → ℝ)
       rw [integral_prod_snd_eq Q]
     | inr f =>
       simp only [hΦdef, lInfPrecomp_apply, jointMultProcLInf, lInfSum_inr, empProcLInf_apply,
-        jointMultIndex, empProc, multProcCentredLInf_apply]
+        jointMultIndex, empProc, multProcCenteredLInf_apply]
       rw [integral_prod_mul_sub_integral Q]
       simp only [sub_zero]
   refine ⟨ν𝓙.map Φ, (Measure.isProbabilityMeasure_map_iff hΦ.aemeasurable).2 hp,
@@ -376,20 +376,20 @@ variable {P : Measure 𝒳}
 
 /-- The multiplier process `n^{-1/2} ∑ᵢ (ξᵢ f(Xᵢ) − μ Pf)` with `μ = E ξ` (Corollary 2.9.4,
 p. 270), at the pairs `zᵢ = (ξᵢ, Xᵢ)`, as an element of `ℓ^∞(𝓕)`: the empirical process of the
-pairs under `Q ⊗ P` on the class `{(t, x) ↦ t f(x)}` (`nonCentredMultProcLInf_apply`). -/
-noncomputable def nonCentredMultProcLInf (Q : Measure ℝ) (P : Measure 𝒳) {𝓕 : Set (𝒳 → ℝ)}
+pairs under `Q ⊗ P` on the class `{(t, x) ↦ t f(x)}` (`nonCenteredMultProcLInf_apply`). -/
+noncomputable def nonCenteredMultProcLInf (Q : Measure ℝ) (P : Measure 𝒳) {𝓕 : Set (𝒳 → ℝ)}
     {G : 𝒳 → ℝ} (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z)
     (hEi : Integrable (fun y : ℝ × 𝒳 => |y.1| * G y.2) (Q.prod P)) {n : ℕ}
     (z : Fin n → ℝ × 𝒳) : LInf 𝓕 :=
   lInfPrecomp (multIndex 𝓕) (empProcLInf (Q.prod P) hEi (multClass_envelope hG) z)
 
-theorem nonCentredMultProcLInf_apply (Q : Measure ℝ) [SFinite Q] {𝓕 : Set (𝒳 → ℝ)}
+theorem nonCenteredMultProcLInf_apply (Q : Measure ℝ) [SFinite Q] {𝓕 : Set (𝒳 → ℝ)}
     {G : 𝒳 → ℝ} (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) [SFinite P]
     (hEi : Integrable (fun y : ℝ × 𝒳 => |y.1| * G y.2) (Q.prod P)) {n : ℕ}
     (z : Fin n → ℝ × 𝒳) (f : 𝓕) :
-    nonCentredMultProcLInf Q P hG hEi z f = (√(n : ℝ))⁻¹ *
+    nonCenteredMultProcLInf Q P hG hEi z f = (√(n : ℝ))⁻¹ *
       ∑ i, ((z i).1 * (f : 𝒳 → ℝ) (z i).2 - (∫ t, t ∂Q) * ∫ x, (f : 𝒳 → ℝ) x ∂P) := by
-  simp only [nonCentredMultProcLInf, lInfPrecomp_apply, empProcLInf_apply, multIndex, empProc]
+  simp only [nonCenteredMultProcLInf, lInfPrecomp_apply, empProcLInf_apply, multIndex, empProc]
   rw [integral_prod_mul (fun t : ℝ => t) (f : 𝒳 → ℝ)]
 
 variable [IsProbabilityMeasure P]
@@ -431,7 +431,7 @@ theorem covariance_canonSample_mul_of_memLp {Q : Measure ℝ} [IsProbabilityMeas
 pointwise measurable with an envelope `G ∈ L₂(P)`, and let the multipliers `ξᵢ ∼ Q` be i.i.d.,
 independent of the data, with `E|ξ| < ∞`, mean `μ = ∫ t dQ`, `‖ξ − μ‖_{2,1} < ∞` and variance
 `σ² = E(ξ − μ)² > 0`. Then `n^{-1/2} ∑ (ξᵢ δ_{Xᵢ} − μ P)` converges weakly in `ℓ^∞(𝓕)` to a tight
-Borel law whose marginals are centred Gaussian with covariance `E ξ² P(fg) − μ² Pf Pg`, i.e.
+Borel law whose marginals are centered Gaussian with covariance `E ξ² P(fg) − μ² Pf Pg`, i.e.
 `(σ² + μ²) P(fg) − μ² Pf Pg`, the covariance of the book's limit `μ𝔾 + σ𝔾' + σ Z P`. The
 argument `hEi`, integrability of the pair envelope `|t| G(x)` used to define the process,
 follows from the other hypotheses as `hQi.abs.mul_prod (hG2.integrable one_le_two)`.
@@ -444,7 +444,7 @@ class `{(t, x) ↦ t f(x)}` is a bounded linear image of a Donsker class
 
 Deviations: `‖ξ − μ‖_{2,1} < ∞` in place of the book's `‖ξ‖_{2,1} < ∞`, and `σ² > 0` is assumed
 (the proof uses Theorem 2.9.2 for `ξ − μ`); the limit is described by its marginals. -/
-theorem IsDonskerL2.exists_weakConv_nonCentredMultProcLInf {𝓕 : Set (𝒳 → ℝ)} [Nonempty 𝓕]
+theorem IsDonskerL2.exists_weakConv_nonCenteredMultProcLInf {𝓕 : Set (𝒳 → ℝ)} [Nonempty 𝓕]
     (hD : IsDonskerL2 P 𝓕) (hpm : IsPointwiseMeasurable 𝓕) {G : 𝒳 → ℝ} (hG2 : MemLp G 2 P)
     (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) (Q : Measure ℝ) [IsProbabilityMeasure Q]
     (hQi : Integrable id Q)
@@ -454,7 +454,7 @@ theorem IsDonskerL2.exists_weakConv_nonCentredMultProcLInf {𝓕 : Set (𝒳 →
     ∃ ν : Measure (LInf 𝓕), IsProbabilityMeasure ν ∧
       (∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf 𝓕), IsCompact K ∧ ENNReal.ofReal (1 - ε) ≤ ν K) ∧
       WeakConv (fun _ : ℕ => canonLaw (Q.prod P))
-        (fun n ω => nonCentredMultProcLInf Q P hG hEi (fun i : Fin n => canonSample i ω))
+        (fun n ω => nonCenteredMultProcLInf Q P hG hEi (fun i : Fin n => canonSample i ω))
         atTop ν ∧
       ∀ k (φ : Fin k → 𝓕), ν.map (coordVec φ) = multivariateGaussian 0
         (Matrix.of fun j l => (∫ t, t ^ 2 ∂Q) * (∫ x, (φ j : 𝒳 → ℝ) x * (φ l : 𝒳 → ℝ) x ∂P) -
@@ -487,13 +487,13 @@ theorem IsDonskerL2.exists_weakConv_nonCentredMultProcLInf {𝓕 : Set (𝒳 →
     convert h3 using 1
     funext t
     simp
-  -- Step 1: the shifted centred class
+  -- Step 1: the shifted centered class
   obtain ⟨ν₀, hν₀, ht₀, hw₀, -⟩ :=
-    hD.exists_weakConv_multProcCentredLInf hpm hG2 hG Q' hQ'0 hL hσ
-  have hDc' := isDonskerL2_centredMultClass_of_weakConv hFm hG2 hG Q' hQ'2 ht₀ hw₀
+    hD.exists_weakConv_multProcCenteredLInf hpm hG2 hG Q' hQ'0 hL hσ
+  have hDc' := isDonskerL2_centeredMultClass_of_weakConv hFm hG2 hG Q' hQ'2 ht₀ hw₀
   have hS : MeasurePreserving (Prod.map (fun t : ℝ => t - μ) id) (Q.prod P) (Q'.prod P) :=
     MeasurePreserving.prod ⟨hshm, rfl⟩ (MeasurePreserving.id P)
-  have hcm : ∀ h ∈ centredMultClass P 𝓕, Measurable h := by
+  have hcm : ∀ h ∈ centeredMultClass P 𝓕, Measurable h := by
     rintro _ ⟨f, hf, rfl⟩
     exact measurable_fst.mul (((hFm f hf).sub_const _).comp measurable_snd)
   have hA := hDc'.comp_measurePreserving hS hcm
@@ -502,7 +502,7 @@ theorem IsDonskerL2.exists_weakConv_nonCentredMultProcLInf {𝓕 : Set (𝒳 →
   have hu2 : MemLp u 2 (Q.prod P) := by
     have := memLp_prod_mul (P := P) hQ2 (memLp_const (1 : ℝ))
     simpa using this
-  set 𝓐 := (fun h => h ∘ Prod.map (fun t : ℝ => t - μ) id) '' centredMultClass P 𝓕 with h𝓐
+  set 𝓐 := (fun h => h ∘ Prod.map (fun t : ℝ => t - μ) id) '' centeredMultClass P 𝓕 with h𝓐
   set 𝓑 := (fun f => f ∘ Prod.snd) '' 𝓕 with h𝓑
   have hU := (hA.union hB).adjoin hu2
   -- an envelope and measurability for the union

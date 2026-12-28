@@ -50,9 +50,9 @@ theorem exists_uniformDonsker_of_pMeasurable_uniformEntropy
         (fun _n y => empProcLInf (P i) (hGi i) hFG y) atTop (ν i)) ∧
       (∀ η : ℝ, 0 < η → ∃ δ : ℝ, 0 < δ ∧ ∀ r : ℝ, 0 < r → r ≤ δ → ∀ i,
         Integrable (fun z => (lInfModulus
-          (fun f g : F => centredL2Dist (P i) (f : X → ℝ) g) (ENNReal.ofReal r) z).toReal)
+          (fun f g : F => centeredL2Dist (P i) (f : X → ℝ) g) (ENNReal.ofReal r) z).toReal)
             (ν i) ∧ ∫ z, (lInfModulus
-              (fun f g : F => centredL2Dist (P i) (f : X → ℝ) g)
+              (fun f g : F => centeredL2Dist (P i) (f : X → ℝ) g)
                 (ENNReal.ofReal r) z).toReal ∂ν i ≤ η) ∧
       (∃ C : ℝ, 0 ≤ C ∧ ∀ i, Integrable (fun z : LInf F => ‖z‖) (ν i) ∧
         ∫ z : LInf F, ‖z‖ ∂ν i ≤ C) ∧
@@ -72,13 +72,13 @@ are retained. The source entropy bridge integrates its additive baseline only
 on a finite interval. All target laws, original empirical weak convergence,
 uniform bounded-Lipschitz convergence and proper expectation-form intrinsic
 pre-Gaussianity are conclusions, without a supplied CLT or separant. -/
-theorem exists_uniformDonsker_of_pMeasurable_sourceEntropy
+theorem exists_uniformDonsker_of_pMeasurable_insideCovering
     {F : Set (X → ℝ)} (hFne : F.Nonempty) (hFm : ∀ f ∈ F, Measurable f)
     {G : X → ℝ} (hGm : Measurable G) (hG0 : ∀ x, 0 ≤ G x)
     (hFG : ∀ f ∈ F, ∀ x, |f x| ≤ G x) (hSI : IsUniformlySqIntegrable P G)
     (hLocal : ∀ i (δ : ℝ), 0 < δ → IsPMeasurableClass (P i) (closeDiffs (P i) F δ))
     (hSq : ∀ i, IsPMeasurableClass (P i) (image2 (fun f g x => (f x - g x) ^ 2) F F))
-    (hJ : sourceInsideCoveringEntropyIntegral F hFm G hGm ≠ ⊤) :
+    (hJ : insideCoveringEntropyIntegral F hFm G hGm ≠ ⊤) :
     ∃ hGi : ∀ i, Integrable G (P i), ∃ ν : I → Measure (LInf F),
       (∀ i, IsProbabilityMeasure (ν i)) ∧
       (∀ i, ∀ a : ℝ, 0 < a → ∃ K : Set (LInf F), IsCompact K ∧
@@ -89,9 +89,9 @@ theorem exists_uniformDonsker_of_pMeasurable_sourceEntropy
         (fun _n y => empProcLInf (P i) (hGi i) hFG y) atTop (ν i)) ∧
       (∀ η : ℝ, 0 < η → ∃ δ : ℝ, 0 < δ ∧ ∀ r : ℝ, 0 < r → r ≤ δ → ∀ i,
         Integrable (fun z => (lInfModulus
-          (fun f g : F => centredL2Dist (P i) (f : X → ℝ) g) (ENNReal.ofReal r) z).toReal)
+          (fun f g : F => centeredL2Dist (P i) (f : X → ℝ) g) (ENNReal.ofReal r) z).toReal)
             (ν i) ∧ ∫ z, (lInfModulus
-              (fun f g : F => centredL2Dist (P i) (f : X → ℝ) g)
+              (fun f g : F => centeredL2Dist (P i) (f : X → ℝ) g)
                 (ENNReal.ofReal r) z).toReal ∂ν i ≤ η) ∧
       (∃ C : ℝ, 0 ≤ C ∧ ∀ i, Integrable (fun z : LInf F => ‖z‖) (ν i) ∧
         ∫ z : LInf F, ‖z‖ ∂ν i ≤ C) ∧
@@ -100,6 +100,6 @@ theorem exists_uniformDonsker_of_pMeasurable_sourceEntropy
           (fun y => empProcLInf (P i) (hGi i) hFG y) (ν i) ≤ ε := by
   exact exists_uniformDonsker_of_pMeasurable_uniformEntropy hFne hFm hGm hG0 hFG hSI
     hLocal hSq (uniformEntropyIntegral_ne_top_of_tendsto
-      (tendsto_uniformEntropyIntegral_of_sourceInsideCovering F hFm hGm hJ) 1)
+      (tendsto_uniformEntropyIntegral_of_insideCovering F hFm hGm hJ) 1)
 
 end EmpiricalProcess

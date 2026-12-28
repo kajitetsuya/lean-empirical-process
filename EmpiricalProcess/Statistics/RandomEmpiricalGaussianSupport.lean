@@ -20,14 +20,14 @@ For a law `μ` on a separable Banach space `D` with `∫ ‖x‖² dμ < ∞`, s
 
   `K_m = {∫ g(x) x dμ(x) : g ∈ L₂(μ), ‖g‖_{L₂(μ)} ≤ m}` (`covarianceBall μ m`).
 
-For a centred Gaussian `μ` this is the standard description of `m` times the CLOSED unit
+For a centered Gaussian `μ` this is the standard description of `m` times the CLOSED unit
 ball of its reproducing kernel Hilbert space. This file does not formalize that closed-radius
 image identification. The intrinsic unit ball in Appendix A.2 (pp. 611–612) is OPEN.
 `EmpiricalProcess.Probability.GaussianRKHSProjection` proves that dual-subspace projection
 preserves the proper second-moment integral and contracts the coefficient norm; its STRICT
 all-`L₂` image equals the existing open `GaussianSeries.rkhsUnitBall μ`.
 `EmpiricalProcess.Statistics.RandomEmpiricalIntrinsicSupport` proves the literal open-ball
-support statement for the SAME centred Gaussian law, without identifying open and closed
+support statement for the SAME centered Gaussian law, without identifying open and closed
 balls at the same radius.
 Whether `K_m^δ` denotes the open or the closed `δ`-enlargement does not matter: the open one
 (`Metric.thickening`) is used, which gives the stronger statement.
@@ -59,7 +59,7 @@ open set `{ℓ ≠ 0}` is `μ`-null, and countably many such sets cover `Vᶜ` (
 
 * Neither Gaussianity nor centring is used: the statement holds for every finite Borel measure
   with `∫ ‖x‖² dμ < ∞` on a separable Banach space, with `K_m` defined through the (uncentred)
-  second-moment operator. For a centred Gaussian law it is the book's statement.
+  second-moment operator. For a centered Gaussian law it is the book's statement.
 * The CLOSED-radius image identification for `K_m` is not formalized in this file. The
   intrinsic OPEN-ball Problem 3.13.1 frontend and strict all-coefficient image equality are
   in the companion modules above. Neither asserts that a closed ball equals an open ball.
@@ -75,7 +75,7 @@ open scoped ENNReal
 variable {D : Type*} [NormedAddCommGroup D] [NormedSpace ℝ D] [MeasurableSpace D] [BorelSpace D]
 
 /-- The ball `K_m = {∫ g(x) • x dμ(x) : g ∈ L₂(μ), ‖g‖_{L₂(μ)} ≤ m}` of the second-moment
-operator of `μ`. For a centred Gaussian law it is `m` times the closed unit ball of the
+operator of `μ`. For a centered Gaussian law it is `m` times the closed unit ball of the
 reproducing kernel Hilbert space of `μ` (see the module docstring). -/
 def covarianceBall (μ : Measure D) (m : ℝ) : Set D :=
   {y | ∃ g : D → ℝ, MemLp g 2 μ ∧ eLpNorm g 2 μ ≤ ENNReal.ofReal m ∧ ∫ x, g x • x ∂μ = y}
@@ -205,7 +205,7 @@ theorem measure_iUnion_thickening_covarianceBall {μ : Measure D} [IsProbability
 
 /-- **Problem 3.13.1** (van der Vaart and Wellner (2023), p. 583): a Gaussian law on a separable
 Banach space gives probability one to `⋃_{m ∈ ℕ} K_m^δ` for every `δ > 0`. The book assumes the
-law centred, in which case `K_m` is `m` times the unit ball of the reproducing kernel Hilbert
+law centered, in which case `K_m` is `m` times the unit ball of the reproducing kernel Hilbert
 space; centring is not used. The finite second moment is Fernique's theorem. -/
 theorem measure_iUnion_thickening_covarianceBall_of_isGaussian (μ : Measure D) [IsGaussian μ]
     {δ : ℝ} (hδ : 0 < δ) : μ (⋃ m : ℕ, thickening δ (covarianceBall μ m)) = 1 :=

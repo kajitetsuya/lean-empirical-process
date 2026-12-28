@@ -174,9 +174,9 @@ theorem eq_map_sumLInf_prod_of_measure_inter_eq_mul {ν : Measure (LInf (S ⊕ T
 
 end Pairing
 
-/-! ### Scaling a centred Gaussian law -/
+/-! ### Scaling a centered Gaussian law -/
 
-/-- Scaling a centred Gaussian vector by `c ≠ 0` multiplies its covariance matrix by `c²`. (No
+/-- Scaling a centered Gaussian vector by `c ≠ 0` multiplies its covariance matrix by `c²`. (No
 positive semidefiniteness is assumed: for a matrix that is not positive semidefinite both sides
 are the Dirac mass at `0`.) -/
 private theorem map_smul_multivariateGaussian_zero {k : ℕ} (M : Matrix (Fin k) (Fin k) ℝ)
@@ -208,7 +208,7 @@ variable {𝒳 : Type*} [MeasurableSpace 𝒳] {P : Measure 𝒳} [IsProbability
 `E ξ² = 1`: for a nonempty pointwise measurable `IsDonskerL2` class `𝓕` with an envelope in
 `L₂(P)` and multipliers `ξᵢ ∼ Q` independent of the data with `E ξ = 0`, `E ξ² = 1` and
 `‖ξ‖_{2,1} < ∞`, there are a tight Borel probability law `𝔾` on `ℓ^∞(𝓕)`, the `P`-Brownian bridge
-(centred Gaussian marginals with covariance `P((f − Pf)(g − Pg))`), and a tight Borel probability
+(centered Gaussian marginals with covariance `P((f − Pf)(g − Pg))`), and a tight Borel probability
 law `ν` on `ℓ^∞(𝓕 ⊕ 𝓕)` such that
 * `(𝔾ₙ, 𝔾'ₙ) ⇝ ν`;
 * the pairing map is almost everywhere measurable for `𝔾 ⊗ 𝔾` and `ν = (𝔾 ⊗ 𝔾) ∘ pair⁻¹`: the

@@ -27,14 +27,14 @@ proof of Lemma 3.11.16 (p. 556) is the condition in expectation,
 
 * `quadTiltArray`, `isProbabilityMeasure_quadTiltArray`,
   `arrayDifferentiableInQuadraticMean_quadTiltArray`: **(3.11.14) restricts `h` only through
-  its slices.** If the slices `h(·, t)`, `t ∈ [0, 1]`, are measurable, `P`-centred, with
+  its slices.** If the slices `h(·, t)`, `t ∈ [0, 1]`, are measurable, `P`-centered, with
   `P h²(·, t) ≤ B` and `h ≥ −C`, the array `dPₙᵢ ∝ (1 + h(·, i/n)/(2√n))² dP` consists of
   probability measures and satisfies (3.11.14) with `h`; the average in (3.11.14) is at most
   `B²/(16n)` once `2√n ≥ C`. No regularity of `t ↦ h(·, t)` is involved.
 * `exists_counterexample_lindeberg_of_arrayDifferentiableInQuadraticMean` (**Problem 3.11.3 (i)
   is false for the Lindeberg condition in expectation, also under (3.11.14)**): with `P` the
   uniform law on `[0, 1]`, the function `ratSpikeFun` and the array `ratSpikeArray` satisfy
-  (3.11.14), `h` is jointly measurable, in `L₂(P × λ)`, with bounded, measurable, centred slices,
+  (3.11.14), `h` is jointly measurable, in `L₂(P × λ)`, with bounded, measurable, centered slices,
   `Aₙ(1) → A(1)` in `Pⁿ`-probability and `hₙ → h` in `P × λ`-measure, but the Lindeberg sums in
   expectation are at least `27/64` along `n = 4^{L+1}` (`lindebergSum_ratSpikeFun_ge`,
   `not_lindeberg_ratSpikeFun`). (3.11.15) fails (`not_tendstoStepApprox_ratSpikeFun`), as it
@@ -53,7 +53,7 @@ not an error in the problem.
 ## The counterexample
 
 Enumerate the rationals as `τ₀, τ₁, …` (`ratSpikeTime`). At `t = τₖ` let
-`h(x, t) = sₖ(x) = 2^{k+1} 𝟙_{[0, 4^{−(k+1)})}(x) − 2^{−(k+1)}` (centred, `P sₖ² = 1 − 4^{−(k+1)}`,
+`h(x, t) = sₖ(x) = 2^{k+1} 𝟙_{[0, 4^{−(k+1)})}(x) − 2^{−(k+1)}` (centered, `P sₖ² = 1 − 4^{−(k+1)}`,
 `sₖ ≥ −1/2`), and `h(x, t) = 0` at irrational `t`. The rationals are Lebesgue-null, so `h = 0`
 a.e. and `A(1) = 0`. Every grid time `i/n` is rational; distinct grid times have distinct
 indices, so at most `K` of them have index below `K` (`card_filter_ratSpikeIndex_lt`). Hence:
@@ -61,7 +61,7 @@ indices, so at most `K` of them have index below `K` (`card_filter_ratSpikeIndex
 most `2^{1−K}`); `|hₙ| ≥ ε` only on the spike sets and on the `K` cells with `2^{−(k+1)} ≥ ε`; and
 at `n = 4^{L+1}` all but `L + 1` grid times carry a spike of height above `√n`, each contributing
 at least `9/(16n)` to the Lindeberg sum. (3.11.14) holds for the quadratic-tilt array because
-the slices are centred, bounded below by `−1` and have `P h²(·, t) ≤ 1`.
+the slices are centered, bounded below by `−1` and have `P h²(·, t) ≤ 1`.
 
 ## Deviations
 
@@ -128,7 +128,7 @@ private theorem memLp_quadTilt {g : 𝒳 → ℝ} (hg2 : MemLp g 2 P) (n : ℕ) 
       rw [div_eq_inv_mul]))
 
 /-- The quadratic-tilt array consists of probability measures when the slices `h(·, t)`,
-`t ∈ [0, 1]`, are square integrable and `P`-centred. -/
+`t ∈ [0, 1]`, are square integrable and `P`-centered. -/
 theorem isProbabilityMeasure_quadTiltArray {h : 𝒳 → ℝ → ℝ}
     (hslice2 : ∀ t ∈ Icc (0 : ℝ) 1, MemLp (fun x => h x t) 2 P)
     (hslice0 : ∀ t ∈ Icc (0 : ℝ) 1, ∫ x, h x t ∂P = 0) (n : ℕ) (i : Fin n) :
@@ -156,7 +156,7 @@ private theorem quadTilt_dev_eq {s u a : ℝ} (hs : 0 < s) (hu : 0 < u) :
   ring
 
 /-- **Condition (3.11.14) for the quadratic-tilt array.** Let the slices `h(·, t)`,
-`t ∈ [0, 1]`, be measurable, square integrable and `P`-centred, with `P h²(·, t) ≤ B` and
+`t ∈ [0, 1]`, be measurable, square integrable and `P`-centered, with `P h²(·, t) ≤ B` and
 `h ≥ −C` on `𝒳 × [0, 1]`. Then the quadratic-tilt array `quadTiltArray P h` satisfies (3.11.14)
 (`ArrayDifferentiableInQuadraticMean`): for `2√n ≥ C` the `i`-th integral in (3.11.14) equals
 `n(√cₙᵢ − 1)² ≤ (P h²(·, i/n))²/(16n) ≤ B²/(16n)`, so the average is at most `B²/(16n)`. In
@@ -297,8 +297,8 @@ theorem card_filter_ratSpikeIndex_lt (n K : ℕ) :
     (fun i hi => ?_) (ratSpikeIndex_injective n).injOn).trans (Finset.card_range K).le
   exact Finset.mem_range.2 (Finset.mem_filter.1 hi).2
 
-/-- The one-sided centred spike `sₖ = 2^{k+1} 𝟙_{[0, wₖ)} − 2^{−(k+1)}`, `wₖ = 4^{−(k+1)}`: under
-the uniform law on `[0, 1]` it is centred with `P sₖ² = 1 − 4^{−(k+1)}`, and `sₖ ≥ −1/2`. -/
+/-- The one-sided centered spike `sₖ = 2^{k+1} 𝟙_{[0, wₖ)} − 2^{−(k+1)}`, `wₖ = 4^{−(k+1)}`: under
+the uniform law on `[0, 1]` it is centered with `P sₖ² = 1 − 4^{−(k+1)}`, and `sₖ ≥ −1/2`. -/
 noncomputable def ratSpike (k : ℕ) (x : ℝ) : ℝ :=
   (Ico 0 (spikeWidth k)).indicator (fun _ => (2 : ℝ) ^ (k + 1)) x - ((2 : ℝ) ^ (k + 1))⁻¹
 
@@ -788,7 +788,7 @@ theorem not_tendstoStepApprox_ratSpikeFun : ¬ TendstoStepApprox spikeUniform ra
 (3.11.14)** (van der Vaart and Wellner (2023), p. 558, with the condition in expectation of the
 proof of Lemma 3.11.16, p. 556, and the standing assumption (3.11.14), p. 556). With `P` the
 uniform law on `[0, 1]` there are a jointly measurable `h : ℝ × [0, 1] → ℝ` in `L₂(P × λ)`, with
-bounded, measurable, `P`-centred slices `h(·, t)` for every `t`, and a triangular array of
+bounded, measurable, `P`-centered slices `h(·, t)` for every `t`, and a triangular array of
 probability measures `Pₙᵢ` satisfying (3.11.14) with this `h`, such that `Aₙ(1) → A(1)` in
 `Pⁿ`-probability (under the null) and `hₙ → h` in `P × λ`-measure (the hypotheses of (i)), while
 `n⁻¹ ∑ᵢ P h²(·, i/n) 𝟙{|h(·, i/n)| > √n}` does not tend to `0` (it is at least `27/64` at

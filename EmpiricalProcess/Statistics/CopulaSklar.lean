@@ -45,8 +45,8 @@ on `Y`. The randomized probability integral transform is `U = F(X−) + A F{X}`
   `measureReal_cdf_le_cdf_le_of_notMem_range` (the second case of the book, `u ∉ ran F`,
   `v ∉ ran G`, where `F₊⁻¹(u) = F⁻¹(u)`). **Book error**: the first case
   `H(F₊⁻¹(u), G₊⁻¹(v))` for `u ∈ ran F`, `v ∈ ran G` is false when `F` jumps at `F₊⁻¹(u)`:
-  `not_measureReal_cdf_le_cdf_le_eq_book` (for `(X, Y) = (Z, Z)`, `Z` uniform on `{0, 1}`,
-  `u = v = 1/2`: the left side is `1/2`, the book's right side is `H(1, 1) = 1`). The same
+  `halfDiracDiag_measureReal_cdf_le_ne_cdfRightQuantile` (for `(X, Y) = (Z, Z)`, `Z` uniform on
+  `{0, 1}`, `u = v = 1/2`: the left side is `1/2`, the book's right side is `H(1, 1) = 1`). The same
   correction applies to the book's third and fourth cases. The hint (the left-continuous
   distribution function is `H(F⁻¹(u)−, G⁻¹(v)−)`) is correct: `measureReal_cdf_lt_cdf_lt`.
 * **Problem 3.10.14 (ii)**: `measureReal_cdf_le_cdf_le_of_continuous`: for continuous `F`, `G`,
@@ -446,7 +446,7 @@ private theorem setOf_half_lt_twoPointCdf :
 /-- **Book error in Problem 3.10.14 (i)** (p. 547): for `(X, Y) = (Z, Z)` with `Z` uniform on
 `{0, 1}` and `u = v = 1/2 ∈ ran F = ran G`, `P(F(X) ≤ 1/2, G(Y) ≤ 1/2) = 1/2`, while the book's
 first case gives `H(F₊⁻¹(1/2), G₊⁻¹(1/2)) = H(1, 1) = 1`. -/
-theorem not_measureReal_cdf_le_cdf_le_eq_book :
+theorem halfDiracDiag_measureReal_cdf_le_ne_cdfRightQuantile :
     (1 / 2 : ℝ) ∈ range (cdf (halfDiracDiag.map Prod.fst)) ∧
     (1 / 2 : ℝ) ∈ range (cdf (halfDiracDiag.map Prod.snd)) ∧
     halfDiracDiag.real {p | cdf (halfDiracDiag.map Prod.fst) p.1 ≤ 1 / 2 ∧

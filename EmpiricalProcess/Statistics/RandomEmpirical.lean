@@ -43,11 +43,12 @@ reduces the limit theory of the random empirical process to a Donsker theorem fo
   `RandomEmpiricalPMeasurableApplication`. Its closed localized classes and ambient squared
   class are distinct auxiliary hypotheses.
   The literal printed Theorems 3.13.4 and 3.13.5 omit sufficient base-class control:
-  `BaseClassCounterexample.theorem_3_13_4_counterexample` and
-  `BaseClassCounterexample.theorem_3_13_5_counterexample` in `RandomEmpiricalBaseCounterexample`
-  give measurable iid uniform models with original classes `{0}` but actual target supremum
-  `√n`. The second certificate uses the printed bracketing branch. The valid library
-  theorems controlling the actual differences or including the base class are preserved.
+  `BaseClassCounterexample.exists_isDonsker_not_tendsto_sup_empProc` and
+  `BaseClassCounterexample.exists_entropy_not_tendsto_sup_empProc` in
+  `RandomEmpiricalBaseCounterexample` give measurable iid uniform models with original classes `{0}`
+  but actual target supremum `√n`. The second certificate uses the printed bracketing branch. The
+  valid library theorems controlling the actual differences or including the base class are
+  preserved.
 * **Theorem 3.13.8** (p. 572): `tendsto_measure_sup_empProc_sub_of_rate`, with the maximal
   inequality (Theorems 2.14.17 / 2.14.2 under `J(δₙ) ≲ √nδₙ²`) entering as `hmod`. The book
   writes (3.13.7) as `sup_θ P(f_{θ,η̂ₙ} − f_{θ,η₀})² = O*_P(δₙ)`, but its proof works on the
@@ -60,7 +61,7 @@ reduces the limit theory of the random empirical process to a Donsker theorem fo
   by one, and separate P-measurability of closed localized classes and their squares.
   Its quantitative maximal inequality is in `RandomEmpiricalPMeasurableVariance`.
   The literal original-class statement is refuted through its bracketing branch by
-  `BaseClassCounterexample.theorem_3_13_8_counterexample` in
+  `BaseClassCounterexample.exists_entropy_rate_not_tendsto_sup_empProc` in
   `RandomEmpiricalRateCounterexample`: source entropy equals the radius and satisfies
   the rate balance, every population risk is zero, but the actual supremum equals `√n`.
   This missing-base-control failure is independent of the radius-versus-risk discrepancy;
@@ -71,7 +72,7 @@ reduces the limit theory of the random empirical process to a Donsker theorem fo
   carrying the asymptotic mass), and the book's Banach-space form with `√n(η̂ₙ − η₀) ⇝ Z`:
   `tendsto_measure_sup_empProc_of_weakConv`. The printed positive decreasing-path
   condition (iii) is handled by `tendsto_measure_sup_empProc_of_weakConv_antitone` in
-  `RandomEmpiricalSourceInputs`, without monotonicity of the envelopes. The all-null-sequence
+  `RandomEmpiricalShrinking`, without monotonicity of the envelopes. The all-null-sequence
   core here uses `exists_pos_eventually_of_forall_tendsto_zero`.
   `CompactCarriers.tendsto_measure_sup_empProc_of_fullMass_carriers` in
   `RandomEmpiricalCompactCarriers` derives high-mass finite unions from full limiting mass
@@ -85,7 +86,7 @@ reduces the limit theory of the random empirical process to a Donsker theorem fo
   `abs_empProc_le_of_abs_le` (`EmpiricalProcess.Bracketing.Mgf`).
 * **Lemma 3.13.12** (p. 574): `tendsto_measure_sup_empProc_of_subset` is this file's
   subset core. The literal original-Donsker-union frontend is
-  `tendsto_measure_sup_empProc_of_isDonsker_union` in `RandomEmpiricalSourceInputs`, with
+  `tendsto_measure_sup_empProc_of_isDonsker_union` in `RandomEmpiricalShrinking`, with
   extended nonnegative second-moment nullity. Its `_iid` version retains any measurable iid
   sample; zero membership, bounded original means and finite early suprema are not assumed.
 * **Lemma 3.13.13** (p. 574): `tendsto_measure_sup_empProc_of_modulus_le`, with the maximal
@@ -99,7 +100,7 @@ reduces the limit theory of the random empirical process to a Donsker theorem fo
   The literal positive-antitone entropy-path and eventual envelope-L2 inputs for both native
   covering and L2-bracketing branches are handled by
   `tendsto_measure_sup_empProc_of_antitone_coveringEntropy` and
-  `tendsto_measure_sup_empProc_of_antitone_bracketingEntropy` in `RandomEmpiricalSourceInputs`.
+  `tendsto_measure_sup_empProc_of_antitone_bracketingEntropy` in `RandomEmpiricalShrinking`.
   The finite-prefix repair preserves the original classes eventually.
 * **Lemma 3.13.14** (p. 575):
   `tendsto_measure_sup_empProc_comp_of_pMeasurable_uniformEntropy` in
@@ -107,8 +108,8 @@ reduces the limit theory of the random empirical process to a Donsker theorem fo
   with actual composed differences and their squares explicitly P-measurable.
   `tendsto_uniformEntropyIntegral_zero_of_ne_top` in `RandomEmpiricalFiniteEntropy`
   derives small-radius continuity from finite fixed-class library `J(1)`, keeping the
-  supremum outside the integral. `SourceUniformEntropy` compares strict packing with open
-  external L2 covering entropy at doubled radii, for finitely discrete laws. It supplies
+  supremum outside the integral. `Statistics.CoveringUniformEntropy` compares strict packing with
+  open external L2 covering entropy at doubled radii, for finitely discrete laws. It supplies
   source-shaped P-measurable variance, rate and composition statements. Full-source
   supremum domination applies for nonempty classes or the same stated empty-class convention.
 * **Lemma 3.13.15** (p. 576), the part concerning conditions (ii)–(iii) of Theorem 3.13.9:
@@ -164,7 +165,7 @@ reduces the limit theory of the random empirical process to a Donsker theorem fo
   with the multivariate Donsker ingredients derived, and a `d = 2` example).
   Problem 3.13.3 (both assertions), Problem 3.13.4 (i) and the almost-sure part of (iii) (every
   `d` and every `ℓ_p` norm), and Lemma 3.13.16 for a single `θ` are in
-  `EmpiricalProcess.Statistics.RandomEmpiricalProblems`.
+  `EmpiricalProcess.Statistics.RandomEmpiricalSingleParameter`.
   Problem 3.13.4 (ii) and the normal limit in (iii) are in
   `EmpiricalProcess.Statistics.RandomEmpiricalMeanAbsDev`; Problem 3.13.5 for a single `θ` with
   a derivative of polynomial growth is in `EmpiricalProcess.Statistics.RandomEmpiricalGrowth`.
@@ -172,14 +173,14 @@ reduces the limit theory of the random empirical process to a Donsker theorem fo
   derivatives, is in `EmpiricalProcess.Statistics.RandomEmpiricalCopula`, and Problem 3.13.1
   with closed covariance balls (for every law with a finite second moment) is in
   `EmpiricalProcess.Statistics.RandomEmpiricalGaussianSupport`; the literal intrinsic OPEN-ball
-  support for the same centred Gaussian law is in
+  support for the same centered Gaussian law is in
   `EmpiricalProcess.Statistics.RandomEmpiricalIntrinsicSupport`. Problem 3.13.2 (copula process
   indexed by orthants) is in `EmpiricalProcess.Statistics.RandomEmpiricalCopulaOrthant`.
   Not formalized: the other examples of §3.13.4. The uniform-in-`θ` derivative conclusion
   of Lemma 3.13.16 remains refuted. The SCALAR `C1` Problem 3.13.5 frontend from the finite
   RAW outer maximal-gradient moment on a TRUE function-`L_p` ball of ACTUAL measurable profiles,
   including `p = ∞, q = 1`, is in
-  `EmpiricalProcess.Statistics.RandomEmpiricalLocalGradientSource`; it assumes no global growth.
+  `EmpiricalProcess.Statistics.RandomEmpiricalLocalGradientMoments`; it assumes no global growth.
   RAW representative suprema and AE essential envelopes remain distinct.
 
 ## Encodings and deviations (the library's own conventions)
@@ -197,7 +198,7 @@ reduces the limit theory of the random empirical process to a Donsker theorem fo
   consumers retain explicit base-class or actual-difference control. The literal printed
   omission is refuted above; no general raw-version implication from `L₂(P)` closure is used.
   This file's Lemma 3.13.12 subset core assumes `0 ∈ 𝓕`. The literal frontend in
-  `RandomEmpiricalSourceInputs` derives
+  `RandomEmpiricalShrinking` derives
   a proper unit-L2 restriction and adjoins zero internally; it does not assume zero membership
   or bounded means of the original union.
 * In Theorem 3.13.9 the envelopes are required `P`-integrable and the functions `f` integrable

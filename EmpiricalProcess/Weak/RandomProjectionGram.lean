@@ -18,7 +18,7 @@ matrix `I_p`" for general `p`. The matrix `Zₙ` has `p` independent standard Ga
 
 * `integral_inner_sq_stdGaussian`: `E⟨W, z⟩² = ‖z‖²` for `W` standard Gaussian.
 * `integral_norm_sq_stdGaussian`: `E‖W‖² = dim E`.
-* `integral_exp_inner_pi_stdGaussian`: given `x, y`, the `2p`-vector `(Zᵗx, Zᵗy)` is centred
+* `integral_exp_inner_pi_stdGaussian`: given `x, y`, the `2p`-vector `(Zᵗx, Zᵗy)` is centered
   Gaussian with covariance `[[‖x‖² I_p, ⟨x, y⟩ I_p], [⟨x, y⟩ I_p, ‖y‖² I_p]]` (the book's
   covariance display, p. 80), through its characteristic function.
 * `measure_inner_gt_le_stdGaussian_prod`: Chebyshev's bound
@@ -127,7 +127,7 @@ theorem measure_inner_gt_le_stdGaussian_prod {ε : ℝ} (hε : 0 < ε)
 
 /-- **The conditional characteristic function for `p` directions** (Example 1.13.5, p. 80): for
 independent standard Gaussian `z₁, …, z_p` and fixed `x, y`, the `2p`-vector
-`(Zᵗx, Zᵗy) = (⟨z_i, x⟩, ⟨z_i, y⟩)_{i ≤ p}` is centred Gaussian with covariance
+`(Zᵗx, Zᵗy) = (⟨z_i, x⟩, ⟨z_i, y⟩)_{i ≤ p}` is centered Gaussian with covariance
 `[[‖x‖² I_p, ⟨x, y⟩ I_p], [⟨x, y⟩ I_p, ‖y‖² I_p]]` (the book's display, before scaling by
 `n⁻¹`): `E exp(i ∑_i (s_i⟨z_i, x⟩ + t_i⟨z_i, y⟩)) =
 exp(−(‖s‖²‖x‖² + 2⟨s, t⟩⟨x, y⟩ + ‖t‖²‖y‖²)/2)`. -/

@@ -54,7 +54,7 @@ theorem exists_uniform_empModulus_outerMean_of_allLaw
       (Matrix.of fun j l => cov[(c j : X → ℝ), (c l : X → ℝ); (Q : Measure X)]))
     {C : ℝ≥0∞} (hCt : C ≠ ⊤) (hC : ∀ Q, ∫⁻ z, ‖z‖ₑ ∂ν Q ≤ C)
     (hE : ∀ ε : ℝ≥0∞, 0 < ε → ∃ r : ℝ, 0 < r ∧ ∀ Q,
-      ∫⁻ z, lInfModulus (fun f g : G => centredL2Dist (Q : Measure X)
+      ∫⁻ z, lInfModulus (fun f g : G => centeredL2Dist (Q : Measure X)
         (f : X → ℝ) g) (ENNReal.ofReal r) z ∂ν Q ≤ ε) :
     ∀ ε : ℝ≥0∞, 0 < ε → ∃ δ : ℝ, 0 < δ ∧ ∀ᶠ n in atTop,
       ∀ P : ProbabilityMeasure X,
@@ -105,7 +105,7 @@ theorem exists_uniform_empModulus_outerMean_of_allLaw
   intro P
   have hn0 : 0 < n := by omega
   have hmod' : ∀ Q, ∫⁻ z, lInfModulus (fun f g : G =>
-      centredL2Dist (Q : Measure X) (f : X → ℝ) g) (ENNReal.ofReal (2 * η)) z ∂ν Q ≤
+      centeredL2Dist (Q : Measure X) (f : X → ℝ) g) (ENNReal.ofReal (2 * η)) z ∂ν Q ≤
         ENNReal.ofReal ((m + 1 : ℝ)⁻¹) := by simpa only [he] using hmod
   calc _ ≤ (2 * κ) * ENNReal.ofReal ((m + 1 : ℝ)⁻¹) + L *
       outerLIntegral ((Measure.pi fun _ : Fin n => (P : Measure X)).prod

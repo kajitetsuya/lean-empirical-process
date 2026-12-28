@@ -10,7 +10,7 @@ import EmpiricalProcess.Weak.RandomProjection
 van der Vaart and Wellner (2023), Example 1.13.5 (random projection, p. 80) for general `p`, the
 step "this vector converges in distribution if and only if ... the limit is a product law if and
 only if the second coordinates tend to zero (see Problem 1.13.2)". Given `(xₙ, x̃ₙ)`, the
-`2p`-vector `(Zᵗ xₙ, Zᵗ x̃ₙ)` is centred Gaussian with covariance
+`2p`-vector `(Zᵗ xₙ, Zᵗ x̃ₙ)` is centered Gaussian with covariance
 `[[‖xₙ‖² I_p, ⟨xₙ, x̃ₙ⟩ I_p], [⟨xₙ, x̃ₙ⟩ I_p, ‖x̃ₙ‖² I_p]]`, so its characteristic function at
 `(s, t) ∈ ℝᵖ × ℝᵖ` is the Gaussian-mixture functional
 `Ψₙ(‖s‖², ⟨s, t⟩, ‖t‖²) = E exp(−(‖s‖² ‖xₙ‖² + 2 ⟨s, t⟩ ⟨xₙ, x̃ₙ⟩ + ‖t‖² ‖x̃ₙ‖²) / 2)`.
@@ -86,7 +86,7 @@ variable {E : ℕ → Type*} [∀ n, NormedAddCommGroup (E n)] [∀ n, InnerProd
 /-- The Gaussian-mixture functional with a general conditional covariance:
 `Ψₙ(a, b, c) = E exp(−(a ‖xₙ‖² + 2 b ⟨xₙ, x̃ₙ⟩ + c ‖x̃ₙ‖²) / 2)` for `xₙ, x̃ₙ` independent with
 law `μ n`. At `(a, b, c) = (‖s‖², ⟨s, t⟩, ‖t‖²)` it is the characteristic function at `(s, t)` of
-a vector that is, given `(xₙ, x̃ₙ)`, centred Gaussian with covariance
+a vector that is, given `(xₙ, x̃ₙ)`, centered Gaussian with covariance
 `[[‖xₙ‖² I_p, ⟨xₙ, x̃ₙ⟩ I_p], [⟨xₙ, x̃ₙ⟩ I_p, ‖x̃ₙ‖² I_p]]`. -/
 noncomputable def gaussMixGram (μ : ∀ n, Measure (E n)) (n : ℕ) (a b c : ℝ) : ℝ :=
   ∫ q, Real.exp (-(a * ‖q.1‖ ^ 2 + 2 * b * ⟪q.1, q.2⟫ + c * ‖q.2‖ ^ 2) / 2) ∂((μ n).prod (μ n))

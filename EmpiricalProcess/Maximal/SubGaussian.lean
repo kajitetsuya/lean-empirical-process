@@ -164,8 +164,8 @@ every separable sub-Gaussian process and every `δ > 0`,
 book then replaces `log(1 + D)` by `log D`, using `D(ε, d) ≥ 2` for `ε` below the diameter; that
 last step, and the corollary's second display (the bound on `E sup_t |X_t|`), are in
 `SubGaussianBernsteinExtra` (`exists_lintegral_iSup_le_sqrtLog`,
-`exists_subGaussian_corollary`). The left side is a lower integral. Separability is assumed in the
-form used by Theorem 2.2.4, for every `δ`. -/
+`exists_subGaussian_modulus_and_sup_le`). The left side is a lower integral. Separability is assumed
+in the form used by Theorem 2.2.4, for every `δ`. -/
 theorem exists_lintegral_iSup_le_of_isSubGaussianProcess :
     ∃ K : ℝ≥0, ∀ {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
       {T : Type*} [PseudoEMetricSpace T] (X : T → Ω → ℝ), (∀ t, AEMeasurable (X t) μ) →

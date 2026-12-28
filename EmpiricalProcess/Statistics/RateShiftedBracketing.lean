@@ -41,7 +41,7 @@ measurable functions with `‖f‖_{P,B} ≤ δ`, and `0 ≤ γ`, `2γ < δ`, th
   integral is over `(γ(δ), K_B δ]`; for `K_B = 1` this is the book's integral. The shift
   `8γ√n ≤ 8c√n δ²` is absorbed by Addendum 3.4.3 with constant `8c`, so `8c < 1` is required
   (the book: "a small positive constant `c`").
-* The classes are centred at the comparison point `θₙ` (`θ1`), not at `θₙ,₀`:
+* The classes are centered at the comparison point `θₙ` (`θ1`), not at `θₙ,₀`:
   `𝓜ₙ,δ = {m_{n,θ} − m_{n,θₙ} : θ ∈ Sₙ, dₙ(θ) < δ}`, and the Bernstein bound is assumed as
   `‖m_{n,θ} − m_{n,θₙ}‖_{P,B} ≤ K_B δ` for `dₙ(θ) < δ`, `δ > δₙ`. Addendum 3.4.3 uses the
   one-sided modulus at `θₙ`; for `θₙ = θₙ,₀` this is the book's class and follows from

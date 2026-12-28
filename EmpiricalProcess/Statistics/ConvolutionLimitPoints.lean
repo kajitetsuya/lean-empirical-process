@@ -17,7 +17,7 @@ limit point is `exists_conv_gaussian_of_tendsto` in
 * `conv_gaussian_of_tendsto_of_le`, `conv_gaussian_of_mapClusterPt`: **every** weak limit
   point (cluster point) of the net `(G_F, W_F)` satisfies the conclusion, the book's form of
   part (b).
-* `eq_of_conv_gaussian`: the decomposition `L = W ∗ G` with `G` centred Gaussian of given
+* `eq_of_conv_gaussian`: the decomposition `L = W ∗ G` with `G` centered Gaussian of given
   covariance is unique.
 * `tendsto_conv_gaussian`, `tendsto_convolutionStages`: consequently the whole net converges,
   for the finite stages of any family over the finite-dimensional subspaces of `H`.
@@ -115,7 +115,7 @@ theorem conv_gaussian_of_mapClusterPt {ι : Type*} {l : Filter ι}
     ((continuous_fst.tendsto p).comp hUp) ((continuous_snd.tendsto p).comp hUp)
 
 omit [SecondCountableTopology B] [CompleteSpace B] in
-/-- A law whose one-dimensional images are centred normal has a nowhere vanishing
+/-- A law whose one-dimensional images are centered normal has a nowhere vanishing
 characteristic function. -/
 theorem charFunDual_ne_zero_of_map_eq_gaussianReal {γ : Measure B} {v : StrongDual ℝ B → ℝ≥0}
     (hγ : ∀ b : StrongDual ℝ B, γ.map b = gaussianReal 0 (v b)) (b : StrongDual ℝ B) :
@@ -123,7 +123,7 @@ theorem charFunDual_ne_zero_of_map_eq_gaussianReal {γ : Measure B} {v : StrongD
   rw [charFunDual_eq_charFun_map_one, hγ, charFun_gaussianReal]
   exact Complex.exp_ne_zero _
 
-/-- **Uniqueness of the decomposition**: if `L = W₁ ∗ γ₁ = W₂ ∗ γ₂` with `γ₁`, `γ₂` centred
+/-- **Uniqueness of the decomposition**: if `L = W₁ ∗ γ₁ = W₂ ∗ γ₂` with `γ₁`, `γ₂` centered
 Gaussian with the same variances `b(γⱼ) = N(0, v(b))`, then `γ₁ = γ₂` and `W₁ = W₂` (the
 Gaussian characteristic function does not vanish, so `φ_W = φ_L / φ_γ`). -/
 theorem eq_of_conv_gaussian {L : Measure B} [IsProbabilityMeasure L]

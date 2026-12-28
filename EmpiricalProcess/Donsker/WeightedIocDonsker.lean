@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 import EmpiricalProcess.Donsker.GaussianDominatedConstructions
 import EmpiricalProcess.Donsker.MonotoneProcessDonsker
 import EmpiricalProcess.Donsker.Unions
-import EmpiricalProcess.Bootstrap.DonskerBook
+import EmpiricalProcess.Bootstrap.DonskerFiniteEnvelope
 
 /-!
 # Example 2.11.15: the weighted empirical distribution function
@@ -474,7 +474,7 @@ p. 305, the necessity half of the Chibisov–O'Reilly equivalence quoted there):
 `𝓕 = {1_{(0,t]} / q(t) : 0 < t ≤ 1/2}` is `P`-Donsker, with `q ≥ 0` and `1/q` nonincreasing on
 `(0, 1/2]`, then `√t / q(t) → 0` as `t ↓ 0`.
 
-Proof: by Lemma 2.3.9 (p. 177; `tendsto_sq_mul_measure_lt_supNorm_centredEval_of_empProcLInfOf`)
+Proof: by Lemma 2.3.9 (p. 177; `tendsto_sq_mul_measure_lt_supNorm_centeredEval_of_empProcLInfOf`)
 and the Gaussian moment bound of the Donsker limit (Proposition A.2.3, p. 605;
 `lintegral_enorm_sq_ne_top_of_weakConv_empProcLInfOf`), `V = sup_{f ∈ 𝓖} |f − Pf|` over the
 countable subclass `𝓖` with rational `t` has `x² P(V > x) → 0`. For `0 < y < t ≤ 1/2` and
@@ -501,7 +501,7 @@ theorem IsDonsker.tendsto_sqrt_mul_inv_scaledIocClass {P : Measure ℝ} [IsProba
   have h𝓖c : 𝓖.Countable := countable_range _
   have : Countable 𝓖 := h𝓖c.to_subtype
   have hν2 := lintegral_enorm_sq_ne_top_of_weakConv_empProcLInfOf hB hFm hf2 htight hw
-  have hwm := tendsto_sq_mul_measure_lt_supNorm_centredEval_of_empProcLInfOf hB h𝓖𝓕 h𝓖c
+  have hwm := tendsto_sq_mul_measure_lt_supNorm_centeredEval_of_empProcLInfOf hB h𝓖𝓕 h𝓖c
     (fun f hf => hFm f (h𝓖𝓕 hf)) hw hν2
   set V : ℝ → ℝ≥0∞ := fun z => supNorm fun g : 𝓖 => (g : ℝ → ℝ) z - ∫ y, (g : ℝ → ℝ) y ∂P
     with hVdef

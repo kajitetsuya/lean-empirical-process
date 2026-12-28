@@ -22,7 +22,7 @@ Borel law on `ℓ^∞(𝓕)` with the Brownian-bridge marginals), with nets insi
 * `IsPreGaussian.hasSmallL2Entropy`: **second assertion**: if `𝓕 ⊆ L₂(P)` is pre-Gaussian and
   `sup_{f ∈ 𝓕} |P f| < ∞`, then `HasSmallL2Entropy P 𝓕`: for every `ε > 0` and all small
   `δ > 0` there is a finite `δ`-net `N ⊆ 𝓕` for `L₂(P)` with `δ √(log #N) ≤ ε`.
-* `IsPreGaussian.exists_centred_net`: **first assertion** in the same form for `ρ_P`.
+* `IsPreGaussian.exists_centered_net`: **first assertion** in the same form for `ρ_P`.
 
 The library also proves the second assertion for countable Donsker classes
 (`IsDonsker.hasSmallL2Entropy`) and, abstractly, for Gaussian laws on `ℓ^∞` with an
@@ -60,12 +60,12 @@ open LipschitzTheorem
 variable {𝒳 : Type*} [MeasurableSpace 𝒳] {P : Measure 𝒳} [IsProbabilityMeasure P]
 
 /-- `ρ_P(f, g)² = Var_P(f − g)`. -/
-theorem centredL2Dist_toReal_sq_eq_variance {f g : 𝒳 → ℝ} (hf : MemLp f 2 P)
+theorem centeredL2Dist_toReal_sq_eq_variance {f g : 𝒳 → ℝ} (hf : MemLp f 2 P)
     (hg : MemLp g 2 P) :
-    (centredL2Dist P f g).toReal ^ 2 = Var[fun x => f x - g x; P] := by
+    (centeredL2Dist P f g).toReal ^ 2 = Var[fun x => f x - g x; P] := by
   have hh : MemLp (f - g) 2 P := hf.sub hg
   have hc : MemLp (f - g - fun _ => ∫ x, f x ∂P - ∫ x, g x ∂P) 2 P := hh.sub (memLp_const _)
-  rw [centredL2Dist, eLpNorm_two_toReal_eq_sqrt hc, Real.sq_sqrt
+  rw [centeredL2Dist, eLpNorm_two_toReal_eq_sqrt hc, Real.sq_sqrt
     (integral_nonneg fun _ => sq_nonneg _),
     variance_eq_integral (μ := P) (X := fun x => f x - g x) (hf.sub hg).aemeasurable]
   refine integral_congr_ae (ae_of_all _ fun x => ?_)
@@ -75,9 +75,9 @@ theorem centredL2Dist_toReal_sq_eq_variance {f g : 𝒳 → ℝ} (hf : MemLp f 2
 /-- **Pythagoras in `L₂(P)`**: `‖f − g‖²_{P,2} = ρ_P(f, g)² + (P f − P g)²`. -/
 theorem eLpNorm_sub_toReal_sq_eq {f g : 𝒳 → ℝ} (hf : MemLp f 2 P) (hg : MemLp g 2 P) :
     (eLpNorm (f - g) 2 P).toReal ^ 2 =
-      (centredL2Dist P f g).toReal ^ 2 + (∫ x, f x ∂P - ∫ x, g x ∂P) ^ 2 := by
+      (centeredL2Dist P f g).toReal ^ 2 + (∫ x, f x ∂P - ∫ x, g x ∂P) ^ 2 := by
   have hh : MemLp (f - g) 2 P := hf.sub hg
-  rw [centredL2Dist_toReal_sq_eq_variance hf hg, eLpNorm_two_toReal_eq_sqrt hh,
+  rw [centeredL2Dist_toReal_sq_eq_variance hf hg, eLpNorm_two_toReal_eq_sqrt hh,
     Real.sq_sqrt (integral_nonneg fun _ => sq_nonneg _),
     variance_eq_sub (X := fun x => f x - g x) (hf.sub hg)]
   have h1 : ∫ x, f x - g x ∂P = ∫ x, f x ∂P - ∫ x, g x ∂P :=
@@ -87,10 +87,10 @@ theorem eLpNorm_sub_toReal_sq_eq {f g : 𝒳 → ℝ} (hf : MemLp f 2 P) (hg : M
   ring
 
 /-- The covariance form of `ρ_P`: `ρ_P(f, g)² = cov(f, f) − 2 cov(f, g) + cov(g, g)`. -/
-theorem centredL2Dist_toReal_sq_eq_covariance {f g : 𝒳 → ℝ} (hf : MemLp f 2 P)
+theorem centeredL2Dist_toReal_sq_eq_covariance {f g : 𝒳 → ℝ} (hf : MemLp f 2 P)
     (hg : MemLp g 2 P) :
-    (centredL2Dist P f g).toReal ^ 2 = cov[f, f; P] - 2 * cov[f, g; P] + cov[g, g; P] := by
-  rw [centredL2Dist_toReal_sq_eq_variance hf hg, variance_fun_sub hf hg,
+    (centeredL2Dist P f g).toReal ^ 2 = cov[f, f; P] - 2 * cov[f, g; P] + cov[g, g; P] := by
+  rw [centeredL2Dist_toReal_sq_eq_variance hf hg, variance_fun_sub hf hg,
     ← covariance_self hf.aemeasurable, ← covariance_self hg.aemeasurable]
 
 /-! ### The packing bound for a Brownian bridge indexed by a semimetric space -/
@@ -106,7 +106,7 @@ tight Borel law on `ℓ^∞(T)` whose marginals are those of the `P`-Brownian br
 `LipschitzDonsker.exists_packingNumber_le_of_gaussian` are derived: uniformly continuous paths
 by Example 1.5.10 and `∫ ‖z‖ dν < ∞` by Proposition A.2.3 for tight Gaussian laws. -/
 theorem exists_packingNumber_le_of_tight_bridge (hF2 : ∀ t, MemLp (F t) 2 P)
-    (hσ : ∀ s t, dist s t = (centredL2Dist P (F s) (F t)).toReal) {ν : Measure (LInf T)}
+    (hσ : ∀ s t, dist s t = (centeredL2Dist P (F s) (F t)).toReal) {ν : Measure (LInf T)}
     [IsProbabilityMeasure ν]
     (htight : ∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf T), IsCompact K ∧ ENNReal.ofReal (1 - ε) ≤ ν K)
     (hmarg : ∀ k (c : Fin k → T), ν.map (coordVec c) =
@@ -118,7 +118,7 @@ theorem exists_packingNumber_le_of_tight_bridge (hF2 : ∀ t, MemLp (F t) 2 P)
   have hinc : HasGaussianIncrements ν := fun s t =>
     ⟨_, _, (hc.isGaussianProcess.hasGaussianLaw_fun_sub (s := s) (t := t)).map_eq_gaussianReal⟩
   obtain ⟨-, hucE⟩ := hinc.totallyBoundedLpPaths htight two_pos
-  simp only [lpSemimetric_two_eq_centredL2Dist hF2 hmarg] at hucE
+  simp only [lpSemimetric_two_eq_centeredL2Dist hF2 hmarg] at hucE
   have huc : ∀ᵐ z ∂ν, UniformContinuous fun t : T => z t := by
     filter_upwards [hucE] with z hz
     refine Metric.uniformContinuous_iff.2 fun ε hε => ?_
@@ -129,8 +129,8 @@ theorem exists_packingNumber_le_of_tight_bridge (hF2 : ∀ t, MemLp (F t) 2 P)
     rw [Real.dist_eq]
     refine hzδ s t ?_
     rw [hσ] at hst
-    calc centredL2Dist P (F s) (F t) = ENNReal.ofReal (centredL2Dist P (F s) (F t)).toReal :=
-          (ENNReal.ofReal_toReal (centredL2Dist_ne_top (hF2 s) (hF2 t))).symm
+    calc centeredL2Dist P (F s) (F t) = ENNReal.ofReal (centeredL2Dist P (F s) (F t)).toReal :=
+          (ENNReal.ofReal_toReal (centeredL2Dist_ne_top (hF2 s) (hF2 t))).symm
       _ < ENNReal.ofReal (min δ 1).toReal := (ENNReal.ofReal_lt_ofReal_iff hδ0).2 hst
       _ = min δ 1 := ENNReal.ofReal_toReal hδ1
       _ ≤ δ := min_le_left _ _
@@ -152,7 +152,7 @@ theorem exists_packingNumber_le_of_tight_bridge (hF2 : ∀ t, MemLp (F t) 2 P)
     exact ENNReal.add_ne_top.2 ⟨ENNReal.one_ne_top, hint2⟩
   have hdist : ∀ s t : T, dist s t ^ 2 ≤
       cov[F s, F s; P] - 2 * cov[F s, F t; P] + cov[F t, F t; P] := fun s t =>
-    (by rw [hσ, centredL2Dist_toReal_sq_eq_covariance (hF2 s) (hF2 t)])
+    (by rw [hσ, centeredL2Dist_toReal_sq_eq_covariance (hF2 s) (hF2 t)])
   exact LipschitzDonsker.exists_packingNumber_le_of_gaussian
     (Γ := fun s t : T => cov[F s, F t; P]) hmarg
     (fun k c => posSemidef_of_covariance hF2 c) hdist hint huc hη
@@ -221,17 +221,17 @@ theorem ClassIndex.fn_mk {𝓕 : Set (𝒳 → ℝ)} (f : 𝒳 → ℝ) (hf : f 
 
 variable {𝓕 : Set (𝒳 → ℝ)}
 
-/-- The `ρ_P` semimetric on `ClassIndex 𝓕`, through the centred embedding into `L₂(P)`. -/
-noncomputable abbrev centredPseudoMetric (hf2 : ∀ f ∈ 𝓕, MemLp f 2 P) :
+/-- The `ρ_P` semimetric on `ClassIndex 𝓕`, through the centered embedding into `L₂(P)`. -/
+noncomputable abbrev centeredPseudoMetric (hf2 : ∀ f ∈ 𝓕, MemLp f 2 P) :
     PseudoMetricSpace (ClassIndex 𝓕) :=
   PseudoMetricSpace.induced (fun f : ClassIndex 𝓕 =>
     ((hf2 f.fn f.fn_mem).sub (memLp_const (∫ x, f.fn x ∂P))).toLp _) inferInstance
 
-theorem centredPseudoMetric_dist (hf2 : ∀ f ∈ 𝓕, MemLp f 2 P) (s t : ClassIndex 𝓕) :
-    (centredPseudoMetric hf2).dist s t = (centredL2Dist P s.fn t.fn).toReal := by
+theorem centeredPseudoMetric_dist (hf2 : ∀ f ∈ 𝓕, MemLp f 2 P) (s t : ClassIndex 𝓕) :
+    (centeredPseudoMetric hf2).dist s t = (centeredL2Dist P s.fn t.fn).toReal := by
   change dist (((hf2 s.fn s.fn_mem).sub (memLp_const (∫ x, s.fn x ∂P))).toLp _)
     (((hf2 t.fn t.fn_mem).sub (memLp_const (∫ x, t.fn x ∂P))).toLp _) = _
-  rw [dist_eq_norm, ← MemLp.toLp_sub, Lp.norm_toLp, centredL2Dist]
+  rw [dist_eq_norm, ← MemLp.toLp_sub, Lp.norm_toLp, centeredL2Dist]
   congr 2
   funext x
   simp only [Pi.sub_apply]
@@ -241,19 +241,19 @@ theorem centredPseudoMetric_dist (hf2 : ∀ f ∈ 𝓕, MemLp f 2 P) (s t : Clas
 pre-Gaussian classes: if `𝓕 ⊆ L₂(P)` is pre-Gaussian, then for every `ε > 0` and all small
 `δ > 0` there is a finite `N ⊆ 𝓕` with `ρ_P(f, N) < δ` for every `f ∈ 𝓕` and
 `δ √(log #N) ≤ ε` (that is, `δ² log N(δ, 𝓕, ρ_P) → 0`, nets inside `𝓕`). -/
-theorem IsPreGaussian.exists_centred_net (h : IsPreGaussian P 𝓕)
+theorem IsPreGaussian.exists_centered_net (h : IsPreGaussian P 𝓕)
     (hf2 : ∀ f ∈ 𝓕, MemLp f 2 P) {ε : ℝ} (hε : 0 < ε) :
     ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ < δ₀ →
       ∃ N : Finset (𝒳 → ℝ), (N : Set (𝒳 → ℝ)) ⊆ 𝓕 ∧
-        (∀ f ∈ 𝓕, ∃ g ∈ N, centredL2Dist P f g < ENNReal.ofReal δ) ∧
+        (∀ f ∈ 𝓕, ∃ g ∈ N, centeredL2Dist P f g < ENNReal.ofReal δ) ∧
         δ * √(Real.log N.card) ≤ ε := by
   classical
   obtain ⟨ν, hν, htight, hmarg⟩ := h
   let ν' : Measure (LInf (ClassIndex 𝓕)) := ν
   have : IsProbabilityMeasure ν' := hν
-  let _ := centredPseudoMetric hf2
+  let _ := centeredPseudoMetric hf2
   obtain ⟨ε₀, hε₀, hb⟩ := exists_packingNumber_le_of_tight_bridge (T := ClassIndex 𝓕)
-    (F := ClassIndex.fn) (fun t => hf2 _ t.fn_mem) (centredPseudoMetric_dist hf2) (ν := ν')
+    (F := ClassIndex.fn) (fun t => hf2 _ t.fn_mem) (centeredPseudoMetric_dist hf2) (ν := ν')
     htight (fun k c => hmarg k c) univ (η := ε / 2) (by positivity)
   refine ⟨2 * ε₀, by positivity, fun δ hδ hδ₀ => ?_⟩
   set r : ℝ≥0 := ⟨δ / 2, by positivity⟩
@@ -266,8 +266,8 @@ theorem IsPreGaussian.exists_centred_net (h : IsPreGaussian P 𝓕)
     exact x.fn_mem
   · obtain ⟨y, hy, hxy⟩ := hS (ClassIndex.mk f hf) (mem_univ _)
     refine ⟨y.fn, Finset.mem_image_of_mem _ hy, ?_⟩
-    rw [centredPseudoMetric_dist, hr, ClassIndex.fn_mk] at hxy
-    rw [← ENNReal.ofReal_toReal (centredL2Dist_ne_top (hf2 f hf) (hf2 _ y.fn_mem))]
+    rw [centeredPseudoMetric_dist, hr, ClassIndex.fn_mk] at hxy
+    rw [← ENNReal.ofReal_toReal (centeredL2Dist_ne_top (hf2 f hf) (hf2 _ y.fn_mem))]
     exact (ENNReal.ofReal_lt_ofReal_iff hδ).2 (lt_of_le_of_lt hxy (by linarith))
   · refine mul_sqrt_log_le_of_le_floor_exp hδ hε.le
       (Finset.card_image_le.trans (hScard.trans ?_))
@@ -286,7 +286,7 @@ theorem IsPreGaussian.hasSmallL2Entropy (h : IsPreGaussian P 𝓕)
   obtain ⟨ν, hν, htight, hmarg⟩ := h
   let ν' : Measure (LInf (ClassIndex 𝓕)) := ν
   have : IsProbabilityMeasure ν' := hν
-  let _ := centredPseudoMetric hf2
+  let _ := centeredPseudoMetric hf2
   -- the index set with the `L₂(P)` semimetric: the image of `𝓕` in `L₂(P)`
   set v : ClassIndex 𝓕 → Lp ℝ 2 P := fun f => (hf2 f.fn f.fn_mem).toLp _ with hvdef
   have hv : ∀ s t : ClassIndex 𝓕, dist (v s) (v t) = (eLpNorm (s.fn - t.fn) 2 P).toReal :=
@@ -296,13 +296,13 @@ theorem IsPreGaussian.hasSmallL2Entropy (h : IsPreGaussian P 𝓕)
   let m : range v → ℝ := fun x => ∫ y, (e x).fn y ∂P
   have hd : ∀ s t : range v, dist s t ^ 2 ≤ dist (e s) (e t) ^ 2 + (m s - m t) ^ 2 := by
     intro s t
-    rw [Subtype.dist_eq, ← he s, ← he t, hv, centredPseudoMetric_dist,
+    rw [Subtype.dist_eq, ← he s, ← he t, hv, centeredPseudoMetric_dist,
       eLpNorm_sub_toReal_sq_eq (hf2 _ (e s).fn_mem) (hf2 _ (e t).fn_mem)]
   intro ε hε
   obtain ⟨ε₀, hε₀, hb⟩ := SudakovEntropy.exists_packingNumber_le_of_le_add e m
     (A := univ) (fun t _ => hM _ (e t).fn_mem) hd
     (fun η hη => exists_packingNumber_le_of_tight_bridge (T := ClassIndex 𝓕)
-      (F := ClassIndex.fn) (fun t => hf2 _ t.fn_mem) (centredPseudoMetric_dist hf2) (ν := ν')
+      (F := ClassIndex.fn) (fun t => hf2 _ t.fn_mem) (centeredPseudoMetric_dist hf2) (ν := ν')
       htight (fun k c => hmarg k c) _ hη) (η := ε / 2) (by positivity)
   refine ⟨2 * ε₀, by positivity, fun δ hδ hδ₀ => ?_⟩
   set r : ℝ≥0 := ⟨δ / 2, by positivity⟩

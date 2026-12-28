@@ -3,7 +3,7 @@ Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
 import EmpiricalProcess.Statistics.KaplanMeierSurvival
-import EmpiricalProcess.Statistics.DeltaMethodExamplesFinal
+import EmpiricalProcess.Statistics.DeltaMethodExamplesStopped
 
 /-!
 # Kaplan–Meier in terms of `F` and `G`, the strict tie convention, and a trimming variance
@@ -12,7 +12,7 @@ van der Vaart and Wellner, *Weak Convergence and Empirical Processes*, 2nd ed. (
 Example 3.10.20 (the censoring scheme, p. 529), Example 3.10.33 (Kaplan–Meier, p. 540) and the
 trimmed mean of p. 543, continuing
 `Statistics/KaplanMeierSurvival.lean`, `Statistics/DeltaMethodExamplesCovKM.lean`,
-`Statistics/KaplanMeierLimit.lean` and `Statistics/DeltaMethodExamplesFinal.lean`.
+`Statistics/KaplanMeierLimit.lean` and `Statistics/DeltaMethodExamplesStopped.lean`.
 
 ## Setting and notation
 
@@ -94,7 +94,7 @@ the usual convention.
   convention; it is included here to record exactly where the identification `φ(−Λ) = 1 − F`
   uses the tie convention.
 * The trimming variance is computed for the uniform example of
-  `Statistics/DeltaMethodExamplesFinal.lean`, which is not in the book. The book (p. 543) gives
+  `Statistics/DeltaMethodExamplesStopped.lean`, which is not in the book. The book (p. 543) gives
   the limit covariance of the trimming map `R_{ℙ_n}`; it gives no variance for the trimmed mean
   `T(P)`.
 
@@ -221,7 +221,7 @@ theorem prodIntDeriv_neg_nelsonAalenDeriv_censEmpPair_censLaw
     prodIntDeriv_neg_nelsonAalenDeriv_censEmpPair hτ n ω hJ' t]
   simp only [kmInfl_censLaw hτ]
 
-/-- The influence functions in `F`, `G` form are centred. -/
+/-- The influence functions in `F`, `G` form are centered. -/
 theorem integral_kmInflFG (hF : 0 < F.real (Ici τ)) (hG : 0 < G.real (Ici τ)) (t : ℝ) :
     ∫ x, kmInflFG F G τ t x ∂censLaw F G = 0 := by
   have hτ := censLaw_pos hF hG

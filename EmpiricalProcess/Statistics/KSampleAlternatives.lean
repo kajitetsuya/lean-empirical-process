@@ -604,7 +604,7 @@ outer probability: `P*(‖K‖_𝓕 ≤ M) → 0` for every `M`. No condition on
 the ratios `nⱼ/N` is needed. (`kSampleProc` is evaluated with a pointwise bound under any
 auxiliary law `R`; its values do not depend on `R`, `kSampleProc_apply`.) -/
 theorem tendsto_measure_norm_kSampleProc_le {k : ℕ} {P : Fin k → Measure 𝒳}
-    [∀ j, IsProbabilityMeasure (P j)] {R : Measure 𝒳} (hB : IsPointwiseCentredBounded R 𝓕)
+    [∀ j, IsProbabilityMeasure (P j)] {R : Measure 𝒳} (hB : IsPointwiseCenteredBounded R 𝓕)
     {f₀ : 𝒳 → ℝ} (hf₀ : f₀ ∈ 𝓕) (hf₀m : Measurable f₀) {a b : Fin k}
     (ha : Integrable f₀ (P a)) (hb : Integrable f₀ (P b))
     (hab : ∫ x, f₀ x ∂P a ≠ ∫ x, f₀ x ∂P b) {ι : Type*} {l : Filter ι} {n : ι → Fin k → ℕ}
@@ -670,7 +670,7 @@ statistic `S` of the array `√(nᵢnⱼ/N)(ℙ_{i,nᵢ} − ℙ_{j,nⱼ})` that
 entries diverges in outer probability; this covers `sup_{i≠j}` (the norm) and `∑_{i≠j}`
 (`abs_apply_le_kSamplePairSumNorm`). -/
 theorem tendsto_measure_kSamplePairProc_le {k : ℕ} {P : Fin k → Measure 𝒳}
-    [∀ j, IsProbabilityMeasure (P j)] {R : Measure 𝒳} (hB : IsPointwiseCentredBounded R 𝓕)
+    [∀ j, IsProbabilityMeasure (P j)] {R : Measure 𝒳} (hB : IsPointwiseCenteredBounded R 𝓕)
     {f₀ : 𝒳 → ℝ} (hf₀ : f₀ ∈ 𝓕) (hf₀m : Measurable f₀) {a b : Fin k}
     (ha : Integrable f₀ (P a)) (hb : Integrable f₀ (P b))
     (hab : ∫ x, f₀ x ∂P a ≠ ∫ x, f₀ x ∂P b) {ι : Type*} {l : Filter ι} {n : ι → Fin k → ℕ}
@@ -756,7 +756,7 @@ private theorem eventually_sum_pos {ι : Type*} {l : Filter ι} {n : ι → Fin 
 `√nⱼ(ℙ̂ⱼ − ℍ_N)` of the pooled sample converges conditionally in outer probability to some
 probability law `νⱼ` on `ℓ^∞(𝓕)`. Then for every `α > 0`, `P*(‖K‖_𝓕 ≤ ĉ_α) → 0`. -/
 theorem tendsto_measure_norm_kSampleProc_le_kSampleBootCritVal
-    (hB : IsPointwiseCentredBounded R 𝓕) (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) {f₀ : 𝒳 → ℝ}
+    (hB : IsPointwiseCenteredBounded R 𝓕) (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) {f₀ : 𝒳 → ℝ}
     (hf₀ : f₀ ∈ 𝓕) (hf₀m : Measurable f₀) {a b : Fin k} (ha : Integrable f₀ (P a))
     (hb : Integrable f₀ (P b)) (hab : ∫ x, f₀ x ∂P a ≠ ∫ x, f₀ x ∂P b) {ι : Type*}
     {l : Filter ι} {n : ι → Fin k → ℕ} (hna : Tendsto (fun i => n i a) l atTop)
@@ -777,7 +777,7 @@ theorem tendsto_measure_norm_kSampleProc_le_kSampleBootCritVal
 each permutation block `G̃ⱼ = √nⱼ(ℙ̃ⱼ − ℍ_N)` converges conditionally in outer probability to
 some probability law `νⱼ`. -/
 theorem tendsto_measure_norm_kSampleProc_le_kSamplePermCritVal
-    (hB : IsPointwiseCentredBounded R 𝓕) (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) {f₀ : 𝒳 → ℝ}
+    (hB : IsPointwiseCenteredBounded R 𝓕) (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) {f₀ : 𝒳 → ℝ}
     (hf₀ : f₀ ∈ 𝓕) (hf₀m : Measurable f₀) {a b : Fin k} (ha : Integrable f₀ (P a))
     (hb : Integrable f₀ (P b)) (hab : ∫ x, f₀ x ∂P a ≠ ∫ x, f₀ x ∂P b) {ι : Type*}
     {l : Filter ι} {n : ι → Fin k → ℕ} (hna : Tendsto (fun i => n i a) l atTop)
@@ -799,7 +799,7 @@ theorem tendsto_measure_norm_kSampleProc_le_kSamplePermCritVal
 `tendsto_measure_norm_kSampleProc_le_kSampleBootCritVal` with `nₐ n_b / N → ∞` in place of
 `nₐ, n_b → ∞`, `P*(S ≤ ĉ_α) → 0`. -/
 theorem tendsto_measure_kSamplePairProc_le_kSamplePairBootCritVal
-    (hB : IsPointwiseCentredBounded R 𝓕) (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) {f₀ : 𝒳 → ℝ}
+    (hB : IsPointwiseCenteredBounded R 𝓕) (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) {f₀ : 𝒳 → ℝ}
     (hf₀ : f₀ ∈ 𝓕) (hf₀m : Measurable f₀) {a b : Fin k} (ha : Integrable f₀ (P a))
     (hb : Integrable f₀ (P b)) (hab : ∫ x, f₀ x ∂P a ≠ ∫ x, f₀ x ∂P b) {ι : Type*}
     {l : Filter ι} {n : ι → Fin k → ℕ}
@@ -824,7 +824,7 @@ theorem tendsto_measure_kSamplePairProc_le_kSamplePairBootCritVal
 hypothesis on the permutation blocks of
 `tendsto_measure_norm_kSampleProc_le_kSamplePermCritVal`. -/
 theorem tendsto_measure_kSamplePairProc_le_kSamplePairPermCritVal
-    (hB : IsPointwiseCentredBounded R 𝓕) (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) {f₀ : 𝒳 → ℝ}
+    (hB : IsPointwiseCenteredBounded R 𝓕) (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) {f₀ : 𝒳 → ℝ}
     (hf₀ : f₀ ∈ 𝓕) (hf₀m : Measurable f₀) {a b : Fin k} (ha : Integrable f₀ (P a))
     (hb : Integrable f₀ (P b)) (hab : ∫ x, f₀ x ∂P a ≠ ∫ x, f₀ x ∂P b) {ι : Type*}
     {l : Filter ι} {n : ι → Fin k → ℕ}
@@ -1074,7 +1074,7 @@ bootstrap and the permutation critical values. -/
 theorem tendsto_measure_norm_kSampleProc_le_critVal_two [Nonempty 𝓕] {P : Fin 2 → Measure 𝒳}
     [∀ j, IsProbabilityMeasure (P j)] (hD : ∀ j, IsDonskerL2 (P j) 𝓕)
     (hpm : IsPointwiseMeasurable 𝓕) (hGP : ∀ j, MemLp G 2 (P j))
-    (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) {R : Measure 𝒳} (hB : IsPointwiseCentredBounded R 𝓕)
+    (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) {R : Measure 𝒳} (hB : IsPointwiseCenteredBounded R 𝓕)
     {f₀ : 𝒳 → ℝ} (hf₀ : f₀ ∈ 𝓕) (hab : ∫ x, f₀ x ∂P 0 ≠ ∫ x, f₀ x ∂P 1) {ι : Type*}
     {l : Filter ι} [l.NeBot] [l.IsCountablyGenerated] {n : ι → Fin 2 → ℕ}
     (hn : ∀ j, Tendsto (fun i => n i j) l atTop) {r : ℝ}
@@ -1103,7 +1103,7 @@ array with `|x(i, j, f)| ≤ S x` for `i ≠ j` and `S ≤ C ‖·‖` (`C > 0`)
 theorem tendsto_measure_kSamplePairProc_le_critVal_two [Nonempty 𝓕] {P : Fin 2 → Measure 𝒳}
     [∀ j, IsProbabilityMeasure (P j)] (hD : ∀ j, IsDonskerL2 (P j) 𝓕)
     (hpm : IsPointwiseMeasurable 𝓕) (hGP : ∀ j, MemLp G 2 (P j))
-    (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) {R : Measure 𝒳} (hB : IsPointwiseCentredBounded R 𝓕)
+    (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) {R : Measure 𝒳} (hB : IsPointwiseCenteredBounded R 𝓕)
     {f₀ : 𝒳 → ℝ} (hf₀ : f₀ ∈ 𝓕) (hab : ∫ x, f₀ x ∂P 0 ≠ ∫ x, f₀ x ∂P 1) {ι : Type*}
     {l : Filter ι} [l.NeBot] [l.IsCountablyGenerated] {n : ι → Fin 2 → ℕ}
     (hn : ∀ j, Tendsto (fun i => n i j) l atTop) {r : ℝ}
@@ -1187,34 +1187,34 @@ pairwise sum all have power tending to one. Every hypothesis of
 `tendsto_measure_kSamplePairProc_le_critVal_two` is discharged. -/
 theorem tendsto_measure_kSample_le_critVal_shiftedTwoPoint {α : ℝ} (hα : 0 < α) :
     Tendsto (fun i => (Measure.pi fun q : Fin 2 => canonLaw (shiftedTwoPointLaw q))
-      {ω | ‖kSampleProc (isPointwiseCentredBounded_ratHalfLineClass
+      {ω | ‖kSampleProc (isPointwiseCenteredBounded_ratHalfLineClass
           (shiftedTwoPointLaw (0 : Fin 2)))
           (fun _ : Fin 2 => i) ω‖ ≤
         kSampleBootCritVal ratHalfLineClass_le_one (kSamplePool (fun _ : Fin 2 => i) ω)
           (fun _ : Fin 2 => i) α}) atTop (𝓝 0) ∧
     Tendsto (fun i => (Measure.pi fun q : Fin 2 => canonLaw (shiftedTwoPointLaw q))
-      {ω | ‖kSampleProc (isPointwiseCentredBounded_ratHalfLineClass
+      {ω | ‖kSampleProc (isPointwiseCenteredBounded_ratHalfLineClass
           (shiftedTwoPointLaw (0 : Fin 2)))
           (fun _ : Fin 2 => i) ω‖ ≤
         kSamplePermCritVal ratHalfLineClass_le_one (fun _ : Fin 2 => i)
           (kSamplePool (fun _ : Fin 2 => i) ω) α}) atTop (𝓝 0) ∧
     Tendsto (fun i => (Measure.pi fun q : Fin 2 => canonLaw (shiftedTwoPointLaw q))
-      {ω | ‖kSamplePairProc (isPointwiseCentredBounded_ratHalfLineClass
+      {ω | ‖kSamplePairProc (isPointwiseCenteredBounded_ratHalfLineClass
           (shiftedTwoPointLaw (0 : Fin 2))) (fun _ : Fin 2 => i) ω‖ ≤
         kSamplePairBootCritVal ratHalfLineClass_le_one (kSamplePool (fun _ : Fin 2 => i) ω)
           (fun _ : Fin 2 => i) (‖·‖) α}) atTop (𝓝 0) ∧
     Tendsto (fun i => (Measure.pi fun q : Fin 2 => canonLaw (shiftedTwoPointLaw q))
-      {ω | ‖kSamplePairProc (isPointwiseCentredBounded_ratHalfLineClass
+      {ω | ‖kSamplePairProc (isPointwiseCenteredBounded_ratHalfLineClass
           (shiftedTwoPointLaw (0 : Fin 2))) (fun _ : Fin 2 => i) ω‖ ≤
         kSamplePairPermCritVal ratHalfLineClass_le_one (fun _ : Fin 2 => i)
           (kSamplePool (fun _ : Fin 2 => i) ω) (‖·‖) α}) atTop (𝓝 0) ∧
     Tendsto (fun i => (Measure.pi fun q : Fin 2 => canonLaw (shiftedTwoPointLaw q))
-      {ω | kSamplePairSumNorm (kSamplePairProc (isPointwiseCentredBounded_ratHalfLineClass
+      {ω | kSamplePairSumNorm (kSamplePairProc (isPointwiseCenteredBounded_ratHalfLineClass
           (shiftedTwoPointLaw (0 : Fin 2))) (fun _ : Fin 2 => i) ω) ≤
         kSamplePairBootCritVal ratHalfLineClass_le_one (kSamplePool (fun _ : Fin 2 => i) ω)
           (fun _ : Fin 2 => i) kSamplePairSumNorm α}) atTop (𝓝 0) ∧
     Tendsto (fun i => (Measure.pi fun q : Fin 2 => canonLaw (shiftedTwoPointLaw q))
-      {ω | kSamplePairSumNorm (kSamplePairProc (isPointwiseCentredBounded_ratHalfLineClass
+      {ω | kSamplePairSumNorm (kSamplePairProc (isPointwiseCenteredBounded_ratHalfLineClass
           (shiftedTwoPointLaw (0 : Fin 2))) (fun _ : Fin 2 => i) ω) ≤
         kSamplePairPermCritVal ratHalfLineClass_le_one (fun _ : Fin 2 => i)
           (kSamplePool (fun _ : Fin 2 => i) ω) kSamplePairSumNorm α}) atTop (𝓝 0) := by
@@ -1229,7 +1229,7 @@ theorem tendsto_measure_kSample_le_critVal_shiftedTwoPoint {α : ℝ} (hα : 0 <
   have hr1 : (1 / 2 : ℝ) < 1 := by norm_num
   have hGP : ∀ j : Fin 2, MemLp (fun _ : ℝ => (1 : ℝ)) 2 (shiftedTwoPointLaw j) :=
     fun _ => memLp_const 1
-  have hB := isPointwiseCentredBounded_ratHalfLineClass (shiftedTwoPointLaw (0 : Fin 2))
+  have hB := isPointwiseCenteredBounded_ratHalfLineClass (shiftedTwoPointLaw (0 : Fin 2))
   have hK := tendsto_measure_norm_kSampleProc_le_critVal_two (fun j => hD _) hpm hGP
     ratHalfLineClass_le_one hB
     hf₀ hab hn hr hr0 hr1 hα
@@ -1250,14 +1250,14 @@ from `P₀ = ½(δ₀ + δ₁)`, `P₁ = ½(δ₁ + δ₂)`, `P₂ = ½(δ₂ + 
 indicators: `‖K‖_𝓕`, the pairwise supremum and the pairwise sum diverge in probability. -/
 theorem tendsto_measure_kSampleStat_le_shiftedTwoPoint (M : ℝ) :
     Tendsto (fun i => (Measure.pi fun q : Fin 3 => canonLaw (shiftedTwoPointLaw q))
-      {ω | ‖kSampleProc (isPointwiseCentredBounded_ratHalfLineClass
+      {ω | ‖kSampleProc (isPointwiseCenteredBounded_ratHalfLineClass
           (shiftedTwoPointLaw (0 : Fin 3)))
           (fun _ : Fin 3 => i) ω‖ ≤ M}) atTop (𝓝 0) ∧
     Tendsto (fun i => (Measure.pi fun q : Fin 3 => canonLaw (shiftedTwoPointLaw q))
-      {ω | ‖kSamplePairProc (isPointwiseCentredBounded_ratHalfLineClass
+      {ω | ‖kSamplePairProc (isPointwiseCenteredBounded_ratHalfLineClass
           (shiftedTwoPointLaw (0 : Fin 3))) (fun _ : Fin 3 => i) ω‖ ≤ M}) atTop (𝓝 0) ∧
     Tendsto (fun i => (Measure.pi fun q : Fin 3 => canonLaw (shiftedTwoPointLaw q))
-      {ω | kSamplePairSumNorm (kSamplePairProc (isPointwiseCentredBounded_ratHalfLineClass
+      {ω | kSamplePairSumNorm (kSamplePairProc (isPointwiseCenteredBounded_ratHalfLineClass
           (shiftedTwoPointLaw (0 : Fin 3))) (fun _ : Fin 3 => i) ω) ≤ M}) atTop (𝓝 0) := by
   obtain ⟨-, -, -, hf₀⟩ := ratHalfLineClass_facts_alt
   have hab := integral_indicator_Ici_two_shiftedTwoPointLaw_ne (0 : Fin 3) 1 rfl rfl
@@ -1274,7 +1274,7 @@ theorem tendsto_measure_kSampleStat_le_shiftedTwoPoint (M : ℝ) :
     simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
     field_simp
     norm_num
-  have hB := isPointwiseCentredBounded_ratHalfLineClass (shiftedTwoPointLaw (0 : Fin 3))
+  have hB := isPointwiseCenteredBounded_ratHalfLineClass (shiftedTwoPointLaw (0 : Fin 3))
   exact ⟨tendsto_measure_norm_kSampleProc_le (P := shiftedTwoPointLaw) hB hf₀ hm (hi 0) (hi 1)
       hab (n := fun i (_ : Fin 3) => i) tendsto_id tendsto_id M,
     tendsto_measure_kSamplePairProc_le (P := shiftedTwoPointLaw) hB hf₀ hm (hi 0) (hi 1) hab

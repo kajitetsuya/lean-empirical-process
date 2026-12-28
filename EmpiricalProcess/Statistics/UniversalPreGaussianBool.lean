@@ -86,17 +86,17 @@ private theorem stdDev_le_one (Q : ProbabilityMeasure Bool) : stdDev Q ≤ 1 := 
   nlinarith [sq_nonneg (parameter Q - 1 / 2)]
 
 private theorem intrinsic_sq (Q : ProbabilityMeasure Bool) (f g : Bool → ℝ) :
-    (centredL2Dist (Q : Measure Bool) f g).toReal ^ 2 =
+    (centeredL2Dist (Q : Measure Bool) f g).toReal ^ 2 =
       parameter Q * (1 - parameter Q) *
         (f true - g true - (f false - g false)) ^ 2 := by
   have hf := bool_memLp Q f
   have hg := bool_memLp Q g
   have hc : MemLp (fun x => (f - g) x - ∫ z, (f - g) z ∂(Q : Measure Bool))
       2 (Q : Measure Bool) := (hf.sub hg).sub (memLp_const _)
-  have he : centredL2Dist (Q : Measure Bool) f g =
+  have he : centeredL2Dist (Q : Measure Bool) f g =
       eLpNorm (fun x => (f - g) x - ∫ z, (f - g) z ∂(Q : Measure Bool))
         2 (Q : Measure Bool) := by
-    unfold centredL2Dist
+    unfold centeredL2Dist
     have hi : (∫ z, (f - g) z ∂(Q : Measure Bool)) =
         (∫ z, f z ∂(Q : Measure Bool)) - ∫ z, g z ∂(Q : Measure Bool) := by
       simpa only [Pi.sub_apply] using
@@ -109,22 +109,22 @@ private theorem intrinsic_sq (Q : ProbabilityMeasure Bool) (f g : Bool → ℝ) 
   rfl
 
 private theorem intrinsic_eq (Q : ProbabilityMeasure Bool) (f g : slopeClass) :
-    centredL2Dist (Q : Measure Bool) (f : Bool → ℝ) g =
+    centeredL2Dist (Q : Measure Bool) (f : Bool → ℝ) g =
       ENNReal.ofReal (stdDev Q * |(f : Bool → ℝ) true - (g : Bool → ℝ) true|) := by
   have hsq := intrinsic_sq Q f g
   rw [class_false f.2, class_false g.2, sub_self, sub_zero] at hsq
   have h0 : 0 ≤ stdDev Q := Real.sqrt_nonneg _
-  have he : (centredL2Dist (Q : Measure Bool) (f : Bool → ℝ) g).toReal =
+  have he : (centeredL2Dist (Q : Measure Bool) (f : Bool → ℝ) g).toReal =
       stdDev Q * |(f : Bool → ℝ) true - (g : Bool → ℝ) true| := by
-    have heq : (centredL2Dist (Q : Measure Bool) (f : Bool → ℝ) g).toReal ^ 2 =
+    have heq : (centeredL2Dist (Q : Measure Bool) (f : Bool → ℝ) g).toReal ^ 2 =
         (stdDev Q * |(f : Bool → ℝ) true - (g : Bool → ℝ) true|) ^ 2 := by
       rw [mul_pow, stdDev_sq, sq_abs]
       exact hsq
     nlinarith [ENNReal.toReal_nonneg
-      (a := centredL2Dist (Q : Measure Bool) (f : Bool → ℝ) g),
+      (a := centeredL2Dist (Q : Measure Bool) (f : Bool → ℝ) g),
       mul_nonneg h0 (abs_nonneg ((f : Bool → ℝ) true - (g : Bool → ℝ) true))]
   rw [← he, ENNReal.ofReal_toReal
-    (centredL2Dist_ne_top (bool_memLp Q _) (bool_memLp Q _))]
+    (centeredL2Dist_ne_top (bool_memLp Q _) (bool_memLp Q _))]
 
 private noncomputable def slopeCoefficient : LInf slopeClass :=
   ⟨(fun f => (f : Bool → ℝ) true), memℓp_infty_iff.2 ⟨1, by
@@ -223,7 +223,7 @@ private theorem stdGaussian_abs_mean_le_one :
     ((memLp_id_gaussianReal' 1 ENNReal.one_ne_top).integrable le_rfl).abs
   simp_rw [Real.eNorm_eq_ofReal_abs]
   rw [← ofReal_integral_eq_lintegral_ofReal hi (Eventually.of_forall abs_nonneg),
-    BednorzLatala.integral_abs_gaussianReal]
+    BernoulliProcess.integral_abs_gaussianReal]
   have hratio : 2 / Real.pi ≤ 1 := (div_le_one Real.pi_pos).2 Real.two_le_pi
   have hs : Real.sqrt (2 / Real.pi) ≤ 1 := by
     simpa only [Real.sqrt_one] using Real.sqrt_le_sqrt hratio
@@ -239,11 +239,11 @@ private theorem bridge_norm_mean (Q : ProbabilityMeasure Bool) :
 private theorem bridge_modulus_le (Q : ProbabilityMeasure Bool) {r : ℝ} (hr : 0 < r)
     (z : ℝ) :
     lInfModulus (fun f g : slopeClass =>
-      centredL2Dist (Q : Measure Bool) (f : Bool → ℝ) g)
+      centeredL2Dist (Q : Measure Bool) (f : Bool → ℝ) g)
       (ENNReal.ofReal r) (bridgePath Q z) ≤ ENNReal.ofReal r * ‖z‖ₑ := by
   refine iSup_le fun f => iSup_le fun g => iSup_le fun hfg => ?_
   have hd : stdDev Q * |(f : Bool → ℝ) true - (g : Bool → ℝ) true| < r := by
-    change centredL2Dist (Q : Measure Bool) (f : Bool → ℝ) g < ENNReal.ofReal r at hfg
+    change centeredL2Dist (Q : Measure Bool) (f : Bool → ℝ) g < ENNReal.ofReal r at hfg
     rw [intrinsic_eq] at hfg
     exact (ENNReal.ofReal_lt_ofReal_iff hr).1 hfg
   have he : |bridgePath Q z f - bridgePath Q z g| =
@@ -258,10 +258,10 @@ private theorem bridge_modulus_le (Q : ProbabilityMeasure Bool) {r : ℝ} (hr : 
 
 private theorem bridge_modulus_mean (Q : ProbabilityMeasure Bool) {r : ℝ} (hr : 0 < r) :
     (∫⁻ z, lInfModulus (fun f g : slopeClass =>
-      centredL2Dist (Q : Measure Bool) (f : Bool → ℝ) g)
+      centeredL2Dist (Q : Measure Bool) (f : Bool → ℝ) g)
       (ENNReal.ofReal r) z ∂bridgeLaw Q) ≤ ENNReal.ofReal r := by
   have hm : Measurable (fun z : LInf slopeClass => lInfModulus
-      (fun f g : slopeClass => centredL2Dist (Q : Measure Bool) (f : Bool → ℝ) g)
+      (fun f g : slopeClass => centeredL2Dist (Q : Measure Bool) (f : Bool → ℝ) g)
       (ENNReal.ofReal r) z) := by
     exact measurable_of_Ioi fun a => (isOpen_lt_lInfModulus _ _ a).measurableSet
   rw [bridgeLaw, lintegral_map hm (continuous_bridgePath Q).measurable]
@@ -276,7 +276,7 @@ private theorem bridge_modulus_mean (Q : ProbabilityMeasure Bool) {r : ℝ} (hr 
 private theorem bridge_uniform_modulus :
     ∀ ε : ℝ≥0∞, 0 < ε → ∃ r : ℝ, 0 < r ∧ ∀ Q : ProbabilityMeasure Bool,
       (∫⁻ z, lInfModulus (fun f g : slopeClass =>
-        centredL2Dist (Q : Measure Bool) (f : Bool → ℝ) g)
+        centeredL2Dist (Q : Measure Bool) (f : Bool → ℝ) g)
         (ENNReal.ofReal r) z ∂bridgeLaw Q) ≤ ε := by
   intro ε hε
   obtain ⟨r, hr, hrε⟩ := ENNReal.lt_iff_exists_nnreal_btwn.1 hε
@@ -310,10 +310,10 @@ theorem uniformDonsker_all_bool :
       (∀ η : ℝ, 0 < η → ∃ δ : ℝ, 0 < δ ∧ ∀ r : ℝ, 0 < r → r ≤ δ →
         ∀ Q : ProbabilityMeasure Bool,
         Integrable (fun z => (lInfModulus (fun f g : slopeClass =>
-          centredL2Dist (Q : Measure Bool) (f : Bool → ℝ) g)
+          centeredL2Dist (Q : Measure Bool) (f : Bool → ℝ) g)
           (ENNReal.ofReal r) z).toReal) (bridgeLaw Q) ∧
         ∫ z, (lInfModulus (fun f g : slopeClass =>
-          centredL2Dist (Q : Measure Bool) (f : Bool → ℝ) g)
+          centeredL2Dist (Q : Measure Bool) (f : Bool → ℝ) g)
           (ENNReal.ofReal r) z).toReal ∂bridgeLaw Q ≤ η) ∧
       (∃ B : ℝ, 0 ≤ B ∧ ∀ Q : ProbabilityMeasure Bool,
         Integrable (fun z : LInf slopeClass => ‖z‖) (bridgeLaw Q) ∧

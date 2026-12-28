@@ -13,13 +13,13 @@ van der Vaart and Wellner (2023), §3.9, pp. 514–516.
 
 ## Main results
 
-* `integral_indicator_sub_mul_indicator_sub`, `integral_centredProd_cells` (**Example 3.9.2**,
+* `integral_indicator_sub_mul_indicator_sub`, `integral_centeredProd_cells` (**Example 3.9.2**,
   p. 514, for arbitrary marginals on `ℝ`): for the cells `f_s = 1_{(−∞, s]}`, `g_t = 1_{(−∞, t]}`
   and `H = P × Q`, the covariance of the limit independence process is
   `(F(s₁ ∧ s₂) − F(s₁)F(s₂))(G(t₁ ∧ t₂) − G(t₁)G(t₂))` with `F`, `G` the distribution
-  functions; `integral_centredProd_cells_unit` gives the book's
+  functions; `integral_centeredProd_cells_unit` gives the book's
   `(s₁ ∧ s₂ − s₁s₂)(t₁ ∧ t₂ − t₁t₂)` for the uniform law on the unit square, and
-  `integral_centredProd_cells_unit_boundary` the vanishing of the variance on the boundary
+  `integral_centeredProd_cells_unit_boundary` the vanishing of the variance on the boundary
   ("completely tucked").
 * `bootIndep_algebra` (the first display in the proof of **Theorem 3.9.3**, p. 515): the bootstrap
   independence process `√n(Ĥₙ − P̂ₙ × Q̂ₙ)(f × g)` in terms of `Ĝₙ = √n(Ĥₙ − ℙₙ × ℚₙ)`.
@@ -32,8 +32,8 @@ van der Vaart and Wellner (2023), §3.9, pp. 514–516.
 
 ## Deviations from the book
 
-* Example 3.9.2 is stated for the covariance of the centred products under `H = P × Q`
-  (`integral_centredProd_mul_centredProd_prod`), not for the law of the limit process; the
+* Example 3.9.2 is stated for the covariance of the centered products under `H = P × Q`
+  (`integral_centeredProd_mul_centeredProd_prod`), not for the law of the limit process; the
   identification of the limit as a Gaussian process on the unit square is not formalized.
 * The almost sure conditions need only pairwise independence of the pairs `(Xᵢ, Yᵢ)` (Etemadi's
   strong law), measurability of `F`, `G`, and `HF², HG² < ∞`; the dependence between `Xᵢ` and
@@ -109,13 +109,13 @@ limit independence process at the cells `(s₁, t₁)`, `(s₂, t₂)` is
 `(F(s₁ ∧ s₂) − F(s₁)F(s₂))(G(t₁ ∧ t₂) − G(t₁)G(t₂))`, with `F`, `G` the distribution functions
 of `P`, `Q`. This is the covariance of `Z(F(s), G(t))` for the completely tucked Brownian sheet
 `Z` (the book's representation on p. 514). -/
-theorem integral_centredProd_cells (s₁ s₂ t₁ t₂ : ℝ) :
-    ∫ z, centredProd (P.prod Q) ((Iic s₁).indicator fun _ => 1) ((Iic t₁).indicator fun _ => 1) z *
-        centredProd (P.prod Q) ((Iic s₂).indicator fun _ => 1)
+theorem integral_centeredProd_cells (s₁ s₂ t₁ t₂ : ℝ) :
+    ∫ z, centeredProd (P.prod Q) ((Iic s₁).indicator fun _ => 1) ((Iic t₁).indicator fun _ => 1) z *
+        centeredProd (P.prod Q) ((Iic s₂).indicator fun _ => 1)
           ((Iic t₂).indicator fun _ => 1) z ∂P.prod Q =
       (P.real (Iic (min s₁ s₂)) - P.real (Iic s₁) * P.real (Iic s₂)) *
         (Q.real (Iic (min t₁ t₂)) - Q.real (Iic t₁) * Q.real (Iic t₂)) := by
-  rw [integral_centredProd_mul_centredProd_prod, integral_indicator_sub_mul_indicator_sub,
+  rw [integral_centeredProd_mul_centeredProd_prod, integral_indicator_sub_mul_indicator_sub,
     integral_indicator_sub_mul_indicator_sub]
 
 attribute [local instance] isProbabilityMeasure_volume_restrict_Icc_zero_one
@@ -134,31 +134,31 @@ theorem volume_restrict_Icc_real_Iic {s : ℝ} (hs : s ∈ Icc (0 : ℝ) 1) :
 /-- **Example 3.9.2** (p. 514): for the uniform law on the unit square and the cells
 `[0, s] × [0, t]`, the covariance of the limit independence process is
 `(s₁ ∧ s₂ − s₁s₂)(t₁ ∧ t₂ − t₁t₂)`, the covariance of the completely tucked Brownian sheet. -/
-theorem integral_centredProd_cells_unit {s₁ s₂ t₁ t₂ : ℝ} (hs₁ : s₁ ∈ Icc (0 : ℝ) 1)
+theorem integral_centeredProd_cells_unit {s₁ s₂ t₁ t₂ : ℝ} (hs₁ : s₁ ∈ Icc (0 : ℝ) 1)
     (hs₂ : s₂ ∈ Icc (0 : ℝ) 1) (ht₁ : t₁ ∈ Icc (0 : ℝ) 1) (ht₂ : t₂ ∈ Icc (0 : ℝ) 1) :
-    ∫ z, centredProd ((volume.restrict (Icc (0 : ℝ) 1)).prod (volume.restrict (Icc (0 : ℝ) 1)))
+    ∫ z, centeredProd ((volume.restrict (Icc (0 : ℝ) 1)).prod (volume.restrict (Icc (0 : ℝ) 1)))
         ((Iic s₁).indicator fun _ => 1) ((Iic t₁).indicator fun _ => 1) z *
-      centredProd ((volume.restrict (Icc (0 : ℝ) 1)).prod (volume.restrict (Icc (0 : ℝ) 1)))
+      centeredProd ((volume.restrict (Icc (0 : ℝ) 1)).prod (volume.restrict (Icc (0 : ℝ) 1)))
         ((Iic s₂).indicator fun _ => 1) ((Iic t₂).indicator fun _ => 1) z
         ∂(volume.restrict (Icc (0 : ℝ) 1)).prod (volume.restrict (Icc (0 : ℝ) 1)) =
       (min s₁ s₂ - s₁ * s₂) * (min t₁ t₂ - t₁ * t₂) := by
   have hmin : ∀ {a b : ℝ}, a ∈ Icc (0 : ℝ) 1 → b ∈ Icc (0 : ℝ) 1 → min a b ∈ Icc (0 : ℝ) 1 :=
     fun ha hb => ⟨le_min ha.1 hb.1, (min_le_left _ _).trans ha.2⟩
-  rw [integral_centredProd_cells, volume_restrict_Icc_real_Iic hs₁,
+  rw [integral_centeredProd_cells, volume_restrict_Icc_real_Iic hs₁,
     volume_restrict_Icc_real_Iic hs₂, volume_restrict_Icc_real_Iic (hmin hs₁ hs₂),
     volume_restrict_Icc_real_Iic ht₁, volume_restrict_Icc_real_Iic ht₂,
     volume_restrict_Icc_real_Iic (hmin ht₁ ht₂)]
 
 /-- **"Completely tucked"** (p. 514): the variance of the limit process at a cell `(s, t)` on the
 boundary of the unit square (`s ∈ {0, 1}` or `t ∈ {0, 1}`) is zero. -/
-theorem integral_centredProd_cells_unit_boundary {s t : ℝ} (hs : s ∈ Icc (0 : ℝ) 1)
+theorem integral_centeredProd_cells_unit_boundary {s t : ℝ} (hs : s ∈ Icc (0 : ℝ) 1)
     (ht : t ∈ Icc (0 : ℝ) 1) (hb : s = 0 ∨ s = 1 ∨ t = 0 ∨ t = 1) :
-    ∫ z, centredProd ((volume.restrict (Icc (0 : ℝ) 1)).prod (volume.restrict (Icc (0 : ℝ) 1)))
+    ∫ z, centeredProd ((volume.restrict (Icc (0 : ℝ) 1)).prod (volume.restrict (Icc (0 : ℝ) 1)))
         ((Iic s).indicator fun _ => 1) ((Iic t).indicator fun _ => 1) z *
-      centredProd ((volume.restrict (Icc (0 : ℝ) 1)).prod (volume.restrict (Icc (0 : ℝ) 1)))
+      centeredProd ((volume.restrict (Icc (0 : ℝ) 1)).prod (volume.restrict (Icc (0 : ℝ) 1)))
         ((Iic s).indicator fun _ => 1) ((Iic t).indicator fun _ => 1) z
         ∂(volume.restrict (Icc (0 : ℝ) 1)).prod (volume.restrict (Icc (0 : ℝ) 1)) = 0 := by
-  rw [integral_centredProd_cells_unit hs hs ht ht, min_self, min_self]
+  rw [integral_centeredProd_cells_unit hs hs ht ht, min_self, min_self]
   rcases hb with rfl | rfl | rfl | rfl <;> ring
 
 end TuckedSheet

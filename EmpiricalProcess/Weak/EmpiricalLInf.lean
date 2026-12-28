@@ -20,7 +20,7 @@ sequence:
 * finite `L₂(P)`-nets of `𝓕` together with asymptotic equicontinuity in the `L₂(P)` form give
   the finite-approximation condition (1.5.5), hence asymptotic tightness of `𝔾ₙ` in `ℓ^∞(𝓕)`
   by Theorem 1.5.6 (`asymptoticallyTight_empProcLInf`);
-* the marginals `(𝔾ₙ f₁, …, 𝔾ₙ f_k)` converge to the centred normal law with the covariance
+* the marginals `(𝔾ₙ f₁, …, 𝔾ₙ f_k)` converge to the centered normal law with the covariance
   matrix of the `fⱼ` (`tendstoInDistribution_empProcLInf_marginal`).
 
 These are the hypotheses of Theorem 1.5.4 (tightness plus marginal convergence for every finite
@@ -242,7 +242,7 @@ theorem asymptoticallyTight_empProcLInf (hX : ∀ i, Measurable (X i)) (hind : i
     · rw [empProc_sub ((hmem s s.2).1.integrable one_le_two) ((hmem t t.2).1.integrable one_le_two)]
       simpa using hst
 
-/-- **The marginals of `𝔾ₙ` in `ℓ^∞(𝓕)` converge** to the centred normal law with the covariance
+/-- **The marginals of `𝔾ₙ` in `ℓ^∞(𝓕)` converge** to the centered normal law with the covariance
 matrix of the chosen functions (the second hypothesis of Theorem 1.5.4, p. 34). -/
 theorem tendstoInDistribution_empProcLInf_marginal (hX : ∀ i, Measurable (X i))
     (hind : iIndepFun X μ) (hid : ∀ i, IdentDistrib (X i) (X 0) μ μ) {𝓕 : Set (𝒳 → ℝ)}

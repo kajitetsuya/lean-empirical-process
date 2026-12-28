@@ -392,7 +392,7 @@ private theorem memLp_ucProfileExtensionLInf_apply (hj : Isometry j) (hd : Dense
       ‖ucProfileExtensionLInf hj hd X hUC ω‖ := lp.norm_apply_le_norm ENNReal.top_ne_zero _ b
     _ = ‖X ω‖ := norm_ucProfileExtensionLInf hj hd X hUC ω
 
-/-- A constructed centred Gaussian skeleton extends under the SAME sample law.
+/-- A constructed centered Gaussian skeleton extends under the SAME sample law.
 Proper means and ALL cross-covariances follow by DCT under the old ACTUAL supremum L2;
 continuity of the specified target kernel identifies the dense limits. This is an extension
 utility; the weighted and source constructors derive all process premises from the countable

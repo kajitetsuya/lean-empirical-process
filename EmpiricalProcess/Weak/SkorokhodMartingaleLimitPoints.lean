@@ -3,7 +3,7 @@ Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
 import EmpiricalProcess.Weak.SkorokhodMartingale
-import EmpiricalProcess.Weak.SkorokhodHalfLineMore
+import EmpiricalProcess.Weak.SkorokhodHalfLineCounterexamples
 
 /-!
 # Continuous weak limit points and the modulus of continuity in `D[0, ∞)`

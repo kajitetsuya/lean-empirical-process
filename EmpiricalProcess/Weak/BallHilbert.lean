@@ -62,7 +62,7 @@ van der Vaart and Wellner (2023), §1.7 (pp. 45–48) and §1.8 (pp. 49–51).
 
 * Lemmas 1.7.1 and 1.8.2, Example 1.7.4 (abstract form), Problem 1.7.1, the basis form of
   Problem 1.8.1 and Theorem 1.8.4 with one-dimensional marginals are in
-  `EmpiricalProcess.Weak.BallHilbertMore`. Example 1.7.3 and Problem 1.7.2 are in
+  `EmpiricalProcess.Weak.BallHilbertCriteria`. Example 1.7.3 and Problem 1.7.2 are in
   `EmpiricalProcess.Weak.SkorokhodSpace`; Problems 1.7.3, 1.7.4 (iv) and 1.7.5 in
   `EmpiricalProcess.Weak.BallSigmaExtension`; Example 1.7.5 (with the measurable projection
   theorem as an explicit hypothesis) in `EmpiricalProcess.Weak.MeasurableProjection`.

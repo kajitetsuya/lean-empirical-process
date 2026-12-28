@@ -55,7 +55,7 @@ van der Vaart and Wellner (2023), Problem 2.6.23, p. 221, state (without proof, 
 Vaart and Wellner 2009) an explicit bound `c₁ m V̄ log (c₂ m)`, with `c₁ = e / ((e − 1) log 2)` and
 `c₂ = e / log 2`, for the unions and intersections of members of `m` possibly different classes of
 average VC-dimension `V̄`. The constant proved here is not that one; the book's bound, with its
-constants and its entropy refinement, is proved in `EmpiricalProcess.Literature.VCFamilyUnionBound`
+constants and its entropy refinement, is proved in `EmpiricalProcess.VC.FamilyUnionBound`
 (`vcDim_familyUnion_le`, `vcDim_familyInter_le`, and `vcDim_kUnion_le_vcFamily` for k-fold
 unions). The qualitative permanence of two-fold unions and intersections is Lemma 2.6.19 (ii)–(iii),
 pp. 213–214.
@@ -78,12 +78,12 @@ These lower bounds are not proved in this file. The companion module
 `EmpiricalProcess.VC.UnionLowerBound` proves the linear lower bound `d k` and its sharpness for
 `d = 1` (Eisenstat and Angluin 2006, §6), their Lemmas 2–4, and their Theorem 1 from an explicit
 hypothesis on the existence of the designs of their §4. The random construction (§5) is carried
-out in `EmpiricalProcess.Literature.EisenstatAngluinDesign`, which proves that hypothesis
+out in `EmpiricalProcess.VC.CoveringDesign`, which proves that hypothesis
 (`unionCoveringDesignsExist`) and Theorem 1 without hypotheses
 (`exists_shatters_kUnion_ge_mul_logb`, and `exists_shatters_kInter_ge_mul_logb` for
 intersections). The half-space bound of Csikós, Mustafa and Kupavskii (Theorem 1 (a)) is proved in
-`EmpiricalProcess.Literature.CsikosMustafaKupavskii`, conditional on the hypothesis
-`KupavskiiBoxLemma` (their Lemma 3).
+`EmpiricalProcess.VC.UnionDimension`, conditional on the hypothesis
+`BoxHittingBound` (their Lemma 3).
 -/
 
 namespace EmpiricalProcess

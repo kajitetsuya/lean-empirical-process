@@ -4,7 +4,7 @@ SPDX-License-Identifier: Apache-2.0
 -/
 import EmpiricalProcess.Statistics.RandomEmpiricalPMeasurableRate
 import EmpiricalProcess.Statistics.RandomEmpiricalPMeasurableSpikes
-import EmpiricalProcess.VC.Permanence2
+import EmpiricalProcess.VC.PermanenceClosure
 import EmpiricalProcess.Donsker.UniformEntropyDiscrete
 
 /-!

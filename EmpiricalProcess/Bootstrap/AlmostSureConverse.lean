@@ -26,13 +26,13 @@ The new part is the moment condition in the converse (iii) ⇒ (i).
   for almost every data sequence, then `P F² < ∞`** for the envelope `F = sup_{g ∈ 𝓖} |g|` of a
   countable class `𝓖 ⊆ 𝓕`.
 * `exists_memLp_two_envelope_of_ae_tendsto_dBL_bootLawLInf`,
-  `lintegral_centredSup_sq_ne_top_of_prodCondWeakConvOuterAS_bootProcLInf`: **Theorem 3.7.2,
+  `lintegral_centeredSup_sq_ne_top_of_prodCondWeakConvOuterAS_bootProcLInf`: **Theorem 3.7.2,
   (iii) ⇒ (i), the moment condition** `P‖f − Pf‖²_𝓕 < ∞`, under the book's finite envelope.
-* `isDonsker_and_lintegral_centredSup_sq_of_prodCondWeakConvOuterAS_bootProcLInf`:
+* `isDonsker_and_lintegral_centeredSup_sq_of_prodCondWeakConvOuterAS_bootProcLInf`:
   **(iii) ⇒ (i)**;
-  `IsDonsker.exists_prodCondWeakConvOuterAS_bootProcLInf_of_lintegral_centredSup_sq`:
+  `IsDonsker.exists_prodCondWeakConvOuterAS_bootProcLInf_of_lintegral_centeredSup_sq`:
   **(i) ⇒ (iii)**;
-  `isDonsker_and_lintegral_centredSup_sq_iff_exists_prodCondWeakConvOuterAS_bootProcLInf`:
+  `isDonsker_and_lintegral_centeredSup_sq_iff_exists_prodCondWeakConvOuterAS_bootProcLInf`:
   (i) ⇔ (iii).
 * `tfae_isDonsker_poissonMultProc_bootProcLInf_outerAS_of_envelope`: **Theorem 3.7.2**,
   (i) ⇔ (ii) ⇔ (iii), under the book's finite envelope.
@@ -70,7 +70,7 @@ almost sure mode implies the one in outer probability
   is the Donsker limit, not recorded). The moment condition uses only the first clause of (iii)
   and any Borel probability limit.
 * Statement (ii) places `Ŷₙ` in `ℓ^∞(𝓕)` through an integrable envelope `H` (the library's
-  `multProcCentredLInf`, as in `tfae_isDonsker_poissonMultProc_bootProcLInf_of_envelope` for
+  `multProcCenteredLInf`, as in `tfae_isDonsker_poissonMultProc_bootProcLInf_of_envelope` for
   Theorem 3.7.1); its values do not depend on `H`, and under (i) or (iii) such an `H` exists.
   The book's (ii) assumes only the finite envelope.
 * (i) ⇔ (ii) is Theorem 2.9.7 for the multipliers `Po(1) − 1`, as in the book; the Poisson
@@ -382,19 +382,19 @@ variable {𝒳 : Type*} [MeasurableSpace 𝒳] {P : Measure 𝒳} [IsProbability
   {𝓕 : Set (𝒳 → ℝ)}
 
 /-- An envelope `H ∈ L₂(P)` gives `P‖f − Pf‖²_𝓕 < ∞`, through
-`‖f − Pf‖_𝓕 ≤ H + P H` (`centredSup_le_ofReal_of_envelope`). -/
-theorem lintegral_centredSup_sq_ne_top_of_memLp_two_envelope {H : 𝒳 → ℝ} (hH2 : MemLp H 2 P)
-    (hH : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ H z) : ∫⁻ z, centredSup P 𝓕 z ^ 2 ∂P ≠ ∞ := by
+`‖f − Pf‖_𝓕 ≤ H + P H` (`centeredSup_le_ofReal_of_envelope`). -/
+theorem lintegral_centeredSup_sq_ne_top_of_memLp_two_envelope {H : 𝒳 → ℝ} (hH2 : MemLp H 2 P)
+    (hH : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ H z) : ∫⁻ z, centeredSup P 𝓕 z ^ 2 ∂P ≠ ∞ := by
   have hHi : Integrable H P := hH2.integrable one_le_two
   set c := ∫ y, H y ∂P with hc
   have hint : Integrable (fun z => (H z + c) ^ 2) P := (hH2.add (memLp_const c)).integrable_sq
   refine ne_top_of_le_ne_top hint.lintegral_lt_top.ne (lintegral_mono fun z => ?_)
-  have h1 := centredSup_le_ofReal_of_envelope hHi hH subset_rfl z
-  show centredSup P 𝓕 z ^ 2 ≤ ENNReal.ofReal ((H z + c) ^ 2)
+  have h1 := centeredSup_le_ofReal_of_envelope hHi hH subset_rfl z
+  show centeredSup P 𝓕 z ^ 2 ≤ ENNReal.ofReal ((H z + c) ^ 2)
   by_cases hz : 0 ≤ H z + c
   · rw [ENNReal.ofReal_pow hz]
     gcongr
-  · have h0 : centredSup P 𝓕 z = 0 :=
+  · have h0 : centeredSup P 𝓕 z = 0 :=
       nonpos_iff_eq_zero.1 (h1.trans_eq (ENNReal.ofReal_eq_zero.2 (not_le.1 hz).le))
     rw [h0]
     simp
@@ -436,12 +436,12 @@ if the Efron bootstrap process satisfies `ProdCondWeakConvOuterAS` for some Bore
 measure `ν`, then `P‖f − Pf‖²_𝓕 < ∞`. Only the first clause
 (`sup_{h ∈ BL₁} |E_M h(Ĝₙ) − ∫ h dν| →as* 0`) is used; the a.e. form of that clause alone is
 `exists_memLp_two_envelope_of_ae_tendsto_dBL_bootLawLInf`. -/
-theorem lintegral_centredSup_sq_ne_top_of_prodCondWeakConvOuterAS_bootProcLInf
+theorem lintegral_centeredSup_sq_ne_top_of_prodCondWeakConvOuterAS_bootProcLInf
     (hpm : IsPointwiseMeasurable 𝓕) {G : 𝒳 → ℝ} (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z)
     {ν : Measure (LInf 𝓕)} [IsProbabilityMeasure ν]
     (h : ProdCondWeakConvOuterAS (canonLaw P) (fun n => unifLaw (id : (Fin n → Fin n) → _))
       (fun n ω I => bootProcLInf hG (fun i : Fin n => canonSample i ω) I) atTop ν) :
-    ∫⁻ z, centredSup P 𝓕 z ^ 2 ∂P ≠ ∞ := by
+    ∫⁻ z, centeredSup P 𝓕 z ^ 2 ∂P ≠ ∞ := by
   have hae : ∀ᵐ ω ∂canonLaw P, Tendsto (fun n =>
       dBL (bootLawLInf hG (fun i : Fin n => canonSample i ω)) ν) atTop (𝓝 0) := by
     filter_upwards [(TendstoAlmostUniformly.tendstoOuterAS (μ := canonLaw P) h.1).tendstoAS]
@@ -449,7 +449,7 @@ theorem lintegral_centredSup_sq_ne_top_of_prodCondWeakConvOuterAS_bootProcLInf
     refine hω.congr fun n => ?_
     exact condBLDist_bootProcLInf hG (fun ω (i : Fin n) => canonSample i ω) ν ω
   obtain ⟨H, hH2, hH⟩ := exists_memLp_two_envelope_of_ae_tendsto_dBL_bootLawLInf hpm hG hae
-  exact lintegral_centredSup_sq_ne_top_of_memLp_two_envelope hH2 hH
+  exact lintegral_centeredSup_sq_ne_top_of_memLp_two_envelope hH2 hH
 
 /-- **Theorem 3.7.2, (iii) ⇒ (i)** (van der Vaart and Wellner (2023), p. 494), under the book's
 finite envelope: for a nonempty pointwise measurable class (Example 2.3.4, p. 174) with a
@@ -458,18 +458,18 @@ clauses of (iii)) with a tight Borel limit `ν`, then `𝓕` is `P`-Donsker and
 `P‖f − Pf‖²_𝓕 < ∞`. The Donsker property is Theorem 3.7.1, (iii) ⇒ (i)
 (`isDonsker_of_prodCondWeakConvOuterProb_bootProcLInf_of_envelope`), reached through
 `ProdCondWeakConvOuterAS.prodCondWeakConvOuterProb`; the moment condition is
-`lintegral_centredSup_sq_ne_top_of_prodCondWeakConvOuterAS_bootProcLInf`. -/
-theorem isDonsker_and_lintegral_centredSup_sq_of_prodCondWeakConvOuterAS_bootProcLInf
+`lintegral_centeredSup_sq_ne_top_of_prodCondWeakConvOuterAS_bootProcLInf`. -/
+theorem isDonsker_and_lintegral_centeredSup_sq_of_prodCondWeakConvOuterAS_bootProcLInf
     [Nonempty 𝓕] (hpm : IsPointwiseMeasurable 𝓕) {G : 𝒳 → ℝ}
     (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) {ν : Measure (LInf 𝓕)} [IsProbabilityMeasure ν]
     (htight : ∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf 𝓕), IsCompact K ∧ ENNReal.ofReal (1 - ε) ≤ ν K)
     (h : ProdCondWeakConvOuterAS (canonLaw P) (fun n => unifLaw (id : (Fin n → Fin n) → _))
       (fun n ω I => bootProcLInf hG (fun i : Fin n => canonSample i ω) I) atTop ν) :
-    IsDonsker P 𝓕 ∧ ∫⁻ z, centredSup P 𝓕 z ^ 2 ∂P ≠ ∞ :=
+    IsDonsker P 𝓕 ∧ ∫⁻ z, centeredSup P 𝓕 z ^ 2 ∂P ≠ ∞ :=
   ⟨isDonsker_of_prodCondWeakConvOuterProb_bootProcLInf_of_envelope hpm hG htight
     (h.prodCondWeakConvOuterProb (Eventually.of_forall fun n ω =>
       aemeasurable_bootProcLInf (X := canonSample) hG n ω)),
-    lintegral_centredSup_sq_ne_top_of_prodCondWeakConvOuterAS_bootProcLInf hpm hG h⟩
+    lintegral_centeredSup_sq_ne_top_of_prodCondWeakConvOuterAS_bootProcLInf hpm hG h⟩
 
 end Converse
 
@@ -492,8 +492,8 @@ the Donsker property gives an integrable envelope `H`
 `L₂(P)`, `𝓕` is `IsDonskerL2` (`IsDonsker.isDonskerL2`), and
 `exists_weakConv_and_prodCondWeakConvOuterAS_bootProcLInf` applies. The bootstrap process
 does not depend on the envelope used to place it in `ℓ^∞(𝓕)`. -/
-theorem IsDonsker.exists_prodCondWeakConvOuterAS_bootProcLInf_of_lintegral_centredSup_sq
-    [Nonempty 𝓕] (hD : IsDonsker P 𝓕) (hc2 : ∫⁻ z, centredSup P 𝓕 z ^ 2 ∂P ≠ ∞)
+theorem IsDonsker.exists_prodCondWeakConvOuterAS_bootProcLInf_of_lintegral_centeredSup_sq
+    [Nonempty 𝓕] (hD : IsDonsker P 𝓕) (hc2 : ∫⁻ z, centeredSup P 𝓕 z ^ 2 ∂P ≠ ∞)
     (hpm : IsPointwiseMeasurable 𝓕) {G : 𝒳 → ℝ} (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) :
     ∃ ν : Measure (LInf 𝓕), IsProbabilityMeasure ν ∧
       (∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf 𝓕), IsCompact K ∧ ENNReal.ofReal (1 - ε) ≤ ν K) ∧
@@ -501,17 +501,17 @@ theorem IsDonsker.exists_prodCondWeakConvOuterAS_bootProcLInf_of_lintegral_centr
         (fun n ω I => bootProcLInf hG (fun i : Fin n => canonSample i ω) I) atTop ν := by
   obtain ⟨H, hHi, hH⟩ := hD.exists_integrable_envelope_of_envelope hpm hG
   -- an envelope in `L₂(P)`: `‖f − Pf‖_𝓕 + P H`
-  set c := centredSup P 𝓕 with hc
-  have hcm : Measurable c := measurable_centredSup_of_envelope hpm hHi hH
+  set c := centeredSup P 𝓕 with hc
+  have hcm : Measurable c := measurable_centeredSup_of_envelope hpm hHi hH
   have hcfin : ∀ z, c z ≠ ⊤ := fun z =>
     ne_top_of_le_ne_top ENNReal.ofReal_ne_top
-      (centredSup_le_ofReal_of_envelope hHi hH subset_rfl z)
+      (centeredSup_le_ofReal_of_envelope hHi hH subset_rfl z)
   set H' : 𝒳 → ℝ := fun z => (c z).toReal + ∫ y, H y ∂P with hH'def
   have hH' : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ H' z := fun f hf z => by
     calc |f z| ≤ |f z - ∫ y, f y ∂P| + |∫ y, f y ∂P| := by
           have := abs_add_le (f z - ∫ y, f y ∂P) (∫ y, f y ∂P)
           simpa using this
-      _ ≤ H' z := add_le_add (abs_sub_integral_le_toReal_centredSup hf (hcfin z))
+      _ ≤ H' z := add_le_add (abs_sub_integral_le_toReal_centeredSup hf (hcfin z))
           (abs_integral_le_integral_of_envelope hHi hH hf)
   have hcL2 : MemLp (fun z => (c z).toReal) 2 P := by
     rw [memLp_two_iff_integrable_sq hcm.ennreal_toReal.aestronglyMeasurable]
@@ -534,20 +534,20 @@ finite envelope: for a nonempty pointwise measurable class (Example 2.3.4, p. 17
 finite envelope `G`, `𝓕` is `P`-Donsker with `P‖f − Pf‖²_𝓕 < ∞` if and only if the Efron
 bootstrap process satisfies `ProdCondWeakConvOuterAS` (both clauses of (iii), in the book's
 outer almost sure modes) with a tight Borel limit (the book: the `P`-Brownian bridge). -/
-theorem isDonsker_and_lintegral_centredSup_sq_iff_exists_prodCondWeakConvOuterAS_bootProcLInf
+theorem isDonsker_and_lintegral_centeredSup_sq_iff_exists_prodCondWeakConvOuterAS_bootProcLInf
     [Nonempty 𝓕] (hpm : IsPointwiseMeasurable 𝓕) {G : 𝒳 → ℝ}
     (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) :
-    (IsDonsker P 𝓕 ∧ ∫⁻ z, centredSup P 𝓕 z ^ 2 ∂P ≠ ∞) ↔
+    (IsDonsker P 𝓕 ∧ ∫⁻ z, centeredSup P 𝓕 z ^ 2 ∂P ≠ ∞) ↔
       ∃ ν : Measure (LInf 𝓕), IsProbabilityMeasure ν ∧
         (∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf 𝓕), IsCompact K ∧ ENNReal.ofReal (1 - ε) ≤ ν K) ∧
         ProdCondWeakConvOuterAS (canonLaw P) (fun n => unifLaw (id : (Fin n → Fin n) → _))
           (fun n ω I => bootProcLInf hG (fun i : Fin n => canonSample i ω) I) atTop ν := by
   constructor
   · rintro ⟨hD, hc2⟩
-    exact hD.exists_prodCondWeakConvOuterAS_bootProcLInf_of_lintegral_centredSup_sq hc2 hpm hG
+    exact hD.exists_prodCondWeakConvOuterAS_bootProcLInf_of_lintegral_centeredSup_sq hc2 hpm hG
   · rintro ⟨ν, hν, htight, h⟩
     have : IsProbabilityMeasure ν := hν
-    exact isDonsker_and_lintegral_centredSup_sq_of_prodCondWeakConvOuterAS_bootProcLInf hpm hG
+    exact isDonsker_and_lintegral_centeredSup_sq_of_prodCondWeakConvOuterAS_bootProcLInf hpm hG
       htight h
 
 /-- **Theorem 3.7.2** (van der Vaart and Wellner (2023), p. 494), under the book's finite
@@ -559,21 +559,21 @@ satisfies `ProdCondWeakConvOuterAS` with a tight Borel limit; (iii) the Efron bo
 `Ĝₙ` satisfies `ProdCondWeakConvOuterAS` with a tight Borel limit.
 
 (i) ⇔ (ii) is Theorem 2.9.7 for the multipliers `Po(1) − 1`
-(`isDonsker_and_lintegral_centredSup_sq_iff_exists_prodCondWeakConvOuterAS`), as in the book;
+(`isDonsker_and_lintegral_centeredSup_sq_iff_exists_prodCondWeakConvOuterAS`), as in the book;
 (i) ⇔ (iii) is
-`isDonsker_and_lintegral_centredSup_sq_iff_exists_prodCondWeakConvOuterAS_bootProcLInf`.
+`isDonsker_and_lintegral_centeredSup_sq_iff_exists_prodCondWeakConvOuterAS_bootProcLInf`.
 Deviations: pointwise measurability and nonemptiness, the integrable envelope in (ii), and a
 tight limit in place of the `P`-Brownian bridge (as for Theorem 3.7.1,
 `tfae_isDonsker_poissonMultProc_bootProcLInf_of_envelope`). -/
 theorem tfae_isDonsker_poissonMultProc_bootProcLInf_outerAS_of_envelope [Nonempty 𝓕]
     (hpm : IsPointwiseMeasurable 𝓕) {G : 𝒳 → ℝ} (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) :
-    List.TFAE [IsDonsker P 𝓕 ∧ ∫⁻ z, centredSup P 𝓕 z ^ 2 ∂P ≠ ∞,
+    List.TFAE [IsDonsker P 𝓕 ∧ ∫⁻ z, centeredSup P 𝓕 z ^ 2 ∂P ≠ ∞,
       ∃ H : 𝒳 → ℝ, ∃ hHi : Integrable H P, ∃ hH : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ H z,
         ∃ ν : Measure (LInf 𝓕), IsProbabilityMeasure ν ∧
         (∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf 𝓕), IsCompact K ∧ ENNReal.ofReal (1 - ε) ≤ ν K) ∧
         ProdCondWeakConvOuterAS (canonLaw P)
           (fun n => Measure.pi fun _ : Fin n => poissonMultLaw)
-          (fun n ω ξ => multProcCentredLInf P hHi hH
+          (fun n ω ξ => multProcCenteredLInf P hHi hH
             (fun i : Fin n => (ξ i, canonSample i ω))) atTop ν,
       ∃ ν : Measure (LInf 𝓕), IsProbabilityMeasure ν ∧
         (∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf 𝓕), IsCompact K ∧ ENNReal.ofReal (1 - ε) ≤ ν K) ∧
@@ -581,15 +581,15 @@ theorem tfae_isDonsker_poissonMultProc_bootProcLInf_outerAS_of_envelope [Nonempt
           (fun n ω I => bootProcLInf hG (fun i : Fin n => canonSample i ω) I) atTop ν] := by
   tfae_have 1 → 2 := fun ⟨hD, hc2⟩ => by
     obtain ⟨H, hHi, hH⟩ := hD.exists_integrable_envelope_of_envelope hpm hG
-    exact ⟨H, hHi, hH, (isDonsker_and_lintegral_centredSup_sq_iff_exists_prodCondWeakConvOuterAS
+    exact ⟨H, hHi, hH, (isDonsker_and_lintegral_centeredSup_sq_iff_exists_prodCondWeakConvOuterAS
       hpm hHi hH poissonMultLaw integral_poissonMultLaw integral_sq_poissonMultLaw
       lorentzNorm_poissonMultLaw_ne_top).1 ⟨hD, hc2⟩⟩
   tfae_have 2 → 1 := fun ⟨H, hHi, hH, h⟩ =>
-    (isDonsker_and_lintegral_centredSup_sq_iff_exists_prodCondWeakConvOuterAS hpm hHi hH
+    (isDonsker_and_lintegral_centeredSup_sq_iff_exists_prodCondWeakConvOuterAS hpm hHi hH
       poissonMultLaw integral_poissonMultLaw integral_sq_poissonMultLaw
       lorentzNorm_poissonMultLaw_ne_top).2 h
   tfae_have 1 ↔ 3 :=
-    isDonsker_and_lintegral_centredSup_sq_iff_exists_prodCondWeakConvOuterAS_bootProcLInf hpm hG
+    isDonsker_and_lintegral_centeredSup_sq_iff_exists_prodCondWeakConvOuterAS_bootProcLInf hpm hG
   tfae_finish
 
 end Equivalence
@@ -608,20 +608,20 @@ statements hold: the class is `P`-Donsker with `P‖f − Pf‖²_𝓕 < ∞`
 (`isDonsker_and_exists_prodCondWeakConvOuterAS_ratHalfLine`), the Poisson multiplier process
 and the Efron bootstrap process converge conditionally outer almost surely. In particular the
 hypotheses of the converse
-`isDonsker_and_lintegral_centredSup_sq_of_prodCondWeakConvOuterAS_bootProcLInf` are
+`isDonsker_and_lintegral_centeredSup_sq_of_prodCondWeakConvOuterAS_bootProcLInf` are
 satisfiable with a non-integrable envelope argument `G` (non-integrability for a Cauchy law is
 not proved here). The class also has the integrable envelope `1`, so this does not exercise a
 class without an integrable envelope. -/
 theorem tfae_isDonsker_poissonMultProc_bootProcLInf_outerAS_ratHalfLine_of_envelope
     (P : Measure ℝ) [IsProbabilityMeasure P] :
-    (IsDonsker P ratHalfLineClass ∧ ∫⁻ z, centredSup P ratHalfLineClass z ^ 2 ∂P ≠ ∞) ∧
+    (IsDonsker P ratHalfLineClass ∧ ∫⁻ z, centeredSup P ratHalfLineClass z ^ 2 ∂P ≠ ∞) ∧
       (∃ H : ℝ → ℝ, ∃ hHi : Integrable H P, ∃ hH : ∀ f ∈ ratHalfLineClass, ∀ z, |f z| ≤ H z,
         ∃ ν : Measure (LInf ratHalfLineClass), IsProbabilityMeasure ν ∧
         (∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf ratHalfLineClass), IsCompact K ∧
           ENNReal.ofReal (1 - ε) ≤ ν K) ∧
         ProdCondWeakConvOuterAS (canonLaw P)
           (fun n => Measure.pi fun _ : Fin n => poissonMultLaw)
-          (fun n ω ξ => multProcCentredLInf P hHi hH
+          (fun n ω ξ => multProcCenteredLInf P hHi hH
             (fun i : Fin n => (ξ i, canonSample i ω))) atTop ν) ∧
       ∃ ν : Measure (LInf ratHalfLineClass), IsProbabilityMeasure ν ∧
         (∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf ratHalfLineClass), IsCompact K ∧

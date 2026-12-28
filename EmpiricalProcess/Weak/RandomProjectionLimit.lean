@@ -3,7 +3,7 @@ Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
 import EmpiricalProcess.Weak.RandomProjection
-import EmpiricalProcess.Weak.ConditionalMore
+import EmpiricalProcess.Weak.ConditionalHoeffdingConverse
 import EmpiricalProcess.Weak.AlmostSureRepresentation
 import EmpiricalProcess.Weak.Portmanteau
 import Mathlib.Probability.HasLawExists
@@ -35,7 +35,7 @@ of `‖Xₙ‖² / dₙ` and `W ∼ N(0, 1)` independent.
    (`tendsto_measure_normSq_stdGaussian`, from the strong law for one i.i.d. Gaussian sequence),
    so by Slutsky's lemma (`WeakConv.smul_of_tendsto_one`) `(Yₙ, Ỹₙ)` and
    `(⟨Zₙ, Xₙ⟩, ⟨Zₙ, X̃ₙ⟩) / √dₙ` have the same weak limits.
-3. Given `(Xₙ, X̃ₙ)` the latter pair is centred Gaussian; by Fubini's theorem its characteristic
+3. Given `(Xₙ, X̃ₙ)` the latter pair is centered Gaussian; by Fubini's theorem its characteristic
    function at `(s, t)` is the Gaussian-mixture functional `Φₙ(s, t)` of
    `Weak.RandomProjection` for the laws of `Xₙ / √dₙ` (`charFun_scaledProjPairLaw`).
 4. `Φₙ(s, t) → φ(s) φ(t)` for a characteristic function `φ` if and only if the two conditions

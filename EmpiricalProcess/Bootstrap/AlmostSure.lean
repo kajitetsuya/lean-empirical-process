@@ -447,7 +447,7 @@ set: the set of sample sequences on which `sup_{h∈BL₁} |E_M h(Ĝₙ) − E h
 the proof of Theorem 3.7.3, pp. 497–498; §3.7.1, pp. 492–493). Let
 `X₀, X₁, …` be i.i.d. with law `P`, let `𝓕` be pointwise measurable (Example 2.3.4, p. 174)
 with envelope `G ∈ L₂(P)` and finite `L₂(P)`-nets at every radius, and let `ν` be a Borel
-probability measure on `ℓ^∞(𝓕)` with the centred Gaussian marginals of covariance
+probability measure on `ℓ^∞(𝓕)` with the centered Gaussian marginals of covariance
 `cov(f(X₀), g(X₀))` (`hνm`) and almost all paths uniformly `L₂(P)`-continuous (`hνc`) (these
 conditions determine `ν` uniquely as the law of the tight `P`-Brownian bridge; continuity is for
 the uncentred `L₂(P)` distance, equivalent to `ρ_P` under the envelope). Assume the Rademacher

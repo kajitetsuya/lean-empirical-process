@@ -2,10 +2,10 @@
 Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
-import EmpiricalProcess.Donsker.PermanenceMore
+import EmpiricalProcess.Donsker.PermanenceGlivenkoCantelli
 import EmpiricalProcess.Donsker.Characterization
 import EmpiricalProcess.Donsker.Elliptical
-import EmpiricalProcess.VC.HullsMore
+import EmpiricalProcess.VC.HullsEntropy
 import EmpiricalProcess.Bracketing.Monotone
 
 /-!
@@ -72,7 +72,7 @@ No Gaussian process, separability or measurability argument is needed.
 ## Not formalized
 
 For the open items of §2.10 and §2.13 see
-`EmpiricalProcess.Donsker.PermanenceMore` and `EmpiricalProcess.Donsker.Elliptical`.
+`EmpiricalProcess.Donsker.PermanenceGlivenkoCantelli` and `EmpiricalProcess.Donsker.Elliptical`.
 -/
 
 namespace EmpiricalProcess
@@ -525,7 +525,7 @@ Theorem 2.10.3): for measurable `fᵢ ∈ L₂(P)` with `∑ᵢ P fᵢ² < ∞`,
 (`isDonsker_range_of_summable`). -/
 theorem isDonsker_l1SeriesClass {f : ℕ → 𝒳 → ℝ} (hm : ∀ i, Measurable (f i))
     (h2 : ∀ i, MemLp (f i) 2 P) (hs : Summable fun i => ∫ x, f i x ^ 2 ∂P)
-    (hB : IsPointwiseCentredBounded P (range f)) : IsDonsker P (l1SeriesClass f) := by
+    (hB : IsPointwiseCenteredBounded P (range f)) : IsDonsker P (l1SeriesClass f) := by
   have hcs : Summable fun i => ∫ x, (f i x - ∫ z, f i z ∂P) ^ 2 ∂P := by
     refine hs.of_nonneg_of_le (fun i => integral_nonneg fun x => sq_nonneg _) fun i => ?_
     have h1 := variance_le_expectation_sq (μ := P) (h2 i).aestronglyMeasurable

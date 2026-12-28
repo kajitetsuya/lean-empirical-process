@@ -164,7 +164,7 @@ section GaussianSum
 
 variable {T : Type*}
 
-/-- **The law of a finite sum of independent tight centred Gaussian processes** on `ℓ^∞(T)`:
+/-- **The law of a finite sum of independent tight centered Gaussian processes** on `ℓ^∞(T)`:
 for a nonempty finite family of tight Borel probability laws `Lⱼ` concentrated on a closed set
 `C` stable under linear combinations, with marginals `N(0, Sⱼ(c))`, there is a tight Borel
 probability law concentrated on `C` with marginals `N(0, ∑ⱼ Sⱼ(c))` (iterating
@@ -219,7 +219,7 @@ variable {P : Fin K → Measure 𝒳} [∀ j, IsProbabilityMeasure (P j)]
 
 /-- **The Brownian bridge of the pooled law `H = ∑ⱼ rⱼ Pⱼ` of `K ≥ 1` laws** (van der Vaart and
 Wellner (2023), Theorems 3.8.1 and 3.8.6 and the mixture `H` of p. 508, for more than two
-samples): given tight Borel laws `νⱼ` of `Pⱼ`-Brownian bridges on `ℓ^∞(𝓕)` (centred normal
+samples): given tight Borel laws `νⱼ` of `Pⱼ`-Brownian bridges on `ℓ^∞(𝓕)` (centered normal
 marginals with the covariances `Cov_{Pⱼ}` and almost surely uniformly `L₂(Pⱼ)`-continuous
 paths) and weights `rⱼ ≥ 0` with `∑ rⱼ = 1`, there is a tight Borel law on `ℓ^∞(𝓕)` with the
 marginals `N(0, Cov_H)` and almost all paths uniformly continuous for `∑ⱼ ‖f − g‖_{Pⱼ,2}`. It is
@@ -818,7 +818,7 @@ samples, deterministic form). Let `xⱼ : ℕ → ℝ^d` be sequences whose Ces�
 moments converge (to `mxⱼ`, `Mxⱼ`), and let every `nⱼ → ∞` along a filter with `nⱼ/N → rⱼ`
 (`N = ∑ⱼ nⱼ`) and resample sizes `k ≥ c N`, `c > 0`. Then the characteristic function of the
 law of `k^{-1/2} ∑_{i<k} (z_{J i} − z̄_N)`, `J` uniform, for the pooled sample `z`, converges to
-that of the centred normal law with the covariance of the mixture `∑ⱼ rⱼ (mxⱼ, Mxⱼ)`. -/
+that of the centered normal law with the covariance of the mixture `∑ⱼ rⱼ (mxⱼ, Mxⱼ)`. -/
 theorem tendsto_charFun_resampleMeanLaw_kSamplePool [NeZero K] {ι : Type*} {l : Filter ι}
     {n : ι → Fin K → ℕ} {k : ι → ℕ} {x : Fin K → ℕ → EuclideanSpace ℝ (Fin d)}
     {mx : Fin K → EuclideanSpace ℝ (Fin d)} {Mx : Fin K → Fin d → Fin d → ℝ}
@@ -1461,12 +1461,12 @@ alternatives). On `((𝒳^∞)^K, ⊗ⱼ Pⱼ^∞)`, let `𝓕` be nonempty, poi
 `Pₐ f₀ ≠ P_b f₀` for some `f₀ ∈ 𝓕`. If every `nⱼ → ∞` with `nⱼ/N → rⱼ > 0` along a countably
 generated filter and `α > 0`, then `P*(‖K‖_𝓕 ≤ ĉ_α) → 0` and `P*(‖K‖_𝓕 ≤ c̃_α) → 0` for the
 bootstrap and the permutation critical values. The statistic `kSampleProc hB` is formed with a
-pointwise bound `hB` under an auxiliary law `R` (any law for which `𝓕` is pointwise centred
+pointwise bound `hB` under an auxiliary law `R` (any law for which `𝓕` is pointwise centered
 bounded); its values do not depend on `R` (`kSampleProc_apply`). -/
 theorem tendsto_measure_norm_kSampleProc_le_critVal_of_donsker [NeZero K] [Nonempty 𝓕]
     {P : Fin K → Measure 𝒳} [∀ j, IsProbabilityMeasure (P j)] (hD : ∀ j, IsDonskerL2 (P j) 𝓕)
     (hpm : IsPointwiseMeasurable 𝓕) (hGP : ∀ j, MemLp G 2 (P j))
-    (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) {R : Measure 𝒳} (hB : IsPointwiseCentredBounded R 𝓕)
+    (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) {R : Measure 𝒳} (hB : IsPointwiseCenteredBounded R 𝓕)
     {f₀ : 𝒳 → ℝ} (hf₀ : f₀ ∈ 𝓕) {a b : Fin K} (hab : ∫ x, f₀ x ∂P a ≠ ∫ x, f₀ x ∂P b)
     {ι : Type*} {l : Filter ι} [l.NeBot] [l.IsCountablyGenerated] {n : ι → Fin K → ℕ}
     (hn : ∀ j, Tendsto (fun i => n i j) l atTop) {r : Fin K → ℝ}
@@ -1495,7 +1495,7 @@ pairwise array with `|x(i, j, f)| ≤ S x` for `i ≠ j` and `S ≤ C ‖·‖` 
 theorem tendsto_measure_kSamplePairProc_le_critVal_of_donsker [NeZero K] [Nonempty 𝓕]
     {P : Fin K → Measure 𝒳} [∀ j, IsProbabilityMeasure (P j)] (hD : ∀ j, IsDonskerL2 (P j) 𝓕)
     (hpm : IsPointwiseMeasurable 𝓕) (hGP : ∀ j, MemLp G 2 (P j))
-    (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) {R : Measure 𝒳} (hB : IsPointwiseCentredBounded R 𝓕)
+    (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) {R : Measure 𝒳} (hB : IsPointwiseCenteredBounded R 𝓕)
     {f₀ : 𝒳 → ℝ} (hf₀ : f₀ ∈ 𝓕) {a b : Fin K} (hab : ∫ x, f₀ x ∂P a ≠ ∫ x, f₀ x ∂P b)
     {ι : Type*} {l : Filter ι} [l.NeBot] [l.IsCountablyGenerated] {n : ι → Fin K → ℕ}
     (hn : ∀ j, Tendsto (fun i => n i j) l atTop) {r : Fin K → ℝ}
@@ -1552,34 +1552,34 @@ supremum and on the pairwise sum all have power tending to one. Every hypothesis
 resampling laws are the `H`-Brownian bridge and `√(2/3)` times it, `H = ⅓(P₀ + P₁ + P₂)`. -/
 theorem tendsto_measure_kSample_le_critVal_shiftedTwoPoint_three {α : ℝ} (hα : 0 < α) :
     Tendsto (fun i => (Measure.pi fun q : Fin 3 => canonLaw (shiftedTwoPointLaw q))
-      {ω | ‖kSampleProc (isPointwiseCentredBounded_ratHalfLineClass
+      {ω | ‖kSampleProc (isPointwiseCenteredBounded_ratHalfLineClass
           (shiftedTwoPointLaw (0 : Fin 3)))
           (fun _ : Fin 3 => i) ω‖ ≤
         kSampleBootCritVal ratHalfLineClass_le_one (kSamplePool (fun _ : Fin 3 => i) ω)
           (fun _ : Fin 3 => i) α}) atTop (𝓝 0) ∧
     Tendsto (fun i => (Measure.pi fun q : Fin 3 => canonLaw (shiftedTwoPointLaw q))
-      {ω | ‖kSampleProc (isPointwiseCentredBounded_ratHalfLineClass
+      {ω | ‖kSampleProc (isPointwiseCenteredBounded_ratHalfLineClass
           (shiftedTwoPointLaw (0 : Fin 3)))
           (fun _ : Fin 3 => i) ω‖ ≤
         kSamplePermCritVal ratHalfLineClass_le_one (fun _ : Fin 3 => i)
           (kSamplePool (fun _ : Fin 3 => i) ω) α}) atTop (𝓝 0) ∧
     Tendsto (fun i => (Measure.pi fun q : Fin 3 => canonLaw (shiftedTwoPointLaw q))
-      {ω | ‖kSamplePairProc (isPointwiseCentredBounded_ratHalfLineClass
+      {ω | ‖kSamplePairProc (isPointwiseCenteredBounded_ratHalfLineClass
           (shiftedTwoPointLaw (0 : Fin 3))) (fun _ : Fin 3 => i) ω‖ ≤
         kSamplePairBootCritVal ratHalfLineClass_le_one (kSamplePool (fun _ : Fin 3 => i) ω)
           (fun _ : Fin 3 => i) (‖·‖) α}) atTop (𝓝 0) ∧
     Tendsto (fun i => (Measure.pi fun q : Fin 3 => canonLaw (shiftedTwoPointLaw q))
-      {ω | ‖kSamplePairProc (isPointwiseCentredBounded_ratHalfLineClass
+      {ω | ‖kSamplePairProc (isPointwiseCenteredBounded_ratHalfLineClass
           (shiftedTwoPointLaw (0 : Fin 3))) (fun _ : Fin 3 => i) ω‖ ≤
         kSamplePairPermCritVal ratHalfLineClass_le_one (fun _ : Fin 3 => i)
           (kSamplePool (fun _ : Fin 3 => i) ω) (‖·‖) α}) atTop (𝓝 0) ∧
     Tendsto (fun i => (Measure.pi fun q : Fin 3 => canonLaw (shiftedTwoPointLaw q))
-      {ω | kSamplePairSumNorm (kSamplePairProc (isPointwiseCentredBounded_ratHalfLineClass
+      {ω | kSamplePairSumNorm (kSamplePairProc (isPointwiseCenteredBounded_ratHalfLineClass
           (shiftedTwoPointLaw (0 : Fin 3))) (fun _ : Fin 3 => i) ω) ≤
         kSamplePairBootCritVal ratHalfLineClass_le_one (kSamplePool (fun _ : Fin 3 => i) ω)
           (fun _ : Fin 3 => i) kSamplePairSumNorm α}) atTop (𝓝 0) ∧
     Tendsto (fun i => (Measure.pi fun q : Fin 3 => canonLaw (shiftedTwoPointLaw q))
-      {ω | kSamplePairSumNorm (kSamplePairProc (isPointwiseCentredBounded_ratHalfLineClass
+      {ω | kSamplePairSumNorm (kSamplePairProc (isPointwiseCenteredBounded_ratHalfLineClass
           (shiftedTwoPointLaw (0 : Fin 3))) (fun _ : Fin 3 => i) ω) ≤
         kSamplePairPermCritVal ratHalfLineClass_le_one (fun _ : Fin 3 => i)
           (kSamplePool (fun _ : Fin 3 => i) ω) kSamplePairSumNorm α}) atTop (𝓝 0) := by
@@ -1599,7 +1599,7 @@ theorem tendsto_measure_kSample_le_critVal_shiftedTwoPoint_three {α : ℝ} (hα
   have hr0 : ∀ j : Fin 3, (0 : ℝ) < (fun _ : Fin 3 => (1 / 3 : ℝ)) j := fun _ => by norm_num
   have hGP : ∀ j : Fin 3, MemLp (fun _ : ℝ => (1 : ℝ)) 2 (shiftedTwoPointLaw j) :=
     fun _ => memLp_const 1
-  have hB := isPointwiseCentredBounded_ratHalfLineClass (shiftedTwoPointLaw (0 : Fin 3))
+  have hB := isPointwiseCenteredBounded_ratHalfLineClass (shiftedTwoPointLaw (0 : Fin 3))
   have hK := tendsto_measure_norm_kSampleProc_le_critVal_of_donsker (fun j => hD _) hpm hGP
     ratHalfLineClass_le_one hB hf₀ hab hn hr hr0 hα
   have hsup := tendsto_measure_kSamplePairProc_le_critVal_of_donsker (fun j => hD _) hpm hGP

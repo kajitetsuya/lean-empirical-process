@@ -23,7 +23,7 @@ The general form, with the book's hypotheses, is
   case**: for a symmetric Gaussian measure `μ ≠ δ₀` on a separable real Banach space, the
   distribution function of the norm is continuous on `ℝ` and strictly increasing on `ℝ₊`.
 * `measure_norm_eq_eq_zero_and_strictMonoOn_of_isTight`: the same for a tight law on `ℓ^∞(T)`
-  (not separable) whose finite-dimensional marginals are centred multivariate normal, for
+  (not separable) whose finite-dimensional marginals are centered multivariate normal, for
   instance the law of a tight Brownian bridge, provided it is not `δ₀`.
 
 ## Deviations from the book
@@ -76,7 +76,7 @@ section LInf
 variable {T : Type*}
 
 /-- **Corollary A.2.10 for tight Gaussian laws on `ℓ^∞(T)`** (van der Vaart and Wellner (2023),
-p. 610): let `ν` be a tight law on `ℓ^∞(T)` whose finite-dimensional marginals are centred
+p. 610): let `ν` be a tight law on `ℓ^∞(T)` whose finite-dimensional marginals are centered
 multivariate normal (for instance the law of a tight Brownian bridge), and `ν ≠ δ₀`. Then
 `ν{‖z‖ = c} = 0` for every real `c`, and `t ↦ ν{‖z‖ ≤ t}` is strictly increasing on `ℝ₊`. The
 space `ℓ^∞(T)` need not be separable: `ν` is carried by the closed linear span `V` of a
@@ -86,7 +86,7 @@ symmetric, and `measure_norm_eq_eq_zero_and_strictMonoOn_of_map_neg_eq_self` app
 Non-vacuity: `measure_norm_eq_eq_zero_and_strictMonoOn_linfUnit` (the law of `Z · 1` on
 `ℓ^∞(Unit)`); the Brownian bridge law `ν` of
 `EmpiricalProcess.tendsto_measure_norm_gt_linPath_singleton` also satisfies all hypotheses (its
-marginals are centred normal by `map_add_absolutelyContinuous_of_weakConv_empProc`, and
+marginals are centered normal by `map_add_absolutelyContinuous_of_weakConv_empProc`, and
 `ν ≠ δ₀`). -/
 theorem measure_norm_eq_eq_zero_and_strictMonoOn_of_isTight {ν : Measure (LInf T)}
     [IsProbabilityMeasure ν]
@@ -197,7 +197,7 @@ theorem measure_norm_eq_eq_zero_and_strictMonoOn_of_isTight {ν : Measure (LInf 
 /-- **Non-vacuity of `measure_norm_eq_eq_zero_and_strictMonoOn_of_isTight`.** On `ℓ^∞(Unit)`,
 let `ν` be the law of `Z · 1` with `Z ~ N(0, 1)` and `1` the constant function. Every hypothesis
 of `measure_norm_eq_eq_zero_and_strictMonoOn_of_isTight` is discharged: `ν` is tight (an image of
-a compact set under the continuous embedding), its marginals are the centred Gaussian laws of
+a compact set under the continuous embedding), its marginals are the centered Gaussian laws of
 `(Z, …, Z)`, and `ν ≠ δ₀`. -/
 theorem measure_norm_eq_eq_zero_and_strictMonoOn_linfUnit :
     (∀ c : ℝ, (gaussianReal 0 1).map (fun x : ℝ => x • (lp.single ∞ () (1 : ℝ) : LInf Unit))

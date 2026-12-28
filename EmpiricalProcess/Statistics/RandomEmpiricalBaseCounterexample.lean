@@ -46,7 +46,7 @@ noncomputable def Hn (n : ℕ) : Set ℝ := {eta n}
 def Hfixed : Set ℝ := {η | η ≠ 0}
 
 /-- The original estimated-parameter classes in Theorem 3.13.5 (p. 570). -/
-def originalClass (n : ℕ) : Set (ℝ → ℝ) :=
+def estimatedClass (n : ℕ) : Set (ℝ → ℝ) :=
   {g | ∃ A : Finset ℝ, ∃ η ∈ Hn n, g = family A η}
 
 /-- The original fixed class in Theorem 3.13.4 (p. 570). -/
@@ -99,7 +99,7 @@ theorem tendsto_eta : Tendsto eta atTop (𝓝 0) := by
 
 /-- Every shrinking original class is the singleton zero class in the counterexample to
 Theorem 3.13.5 (p. 570). -/
-theorem originalClass_eq_zero (n : ℕ) : originalClass n = {0} := by
+theorem estimatedClass_eq_zero (n : ℕ) : estimatedClass n = {0} := by
   ext g
   constructor
   · rintro ⟨A, η, hη, hg⟩
@@ -138,9 +138,9 @@ theorem canonical_sample_conditions :
 
 /-- The unit envelope dominates every original function in the counterexample to
 Theorem 3.13.5 (p. 570). -/
-theorem original_envelope (n : ℕ) (g : ℝ → ℝ) (hg : g ∈ originalClass n) (x : ℝ) :
+theorem abs_le_one_of_mem_estimatedClass (n : ℕ) (g : ℝ → ℝ) (hg : g ∈ estimatedClass n) (x : ℝ) :
     |g x| ≤ 1 := by
-  rw [originalClass_eq_zero, mem_singleton_iff] at hg
+  rw [estimatedClass_eq_zero, mem_singleton_iff] at hg
   subst g
   norm_num
 
@@ -172,11 +172,11 @@ private theorem isPMeasurable_zero : IsPMeasurableClass uniformLaw ({0} : Set (�
 
 /-- The original closed local classes and squared classes in Theorem 3.13.5 (p. 570) are
 P-measurable in this counterexample. -/
-theorem original_classes_pMeasurable (n : ℕ) (δ : ℝ) :
-    IsPMeasurableClass uniformLaw {g ∈ originalClass n |
+theorem isPMeasurableClass_estimatedClass (n : ℕ) (δ : ℝ) :
+    IsPMeasurableClass uniformLaw {g ∈ estimatedClass n |
       eLpNorm g 2 uniformLaw ≤ ENNReal.ofReal δ} ∧
-    IsPMeasurableClass uniformLaw ((fun f z => f z ^ 2) '' originalClass n) := by
-  rw [originalClass_eq_zero]
+    IsPMeasurableClass uniformLaw ((fun f z => f z ^ 2) '' estimatedClass n) := by
+  rw [estimatedClass_eq_zero]
   have he : (fun f z => f z ^ 2) '' ({0} : Set (ℝ → ℝ)) = {0} := by
     rw [image_singleton]
     congr 1
@@ -196,21 +196,21 @@ theorem original_classes_pMeasurable (n : ℕ) (δ : ℝ) :
 
 /-- The bracketing entropy condition of Theorem 3.13.5 (p. 570) is satisfied, with envelope
 one whose population L₂ norm is one. -/
-theorem tendsto_bracketing_originalClass {δ : ℕ → ℝ} (hlim : Tendsto δ atTop (𝓝 0)) :
-    Tendsto (fun n => l2BracketingIntegral uniformLaw (δ n) (originalClass n))
+theorem tendsto_bracketing_estimatedClass {δ : ℕ → ℝ} (hlim : Tendsto δ atTop (𝓝 0)) :
+    Tendsto (fun n => l2BracketingIntegral uniformLaw (δ n) (estimatedClass n))
       atTop (𝓝 0) := by
   have hδ : Tendsto (fun n => ENNReal.ofReal (δ n)) atTop (𝓝 0) := by
     simpa only [ENNReal.ofReal_zero] using ENNReal.tendsto_ofReal hlim
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hδ
     (fun _ => zero_le) (fun n => ?_)
-  rw [originalClass_eq_zero]
+  rw [estimatedClass_eq_zero]
   exact l2BracketingIntegral_singleton_le uniformLaw measurable_const (memLp_const 0) (δ n)
 
 /-- The uniform entropy condition of Theorem 3.13.5 (p. 570) is also satisfied by the
 original singleton classes of the counterexample. -/
-theorem tendsto_uniformEntropy_originalClass {δ : ℕ → ℝ} (hδ : ∀ n, 0 < δ n)
+theorem tendsto_uniformEntropy_estimatedClass {δ : ℕ → ℝ} (hδ : ∀ n, 0 < δ n)
     (hlim : Tendsto δ atTop (𝓝 0)) :
-    Tendsto (fun n => uniformEntropyIntegral (originalClass n) (fun _ => (1 : ℝ)) (δ n))
+    Tendsto (fun n => uniformEntropyIntegral (estimatedClass n) (fun _ => (1 : ℝ)) (δ n))
       atTop (𝓝 0) := by
   have hVC : IsVCSubgraph ({0} : Set (ℝ → ℝ)) := by
     change IsVCClass (subgraph '' ({0} : Set (ℝ → ℝ)))
@@ -222,7 +222,7 @@ theorem tendsto_uniformEntropy_originalClass {δ : ℕ → ℝ} (hδ : ∀ n, 0 
       (tendsto_nhdsWithin_iff.2 ⟨hlim, Eventually.of_forall hδ⟩)
   change Tendsto (fun n => uniformEntropyIntegral ({0} : Set (ℝ → ℝ))
     (fun _ : ℝ => (1 : ℝ)) (δ n)) atTop (𝓝 0) at h
-  simpa only [originalClass_eq_zero] using h
+  simpa only [estimatedClass_eq_zero] using h
 
 private theorem integral_finiteIndicator (A : Finset ℝ) :
     ∫ x, finiteIndicator A x ∂uniformLaw = 0 := by
@@ -280,7 +280,7 @@ theorem empProc_sample_image_eq {n : ℕ} (y : Fin n → ℝ) :
 
 /-- The literal uniform empirical supremum equals sqrt(n), refuting the source conclusion
 (3.13.2) under the hypotheses in Theorems 3.13.4–3.13.5 (p. 570). -/
-theorem actual_sup_eq_sqrt {n : ℕ} (y : Fin n → ℝ) :
+theorem sup_eq_sqrt {n : ℕ} (y : Fin n → ℝ) :
     (⨆ A : Finset ℝ, ENNReal.ofReal |empProc uniformLaw (family A (eta n) - family A 0) y|) =
       ENNReal.ofReal (Real.sqrt n) := by
   classical
@@ -348,7 +348,7 @@ theorem envelope_lindeberg : ∀ ε : ℝ, 0 < ε → Tendsto (fun n : ℕ => �
 original class, sure estimator membership, topological and L₂ consistency, but failure of
 its actual uniform empirical-process conclusion. An added base/difference condition is not
 part of the assertion being refuted. -/
-theorem theorem_3_13_4_counterexample :
+theorem exists_isDonsker_not_tendsto_sup_empProc :
     ((∀ i : ℕ, Measurable (canonSample i : (ℕ → ℝ) → ℝ)) ∧
       iIndepFun (canonSample : ℕ → (ℕ → ℝ) → ℝ) (canonLaw uniformLaw) ∧
       ∀ i : ℕ, (canonLaw uniformLaw).map (canonSample i) = uniformLaw) ∧
@@ -371,40 +371,40 @@ theorem theorem_3_13_4_counterexample :
 classes have vanishing bracketing and library uniform entropy, unit Lindeberg envelopes,
 measurable original local/squared classes, sure estimator membership and exact population
 consistency; the actual target probabilities tend to one. -/
-theorem theorem_3_13_5_counterexample :
+theorem exists_entropy_not_tendsto_sup_empProc :
     ((∀ i : ℕ, Measurable (canonSample i : (ℕ → ℝ) → ℝ)) ∧
       iIndepFun (canonSample : ℕ → (ℕ → ℝ) → ℝ) (canonLaw uniformLaw) ∧
       ∀ i : ℕ, (canonLaw uniformLaw).map (canonSample i) = uniformLaw) ∧
       (∀ A : Finset ℝ, Measurable (fun p : ℝ × ℝ => family A p.1 p.2)) ∧
-      (∀ n, originalClass n = {0}) ∧ (∀ n, eta n ∈ Hn n) ∧
+      (∀ n, estimatedClass n = {0}) ∧ (∀ n, eta n ∈ Hn n) ∧
       (∀ n, Measurable (fun _ : ℕ → ℝ => eta n)) ∧ Tendsto eta atTop (𝓝 0) ∧
       (∀ _n : ℕ, eLpNorm (fun _ : ℝ => (1 : ℝ)) 2 uniformLaw = 1) ∧
       (Measurable (fun _ : ℝ => (1 : ℝ)) ∧
-        ∀ n g, g ∈ originalClass n → ∀ x, |g x| ≤ 1) ∧
+        ∀ n g, g ∈ estimatedClass n → ∀ x, |g x| ≤ 1) ∧
       (∀ ε : ℝ, 0 < ε → Tendsto (fun n : ℕ => ∫⁻ x,
         {_x : ℝ | ε * Real.sqrt n < 1}.indicator (fun _ => (1 : ℝ≥0∞)) x ∂uniformLaw)
           atTop (𝓝 0)) ∧
       (∀ δ : ℕ → ℝ, (∀ n, 0 < δ n) → Tendsto δ atTop (𝓝 0) →
-        Tendsto (fun n => l2BracketingIntegral uniformLaw (δ n) (originalClass n))
+        Tendsto (fun n => l2BracketingIntegral uniformLaw (δ n) (estimatedClass n))
           atTop (𝓝 0)) ∧
       (∀ δ : ℕ → ℝ, (∀ n, 0 < δ n) → Tendsto δ atTop (𝓝 0) →
-        Tendsto (fun n => uniformEntropyIntegral (originalClass n) (fun _ => (1 : ℝ)) (δ n))
+        Tendsto (fun n => uniformEntropyIntegral (estimatedClass n) (fun _ => (1 : ℝ)) (δ n))
           atTop (𝓝 0)) ∧
-      (∀ n δ, IsPMeasurableClass uniformLaw {g ∈ originalClass n |
+      (∀ n δ, IsPMeasurableClass uniformLaw {g ∈ estimatedClass n |
         eLpNorm g 2 uniformLaw ≤ ENNReal.ofReal δ} ∧
-        IsPMeasurableClass uniformLaw ((fun f z => f z ^ 2) '' originalClass n)) ∧
+        IsPMeasurableClass uniformLaw ((fun f z => f z ^ 2) '' estimatedClass n)) ∧
       (∀ A η, ∫ x, (family A η x - family A 0 x) ^ 2 ∂uniformLaw = 0) ∧
       ¬ Tendsto (fun n => canonLaw uniformLaw {ω | ∃ A : Finset ℝ,
         (1 : ℝ) < |empProc uniformLaw (family A (eta n) - family A 0)
           (fun i : Fin n => canonSample i ω)|}) atTop (𝓝 (0 : ℝ≥0∞)) := by
-  exact ⟨canonical_sample_conditions, measurable_family_joint, originalClass_eq_zero,
+  exact ⟨canonical_sample_conditions, measurable_family_joint, estimatedClass_eq_zero,
     fun _ => mem_singleton _,
     fun _ => measurable_const, tendsto_eta,
     fun _ => RandomEmpirical.eLpNorm_one_two_eq_one uniformLaw,
-    ⟨measurable_const, original_envelope⟩, envelope_lindeberg,
-    fun _ _ hlim => tendsto_bracketing_originalClass hlim,
-    fun _ hδ hlim => tendsto_uniformEntropy_originalClass hδ hlim,
-    original_classes_pMeasurable, integral_sq_difference_eq_zero,
+    ⟨measurable_const, abs_le_one_of_mem_estimatedClass⟩, envelope_lindeberg,
+    fun _ _ hlim => tendsto_bracketing_estimatedClass hlim,
+    fun _ hδ hlim => tendsto_uniformEntropy_estimatedClass hδ hlim,
+    isPMeasurableClass_estimatedClass, integral_sq_difference_eq_zero,
     not_tendsto_measure_exceedance_zero⟩
 
 end EmpiricalProcess.BaseClassCounterexample

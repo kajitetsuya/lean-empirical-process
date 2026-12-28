@@ -4,7 +4,7 @@ SPDX-License-Identifier: Apache-2.0
 -/
 import EmpiricalProcess.Symmetrization.DonskerMoments
 import EmpiricalProcess.Symmetrization.WeakSecondMoment
-import EmpiricalProcess.Weak.Refinements
+import EmpiricalProcess.Weak.ExtendedContinuousMapping
 
 /-!
 # Uniform moments and convergence of moments of normalized sums
@@ -482,16 +482,16 @@ variable {𝒳 : Type*} [MeasurableSpace 𝒳] {Ω : Type*} [MeasurableSpace Ω]
   [IsProbabilityMeasure μ] {X : ℕ → Ω → 𝒳}
 
 omit [IsProbabilityMeasure μ] in
-/-- The centred evaluations `Zᵢ(h) = h(Xᵢ) − P h` over a countable class of measurable
+/-- The centered evaluations `Zᵢ(h) = h(Xᵢ) − P h` over a countable class of measurable
 functions with an integrable envelope are measurable, i.i.d. and finite. -/
-theorem centredEval_iid (hX : ∀ i, Measurable (X i)) (hind : iIndepFun X μ)
+theorem centeredEval_iid (hX : ∀ i, Measurable (X i)) (hind : iIndepFun X μ)
     (hid : ∀ i, IdentDistrib (X i) (X 0) μ μ) {𝓗 : Set (𝒳 → ℝ)} (hm : ∀ h ∈ 𝓗, Measurable h)
     {G : 𝒳 → ℝ} (hGi : Integrable G (μ.map (X 0))) (hG : ∀ h ∈ 𝓗, ∀ z, |h z| ≤ G z) :
-    (∀ i, Measurable (centredEval (μ.map (X 0)) 𝓗 X i)) ∧
-      iIndepFun (centredEval (μ.map (X 0)) 𝓗 X) μ ∧
-      (∀ i, IdentDistrib (centredEval (μ.map (X 0)) 𝓗 X i)
-        (centredEval (μ.map (X 0)) 𝓗 X 0) μ μ) ∧
-      ∀ ω, supNorm (centredEval (μ.map (X 0)) 𝓗 X 0 ω) ≠ ⊤ := by
+    (∀ i, Measurable (centeredEval (μ.map (X 0)) 𝓗 X i)) ∧
+      iIndepFun (centeredEval (μ.map (X 0)) 𝓗 X) μ ∧
+      (∀ i, IdentDistrib (centeredEval (μ.map (X 0)) 𝓗 X i)
+        (centeredEval (μ.map (X 0)) 𝓗 X 0) μ μ) ∧
+      ∀ ω, supNorm (centeredEval (μ.map (X 0)) 𝓗 X 0 ω) ≠ ⊤ := by
   set P := μ.map (X 0)
   set φ : 𝒳 → 𝓗 → ℝ := fun z h => (h : 𝒳 → ℝ) z - ∫ y, (h : 𝒳 → ℝ) y ∂P
   have hφ : Measurable φ := measurable_pi_iff.2 fun h => (hm h h.2).sub_const _
@@ -502,12 +502,12 @@ theorem centredEval_iid (hX : ∀ i, Measurable (X i)) (hind : iIndepFun X μ)
   exact enorm_sub_integral_le hGi (hG h h.2) (X 0 ω)
 
 omit [MeasurableSpace Ω] in
-/-- `‖𝔾ₙ‖_𝓗` at `X₁, …, Xₙ` is `‖S_n‖/√n` for the centred evaluations, in the form
+/-- `‖𝔾ₙ‖_𝓗` at `X₁, …, Xₙ` is `‖S_n‖/√n` for the centered evaluations, in the form
 `{M < ‖𝔾ₙ‖_𝓗} = {M √n < ‖S_n‖}` for `n ≥ 1`. -/
 theorem setOf_lt_empProcSup_succ_eq {P : Measure 𝒳} (𝓗 : Set (𝒳 → ℝ)) {n : ℕ} (hn : 1 ≤ n)
     (M : ℝ≥0∞) :
     {ω | M < empProcSup P 𝓗 (fun i : Fin n => X (i + 1) ω)} =
-      {ω | M * ENNReal.ofReal √(n : ℝ) < supNorm (partialSum (centredEval P 𝓗 X) n ω)} := by
+      {ω | M * ENNReal.ofReal √(n : ℝ) < supNorm (partialSum (centeredEval P 𝓗 X) n ω)} := by
   have hpos : 0 < √(n : ℝ) := Real.sqrt_pos.2 (by exact_mod_cast hn)
   have hs0 : ENNReal.ofReal √(n : ℝ) ≠ 0 := by simpa using hpos
   ext ω
@@ -536,8 +536,8 @@ theorem exists_lintegral_empProcSup_le_of_stochBounded_countable (hX : ∀ i, Me
   have : Countable 𝓗 := hc.to_subtype
   set P := μ.map (X 0)
   have hlaw : ∀ i, μ.map (X i) = P := fun i => (hid i).map_eq
-  set Z := centredEval P 𝓗 X
-  obtain ⟨hZm, hZ, hZid, hZfin⟩ := centredEval_iid hX hind hid hm hGi hG
+  set Z := centeredEval P 𝓗 X
+  obtain ⟨hZm, hZ, hZid, hZfin⟩ := centeredEval_iid hX hind hid hm hGi hG
   have hN := isSupNormLike_supNorm (T := 𝓗)
   have hFm := measurable_empProcSup (P := P) hc hm
   have hsb' : ∀ ε : ℝ≥0∞, 0 < ε → ∃ M : ℝ≥0, ∀ᶠ n : ℕ in atTop,
@@ -1097,8 +1097,8 @@ theorem tendsto_lintegral_enorm_empProcLInf_rpow (hX : ∀ i, Measurable (X i))
     fun n y => (enorm_empProcLInf_eq hGi hG y).trans (empProcSup_eq_of_pointwise h𝓖𝓕
       (fun f hf => (h𝓕m f hf).aestronglyMeasurable) happrox hGi hG y)
   have hFm := measurable_empProcSup (P := P) h𝓖c h𝓖m
-  set Z := centredEval P 𝓖 X
-  obtain ⟨hZm, hZ, hZid, hZfin⟩ := centredEval_iid hX hind hid h𝓖m hGi hG𝓖
+  set Z := centeredEval P 𝓖 X
+  obtain ⟨hZm, hZ, hZid, hZfin⟩ := centeredEval_iid hX hind hid h𝓖m hGi hG𝓖
   have hN := isSupNormLike_supNorm (T := 𝓖)
   -- stochastic boundedness, from the weak convergence
   have hsb : ∀ ε : ℝ≥0∞, 0 < ε → ∃ M : ℝ≥0, ∀ᶠ n : ℕ in atTop,

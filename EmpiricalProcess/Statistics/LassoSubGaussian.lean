@@ -40,7 +40,7 @@ proves that step.
 ## Generality relative to the book
 
 * The errors need only be independent with `HasSubgaussianMGF` of a common variance proxy `v`
-  (for example bounded, centred errors by Hoeffding's lemma); they need not be identically
+  (for example bounded, centered errors by Hoeffding's lemma); they need not be identically
   distributed. Normal errors with variance `v` are the special case
   `hasSubgaussianMGF_of_map_eq_gaussianReal`.
 * `Vₙ` is any upper bound for the column sums `∑ᵢ xᵢⱼ²`, `j ∈ Iₙ` (the book: `‖Xₙ‖²`, the

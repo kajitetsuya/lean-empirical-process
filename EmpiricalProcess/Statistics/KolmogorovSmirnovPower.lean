@@ -2,7 +2,7 @@
 Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
-import EmpiricalProcess.Statistics.ContiguousAlternativesCentred
+import EmpiricalProcess.Statistics.ContiguousAlternativesCentered
 import EmpiricalProcess.Statistics.GaussianNormContinuity
 
 /-!
@@ -15,7 +15,7 @@ P(‖𝔾(f) + P₀fh‖_𝓕 > c)`, where `𝔾` is a tight `P₀`-Brownian bri
 `α`-quantile of `‖𝔾‖_𝓕` the test has asymptotic level `α`.
 
 `tendsto_measure_norm_gt_of_differentiableInQuadraticMean` (in
-`EmpiricalProcess.Statistics.ContiguousAlternativesCentred`) gives the one-sided bounds and the
+`EmpiricalProcess.Statistics.ContiguousAlternativesCentered`) gives the one-sided bounds and the
 limit when `‖𝔾 + P₀(·h)‖_𝓕` has no atom at `c`. This file proves that the atom condition holds
 for every `c` as soon as `𝔾 ≢ 0`, which gives the book's statement in that case.
 
@@ -24,7 +24,7 @@ for every `c` as soon as `𝔾 ≢ 0`, which gives the book's statement in that 
 * `map_add_absolutelyContinuous_of_weakConv_empProc`: the law of `𝔾 + P₀(·h)` is absolutely
   continuous with respect to the law of `𝔾`; it is the limit law `L(B) = E 1_B(𝔾) e^{𝔾h − P₀h²/2}`
   of Le Cam's third lemma (identified through its marginals, Example 3.11.8). The coordinates of
-  `𝔾` are `N(0, Var_{P₀} f)` and its finite-dimensional marginals are centred normal.
+  `𝔾` are `N(0, Var_{P₀} f)` and its finite-dimensional marginals are centered normal.
 * `tendsto_measure_norm_gt_of_differentiableInQuadraticMean_of_ne_dirac`: **Example 3.11.13** in
   the book's form when `𝔾 ≢ 0` (the law `ν` of `𝔾` is not `δ₀`): for every real `c` the local
   power converges to `P(‖𝔾 + P₀(·h)‖_𝓕 > c)`, and under the null hypothesis
@@ -49,7 +49,7 @@ for every `c` as soon as `𝔾 ≢ 0`, which gives the book's statement in that 
   (then `P(·h) = 0`, since each `f` is `P`-a.s. constant and `Ph = 0`, so the atom is at `0`)
   but is not stated.
 * The continuity of the law of `‖𝔾 + P(·h)‖_𝓕` comes from the absolute continuity above and
-  Corollary A.2.10 for the centred law of `𝔾` (`measure_norm_eq_eq_zero_of_isTight`), proved from
+  Corollary A.2.10 for the centered law of `𝔾` (`measure_norm_eq_eq_zero_of_isTight`), proved from
   the Ehrhard–Latała–Borell inequality (Proposition A.2.7). The book does not justify this step.
 * Not formalized: the consistency of the test against fixed alternatives `P` with `𝓕` `P`-Donsker
   and `‖P − P₀‖_𝓕 > 0`, which the book asserts in the same example.
@@ -66,10 +66,10 @@ variable {𝒳 : Type*} [MeasurableSpace 𝒳] {P : Measure 𝒳} [IsProbability
 
 /-- **The shifted Brownian bridge is absolutely continuous with respect to the Brownian bridge**
 (van der Vaart and Wellner (2023), Example 3.11.8 and Theorem 3.11.12, pp. 552–555). Let `𝓕` be a
-pointwise centred-bounded class of measurable `L₂(P)` functions with `𝔾ₙ ⇝ ν` in `ℓ^∞(𝓕)` on
+pointwise centered-bounded class of measurable `L₂(P)` functions with `𝔾ₙ ⇝ ν` in `ℓ^∞(𝓕)` on
 `(𝒳^∞, P^∞)`, `ν` tight, and let `h ∈ L₂(P)` be measurable with `Ph = 0` and `cv(f) = P(fh)`.
 Then the law of `𝔾 + cv`, `𝔾 ~ ν`, is absolutely continuous with respect to `ν`. Also, the
-coordinates of `ν` are `N(0, Var_P f)` and its finite-dimensional marginals are centred normal.
+coordinates of `ν` are `N(0, Var_P f)` and its finite-dimensional marginals are centered normal.
 
 The proof identifies `ν(· − cv)` with the limit law `L(B) = E 1_B(𝔾) e^{𝔾h − Ph²/2}` of Le Cam's
 third lemma through the marginals (`leCamLaw_map_coordVec_eq`) and the tightness of both laws, as
@@ -77,7 +77,7 @@ in the proof of `weakConv_empProc_of_lan`, but without the likelihood ratios: on
 limit of `(𝔾ₙ, 𝔾ₙh)` is used. -/
 theorem map_add_absolutelyContinuous_of_weakConv_empProc {h : 𝒳 → ℝ} (hhm : Measurable h)
     (hh2 : MemLp h 2 P) (hh0 : ∫ x, h x ∂P = 0)
-    {𝓕 : Set (𝒳 → ℝ)} (hB : IsPointwiseCentredBounded P 𝓕) (hFm : ∀ f ∈ 𝓕, Measurable f)
+    {𝓕 : Set (𝒳 → ℝ)} (hB : IsPointwiseCenteredBounded P 𝓕) (hFm : ∀ f ∈ 𝓕, Measurable f)
     (hF2 : ∀ f ∈ 𝓕, MemLp f 2 P) {ν : Measure (LInf 𝓕)} [IsProbabilityMeasure ν]
     (hνt : ∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf 𝓕), IsCompact K ∧ ENNReal.ofReal (1 - ε) ≤ ν K)
     (hν : WeakConv (fun _ : ℕ => canonLaw P) (fun n ω => empProcLInfOf P hB (seqTake n ω))
@@ -214,7 +214,7 @@ theorem tendsto_measure_norm_gt_of_differentiableInQuadraticMean_of_ne_dirac
     (hhm : Measurable h) (hdqm : DifferentiableInQuadraticMean P Pn h) {𝓕 : Set (𝒳 → ℝ)}
     (hD : IsDonsker P 𝓕) (hFm : ∀ f ∈ 𝓕, Measurable f) (hF2 : ∀ f ∈ 𝓕, MemLp f 2 P) {M : ℝ}
     (hM : ∀ f ∈ 𝓕, |∫ x, f x ∂P| ≤ M) :
-    ∃ hB : IsPointwiseCentredBounded P 𝓕, ∃ ν : Measure (LInf 𝓕), IsProbabilityMeasure ν ∧
+    ∃ hB : IsPointwiseCenteredBounded P 𝓕, ∃ ν : Measure (LInf 𝓕), IsProbabilityMeasure ν ∧
       (∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf 𝓕), IsCompact K ∧ ENNReal.ofReal (1 - ε) ≤ ν K) ∧
       WeakConv (fun _ : ℕ => canonLaw P) (fun n ω => empProcLInfOf P hB (seqTake n ω)) atTop ν ∧
       (∀ f : 𝓕, ν.map (fun z => z f) = gaussianReal 0 (Var[(f : 𝒳 → ℝ); P]).toNNReal) ∧
@@ -260,7 +260,7 @@ theorem tendsto_measure_norm_gt_of_differentiableInQuadraticMean_of_variance_pos
     (hhm : Measurable h) (hdqm : DifferentiableInQuadraticMean P Pn h) {𝓕 : Set (𝒳 → ℝ)}
     (hD : IsDonsker P 𝓕) (hFm : ∀ f ∈ 𝓕, Measurable f) (hF2 : ∀ f ∈ 𝓕, MemLp f 2 P) {M : ℝ}
     (hM : ∀ f ∈ 𝓕, |∫ x, f x ∂P| ≤ M) (hvar : ∃ f ∈ 𝓕, 0 < Var[f; P]) :
-    ∃ hB : IsPointwiseCentredBounded P 𝓕, ∃ ν : Measure (LInf 𝓕), IsProbabilityMeasure ν ∧
+    ∃ hB : IsPointwiseCenteredBounded P 𝓕, ∃ ν : Measure (LInf 𝓕), IsProbabilityMeasure ν ∧
       ν ≠ Measure.dirac 0 ∧
       WeakConv (fun _ : ℕ => canonLaw P) (fun n ω => empProcLInfOf P hB (seqTake n ω)) atTop ν ∧
       ∃ cv : LInf 𝓕, (∀ f : 𝓕, cv f = ∫ x, (f : 𝒳 → ℝ) x * h x ∂P) ∧ ∀ c : ℝ,
@@ -287,7 +287,7 @@ hypothesis discharged: `P = ½(δ₀ + δ₁)` on `ℝ`, the path `dPₙ = (1 + 
 `Var_P g = 1` and the shift is `cv(g) = Pg² = 1 ≠ 0`. -/
 theorem tendsto_measure_norm_gt_linPath_singleton :
     ∃ (P : Measure ℝ) (_ : IsProbabilityMeasure P) (g : ℝ → ℝ),
-      ∃ hB : IsPointwiseCentredBounded P {g}, ∃ ν : Measure (LInf ({g} : Set (ℝ → ℝ))),
+      ∃ hB : IsPointwiseCenteredBounded P {g}, ∃ ν : Measure (LInf ({g} : Set (ℝ → ℝ))),
       IsProbabilityMeasure ν ∧ ν ≠ Measure.dirac 0 ∧
       WeakConv (fun _ : ℕ => canonLaw P) (fun n ω => empProcLInfOf P hB (seqTake n ω)) atTop ν ∧
       ∃ cv : LInf ({g} : Set (ℝ → ℝ)), cv ≠ 0 ∧

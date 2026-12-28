@@ -270,10 +270,10 @@ theorem exists_measure_blockOsc_le (hX : ∀ i, Measurable (X i)) (hind : iIndep
     ∃ K : ℕ, 2 ≤ K ∧ ∀ᶠ m : ℕ in atTop, μ {ω | ∃ j < K,
       ∃ p ∈ Set.Icc (m * j / K) (min m (m * (j + 1) / K)),
       ∃ q ∈ Set.Icc (m * j / K) (min m (m * (j + 1) / K)), ∃ f ∈ 𝓕,
-        x * √(m : ℝ) < |centredPartialSum P f (fun i => X i ω) p -
-          centredPartialSum P f (fun i => X i ω) q|} ≤ ENNReal.ofReal η := by
+        x * √(m : ℝ) < |centeredPartialSum P f (fun i => X i ω) p -
+          centeredPartialSum P f (fun i => X i ω) q|} ≤ ENNReal.ofReal η := by
   classical
-  obtain ⟨δ, hδ, hevA⟩ := eventually_measure_centredPartialSum_le hX hind hlaw hFm hf2 hGi hG
+  obtain ⟨δ, hδ, hevA⟩ := eventually_measure_centeredPartialSum_le hX hind hlaw hFm hf2 hGi hG
     hsep haec (by positivity : 0 < x / 3) (by positivity : 0 < η / 2)
   obtain ⟨S, hS𝓕, hSnet⟩ := hnet δ hδ
   set η' : ℝ := η / (2 * (S.card + 1)) with hη'def
@@ -281,10 +281,10 @@ theorem exists_measure_blockOsc_le (hX : ∀ i, Measurable (X i)) (hind : iIndep
   have hB : ∀ g ∈ S, ∃ K₀ : ℕ, ∀ K, K₀ ≤ K → 0 < K ∧ ∀ n, K ≤ n → μ {ω | ∃ j < K,
       ∃ p ∈ Set.Icc (n * j / K) (min n (n * (j + 1) / K)),
       ∃ q ∈ Set.Icc (n * j / K) (min n (n * (j + 1) / K)),
-        x / 3 * √(n : ℝ) < |centredPartialSum P g (fun i => X i ω) p -
-          centredPartialSum P g (fun i => X i ω) q|} ≤ ENNReal.ofReal η' := fun g hg => by
+        x / 3 * √(n : ℝ) < |centeredPartialSum P g (fun i => X i ω) p -
+          centeredPartialSum P g (fun i => X i ω) q|} ≤ ENNReal.ofReal η' := fun g hg => by
     simpa only [Finset.mem_Icc, Set.mem_Icc] using
-      exists_blocks_centredPartialSum hX hind hlaw (hFm g (hS𝓕 hg)) (hf2 g (hS𝓕 hg))
+      exists_blocks_centeredPartialSum hX hind hlaw (hFm g (hS𝓕 hg)) (hf2 g (hS𝓕 hg))
         (by positivity : 0 < x / 3) hη'
   choose! K₀ hK₀ using hB
   set K : ℕ := S.sup K₀ + 2 with hKdef
@@ -295,24 +295,24 @@ theorem exists_measure_blockOsc_le (hX : ∀ i, Measurable (X i)) (hind : iIndep
   have hincl : {ω | ∃ j < K,
       ∃ p ∈ Set.Icc (m * j / K) (min m (m * (j + 1) / K)),
       ∃ q ∈ Set.Icc (m * j / K) (min m (m * (j + 1) / K)), ∃ f ∈ 𝓕,
-        x * √(m : ℝ) < |centredPartialSum P f (fun i => X i ω) p -
-          centredPartialSum P f (fun i => X i ω) q|} ⊆
+        x * √(m : ℝ) < |centeredPartialSum P f (fun i => X i ω) p -
+          centeredPartialSum P f (fun i => X i ω) q|} ⊆
       {ω | ∃ k ≤ m, ∃ f ∈ 𝓕, ∃ g ∈ 𝓕, eLpNorm (f - g) 2 P < ENNReal.ofReal δ ∧
-        x / 3 * √(m : ℝ) < |centredPartialSum P (f - g) (fun i => X i ω) k|} ∪
+        x / 3 * √(m : ℝ) < |centeredPartialSum P (f - g) (fun i => X i ω) k|} ∪
       ⋃ g ∈ S, {ω | ∃ j < K, ∃ p ∈ Set.Icc (m * j / K) (min m (m * (j + 1) / K)),
         ∃ q ∈ Set.Icc (m * j / K) (min m (m * (j + 1) / K)),
-          x / 3 * √(m : ℝ) < |centredPartialSum P g (fun i => X i ω) p -
-            centredPartialSum P g (fun i => X i ω) q|} := by
+          x / 3 * √(m : ℝ) < |centeredPartialSum P g (fun i => X i ω) p -
+            centeredPartialSum P g (fun i => X i ω) q|} := by
     rintro ω ⟨j, hj, p, hp, q, hq, f, hf, hgt⟩
     obtain ⟨g, hgS, hfg⟩ := hSnet f hf
     have hg𝓕 : g ∈ 𝓕 := hS𝓕 hgS
     set y : ℕ → 𝒳 := fun i => X i ω
-    have hdec : centredPartialSum P f y p - centredPartialSum P f y q =
-        centredPartialSum P (f - g) y p +
-          (centredPartialSum P g y p - centredPartialSum P g y q) +
-          -centredPartialSum P (f - g) y q := by
-      rw [centredPartialSum_sub (hint f hf) (hint g hg𝓕),
-        centredPartialSum_sub (hint f hf) (hint g hg𝓕)]
+    have hdec : centeredPartialSum P f y p - centeredPartialSum P f y q =
+        centeredPartialSum P (f - g) y p +
+          (centeredPartialSum P g y p - centeredPartialSum P g y q) +
+          -centeredPartialSum P (f - g) y q := by
+      rw [centeredPartialSum_sub (hint f hf) (hint g hg𝓕),
+        centeredPartialSum_sub (hint f hf) (hint g hg𝓕)]
       ring
     rw [hdec] at hgt
     have hpm : p ≤ m := hp.2.trans (min_le_left _ _)
@@ -398,12 +398,12 @@ theorem anscombeCondition_of_donsker (hX : ∀ i, Measurable (X i)) (hind : iInd
   rintro ω ⟨k, hk, f, hf, hgt⟩
   by_contra hnot
   simp only [Set.mem_ofPred_eq, not_exists, not_and, not_lt] at hnot
-  set s : ℕ → ℝ := fun n => centredPartialSum P f (fun i => X i ω) n with hsdef
+  set s : ℕ → ℝ := fun n => centeredPartialSum P f (fun i => X i ω) n with hsdef
   have hb : ∀ j < K, ∀ p ∈ Set.Icc ((2 * a) * j / K) (min (2 * a) ((2 * a) * (j + 1) / K)),
       ∀ q ∈ Set.Icc ((2 * a) * j / K) (min (2 * a) ((2 * a) * (j + 1) / K)),
         |s p - s q| ≤ x / 5 * √((2 * a : ℕ) : ℝ) :=
     fun j hj p hp q hq => hnot j hj p hp q hq f hf
-  have hs0 : s 0 = 0 := by simp [hsdef, centredPartialSum]
+  have hs0 : s 0 = 0 := by simp [hsdef, centeredPartialSum]
   have har : (K : ℝ) ≤ a := by exact_mod_cast haK
   have ha0 : (0 : ℝ) < a := by linarith
   have hkK : |(k : ℝ) - a| ≤ a / K := by rw [div_eq_inv_mul, ← one_div]; exact hk
@@ -441,8 +441,8 @@ theorem anscombeCondition_of_donsker (hX : ∀ i, Measurable (X i)) (hind : iInd
   have hkb : |s k| ≤ K * (x / 5 * √((2 * a : ℕ) : ℝ)) := abs_le_mul_of_block hK0 hs0 hb hkm
   have hmain := abs_div_sqrt_sub_div_sqrt_le (e := 1 / K) ha0 hk2
     (by rw [one_div_mul_eq_div]; exact hkK) hka hkb
-  have e1 := empProc_eq_centredPartialSum P f (fun i => X i ω) k
-  have e2 := empProc_eq_centredPartialSum P f (fun i => X i ω) a
+  have e1 := empProc_eq_centeredPartialSum P f (fun i => X i ω) k
+  have e2 := empProc_eq_centeredPartialSum P f (fun i => X i ω) a
   beta_reduce at e1 e2
   rw [e1, e2, inv_mul_eq_div, inv_mul_eq_div] at hgt
   have hs2 : √((2 * a : ℕ) : ℝ) = √2 * √(a : ℝ) := by
@@ -824,7 +824,7 @@ theorem measurable_coordVec_empProcLInf_of_le {m : MeasurableSpace Ω} {P : Meas
     ((hFm _ (φ j).2).comp (hXm i i.2)).sub_const _).const_mul _
 
 omit mΩ in
-/-- The marginals of the centred sums over `k' ≤ i < n`, normalized by `n^{-1/2}`, are
+/-- The marginals of the centered sums over `k' ≤ i < n`, normalized by `n^{-1/2}`, are
 measurable for any σ-field making `X_{k'}, …, X_{n−1}` measurable. -/
 theorem measurable_toLp_sum_Ico {m : MeasurableSpace Ω} {k' n : ℕ}
     (hXm : ∀ i ∈ Finset.Ico k' n, Measurable[m] (X i)) {P : Measure 𝒳} {k : ℕ}
@@ -855,7 +855,7 @@ theorem tendsto_setIntegral_coordVec_empProcLInf (hX : ∀ i, Measurable (X i))
   set V : ℕ → Ω → EuclideanSpace ℝ (Fin k) := fun n ω =>
     coordVec φ (empProcLInf P hGi hG (fun i : Fin n => X i ω)) with hVdef
   set W : ℕ → Ω → EuclideanSpace ℝ (Fin k) := fun k' ω =>
-    WithLp.toLp 2 fun j => centredPartialSum P (φ j : 𝒳 → ℝ) (fun i => X i ω) k' with hWdef
+    WithLp.toLp 2 fun j => centeredPartialSum P (φ j : 𝒳 → ℝ) (fun i => X i ω) k' with hWdef
   set U : ℕ → ℕ → Ω → EuclideanSpace ℝ (Fin k) := fun k' n ω =>
     WithLp.toLp 2 fun j => (√(n : ℝ))⁻¹ *
       ∑ i ∈ Finset.Ico k' n, ((φ j : 𝒳 → ℝ) (X i ω) - ∫ z, (φ j : 𝒳 → ℝ) z ∂P) with hUdef
@@ -867,8 +867,8 @@ theorem tendsto_setIntegral_coordVec_empProcLInf (hX : ∀ i, Measurable (X i))
     ext j
     simp only [hVdef, hUdef, hWdef, coordVec, empProcLInf_apply, PiLp.sub_apply,
       PiLp.smul_apply, smul_eq_mul]
-    rw [empProc_eq_centredPartialSum P _ (fun i => X i ω) n]
-    simp only [centredPartialSum]
+    rw [empProc_eq_centeredPartialSum P _ (fun i => X i ω) n]
+    simp only [centeredPartialSum]
     rw [← Finset.sum_range_add_sum_Ico _ hkn]
     ring
   have hVm : ∀ n, Measurable[ℱ n] (V n) := fun n =>
@@ -1063,17 +1063,17 @@ theorem abs_empProc_sub_le_of_block {P : Measure 𝒳} {f : 𝒳 → ℝ} {y : �
     {x D : ℝ} (hK : 2 ≤ K)
     (hb : ∀ j < K, ∀ p' ∈ Set.Icc (m * j / K) (min m (m * (j + 1) / K)),
       ∀ q' ∈ Set.Icc (m * j / K) (min m (m * (j + 1) / K)),
-        |centredPartialSum P f y p' - centredPartialSum P f y q'| ≤ x * √(m : ℝ))
+        |centeredPartialSum P f y p' - centeredPartialSum P f y q'| ≤ x * √(m : ℝ))
     (hpm : p ≤ m) (hqm : q ≤ m) (hq0 : 0 < q) (hpq : |(p : ℝ) - q| ≤ q / K)
     (hmq : (m : ℝ) ≤ D * q) :
     |empProc P f (fun i : Fin p => y i) - empProc P f (fun i : Fin q => y i)| ≤
       (2 + √2) * x * √D := by
-  set s : ℕ → ℝ := fun n => centredPartialSum P f y n with hsdef
+  set s : ℕ → ℝ := fun n => centeredPartialSum P f y n with hsdef
   have hK0 : 0 < K := by omega
   have hKr : (2 : ℝ) ≤ K := by exact_mod_cast hK
   have hKpos : (0 : ℝ) < K := by linarith
   have hqr : (0 : ℝ) < q := by exact_mod_cast hq0
-  have hs0 : s 0 = 0 := by simp [hsdef, centredPartialSum]
+  have hs0 : s 0 = 0 := by simp [hsdef, centeredPartialSum]
   have hx : 0 ≤ x * √(m : ℝ) := (abs_nonneg _).trans (hb 0 hK0 0 (by simp) 0 (by simp))
   have hqK : (q : ℝ) / K ≤ m / K := div_le_div_of_nonneg_right (by exact_mod_cast hqm) hKpos.le
   have hwin : ∀ a b : ℕ, a ≤ b → (b : ℝ) - a ≤ m / K → b ≤ a + m / K := by
@@ -1100,8 +1100,8 @@ theorem abs_empProc_sub_le_of_block {P : Measure 𝒳} {f : 𝒳 → ℝ} {y : �
     linarith
   have hmain := abs_div_sqrt_sub_div_sqrt_le (e := 1 / K) hqr hp2
     (by rw [one_div_mul_eq_div]; exact hpq) hka hkb
-  have e1 := empProc_eq_centredPartialSum P f y p
-  have e2 := empProc_eq_centredPartialSum P f y q
+  have e1 := empProc_eq_centeredPartialSum P f y p
+  have e2 := empProc_eq_centeredPartialSum P f y q
   rw [e1, e2, inv_mul_eq_div, inv_mul_eq_div]
   have hsq := Real.sqrt_pos.2 hqr
   have hD : 0 ≤ D := by
@@ -1330,8 +1330,8 @@ theorem weakConv_empProcLInf_randomIndex (hX : ∀ i, Measurable (X i))
     set E3 : Set Ω := {ω | ∃ j < K,
       ∃ p ∈ Set.Icc (m * j / K) (min m (m * (j + 1) / K)),
       ∃ q ∈ Set.Icc (m * j / K) (min m (m * (j + 1) / K)), ∃ f ∈ 𝓕,
-        x * √(m : ℝ) < |centredPartialSum P f (fun i => X i ω) p -
-          centredPartialSum P f (fun i => X i ω) q|}
+        x * √(m : ℝ) < |centeredPartialSum P f (fun i => X i ω) p -
+          centeredPartialSum P f (fun i => X i ω) q|}
     have hincl : {ω | Gp (N n ω) ω ∈ F} ⊆ E1 ∪ E2 ∪ E3 ∪
         ⋃ j ∈ Finset.range r, (B j ∩ {ω | Gp (a j n) ω ∈ Metric.cthickening ρ F}) := by
       intro ω hω
@@ -1402,8 +1402,8 @@ theorem weakConv_empProcLInf_randomIndex (hX : ∀ i, Measurable (X i))
       refine lp.norm_le_of_forall_le hρ.le fun f => ?_
       have hb : ∀ j' < K, ∀ p' ∈ Set.Icc (m * j' / K) (min m (m * (j' + 1) / K)),
           ∀ q' ∈ Set.Icc (m * j' / K) (min m (m * (j' + 1) / K)),
-            |centredPartialSum P f (fun i => X i ω) p' -
-              centredPartialSum P f (fun i => X i ω) q'| ≤ x * √(m : ℝ) :=
+            |centeredPartialSum P f (fun i => X i ω) p' -
+              centeredPartialSum P f (fun i => X i ω) q'| ≤ x * √(m : ℝ) :=
         fun j' hj' p' hp' q' hq' => h3 j' hj' p' hp' q' hq' f f.2
       have := abs_empProc_sub_le_of_block hK2 hb hpm hqm hq0 hpq hmq
       simp only [hGpdef, FunLike.coe_sub, Pi.sub_apply, empProcLInf_apply, Real.norm_eq_abs]
@@ -1472,7 +1472,7 @@ variable {𝒳 : Type*} [MeasurableSpace 𝒳] {Ω : Type*} [MeasurableSpace Ω]
 (the library's `L₂` form of `exists_weakConv_empProcLInf`, plus pointwise separability) and
 `ℕ`-valued `N_n` with `N_n / c_n → ν` in outer probability, `c_n → ∞` deterministic and `ν` a
 random variable with `P(ν > 0) = 1`, the processes `𝔾_{N_n}` and `𝔾_n` converge weakly in
-`ℓ^∞(𝓕)` to the same tight Borel law `L` (a tight Brownian bridge: its marginals are centred
+`ℓ^∞(𝓕)` to the same tight Borel law `L` (a tight Brownian bridge: its marginals are centered
 normal with covariance `cov(f(X₀), g(X₀))`). See `weakConv_empProcLInf_randomIndex` for the
 hypotheses dropped relative to the book. -/
 theorem exists_weakConv_empProcLInf_randomIndex (hX : ∀ i, Measurable (X i))

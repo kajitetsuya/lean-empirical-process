@@ -13,7 +13,7 @@ van der Vaart and Wellner (2023), §3.13, Problem 3.13.4 (p. 584), parts (ii) an
 i.i.d. `X₁, X₂, …` in a finite-dimensional real normed space with `E‖X₁‖² < ∞` and mean `μ₀`,
 the mean absolute deviation `Dₙ = n⁻¹ ∑ᵢ ‖Xᵢ − X̄ₙ‖` satisfies
 `√n (Dₙ − E‖X₁ − μ₀‖) ⇝ G + ψ(Z)`,
-where `(G, Z)` is the centred Gaussian vector in `ℝ × E` with the covariance of
+where `(G, Z)` is the centered Gaussian vector in `ℝ × E` with the covariance of
 `(‖X₁ − μ₀‖, X₁ − μ₀)` and `ψ(h) = E φ'(X₁ − μ₀; −h)` is the mean one-sided directional
 derivative of the norm `φ = ‖·‖`. No differentiability of the norm at `X₁ − μ₀` is assumed. The
 library's normal-limit theorems (`tendstoInDistribution_sqrt_mul_meanAbsDev_sub` and its `ℓ_p`
@@ -744,8 +744,8 @@ private theorem charFunDual_map_madMap {X : Ω → E} (hX2 : MemLp X 2 μ)
   simp only [hsum, inner_zero_right, Complex.ofReal_zero, zero_mul, zero_sub, neg_div]
 
 /-- **Existence of the joint Gaussian law.** For `X ∈ L₂` in a finite-dimensional normed space
-there is a (centred) Gaussian probability measure `ν` on `ℝ × E` with characteristic functional
-`L ↦ exp(−Var(L(‖X − EX‖, X − EX))/2)`, i.e. the law of a centred Gaussian vector with the
+there is a (centered) Gaussian probability measure `ν` on `ℝ × E` with characteristic functional
+`L ↦ exp(−Var(L(‖X − EX‖, X − EX))/2)`, i.e. the law of a centered Gaussian vector with the
 covariance of `(‖X − EX‖, X − EX)`. It is unique (`Measure.ext_of_charFunDual`). -/
 theorem exists_isGaussian_charFunDual_normSub {X : Ω → E} (hX2 : MemLp X 2 μ) :
     ∃ ν : Measure (ℝ × E), IsGaussian ν ∧ ∀ L : StrongDual ℝ (ℝ × E),
@@ -755,7 +755,7 @@ theorem exists_isGaussian_charFunDual_normSub {X : Ω → E} (hX2 : MemLp X 2 μ
 /-- **Problem 3.13.4 (ii)–(iii) without differentiability of the norm** (p. 584). Let
 `X₁, X₂, …` be i.i.d. random vectors in a finite-dimensional real normed space `E` (any norm;
 the book: `ℝ^d` with an `ℓ_p` norm, `d, p ∈ ℕ`) with `E‖X₁‖² < ∞`, mean
-`μ₀ = EX₁`, and let `Dₙ = n⁻¹ ∑ᵢ ‖Xᵢ − X̄ₙ‖`. Let `ν` be the centred Gaussian law on `ℝ × E`
+`μ₀ = EX₁`, and let `Dₙ = n⁻¹ ∑ᵢ ‖Xᵢ − X̄ₙ‖`. Let `ν` be the centered Gaussian law on `ℝ × E`
 with the covariance of `(‖X₁ − μ₀‖, X₁ − μ₀)` (given by its characteristic functional; it
 exists by `exists_isGaussian_charFunDual_normSub`). Then
 `√n (Dₙ − E‖X₁ − μ₀‖) ⇝ G + ψ(Z)`, `(G, Z) ~ ν`,
@@ -895,7 +895,7 @@ theorem meanNormDirDeriv_real {Y : Ω → ℝ} (hY : Measurable Y) (h : ℝ) :
 /-- **Problem 3.13.4 (ii) with an atom at the mean** (`d = p = 1`, p. 584). For i.i.d. real
 `X₁, X₂, …` with `EX₁² < ∞` and no further assumption,
 `√n (Dₙ − E|X₁ − μ₀|) ⇝ G − sZ + q|Z|`, `(G, Z) ~ ν`,
-where `ν` is the centred Gaussian law on `ℝ²` with the covariance of `(|X₁ − μ₀|, X₁ − μ₀)`,
+where `ν` is the centered Gaussian law on `ℝ²` with the covariance of `(|X₁ − μ₀|, X₁ − μ₀)`,
 `s = E sign(X₁ − μ₀)` and `q = P(X₁ = μ₀)`. When `q > 0` (an atom at the mean) the term
 `q|Z|` makes the limit non-normal in general (not formalized); when `q = 0` the normal limit is
 `tendstoInDistribution_sqrt_mul_meanAbsDev_sub_real` (the identification of the two limits is not
@@ -966,7 +966,7 @@ theorem memLp_id_threePointLaw : MemLp id 2 threePointLaw := by
 /-- **Non-vacuity of `tendstoInDistribution_sqrt_mul_meanAbsDev_sub_real_dir` with an atom at
 the mean.** For the canonical i.i.d. sample `Xᵢ(ω) = ωᵢ` from the uniform law on `{−1, 0, 1}`
 (mean `0`, `E|X₁| = 2/3`, `P(X₁ = 0) = 1/3`, so the norm is not almost surely differentiable at
-`X₁ − μ₀`), there is a centred Gaussian `ν` on `ℝ²` with the covariance of `(|X₁|, X₁)`, and
+`X₁ − μ₀`), there is a centered Gaussian `ν` on `ℝ²` with the covariance of `(|X₁|, X₁)`, and
 `√n (Dₙ − 2/3) ⇝ G + |Z|/3` with `(G, Z) ~ ν`. -/
 theorem tendstoInDistribution_sqrt_mul_meanAbsDev_sub_threePoint :
     ∃ ν : Measure (ℝ × ℝ), ∃ _ : IsGaussian ν, (∀ L : StrongDual ℝ (ℝ × ℝ), charFunDual ν L =

@@ -81,7 +81,7 @@ variable {𝒳 : Type*} [MeasurableSpace 𝒳] {P : Measure 𝒳} {Ω : Type*} [
 theorem restrictOneLInf_seqEmpProcLInf {𝓕 : Set (𝒳 → ℝ)} {G : 𝒳 → ℝ} (hGi : Integrable G P)
     (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) (n : ℕ) (x : ℕ → 𝒳) :
     restrictOneLInf (seqEmpProcLInf P hGi hG n x) =
-      empProcLInfOf P (isPointwiseCentredBounded_of_envelope hGi hG) (fun i : Fin n => x i) := by
+      empProcLInfOf P (isPointwiseCenteredBounded_of_envelope hGi hG) (fun i : Fin n => x i) := by
   ext f
   rw [restrictOneLInf_apply, seqEmpProcLInf_apply, empProcLInfOf_apply]
   exact seqEmpProc_one P n x f
@@ -105,7 +105,7 @@ theorem exists_weakConv_empProcLInfOf_of_seqEmpProcLInf {𝓕 : Set (𝒳 → �
       (∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf 𝓕), IsCompact K ∧
         ENNReal.ofReal (1 - ε) ≤ ν.map restrictOneLInf K) ∧
       WeakConv (fun _ : ℕ => μ) (fun n ω => empProcLInfOf P
-        (isPointwiseCentredBounded_of_envelope hGi hG) (fun i : Fin n => X i ω)) atTop
+        (isPointwiseCenteredBounded_of_envelope hGi hG) (fun i : Fin n => X i ω)) atTop
         (ν.map restrictOneLInf) := by
   refine ⟨(Measure.isProbabilityMeasure_map_iff continuous_restrictOneLInf.aemeasurable).2 ‹_›,
     tight_map_of_continuous hνt continuous_restrictOneLInf, ?_⟩
@@ -124,6 +124,6 @@ theorem isDonsker_of_seqEmpProcLInf [IsProbabilityMeasure P] {𝓕 : Set (𝒳 �
       (fun n ω => seqEmpProcLInf P hGi hG n (fun i => canonSample i ω)) atTop ν) :
     IsDonsker P 𝓕 := by
   obtain ⟨h1, h2, h3⟩ := exists_weakConv_empProcLInfOf_of_seqEmpProcLInf hGi hG hνt hw
-  exact ⟨isPointwiseCentredBounded_of_envelope hGi hG, _, h1, h2, h3⟩
+  exact ⟨isPointwiseCenteredBounded_of_envelope hGi hG, _, h1, h2, h3⟩
 
 end EmpiricalProcess

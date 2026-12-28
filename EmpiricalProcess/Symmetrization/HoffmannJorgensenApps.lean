@@ -40,7 +40,7 @@ van der Vaart and Wellner (2023), *Weak Convergence and Empirical Processes*, 2n
   multiplied-out form `3^p · 16 · P(‖S_n‖ > τ) ≤ 1`.
 * The empirical process `𝔾ₙ h = n^{-1/2} ∑_{i<n} (h(Xᵢ) − P h)` is `empProc`, with
   `‖𝔾ₙ‖_𝓗 = empProcSup`; the processes of Lemma 2.3.11 are `Zᵢ(h) = h(Xᵢ) − P h`
-  (`centredEval`, p. 178: "set `Zᵢ(f) = f(Xᵢ) − Pf`").
+  (`centeredEval`, p. 178: "set `Zᵢ(f) = f(Xᵢ) − Pf`").
 
 ## Deviations and gaps
 
@@ -480,9 +480,9 @@ section EmpProc
 variable {𝒳 : Type*} [MeasurableSpace 𝒳] {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
   [IsProbabilityMeasure μ] {X : ℕ → Ω → 𝒳} {P : Measure 𝒳}
 
-/-- The centred evaluations `Zᵢ(h) = h(Xᵢ) − P h`, `h ∈ 𝓗`: the processes of Lemma 2.3.11
+/-- The centered evaluations `Zᵢ(h) = h(Xᵢ) − P h`, `h ∈ 𝓗`: the processes of Lemma 2.3.11
 (p. 178) that recover the empirical process ("set `Zᵢ(f) = f(Xᵢ) − Pf`"). -/
-noncomputable def centredEval (P : Measure 𝒳) (𝓗 : Set (𝒳 → ℝ)) (X : ℕ → Ω → 𝒳) (i : ℕ)
+noncomputable def centeredEval (P : Measure 𝒳) (𝓗 : Set (𝒳 → ℝ)) (X : ℕ → Ω → 𝒳) (i : ℕ)
     (ω : Ω) : 𝓗 → ℝ :=
   fun h => (h : 𝒳 → ℝ) (X i ω) - ∫ z, (h : 𝒳 → ℝ) z ∂P
 
@@ -498,14 +498,14 @@ omit [IsProbabilityMeasure μ] [MeasurableSpace Ω] in
 /-- `‖𝔾ₙ‖_𝓗` at the observations `X₁, …, Xₙ` is `n^{-1/2} ‖∑_{i ≤ n} Zᵢ‖`. -/
 theorem empProcSup_succ_eq (𝓗 : Set (𝒳 → ℝ)) (n : ℕ) (ω : Ω) :
     empProcSup P 𝓗 (fun i : Fin n => X (i + 1) ω) =
-      ENNReal.ofReal (√(n : ℝ))⁻¹ * supNorm (partialSum (centredEval P 𝓗 X) n ω) := by
+      ENNReal.ofReal (√(n : ℝ))⁻¹ * supNorm (partialSum (centeredEval P 𝓗 X) n ω) := by
   simp only [empProcSup, supNorm, ENNReal.mul_iSup, empProc]
   rw [iSup_subtype']
   refine iSup_congr fun h => ?_
   rw [abs_mul, ENNReal.ofReal_mul (abs_nonneg _),
     abs_of_nonneg (inv_nonneg.2 (Real.sqrt_nonneg _)), ← Real.eNorm_eq_ofReal_abs]
   congr 2
-  simp only [partialSum, seqSum, Finset.sum_apply, centredEval]
+  simp only [partialSum, seqSum, Finset.sum_apply, centeredEval]
   rw [sum_Ioc_zero_eq_sum_fin (fun i => (h : 𝒳 → ℝ) (X i ω) - ∫ z, (h : 𝒳 → ℝ) z ∂P) n]
 
 omit [IsProbabilityMeasure μ] [MeasurableSpace Ω] in
@@ -556,9 +556,9 @@ theorem lintegral_empProcSup_le_of_measure (hX : ∀ i, Measurable (X i)) (hind 
     {τ : ℝ≥0∞} (hτ : 48 * μ {ω | τ < empProcSup P 𝓗 (fun i : Fin n => X i ω)} ≤ 1) :
     ∫⁻ ω, empProcSup P 𝓗 (fun i : Fin n => X i ω) ∂μ ≤
       12 * (τ + ENNReal.ofReal (√(n : ℝ))⁻¹ *
-        ∫⁻ ω, (Icc 1 n).sup (fun k => supNorm (centredEval P 𝓗 X k ω)) ∂μ) := by
+        ∫⁻ ω, (Icc 1 n).sup (fun k => supNorm (centeredEval P 𝓗 X k ω)) ∂μ) := by
   have : Countable 𝓗 := hc.to_subtype
-  set Z := centredEval P 𝓗 X
+  set Z := centeredEval P 𝓗 X
   have hZm : ∀ i, Measurable (Z i) := fun i =>
     measurable_pi_iff.2 fun h => ((hm h h.2).comp (hX i)).sub_const _
   have hZind : iIndepFun Z μ :=
@@ -571,7 +571,7 @@ theorem lintegral_empProcSup_le_of_measure (hX : ∀ i, Measurable (X i)) (hind 
   have hint : ∀ i (h : 𝓗), Integrable (fun ω => Z i ω h) μ := fun i h =>
     (hcomp i h).sub (integrable_const _)
   have hmean : ∀ i (h : 𝓗), ∫ ω, Z i ω h ∂μ = 0 := fun i h => by
-    simp only [Z, centredEval]
+    simp only [Z, centeredEval]
     rw [integral_sub (hcomp i h) (integrable_const _), integral_const, ← hlaw i,
       integral_map (hX i).aemeasurable (hm h h.2).aestronglyMeasurable]
     simp
@@ -625,7 +625,7 @@ theorem exists_eventually_lintegral_empProcSup_le (hX : ∀ i, Measurable (X i))
     (hc : ∀ δ, (𝓗 δ).Countable) (hm : ∀ δ, ∀ h ∈ 𝓗 δ, Measurable h)
     (hi : ∀ δ, ∀ h ∈ 𝓗 δ, Integrable h P) {W : ℕ → Ω → ℝ≥0∞} (hWm : ∀ k, Measurable (W k))
     (hWid : ∀ k, IdentDistrib (W k) (W 0) μ μ) (hW2 : ∫⁻ ω, W 0 ω ^ 2 ∂μ ≠ ⊤)
-    (hW : ∀ δ k ω, supNorm (centredEval P (𝓗 δ) X k ω) ≤ W k ω)
+    (hW : ∀ δ k ω, supNorm (centeredEval P (𝓗 δ) X k ω) ≤ W k ω)
     (hprob : ∀ x : ℝ, 0 < x → ∀ η : ℝ≥0∞, 0 < η → ∃ δ : ℝ, 0 < δ ∧ ∀ᶠ n in atTop,
       μ {ω | ENNReal.ofReal x < empProcSup P (𝓗 δ) (fun i : Fin n => X i ω)} ≤ η)
     {ε : ℝ} (hε : 0 < ε) :
@@ -642,7 +642,7 @@ theorem exists_eventually_lintegral_empProcSup_le (hX : ∀ i, Measurable (X i))
       _ = 1 := ENNReal.mul_inv_cancel (by norm_num) (by norm_num)
   calc ∫⁻ ω, empProcSup P (𝓗 δ) (fun i : Fin n => X i ω) ∂μ
       ≤ 12 * (ENNReal.ofReal (ε / 24) + ENNReal.ofReal (√(n : ℝ))⁻¹ *
-          ∫⁻ ω, (Icc 1 n).sup (fun k => supNorm (centredEval P (𝓗 δ) X k ω)) ∂μ) :=
+          ∫⁻ ω, (Icc 1 n).sup (fun k => supNorm (centeredEval P (𝓗 δ) X k ω)) ∂μ) :=
         lintegral_empProcSup_le_of_measure hX hind hlaw (hc δ) (hm δ) (hi δ) hn hτ
     _ ≤ 12 * (ENNReal.ofReal (ε / 24) + (ENNReal.ofReal √(n : ℝ))⁻¹ *
           ∫⁻ ω, (Icc 1 n).sup (fun k => W k ω) ∂μ) := by

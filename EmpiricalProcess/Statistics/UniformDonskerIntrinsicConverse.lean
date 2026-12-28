@@ -58,12 +58,12 @@ private theorem probability_modulus_of_expectations {I T : Type*}
 private theorem intrinsic_distance_sq {X : Type*} [MeasurableSpace X]
     (Q : Measure X) [IsProbabilityMeasure Q] {f g : X → ℝ}
     (hf : MemLp f 2 Q) (hg : MemLp g 2 Q) :
-    (centredL2Dist Q f g).toReal ^ 2 = Var[f - g; Q] := by
+    (centeredL2Dist Q f g).toReal ^ 2 = Var[f - g; Q] := by
   have hc : MemLp (fun x => (f - g) x - ∫ z, (f - g) z ∂Q) 2 Q :=
     (hf.sub hg).sub (memLp_const _)
-  have he : centredL2Dist Q f g =
+  have he : centeredL2Dist Q f g =
       eLpNorm (fun x => (f - g) x - ∫ z, (f - g) z ∂Q) 2 Q := by
-    unfold centredL2Dist
+    unfold centeredL2Dist
     have hi : (∫ z, (f - g) z ∂Q) = (∫ z, f z ∂Q) - ∫ z, g z ∂Q := by
       simpa only [Pi.sub_apply] using
         integral_sub (hf.integrable one_le_two) (hg.integrable one_le_two)
@@ -76,7 +76,7 @@ private theorem intrinsic_distance_sq {X : Type*} [MeasurableSpace X]
 private theorem exists_intrinsic_pseudoMetric {X T : Type*} [MeasurableSpace X]
     (Q : Measure X) [IsProbabilityMeasure Q] (f : T → X → ℝ)
     (hf : ∀ t, MemLp (f t) 2 Q) :
-    ∃ d : PseudoMetricSpace T, ∀ s t, d.dist s t = (centredL2Dist Q (f s) (f t)).toReal := by
+    ∃ d : PseudoMetricSpace T, ∀ s t, d.dist s t = (centeredL2Dist Q (f s) (f t)).toReal := by
   let u : T → X → ℝ := fun t x => f t x - ∫ y, f t y ∂Q
   have hu : ∀ t, MemLp (u t) 2 Q := fun t => (hf t).sub (memLp_const _)
   let v : T → Lp ℝ 2 Q := fun t => (hu t).toLp (u t)
@@ -159,19 +159,19 @@ theorem uniform_intrinsic_conditions_of_uniformDonsker {𝓕 : Set (X → ℝ)}
       ∫ z : LInf 𝓕, ‖z‖ ∂L i ≤ C)
     (hE : ∀ ε : ℝ, 0 < ε → ∃ δ : ℝ, 0 < δ ∧ ∀ i,
       Integrable (fun z => (lInfModulus
-        (fun f g : 𝓕 => centredL2Dist (P i) (f : X → ℝ) g)
+        (fun f g : 𝓕 => centeredL2Dist (P i) (f : X → ℝ) g)
           (ENNReal.ofReal δ) z).toReal) (L i) ∧
-        ∫ z, (lInfModulus (fun f g : 𝓕 => centredL2Dist (P i) (f : X → ℝ) g)
+        ∫ z, (lInfModulus (fun f g : 𝓕 => centeredL2Dist (P i) (f : X → ℝ) g)
           (ENNReal.ofReal δ) z).toReal ∂L i ≤ ε)
     (hBL : ∀ ε : ℝ, 0 < ε → ∀ᶠ n : ℕ in atTop, ∀ i,
       outerBLDist (Measure.pi fun _ : Fin n => P i)
         (fun y => empProcLInf (P i) (hFi i) hF y) (L i) ≤ ε) :
     (∀ r : ℝ, 0 < r → ∃ N : ℕ, ∀ i, ∃ S : Finset (X → ℝ), S.card ≤ N ∧
       (∀ g ∈ S, Measurable g ∧ MemLp g 2 (P i)) ∧
-        ∀ f ∈ 𝓕, ∃ g ∈ S, centredL2Dist (P i) f g < ENNReal.ofReal r) ∧
+        ∀ f ∈ 𝓕, ∃ g ∈ S, centeredL2Dist (P i) f g < ENNReal.ofReal r) ∧
     (∀ x : ℝ, 0 < x → ∀ η : ℝ≥0∞, 0 < η → ∃ δ : ℝ, 0 < δ ∧
       ∀ᶠ n in atTop, ∀ i, (Measure.pi fun _ : Fin n => P i)
-        {y | ∃ f ∈ 𝓕, ∃ g ∈ 𝓕, centredL2Dist (P i) f g < ENNReal.ofReal δ ∧
+        {y | ∃ f ∈ 𝓕, ∃ g ∈ 𝓕, centeredL2Dist (P i) f g < ENNReal.ofReal δ ∧
           x < |empProc (P i) (f - g) y|} ≤ η) := by
   classical
   obtain ⟨B, -, hB⟩ := hSI.exists_integral_sq_le hFm hF0
@@ -205,9 +205,9 @@ theorem uniform_intrinsic_conditions_of_uniformDonsker {𝓕 : Set (X → ℝ)}
     · obtain ⟨g, hgS, hfg⟩ := hS ⟨f, hf⟩
       refine ⟨g.1, Finset.mem_image.2 ⟨g, hgS, rfl⟩, ?_⟩
       rw [hd i ⟨f, hf⟩ g] at hfg
-      rw [← ENNReal.ofReal_toReal (centredL2Dist_ne_top (hmem i f hf) (hmem i g.1 g.2))]
+      rw [← ENNReal.ofReal_toReal (centeredL2Dist_ne_top (hmem i f hf) (hmem i g.1 g.2))]
       exact (ENNReal.ofReal_lt_ofReal_iff hr).2 hfg
-  · let ρ : I → 𝓕 → 𝓕 → ℝ≥0∞ := fun i f g => centredL2Dist (P i) (f : X → ℝ) g
+  · let ρ : I → 𝓕 → 𝓕 → ℝ≥0∞ := fun i f g => centeredL2Dist (P i) (f : X → ℝ) g
     have hp := probability_modulus_of_expectations L ρ hE
     have ha := exists_eventually_measure_lInfModulus_le
       (μ := fun n i => Measure.pi fun _ : Fin n => P i)

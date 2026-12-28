@@ -7,7 +7,7 @@ import EmpiricalProcess.Donsker.Elliptical
 import EmpiricalProcess.Donsker.UniformInP
 import EmpiricalProcess.Donsker.GlivenkoCantelliReverse
 import EmpiricalProcess.Symmetrization.MultiplierCLTConverseL1
-import EmpiricalProcess.Bootstrap.DonskerBook
+import EmpiricalProcess.Bootstrap.DonskerFiniteEnvelope
 import EmpiricalProcess.Donsker.GlivenkoCantelliMeasurable
 
 /-!

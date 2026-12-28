@@ -11,7 +11,7 @@ van der Vaart and Wellner (2023), Proposition A.2.6 (p. 607) for Gaussian laws o
 the covering-number form, and Lemma 2.10.17 (p. 286, proof p. 287), second assertion.
 
 The Gaussian conventions are those of `EmpiricalProcess.Donsker.LipschitzDonsker`: `ν` is a Borel
-probability law on `ℓ^∞(T)` whose finite-dimensional marginals are centred Gaussian with
+probability law on `ℓ^∞(T)` whose finite-dimensional marginals are centered Gaussian with
 covariance kernel `Γ` (`ν.map (coordVec c) = multivariateGaussian 0 (Γ(cᵢ, cⱼ))`), the
 pseudometric of `T` is dominated by the intrinsic (standard-deviation) semimetric,
 `d(s, t)² ≤ Γ(s, s) − 2 Γ(s, t) + Γ(t, t)` (equality is allowed: `d = ρ`), and
@@ -413,7 +413,7 @@ variable {T U : Type*} [PseudoMetricSpace T] [PseudoMetricSpace U] {ν : Measure
   {Γ : U → U → ℝ}
 
 /-- **Lemma 2.10.17, second assertion** (vdV&W (2023), p. 286, proof p. 287). Let `ν` be a
-Gaussian law on `ℓ^∞(U)` as in the module docstring (marginals centred Gaussian with kernel `Γ`,
+Gaussian law on `ℓ^∞(U)` as in the module docstring (marginals centered Gaussian with kernel `Γ`,
 the pseudometric `ρ` of `U` dominated by the intrinsic semimetric, `∫ ‖z‖ dν < ∞`) with almost
 surely `ρ`-uniformly continuous paths, i.e. a pre-Gaussian index set. Let `(T, d)` be another
 pseudometric space with a map `e : T → U` and a function `m : T → ℝ` bounded on `A ⊆ T` such

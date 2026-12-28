@@ -180,7 +180,7 @@ theorem lassoL1_split {I T : Finset ι} (hTI : T ⊆ I) (v : ι → ℝ) :
   rw [← Finset.sum_sdiff hTI, add_comm]
 
 /-- The basic inequality of the Lasso (p. 455): with `Yᵢ = θ₀ᵗxᵢ + eᵢ` and `θ₀` vanishing on
-`I \ T`, `T ⊆ I`, the centred criterion
+`I \ T`, `T ⊆ I`, the centered criterion
 `Mₙ(θ) = 2ℙₙ(e(θ − θ₀)ᵗx) − ℙₙ((θ − θ₀)ᵗx)² + λ²‖(θ − θ₀)_T‖₁` satisfies
 `Mₙ(θ) − λ²‖θ_{I∖T}‖₁ ≥ crit(θ₀) − crit(θ)`. In particular `crit(θ) ≤ crit(θ₀)` gives
 the book's `Mₙ(θ̂ₙ) − λₙ²J²(θ̂ₙ) ≥ 0 = Mₙ(θ₀) − λₙ²J²(θ₀)`. -/

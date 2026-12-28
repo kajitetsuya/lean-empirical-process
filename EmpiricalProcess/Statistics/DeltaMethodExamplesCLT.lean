@@ -91,12 +91,12 @@ laws.
   `Z = 𝔹 ∘ C` for Nelson–Aalen; Kaplan–Meier and trimming limits as processes.
   (`Statistics/DeltaMethodExamplesCov.lean` identifies the Wilcoxon limit as
   `N(0, (1 − λ) var G(X−) + λ var F(Y))`, `weakConv_wilcoxon_gaussian`, and the
-  finite-dimensional laws of the Nelson–Aalen limit as centred normal with the covariance of
+  finite-dimensional laws of the Nelson–Aalen limit as centered normal with the covariance of
   explicit influence functions, `weakConv_nelsonAalen_censored_marginals`. The covariance of
   Example 3.10.33 is settled at the finite-dimensional level: the Kaplan–Meier limit has the
   Greenwood marginals `weakConv_kaplanMeier_censored_marginals`, in
   `Statistics/KaplanMeierLimit.lean`. For Example 3.10.35,
-  `Statistics/DeltaMethodExamplesFinal.lean` gives the finite-dimensional laws of the trimming
+  `Statistics/DeltaMethodExamplesStopped.lean` gives the finite-dimensional laws of the trimming
   limit, `N(0, (cov(ψ_{u_j}, ψ_{u_l}))_{jl})` with explicit influence functions and the book's
   closed-form covariance (`weakConv_trimMap_empirical_marginals`,
   `TrimmingHyp.covariance_trimInfl`), and the
@@ -106,7 +106,7 @@ laws.
   `Statistics/TrimmedMeanCovariance.lean` and `Statistics/TrimmedMeanCovarianceLimit.lean`,
   with an explicit nonzero uniform example in `Statistics/TrimmedMeanCovarianceExample.lean`.
   `Statistics/DeltaMethodLimitProcess.lean` shows that the Nelson–Aalen, Kaplan–Meier and
-  trimming limit laws are tight with centred Gaussian coordinate processes with these
+  trimming limit laws are tight with centered Gaussian coordinate processes with these
   covariances (the `_gaussianProcess` theorems there), hence the unique such tight laws on
   `ℓ^∞` (`eq_of_isCenteredGaussianProcess_coord`), and that the finite-dimensional laws of
   the Nelson–Aalen limit are those of `B ∘ C` for every pre-Brownian motion `B`
@@ -122,7 +122,7 @@ with centring `1 − F` and the Greenwood covariance in `F`, `G` is
 `weakConv_kaplanMeier_censLaw_marginals` (`Statistics/KaplanMeierSurvival.lean`). That
 `kaplanMeierMap` of the stopped empirical pair is the classical stopped Kaplan–Meier estimator
 `φ(−Λ̂_n)(· ∧ τ) = ∏ (1 − d(s)/r(s))`, with ties, is `kaplanMeierMap_censEmpPair` and
-`kaplanMeierMap_censEmpPair_eq_stop` in `Statistics/DeltaMethodExamplesFinal.lean`; for
+`kaplanMeierMap_censEmpPair_eq_stop` in `Statistics/DeltaMethodExamplesStopped.lean`; for
 `nelsonAalenMap` the identity with `Λ̂_n(· ∧ τ)` is `nelsonAalenMap_censEmpPair` in
 `Statistics/DeltaMethodExamplesCov.lean`.
 -/
@@ -380,8 +380,8 @@ theorem censUncSet_mono {s t : ℝ} (h : s ≤ t) : censUncSet s ⊆ censUncSet 
 theorem censRiskSet_anti {s t : ℝ} (h : s ≤ t) : censRiskSet t ⊆ censRiskSet s :=
   prod_mono (Ici_subset_Ici.2 h) subset_rfl
 
-/-- The empirical process at the reindexed class is `√n` times the centred empirical pair. -/
-theorem censReindex_empProcLInfOf (hB : IsPointwiseCentredBounded P censClass) (τ : ℝ) (n : ℕ)
+/-- The empirical process at the reindexed class is `√n` times the centered empirical pair. -/
+theorem censReindex_empProcLInfOf (hB : IsPointwiseCenteredBounded P censClass) (τ : ℝ) (n : ℕ)
     (ω : ℕ → ℝ × Bool) :
     censReindex τ (empProcLInfOf P hB (fun i : Fin n => canonSample i ω)) =
       Real.sqrt n • (censEmpPair τ n ω - censPair P τ) := by
@@ -479,7 +479,7 @@ Examples 3.10.20 and 3.10.33, p. 530 and p. 540): for i.i.d. observations `(Z_i,
 law `P` on `ℝ × {0, 1}` (the canonical sample under `canonLaw P`) and any `τ`,
 `√n((H_n^{uc}, H̄_n) − (H^{uc}, H̄))`, stopped at `τ`, converges weakly in `ℓ^∞(ℝ) × ℓ^∞(ℝ)`
 to `L = ν ∘ Ψ⁻¹`, where `ν` is the limit of the empirical process in `ℓ^∞(censClass)` (a tight
-Borel law with centred Gaussian marginals of covariance `cov(f(Z, Δ), g(Z, Δ))`, i.e. the
+Borel law with centered Gaussian marginals of covariance `cov(f(Z, Δ), g(Z, Δ))`, i.e. the
 `P`-Brownian bridge) and `Ψ = censReindex τ`. `L` is a tight Borel probability measure
 concentrated on the closed set of pairs of bounded regulated functions. Any Borel σ-field on the
 product is allowed. -/
@@ -501,7 +501,7 @@ theorem weakConv_censEmpPair [MeasurableSpace (LInf ℝ × LInf ℝ)]
     fun f hf => abs_le_one_of_mem_censClass hf
   obtain ⟨ν, hν, htight, hw, hmarg⟩ := (isDonskerL2_censClass P).exists_weakConv
     (fun f hf => measurable_of_mem_censClass hf) hGi hG
-  have hB := isPointwiseCentredBounded_of_envelope hGi hG
+  have hB := isPointwiseCenteredBounded_of_envelope hGi hG
   have hΨ := continuous_censReindex τ
   have hconv : WeakConv (fun _ : ℕ => canonLaw P)
       (fun n ω => Real.sqrt n • (censEmpPair τ n ω - censPair P τ)) atTop
@@ -1045,7 +1045,7 @@ variable (μ)
 Example 3.10.35, pp. 542–543): for i.i.d. observations with any Borel law `P = μ` on a
 finite-dimensional inner product space (the canonical sample under `canonLaw μ`), with `ℙ_n` the
 empirical measure, `√n(ℙ_n − P) ⇝ L = ν ∘ Ψ⁻¹` in `ℓ^∞(ℋ) = ℓ^∞(S^{d−1} × ℝ)`, where `ν` is the
-limit of the empirical process in `ℓ^∞(halfSpaceClass)` (a tight Borel law with centred Gaussian
+limit of the empirical process in `ℓ^∞(halfSpaceClass)` (a tight Borel law with centered Gaussian
 marginals of covariance `cov(1_H(X), 1_{H'}(X))`, i.e. the `P`-Brownian bridge `𝔾_P`) and
 `Ψ = lInfPrecomp halfSpaceFn`. Almost all paths of `ν` are uniformly continuous for the
 `L₂(P)` seminorm (Addendum 1.5.8, p. 36). -/
@@ -1270,9 +1270,9 @@ theorem isDonskerL2_wilcoxonClass (P : Measure ℝ) [IsProbabilityMeasure P] :
     (fun f hf => abs_le_one_of_mem_wilcoxonClass hf) hm hsep
 
 /-- The Donsker limit for `wilcoxonClass`: `𝔾_n ⇝ ν` in `ℓ^∞(wilcoxonClass)`, `ν` tight with the
-centred Gaussian marginals of the `P`-Brownian bridge. -/
+centered Gaussian marginals of the `P`-Brownian bridge. -/
 theorem exists_weakConv_wilcoxonClass (P : Measure ℝ) [IsProbabilityMeasure P] :
-    ∃ hB : IsPointwiseCentredBounded P wilcoxonClass, ∃ ν : Measure (LInf wilcoxonClass),
+    ∃ hB : IsPointwiseCenteredBounded P wilcoxonClass, ∃ ν : Measure (LInf wilcoxonClass),
       IsProbabilityMeasure ν ∧
       (∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf wilcoxonClass), IsCompact K ∧
         ENNReal.ofReal (1 - ε) ≤ ν K) ∧
@@ -1286,7 +1286,7 @@ theorem exists_weakConv_wilcoxonClass (P : Measure ℝ) [IsProbabilityMeasure P]
     fun f hf => abs_le_one_of_mem_wilcoxonClass hf
   obtain ⟨ν, hν, ht, hw, hmarg⟩ := (isDonskerL2_wilcoxonClass P).exists_weakConv
     (fun f hf => measurable_of_mem_wilcoxonClass hf) hGi hG
-  exact ⟨isPointwiseCentredBounded_of_envelope hGi hG, ν, hν, ht, hw, hmarg⟩
+  exact ⟨isPointwiseCenteredBounded_of_envelope hGi hG, ν, hν, ht, hw, hmarg⟩
 
 /-- The rate `√(mn/N)`, `N = m + n`. -/
 noncomputable def wilcoxonRate (m n : ℕ) : ℝ := Real.sqrt ((m : ℝ) * n / (m + n))
@@ -1335,8 +1335,8 @@ noncomputable def wilcoxonIdxR : ℝ ⊕ ℝ → wilcoxonClass :=
   Sum.elim (fun _ => wilcoxonZero) wilcoxonFn
 
 theorem sumSplit_wilcoxon (P Q : Measure ℝ) [IsProbabilityMeasure P] [IsProbabilityMeasure Q]
-    (hBP : IsPointwiseCentredBounded P wilcoxonClass)
-    (hBQ : IsPointwiseCentredBounded Q wilcoxonClass) (m n : ℕ) (ω : (ℕ → ℝ) × (ℕ → ℝ)) :
+    (hBP : IsPointwiseCenteredBounded P wilcoxonClass)
+    (hBQ : IsPointwiseCenteredBounded Q wilcoxonClass) (m n : ℕ) (ω : (ℕ → ℝ) × (ℕ → ℝ)) :
     sumSplit (Real.sqrt ((n : ℝ) / (m + n)) • lInfPrecomp wilcoxonIdxL
         (empProcLInfOf P hBP fun i : Fin m => canonSample i ω.1) +
       Real.sqrt ((m : ℝ) / (m + n)) • lInfPrecomp wilcoxonIdxR
@@ -1371,7 +1371,7 @@ its input discharged). The limit is identified: `L = ν ∘ sumSplit⁻¹`, wher
 `√(n/N) 𝔾_m ⊕ √(m/N) 𝔾'_n` in `ℓ^∞(ℝ ⊕ ℝ)` (`exists_weakConv_add_prod`); each marginal of `ν`
 is the convolution of the corresponding marginals of `√(1 − λ) 𝔾_P` (on the left copy of `ℝ`)
 and `√λ 𝔾_Q` (on the right copy), i.e. the two components are independent, and `𝔾_P ∼ νP`,
-`𝔾_Q ∼ νQ` have the centred Gaussian marginals of the `P`- and `Q`-Brownian bridges. -/
+`𝔾_Q ∼ νQ` have the centered Gaussian marginals of the `P`- and `Q`-Brownian bridges. -/
 theorem weakConv_wilcoxon_empirical [MeasurableSpace (LInf ℝ × LInf ℝ)]
     [BorelSpace (LInf ℝ × LInf ℝ)] (P Q : Measure ℝ) [IsProbabilityMeasure P]
     [IsProbabilityMeasure Q] {m n : ℕ → ℕ} (hm : Tendsto m atTop atTop)

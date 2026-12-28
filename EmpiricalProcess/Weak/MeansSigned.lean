@@ -11,7 +11,7 @@ import EmpiricalProcess.Outer.ExtendedOuter
 van der Vaart and Wellner (2023), Theorem 1.11.3 (convergence of means, p. 68), for a real
 function `f` of either sign, with the book's extended-real outer expectation `E* f(Xα)`
 (`erealOuterExp` of `EmpiricalProcess.Outer.ExtendedOuter`). The case `f ≥ 0` with `[0, ∞]`-valued
-outer expectations is in `EmpiricalProcess.Weak.Refinements`.
+outer expectations is in `EmpiricalProcess.Weak.ExtendedContinuousMapping`.
 
 ## Main declarations
 

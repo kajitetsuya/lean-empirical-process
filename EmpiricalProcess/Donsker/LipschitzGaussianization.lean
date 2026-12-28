@@ -25,9 +25,9 @@ Problem 2.10.2 (p. 295). Further pieces of the proof of Theorem 2.10.8, after
   law of `n^{-1/2} ∑ ξᵢ f(xᵢ)` given the data is `N(0, ℙₙ f²)` (p. 285), and the vector version
   `Aξ ~ N(0, A Aᵀ)` (covariance `ℙₙ f g`).
 * `map_eval_multCondLaw_gaussianReal`, `gaussDBLConst_mul_min_le_dBL_multCondLaw`: the
-  conditional law of the centred Gaussian multiplier process at one coordinate, and the pathwise
+  conditional law of the centered Gaussian multiplier process at one coordinate, and the pathwise
   inequality of the proof of Lemma 2.10.16.
-* `tendsto_measure_abs_sub_centredSq`, `tendsto_measure_abs_mean_sq_sub`: **Lemma 2.10.16**
+* `tendsto_measure_abs_sub_centeredSq`, `tendsto_measure_abs_mean_sq_sub`: **Lemma 2.10.16**
   (first assertion) from the conditional multiplier CLT, in an abstract form (any limit `ν` with
   Brownian-bridge marginals; `d_BL(L(𝔾'ₙ | X), ν) → 0` and `‖ℙₙ − P‖_𝓕 → 0` in outer
   probability as hypotheses).
@@ -55,7 +55,7 @@ Problem 2.10.2 (p. 295). Further pieces of the proof of Theorem 2.10.8, after
 * Lemma 2.10.16: the book applies the conditional multiplier theorem to the uncentred process
   `n^{-1/2} ∑ ξᵢ δ_{Xᵢ}` (limit variance `P f²`) and first shows `ℙₙ f² ≤ M` with high
   probability (via Theorem 2.9.2 and Lemma 2.3.11). Here the library's Theorem 2.9.6 is for the
-  centred process `n^{-1/2} ∑ ξᵢ (δ_{Xᵢ} − P)` (limit variance `Var_P f`), so the proof gives
+  centered process `n^{-1/2} ∑ ξᵢ (δ_{Xᵢ} − P)` (limit variance `Var_P f`), so the proof gives
   `ℙₙ(f − Pf)² → Var_P f` uniformly and then uncentres with `‖ℙₙ − P‖_𝓕 → 0`; the one-sided
   bound of Problem 2.10.2 removes the need for `ℙₙ f² ≤ M`. The Donsker property enters in the
   library's form (finite `L₂(P)`-nets, `haec`, pointwise measurability).
@@ -97,7 +97,7 @@ namespace LipschitzGaussianization
 open MeasureTheory ProbabilityTheory Real Set Filter
 open scoped ENNReal NNReal Topology
 
-/-! ### Problem 2.10.2: a lower bound for `d_BL` between centred normal laws -/
+/-! ### Problem 2.10.2: a lower bound for `d_BL` between centered normal laws -/
 
 section LowerBound
 
@@ -417,24 +417,24 @@ theorem dBL_map_eval_le {T : Type*} (μ ν : Measure (LInf T)) [IsProbabilityMea
 
 /-- **The conditional law of the Gaussian multiplier process at one coordinate**: for standard
 normal multipliers and data `x`, `𝔾'ₙ f = n^{-1/2} ∑ ξᵢ (f(xᵢ) − P f)` is
-`N(0, ℙₙ (f − P f)²)` (the centred form of the observation on p. 285). -/
+`N(0, ℙₙ (f − P f)²)` (the centered form of the observation on p. 285). -/
 theorem map_eval_multCondLaw_gaussianReal (hGi : Integrable G P)
     (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) {n : ℕ} (x : Fin n → 𝒳) (f : 𝓕) :
     (multCondLaw P hGi hG (gaussianReal 0 1) x).map (fun z => z f) =
       gaussianReal 0 ((n : ℝ)⁻¹ *
         ∑ i, ((f : 𝒳 → ℝ) (x i) - ∫ y, (f : 𝒳 → ℝ) y ∂P) ^ 2).toNNReal := by
   rw [multCondLaw, Measure.map_map (continuous_lInf_eval f).measurable
-    (continuous_multProcCentredLInf_weights hGi hG x).measurable]
+    (continuous_multProcCenteredLInf_weights hGi hG x).measurable]
   have : ((fun z : LInf 𝓕 => z f) ∘ fun ξ : Fin n → ℝ =>
-      multProcCentredLInf P hGi hG (fun i => (ξ i, x i))) =
+      multProcCenteredLInf P hGi hG (fun i => (ξ i, x i))) =
       fun ξ => (√(n : ℝ))⁻¹ *
         ∑ i, ξ i * ((fun y => (f : 𝒳 → ℝ) y - ∫ y, (f : 𝒳 → ℝ) y ∂P) (x i)) := by
     funext ξ
-    simp only [Function.comp_apply, multProcCentredLInf_apply]
+    simp only [Function.comp_apply, multProcCenteredLInf_apply]
   rw [this]
   exact map_inv_sqrt_mul_sum_gaussPi (fun y => (f : 𝒳 → ℝ) y - ∫ y, (f : 𝒳 → ℝ) y ∂P) x
 
-/-- **The pathwise inequality in the proof of Lemma 2.10.16** (p. 286), centred form: if the
+/-- **The pathwise inequality in the proof of Lemma 2.10.16** (p. 286), centered form: if the
 marginals of `ν` are `N(0, v(f))` with `v ≤ M`, then for all data `x` and `f ∈ 𝓕`,
 `K_{M+1} min(|v(f) − ℙₙ(f − Pf)²|, 1) ≤ d_BL(L(𝔾'ₙ | x), ν)` for standard normal multipliers. -/
 theorem gaussDBLConst_mul_min_le_dBL_multCondLaw (hGi : Integrable G P)
@@ -454,13 +454,13 @@ theorem gaussDBLConst_mul_min_le_dBL_multCondLaw (hGi : Integrable G P)
 
 variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {X : ℕ → Ω → 𝒳}
 
-/-- **Lemma 2.10.16, centred form, from the conditional multiplier CLT** (the library's general
+/-- **Lemma 2.10.16, centered form, from the conditional multiplier CLT** (the library's general
 form of the argument on p. 286). If the conditional laws `L(𝔾'ₙ | X)` of the Gaussian multiplier
 process converge in `d_BL` in outer probability to a law `ν` on `ℓ^∞(𝓕)` with marginals
 `N(0, v(f))`, `v ≤ M`, then `sup_f |v(f) − ℙₙ(f − Pf)²| → 0` in outer probability. Unlike the
 book, no bound on `ℙₙ f²` (and hence no use of Theorem 2.9.2 and Lemma 2.3.11) is needed, by the
 one-sided bound `gaussDBLConst_mul_min_le_dBL`. -/
-theorem tendsto_measure_abs_sub_centredSq (hGi : Integrable G P)
+theorem tendsto_measure_abs_sub_centeredSq (hGi : Integrable G P)
     (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) {ν : Measure (LInf 𝓕)} [IsProbabilityMeasure ν]
     (v : 𝓕 → ℝ≥0) (hν : ∀ f : 𝓕, ν.map (fun z => z f) = gaussianReal 0 (v f)) {M : ℝ}
     (hM : 0 ≤ M) (hvM : ∀ f, (v f : ℝ) ≤ M)
@@ -522,8 +522,8 @@ laws of the Gaussian multiplier process
 `tendsto_measure_dBL_multCondLaw`); and `𝓕` is Glivenko–Cantelli in outer probability.
 
 The book's proof uses the uncentred process `n^{-1/2} ∑ ξᵢ δ_{Xᵢ}` and its limit (Brownian motion,
-variance `P f²`); here the centred process of the library's Theorem 2.9.6 is used, giving
-`ℙₙ(f − Pf)² → Var_P f` uniformly (`tendsto_measure_abs_sub_centredSq`), and the uncentring
+variance `P f²`); here the centered process of the library's Theorem 2.9.6 is used, giving
+`ℙₙ(f − Pf)² → Var_P f` uniformly (`tendsto_measure_abs_sub_centeredSq`), and the uncentring
 `ℙₙ f² − P f² = (ℙₙ(f − Pf)² − Var_P f) + 2 Pf (ℙₙ f − P f)` costs the Glivenko–Cantelli
 hypothesis `hGC` (a consequence of the Donsker property). The bound `ℙₙ f² ≤ M` with high
 probability of the book is not needed. The almost sure assertion under `P* F² < ∞` (second
@@ -558,7 +558,7 @@ theorem tendsto_measure_abs_mean_sq_sub [IsProbabilityMeasure P]
   have hmB : ∀ f : 𝓕, |∫ y, (f : 𝒳 → ℝ) y ∂P| ≤ B := fun f =>
     (abs_integral_le_integral_abs).trans (integral_mono ((hf2 f f.2).integrable one_le_two).abs
       hGi.abs fun y => (hG f f.2 y).trans (le_abs_self _))
-  have hc := tendsto_measure_abs_sub_centredSq (X := X) (μ := μ) hGi hG
+  have hc := tendsto_measure_abs_sub_centeredSq (X := X) (μ := μ) hGi hG
     (fun f : 𝓕 => Var[(f : 𝒳 → ℝ); P].toNNReal) hν hM hvM hdBL (ε / 2) (by positivity)
   have hB1 : 0 < 4 * (B + 1) := by positivity
   have hg := hGC (ε / (4 * (B + 1))) (by positivity)

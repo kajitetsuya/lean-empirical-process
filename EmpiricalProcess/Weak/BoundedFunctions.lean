@@ -105,7 +105,7 @@ theorem evalPseudoMetric_dist {K : Set (LInf T)} (hK : Bornology.IsBounded K) (s
   show dist (evalLInf K hK s) (evalLInf K hK t) = _ from dist_eq_norm _ _
 
 /-- A bounded subset of a finite product of copies of `ℝ` is covered by finitely many
-`e`-balls centred at its own points (finite dimensionality). -/
+`e`-balls centered at its own points (finite dimensionality). -/
 theorem exists_finite_near_of_bounded {κ α : Type*} [Fintype κ] (v : α → κ → ℝ) {R : ℝ}
     (hR : ∀ a c, |v a c| ≤ R) {e : ℝ} (he : 0 < e) :
     ∃ S : Set α, S.Finite ∧ ∀ a, ∃ b ∈ S, ∀ c, |v a c - v b c| < e := by

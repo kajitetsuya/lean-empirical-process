@@ -26,7 +26,7 @@ proves that claim, with every model condition of the theorem discharged.
   linear `Ψ̇₀` given by the book's four-block formula (p. 425) on parameter differences.
 * `weakConv_sqrt_sub_gaussianMixture`: **the final claim of Example 3.3.10**: under the same
   hypotheses there is a bounded measurable solution `h` of the normal equation
-  `h + B*₀B₀h = B*₀ℓ̇₀` on `[−M, M]`, and with the centred efficient score `ℓ̃₀ = ℓ̇₀ − A₀h`
+  `h + B*₀B₀h = B*₀ℓ̇₀` on `[−M, M]`, and with the centered efficient score `ℓ̃₀ = ℓ̇₀ − A₀h`
   (`gaussianMixtureEffScore`) and `Ĩ₀ = P₀ℓ̃₀² > 0`,
   `Ĩ₀ √n(θ̂ₙ − θ₀) = 𝔾ₙℓ̃₀ + o_{P*}(1)` and `√n(θ̂ₙ − θ₀) ⇝ N(0, Ĩ₀⁻¹)`.
 * `weakConv_sqrt_sub_gaussianMixture_of_normal_equation`: the same limit for every bounded
@@ -36,7 +36,7 @@ proves that claim, with every model condition of the theorem discharged.
   and an additive constant, and the efficient information is strictly positive.
 * `variance_gaussianMixture_score_sub`: `Var_{P₀}(βℓ̇₀ − A₀k)` in terms of `P₀ℓ̇₀²`,
   `P₀(B₀k ℓ̇₀)`, `P₀(B₀k)²` and the first two moments of `k` under `η₀`.
-* Supporting results: the estimating equations `gaussianMixtureEstEq` and the centred process
+* Supporting results: the estimating equations `gaussianMixtureEstEq` and the centered process
   `gaussianMixtureEmpProc` (p. 424), the change of variables `integral_gaussianMixtureLaw_prod`,
   `O_P(1)` of `√n(Ψₙ − Ψ)(θ₀, η₀)`
   (`exists_eventually_measure_norm_gaussianMixtureEmpProc_gt_le`), and the integrated normal
@@ -64,7 +64,7 @@ proves that claim, with every model condition of the theorem discharged.
   proved here) it is `A*₀A₀h = A*₀ℓ̇₀`. Such an `h` is
   obtained from the Fredholm argument, whose solution satisfies the equation only up to an
   additive constant; the constant is removed using that `B₀` and `B*₀` fix constants. The
-  theorem also shows that `ℓ̃₀` is centred, so `Var_{P₀}ℓ̃₀ = P₀ℓ̃₀²`. The solution is unique
+  theorem also shows that `ℓ̃₀` is centered, so `Var_{P₀}ℓ̃₀ = P₀ℓ̃₀²`. The solution is unique
   on `[−M, M]` (`MixtureInvertibilityHyp.eq_of_normal_equation`: `η₀`-a.e. from the integrated
   equation, then pointwise by reinsertion, p. 427), and the limit theorem holds for every
   solution (`weakConv_sqrt_sub_gaussianMixture_of_normal_equation`).
@@ -180,7 +180,7 @@ theorem abs_empProc_gaussianMixtureScore_some_le (P : Measure ((Fin 1 → ℝ) �
         linarith [abs_gaussianMixtureScore_some_le q h (y i)])
     _ = n * 4 := by simp
 
-/-- **The centred and scaled estimating equations** `√n(Ψₙ − Ψ)(θ, η)` of Example 3.3.10
+/-- **The centered and scaled estimating equations** `√n(Ψₙ − Ψ)(θ, η)` of Example 3.3.10
 (p. 424) at the sample `y`, as an element of `ℝ × ℓ^∞(H)`: the empirical process
 `(𝔾ₙℓ̇_{θ,η}, h ↦ 𝔾ₙA_{θ,η}h)` under `P`. -/
 noncomputable def gaussianMixtureEmpProc (P : Measure ((Fin 1 → ℝ) × ℝ)) [IsProbabilityMeasure P]
@@ -1147,7 +1147,7 @@ equations, consistency, and a truth `(v₀, η₀)` with `0 < v₁ ≤ v₀` and
 `[−M, M]`) there is a bounded measurable `h` solving the normal equation
 `h + B*₀B₀h = B*₀ℓ̇₀` on `[−M, M]` (with `A₀h = B₀h + h(y)`; together with the centring
 `η₀h = 0` it is `A*₀A₀h = A*₀ℓ̇₀`, so `h = (A*₀A₀)⁻¹A*₀ℓ̇₀`) such that the efficient score
-`ℓ̃₀ = ℓ̇₀ − A₀h` (`gaussianMixtureEffScore`) is centred under `P₀`, the efficient information
+`ℓ̃₀ = ℓ̇₀ − A₀h` (`gaussianMixtureEffScore`) is centered under `P₀`, the efficient information
 `Ĩ₀ = Var_{P₀} ℓ̃₀ = P₀ℓ̃₀²` is positive, and
 * `Ĩ₀ √n(θ̂ₙ − θ₀) = 𝔾ₙℓ̃₀ + o_{P*}(1)`, and
 * `√n(θ̂ₙ − θ₀) ⇝ N(0, Ĩ₀⁻¹)`,
@@ -1413,7 +1413,7 @@ theorem gaussianMixtureEffScore_ae_eq_of_normal_equation (hη₀ : ∀ᵐ z ∂�
 
 /-- **Example 3.3.10 for every solution of the normal equation** (p. 427): under the
 hypotheses of `weakConv_sqrt_sub_gaussianMixture`, for EVERY bounded measurable `h` with
-`h + B*₀B₀h = B*₀ℓ̇₀` on `[−M, M]`, the efficient score `ℓ̃₀ = ℓ̇₀ − A₀h` is centred, its
+`h + B*₀B₀h = B*₀ℓ̇₀` on `[−M, M]`, the efficient score `ℓ̃₀ = ℓ̇₀ − A₀h` is centered, its
 variance `Ĩ₀` is positive, and `√n(θ̂ₙ − θ₀) ⇝ N(0, Ĩ₀⁻¹)`. The solution is unique on
 `[−M, M]` (`MixtureInvertibilityHyp.eq_of_normal_equation`). The library does not show that the
 approximate-zero and consistency hypotheses hold together for any estimator (for example, the

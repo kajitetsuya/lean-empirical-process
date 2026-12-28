@@ -86,8 +86,8 @@ multiplier route instead of Poissonization.
   discharged for `ν` with the marginals of `√(1 − κ) 𝔾_H`, `k/N → κ` (the book: `k = m`,
   `κ = λ ∈ (0, 1)`); see `condWeakConvOuterProb_permLawLInf_of_donsker_hajek` and
   `ae_tendsto_dBL_permLawLInf_of_donsker_hajek`. The "if" direction for general scores is
-  `tendsto_rankStdLaw_of_lindeberg` (`Statistics/RankCLTBook.lean`); the "only if" direction
-  of Proposition A.5.3 is not formalized.
+  `tendsto_rankStdLaw_of_lindeberg` (`Statistics/RankCLTDistributionFunction.lean`); the "only if"
+  direction of Proposition A.5.3 is not formalized.
 * As in `Permutation.lean`: the asymptotic measurability of the process jointly in data and
   permutation. (The convergence `c̃_{m,n} → c_H` is proved in
   `EmpiricalProcess.Statistics.TwoSampleCriticalValuesNull` under the null hypothesis and in

@@ -4,7 +4,7 @@ SPDX-License-Identifier: Apache-2.0
 -/
 import EmpiricalProcess.Statistics.MEstimators
 import EmpiricalProcess.Bracketing.Maximal
-import EmpiricalProcess.Literature.ConvexRegression
+import EmpiricalProcess.ConvexRegression.Basic
 import EmpiricalProcess.Statistics.MaximumLikelihood.Counterexample
 import Mathlib.Analysis.Complex.ExponentialBounds
 
@@ -79,7 +79,7 @@ theory of `EmpiricalProcess/Statistics/MEstimators.lean` (Theorem 3.2.5).
   slack is bounded with probability one; here it is handled (Theorem 3.4.6's proof, with
   `K + 1 ≤ (a/4) r^{2M}`).
 * §3.4.7 (p. 450) displays only the multiplier part `sup |n^{-1/2} ∑ (θ − θ₀)(Xᵢ)eᵢ|` of the
-  modulus. The centred random-design criterion also contains `𝔾ₙ(θ − θ₀)²`; it is not
+  modulus. The centered random-design criterion also contains `𝔾ₙ(θ − θ₀)²`; it is not
   displayed in the book and is of the same order by the same bracketing argument
   (`|(θ − θ₀)²| ≤ 2M|θ − θ₀|` for classes bounded by `M`). `boundedOuterProb_leastSquares`
   takes both parts as hypotheses; with the random centring `Lₙ = ℙₙ(θ − θ₀)²` the deviation
@@ -123,7 +123,7 @@ noncomputable def shiftModSup (S : Set Θ) (d J : Θ → ℝ) (lam c s : ℝ) (W
     (δ : ℝ) : ℝ≥0∞ :=
   ⨆ (θ : Θ) (_ : θ ∈ S ∧ d θ < δ ∧ lam * J θ < δ), ENNReal.ofReal (s * (W θ - W θ1 - c * δ ^ 2))
 
-/-- The two-sided modulus centred at `θ₀ = θₙ,₀` of Theorem 3.4.1 (p. 430) and Addendum 3.4.7
+/-- The two-sided modulus centered at `θ₀ = θₙ,₀` of Theorem 3.4.1 (p. 430) and Addendum 3.4.7
 (p. 434): `sup {|W(θ) − W(θ₀)| : θ ∈ S, d θ < δ, λ J θ < δ}` in `[0, ∞]`. With `λ = 0` the
 penalty restriction is void (Theorem 3.4.1). -/
 noncomputable def penLocSup (S : Set Θ) (d J : Θ → ℝ) (lam : ℝ) (W : Θ → ℝ) (θ0 : Θ)
@@ -196,7 +196,7 @@ theorem exists_sq_shell {r δ x : ℝ} (hr : 1 < r) (hδ : 0 < δ) (M : ℕ)
 
 /-- The deterministic core of the proof of Theorem 3.4.6 (p. 435) at one sample point: on the
 shell `(rⁱ)² δ² ≤ ρ² < (r^{i+1})² δ²`, `ρ² = d² + (λ̂ J(θ̂))²`, with
-`ρ² > R² max(δ², (λ̂ J(θ₁))²)`, `R = r^M`, `M ≤ i`, the increment of the centred criterion
+`ρ² > R² max(δ², (λ̂ J(θ₁))²)`, `R = r^M`, `M ≤ i`, the increment of the centered criterion
 exceeds the shift by `(a/2) (r^{i+1})² δ²`. -/
 theorem shell_increment {Wh W1 Mh M1 Mbh Mb0 Mb1 dd lJh lJ1 δ K c a r : ℝ} {M i : ℕ}
     (hr : 1 < r) (hδ : 0 < δ) (ha : 0 < a) (hca : c + a ≤ 1 / r ^ 2)
@@ -555,7 +555,7 @@ theorem dist_le_of_drift {Mb0 Mb1 dd δbar δ : ℝ} (hδ : 0 < δ) (hδbar : δ
     nlinarith
   · linarith [not_lt.1 h]
 
-/-- **Addendum 3.4.7** (p. 434): Theorem 3.4.6 with the modulus centred at `θₙ,₀` and taken in
+/-- **Addendum 3.4.7** (p. 434): Theorem 3.4.6 with the modulus centered at `θₙ,₀` and taken in
 absolute value, `E* 1_{Eₙ} sₙ sup_{θ ∈ Sₙ, dₙ(θ) < δ, λₙJₙ(θ) < δ} |Wₙ(θ) − Wₙ(θₙ,₀)| ≤ φₙ(δ)`
 for `δ > δₙ`, provided `θₙ ∈ Sₙ`, `λₙJₙ(θₙ) ≤ δₙ` and `δ̄ₙ ≤ δₙ`.
 
@@ -709,7 +709,7 @@ theorem boundedOuterProb_sieve_rate_of_shift {Ω : ℕ → Type*} [∀ n, Measur
 
 /-! ### §3.4.2: the modulus through the empirical process and bracketing -/
 
-/-- `√n` times the two-sided modulus of the centred empirical criterion is at most
+/-- `√n` times the two-sided modulus of the centered empirical criterion is at most
 `‖𝔾ₙ‖_{𝓜ₙ,δ}`, `𝓜ₙ,δ = {m_θ − m_θ₀ : θ ∈ S, d θ < δ, λ J θ < δ}` (§3.4.2, p. 432): with
 `Mₙ(θ) = ℙₙ m_θ` and `M̄ₙ(θ) = P m_θ`,
 `√n ((Mₙ − M̄ₙ)(θ) − (Mₙ − M̄ₙ)(θ₀)) = 𝔾ₙ(m_θ − m_θ₀)`. Integrability is needed only on `S`
@@ -889,7 +889,7 @@ open ConvexRegression
 
 variable {𝒳 : Type*} {n : ℕ}
 
-/-- The least-squares criterion in centred form (§3.4.6, p. 446): with `Yᵢ = θ₀(xᵢ) + eᵢ`,
+/-- The least-squares criterion in centered form (§3.4.6, p. 446): with `Yᵢ = θ₀(xᵢ) + eᵢ`,
 `2ℙₙ(θ − θ₀)e − ℙₙ(θ − θ₀)² = ℙₙe² − ℙₙ(Y − θ)²`, so minimizing the sum of squares maximizes the
 left side. -/
 theorem lsCrit_eq (x : Fin n → 𝒳) (e : Fin n → ℝ) (θ0 θ : 𝒳 → ℝ) :
@@ -976,7 +976,7 @@ nearly minimizes the sum of squares relative to `θₙ ∈ Sₙ`:
 `dₙ(θ̂ₙ) = O*_P(δₙ)`.
 
 For random design the book's display on p. 450 bounds only the multiplier term; the deviation
-term `𝔾ₙ(θ − θ₀)²` of the centred criterion is not displayed there (it is of the same order by
+term `𝔾ₙ(θ − θ₀)²` of the centered criterion is not displayed there (it is of the same order by
 the same bracketing argument for bounded classes) and is a hypothesis here. With the random
 centring `Lₙ = ℙₙ(θ − θ₀)²` it vanishes and the rate is in `L₂(ℙₙ)`.
 No distributional assumption on the errors (mean zero, tails) is needed for this deduction; it
@@ -1105,7 +1105,7 @@ theorem outerLIntegral_le_ofReal_of_le {Ω : Type*} [MeasurableSpace Ω] (μ : M
     (by simp)
 
 /-- The toy model of the examples: `Mₙ(θ) = −θ² + 2θξₙ`, `M̄ₙ(θ) = −θ²`, `ξₙ = Z/√n`, `|Z| ≤ 1`;
-the centred increment is `√n (Wₙ(θ) − Wₙ(0)) = 2θZ`. -/
+the centered increment is `√n (Wₙ(θ) − Wₙ(0)) = 2θZ`. -/
 theorem toy_increment {Z θ : ℝ} {n : ℕ} (hn : 1 ≤ n) :
     Real.sqrt n * (((-θ ^ 2 + 2 * θ * (Z / Real.sqrt n)) - -θ ^ 2) -
       ((-(0 : ℝ) ^ 2 + 2 * 0 * (Z / Real.sqrt n)) - -(0 : ℝ) ^ 2)) = 2 * θ * Z := by

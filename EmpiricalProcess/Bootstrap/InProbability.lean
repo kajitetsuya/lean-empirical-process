@@ -27,7 +27,7 @@ for every `ε > 0`, where `d_BL` is the bounded Lipschitz distance (§1.12, p. 7
 
 * pointwise measurability of `𝓕` (Example 2.3.4, p. 174), an envelope `G ∈ L₂(P)` (stronger
   than the book's finite envelope) and finite `L₂(P)`-nets in `𝓕` at every radius;
-* `ν` a Borel probability measure on `ℓ^∞(𝓕)` with centred Gaussian marginals of covariance
+* `ν` a Borel probability measure on `ℓ^∞(𝓕)` with centered Gaussian marginals of covariance
   `cov(f(X₀), g(X₀))` and almost all paths uniformly `L₂(P)`-continuous (these conditions
   determine `ν` uniquely as the law of the tight `P`-Brownian bridge; continuity is for the
   uncentred `L₂(P)` distance, equivalent to `ρ_P` under the envelope);
@@ -832,7 +832,7 @@ measurability of `Ĝₙ` as a map of the data and the weights jointly, is not fo
 conditional law of `Ĝₙ` given the data is modelled. Let `X₀, X₁, …` be i.i.d. with law `P`, let
 `𝓕` be pointwise measurable (Example 2.3.4, p. 174) with an envelope `G ∈ L₂(P)` (stronger than
 the book's finite envelope) and finite `L₂(P)`-nets at every radius, and let `ν` be a Borel
-probability measure on `ℓ^∞(𝓕)` with the centred Gaussian marginals of covariance
+probability measure on `ℓ^∞(𝓕)` with the centered Gaussian marginals of covariance
 `cov(f(X₀), g(X₀))` (`hνm`) and almost all paths uniformly `L₂(P)`-continuous (`hνc`) (the
 Donsker limit, as provided by `exists_weakConv_empProcLInf`, `map_coordVec_eq` and
 `ae_uniformContinuous_empProcLInf_limit`; these conditions determine `ν` uniquely as the law of

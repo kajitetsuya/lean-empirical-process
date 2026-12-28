@@ -52,8 +52,8 @@ integrals (`outerLIntegral`).
   Throughout, `Nₙ ~ Po(n)` means the law `poissonMeasure (n : ℝ≥0)` on `ℕ`, and the product space
   is `(canonLaw P).prod (poissonMeasure n)`.
 * The mean bound `E*‖Sₘ‖_𝓕 ≤ C √m` is discharged for concrete classes:
-  `exists_piSumOuterMean_centred_le_of_bracketing` (finite Bernstein bracketing integral,
-  Theorem 2.14.18′, p. 339) and `exists_piSumOuterMean_centred_le_of_vcSubgraph` (countable
+  `exists_piSumOuterMean_centered_le_of_bracketing` (finite Bernstein bracketing integral,
+  Theorem 2.14.18′, p. 339) and `exists_piSumOuterMean_centered_le_of_vcSubgraph` (countable
   VC-subgraph class with measurable square-integrable envelope, uniform entropy bound). They give
   `exists_measure_lt_kacEmpirical_sub_le_of_bracketing` and
   `exists_measure_lt_kacEmpirical_sub_le_of_vcSubgraph`; an `example` applies the latter to the
@@ -72,7 +72,7 @@ integrals (`outerLIntegral`).
   Lemmas 2.3.9 and 2.3.11 (pp. 177–178). The bound is an explicit hypothesis of the general
   theorems. It is derived for bracketing and VC-subgraph classes (see above), and for
   `IsDonskerL2` classes under an envelope tail condition `t² P(G > t) → 0` in
-  `Symmetrization/DonskerMoments.lean` (`IsDonskerL2.exists_piSumOuterMean_centred_le`, through
+  `Symmetrization/DonskerMoments.lean` (`IsDonskerL2.exists_piSumOuterMean_centered_le`, through
   Lemma 2.3.11 (ii) ⇔ (iii)).
 * Chebyshev's bound `P(|Nₙ − n| ≥ M √n) ≤ M⁻²` for the Poisson law, used by the book without
   proof, is proved here (strict inequality `>` in the event, as the proof needs).
@@ -707,13 +707,13 @@ section EmpiricalProcessCase
 variable {𝒳 : Type*} [MeasurableSpace 𝒳] (P : Measure 𝒳) [IsProbabilityMeasure P]
   {𝓕 : Set (𝒳 → ℝ)}
 
-/-- The centred evaluations `x ↦ f(x) − Pf` are integrable. -/
-theorem integrable_centred_of_mem (h𝓕 : ∀ f ∈ 𝓕, Integrable f P) (f : 𝓕) :
+/-- The centered evaluations `x ↦ f(x) − Pf` are integrable. -/
+theorem integrable_centered_of_mem (h𝓕 : ∀ f ∈ 𝓕, Integrable f P) (f : 𝓕) :
     Integrable (fun x => (f : 𝒳 → ℝ) x - ∫ z, (f : 𝒳 → ℝ) z ∂P) P :=
   (h𝓕 f f.2).sub (integrable_const _)
 
-/-- The centred evaluations `x ↦ f(x) − Pf` have mean zero. -/
-theorem integral_centred_of_mem (h𝓕 : ∀ f ∈ 𝓕, Integrable f P) (f : 𝓕) :
+/-- The centered evaluations `x ↦ f(x) − Pf` have mean zero. -/
+theorem integral_centered_of_mem (h𝓕 : ∀ f ∈ 𝓕, Integrable f P) (f : 𝓕) :
     ∫ x, ((f : 𝒳 → ℝ) x - ∫ z, (f : 𝒳 → ℝ) z ∂P) ∂P = 0 := by
   rw [integral_sub (h𝓕 f f.2) (integrable_const _)]
   simp
@@ -726,8 +726,8 @@ theorem leCam_poissonization_empirical (h𝓕 : ∀ f ∈ 𝓕, Integrable f P) 
       outerLIntegral ((canonLaw P).prod (poissonMeasure n))
         (fun p => seqPartialSumSup
           (fun x (f : 𝓕) => (f : 𝒳 → ℝ) x - ∫ z, (f : 𝒳 → ℝ) z ∂P) p.2 p.1) :=
-  leCam_poissonization_canonLaw P _ (integrable_centred_of_mem P h𝓕)
-    (integral_centred_of_mem P h𝓕) n
+  leCam_poissonization_canonLaw P _ (integrable_centered_of_mem P h𝓕)
+    (integral_centered_of_mem P h𝓕) n
 
 /-- **Theorem 3.6.6, rate part, for the empirical process** (p. 491): if
 `E*‖∑_{i < m} (δ_{Xᵢ} − P)‖_𝓕 ≤ C √m` for all `m`, then
@@ -743,14 +743,14 @@ theorem measure_lt_kacEmpirical_sub_le (h𝓕 : ∀ f ∈ 𝓕, Integrable f P) 
           ⨆ f : 𝓕, ‖∑ i ∈ range p.2, ((f : 𝒳 → ℝ) (p.1 i) - ∫ z, (f : 𝒳 → ℝ) z ∂P) -
             ∑ i ∈ range n, ((f : 𝒳 → ℝ) (p.1 i) - ∫ z, (f : 𝒳 → ℝ) z ∂P)‖ₑ} ≤
       ENNReal.ofReal (1 / M ^ 2) + ENNReal.ofReal (C * Real.sqrt M / K) :=
-  measure_lt_poissonPartialSum_sub_le P _ (integrable_centred_of_mem P h𝓕)
-    (integral_centred_of_mem P h𝓕) hC0 hC hn hM hK
+  measure_lt_poissonPartialSum_sub_le P _ (integrable_centered_of_mem P h𝓕)
+    (integral_centered_of_mem P h𝓕) hC0 hC hn hM hK
 
 /-! ### The mean bound `E*‖Sₘ‖_𝓕 ≤ C √m` for concrete classes -/
 
 omit [IsProbabilityMeasure P] in
 /-- `‖∑_{i<m} (δ_{xᵢ} − P)‖_𝓕 = √m ‖𝔾ₘ‖_𝓕` (`empProcSup`), for `m ≥ 1`. -/
-theorem iSup_enorm_sum_centred_eq_empProcSup {m : ℕ} (hm : 0 < m) (x : Fin m → 𝒳) :
+theorem iSup_enorm_sum_centered_eq_empProcSup {m : ℕ} (hm : 0 < m) (x : Fin m → 𝒳) :
     (⨆ f : 𝓕, ‖∑ i, ((f : 𝒳 → ℝ) (x i) - ∫ z, (f : 𝒳 → ℝ) z ∂P)‖ₑ) =
       ENNReal.ofReal (Real.sqrt m) * empProcSup P 𝓕 x := by
   have hs : 0 < Real.sqrt m := Real.sqrt_pos.2 (Nat.cast_pos.2 hm)
@@ -759,7 +759,7 @@ theorem iSup_enorm_sum_centred_eq_empProcSup {m : ℕ} (hm : 0 < m) (x : Fin m �
   rw [empProc, abs_mul, abs_of_pos (inv_pos.2 hs), ← ENNReal.ofReal_mul hs.le, ← mul_assoc,
     mul_inv_cancel₀ hs.ne', one_mul, Real.eNorm_eq_ofReal_abs]
 
-theorem piSumOuterMean_centred_fin_zero :
+theorem piSumOuterMean_centered_fin_zero :
     piSumOuterMean P (fun x (f : 𝓕) => (f : 𝒳 → ℝ) x - ∫ z, (f : 𝒳 → ℝ) z ∂P) (Fin 0) = 0 := by
   have h0 : (fun x : Fin 0 → 𝒳 =>
       ⨆ f : 𝓕, ‖∑ i, ((f : 𝒳 → ℝ) (x i) - ∫ z, (f : 𝒳 → ℝ) z ∂P)‖ₑ) = fun _ => 0 := by
@@ -771,16 +771,16 @@ theorem piSumOuterMean_centred_fin_zero :
 /-- **The mean bound under bracketing** (Theorem 2.14.18′, p. 339, through
 `outerLIntegral_empProcSup_le_bracketing_of_le`): if every `f ∈ 𝓕` is measurable with
 `‖f‖_{P,B} ≤ δ`, then `E*‖Sₘ‖_𝓕 ≤ √m · 80 J̃ (1 + J̃/δ²)`, `J̃ = J̃_[](δ, 𝓕, ‖·‖_{P,B})`. -/
-theorem piSumOuterMean_centred_le_bracketing {δ : ℝ} (hδ : 0 < δ)
+theorem piSumOuterMean_centered_le_bracketing {δ : ℝ} (hδ : 0 < δ)
     (h𝓕 : ∀ f ∈ 𝓕, Measurable f ∧ bernsteinFun P f ≤ ENNReal.ofReal δ) (m : ℕ) :
     piSumOuterMean P (fun x (f : 𝓕) => (f : 𝒳 → ℝ) x - ∫ z, (f : 𝒳 → ℝ) z ∂P) (Fin m) ≤
       ENNReal.ofReal (Real.sqrt m) * (((80 : ℝ≥0) : ℝ≥0∞) * bBracketingIntegral P δ 𝓕 *
         (1 + bBracketingIntegral P δ 𝓕 / ENNReal.ofReal (δ ^ 2))) := by
   rcases Nat.eq_zero_or_pos m with rfl | hm
-  · rw [piSumOuterMean_centred_fin_zero]
+  · rw [piSumOuterMean_centered_fin_zero]
     exact bot_le
   rw [piSumOuterMean]
-  simp_rw [iSup_enorm_sum_centred_eq_empProcSup P hm]
+  simp_rw [iSup_enorm_sum_centered_eq_empProcSup P hm]
   refine (outerLIntegral_const_mul_le _ _).trans (mul_le_mul_right ?_ _)
   refine (outerLIntegral_empProcSup_le_bracketing_of_le P 𝓕 hm hδ h𝓕).trans
     (mul_le_mul_right (add_le_add le_rfl (ENNReal.div_le_div_left ?_ _)) _)
@@ -789,7 +789,7 @@ theorem piSumOuterMean_centred_le_bracketing {δ : ℝ} (hδ : 0 < δ)
 
 /-- `hC` under a finite Bernstein bracketing integral: there is `C ≥ 0` with
 `E*‖Sₘ‖_𝓕 ≤ C √m` for all `m`. -/
-theorem exists_piSumOuterMean_centred_le_of_bracketing {δ : ℝ} (hδ : 0 < δ)
+theorem exists_piSumOuterMean_centered_le_of_bracketing {δ : ℝ} (hδ : 0 < δ)
     (h𝓕 : ∀ f ∈ 𝓕, Measurable f ∧ bernsteinFun P f ≤ ENNReal.ofReal δ)
     (hJ : bBracketingIntegral P δ 𝓕 ≠ ⊤) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ m : ℕ,
@@ -803,20 +803,20 @@ theorem exists_piSumOuterMean_centred_le_of_bracketing {δ : ℝ} (hδ : 0 < δ)
   refine ⟨(((80 : ℝ≥0) : ℝ≥0∞) * bBracketingIntegral P δ 𝓕 *
       (1 + bBracketingIntegral P δ 𝓕 / ENNReal.ofReal (δ ^ 2))).toReal,
     ENNReal.toReal_nonneg, fun m => ?_⟩
-  refine (piSumOuterMean_centred_le_bracketing P hδ h𝓕 m).trans_eq ?_
+  refine (piSumOuterMean_centered_le_bracketing P hδ h𝓕 m).trans_eq ?_
   rw [ENNReal.ofReal_mul ENNReal.toReal_nonneg, ENNReal.ofReal_toReal hB, mul_comm]
 
 /-- **The mean bound under a uniform entropy condition** (Theorem 2.14.1 in the library's form
 `lintegral_empiricalSup_le_uniformEntropy`): for a countable class of measurable functions with
 measurable envelope `F`, `E*‖Sₘ‖_𝓕 ≤ √m · 2 (1 + K J(1, 𝓕)) ‖F‖_{P,2}`. -/
-theorem piSumOuterMean_centred_le_uniformEntropy (h𝓕c : 𝓕.Countable)
+theorem piSumOuterMean_centered_le_uniformEntropy (h𝓕c : 𝓕.Countable)
     (h𝓕m : ∀ f ∈ 𝓕, Measurable f) {F : 𝒳 → ℝ} (hFm : Measurable F)
     (hF : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ F z) (m : ℕ) :
     piSumOuterMean P (fun x (f : 𝓕) => (f : 𝒳 → ℝ) x - ∫ z, (f : 𝒳 → ℝ) z ∂P) (Fin m) ≤
       ENNReal.ofReal (Real.sqrt m) *
         (2 * (1 + rademacherConst * uniformEntropyIntegral 𝓕 F 2) * eLpNorm F 2 P) := by
   rcases Nat.eq_zero_or_pos m with rfl | hm
-  · rw [piSumOuterMean_centred_fin_zero]
+  · rw [piSumOuterMean_centered_fin_zero]
     exact bot_le
   have := h𝓕c.to_subtype
   have hG : Measurable fun x : Fin m → 𝒳 =>
@@ -843,7 +843,7 @@ theorem piSumOuterMean_centred_le_uniformEntropy (h𝓕c : 𝓕.Countable)
 
 /-- `hC` for a countable VC-subgraph class (Theorem 2.6.7 with Theorem 2.14.1, through
 `uniformEntropyIntegral_lt_top_of_vcSubgraph`), with a measurable square-integrable envelope. -/
-theorem exists_piSumOuterMean_centred_le_of_vcSubgraph (h𝓕c : 𝓕.Countable)
+theorem exists_piSumOuterMean_centered_le_of_vcSubgraph (h𝓕c : 𝓕.Countable)
     (h𝓕m : ∀ f ∈ 𝓕, Measurable f) (hVC : IsVCSubgraph 𝓕) {F : 𝒳 → ℝ} (hFm : Measurable F)
     (hF0 : ∀ x, 0 ≤ F x) (hF : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ F z) (hF2 : MemLp F 2 P) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ m : ℕ,
@@ -858,7 +858,7 @@ theorem exists_piSumOuterMean_centred_le_of_vcSubgraph (h𝓕c : 𝓕.Countable)
         ENNReal.mul_ne_top ENNReal.coe_ne_top hJ.ne⟩)) hF2.eLpNorm_ne_top
   refine ⟨(2 * (1 + (rademacherConst : ℝ≥0∞) * uniformEntropyIntegral 𝓕 F 2) *
       eLpNorm F 2 P).toReal, ENNReal.toReal_nonneg, fun m => ?_⟩
-  refine (piSumOuterMean_centred_le_uniformEntropy P h𝓕c h𝓕m hFm hF m).trans_eq ?_
+  refine (piSumOuterMean_centered_le_uniformEntropy P h𝓕c h𝓕m hFm hF m).trans_eq ?_
   rw [ENNReal.ofReal_mul ENNReal.toReal_nonneg, ENNReal.ofReal_toReal hB, mul_comm]
 
 /-- **Theorem 3.6.6, rate part, for countable VC-subgraph classes** (p. 491): with
@@ -875,7 +875,7 @@ theorem exists_measure_lt_kacEmpirical_sub_le_of_vcSubgraph
             ∑ i ∈ range n, ((f : 𝒳 → ℝ) (p.1 i) - ∫ z, (f : 𝒳 → ℝ) z ∂P)‖ₑ} ≤
       ENNReal.ofReal (1 / M ^ 2) + ENNReal.ofReal (C * Real.sqrt M / K) := by
   obtain ⟨C, hC0, hC⟩ :=
-    exists_piSumOuterMean_centred_le_of_vcSubgraph P h𝓕c h𝓕m hVC hFm hF0 hF hF2
+    exists_piSumOuterMean_centered_le_of_vcSubgraph P h𝓕c h𝓕m hVC hFm hF0 hF hF2
   exact ⟨C, hC0, fun n hn M K hM hK => measure_lt_kacEmpirical_sub_le P h𝓕i hC0 hC hn hM hK⟩
 
 /-- **Theorem 3.6.6, rate part, under bracketing** (p. 491): the same conclusion as
@@ -891,7 +891,7 @@ theorem exists_measure_lt_kacEmpirical_sub_le_of_bracketing
           ⨆ f : 𝓕, ‖∑ i ∈ range p.2, ((f : 𝒳 → ℝ) (p.1 i) - ∫ z, (f : 𝒳 → ℝ) z ∂P) -
             ∑ i ∈ range n, ((f : 𝒳 → ℝ) (p.1 i) - ∫ z, (f : 𝒳 → ℝ) z ∂P)‖ₑ} ≤
       ENNReal.ofReal (1 / M ^ 2) + ENNReal.ofReal (C * Real.sqrt M / K) := by
-  obtain ⟨C, hC0, hC⟩ := exists_piSumOuterMean_centred_le_of_bracketing P hδ h𝓕 hJ
+  obtain ⟨C, hC0, hC⟩ := exists_piSumOuterMean_centered_le_of_bracketing P hδ h𝓕 hJ
   exact ⟨C, hC0, fun n hn M K hM hK => measure_lt_kacEmpirical_sub_le P h𝓕i hC0 hC hn hM hK⟩
 
 end EmpiricalProcessCase

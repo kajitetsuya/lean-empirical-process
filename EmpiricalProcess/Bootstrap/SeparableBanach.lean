@@ -261,7 +261,7 @@ section Sums
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-/-- **The normalized centred sum** `n^{-1/2} ∑_{i<n} (yᵢ − m)`. -/
+/-- **The normalized centered sum** `n^{-1/2} ∑_{i<n} (yᵢ − m)`. -/
 noncomputable def banachSum (m : E) {n : ℕ} (y : Fin n → E) : E :=
   (√(n : ℝ))⁻¹ • ∑ i, (y i - m)
 
@@ -305,7 +305,7 @@ theorem bootLawLInf_dualClass [OpensMeasurableSpace E] (hb : ∀ k, ‖b k‖ �
   funext I
   exact bootProcLInf_dualClass hb hG x I
 
-/-- The empirical process of `dualClass b` is the image of the normalized sum centred at the
+/-- The empirical process of `dualClass b` is the image of the normalized sum centered at the
 mean. -/
 theorem empProcLInf_dualClass [CompleteSpace E] (hb : ∀ k, ‖b k‖ ≤ 1) {P : Measure E}
     (hP : Integrable (fun z : E => z) P) (hGi : Integrable (fun z : E => ‖z‖) P)
@@ -320,7 +320,7 @@ theorem empProcLInf_dualClass [CompleteSpace E] (hb : ∀ k, ‖b k‖ ≤ 1) {P
 
 /-- As `empProcLInf_dualClass`, for the empirical process under pointwise finiteness. -/
 theorem empProcLInfOf_dualClass [CompleteSpace E] (hb : ∀ k, ‖b k‖ ≤ 1) {P : Measure E}
-    (hP : Integrable (fun z : E => z) P) (hB : IsPointwiseCentredBounded P (dualClass b))
+    (hP : Integrable (fun z : E => z) P) (hB : IsPointwiseCenteredBounded P (dualClass b))
     {n : ℕ} (y : Fin n → E) :
     empProcLInfOf P hB y = dualEmbed hb (banachSum (∫ z, z ∂P) y) := by
   refine lp.ext (funext fun f => ?_)
@@ -421,7 +421,7 @@ theorem net_and_equicontinuous_dualClass (hY : ∀ i, Measurable (Y i)) (hind : 
     rintro _ ⟨k, rfl⟩
     exact (memLp_map_measure_iff (b k).continuous.measurable.aestronglyMeasurable
       (hY 0).aemeasurable).2 (hY2w (b k))
-  have hB := isPointwiseCentredBounded_of_envelope hP.norm hG
+  have hB := isPointwiseCenteredBounded_of_envelope hP.norm hG
   have hι := continuous_dualEmbed hb
   have hD : IsDonsker (μ.map (Y 0)) (dualClass b) := by
     refine ⟨hB, ν.map (dualEmbed hb), inferInstance,

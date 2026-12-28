@@ -4,13 +4,13 @@ SPDX-License-Identifier: Apache-2.0
 -/
 import EmpiricalProcess.Statistics.KacProcess
 import EmpiricalProcess.Symmetrization.DonskerEnvelopeTail
-import EmpiricalProcess.Donsker.CharacterizationMore
+import EmpiricalProcess.Donsker.CharacterizationSufficiency
 
 /-!
 # The Kac limit is a `P`-Brownian motion
 
 van der Vaart and Wellner (2023), §3.6.2, pp. 490–491. The book states that the limit of the
-Kac process `𝐙ₙ = n^{−1/2}(𝐍ₙ − nP)` of a Donsker class is a `P`-Brownian motion: a centred
+Kac process `𝐙ₙ = n^{−1/2}(𝐍ₙ − nP)` of a Donsker class is a `P`-Brownian motion: a centered
 Gaussian process with covariance `E 𝐙(f) 𝐙(g) = P(fg)`, which follows from the representation
 `𝔾 + ξ P` with `𝔾` the `P`-Brownian bridge and `ξ ∼ N(0, 1)` independent of it. The companion
 file `EmpiricalProcess.Statistics.KacProcess` proves the weak convergence with the limit's
@@ -100,10 +100,10 @@ theorem empiricalCovMatrix_canonSample_add_mul_integral {k : ℕ} {f : Fin k →
 /-- **The marginals of the Kac limit** (p. 490): if `𝔾ₙ ⇝ ν` in `ℓ^∞(𝓕)` for a class of
 measurable functions in `L₂(P)`, and the marginals of `ν'` are those of `𝔾 + ξ P` for
 independent `𝔾 ∼ ν` and `ξ ∼ N(0, 1)` (the conclusion of `exists_weakConv_kacProcLInf`), then
-`ν'` has centred Gaussian marginals with covariance `P(fg)`: the law of
+`ν'` has centered Gaussian marginals with covariance `P(fg)`: the law of
 `(z(f₁), …, z(f_k))` under `ν'` is `N(0, (P fⱼ f_l)_{j,l})`. That is, the Kac limit is a
 `P`-Brownian motion. -/
-theorem map_coordVec_eq_multivariateGaussian_of_kac (hB : IsPointwiseCentredBounded P 𝓕)
+theorem map_coordVec_eq_multivariateGaussian_of_kac (hB : IsPointwiseCenteredBounded P 𝓕)
     (hP : BddAbove (range fun f : 𝓕 => |∫ z, (f : 𝒳 → ℝ) z ∂P|))
     (hFm : ∀ f ∈ 𝓕, Measurable f) (hf2 : ∀ f ∈ 𝓕, MemLp f 2 P)
     {ν ν' : Measure (LInf 𝓕)} [IsProbabilityMeasure ν]
@@ -139,11 +139,11 @@ theorem map_coordVec_eq_multivariateGaussian_of_kac (hB : IsPointwiseCentredBoun
 /-- **Theorem 3.6.6, "Donsker ⇒ Kac", with the limit identified** (pp. 490–491): under the
 hypotheses of `exists_weakConv_kacProcLInf`, with the members of `𝓕` in `L₂(P)` (in place of
 integrable), the Kac process `𝐙ₙ = n^{−1/2}(𝐍ₙ − nP)` converges weakly in `ℓ^∞(𝓕)` to a tight
-Borel law whose marginals are centred Gaussian with covariance `E 𝐙(f) 𝐙(g) = P(fg)`: the
+Borel law whose marginals are centered Gaussian with covariance `E 𝐙(f) 𝐙(g) = P(fg)`: the
 `P`-Brownian motion of p. 490. -/
 theorem exists_weakConv_kacProcLInf_multivariateGaussian [Nonempty 𝓕]
     (hFm : ∀ f ∈ 𝓕, Measurable f) (hf2 : ∀ f ∈ 𝓕, MemLp f 2 P)
-    (hB : IsPointwiseCentredBounded P 𝓕)
+    (hB : IsPointwiseCenteredBounded P 𝓕)
     (hP : BddAbove (range fun f : 𝓕 => |∫ z, (f : 𝒳 → ℝ) z ∂P|))
     {ν : Measure (LInf 𝓕)} [IsProbabilityMeasure ν]
     (ht : ∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf 𝓕), IsCompact K ∧ ENNReal.ofReal (1 - ε) ≤ ν K)
@@ -167,13 +167,13 @@ theorem exists_weakConv_kacProcLInf_multivariateGaussian [Nonempty 𝓕]
 /-- **Kac central limit theorem for `IsDonskerL2` classes with the limit identified**
 (Theorem 3.6.6 and p. 490): a nonempty pointwise measurable class satisfying the library's
 `L₂(P)` Donsker property with an integrable envelope is `P`-Kac, and the Kac limit is a tight
-`P`-Brownian motion: its marginals are centred Gaussian with covariance `P(fg)`. Pointwise
+`P`-Brownian motion: its marginals are centered Gaussian with covariance `P(fg)`. Pointwise
 measurability and the integrable envelope are the hypotheses of
 `IsDonskerL2.kac_weakConv_of_integrable`. -/
 theorem IsDonskerL2.kac_weakConv_multivariateGaussian [Nonempty 𝓕] (hD : IsDonskerL2 P 𝓕)
     (hpm : IsPointwiseMeasurable 𝓕) {G : 𝒳 → ℝ} (hGi : Integrable G P)
     (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) :
-    ∃ (hB : IsPointwiseCentredBounded P 𝓕)
+    ∃ (hB : IsPointwiseCenteredBounded P 𝓕)
       (hP : BddAbove (range fun f : 𝓕 => |∫ z, (f : 𝒳 → ℝ) z ∂P|))
       (ν' : Measure (LInf 𝓕)), IsProbabilityMeasure ν' ∧
       (∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf 𝓕), IsCompact K ∧ ENNReal.ofReal (1 - ε) ≤ ν' K) ∧
@@ -197,7 +197,7 @@ nondegenerate `N(0, P[t, ∞))` whenever `P[t, ∞) > 0`. -/
 theorem kac_weakConv_multivariateGaussian_realHalfLineClass (P : Measure ℝ)
     [IsProbabilityMeasure P] :
     haveI : Nonempty realHalfLineClass := ⟨⟨_, 0, rfl⟩⟩
-    ∃ (hB : IsPointwiseCentredBounded P realHalfLineClass)
+    ∃ (hB : IsPointwiseCenteredBounded P realHalfLineClass)
       (hP : BddAbove (range fun f : realHalfLineClass => |∫ z, (f : ℝ → ℝ) z ∂P|))
       (ν' : Measure (LInf realHalfLineClass)), IsProbabilityMeasure ν' ∧
       (∀ ε : ℝ, 0 < ε →

@@ -58,7 +58,7 @@ uncensored times up to `τ` (the Stieltjes measure of `H^{uc}(· ∧ τ)`), `dΛ
 The covariance is computed directly from the influence functions, without martingale theory.
 For `s ≤ t` the increment `ψ^w_t − ψ^w_s` vanishes where `z ≤ s ∧ τ`, and `ψ^w_s` is the constant
 `−∫_{(−∞, s]} w dν_τ / H̄²` where `z > s ∧ τ`; so `ψ^w_s (ψ^w_t − ψ^w_s)` is a constant multiple of
-the centred `ψ^w_t − ψ^w_s`, and `cov(ψ^w_s, ψ^w_t) = E (ψ^w_s)²`. For the variance, write
+the centered `ψ^w_t − ψ^w_s`, and `cov(ψ^w_s, ψ^w_t) = E (ψ^w_s)²`. For the variance, write
 `ψ^w_t = a − b` (jump part and compensator part). Then `E a² = ∫ w²/H̄² dν_τ`, and Fubini writes
 `E ab = ∫∫ F` and `E b² = ∫∫ H̄(u ∨ v) k(u) k(v)` over `ν_τ ⊗ ν_τ` (`k = w/H̄²`,
 `F(v, u) = 1{u ≤ v} w(v) k(u)/H̄(v)`). The pointwise identity
@@ -89,13 +89,13 @@ produces the factor `1 − ΔΛ`. For `w = 1/(1 − ΔΛ)`, `w²(1 − ΔΛ) = 1
   finite-dimensional laws. Those laws, `N(0, (S(t_j) S(t_l) greenwoodInt (t_j ∧ t_l))_{jl})`,
   are `weakConv_kaplanMeier_censored_marginals` in `Statistics/KaplanMeierLimit.lean`, through
   `prodIntDeriv_neg_nelsonAalenDeriv_censEmpPair` and `covariance_kmInfl`. The limit law
-  itself is tight with a centred Gaussian coordinate process with the Greenwood kernel
+  itself is tight with a centered Gaussian coordinate process with the Greenwood kernel
   (`weakConv_kaplanMeier_censored_gaussianProcess` in
   `Statistics/DeltaMethodLimitProcess.lean`), hence the unique such tight law on `ℓ^∞(ℝ)`
   (`eq_of_isCenteredGaussianProcess_coord`); the pathwise integral form is not formalized.
 * The identification of the Nelson–Aalen limit with the law on `ℓ^∞(ℝ)` of a version of
   `𝔹 ∘ C`. `Statistics/DeltaMethodLimitProcess.lean` shows that the limit law is tight with
-  a centred Gaussian coordinate process with kernel `C(s ∧ t)`
+  a centered Gaussian coordinate process with kernel `C(s ∧ t)`
   (`weakConv_nelsonAalen_censored_gaussianProcess`), hence the unique such tight law
   (`eq_of_isCenteredGaussianProcess_coord`), and that its finite-dimensional laws are those
   of `𝔹 ∘ C` for every pre-Brownian motion `𝔹` (`map_coordVec_eq_brownian_naVar`).
@@ -313,7 +313,7 @@ theorem integral_ite_le_fst_censPair (u : ℝ) :
     ∫ x, (if min u τ ≤ x.1 then (1 : ℝ) else 0) ∂P = (censPair P τ).2 u := by
   rw [integral_ite_le_fst, censPair_snd_apply]
 
-/-- **The weighted influence functions are centred**: `P ψ^w_t = 0` (Fubini). -/
+/-- **The weighted influence functions are centered**: `P ψ^w_t = 0` (Fubini). -/
 theorem integral_naInflW (hw : Measurable w) (hC : ∀ u, |w u| ≤ C) (t : ℝ) :
     ∫ x, naInflW P τ w t x ∂P = 0 := by
   set μ := (censUncMeasure P τ).restrict (Iic t) with hμ
@@ -696,7 +696,7 @@ theorem abs_kmWeight_le (u : ℝ) :
     rw [kmWeight, naJump, h0, zero_div, sub_zero, inv_one, abs_one]
     exact le_add_of_le_of_nonneg ((one_le_inv₀ hτ).2 hδ1) (abs_nonneg _)
 
-/-- The Kaplan–Meier influence functions are centred. -/
+/-- The Kaplan–Meier influence functions are centered. -/
 theorem integral_kmInfl (t : ℝ) : ∫ x, kmInfl P τ t x ∂P = 0 := by
   simp only [kmInfl]
   rw [integral_const_mul, integral_naInflW hτ (measurable_kmWeight P τ) (abs_kmWeight_le hτ) t,

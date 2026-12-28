@@ -4,7 +4,7 @@ SPDX-License-Identifier: Apache-2.0
 -/
 import EmpiricalProcess.Statistics.PairedConditionalGaussian
 import EmpiricalProcess.Statistics.FiniteEmpiricalGaussianBridge
-import EmpiricalProcess.Statistics.LiteralRademacherGaussian
+import EmpiricalProcess.Statistics.RademacherGaussianAbsSup
 import EmpiricalProcess.Donsker.Uniform
 import EmpiricalProcess.Donsker.PreGaussianEntropy
 
@@ -59,8 +59,8 @@ private theorem paired_rad_le_gauss
     · obtain ⟨h, hh⟩ := t.2
       exact le_iSup_of_le h (by rw [hh])
     · exact le_iSup_of_le (⟨a h, ⟨h, rfl⟩⟩ : S) le_rfl
-  simpa only [he, BednorzLatala.stdGaussianPi] using
-    lintegral_literal_rademacher_le_gaussian hz hs
+  simpa only [he, BernoulliProcess.stdGaussianPi] using
+    lintegral_iSup_abs_rademacher_le_gaussian hz hs
 
 /-- Conditional local signed bound in the all-law uniform pre-Gaussian
 remark (van der Vaart and Wellner (2023), p. 262). Each indexed difference
@@ -74,7 +74,7 @@ theorem lintegral_paired_rademacher_le_bridge_modulus
     (h0 : (0 : X → ℝ) ∈ H) (hneg : ∀ h ∈ H, -h ∈ H)
     {n : ℕ} (hn : 0 < n) (x y : Fin n → X) {r : ℝ≥0∞}
     (hH : ∀ h ∈ H, ∃ f ∈ G, ∃ g ∈ G, h = f - g ∧
-      centredL2Dist (pooledEmpiricalMeasure x y) f g < r)
+      centeredL2Dist (pooledEmpiricalMeasure x y) f g < r)
     (ν : Measure (LInf G)) [IsProbabilityMeasure ν]
     (ht : ∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf G), IsCompact K ∧ ν Kᶜ ≤ ENNReal.ofReal ε)
     (hν : ∀ k (c : Fin k → G), ν.map (coordVec c) = multivariateGaussian 0
@@ -84,13 +84,13 @@ theorem lintegral_paired_rademacher_le_bridge_modulus
       ((Real.sqrt n)⁻¹ * ((h : X → ℝ) (x i) - (h : X → ℝ) (y i))) * boolSign (e i)‖ₑ
         ∂rademacherMeasure n) ≤ (2 * ENNReal.ofReal (Real.sqrt (Real.pi / 2))) *
       ∫⁻ z, lInfModulus (fun f g : G =>
-        centredL2Dist (pooledEmpiricalMeasure x y) (f : X → ℝ) g) r z ∂ν := by
+        centeredL2Dist (pooledEmpiricalMeasure x y) (f : X → ℝ) g) r z ∂ν := by
   let : NeZero n := ⟨hn.ne'⟩
   let z := Fin.append x y
   let Q := pooledEmpiricalMeasure x y
   let L (ξ : Fin (n + n) → ℝ) : LInf G :=
-    multProcCentredLInf Q (integrable_empiricalMeasure z hFm) hGF (fun j => (ξ j, z j))
-  let ρ (f g : G) := centredL2Dist Q (f : X → ℝ) g
+    multProcCenteredLInf Q (integrable_empiricalMeasure z hFm) hGF (fun j => (ξ j, z j))
+  let ρ (f g : G) := centeredL2Dist Q (f : X → ℝ) g
   have hmH : ∀ h ∈ H, Measurable h := by
     intro h hh
     obtain ⟨f, hf, g, hg, rfl, _⟩ := hH h hh
@@ -107,7 +107,7 @@ theorem lintegral_paired_rademacher_le_bridge_modulus
         ∑ j, ξ j * ((u : X → ℝ) (z j) - ∫ a, (u : X → ℝ) a ∂Q) := by
       calc L ξ u = (Real.sqrt ((n + n : ℕ) : ℝ))⁻¹ *
           ∑ j, ξ j * ((u : X → ℝ) (z j) - ∫ a, (u : X → ℝ) a ∂Q) :=
-          multProcCentredLInf_apply (integrable_empiricalMeasure z hFm) hGF
+          multProcCenteredLInf_apply (integrable_empiricalMeasure z hFm) hGF
             (fun j => (ξ j, z j)) u
         _ = _ := by rw [Nat.cast_add]
     have hd : (∑ j, (2 * (Real.sqrt (n + n))⁻¹ *
@@ -128,7 +128,7 @@ theorem lintegral_paired_rademacher_le_bridge_modulus
       ∫⁻ a, lInfModulus ρ r a ∂ν := by
     rw [← hmap, multCondLaw]
     have hcont : Continuous L :=
-      continuous_multProcCentredLInf_weights (integrable_empiricalMeasure z hFm) hGF z
+      continuous_multProcCenteredLInf_weights (integrable_empiricalMeasure z hFm) hGF z
     have hmL : Measurable L := hcont.measurable
     exact (lintegral_map (measurable_modulus ρ r)
       hmL).symm

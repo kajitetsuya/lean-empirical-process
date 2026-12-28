@@ -42,27 +42,27 @@ private theorem radius_tendsto : Tendsto counterexampleRadius atTop (𝓝 0) := 
 /-- The exact source bracketing entropy of the original singleton class in
 Theorem 3.13.8 (p. 572) is delta, using sqrt(1+log N) as on p. 337.
 It is not zero. The unit envelope has population L2 norm one. -/
-theorem bracketing_originalClass_eq (n : ℕ) (δ : ℝ) :
-    l2BracketingIntegral uniformLaw δ (originalClass n) = ENNReal.ofReal δ := by
+theorem bracketing_estimatedClass_eq (n : ℕ) (δ : ℝ) :
+    l2BracketingIntegral uniformLaw δ (estimatedClass n) = ENNReal.ofReal δ := by
   apply le_antisymm
-  · rw [originalClass_eq_zero]
+  · rw [estimatedClass_eq_zero]
     exact l2BracketingIntegral_singleton_le uniformLaw measurable_const (memLp_const 0) δ
-  · exact ofReal_le_bracketingIntegral δ (originalClass n)
+  · exact ofReal_le_bracketingIntegral δ (estimatedClass n)
 
 /-- The standardized source integral in the bracketing branch of Theorem 3.13.8
 (p. 572) equals delta for the original zero class and its unit envelope. -/
-theorem stdBracketing_originalClass_eq (n : ℕ) (δ : ℝ) :
+theorem stdBracketing_estimatedClass_eq (n : ℕ) (δ : ℝ) :
     stdBracketingIntegral (L2Admissible uniformLaw) (l2BracketSize uniformLaw)
-      1 δ (originalClass n) = ENNReal.ofReal δ := by
+      1 δ (estimatedClass n) = ENNReal.ofReal δ := by
   simpa only [stdBracketingIntegral, l2BracketingIntegral, bracketingIntegral, mul_one] using
-    bracketing_originalClass_eq n δ
+    bracketing_estimatedClass_eq n δ
 
 /-- The exact source bracketing entropy satisfies the rate balance in
 Theorem 3.13.8 (p. 572), with constant two for every n at least one. -/
 theorem bracketing_rate_balance {n : ℕ} (hn : 1 ≤ n) :
-    l2BracketingIntegral uniformLaw (counterexampleRadius n) (originalClass n) ≤
+    l2BracketingIntegral uniformLaw (counterexampleRadius n) (estimatedClass n) ≤
       ENNReal.ofReal (2 * Real.sqrt n * counterexampleRadius n ^ 2) := by
-  rw [bracketing_originalClass_eq]
+  rw [bracketing_estimatedClass_eq]
   apply ENNReal.ofReal_le_ofReal
   have hs0 : 0 < Real.sqrt (n + 1) := Real.sqrt_pos.2 (by positivity)
   have hs : Real.sqrt (n + 1) ≤ 2 * Real.sqrt n := by
@@ -106,22 +106,22 @@ family, positive decreasing radius, exact source entropy and its rate balance,
 and the printed population squared-risk rate. The target supremum is exactly
 sqrt(n), and its exceedance probabilities converge to one. No assertion is made
 against an additional base-inclusion or actual-difference-control hypothesis. -/
-theorem theorem_3_13_8_counterexample :
+theorem exists_entropy_rate_not_tendsto_sup_empProc :
     ((∀ i : ℕ, Measurable (canonSample i : (ℕ → ℝ) → ℝ)) ∧
       iIndepFun (canonSample : ℕ → (ℕ → ℝ) → ℝ) (canonLaw uniformLaw) ∧
       ∀ i : ℕ, (canonLaw uniformLaw).map (canonSample i) = uniformLaw) ∧
       (∀ A : Finset ℝ, Measurable (fun p : ℝ × ℝ => family A p.1 p.2)) ∧
-      (∀ A η x, |family A η x| ≤ 1) ∧ (∀ n, originalClass n = {0}) ∧
+      (∀ A η x, |family A η x| ≤ 1) ∧ (∀ n, estimatedClass n = {0}) ∧
       (∀ n, eta n ∈ Hn n) ∧ (∀ n, Measurable (fun _ : ℕ → ℝ => eta n)) ∧
       Tendsto eta atTop (𝓝 0) ∧ (∀ n, 0 < counterexampleRadius n) ∧
       Antitone counterexampleRadius ∧ Tendsto counterexampleRadius atTop (𝓝 0) ∧
       eLpNorm (fun _ : ℝ => (1 : ℝ)) 2 uniformLaw = 1 ∧
       (∀ n δ, stdBracketingIntegral (L2Admissible uniformLaw) (l2BracketSize uniformLaw)
-        1 δ (originalClass n) = ENNReal.ofReal δ) ∧
+        1 δ (estimatedClass n) = ENNReal.ofReal δ) ∧
       Tendsto (fun n => l2BracketingIntegral uniformLaw (counterexampleRadius n)
-        (originalClass n)) atTop (𝓝 0) ∧
+        (estimatedClass n)) atTop (𝓝 0) ∧
       (∀ n : ℕ, 1 ≤ n → l2BracketingIntegral uniformLaw (counterexampleRadius n)
-        (originalClass n) ≤ ENNReal.ofReal (2 * Real.sqrt n * counterexampleRadius n ^ 2)) ∧
+        (estimatedClass n) ≤ ENNReal.ofReal (2 * Real.sqrt n * counterexampleRadius n ^ 2)) ∧
       (∀ ε : ℝ≥0∞, 0 < ε → ∃ M : ℝ, 0 < M ∧ ∀ n : ℕ, canonLaw uniformLaw
         {_ω : ℕ → ℝ | M * counterexampleRadius n ≤ ⨆ A : Finset ℝ,
           ∫ x, (family A (eta n) x - family A 0 x) ^ 2 ∂uniformLaw} ≤ ε) ∧
@@ -135,11 +135,11 @@ theorem theorem_3_13_8_counterexample :
         (1 : ℝ) < |empProc uniformLaw (family A (eta n) - family A 0)
           (fun i : Fin n => canonSample i ω)|}) atTop (𝓝 (0 : ℝ≥0∞)) := by
   exact ⟨canonical_sample_conditions, measurable_family_joint, family_bound,
-    originalClass_eq_zero, fun _ => mem_singleton _, fun _ => measurable_const,
+    estimatedClass_eq_zero, fun _ => mem_singleton _, fun _ => measurable_const,
     tendsto_eta, radius_pos, radius_antitone, radius_tendsto,
-    RandomEmpirical.eLpNorm_one_two_eq_one uniformLaw, stdBracketing_originalClass_eq,
-    tendsto_bracketing_originalClass radius_tendsto, fun _ hn => bracketing_rate_balance hn,
-    population_squared_risk_rate, fun _ y => actual_sup_eq_sqrt y,
+    RandomEmpirical.eLpNorm_one_two_eq_one uniformLaw, stdBracketing_estimatedClass_eq,
+    tendsto_bracketing_estimatedClass radius_tendsto, fun _ hn => bracketing_rate_balance hn,
+    population_squared_risk_rate, fun _ y => sup_eq_sqrt y,
     fun x _ => tendsto_measure_exceedance_one x, not_tendsto_measure_exceedance_zero⟩
 
 end EmpiricalProcess.BaseClassCounterexample

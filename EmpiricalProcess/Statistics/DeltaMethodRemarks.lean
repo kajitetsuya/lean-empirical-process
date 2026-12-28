@@ -18,7 +18,7 @@ van der Vaart and Wellner, *Weak Convergence and Empirical Processes*, 2nd ed. (
   `T = id : D₀ → E` (of norm `1`), there is no continuous linear `T̄ : D → E` with
   `T̄ y = T y` on `D₀` and `‖T̄‖ ≤ ‖T‖`. So the norm-preserving extension of Problem 3.10.18 in
   general needs a larger space `Ē` (constructed in `exists_extension_dualBallLInf`,
-  `Statistics/DeltaMethodProblems.lean`).
+  `Statistics/DeltaMethodCounterexamples.lean`).
 * **The rate condition of Theorem 3.10.15** (p. 525, the discussion of display (3.10.14)):
   `tendsto_sqrt_mul_lilRate`. If `0 < b_n ≤ K √(log log n)` eventually (in particular if
   `b_n ≍ √(log log n)`), `c > 0` and `r > 1/2`, then `√n q(c b_n/√n) → 0` for

@@ -2,7 +2,7 @@
 Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
-import EmpiricalProcess.Weak.StableMore
+import EmpiricalProcess.Weak.StableConditional
 import EmpiricalProcess.Weak.ProhorovConversePolish
 import Mathlib.MeasureTheory.Measure.Prokhorov
 

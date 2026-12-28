@@ -32,13 +32,13 @@ jobs:
           /usr/bin/time -v lake exe cache get
           df -h .
 
-      - name: Build EmpiricalProcess from source
-        run: /usr/bin/time -v lake build EmpiricalProcess
+      - name: Build the libraries from source
+        run: /usr/bin/time -v lake build
 
       - name: Build the examples
-        run: /usr/bin/time -v lake build Examples
+        run: /usr/bin/time -v lake build EmpiricalProcessExamples DependentEmpiricalProcessExamples
 
-      - name: Audit the library and examples
+      - name: Audit the libraries and examples
         run: /usr/bin/time -v lake env lean scripts/AxiomAudit.lean
 
       - name: Report disk and memory usage

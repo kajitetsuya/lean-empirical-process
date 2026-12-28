@@ -58,7 +58,7 @@ Lemma 2.7.12 (without the logarithm), Theorem 2.7.14 (convex
 functions, cited by the book to Gao and Wellner), Theorem 2.7.16 (analytic functions),
 Theorems 2.7.18–2.7.19 and Lemma 2.7.21 (Gaussian mixtures), and Theorem 2.7.23 (smooth sets).
 The optimization of the weights `a_j` in Corollary 2.7.3 is
-`lpBracketingNumber_le_of_partition_weights` (`Bracketing/ClassesMore.lean`).
+`lpBracketingNumber_le_of_partition_weights` (`Bracketing/ClassesOptimizedWeights.lean`).
 -/
 
 namespace EmpiricalProcess
@@ -985,8 +985,8 @@ Then the glued brackets give `N_[](η, F, L_p(Q)) ≤ ∏_{j ∈ J₀} #S_j` for
 `η > 2‖a_κ‖_{Q,p}`; for `0 < p < ∞`, `‖a_κ‖_{Q,p}^p = Σ_j a_j^p Q(𝒳_j)`
 (`eLpNorm_comp_cell`). The book takes radii `εa_j`, `J₀ = {j : εa_j ≤ M_j}` with the Hölder
 bound of Theorem 2.7.1 on each cell, and then optimizes the `a_j`; that last step is
-`lpBracketingNumber_le_of_partition_weights` (`Bracketing/ClassesMore.lean`). Theorem 2.7.1 for
-every `α > 0` is `exists_supNet_holderBall_box`. -/
+`lpBracketingNumber_le_of_partition_weights` (`Bracketing/ClassesOptimizedWeights.lean`). Theorem
+2.7.1 for every `α > 0` is `exists_supNet_holderBall_box`. -/
 theorem lpBracketingNumber_le_of_partition {Q : Measure 𝒳} {p : ℝ≥0∞} {F : Set (𝒳 → ℝ)}
     {κ : 𝒳 → J} (hκ : Measurable κ) (J₀ : Finset J) (S : J → Finset (𝒳 → ℝ))
     (hSm : ∀ j ∈ J₀, ∀ g ∈ S j, Measurable g) (hSL : ∀ j ∈ J₀, ∀ g ∈ S j, eLpNorm g p Q < ∞)

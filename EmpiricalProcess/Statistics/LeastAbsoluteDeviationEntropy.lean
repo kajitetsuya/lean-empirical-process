@@ -10,8 +10,8 @@ import EmpiricalProcess.Donsker.Rademacher
 
 van der Vaart and Wellner (2023), §3.4.8 "Least-Absolute-Deviation Regression" (pp. 450–451).
 For fixed design points `x₁, …, xₙ`, independent errors `eᵢ`, a set `Θ` of regression functions
-containing `θ₀`, and the centred LAD criterion
-`ladCentred(θ) = n⁻¹ ∑ᵢ ((|eᵢ − tᵢ| − |eᵢ|) − E(|eᵢ − tᵢ| − |eᵢ|))`, `tᵢ = (θ − θ₀)(xᵢ)`, the book
+containing `θ₀`, and the centered LAD criterion
+`ladCentered(θ) = n⁻¹ ∑ᵢ ((|eᵢ − tᵢ| − |eᵢ|) − E(|eᵢ − tᵢ| − |eᵢ|))`, `tᵢ = (θ − θ₀)(xᵢ)`, the book
 concludes from the sub-Gaussianity of the increments (Proposition A.1.6) and Corollary 2.2.9 that
 Theorem 3.4.1 applies with the modulus `φₙ(δ) = ∫₀^δ √log N(ε, Θ, L₂(ℙₙ)) dε`, "without any tail
 conditions on the error distribution". This file proves that step, which the rate theorem
@@ -23,7 +23,7 @@ conditions on the error distribution". This file proves that step, which the rat
   empirical `L₂(ℙₙ)` semimetric to the Euclidean distance, so packing numbers of its image are
   the `L₂(ℙₙ)` packing numbers of the class.
 * `exists_outerLIntegral_ladSup_le`: **the modulus bound** (p. 451): a universal constant `K`
-  with `E* sup_{θ ∈ Θ, ‖θ − θ₀‖ₙ < δ} √n |ladCentred(θ)| ≤ K ∫₀^δ √(log(1 + D(ε, Θ_δ))) dε`,
+  with `E* sup_{θ ∈ Θ, ‖θ − θ₀‖ₙ < δ} √n |ladCentered(θ)| ≤ K ∫₀^δ √(log(1 + D(ε, Θ_δ))) dε`,
   `Θ_δ = {θ ∈ Θ : ‖θ − θ₀‖ₙ < δ}` with packing numbers in `L₂(ℙₙ)`, for every set `Θ ∋ θ₀`, every
   design and all independent measurable errors (no moment or tail condition).
 * `boundedOuterProb_lad_entropy`: **the LAD rate theorem with the entropy modulus**: the rate
@@ -76,22 +76,22 @@ theorem dist_ladVec (x : Fin n → 𝒳) (θ0 θ θ' : 𝒳 → ℝ) :
 
 variable {Ω : Type*} [MeasurableSpace Ω]
 
-/-- The scaled centred LAD criterion as a process indexed by `u ∈ ℝⁿ` (the vector
-`((θ − θ₀)(xᵢ)/√n)ᵢ`): `√n ladCentred` evaluated at `tᵢ = √n uᵢ`. -/
+/-- The scaled centered LAD criterion as a process indexed by `u ∈ ℝⁿ` (the vector
+`((θ − θ₀)(xᵢ)/√n)ᵢ`): `√n ladCentered` evaluated at `tᵢ = √n uᵢ`. -/
 noncomputable def ladVecProc (μ : Measure Ω) (e : Fin n → Ω → ℝ) (u : EuclideanSpace ℝ (Fin n))
     (ω : Ω) : ℝ :=
-  Real.sqrt n * ladCentred (fun i : Fin n => i) (fun i => e i ω) (ladMean μ e) 0
+  Real.sqrt n * ladCentered (fun i : Fin n => i) (fun i => e i ω) (ladMean μ e) 0
     (fun i => Real.sqrt n * u i)
 
-/-- The centred criterion at `θ` is the vector process at `ladVec x θ₀ θ`. -/
-theorem ladCentred_eq_ladVec (x : Fin n → 𝒳) (e : Fin n → ℝ) (g : Fin n → ℝ → ℝ)
+/-- The centered criterion at `θ` is the vector process at `ladVec x θ₀ θ`. -/
+theorem ladCentered_eq_ladVec (x : Fin n → 𝒳) (e : Fin n → ℝ) (g : Fin n → ℝ → ℝ)
     (θ0 θ : 𝒳 → ℝ) :
-    ladCentred x e g θ0 θ =
-      ladCentred (fun i : Fin n => i) e g 0 (fun i => Real.sqrt n * ladVec x θ0 θ i) := by
+    ladCentered x e g θ0 θ =
+      ladCentered (fun i : Fin n => i) e g 0 (fun i => Real.sqrt n * ladVec x θ0 θ i) := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
-  · simp [ladCentred]
+  · simp [ladCentered]
   have hs : Real.sqrt n ≠ 0 := (Real.sqrt_pos.2 (by exact_mod_cast hn)).ne'
-  simp only [ladCentred, ladVec_apply, Pi.zero_apply, sub_zero, mul_inv_cancel_left₀ hs]
+  simp only [ladCentered, ladVec_apply, Pi.zero_apply, sub_zero, mul_inv_cancel_left₀ hs]
 
 /-- The expected LAD increment `t ↦ E(|eᵢ − t| − |eᵢ|)` is `1`-Lipschitz. -/
 theorem abs_ladMean_sub_le (μ : Measure Ω) [IsProbabilityMeasure μ] (e : Fin n → Ω → ℝ)
@@ -126,7 +126,7 @@ theorem continuous_ladVecProc (μ : Measure Ω) [IsProbabilityMeasure μ] (e : F
     (hm : ∀ i, Measurable (e i)) (ω : Ω) :
     Continuous fun u : EuclideanSpace ℝ (Fin n) => ladVecProc μ e u ω := by
   have hg := continuous_ladMean μ e hm
-  unfold ladVecProc ladCentred
+  unfold ladVecProc ladCentered
   simp only [Pi.zero_apply, sub_zero]
   refine continuous_const.mul (continuous_const.mul (continuous_finsetSum Finset.univ
     (f := fun i (u : EuclideanSpace ℝ (Fin n)) =>
@@ -139,7 +139,7 @@ theorem continuous_ladVecProc (μ : Measure Ω) [IsProbabilityMeasure μ] (e : F
 /-- For fixed `u`, `ω ↦ ladVecProc u ω` is measurable. -/
 theorem measurable_ladVecProc (μ : Measure Ω) (e : Fin n → Ω → ℝ) (hm : ∀ i, Measurable (e i))
     (u : EuclideanSpace ℝ (Fin n)) : Measurable (ladVecProc μ e u) := by
-  unfold ladVecProc ladCentred
+  unfold ladVecProc ladCentered
   simp only [Pi.zero_apply, sub_zero]
   refine measurable_const.mul (measurable_const.mul (Finset.measurable_sum Finset.univ
     (f := fun i ω => (|e i ω - Real.sqrt n * u i| - |e i ω|) - ladMean μ e i (Real.sqrt n * u i))
@@ -149,7 +149,7 @@ theorem measurable_ladVecProc (μ : Measure Ω) (e : Fin n → Ω → ℝ) (hm :
 
 theorem ladVecProc_zero (μ : Measure Ω) (e : Fin n → Ω → ℝ) (ω : Ω) :
     ladVecProc μ e 0 ω = 0 := by
-  simp [ladVecProc, ladCentred, ladMean_zero]
+  simp [ladVecProc, ladCentered, ladMean_zero]
 
 /-- The supremum of a continuous function over a dense set is its supremum. -/
 private theorem iSup_le_biSup_of_dense {T : Type*} [TopologicalSpace T] {D : Set T} (hD : Dense D)
@@ -166,8 +166,8 @@ private theorem iSup_le_biSup_of_dense {T : Type*} [TopologicalSpace T] {D : Set
 Corollary 2.2.9): there is a universal constant `K` such that for every probability space, every
 design `x₁, …, xₙ`, all independent measurable errors `e₁, …, eₙ`, every set `Θ ∋ θ₀` of
 regression functions and every `δ > 0`,
-`E* sup_{θ ∈ Θ, ‖θ − θ₀‖ₙ < δ} √n |ladCentred(θ)| ≤ K ∫₀^δ √(log(1 + D(ε, Θ_δ))) dε`,
-where `ladCentred` is centred by the true means (`ladMean`), and `D(ε, Θ_δ)` are the packing
+`E* sup_{θ ∈ Θ, ‖θ − θ₀‖ₙ < δ} √n |ladCentered(θ)| ≤ K ∫₀^δ √(log(1 + D(ε, Θ_δ))) dε`,
+where `ladCentered` is centered by the true means (`ladMean`), and `D(ε, Θ_δ)` are the packing
 numbers of `Θ_δ = {θ ∈ Θ : ‖θ − θ₀‖ₙ < δ}` in `L₂(ℙₙ)` (by `dist_ladVec`, those of its image
 under `ladVec` for the Euclidean distance). No moment or tail condition on the errors is used.
 
@@ -225,10 +225,10 @@ theorem exists_outerLIntegral_ladSup_le :
     refine iSup₂_le fun θ hθ => ?_
     set u : A := ⟨ladVec x θ0 θ, θ, hθ, rfl⟩
     have heq : ENNReal.ofReal (Real.sqrt n *
-        |ladCentred x (fun i => e i ω) (ladMean μ e) θ0 θ|) = ‖Y u ω‖ₑ := by
+        |ladCentered x (fun i => e i ω) (ladMean μ e) θ0 θ|) = ‖Y u ω‖ₑ := by
       rw [Real.eNorm_eq_ofReal_abs, hY]
       simp only [ladVecProc, u]
-      rw [abs_mul, abs_of_nonneg (Real.sqrt_nonneg _), ladCentred_eq_ladVec]
+      rw [abs_mul, abs_of_nonneg (Real.sqrt_nonneg _), ladCentered_eq_ladVec]
     rw [heq]
     exact (le_iSup (fun u : A => ‖Y u ω‖ₑ) u).trans
       (iSup_le_biSup_of_dense hDd (continuous_eNorm.comp (hYc ω)))

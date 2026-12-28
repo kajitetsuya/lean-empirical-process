@@ -124,7 +124,7 @@ theorem ae_map_neg_mem_unifContAtSubmodule {L : Measure (LInf ℝ)} {S : Set ℝ
     (isClosed_unifContAtSubmodule S).measurableSet).2
     (h.mono fun _ hz => (unifContAtSubmodule S).neg_mem hz)
 
-/-- The law of `z ↦ c z(ξ)` under a law whose coordinate process is centred Gaussian with
+/-- The law of `z ↦ c z(ξ)` under a law whose coordinate process is centered Gaussian with
 kernel `K` is `N(0, c² K(ξ, ξ))`. -/
 theorem map_const_mul_apply_eq_gaussianReal {L : Measure (LInf ℝ)} [IsProbabilityMeasure L]
     {K : ℝ → ℝ → ℝ} (hL : IsCenteredGaussianProcess (fun t (z : LInf ℝ) => z t) K L)
@@ -416,7 +416,7 @@ section NelsonAalenQuantile
 variable {P : Measure (ℝ × Bool)} [IsProbabilityMeasure P] {τ : ℝ}
 
 /-- **The Nelson–Aalen limit and its paths**: for `H̄(τ) > 0`, the weak limit `L'` of
-`√n(Λ̂_n − Λ)` in `ℓ^∞(ℝ)` is tight, its coordinate process is centred Gaussian with kernel
+`√n(Λ̂_n − Λ)` in `ℓ^∞(ℝ)` is tight, its coordinate process is centered Gaussian with kernel
 `C(s ∧ t)`, `C = naVar`, and, being the law of `B ∘ C` for a Brownian motion `B` with
 continuous paths (`eq_map_timeChangePath`), it is concentrated on `unifContAtSubmodule S`
 whenever `C` is continuous at every point of a compact `K ⊇ S`. -/
@@ -452,7 +452,7 @@ p. 532, with Example 3.10.20, pp. 529–530, and Lemma 3.10.21, p. 531). For i.i
 observations with law `P` and `H̄(τ) > 0`, let `Λ` be the cumulative hazard of the pair stopped
 at `τ` and `Λ̂_n` the Nelson–Aalen estimator. If `Λ` is differentiable at `ξ` with
 `Λ'(ξ) = a > 0` and `Λ(ξ) = p`, then `Λ⁻(p) = ξ`, and with `L'` the limit law of
-`√n(Λ̂_n − Λ)` (centred Gaussian with kernel `C(s ∧ t)`, `C = naVar`; almost all paths
+`√n(Λ̂_n − Λ)` (centered Gaussian with kernel `C(s ∧ t)`, `C = naVar`; almost all paths
 continuous at `ξ`): `√n(Λ̂_n⁻(p) − ξ) + √n(Λ̂_n − Λ)(ξ)/a → 0` in outer probability and
 `√n(Λ̂_n⁻(p) − ξ) ⇝ −Z(ξ)/a`, `Z ∼ L'`, which is `N(0, C(ξ)/a²)`. -/
 theorem weakConv_nelsonAalenQuantile [MeasurableSpace (LInf ℝ × LInf ℝ)]
@@ -539,7 +539,7 @@ section KaplanMeierQuantile
 variable {P : Measure (ℝ × Bool)} [IsProbabilityMeasure P] {τ : ℝ}
 
 /-- **The Kaplan–Meier limit and its paths**: for `H̄(τ) > 0`, the weak limit `L'` of
-`√n(Ŝ_n − S)` in `ℓ^∞(ℝ)` is tight, its coordinate process is centred Gaussian with the
+`√n(Ŝ_n − S)` in `ℓ^∞(ℝ)` is tight, its coordinate process is centered Gaussian with the
 Greenwood kernel, and, being the law of `S · (B ∘ C̃)` for a Brownian motion `B` with continuous
 paths, it is concentrated on `unifContAtSubmodule S₀` whenever `S` and `C̃ = greenwoodInt` are
 continuous at every point of a compact `K ⊇ S₀`. -/

@@ -11,7 +11,7 @@ import Mathlib.Analysis.LocallyConvex.SeparatingDual
 
 For a Gaussian law on a separable real Banach space, projecting an arbitrary scalar
 `L2` coefficient onto the closed dual subspace preserves its second-moment integral
-and decreases its norm. For a centred law this is its covariance integral.
+and decreases its norm. For a centered law this is its covariance integral.
 Proper Bochner integrability follows from Fernique and
 the existing `integrable_Lp_smul`; continuous duals separate the resulting vectors.
 

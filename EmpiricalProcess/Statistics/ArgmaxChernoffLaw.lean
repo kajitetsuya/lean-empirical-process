@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 import EmpiricalProcess.Statistics.ArgmaxMonotoneDensitySwitching
 import EmpiricalProcess.Statistics.ArgmaxIntegralMode
 import EmpiricalProcess.Probability.GaussianLimits
-import EmpiricalProcess.Donsker.SequentialProblems
+import EmpiricalProcess.Donsker.KieferMuller
 
 /-!
 # Problem 3.2.5: the law of the argmax of Brownian motion with a parabolic drift
@@ -26,7 +26,7 @@ first, then the problem.
   `map_eq_map_of_map_ratPath_eq`: for processes with almost surely continuous paths, a unique
   point of maximum and no ties between suprema over separated half-lines, the law of the point
   of maximum is a function of the law of the process on the rationals.
-* `map_path_eq_of_isCenteredGaussianProcess`: centred Gaussian processes with the same kernel,
+* `map_path_eq_of_isCenteredGaussianProcess`: centered Gaussian processes with the same kernel,
   indexed by a countable set, have the same law on the product space.
 * `isCenteredGaussianProcess_affine`: `u ↦ k(X(m + σu) − X(m))` is a two-sided Brownian motion
   with variance parameter `k²σv` when `X` has variance parameter `v`.
@@ -271,7 +271,7 @@ end Law
 
 section GaussianLaw
 
-/-- **Equal kernels give equal laws.** Two centred Gaussian processes with the same covariance
+/-- **Equal kernels give equal laws.** Two centered Gaussian processes with the same covariance
 kernel `K`, indexed by a countable set `D`, have the same law on the product space `D → ℝ`. -/
 theorem map_path_eq_of_isCenteredGaussianProcess {D Ω₁ Ω₂ : Type*} [Countable D]
     [MeasurableSpace Ω₁]
@@ -347,7 +347,7 @@ private theorem abs_add_sub_abs_sub_eq {s : ℝ} (hs : 0 < s) (t : ℝ) :
     · rw [abs_of_nonneg (by linarith), min_eq_right hts]; ring
 
 /-- **Affine reparametrizations of a two-sided Brownian motion.** If `X` is a two-sided Brownian
-motion with variance parameter `v` (a centred Gaussian process with kernel
+motion with variance parameter `v` (a centered Gaussian process with kernel
 `twoSidedBrownianCov v`), then for `m ∈ ℝ`, `σ ≥ 0` and `k ∈ ℝ` the process
 `u ↦ k (X(m + σu) − X(m))` is a two-sided Brownian motion with variance parameter `k² σ v`. -/
 theorem isCenteredGaussianProcess_affine {X : ℝ → Ω → ℝ} {v : ℝ}

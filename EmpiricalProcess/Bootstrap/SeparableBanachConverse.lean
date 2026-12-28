@@ -4,7 +4,7 @@ SPDX-License-Identifier: Apache-2.0
 -/
 import EmpiricalProcess.Bootstrap.SeparableBanachMoments
 import EmpiricalProcess.Bootstrap.AlmostSureConverse
-import EmpiricalProcess.Bootstrap.DonskerBookFinite
+import EmpiricalProcess.Bootstrap.DonskerFiniteEnvelopeIff
 import EmpiricalProcess.Statistics.Permutation
 import EmpiricalProcess.Weak.Portmanteau
 
@@ -83,7 +83,7 @@ Borel probability measure on `E`, and let `L*ₙ(ω)` be the conditional law, gi
 * `integrable_and_weakConv_banachSum_of_ae_tendsto_dBL_banachBootLaw`,
   `memLp_two_of_ae_tendsto_dBL_banachBootLaw`: **Remark 2.5, (⇐)**;
   `memLp_two_and_weakConv_banachSum_iff_ae_tendsto_dBL_banachBootLaw`: Remark 2.5, (⇔).
-* `rangeReindex`, `IsPointwiseCentredBoundedProc`, `procSumLInf`,
+* `rangeReindex`, `IsPointwiseCenteredBoundedProc`, `procSumLInf`,
   `exists_weakConv_procSumLInf_iff_isDonsker`: **Example 2.1.10**.
 * Non-vacuity: `exists_ae_tendsto_dBL_banachBootLaw_gaussianReal` (the standard normal sample on
   `ℝ` satisfies the hypothesis of the converse theorems).
@@ -93,7 +93,7 @@ Borel probability measure on `E`, and let `L*ₙ(ω)` be the conditional law, gi
 * Giné and Zinn state Theorem 3.1 for classes `𝓕 ∈ M(P)` and give no Banach-space form of it;
   the form here is a statement about `E` itself (as for `tendsto_measure_dBL_banachBootLaw`),
   proved through the countable norming class `{b_k}` (`exists_normingSeq`).
-* The limit is any Borel probability measure `ν` on `E` (the paper: a centred Gaussian process
+* The limit is any Borel probability measure `ν` on `E` (the paper: a centered Gaussian process
   with Radon law in Theorem 3.1 (b), the Gaussian `G_X` in Remark 2.5). Tightness is automatic on
   the Polish space `E`. That `ν` is a probability measure is assumed: `d_BL` is a real supremum,
   which is `0` by convention for an unbounded family (for instance against Lebesgue measure on
@@ -102,7 +102,7 @@ Borel probability measure on `E`, and let `L*ₙ(ω)` be the conditional law, gi
   is measurable); the paper's `d_BL*` with outer expectations is `d_BL` of the conditional law,
   since the resampling space is finite. "Weakly a.s." in Remark 2.5 is `d_BL(L*ₙ(ω), ν) → 0` for
   `μ`-almost every `ω`.
-* The CLT is centred at the Bochner integral `∫ Y₀`. Integrability is a conclusion of the
+* The CLT is centered at the Bochner integral `∫ Y₀`. Integrability is a conclusion of the
   converse; the equivalences assume no moments (if `Y₀` is not integrable, `∫ Y₀ = 0` and both
   sides fail).
 * Example 2.1.9: the `Yᵢ` are Borel measurable by assumption (the book's remark that the dual
@@ -422,7 +422,7 @@ omit [TopologicalSpace.SeparableSpace E] [BorelSpace E] in
 /-- For an integrable law, the empirical process of the unit ball of the dual is the image of
 the normalized sum under `x ↦ (f ↦ f x)`. -/
 theorem empProcLInfOf_dualBallClass {P : Measure E} (hP : Integrable (fun z : E => z) P)
-    (hB : IsPointwiseCentredBounded P (dualBallClass E)) {n : ℕ} (y : Fin n → E) :
+    (hB : IsPointwiseCenteredBounded P (dualBallClass E)) {n : ℕ} (y : Fin n → E) :
     empProcLInfOf P hB y = dualBallEmbed E (banachSum (∫ z, z ∂P) y) := by
   refine lp.ext (funext fun f => ?_)
   obtain ⟨_, f, -, rfl⟩ := f
@@ -452,7 +452,7 @@ theorem isDonsker_dualBallClass_of_weakConv_banachSum (hY : ∀ i, Measurable (Y
   have hcan := (weakConv_banachSum_iff_canonLaw hY hind hid hP _ _).1 hclt
   rw [← hm] at hcan
   have hν : IsProbabilityMeasure ν := hcan.isProbabilityMeasure
-  have hB : IsPointwiseCentredBounded P (dualBallClass E) := fun x =>
+  have hB : IsPointwiseCenteredBounded P (dualBallClass E) := fun x =>
     ⟨‖x - ∫ z, z ∂P‖, by
       rintro _ ⟨⟨_, f, hf, rfl⟩, rfl⟩
       show |f x - ∫ z, f z ∂P| ≤ _
@@ -700,13 +700,13 @@ theorem isometry_rangeReindex (Z : T → 𝒳 → ℝ) : Isometry (rangeReindex 
   Isometry.of_dist_eq fun z w => by
     rw [dist_eq_norm, dist_eq_norm, ← rangeReindex_sub, norm_rangeReindex]
 
-/-- Pointwise finiteness of the centred process (the finiteness condition of p. 130, indexed by
+/-- Pointwise finiteness of the centered process (the finiteness condition of p. 130, indexed by
 `T`): `sup_t |Z(t, x) − ∫ Z(t, ·) dP| < ∞` for every `x`. -/
-def IsPointwiseCentredBoundedProc (P : Measure 𝒳) (Z : T → 𝒳 → ℝ) : Prop :=
+def IsPointwiseCenteredBoundedProc (P : Measure 𝒳) (Z : T → 𝒳 → ℝ) : Prop :=
   ∀ x, BddAbove (range fun t => |Z t x - ∫ z, Z t z ∂P|)
 
-theorem isPointwiseCentredBoundedProc_iff (P : Measure 𝒳) (Z : T → 𝒳 → ℝ) :
-    IsPointwiseCentredBoundedProc P Z ↔ IsPointwiseCentredBounded P (range Z) := by
+theorem isPointwiseCenteredBoundedProc_iff (P : Measure 𝒳) (Z : T → 𝒳 → ℝ) :
+    IsPointwiseCenteredBoundedProc P Z ↔ IsPointwiseCenteredBounded P (range Z) := by
   have hr : ∀ x, (range fun t => |Z t x - ∫ z, Z t z ∂P|) =
       range fun f : range Z => |(f : 𝒳 → ℝ) x - ∫ z, (f : 𝒳 → ℝ) z ∂P| := fun x => by
     ext a
@@ -720,7 +720,7 @@ theorem isPointwiseCentredBoundedProc_iff (P : Measure 𝒳) (Z : T → 𝒳 →
 /-- **The normalized sum of the processes `Zᵢ = Z(·, yᵢ)`** in `ℓ^∞(T)`:
 `t ↦ n^{-1/2} ∑_{i<n} (Z(t, yᵢ) − ∫ Z(t, ·) dP)`. -/
 noncomputable def procSumLInf (P : Measure 𝒳) {Z : T → 𝒳 → ℝ}
-    (hB : IsPointwiseCentredBoundedProc P Z) {n : ℕ} (y : Fin n → 𝒳) : LInf T :=
+    (hB : IsPointwiseCenteredBoundedProc P Z) {n : ℕ} (y : Fin n → 𝒳) : LInf T :=
   ⟨fun t => empProc P (Z t) y, memℓp_infty_iff.2 ⟨(Real.sqrt n)⁻¹ * ∑ i, (hB (y i)).choose, by
     rintro _ ⟨t, rfl⟩
     show ‖empProc P (Z t) y‖ ≤ _
@@ -730,27 +730,27 @@ noncomputable def procSumLInf (P : Measure 𝒳) {Z : T → 𝒳 → ℝ}
       (Finset.sum_le_sum fun i _ => (hB (y i)).choose_spec (mem_range_self t))⟩⟩
 
 theorem procSumLInf_apply (P : Measure 𝒳) {Z : T → 𝒳 → ℝ}
-    (hB : IsPointwiseCentredBoundedProc P Z) {n : ℕ} (y : Fin n → 𝒳) (t : T) :
+    (hB : IsPointwiseCenteredBoundedProc P Z) {n : ℕ} (y : Fin n → 𝒳) (t : T) :
     procSumLInf P hB y t = empProc P (Z t) y :=
   rfl
 
 /-- The normalized sum of the processes is the image of the empirical process of the class
 `{Z t : t ∈ T}` under `rangeReindex`. -/
-theorem procSumLInf_eq (P : Measure 𝒳) {Z : T → 𝒳 → ℝ} (hB : IsPointwiseCentredBoundedProc P Z)
-    (hB' : IsPointwiseCentredBounded P (range Z)) {n : ℕ} (y : Fin n → 𝒳) :
+theorem procSumLInf_eq (P : Measure 𝒳) {Z : T → 𝒳 → ℝ} (hB : IsPointwiseCenteredBoundedProc P Z)
+    (hB' : IsPointwiseCenteredBounded P (range Z)) {n : ℕ} (y : Fin n → 𝒳) :
     procSumLInf P hB y = rangeReindex Z (empProcLInfOf P hB' y) :=
   lp.ext (funext fun _ => rfl)
 
 /-- **Example 2.1.10** (van der Vaart and Wellner (2023), p. 141): the i.i.d. processes
-`Z(·, Xᵢ)` satisfy the central limit theorem in `ℓ^∞(T)`, that is, they are pointwise centred
+`Z(·, Xᵢ)` satisfy the central limit theorem in `ℓ^∞(T)`, that is, they are pointwise centered
 bounded and `t ↦ n^{-1/2} ∑_{i<n} (Z(t, Xᵢ) − ∫ Z(t, ·) dP)` converges weakly to a tight Borel
 probability measure, if and only if the class `{Z(t, ·) : t ∈ T}` is `P`-Donsker. The isometry
 `rangeReindex` carries one empirical process to the other. The mean is the Bochner integral, so a
-non-integrable `Z(t, ·)` is centred at `0` on both sides, as in `IsDonsker`; the equivalence is
+non-integrable `Z(t, ·)` is centered at `0` on both sides, as in `IsDonsker`; the equivalence is
 unaffected. -/
 theorem exists_weakConv_procSumLInf_iff_isDonsker (P : Measure 𝒳) [IsProbabilityMeasure P]
     (Z : T → 𝒳 → ℝ) :
-    (∃ hB : IsPointwiseCentredBoundedProc P Z, ∃ ν : Measure (LInf T), IsProbabilityMeasure ν ∧
+    (∃ hB : IsPointwiseCenteredBoundedProc P Z, ∃ ν : Measure (LInf T), IsProbabilityMeasure ν ∧
       (∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf T), IsCompact K ∧ ENNReal.ofReal (1 - ε) ≤ ν K) ∧
       WeakConv (fun _ : ℕ => canonLaw P)
         (fun n ω => procSumLInf P hB (fun i : Fin n => canonSample i ω)) atTop ν) ↔
@@ -761,7 +761,7 @@ theorem exists_weakConv_procSumLInf_iff_isDonsker (P : Measure 𝒳) [IsProbabil
   constructor
   · rintro ⟨hB, ν, hν, htight, hw⟩
     have := hν
-    have hB' := (isPointwiseCentredBoundedProc_iff P Z).1 hB
+    have hB' := (isPointwiseCenteredBoundedProc_iff P Z).1 hB
     have heq : (fun n (ω : ℕ → 𝒳) => procSumLInf P hB (fun i : Fin n => canonSample i ω)) =
         fun n ω => rangeReindex Z (empProcLInfOf P hB' (fun i : Fin n => canonSample i ω)) :=
       funext fun n => funext fun ω => procSumLInf_eq P hB hB' _
@@ -775,7 +775,7 @@ theorem exists_weakConv_procSumLInf_iff_isDonsker (P : Measure 𝒳) [IsProbabil
     exact hνK
   · rintro ⟨hB', ν, hν, htight, hw⟩
     have := hν
-    have hB := (isPointwiseCentredBoundedProc_iff P Z).2 hB'
+    have hB := (isPointwiseCenteredBoundedProc_iff P Z).2 hB'
     refine ⟨hB, ν.map (rangeReindex Z), inferInstance, fun ε hε => ?_, ?_⟩
     · obtain ⟨K, hK, hνK⟩ := htight ε hε
       refine ⟨rangeReindex Z '' K, hK.image hJc, hνK.trans ?_⟩

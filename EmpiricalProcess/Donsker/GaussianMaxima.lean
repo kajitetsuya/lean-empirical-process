@@ -14,7 +14,7 @@ separable Gaussian processes `Z₁, …, Zₘ`. Distribution-free forms are in
 where the concentration (2.10.19) of each `Yᵢ` around a centre is a hypothesis. Here that
 hypothesis is discharged by Borell's inequality with the sharp constant
 (Proposition A.2.1, second inequality, p. 603;
-`BorellTISSharp.measure_le_abs_iSup_abs_sub_le_sharp`), centred at the mean, for Gaussian
+`BorellTISSharp.measure_le_abs_iSup_abs_sub_le_sharp`), centered at the mean, for Gaussian
 processes on countable index sets with a.s. bounded sample paths.
 
 ## Main declarations
@@ -32,7 +32,7 @@ processes on countable index sets with a.s. bounded sample paths.
   allowed. The case `σᵢ = 0` would follow by applying the result with `σᵢ = ε` and letting
   `ε ↓ 0`, a limiting step not carried out here.
 * The processes need not be mean-zero (the book assumes "separable, mean-zero Gaussian
-  processes"); the sharp Borell inequality used here holds for non-centred processes, so the
+  processes"); the sharp Borell inequality used here holds for non-centered processes, so the
   statements are more general.
 * The concentration is about the mean rather than a median (the book's (2.10.19) uses a
   median); the constants are universal either way.

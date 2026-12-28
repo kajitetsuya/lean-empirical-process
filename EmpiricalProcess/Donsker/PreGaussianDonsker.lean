@@ -3,7 +3,7 @@ Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
 import EmpiricalProcess.Donsker.GaussianDominatedDonsker
-import EmpiricalProcess.Donsker.SequentialProblems
+import EmpiricalProcess.Donsker.KieferMuller
 import EmpiricalProcess.Statistics.DeltaMethodLimitProcess
 import EmpiricalProcess.Weak.GaussianLimit
 import EmpiricalProcess.Probability.BrownianContinuous
@@ -18,16 +18,16 @@ hypothesis that `𝓕` is pre-Gaussian (§2.1.2, p. 138).
 
 * `IsPreGaussian P 𝓕`: the `P`-Brownian bridge on `𝓕` has a tight version in `ℓ^∞(𝓕)`
   (§2.1.2, p. 138): a tight Borel probability law on `ℓ^∞(𝓕)` whose finite-dimensional
-  marginals are centred normal with covariances `P f g − P f P g`.
-* `centredL2Dist P f g = ‖(f − Pf) − (g − Pg)‖_{P,2}`, the book's `ρ_P(f − g)` (p. 138).
-* `lpSemimetric_two_eq_centredL2Dist`: for a law with the Brownian-bridge marginals, the
+  marginals are centered normal with covariances `P f g − P f P g`.
+* `centeredL2Dist P f g = ‖(f − Pf) − (g − Pg)‖_{P,2}`, the book's `ρ_P(f − g)` (p. 138).
+* `lpSemimetric_two_eq_centeredL2Dist`: for a law with the Brownian-bridge marginals, the
   intrinsic semimetric `ρ₂` of Example 1.5.10 is `ρ_P`.
 * `exists_countable_approx_of_nets`: a countable set approximating every point, for a
   semimetric bounded by a totally bounded semimetric plus a real-valued function.
 * `isGaussianDominatedBy_eLpNorm_of_tight`: **the step of the proof of Corollary 2.11.12 from
   pre-Gaussianity to a Gaussian `L₂(P)` semimetric**. From a tight Brownian bridge and
   `sup_f |Pf| < ∞`, the process `Z(f) = 𝔾(f) + ξ P f` (`ξ ∼ N(0, 1)` independent; a Brownian
-  motion) is a separable centred Gaussian process with bounded, uniformly continuous paths and
+  motion) is a separable centered Gaussian process with bounded, uniformly continuous paths and
   standard deviation semimetric `e_P`; so `e_P` is Gaussian-dominated.
 * `IsPreGaussian.isGaussianDominatedBy`: the same for a pre-Gaussian class with
   `sup_f |P f| < ∞`.
@@ -70,7 +70,7 @@ namespace EmpiricalProcess
 open MeasureTheory Set Filter Real ProbabilityTheory Metric
 open scoped ENNReal NNReal Topology
 
-/-! ### The centred `L₂(P)` semimetric -/
+/-! ### The centered `L₂(P)` semimetric -/
 
 section Centred
 
@@ -94,18 +94,18 @@ theorem eLpNorm_two_toReal_eq_sqrt {f : 𝒳 → ℝ} (hf : MemLp f 2 P) :
   simp [Real.norm_eq_abs, sq_abs]
 
 variable (P) in
-/-- The centred `L₂(P)` distance `ρ_P(f − g) = ‖(f − P f) − (g − P g)‖_{P,2}` (van der Vaart and
+/-- The centered `L₂(P)` distance `ρ_P(f − g) = ‖(f − P f) − (g − P g)‖_{P,2}` (van der Vaart and
 Wellner (2023), p. 138), the standard deviation of `f(X) − g(X)` for `X ∼ P`. -/
-noncomputable def centredL2Dist (f g : 𝒳 → ℝ) : ℝ≥0∞ :=
+noncomputable def centeredL2Dist (f g : 𝒳 → ℝ) : ℝ≥0∞ :=
   eLpNorm (f - g - fun _ => ∫ x, f x ∂P - ∫ x, g x ∂P) 2 P
 
-theorem centredL2Dist_ne_top {f g : 𝒳 → ℝ} (hf : MemLp f 2 P) (hg : MemLp g 2 P) :
-    centredL2Dist P f g ≠ ∞ :=
+theorem centeredL2Dist_ne_top {f g : 𝒳 → ℝ} (hf : MemLp f 2 P) (hg : MemLp g 2 P) :
+    centeredL2Dist P f g ≠ ∞ :=
   ((hf.sub hg).sub (memLp_const _)).eLpNorm_ne_top
 
 /-- `ρ_P(f − g) ≤ 2 ‖f − g‖_{P,2}`. -/
-theorem centredL2Dist_le {f g : 𝒳 → ℝ} (hf : MemLp f 2 P) (hg : MemLp g 2 P) :
-    centredL2Dist P f g ≤ 2 * eLpNorm (f - g) 2 P := by
+theorem centeredL2Dist_le {f g : 𝒳 → ℝ} (hf : MemLp f 2 P) (hg : MemLp g 2 P) :
+    centeredL2Dist P f g ≤ 2 * eLpNorm (f - g) 2 P := by
   refine (eLpNorm_sub_le one_le_two).trans ?_
   rw [eLpNorm_const _ two_ne_zero (IsProbabilityMeasure.ne_zero P), measure_univ,
     ENNReal.one_rpow, mul_one, two_mul]
@@ -113,8 +113,8 @@ theorem centredL2Dist_le {f g : 𝒳 → ℝ} (hf : MemLp f 2 P) (hg : MemLp g 2
   exact enorm_integral_sub_le_eLpNorm hf hg
 
 /-- `‖f − g‖_{P,2} ≤ ρ_P(f − g) + |P f − P g|`. -/
-theorem eLpNorm_sub_le_centredL2Dist (f g : 𝒳 → ℝ) :
-    eLpNorm (f - g) 2 P ≤ centredL2Dist P f g + ‖∫ x, f x ∂P - ∫ x, g x ∂P‖ₑ := by
+theorem eLpNorm_sub_le_centeredL2Dist (f g : 𝒳 → ℝ) :
+    eLpNorm (f - g) 2 P ≤ centeredL2Dist P f g + ‖∫ x, f x ∂P - ∫ x, g x ∂P‖ₑ := by
   have h := eLpNorm_add_le (p := 2) (μ := P)
     (f := f - g - fun _ => ∫ x, f x ∂P - ∫ x, g x ∂P)
     (g := fun _ => ∫ x, f x ∂P - ∫ x, g x ∂P) one_le_two
@@ -124,15 +124,15 @@ theorem eLpNorm_sub_le_centredL2Dist (f g : 𝒳 → ℝ) :
 
 omit [IsProbabilityMeasure P] in
 /-- The triangle inequality for `ρ_P`, in the form `ρ_P(f, h) ≤ ρ_P(f, g) + ρ_P(h, g)`. -/
-theorem centredL2Dist_triangle (f g h : 𝒳 → ℝ) :
-    centredL2Dist P f h ≤ centredL2Dist P f g + centredL2Dist P h g := by
+theorem centeredL2Dist_triangle (f g h : 𝒳 → ℝ) :
+    centeredL2Dist P f h ≤ centeredL2Dist P f g + centeredL2Dist P h g := by
   have he : (f - h - fun _ => ∫ x, f x ∂P - ∫ x, h x ∂P) =
       (f - g - fun _ => ∫ x, f x ∂P - ∫ x, g x ∂P) -
         (h - g - fun _ => ∫ x, h x ∂P - ∫ x, g x ∂P) := by
     funext x
     simp only [Pi.sub_apply]
     ring
-  rw [centredL2Dist, he]
+  rw [centeredL2Dist, he]
   exact eLpNorm_sub_le one_le_two
 
 end Centred
@@ -193,7 +193,7 @@ variable {𝒳 : Type*} [MeasurableSpace 𝒳]
 
 /-- **Pre-Gaussian class** (van der Vaart and Wellner (2023), §2.1.2, p. 138): the `P`-Brownian
 bridge on `𝓕` has a version that is a tight Borel measurable map into `ℓ^∞(𝓕)`. Here: there is a
-tight Borel probability measure `ν` on `ℓ^∞(𝓕)` whose finite-dimensional marginals are the centred
+tight Borel probability measure `ν` on `ℓ^∞(𝓕)` whose finite-dimensional marginals are the centered
 normal laws with covariance matrices `(P φ_j φ_l − P φ_j P φ_l)_{j,l}`. The book takes the members
 in `L₂(P)` (so that the covariances exist); theorems using this definition assume that
 separately. -/
@@ -207,7 +207,7 @@ variable {P : Measure 𝒳} [IsProbabilityMeasure P] {T : Type*} {F : T → 𝒳
   {ν : Measure (LInf T)}
 
 /-- The coordinate process under a law with the Brownian-bridge marginals of `(F t)_t` is a
-centred Gaussian process with covariance `cov(F s, F t)`. -/
+centered Gaussian process with covariance `cov(F s, F t)`. -/
 theorem isCenteredGaussianProcess_of_bridge (hF2 : ∀ t, MemLp (F t) 2 P)
     (hmarg : ∀ k (c : Fin k → T), ν.map (coordVec c) =
       multivariateGaussian 0 (Matrix.of fun j l => cov[F (c j), F (c l); P])) :
@@ -236,10 +236,10 @@ theorem variance_coord_sub_of_bridge (hF2 : ∀ t, MemLp (F t) 2 P)
 /-- **The intrinsic semimetric of the Brownian bridge** (p. 138 and Example 1.5.10): under the
 Brownian-bridge marginals, `ρ₂(s, t) = (E(𝔾(s) − 𝔾(t))²)^{1/2}` (`lpSemimetric ν 2`) is
 `ρ_P(F s − F t)`. -/
-theorem lpSemimetric_two_eq_centredL2Dist (hF2 : ∀ t, MemLp (F t) 2 P)
+theorem lpSemimetric_two_eq_centeredL2Dist (hF2 : ∀ t, MemLp (F t) 2 P)
     (hmarg : ∀ k (c : Fin k → T), ν.map (coordVec c) =
       multivariateGaussian 0 (Matrix.of fun j l => cov[F (c j), F (c l); P])) (s t : T) :
-    lpSemimetric ν 2 s t = centredL2Dist P (F s) (F t) := by
+    lpSemimetric ν 2 s t = centeredL2Dist P (F s) (F t) := by
   have hc := isCenteredGaussianProcess_of_bridge hF2 hmarg
   have := hc.isGaussianProcess.isProbabilityMeasure
   have hG : HasGaussianLaw (fun z : LInf T => z s - z t) ν :=
@@ -264,7 +264,7 @@ theorem lpSemimetric_two_eq_centredL2Dist (hF2 : ∀ t, MemLp (F t) 2 P)
     have hd : MemLp (fun x => F s x - F t x) 2 P := (hF2 s).sub (hF2 t)
     rw [e1, e2, ← hG.memLp_two.ofReal_variance_eq, ← hd.ofReal_variance_eq,
       variance_coord_sub_of_bridge hF2 hmarg]
-  rw [lpSemimetric, key, centredL2Dist,
+  rw [lpSemimetric, key, centeredL2Dist,
     eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
       (((hF2 s).sub (hF2 t)).aestronglyMeasurable.sub aestronglyMeasurable_const)]
   norm_num
@@ -281,10 +281,10 @@ theorem isGaussianProcess_unit_gaussianReal :
 /-- **From a tight Brownian bridge to a Gaussian `L₂(P)` semimetric** (the first two sentences
 of the proof of Corollary 2.11.12, van der Vaart and Wellner (2023), p. 303). Let `(F t)_{t ∈ T}`
 be functions in `L₂(P)` with `sup_t |P F t| ≤ M`, and let `ν` be a tight Borel probability measure
-on `ℓ^∞(T)` with the marginals of the `P`-Brownian bridge (centred normal, covariances
+on `ℓ^∞(T)` with the marginals of the `P`-Brownian bridge (centered normal, covariances
 `cov(F s, F t)`). Then the `L₂(P)` semimetric `e_P(s, t) = ‖F s − F t‖_{P,2}` is
 Gaussian-dominated, with equality: it is the standard deviation semimetric of the Brownian motion
-`Z(t) = 𝔾(t) + ξ P F t` on `ℓ^∞(T) × ℝ` under `ν ⊗ N(0, 1)`, which is a centred Gaussian process,
+`Z(t) = 𝔾(t) + ξ P F t` on `ℓ^∞(T) × ℝ` under `ν ⊗ N(0, 1)`, which is a centered Gaussian process,
 separable in Doob's sense for `e_P`, with bounded and uniformly `e_P`-continuous paths.
 
 The book argues "there exists a tight version of Brownian motion. This means that `e_P` is
@@ -305,27 +305,27 @@ theorem isGaussianDominatedBy_eLpNorm_of_tight {T : Type} {F : T → 𝒳 → �
   have hinc : HasGaussianIncrements ν := fun s t =>
     ⟨_, _, (hc.isGaussianProcess.hasGaussianLaw_fun_sub (s := s) (t := t)).map_eq_gaussianReal⟩
   obtain ⟨hnetE, hucE⟩ := hinc.totallyBoundedLpPaths htight two_pos
-  simp only [lpSemimetric_two_eq_centredL2Dist hF2 hmarg] at hnetE hucE
-  -- the semimetric `e_P` and the centred semimetric `ρ_P`, as real functions
+  simp only [lpSemimetric_two_eq_centeredL2Dist hF2 hmarg] at hnetE hucE
+  -- the semimetric `e_P` and the centered semimetric `ρ_P`, as real functions
   let v : T → Lp ℝ 2 P := fun t => (hF2 t).toLp (F t)
   let σ : PseudoMetricSpace T := PseudoMetricSpace.induced v inferInstance
   have hσ : ∀ s t, σ.dist s t = (eLpNorm (F s - F t) 2 P).toReal := fun s t => by
     change dist (v s) (v t) = _
     rw [dist_eq_norm, ← MemLp.toLp_sub, Lp.norm_toLp]
-  let ρ : T → T → ℝ := fun s t => (centredL2Dist P (F s) (F t)).toReal
+  let ρ : T → T → ℝ := fun s t => (centeredL2Dist P (F s) (F t)).toReal
   have hfin : ∀ s t, eLpNorm (F s - F t) 2 P ≠ ∞ := fun s t =>
     ((hF2 s).sub (hF2 t)).eLpNorm_ne_top
-  have hρfin : ∀ s t, centredL2Dist P (F s) (F t) ≠ ∞ := fun s t =>
-    centredL2Dist_ne_top (hF2 s) (hF2 t)
+  have hρfin : ∀ s t, centeredL2Dist P (F s) (F t) ≠ ∞ := fun s t =>
+    centeredL2Dist_ne_top (hF2 s) (hF2 t)
   have hR1 : ∀ s t, ρ s t ≤ 2 * σ.dist s t := fun s t => by
     rw [hσ]
     have h := ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofNat_ne_top (hfin s t))
-      (centredL2Dist_le (hF2 s) (hF2 t))
+      (centeredL2Dist_le (hF2 s) (hF2 t))
     rwa [ENNReal.toReal_mul, ENNReal.toReal_ofNat] at h
   have hR2 : ∀ s t, σ.dist s t ≤ ρ s t + |m s - m t| := fun s t => by
     rw [hσ]
     have h := ENNReal.toReal_mono (ENNReal.add_ne_top.2 ⟨hρfin s t, eNorm_ne_top⟩)
-      (eLpNorm_sub_le_centredL2Dist (P := P) (F s) (F t))
+      (eLpNorm_sub_le_centeredL2Dist (P := P) (F s) (F t))
     rwa [ENNReal.toReal_add (hρfin s t) eNorm_ne_top, Real.eNorm_eq_ofReal_abs,
       ENNReal.toReal_ofReal (abs_nonneg _)] at h
   have hR3 : ∀ s t, |m s - m t| ≤ σ.dist s t := fun s t => by
@@ -334,7 +334,7 @@ theorem isGaussianDominatedBy_eLpNorm_of_tight {T : Type} {F : T → 𝒳 → �
     rwa [Real.eNorm_eq_ofReal_abs, ENNReal.toReal_ofReal (abs_nonneg _)] at h
   have hR4 : ∀ s t u, ρ s u ≤ ρ s t + ρ u t := fun s t u => by
     have h := ENNReal.toReal_mono (ENNReal.add_ne_top.2 ⟨hρfin s t, hρfin u t⟩)
-      (centredL2Dist_triangle (P := P) (F s) (F t) (F u))
+      (centeredL2Dist_triangle (P := P) (F s) (F t) (F u))
     rwa [ENNReal.toReal_add (hρfin s t) (hρfin u t)] at h
   have hnet : ∀ ε : ℝ, 0 < ε → ∃ A : Set T, A.Finite ∧ ∀ t, ∃ a ∈ A, ρ t a < ε := by
     intro ε hε
@@ -350,7 +350,7 @@ theorem isGaussianDominatedBy_eLpNorm_of_tight {T : Type} {F : T → 𝒳 → �
     have hδ0 : 0 < (min δ 1).toReal := ENNReal.toReal_pos (lt_min hδ one_pos).ne' hδ1
     refine ⟨(min δ 1).toReal / 2, by positivity, fun s t hst => hzδ s t ?_⟩
     have h1 : ρ s t < (min δ 1).toReal := by linarith [hR1 s t]
-    calc centredL2Dist P (F s) (F t) = ENNReal.ofReal (ρ s t) :=
+    calc centeredL2Dist P (F s) (F t) = ENNReal.ofReal (ρ s t) :=
           (ENNReal.ofReal_toReal (hρfin s t)).symm
       _ < ENNReal.ofReal (min δ 1).toReal := (ENNReal.ofReal_lt_ofReal_iff hδ0).2 h1
       _ = min δ 1 := ENNReal.ofReal_toReal hδ1

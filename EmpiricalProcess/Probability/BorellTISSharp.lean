@@ -72,7 +72,7 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 /-- **Borell's inequality, moment generating function form, finite index set, sharp constant**
 (vdV&W (2023), Proposition A.2.1, p. 603): for a Gaussian process `(Xᵢ)` on a finite nonempty
 index set with `Var Xᵢ ≤ σ²`, `E exp(r (maxᵢ Xᵢ − E maxᵢ Xᵢ)) ≤ exp(r² σ² / 2)` for every real
-`r`. The process need not be centred. -/
+`r`. The process need not be centered. -/
 theorem lintegral_exp_mul_iSup_sub_le_of_finite_sharp {ι : Type*} [Fintype ι] [Nonempty ι]
     {X : ι → Ω → ℝ} (hX : IsGaussianProcess X P) {σ : ℝ} (hσ : ∀ i, Var[X i; P] ≤ σ ^ 2)
     (r : ℝ) :
@@ -384,7 +384,7 @@ The proof is the book's: the second inequality with `σ²` replaced by `E(‖X�
 every `Var Xₜ ≤ E Xₜ²`, for `u ≥ 2 E‖X‖`, and the trivial bound `P ≤ 1 ≤ 2 e^{−1/2}` for
 `u < 2 E‖X‖` (using `(E‖X‖)² ≤ E(‖X‖²)`). The hypothesis `Var Xₜ ≤ σ²` (with any `σ`) replaces
 the book's finite median and is used only for the integrability of `‖X‖` and `‖X‖²`; the process
-need not be centred. -/
+need not be centered. -/
 theorem measure_le_iSup_abs_le_sharp [Countable T] [Nonempty T] {X : T → Ω → ℝ}
     (hX : IsGaussianProcess X P) {σ : ℝ} (hσ : ∀ t, Var[X t; P] ≤ σ ^ 2)
     (hbdd : ∀ᵐ ω ∂P, BddAbove (range fun t => |X t ω|)) {u : ℝ} (hu : 0 ≤ u) :

@@ -2,7 +2,7 @@
 Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
-import EmpiricalProcess.Literature.CCKModuli
+import EmpiricalProcess.SupremumCoupling.Moduli
 import EmpiricalProcess.Bracketing.Euclidean
 
 /-!
@@ -13,7 +13,7 @@ van der Vaart and Wellner (2023), §2.7.6, Theorem 2.7.17 (p. 246), and §2.6, L
 
 A class `{f_θ : θ ∈ Θ}` with `Θ ⊆ ℝ^d` (sup norm) contained in a ball `‖θ − θ₀‖ ≤ R` and
 `|f_θ − f_θ'| ≤ ‖θ − θ'‖ F` is VC-type in the packing form of
-`EmpiricalProcess.CCKModuli.IsVCType`, with explicit constants `A = 6`, `v = d` that depend
+`EmpiricalProcess.SupremumCoupling.IsVCType`, with explicit constants `A = 6`, `v = d` that depend
 neither on `R` nor on `F`: for every measurable `G` with `R |F| ≤ |G|` (for instance
 `G = |f_{θ₀}| + R |F|`, an envelope of the class when `θ₀ ∈ Θ`), every finitely discrete
 (empirical) `Q` and every `0 < ε ≤ 1`, `D(ε ‖G‖_{Q,2}, 𝓕, L₂(Q)) ≤ (6/ε)^d`. The proof is that of
@@ -108,7 +108,7 @@ theorem lpPackingNumber_le_of_lipschitz_param (Q : Measure 𝒳) {Θ : Set (Fin 
 /-- **Classes Lipschitz in a finite-dimensional parameter are VC-type** (Theorem 2.7.17,
 p. 246, in the uniform-entropy form): if `‖θ − θ₀‖ ≤ R` on `Θ ⊆ ℝ^d` (sup norm) and
 `|f_θ − f_θ'| ≤ ‖θ − θ'‖ F` for `θ, θ' ∈ Θ`, then `{f_θ : θ ∈ Θ}` is VC-type
-(`CCKModuli.IsVCType`) with constants `A = 6`, `v = d` for every measurable `G` with
+(`SupremumCoupling.IsVCType`) with constants `A = 6`, `v = d` for every measurable `G` with
 `R |F| ≤ |G|`. The constants depend neither on `R` nor on `F`.
 
 The book bounds bracketing numbers in a fixed norm; the same net argument gives
@@ -120,7 +120,7 @@ theorem isVCType_of_lipschitz_param {Θ : Set (Fin d → ℝ)} {θ₀ : Fin d �
     (hfm : ∀ θ ∈ Θ, Measurable (f θ)) {F : 𝒳 → ℝ} (hFm : Measurable F)
     (hlip : ∀ θ ∈ Θ, ∀ θ' ∈ Θ, ∀ x, |f θ x - f θ' x| ≤ ‖θ - θ'‖ * F x) {G : 𝒳 → ℝ}
     (hGm : Measurable G) (hG : ∀ x, R * |F x| ≤ |G x|) :
-    CCKModuli.IsVCType (f '' Θ) G 6 d := by
+    SupremumCoupling.IsVCType (f '' Θ) G 6 d := by
   intro n y _ ε hε0 hε1
   set Q := empiricalMeasure y
   have hGtop : eLpNorm G 2 Q ≠ ⊤ := eLpNorm_empiricalMeasure_ne_top y hGm
@@ -191,7 +191,7 @@ theorem isVCType_of_lipschitz_param_envelope {Θ : Set (Fin d → ℝ)} {θ₀ :
     (hΘ : ∀ θ ∈ Θ, ‖θ - θ₀‖ ≤ R) {f : (Fin d → ℝ) → 𝒳 → ℝ}
     (hfm : ∀ θ ∈ Θ, Measurable (f θ)) (hf₀ : Measurable (f θ₀)) {F : 𝒳 → ℝ} (hF : Measurable F)
     (hlip : ∀ θ ∈ Θ, ∀ θ' ∈ Θ, ∀ x, |f θ x - f θ' x| ≤ ‖θ - θ'‖ * F x) :
-    CCKModuli.IsVCType (f '' Θ) (fun x => |f θ₀ x| + R * |F x|) 6 d := by
+    SupremumCoupling.IsVCType (f '' Θ) (fun x => |f θ₀ x| + R * |F x|) 6 d := by
   refine isVCType_of_lipschitz_param hΘ hfm hF hlip
     ((continuous_abs.measurable.comp hf₀).add
       ((continuous_abs.measurable.comp hF).const_mul R)) fun x => ?_
@@ -210,7 +210,7 @@ most `d + 2` for this class (a subset of the span of `a, b₁, …, b_d`) withou
 VC-type constants. -/
 theorem isVCType_affine_param {a : 𝒳 → ℝ} {b : Fin d → 𝒳 → ℝ} (ha : Measurable a)
     (hb : ∀ i, Measurable (b i)) (θ₀ : Fin d → ℝ) (R : ℝ) :
-    CCKModuli.IsVCType ((fun θ x => a x + ∑ i, θ i * b i x) '' Metric.closedBall θ₀ R)
+    SupremumCoupling.IsVCType ((fun θ x => a x + ∑ i, θ i * b i x) '' Metric.closedBall θ₀ R)
       (fun x => |a x + ∑ i, θ₀ i * b i x| + R * ∑ i, |b i x|) 6 d := by
   have he : (fun x => |a x + ∑ i, θ₀ i * b i x| + R * ∑ i, |b i x|) =
       fun x => |a x + ∑ i, θ₀ i * b i x| + R * |∑ i, (|b i x|)| := funext fun x => by
@@ -240,14 +240,15 @@ p. 212, with Theorem 2.6.7, p. 206): for every `r` there are constants `A, v > 0
 every class `𝓕` of measurable functions contained in a vector space of dimension at most `r`,
 with a measurable envelope `F ≥ 0`, is VC-type with constants `(A, v)`. The subgraphs shatter no
 set of `r + 2` points (`not_shatters_subgraph_of_finrank_add_two_le`), and
-`CCKModuli.exists_isVCType_of_vcSubgraph` applies. The constants are not explicit; for classes
-affine in a bounded parameter see `isVCType_affine_param`. -/
+`SupremumCoupling.exists_isVCType_of_vcSubgraph` applies. The constants are not explicit; for
+classes affine in a bounded parameter see `isVCType_affine_param`. -/
 theorem exists_isVCType_of_subset_finiteDimensional (r : ℕ) :
     ∃ A v : ℝ, 0 < A ∧ 0 < v ∧ ∀ {α : Type*} [MeasurableSpace α] (V : Submodule ℝ (α → ℝ))
       [FiniteDimensional ℝ V], Module.finrank ℝ V ≤ r → ∀ (𝓕 : Set (α → ℝ)),
       𝓕 ⊆ (V : Set (α → ℝ)) → ∀ (F : α → ℝ), Measurable F → (∀ x, 0 ≤ F x) →
-      (∀ f ∈ 𝓕, Measurable f) → (∀ f ∈ 𝓕, ∀ x, |f x| ≤ F x) → CCKModuli.IsVCType 𝓕 F A v := by
-  obtain ⟨A, v, hA, hv, h⟩ := CCKModuli.exists_isVCType_of_vcSubgraph (r + 1)
+      (∀ f ∈ 𝓕, Measurable f) → (∀ f ∈ 𝓕, ∀ x, |f x| ≤ F x) →
+        SupremumCoupling.IsVCType 𝓕 F A v := by
+  obtain ⟨A, v, hA, hv, h⟩ := SupremumCoupling.exists_isVCType_of_vcSubgraph (r + 1)
   refine ⟨A, v, hA, hv, fun {α} _ V _ hVr 𝓕 h𝓕 F hF hF0 hm henv => ?_⟩
   refine h 𝓕 F hF hF0 hm henv fun s hs => ?_
   by_contra hlt
@@ -261,7 +262,7 @@ theorem exists_isVCType_of_subset_finiteDimensional (r : ℕ) :
 `{c : |c| ≤ 1}` (as functions of `x`, parameter in `ℝ¹`) with envelope `1` are VC-type with
 constants `(6, 1)`. -/
 theorem isVCType_constants_example :
-    CCKModuli.IsVCType ((fun (θ : Fin 1 → ℝ) (_ : 𝒳) => θ 0) '' Metric.closedBall 0 1)
+    SupremumCoupling.IsVCType ((fun (θ : Fin 1 → ℝ) (_ : 𝒳) => θ 0) '' Metric.closedBall 0 1)
       (fun _ => 1) 6 1 := by
   have h := isVCType_of_lipschitz_param (𝒳 := 𝒳) (Θ := Metric.closedBall (0 : Fin 1 → ℝ) 1)
     (θ₀ := 0) (R := 1) (fun θ hθ => mem_closedBall_iff_norm.1 hθ)
@@ -276,7 +277,7 @@ theorem isVCType_constants_example :
 translates `{x ↦ x − θ : |θ| ≤ 1}` on `ℝ` (parameter in `ℝ¹`) are VC-type with constants
 `(6, 1)` and envelope `|x| + 1`. -/
 theorem isVCType_translates_example :
-    CCKModuli.IsVCType ((fun (θ : Fin 1 → ℝ) (x : ℝ) => x - θ 0) '' Metric.closedBall 0 1)
+    SupremumCoupling.IsVCType ((fun (θ : Fin 1 → ℝ) (x : ℝ) => x - θ 0) '' Metric.closedBall 0 1)
       (fun x => |x| + 1) 6 1 := by
   have h := isVCType_of_lipschitz_param_envelope (Θ := Metric.closedBall (0 : Fin 1 → ℝ) 1)
     (θ₀ := 0) (R := 1) (fun θ hθ => mem_closedBall_iff_norm.1 hθ)

@@ -28,7 +28,7 @@ classes of functions.
 * `structural_risk_minimization_vcSubgraph`: **Example 3.5.13** with **Theorem 3.5.11**: the
   deterministic penalty `J(k) = c √((Vₖ + 1)/n) B + B √(2xₖ/n)` (`vcSubgraphPenalty`) is valid
   (with `C = 0`), and `E* P(m_θ̂ − m_θ₀) ≤ P(m_θ − m_θ₀) + J(k) + E ε + √(2π) B/√n`.
-* `sqrt_mul_bookVCPenalty_lt`: the penalty as printed, `c √(Vₖ/n) B + B √(xₖ/(2n))`, does not
+* `sqrt_mul_vcPenalty_lt`: the penalty as printed, `c √(Vₖ/n) B + B √(xₖ/(2n))`, does not
   satisfy the condition of Theorem 3.5.11 with `C = 0` once `xₖ > 2c²Vₖ`, whatever the constant
   `c`.
 * Non-vacuity: a threshold model with an exact minimizer.
@@ -43,7 +43,7 @@ classes of functions.
 * **The second term of the penalty (book error).** The condition of Theorem 3.5.11 with `C = 0`
   (p. 484) is `√n J(k) ≥ E* sup_{Θₖ} 𝔾ₙ(−m_θ) + B√(2xₖ)`, so the second term of the penalty must
   be at least `B √(2xₖ/n)`. The book prints `B √(xₖ/(2n))`, smaller by the factor `2`; then the
-  condition fails whenever `xₖ > 2c²Vₖ` (`sqrt_mul_bookVCPenalty_lt`), which happens for all but
+  condition fails whenever `xₖ > 2c²Vₖ` (`sqrt_mul_vcPenalty_lt`), which happens for all but
   finitely many models when the dimensions `Vₖ` are bounded and there are infinitely many models
   (since `∑ e^{−xₖ} ≤ 1` forces `xₖ → ∞`). For indicators shifted by `1/2` (`B = 1/2`) the printed
   `√(xₖ/(2n))` of the next display is `B √(2xₖ/n)`, consistent with the corrected form.
@@ -329,7 +329,7 @@ nonempty model with measurable contrasts `|m_θ| ≤ B`, `B > 0`, any `c ≥ 0` 
 `x > 2c²V`, the printed penalty `J = c √(V/n) B + B √(x/(2n))` satisfies
 `√n J < E* sup_{θ ∈ S} 𝔾ₙ(−m_θ) + B √(2x)`: the deterministic condition (`C = 0`) of
 Theorem 3.5.11 (p. 484) fails, whatever the universal constant `c`. -/
-theorem sqrt_mul_bookVCPenalty_lt {Θ : Type*} (P : Measure 𝒳) [IsProbabilityMeasure P]
+theorem sqrt_mul_vcPenalty_lt {Θ : Type*} (P : Measure 𝒳) [IsProbabilityMeasure P]
     {n : ℕ} (hn : 0 < n) {S : Set Θ} {θ₀ : Θ} (hθ₀ : θ₀ ∈ S) {m : Θ → 𝒳 → ℝ}
     (hm : ∀ θ ∈ S, Measurable (m θ)) {B : ℝ} (hB : 0 < B) (hmB : ∀ θ ∈ S, ∀ z, |m θ z| ≤ B)
     {c V x : ℝ} (hc : 0 ≤ c) (hV : 0 ≤ V) (hx : 2 * c ^ 2 * V < x) :

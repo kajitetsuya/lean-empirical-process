@@ -2,7 +2,7 @@
 Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
-import EmpiricalProcess.Donsker.SequentialProblemsMore
+import EmpiricalProcess.Donsker.SequentialPaths
 import EmpiricalProcess.Symmetrization.DonskerEnvelopeTail
 import EmpiricalProcess.Weak.LocallyBounded
 import EmpiricalProcess.Weak.Portmanteau
@@ -29,7 +29,7 @@ sequential empirical process is `ℤₙ(t, f) = n^{-1/2} ∑_{i < ⌊nt⌋} (f(X
   almost surely, `measure_not_memℓp_seqEmpProcDiv`).
 * `exists_weakConv_seqEmpProcDivLInf`: **Problem 2.12.5**. For a nonempty pointwise measurable,
   pointwise separable `IsDonskerL2` class with an integrable envelope, `ℤₙ/(t ∨ 1)` converges
-  weakly in `ℓ^∞([0, ∞) × 𝓕)` to a tight Borel law whose marginals are centred Gaussian with
+  weakly in `ℓ^∞([0, ∞) × 𝓕)` to a tight Borel law whose marginals are centered Gaussian with
   covariance `(s ∧ t)(Pfg − PfPg)/((s ∨ 1)(t ∨ 1))`.
 * `weakConv_iSup_sqrt_mul_canonEmpiricalSup`: **Problem 2.12.6, convergence part**: convergence of
   `sup_{m ≥ n} √n ‖ℙ_m − P‖_𝓕`, to the law of `sup_{t ≥ 1} ‖z(t, ·)‖_𝓕` under the limit law of
@@ -133,7 +133,7 @@ theorem abs_seqEmpProc_le_of_le_natCast {P : Measure 𝒳} {G : 𝒳 → ℝ} (h
     rw [mul_comm (M : ℝ)]
     exact mul_le_mul_of_nonneg_left ht (Nat.cast_nonneg n)
   rw [seqEmpProc, abs_mul, abs_of_nonneg (inv_nonneg.2 (Real.sqrt_nonneg _))]
-  exact mul_le_mul_of_nonneg_left (abs_centredPartialSum_le hGi hf x hfl)
+  exact mul_le_mul_of_nonneg_left (abs_centeredPartialSum_le hGi hf x hfl)
     (inv_nonneg.2 (Real.sqrt_nonneg _))
 
 theorem abs_seqEmpProcDiv_le_abs {P : Measure 𝒳} (n : ℕ) (x : ℕ → 𝒳) (t : ℝ)
@@ -459,7 +459,7 @@ theorem asymptoticallyTight_seqEmpProcDivLInf {𝓕 : Set (𝒳 → ℝ)} [Nonem
         rw [← ENNReal.ofReal_add (half_pos hε).le (half_pos hε).le, add_halves]
 
 /-- **Marginal convergence of `ℤₙ/(t ∨ 1)`** (toward Problem 2.12.5): at finitely many points
-`(tⱼ, fⱼ)` of `[0, ∞) × 𝓕` the marginals converge to the centred Gaussian law with covariance
+`(tⱼ, fⱼ)` of `[0, ∞) × 𝓕` the marginals converge to the centered Gaussian law with covariance
 `(tⱼ ∧ tₗ)(Pfⱼfₗ − PfⱼPfₗ)/((tⱼ ∨ 1)(tₗ ∨ 1))`. Proof: with a natural `M ≥ max tⱼ`, the vector
 is `(Mn)^{-1/2} ∑_{i < ⌊Mn tⱼ/M⌋} gⱼ(Xᵢ)` for `gⱼ = (√M/(tⱼ ∨ 1))(fⱼ − Pfⱼ)` (on the event of
 bounded paths), and the Lindeberg–Feller theorem applies at the sample size `Mn`
@@ -553,7 +553,7 @@ theorem weakConv_coordVec_seqEmpProcDivLInf {𝓕 : Set (𝒳 → ℝ)} (hpm : I
     rw [mul_comm (M : ℝ)]
     exact mul_le_mul_of_nonneg_left (hcM j) (Nat.cast_nonneg n)
   rw [hfl, sum_fin_indicator_mul (fun i => g j (canonSample i x)) hle]
-  simp only [hgdef, hadef, seqEmpProcDiv, seqEmpProc, centredPartialSum, canonSample]
+  simp only [hgdef, hadef, seqEmpProcDiv, seqEmpProc, centeredPartialSum, canonSample]
   rw [← Finset.mul_sum]
   have hj : (0 : ℝ) < max ((c j).1 : ℝ) 1 := lt_of_lt_of_le one_pos (le_max_right _ _)
   have hsM : 0 < √(M : ℝ) := Real.sqrt_pos.2 hM'
@@ -570,7 +570,7 @@ process divided by `t ∨ 1`, `(t, f) ↦ ℤₙ(t, f)/(t ∨ 1)`, converges wea
 (`IsPointwiseMeasurable`) that is Donsker in the library's `L₂` form (`IsDonskerL2`), pointwise
 separable (`IsPointwiseSeparable`), with an integrable envelope `G`. Then on the canonical
 product space `(𝒳^∞, P^∞)`, `ℤₙ/(t ∨ 1)` (`seqEmpProcDivLInf`) converges weakly to a tight Borel
-probability measure on `ℓ^∞([0, ∞) × 𝓕)` with centred Gaussian marginals of covariance
+probability measure on `ℓ^∞([0, ∞) × 𝓕)` with centered Gaussian marginals of covariance
 `(s ∧ t)(Pfg − PfPg)/((s ∨ 1)(t ∨ 1))`, the law of `ℤ(t, f)/(t ∨ 1)` for a Kiefer–Müller
 process `ℤ` on `[0, ∞) × 𝓕`.
 
@@ -692,7 +692,7 @@ convergence of `sup_{m ≥ n} √n ‖ℙ_m − P‖_𝓕`, with the limit in th
 Under the hypotheses of
 `exists_weakConv_seqEmpProcDivLInf`, `sup_{m ≥ n} √n ‖ℙ_m − P‖_𝓕` converges weakly, to the
 law of `sup_{t ≥ 1} sup_{f ∈ 𝓕} |z(t, f)|` under the limit law `ν` of Problem 2.12.5 (tight, with
-centred Gaussian marginals of covariance `(s ∧ t)(Pfg − PfPg)/((s ∨ 1)(t ∨ 1))`; for `s, t ≥ 1`
+centered Gaussian marginals of covariance `(s ∧ t)(Pfg − PfPg)/((s ∨ 1)(t ∨ 1))`; for `s, t ≥ 1`
 these are the laws of `ℤ(t, f)/t` for a Kiefer–Müller process `ℤ`). The supremum is taken in
 `[0, ∞]` and converted to a real number (it is finite almost surely). Proof: the continuous
 mapping theorem for `z ↦ sup_{t ≥ 1} ‖z(t, ·)‖_𝓕` (`supFromOneLInf`) and the identity

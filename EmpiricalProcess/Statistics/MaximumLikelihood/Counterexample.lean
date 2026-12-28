@@ -17,7 +17,7 @@ i.i.d. observations with density `p₀`, sieves `Sₙ` of probability densities,
 uniformly bounded ratio `p₀ ≤ K pₙ` (the book's setting, van der Vaart and Wellner 2023,
 §3.4.4), an exact likelihood maximizer `p̂ₙ` over `Sₙ`, `δₙ ≥ 0`, `h(p₀, pₙ) ≤ D δₙ`, squared
 log tail `≤ m δₙ²`, `P₀(pₙ = 0) = 0`, and the one-radius bound
-`J̃_[](δₙ, Sₙ ∩ {h(pₙ, ·) ≤ δₙ}, h) ≤ δₙ² √n` for every `n` (the ball is centred at `pₙ` as in
+`J̃_[](δₙ, Sₙ ∩ {h(pₙ, ·) ≤ δₙ}, h) ≤ δₙ² √n` for every `n` (the ball is centered at `pₙ` as in
 the remark after Lemma 3.4.10, p. 441; the closed ball contains the book's open ball
 `{h(·, pₙ) < δₙ}`, so this bound implies the book's), one has
 `h(p₀, p̂ₙ) = O*_P(max(δₙ, n^{-1/2}))`.

@@ -9,7 +9,7 @@ import EmpiricalProcess.Statistics.DeltaMethod
 
 van der Vaart and Wellner, *Weak Convergence and Empirical Processes*, 2nd ed. (2023), §3.10.1,
 pp. 518–519: display (3.10.1) and Example 3.10.2. `D`, `E` are real normed spaces; maps on
-subsets and derivatives follow the encodings of `Literature/FangSantos.lean` (`HadamardDiff`,
+subsets and derivatives follow the encodings of `DirectionalDelta/Basic.lean` (`HadamardDiff`,
 `HadamardDirDiff`).
 
 ## Main declarations
@@ -35,7 +35,7 @@ subsets and derivatives follow the encodings of `Literature/FangSantos.lean` (`H
   with `t ↓ 0` is proved. The compact form is stated with an explicit `ε`–`δ` because the set of
   admissible `h` depends on `t`.
 * The counterexample behind Example 3.10.2 is the library's own (the book gives no proof): bumps
-  of height `s_n / 4` centred at `s_n g_n`, `s_n = 1/(n + 1)`, for a bounded sequence `g_n` with
+  of height `s_n / 4` centered at `s_n g_n`, `s_n = 1/(n + 1)`, for a bounded sequence `g_n` with
   pairwise distances at least `1` (Riesz's lemma), so that every compact set of directions meets
   only finitely many bumps. The book states the equivalence for maps between normed spaces; here
   the target is `ℝ` (any nontrivial `E` is reached by multiplying with a fixed nonzero vector),

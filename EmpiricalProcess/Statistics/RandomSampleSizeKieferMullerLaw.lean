@@ -21,9 +21,9 @@ hence also for `ν` independent of `ℤ`.
 ## Main results
 
 * `IsKieferMullerLaw P M K`: `K` is a tight Borel probability measure on `ℓ^∞([0, M] × 𝓕)`
-  whose finite-dimensional marginals are centred Gaussian with the Kiefer–Müller covariance
+  whose finite-dimensional marginals are centered Gaussian with the Kiefer–Müller covariance
   `(s ∧ t)(Pfg − PfPg)` (p. 317). Such a law is unique (`IsKieferMullerLaw.unique`, Lemma 1.5.3)
-  and its coordinate process is a centred Gaussian process with that covariance
+  and its coordinate process is a centered Gaussian process with that covariance
   (`IsKieferMullerLaw.isCenteredGaussianProcess`).
 * `isKieferMullerLaw_of_weakConv_seqEmpProcLInf`, `IsKieferMullerLaw.map_rescaleTimeLInf`,
   `isKieferMullerLaw_map_rescaleTimeLInf`: the limit `L ∘ R_M⁻¹` of `ℤₙ` on `[0, M] × 𝓕` in
@@ -116,7 +116,7 @@ variable {𝒳 : Type*} [MeasurableSpace 𝒳] {P : Measure 𝒳} {𝓕 : Set (�
 
 /-- **The law of the Kiefer–Müller process on `[0, M] × 𝓕`** (p. 317 and p. 488): `K` is a tight
 Borel probability measure on `ℓ^∞([0, M] × 𝓕)` whose finite-dimensional marginals are the
-centred Gaussian laws with covariance `kieferMullerCov P s t f g = (s ∧ t) P((f − Pf)(g − Pg))`.
+centered Gaussian laws with covariance `kieferMullerCov P s t f g = (s ∧ t) P((f − Pf)(g − Pg))`.
 This is the book's `(s ∧ t)(Pfg − PfPg)` when `P` is a probability measure and the members of
 `𝓕` are in `L₂(P)`; the predicate itself assumes neither, and the theorems that use it assume
 both (`[IsProbabilityMeasure P]` and `hf2 : ∀ f ∈ 𝓕, MemLp f 2 P`). By Lemma 1.5.3 there is at
@@ -142,8 +142,8 @@ theorem IsKieferMullerLaw.unique {M : ℝ} {K₁ K₂ : Measure (LInf (Set.Icc (
     (h₁.2.2 k c).trans (h₂.2.2 k c).symm
 
 /-- **The coordinate process of a Kiefer–Müller law is a Kiefer–Müller process** (p. 317): under
-`K`, `z ↦ z(s, f)` is a centred Gaussian process with covariance `(s ∧ t)(Pfg − PfPg)`. This is
-the predicate `IsKieferMullerProcess` of `EmpiricalProcess.Donsker.SequentialProblems` with the
+`K`, `z ↦ z(s, f)` is a centered Gaussian process with covariance `(s ∧ t)(Pfg − PfPg)`. This is
+the predicate `IsKieferMullerProcess` of `EmpiricalProcess.Donsker.KieferMuller` with the
 process indexed by `[0, M] × 𝓕` directly. -/
 theorem IsKieferMullerLaw.isCenteredGaussianProcess [IsProbabilityMeasure P]
     (hf2 : ∀ f ∈ 𝓕, MemLp f 2 P) {M : ℝ} {K : Measure (LInf (Set.Icc (0 : ℝ) M × 𝓕))}
@@ -445,7 +445,7 @@ theorem continuous_timeSliceLInf {M : ℝ} (v : Set.Icc (0 : ℝ) M) :
 p. 488, "`ν^{-1/2} ℤ(ν, ·)` is distributed as a Brownian bridge for every deterministic `ν`"):
 if `K` is the Kiefer–Müller law on `[0, M] × 𝓕` and `0 < v ≤ M`, then the image of `K` under
 `z ↦ v^{-1/2} z(v, ·)` is a tight Borel probability measure on `ℓ^∞(𝓕)` whose marginals are the
-centred Gaussian laws with covariance `Pfg − PfPg` (Brownian scaling,
+centered Gaussian laws with covariance `Pfg − PfPg` (Brownian scaling,
 `v^{-1} (v ∧ v) = 1`). -/
 theorem IsKieferMullerLaw.map_timeSliceLInf [IsProbabilityMeasure P]
     (hf2 : ∀ f ∈ 𝓕, MemLp f 2 P) {M : ℝ} {K : Measure (LInf (Set.Icc (0 : ℝ) M × 𝓕))}
@@ -546,7 +546,7 @@ theorem map_timeSliceLInf_eq_of_weakConv_empProcLInfOf [IsProbabilityMeasure P]
     {𝓖 : Set (𝒳 → ℝ)} (hsep : IsPointwiseSeparable P 𝓕 𝓖)
     {LG : Measure (LInf 𝓕)} [IsProbabilityMeasure LG]
     (hLG : WeakConv (fun _ : ℕ => μ) (fun n ω => empProcLInfOf P
-      (isPointwiseCentredBounded_of_envelope hGi hG) (fun i : Fin n => X i ω)) atTop LG)
+      (isPointwiseCenteredBounded_of_envelope hGi hG) (fun i : Fin n => X i ω)) atTop LG)
     {M : ℝ} {K : Measure (LInf (Set.Icc (0 : ℝ) M × 𝓕))} (hK : IsKieferMullerLaw P M K)
     (v : Set.Icc (0 : ℝ) M) (hv : 0 < (v : ℝ)) :
     K.map (timeSliceLInf v) = LG := by
@@ -668,7 +668,7 @@ the empirical process `𝔾ₙ` converges weakly to some law `LG`, and for the K
 on `[0, 3/2] × 𝓕` the law of `(1/2)^{-1/2} ℤ(1/2, ·)` is `LG`. -/
 example (Q : Measure ℝ) [IsProbabilityMeasure Q] :
     ∃ LG : Measure (LInf ratHalfLineClass), WeakConv (fun _ : ℕ => canonLaw Q)
-      (fun n ω => empProcLInfOf Q (isPointwiseCentredBounded_of_envelope
+      (fun n ω => empProcLInfOf Q (isPointwiseCenteredBounded_of_envelope
         ((memLp_const (1 : ℝ)).integrable one_le_two) ratHalfLineClass_le_one)
         (fun i : Fin n => canonSample i ω)) atTop LG ∧
       ∃ K : Measure (LInf (Set.Icc (0 : ℝ) (3 / 2) × ratHalfLineClass)),

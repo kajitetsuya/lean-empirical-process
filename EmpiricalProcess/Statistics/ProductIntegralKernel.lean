@@ -60,8 +60,8 @@ functions (`stepClosure_eq_regLInf`), so the identity extends.
 * The hypotheses `φ(A)(s) = 1`, `φ'_A(α)(s) = 0` of `prodIntDeriv_eq_prodIntKernelIbp` from
   `A`, `α` constant on `(−∞, s]` and right-continuous at `s`, the comparison with the book's
   display of Problem 3.10.8, and non-vacuity examples with all hypotheses verified, one with a
-  direction of unbounded variation: `Statistics/ProductIntegralKernelBook.lean`
-  (`prodIntDeriv_eq_prodIntKernelIbp_of_const`, `prodIntKernelBook_eq`). The example below uses
+  direction of unbounded variation: `Statistics/ProductIntegralKernelIterated.lean`
+  (`prodIntDeriv_eq_prodIntKernelIbp_of_const`, `prodIntKernelIter_eq`). The example below uses
   `α = arctan`, which is of bounded variation.
 -/
 
@@ -395,7 +395,7 @@ for every regulated `α` and `s ≤ t`, `φ'_A(α)(t) = ∫_{(s, t]} φ(A)(s, u)
 integral by parts (`prodIntKernelIbp`). The two hypotheses express the book's normalization at
 the lower end `0` of `D[0, b]`; they follow from `A` and `α` being constant on `(−∞, s]` and
 right-continuous at `s` (`prodIntDeriv_eq_prodIntKernelIbp_of_const` in
-`Statistics/ProductIntegralKernelBook.lean`). -/
+`Statistics/ProductIntegralKernelIterated.lean`). -/
 theorem prodIntDeriv_eq_prodIntKernelIbp (hA : BoundedVariationOn (⇑A) univ) {α : LInf ℝ}
     (hα : α ∈ regLInf) {s t : ℝ} (hst : s ≤ t) (hP : prodInt A s = 1)
     (hD : prodIntDeriv A α s = 0) :

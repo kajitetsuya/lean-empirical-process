@@ -28,7 +28,7 @@ This file treats the second case.
   `φₙ(δₙ) ≤ 4 √n δₙ²` for the modulus with the `L₂` radius `γₙ(δ)` of Theorem 2.14.17;
   (iii) with the book's displayed modulus, which has `δ²` in place of `γₙ(δ)²`, the rate
   equation fails by at least the factor `n^{(ϰ+1)v/2}`.
-* `rbf_rate_case_two_book_delta`: the book's printed `δₙ = n^{−α(ϰ+1)v}` violates the bias
+* `sq_lt_rpow_of_rbf_rate_case_two`: the book's printed `δₙ = n^{−α(ϰ+1)v}` violates the bias
   equation: `δₙ² < σₙ^{αd}` for `n > 1`.
 * `rbf_rate_case_two_nonvacuous`: the case `α = 2`, `ϰ = d = 1`, `n = 2`.
 
@@ -43,7 +43,7 @@ This file treats the second case.
 * The rate stated on p. 472 for this case, "`δₙ` equal to `n^{−α(ϰ+1)/(ϰ+1+αϰ+2α)}`", is
   `δₙ² = σₙ^{αd}`, the rate of the excess hinge risk; the rate for `δₙ` is its square root
   `n^{−α(ϰ+1)/(2(ϰ+1+αϰ+2α))}`. Read as a rate for `δₙ`, the printed value violates the bias
-  equation (`rbf_rate_case_two_book_delta`).
+  equation (`sq_lt_rpow_of_rbf_rate_case_two`).
 
 ## Not formalized
 
@@ -182,7 +182,7 @@ theorem rbf_rate_case_two {α kap d n v σ lam δ γ J : ℝ} (hα : 0 < α) (hk
 /-- **The rate printed on p. 472 is not a rate for `δₙ`** (Example 3.4.36, second case): with
 `v = 1/(ϰ + 1 + αϰ + 2α)` and `σₙ = n^{−(ϰ+1)v/d}`, the book's `δₙ = n^{−α(ϰ+1)v}` violates the
 bias equation `δₙ² ≥ σₙ^{αd}` for every `n > 1`. -/
-theorem rbf_rate_case_two_book_delta {α kap d n v σ δ : ℝ} (hα : 0 < α) (hk : 0 < kap)
+theorem sq_lt_rpow_of_rbf_rate_case_two {α kap d n v σ δ : ℝ} (hα : 0 < α) (hk : 0 < kap)
     (hd : 0 < d) (hn : 1 < n) (hv : v = 1 / (kap + 1 + α * kap + 2 * α))
     (hσ : σ = n ^ (-(kap + 1) * v / d)) (hδ : δ = n ^ (-α * (kap + 1) * v)) :
     δ ^ 2 < σ ^ (α * d) := by
@@ -197,11 +197,11 @@ theorem rbf_rate_case_two_book_delta {α kap d n v σ δ : ℝ} (hα : 0 < α) (
   have : 0 < α * (kap + 1) * v := by positivity
   linarith
 
-/-- **Non-vacuity of `rbf_rate_case_two_book_delta`**: `α = 2`, `ϰ = d = 1`, `n = 2`. -/
-theorem rbf_rate_case_two_book_delta_nonvacuous :
+/-- **Non-vacuity of `sq_lt_rpow_of_rbf_rate_case_two`**: `α = 2`, `ϰ = d = 1`, `n = 2`. -/
+theorem sq_lt_rpow_of_rbf_rate_case_two_nonvacuous :
     ((2 : ℝ) ^ (-2 * (1 + 1) * (1 / (1 + 1 + 2 * 1 + 2 * 2) : ℝ))) ^ 2 <
       ((2 : ℝ) ^ (-(1 + 1) * (1 / (1 + 1 + 2 * 1 + 2 * 2) : ℝ) / 1)) ^ ((2 : ℝ) * 1) :=
-  rbf_rate_case_two_book_delta two_pos one_pos one_pos one_lt_two rfl rfl rfl
+  sq_lt_rpow_of_rbf_rate_case_two two_pos one_pos one_pos one_lt_two rfl rfl rfl
 
 /-- **Non-vacuity of `rbf_rate_case_two`**: `α = 2`, `ϰ = d = 1` (so `α ≥ ϰ/2 + 1/2`) and
 `n = 2`; then `v = 1/8`. -/

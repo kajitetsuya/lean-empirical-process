@@ -25,7 +25,7 @@ step are `EmpiricalProcess.Donsker.LipschitzGaussian`).
   is the book's covering argument (`m = N(δ)` cells, `N(ε, ⋃ Aⱼ) ≤ m maxⱼ N(ε, Aⱼ)`), with no
   Gaussian structure.
 * `sudakovBound_gaussIncrSup`: the Sudakov-type bound for any Borel law `ν` on `ℓ^∞(T)` with
-  centred Gaussian marginals of covariance kernel `Γ`, `T` carrying the intrinsic semimetric
+  centered Gaussian marginals of covariance kernel `Γ`, `T` carrying the intrinsic semimetric
   and `∫ ‖z‖ dν < ∞`, with `Φ(S) = E sup_{s,t ∈ S} |𝔾ₛ − 𝔾ₜ|`; it reduces to the library's
   Sudakov minoration (`GaussianComparison.sudakov_minoration`) through the representation of
   `multivariateGaussian 0 S` by `√S ξ` (`lintegral_multivariateGaussian_eq`,
@@ -435,7 +435,7 @@ theorem exp_one_mul_sqrt_two_pi_le_seven : Real.exp 1 * √(2 * Real.pi) ≤ 7 :
 /-- **Sudakov's inequality for a Gaussian law on `ℓ^∞(T)`** (vdV&W (2023), Proposition A.2.6,
 p. 607, in the library's weaker form `GaussianComparison.sudakov_minoration`), in the form
 `SudakovBound` used for Lemma 2.10.17. Let `ν` be a Borel law on `ℓ^∞(T)` whose marginals are
-centred Gaussian with covariance kernel `Γ`, and let the pseudometric of `T` be dominated by
+centered Gaussian with covariance kernel `Γ`, and let the pseudometric of `T` be dominated by
 the intrinsic (standard-deviation) semimetric, `d(s, t)² ≤ Γ(s, s) − 2 Γ(s, t) + Γ(t, t)`. If
 `∫ ‖z‖ dν < ∞`, then for every `A ⊆ T`, `S ⊆ A` and finite `ε`-separated `F ⊆ S`,
 `ε √(log #F) ≤ (√2 / (1 − e⁻¹)) E sup_{s, t ∈ S} |𝔾ₛ − 𝔾ₜ| + √(log 16) ε`. The constants are the
@@ -566,7 +566,7 @@ theorem sudakovBound_gaussIncrSup {Γ : T → T → ℝ}
     _ ≤ _ := by linarith
 
 /-- **Lemma 2.10.17** (vdV&W (2023), p. 286, first assertion), for a Gaussian law on `ℓ^∞(T)`:
-let `ν` be a Borel probability measure on `ℓ^∞(T)` with centred Gaussian marginals of
+let `ν` be a Borel probability measure on `ℓ^∞(T)` with centered Gaussian marginals of
 covariance kernel `Γ` (positive semidefinite on finite families), let the pseudometric of `T`
 satisfy `d(s, t)² ≤ Γ(s, s) − 2 Γ(s, t) + Γ(t, t)` (with equality, the intrinsic semimetric:
 the book's `ρ_P` when `ν` is the `P`-Brownian bridge), and let almost all paths be uniformly

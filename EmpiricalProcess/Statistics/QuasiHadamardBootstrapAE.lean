@@ -85,14 +85,14 @@ library's weight model, not of BZ16's (f)). Under these, assertion (ii) follows 
 
 * Corollary 4.2 (ii) at the empirical distribution function, for Efron's bootstrap in `B_m(ℝ)`,
   is `QuasiHadamardDiff.empiricalCDF_bootstrap_of_ae` in
-  `Literature/DistortionBootstrapExchangeable.lean`: `hdist` and `hT` are verified with `T` the
+  `Distortion/BootstrapExchangeable.lean`: `hdist` and `hT` are verified with `T` the
   closed set of right-continuous members of `B_m(ℝ)`, which carries the limit and on which
   distances are suprema over rational points. BZ16 work in the càdlàg space `D_φ`, whose
   open-ball σ-field is the coordinate σ-field (their Lemma 4.1, p. 1189). The almost sure
-  bootstrap at `𝔽ₙ` with an almost sure conclusion is `Literature/DistortionBootstrapAS.lean`.
+  bootstrap at `𝔽ₙ` with an almost sure conclusion is `Distortion/BootstrapAS.lean`.
 * Bayesian and other exchangeable weights at the empirical distribution function (BZ16,
   Theorem 5.2 (b)), in `B_m(ℝ)`, in outer probability and almost surely, are in
-  `Literature/DistortionBootstrapExchangeable.lean`. In outer probability in `ℓ^∞(𝓕)`, the
+  `Distortion/BootstrapExchangeable.lean`. In outer probability in `ℓ^∞(𝓕)`, the
   Bayesian bootstrap (renormalized i.i.d. weights) is `tendsto_measure_dBL_bayesCondLaw`, with
   the delta method `QuasiHadamardDirDiff.conditionalDeltaMethod_bayes`
   (`Statistics/BayesianBootstrap.lean`).

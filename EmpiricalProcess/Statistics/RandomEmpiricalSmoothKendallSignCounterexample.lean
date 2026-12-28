@@ -6,7 +6,7 @@ import EmpiricalProcess.Statistics.RandomEmpiricalSmoothKendallSign
 import EmpiricalProcess.Weak.Marginals
 import Mathlib.Analysis.Normed.Operator.ContinuousLinearMap
 import Mathlib.Probability.Moments.Covariance
-import EmpiricalProcess.Literature.WeightedBrownianBridge
+import EmpiricalProcess.Distortion.WeightedBrownianBridge
 import EmpiricalProcess.Maximal.TailBoundsPowerV
 import EmpiricalProcess.Weak.UlamTight
 import EmpiricalProcess.Donsker.Unions
@@ -131,7 +131,7 @@ theorem unitEmbedCLM_apply (r : ℝ) : unitEmbedCLM r = unitEmbed r := rfl
 
 /-- The ORIGINAL singleton smooth Kendall process: its literal same-sample
 empirical-CDF average and ACTUAL population centering, vdV--Wellner (2023), p. 582. -/
-noncomputable def originalUnitProcess (n : ℕ) (ω : ℕ → ℝ) : LInf Unit :=
+noncomputable def unitProcess (n : ℕ) (ω : ℕ → ℝ) : LInf Unit :=
   ⟨fun t : Unit ↦ Real.sqrt n * ((n : ℝ)⁻¹ *
       ∑ i : Fin n, unitCriterion t (rowEmpCdf (fun j : Fin n ↦ ω j) (ω i)) -
         ∫ x, unitCriterion t (modelCdf x) ∂modelLaw),
@@ -141,61 +141,61 @@ noncomputable def originalUnitProcess (n : ℕ) (ω : ℕ → ℝ) : LInf Unit :
       exact le_rfl⟩⟩
 
 /-- Every coordinate is the literal ORIGINAL p. 582 finite-row statistic. -/
-theorem originalUnitProcess_apply (n : ℕ) (ω : ℕ → ℝ) (t : Unit) :
-    originalUnitProcess n ω t = Real.sqrt n * ((n : ℝ)⁻¹ *
+theorem unitProcess_apply (n : ℕ) (ω : ℕ → ℝ) (t : Unit) :
+    unitProcess n ω t = Real.sqrt n * ((n : ℝ)⁻¹ *
       ∑ i : Fin n, unitCriterion t (rowEmpCdf (fun j : Fin n ↦ ω j) (ω i)) -
         ∫ x, unitCriterion t (modelCdf x) ∂modelLaw) := rfl
 
 /-- Exact scalar/WHOLE-process bridge, not a scalar proxy assumption,
 for the singleton smooth Kendall statistic, vdV--Wellner (2023), p. 582. -/
-theorem originalUnitProcess_eq_embedCLM (n : ℕ) (ω : ℕ → ℝ) :
-    originalUnitProcess n ω = unitEmbedCLM (modelStatistic n ω) := by
+theorem unitProcess_eq_embedCLM (n : ℕ) (ω : ℕ → ℝ) :
+    unitProcess n ω = unitEmbedCLM (modelStatistic n ω) := by
   apply lp.ext
   funext t
   rfl
 
 /-- The ORIGINAL singleton process has literal zero-sample value zero,
 vdV--Wellner (2023), p. 582, without division by zero or an empty empirical probability. -/
-theorem originalUnitProcess_zero (ω : ℕ → ℝ) : originalUnitProcess 0 ω = 0 := by
-  rw [originalUnitProcess_eq_embedCLM, modelStatistic_zero]
+theorem unitProcess_zero (ω : ℕ → ℝ) : unitProcess 0 ω = 0 := by
+  rw [unitProcess_eq_embedCLM, modelStatistic_zero]
   exact unitEmbedCLM.map_zero
 
 /-- Exact RAW process norm bridge for the ORIGINAL singleton statistic,
 vdV--Wellner (2023), p. 582. -/
-theorem norm_originalUnitProcess (n : ℕ) (ω : ℕ → ℝ) :
-    ‖originalUnitProcess n ω‖ = |modelStatistic n ω| := by
-  rw [originalUnitProcess_eq_embedCLM, unitEmbedCLM_apply, norm_unitEmbed]
+theorem norm_unitProcess (n : ℕ) (ω : ℕ → ℝ) :
+    ‖unitProcess n ω‖ = |modelStatistic n ω| := by
+  rw [unitProcess_eq_embedCLM, unitEmbedCLM_apply, norm_unitEmbed]
 
 /-- Borel measurability of the actual singleton process, derived from its finite
 adaptive scalar statistic and continuous embedding. This does NOT assert Borel
 measurability of the full raw empirical-CDF Banach map in the p. 582 model. -/
-theorem measurable_originalUnitProcess (n : ℕ) : Measurable (originalUnitProcess n) := by
-  have h : originalUnitProcess n = fun ω : ℕ → ℝ ↦ unitEmbedCLM (modelStatistic n ω) :=
-    funext fun ω ↦ originalUnitProcess_eq_embedCLM n ω
+theorem measurable_unitProcess (n : ℕ) : Measurable (unitProcess n) := by
+  have h : unitProcess n = fun ω : ℕ → ℝ ↦ unitEmbedCLM (modelStatistic n ω) :=
+    funext fun ω ↦ unitProcess_eq_embedCLM n ω
   rw [h]
   exact unitEmbedCLM.continuous.measurable.comp (measurable_modelStatistic n)
 
 /-- The ONE common sample event gives the quantitative bound in the WHOLE
 singleton-process norm, vdV--Wellner (2023), p. 582. -/
-theorem ae_originalUnitProcess_norm_bound :
+theorem ae_norm_unitProcess_le :
     ∀ᵐ ω ∂canonLaw modelLaw, ∀ n : ℕ, 0 < n →
-      ‖originalUnitProcess n ω‖ ≤ (Real.sqrt n)⁻¹ := by
+      ‖unitProcess n ω‖ ≤ (Real.sqrt n)⁻¹ := by
   filter_upwards [ae_modelStatistic_bound] with ω hω
   intro n hn
-  rw [norm_originalUnitProcess]
+  rw [norm_unitProcess]
   exact hω n hn
 
 /-- The ACTUAL weak limit of the ORIGINAL singleton process is Dirac zero,
 derived by the proved continuous linear bridge from the rank/Riemann result.
 This concerns the full `ℓ∞(Unit)` process of vdV--Wellner (2023), p. 582. -/
-theorem weakConv_originalUnitProcess_dirac :
-    WeakConv (fun _ : ℕ ↦ canonLaw modelLaw) originalUnitProcess atTop
+theorem weakConv_unitProcess_dirac :
+    WeakConv (fun _ : ℕ ↦ canonLaw modelLaw) unitProcess atTop
       (Measure.dirac (0 : LInf Unit)) := by
   have h := weakConv_modelStatistic_dirac.map unitEmbedCLM.continuous
   have hm : (Measure.dirac (0 : ℝ)).map unitEmbedCLM = Measure.dirac (0 : LInf Unit) := by
     rw [Measure.map_dirac, unitEmbedCLM.map_zero]
   rw [hm] at h
-  simpa only [← originalUnitProcess_eq_embedCLM] using h
+  simpa only [← unitProcess_eq_embedCLM] using h
 
 /-- The variance-matched printed-MINUS law on the ACTUAL singleton process space,
 obtained from the SAME explicit scalar Gaussian by a proved linear embedding,
@@ -253,14 +253,14 @@ theorem covariance_unitWrongLaw (s t : Unit) :
 Gaussian law. Evaluation would give the already excluded scalar convergence.
 This process fact for vdV--Wellner (2023), p. 582, is not by itself a discharge
 of every smooth15/16 Banach/raw empirical-CDF model condition. -/
-theorem not_weakConv_originalUnitProcess_unitWrongLaw :
-    ¬WeakConv (fun _ : ℕ ↦ canonLaw modelLaw) originalUnitProcess atTop unitWrongLaw := by
+theorem not_weakConv_unitProcess_unitWrongLaw :
+    ¬WeakConv (fun _ : ℕ ↦ canonLaw modelLaw) unitProcess atTop unitWrongLaw := by
   intro h
   have hm := h.map (continuous_apply_linf ())
   rw [unitWrongLaw_map_eval] at hm
-  have he : (fun n ω ↦ originalUnitProcess n ω ()) = modelStatistic := by
+  have he : (fun n ω ↦ unitProcess n ω ()) = modelStatistic := by
     funext n ω
-    rw [originalUnitProcess_eq_embedCLM]
+    rw [unitProcess_eq_embedCLM]
     exact unitEmbed_apply (modelStatistic n ω) ()
   rw [he] at hm
   exact not_weakConv_modelStatistic_wrongLaw hm
@@ -838,31 +838,31 @@ theorem exists_modelJointClassLaw :
 
 /-- The original centered empirical-process coordinate, for actual p. 582 data.
 Derived ingredient for vdV--Wellner (2023), Section 3.13, pp. 576--577 and 582--583. -/
-noncomputable def modelCentredStatistic (f : ℝ → ℝ) (n : ℕ) (ω : ℕ → ℝ) : ℝ :=
+noncomputable def modelCenteredStatistic (f : ℝ → ℝ) (n : ℕ) (ω : ℕ → ℝ) : ℝ :=
   empProc modelLaw f (fun i : Fin n ↦ ω i)
 
 /-- Exact scalar CLT normal form, ALL n including zero, for p. 582 coordinates.
 Derived ingredient for vdV--Wellner (2023), Section 3.13, pp. 576--577 and 582--583. -/
-theorem modelCentredStatistic_eq_sum (f : ℝ → ℝ) (n : ℕ) (ω : ℕ → ℝ) :
-    modelCentredStatistic f n ω = (Real.sqrt n)⁻¹ *
+theorem modelCenteredStatistic_eq_sum (f : ℝ → ℝ) (n : ℕ) (ω : ℕ → ℝ) :
+    modelCenteredStatistic f n ω = (Real.sqrt n)⁻¹ *
       (∑ k ∈ Finset.range n, f (ω k) - n * ∫ x, f x ∂modelLaw) := by
-  unfold modelCentredStatistic empProc
+  unfold modelCenteredStatistic empProc
   rw [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
     nsmul_eq_mul, Fin.sum_univ_eq_sum_range (fun k : ℕ ↦ f (ω k)) n]
 
 /-- The centered MINUS empirical coordinate has the explicit variance-matched
 Gaussian limit on the SAME canonical data. It is not a given limit premise.
 Derived ingredient for vdV--Wellner (2023), Section 3.13, pp. 576--577 and 582--583. -/
-theorem weakConv_modelCentredMinus :
-    WeakConv (fun _ : ℕ ↦ canonLaw modelLaw) (modelCentredStatistic minusInfluence)
+theorem weakConv_modelCenteredMinus :
+    WeakConv (fun _ : ℕ ↦ canonLaw modelLaw) (modelCenteredStatistic minusInfluence)
       atTop wrongLaw := by
   have h := weakConv_inv_sqrt_mul_sum_sub_gaussianReal modelLaw
     continuous_minusInfluence.measurable memLp_minusInfluence
   have he : (fun (n : ℕ) (ω : ℕ → ℝ) ↦ (Real.sqrt n)⁻¹ *
       (∑ k ∈ Finset.range n, minusInfluence (ω k) -
-        n * ∫ x, minusInfluence x ∂modelLaw)) = modelCentredStatistic minusInfluence := by
+        n * ∫ x, minusInfluence x ∂modelLaw)) = modelCenteredStatistic minusInfluence := by
     funext n ω
-    exact (modelCentredStatistic_eq_sum minusInfluence n ω).symm
+    exact (modelCenteredStatistic_eq_sum minusInfluence n ω).symm
   rw [he] at h
   exact h
 
@@ -892,7 +892,7 @@ theorem exists_coupled_modelLaws :
   obtain ⟨ν, hν, htν, hGν, hweakν⟩ := exists_modelJointClassLaw
   let : IsProbabilityMeasure ν := hν
   have heMinus : (fun n ω ↦ modelJointEmpProc n ω modelJointMinusIndex) =
-      modelCentredStatistic minusInfluence := by
+      modelCenteredStatistic minusInfluence := by
     funext n ω
     rfl
   have hwMinus := hweakν.map (continuous_apply_linf modelJointMinusIndex)
@@ -902,7 +902,7 @@ theorem exists_coupled_modelLaws :
     (Measure.isProbabilityMeasure_map_iff
       (continuous_apply_linf modelJointMinusIndex).measurable.aemeasurable).2 hν
   have hMinus : ν.map (fun z : LInf modelJointClass ↦ z modelJointMinusIndex) = wrongLaw :=
-    WeakConv.unique hwMinus weakConv_modelCentredMinus
+    WeakConv.unique hwMinus weakConv_modelCenteredMinus
   have hUnit : ν.map (fun z : LInf modelJointClass ↦
       unitEmbedCLM (z modelJointMinusIndex)) = unitWrongLaw := by
     calc
@@ -937,12 +937,12 @@ theorem exists_coupled_modelLaws :
 /-- The ORIGINAL process is exactly the plug-in statistic of the ACTUAL admitted
 empirical and baseline profiles, not a surrogate raw process, p. 582.
 Derived ingredient for vdV--Wellner (2023), Section 3.13, pp. 576--577 and 582--583. -/
-theorem originalUnitProcess_model_identity (n : ℕ) (ω : ℕ → ℝ) (t : Unit) :
-    originalUnitProcess n ω t = Real.sqrt n * ((n : ℝ)⁻¹ *
+theorem unitProcess_eq_plugin (n : ℕ) (ω : ℕ → ℝ) (t : Unit) :
+    unitProcess n ω t = Real.sqrt n * ((n : ℝ)⁻¹ *
       ∑ i : Fin n, unitCriterion t
         (boundedMeasurableEval ℝ (modelEmpiricalProfile n ω) (ω i)) -
           modelPopulationUnit modelCdf t) := by
-  simp only [originalUnitProcess_apply, modelEmpiricalProfile_apply,
+  simp only [unitProcess_apply, modelEmpiricalProfile_apply,
     empiricalCDF_eq_rowEmpCdf, modelPopulationUnit, unitEmbedCLM_apply,
     unitEmbed_apply, modelPopulationFunctional, unitCriterion]
 
@@ -1067,10 +1067,10 @@ including n0. This is the signed finite-row bridge in the p. 582 smooth model.
 Derived ingredient for vdV--Wellner (2023), Section 3.13, pp. 576--577 and 582--583. -/
 theorem modelPopulationDerivative_normalized (n : ℕ) (ω : ℕ → ℝ) :
     modelPopulationDerivative (modelNormalizedProfile n ω) =
-      -modelCentredStatistic (fun x : ℝ ↦ Real.sin (modelCdf x)) n ω := by
+      -modelCenteredStatistic (fun x : ℝ ↦ Real.sin (modelCdf x)) n ω := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · rw [modelNormalizedProfile_zero, map_zero]
-    simp [modelCentredStatistic, empProc]
+    simp [modelCenteredStatistic, empProc]
   · let C : ℝ := Real.sin 1 - ∫ x, Real.cos (modelCdf x) ∂modelLaw
     have hψ : iicKernelIntegral modelDerivativeCoefficient =
         fun y : ℝ ↦ C - Real.sin (modelCdf y) :=
@@ -1095,7 +1095,7 @@ theorem modelPopulationDerivative_normalized (n : ℕ) (ω : ℕ → ℝ) :
     rw [modelPopulationDerivative_eq_volume, he, integral_const_mul,
       integral_mul_empiricalCDF_sub modelLaw measurable_modelDerivativeCoefficient
         abs_modelDerivativeCoefficient_le integrable_id_modelLaw hn ω, hsum, hmean]
-    unfold modelCentredStatistic empProc
+    unfold modelCenteredStatistic empProc
     rw [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
       nsmul_eq_mul]
     let r : ℝ := Real.sqrt n
@@ -1112,9 +1112,9 @@ theorem modelPopulationDerivative_normalized (n : ℕ) (ω : ℕ → ℝ) :
 /-- The globally clipped MINUS influence gives EXACTLY twice the centered sine
 coordinate for ALL n and rows; the centered constant cancels, p. 582.
 Derived ingredient for vdV--Wellner (2023), Section 3.13, pp. 576--577 and 582--583. -/
-theorem modelCentredMinus_eq_two_sin (n : ℕ) (ω : ℕ → ℝ) :
-    modelCentredStatistic minusInfluence n ω =
-      2 * modelCentredStatistic (fun x : ℝ ↦ Real.sin (modelCdf x)) n ω := by
+theorem modelCenteredMinus_eq_two_sin (n : ℕ) (ω : ℕ → ℝ) :
+    modelCenteredStatistic minusInfluence n ω =
+      2 * modelCenteredStatistic (fun x : ℝ ↦ Real.sin (modelCdf x)) n ω := by
   have he : minusInfluence = fun x : ℝ ↦ -Real.sin 1 +
       ∑ _j : Fin 1, (2 : ℝ) * Real.sin (modelCdf x) := by
     funext x
@@ -1124,7 +1124,7 @@ theorem modelCentredMinus_eq_two_sin (n : ℕ) (ω : ℕ → ℝ) :
   have h := empProc_const_add_sum (P := modelLaw) (k := 1) (-Real.sin 1)
     (fun _ : Fin 1 ↦ (2 : ℝ)) (g := fun _ : Fin 1 ↦ fun x : ℝ ↦ Real.sin (modelCdf x))
     (fun _ ↦ memLp_modelSine.integrable one_le_two) (fun i : Fin n ↦ ω i)
-  unfold modelCentredStatistic
+  unfold modelCenteredStatistic
   rw [he]
   simpa only [Fin.sum_univ_one] using h
 
@@ -1133,10 +1133,10 @@ coordinate on the SAME data: base sine MINUS the actual population derivative
 of the raw nuisance. This is an ALL-row identity, not an asymptotic premise.
 Derived ingredient for vdV--Wellner (2023), Section 3.13, pp. 576--577 and 582--583. -/
 theorem modelFinite_predictedMinus_identity (n : ℕ) (ω : ℕ → ℝ) :
-    modelCentredStatistic (fun x : ℝ ↦ Real.sin (modelCdf x)) n ω -
+    modelCenteredStatistic (fun x : ℝ ↦ Real.sin (modelCdf x)) n ω -
         modelPopulationDerivative (modelNormalizedProfile n ω) =
-      modelCentredStatistic minusInfluence n ω := by
-  rw [modelPopulationDerivative_normalized, modelCentredMinus_eq_two_sin]
+      modelCenteredStatistic minusInfluence n ω := by
+  rw [modelPopulationDerivative_normalized, modelCenteredMinus_eq_two_sin]
   ring
 
 /-- A genuine Hahn--Banach extension of the ACTUAL real population CLM to the
@@ -1186,9 +1186,9 @@ theorem modelPredictedMinus_finite (n : ℕ) (ω : ℕ → ℝ) :
       modelJointEmpProc n ω modelJointMinusIndex := by
   unfold modelPredictedMinus
   rw [modelJointEmpProc_CDF_projection, modelPopulationExtension_apply]
-  change modelCentredStatistic (fun x : ℝ ↦ Real.sin (modelCdf x)) n ω -
+  change modelCenteredStatistic (fun x : ℝ ↦ Real.sin (modelCdf x)) n ω -
     modelPopulationDerivative (modelNormalizedProfile n ω) =
-      modelCentredStatistic minusInfluence n ω
+      modelCenteredStatistic minusInfluence n ω
   exact modelFinite_predictedMinus_identity n ω
 
 /-- The actual PLUS joint functional vanishes at EVERY finite row, pp. 582--583.
@@ -1197,7 +1197,7 @@ theorem modelPredictedPlus_finite (n : ℕ) (ω : ℕ → ℝ) :
     modelPredictedPlus (modelJointEmpProc n ω) = 0 := by
   unfold modelPredictedPlus
   rw [modelJointEmpProc_CDF_projection, modelPopulationExtension_apply]
-  change modelCentredStatistic (fun x : ℝ ↦ Real.sin (modelCdf x)) n ω +
+  change modelCenteredStatistic (fun x : ℝ ↦ Real.sin (modelCdf x)) n ω +
     modelPopulationDerivative (modelNormalizedProfile n ω) = 0
   rw [modelPopulationDerivative_normalized]
   ring
@@ -1382,14 +1382,14 @@ theorem uniformSine_smoothKendall_counterexample :
     (∀ n ω x, boundedMeasurableEval ℝ (modelNormalizedProfile n ω) x =
       Real.sqrt n * (rowEmpCdf (fun i : Fin n ↦ ω i) x - modelCdf x)) ∧
     (∀ ω, modelNormalizedProfile 0 ω = 0) ∧
-    (∀ n ω t, originalUnitProcess n ω t = Real.sqrt n * ((n : ℝ)⁻¹ *
+    (∀ n ω t, unitProcess n ω t = Real.sqrt n * ((n : ℝ)⁻¹ *
       ∑ i : Fin n, unitCriterion t
         (boundedMeasurableEval ℝ (modelEmpiricalProfile n ω) (ω i)) -
           modelPopulationUnit modelCdf t)) ∧
-    (∀ ω, originalUnitProcess 0 ω = 0) ∧
-    (∀ n ω, modelCentredStatistic (fun x : ℝ ↦ Real.sin (modelCdf x)) n ω -
+    (∀ ω, unitProcess 0 ω = 0) ∧
+    (∀ n ω, modelCenteredStatistic (fun x : ℝ ↦ Real.sin (modelCdf x)) n ω -
       modelPopulationDerivative (modelNormalizedProfile n ω) =
-        modelCentredStatistic minusInfluence n ω) ∧
+        modelCenteredStatistic minusInfluence n ω) ∧
     MemLp minusInfluence 2 modelLaw ∧ 0 < Var[minusInfluence; modelLaw] ∧
     Var[plusInfluence; modelLaw] = 0 ∧
     IsProbabilityMeasure unitWrongLaw ∧ IsGaussian unitWrongLaw ∧
@@ -1397,9 +1397,9 @@ theorem uniformSine_smoothKendall_counterexample :
     (∀ s t : Unit,
       cov[fun z : LInf Unit ↦ z s, fun z : LInf Unit ↦ z t; unitWrongLaw] =
         Var[minusInfluence; modelLaw]) ∧
-    WeakConv (fun _ : ℕ ↦ canonLaw modelLaw) originalUnitProcess atTop
+    WeakConv (fun _ : ℕ ↦ canonLaw modelLaw) unitProcess atTop
       (Measure.dirac (0 : LInf Unit)) ∧
-    (¬WeakConv (fun _ : ℕ ↦ canonLaw modelLaw) originalUnitProcess atTop unitWrongLaw) ∧
+    (¬WeakConv (fun _ : ℕ ↦ canonLaw modelLaw) unitProcess atTop unitWrongLaw) ∧
     ∃ ν : Measure (LInf modelJointClass), IsProbabilityMeasure ν ∧
       (∃ H : Set (LInf modelJointClass), IsSigmaCompact H ∧ MeasurableSet H ∧
         TopologicalSpace.IsSeparable H ∧ ν Hᶜ = 0 ∧ ν H = 1) ∧
@@ -1428,11 +1428,11 @@ theorem uniformSine_smoothKendall_counterexample :
     uniformSine_model_conditions
   exact ⟨hPm, hAdm, hSmooth, hEntropy, hBase, hEmp, hPerturb, hDiff, hDon,
     modelNormalizedProfile_apply, modelNormalizedProfile_zero,
-    originalUnitProcess_model_identity, originalUnitProcess_zero,
+    unitProcess_eq_plugin, unitProcess_zero,
     modelFinite_predictedMinus_identity,
     memLp_minusInfluence, variance_minusInfluence_pos, variance_plusInfluence_zero,
     inferInstance, inferInstance, integral_unitWrongLaw_eval, covariance_unitWrongLaw,
-    weakConv_originalUnitProcess_dirac, not_weakConv_originalUnitProcess_unitWrongLaw,
+    weakConv_unitProcess_dirac, not_weakConv_unitProcess_unitWrongLaw,
     exists_exact_modelPrediction⟩
 
 end EmpiricalProcess.RandomEmpirical.SmoothKendallSign

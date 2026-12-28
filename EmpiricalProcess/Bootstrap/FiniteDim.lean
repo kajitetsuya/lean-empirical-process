@@ -14,8 +14,8 @@ import Mathlib.Probability.StrongLaw
 
 Let `Y₀, Y₁, …` be i.i.d. random vectors in `ℝᵏ` with `E‖Y₀‖² < ∞`. Given the first `n`
 observations, Efron's bootstrap draws `n` indices `I₀, …, I_{n-1}` independently and uniformly from
-`{0, …, n-1}` and forms the centred, normalized resampled mean `n^{-1/2} ∑_{j<n} (Y_{I j} − Ȳₙ)`.
-Its conditional law converges weakly, for almost every realization of the data, to the centred
+`{0, …, n-1}` and forms the centered, normalized resampled mean `n^{-1/2} ∑_{j<n} (Y_{I j} − Ȳₙ)`.
+Its conditional law converges weakly, for almost every realization of the data, to the centered
 Gaussian law with the covariance matrix of `Y₀` (Bickel and Freedman 1981, Ann. Statist. 9,
 1196–1217; Singh 1981). In van der Vaart and Wellner (2023) this is the finite-dimensional part of
 the almost sure bootstrap central limit theorem, Theorem 3.7.2, p. 494 (the case of a finite class
@@ -171,14 +171,14 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 /-- The sample mean `ȳₙ = n⁻¹ ∑_{i<n} yᵢ`. -/
 noncomputable def sampleMean (y : ℕ → E) (n : ℕ) : E := (n : ℝ)⁻¹ • ∑ i ∈ Finset.range n, y i
 
-/-- The centred, normalized bootstrap mean `n^{-1/2} ∑_{j<n} (y_{I j} − ȳₙ)` for the index vector
+/-- The centered, normalized bootstrap mean `n^{-1/2} ∑_{j<n} (y_{I j} − ȳₙ)` for the index vector
 `I : Fin n → Fin n` of a resample. -/
 noncomputable def bootMean (y : ℕ → E) (n : ℕ) (I : Fin n → Fin n) : E :=
   (√(n : ℝ))⁻¹ • ∑ j, (y (I j) - sampleMean y n)
 
 variable [MeasurableSpace E]
 
-/-- **Efron's bootstrap law** of the centred, normalized resampled mean: the law of
+/-- **Efron's bootstrap law** of the centered, normalized resampled mean: the law of
 `bootMean y n I` for `I` uniform on `Fin n → Fin n`, i.e. for `n` independent draws from the
 empirical distribution of `y₀, …, y_{n-1}`. -/
 noncomputable def bootMeanLaw (y : ℕ → E) (n : ℕ) : Measure E := unifLaw (bootMean y n)
@@ -383,7 +383,7 @@ theorem dotProduct_covMatrix_mulVec [IsProbabilityMeasure μ] {X : Ω → Euclid
 Freedman 1981, Ann. Statist. 9, 1196–1217). Let `Y₀, Y₁, …` be i.i.d. random vectors in `ℝᵏ` with
 `E‖Y₀‖² < ∞`. Then for almost every `ω`, the bootstrap law of
 `n^{-1/2} ∑_{j<n} (Y_{I j}(ω) − Ȳₙ(ω))`, with `I` uniform on `Fin n → Fin n`, converges weakly to
-the centred Gaussian law `N(0, S)`, `S j l = cov[Y₀ j, Y₀ l]`.
+the centered Gaussian law `N(0, S)`, `S j l = cov[Y₀ j, Y₀ l]`.
 
 This is the finite-dimensional case of van der Vaart and Wellner (2023), Theorem 3.7.2, p. 494,
 (i) ⇒ (iii), for the finite class of coordinate maps (any finite class `{f₁, …, f_k}` reduces to it

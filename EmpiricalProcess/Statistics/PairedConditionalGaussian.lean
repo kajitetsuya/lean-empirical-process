@@ -2,7 +2,7 @@
 Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
-import EmpiricalProcess.Statistics.LiteralGaussianComparison
+import EmpiricalProcess.Statistics.GaussianComparisonAbsSup
 import EmpiricalProcess.Statistics.PairedGaussianCovariance
 
 /-!
@@ -126,6 +126,6 @@ theorem lintegral_paired_gaussian_le_centered
     · obtain ⟨h, he⟩ := p.2
       exact le_iSup_of_le h (by rw [← he])
     · exact le_iSup_of_le (⟨(a h, b h), ⟨h, rfl⟩⟩ : S) le_rfl
-  simpa only [hsup, hsup'] using lintegral_literal_gaussian_absSup_le hz hsneg hi
+  simpa only [hsup, hsup'] using lintegral_iSup_abs_gaussian_le hz hsneg hi
 
 end EmpiricalProcess

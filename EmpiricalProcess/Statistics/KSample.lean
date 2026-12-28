@@ -3,7 +3,7 @@ Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
 import EmpiricalProcess.Statistics.TwoSample
-import EmpiricalProcess.Weak.BallHilbertMore
+import EmpiricalProcess.Weak.BallHilbertCriteria
 import Mathlib.MeasureTheory.Measure.FiniteMeasurePi
 import Mathlib.MeasureTheory.Measure.DiracProba
 
@@ -25,7 +25,7 @@ pooled sample.
 * `weakConv_kSampleProc`, `IsDonskerL2.weakConv_kSampleProc`: **Problem 3.8.2**. Under the null
   hypothesis `P₁ = ⋯ = P_{k+1} = P`, if every `nⱼ → ∞`, then `K` converges weakly in `ℓ^∞(𝓕)` to a
   tight Borel law whose finite-dimensional marginals are those of `∑_{j=1}^{k} 𝔾ⱼ²` for i.i.d.
-  centred Gaussian vectors with the covariance of the `P`-Brownian bridge; hence `‖K‖_𝓕`
+  centered Gaussian vectors with the covariance of the `P`-Brownian bridge; hence `‖K‖_𝓕`
   converges weakly to the image law. **No condition on the ratios `nⱼ/N` is needed**: along any
   ultrafilter the weights converge to a unit vector `u`, and the limit `‖𝔾‖² − (u·𝔾)²` has the
   same law for every unit `u`, by rotation invariance of i.i.d. Gaussian vectors
@@ -59,7 +59,7 @@ pooled sample.
   joint law of independent copies of a tight law on the non-separable space `ℓ^∞(𝓕)` is not
   constructed.
 * Donsker hypotheses: `weakConv_kSampleProc` and `weakConv_kSamplePairProc` assume only that
-  `𝔾ₙ` converges weakly to a tight law with centred Gaussian marginals; the `IsDonskerL2`
+  `𝔾ₙ` converges weakly to a tight law with centered Gaussian marginals; the `IsDonskerL2`
   versions take the library's `L₂` Donsker predicate with an integrable envelope (the book:
   `𝓕` is `P`-Donsker and `‖P‖_𝓕 < ∞`). The members of `𝓕` are assumed measurable.
 * With `N = 0` or `nⱼ = 0` the formulas use Lean's conventions `0⁻¹ = 0`, `√0 = 0`.
@@ -467,7 +467,7 @@ theorem sum_sq_kSampleWeight {k : ℕ} {n : Fin k → ℕ} (hN : 0 < ∑ l, (n l
 /-- The empirical processes `𝔾ⱼ = √nⱼ (ℙ_{j,nⱼ} − Pⱼ)` of the `k` samples on `(𝒳^∞)^k`,
 the `j`th sample being the first `nⱼ` coordinates of `ωⱼ`. -/
 noncomputable def kSampleEmpProc {k : ℕ} {P : Fin k → Measure 𝒳}
-    (hB : ∀ j, IsPointwiseCentredBounded (P j) 𝓕) (n : Fin k → ℕ) (ω : Fin k → ℕ → 𝒳)
+    (hB : ∀ j, IsPointwiseCenteredBounded (P j) 𝓕) (n : Fin k → ℕ) (ω : Fin k → ℕ → 𝒳)
     (j : Fin k) : LInf 𝓕 :=
   empProcLInfOf (P j) (hB j) (fun t : Fin (n j) => canonSample t (ω j))
 
@@ -495,13 +495,13 @@ theorem coordVec_kSampleChiSqMap {k : ℕ} {T : Type*} (u : Fin k → ℝ) (g : 
 /-- **The `k`-sample process** of Problem 3.8.2 (p. 512) under a common law `P`:
 `K = ∑ⱼ (𝔾ⱼ − uⱼ ∑ₗ uₗ 𝔾ₗ)²` with `uⱼ = √(nⱼ/N)`, which equals
 `∑ⱼ nⱼ (ℙ_{j,nⱼ} − ℍ_N)²` (`kSampleProc_apply`). -/
-noncomputable def kSampleProc {k : ℕ} {P : Measure 𝒳} (hB : IsPointwiseCentredBounded P 𝓕)
+noncomputable def kSampleProc {k : ℕ} {P : Measure 𝒳} (hB : IsPointwiseCenteredBounded P 𝓕)
     (n : Fin k → ℕ) (ω : Fin k → ℕ → 𝒳) : LInf 𝓕 :=
   kSampleChiSqMap (kSampleWeight n) (kSampleEmpProc (fun _ => hB) n ω)
 
 /-- `𝔾ⱼ f = √nⱼ (ℙ_{j,nⱼ} f − Pⱼ f)`. -/
 theorem kSampleEmpProc_apply_eq {k : ℕ} {P : Fin k → Measure 𝒳}
-    (hB : ∀ j, IsPointwiseCentredBounded (P j) 𝓕) (n : Fin k → ℕ) (ω : Fin k → ℕ → 𝒳)
+    (hB : ∀ j, IsPointwiseCenteredBounded (P j) 𝓕) (n : Fin k → ℕ) (ω : Fin k → ℕ → 𝒳)
     (j : Fin k) (f : 𝓕) :
     kSampleEmpProc hB n ω j f = Real.sqrt (n j) *
       ((n j : ℝ)⁻¹ * ∑ t : Fin (n j), (f : 𝒳 → ℝ) (ω j t) - ∫ z, (f : 𝒳 → ℝ) z ∂P j) := by
@@ -520,7 +520,7 @@ theorem natCast_mul_inv_mul_sum_fin {m : ℕ} (a : Fin m → ℝ) :
 
 /-- **The `k`-sample statistic in the book's form** (Problem 3.8.2, p. 512):
 `K(f) = ∑ⱼ nⱼ (ℙ_{j,nⱼ} f − ℍ_N f)²` with `ℍ_N` the pooled empirical measure. -/
-theorem kSampleProc_apply {k : ℕ} {P : Measure 𝒳} (hB : IsPointwiseCentredBounded P 𝓕)
+theorem kSampleProc_apply {k : ℕ} {P : Measure 𝒳} (hB : IsPointwiseCenteredBounded P 𝓕)
     (n : Fin k → ℕ) (ω : Fin k → ℕ → 𝒳) (f : 𝓕) :
     kSampleProc hB n ω f = ∑ j, (n j : ℝ) *
       ((n j : ℝ)⁻¹ * ∑ t : Fin (n j), (f : 𝒳 → ℝ) (ω j t) -
@@ -568,14 +568,14 @@ theorem kSampleProc_apply {k : ℕ} {P : Measure 𝒳} (hB : IsPointwiseCentredB
 
 /-- **Problem 3.8.2** (p. 512), general form. Let `𝓕` be a nonempty class of measurable
 functions with pointwise finiteness under `P`, such that `𝔾ₙ` converges weakly in `ℓ^∞(𝓕)` to a
-tight law `νP` whose marginals are centred Gaussian, `N(0, S c)`. Let `k + 1` independent samples
+tight law `νP` whose marginals are centered Gaussian, `N(0, S c)`. Let `k + 1` independent samples
 from `P` have sizes `nⱼ → ∞` along any filter, with no condition on the ratios `nⱼ/N`. Then
 `K = ∑ⱼ nⱼ (ℙ_{j,nⱼ} − ℍ_N)²` converges weakly in `ℓ^∞(𝓕)` to a tight law `ν` whose marginal at
 `(f₁, …, f_d)` is the law of `∑_{j<k} Zⱼ²` (squares coordinatewise) for i.i.d.
 `Zⱼ ∼ N(0, S c)`: the marginals of `∑_{j=1}^{k} 𝔾ⱼ²` for i.i.d. copies `𝔾ⱼ` of the limit. Hence
 `‖K‖_𝓕 ⇝ ‖·‖ ∘ ν`. -/
 theorem weakConv_kSampleProc [Nonempty 𝓕] {P : Measure 𝒳} [IsProbabilityMeasure P]
-    (hFm : ∀ f ∈ 𝓕, Measurable f) (hB : IsPointwiseCentredBounded P 𝓕)
+    (hFm : ∀ f ∈ 𝓕, Measurable f) (hB : IsPointwiseCenteredBounded P 𝓕)
     {νP : Measure (LInf 𝓕)} [IsProbabilityMeasure νP]
     (htP : ∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf 𝓕), IsCompact K ∧ ENNReal.ofReal (1 - ε) ≤ νP K)
     (hwP : WeakConv (fun _ : ℕ => canonLaw P)
@@ -667,7 +667,7 @@ with an integrable envelope, the limit marginals are those of `∑_{j<k} Zⱼ²`
 bridges. -/
 theorem IsDonskerL2.weakConv_kSampleProc [Nonempty 𝓕] {P : Measure 𝒳} [IsProbabilityMeasure P]
     (hP : IsDonskerL2 P 𝓕) (hFm : ∀ f ∈ 𝓕, Measurable f) {G : 𝒳 → ℝ} (hGi : Integrable G P)
-    (hGb : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) (hB : IsPointwiseCentredBounded P 𝓕) {k : ℕ}
+    (hGb : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) (hB : IsPointwiseCenteredBounded P 𝓕) {k : ℕ}
     {ι : Type*} {l : Filter ι} [l.NeBot] {n : ι → Fin (k + 1) → ℕ}
     (hn : ∀ j, Tendsto (fun i => n i j) l atTop) :
     ∃ ν : Measure (LInf 𝓕), IsProbabilityMeasure ν ∧
@@ -745,12 +745,12 @@ theorem coordVec_kSamplePairMap {k d : ℕ} {T : Type*} (u : Fin k → ℝ) (g :
 /-- **The pairwise array of Problem 3.8.3** (p. 512):
 `(i, j, f) ↦ √(nᵢnⱼ/N) (ℙ_{i,nᵢ} f − ℙ_{j,nⱼ} f)` (`kSamplePairProc_apply`), under a common law
 `P`. -/
-noncomputable def kSamplePairProc {k : ℕ} {P : Measure 𝒳} (hB : IsPointwiseCentredBounded P 𝓕)
+noncomputable def kSamplePairProc {k : ℕ} {P : Measure 𝒳} (hB : IsPointwiseCenteredBounded P 𝓕)
     (n : Fin k → ℕ) (ω : Fin k → ℕ → 𝒳) : LInf (Fin k × Fin k × 𝓕) :=
   kSamplePairMap (kSampleWeight n) (kSampleEmpProc (fun _ => hB) n ω)
 
 /-- The pairwise array in the book's form. -/
-theorem kSamplePairProc_apply {k : ℕ} {P : Measure 𝒳} (hB : IsPointwiseCentredBounded P 𝓕)
+theorem kSamplePairProc_apply {k : ℕ} {P : Measure 𝒳} (hB : IsPointwiseCenteredBounded P 𝓕)
     (n : Fin k → ℕ) (ω : Fin k → ℕ → 𝒳) (i j : Fin k) (f : 𝓕) :
     kSamplePairProc hB n ω (i, j, f) = Real.sqrt (n i * n j / ∑ l, (n l : ℝ)) *
       ((n i : ℝ)⁻¹ * ∑ t : Fin (n i), (f : 𝒳 → ℝ) (ω i t) -
@@ -783,7 +783,7 @@ theorem continuous_kSamplePairSumNorm {k : ℕ} {T : Type*} :
 
 private theorem weakConv_kSamplePairProc_coords {k : ℕ} [NeZero k] [Nonempty 𝓕] {P : Measure 𝒳}
     [IsProbabilityMeasure P]
-    (hFm : ∀ f ∈ 𝓕, Measurable f) (hB : IsPointwiseCentredBounded P 𝓕)
+    (hFm : ∀ f ∈ 𝓕, Measurable f) (hB : IsPointwiseCenteredBounded P 𝓕)
     {νP : Measure (LInf 𝓕)} [IsProbabilityMeasure νP]
     (htP : ∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf 𝓕), IsCompact K ∧ ENNReal.ofReal (1 - ε) ≤ νP K)
     (hwP : WeakConv (fun _ : ℕ => canonLaw P)
@@ -826,7 +826,7 @@ private theorem weakConv_kSamplePairProc_coords {k : ℕ} [NeZero k] [Nonempty �
 
 private theorem tight_kSamplePairProc {k : ℕ} [NeZero k] [Nonempty 𝓕] {P : Measure 𝒳}
     [IsProbabilityMeasure P]
-    (hB : IsPointwiseCentredBounded P 𝓕)
+    (hB : IsPointwiseCenteredBounded P 𝓕)
     {νP : Measure (LInf 𝓕)} [IsProbabilityMeasure νP]
     (htP : ∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf 𝓕), IsCompact K ∧ ENNReal.ofReal (1 - ε) ≤ νP K)
     (hwP : WeakConv (fun _ : ℕ => canonLaw P)
@@ -872,7 +872,7 @@ tests based on the two statistics and states no limit; this null limit is the fo
 reading of it, and the ratio condition `nⱼ/N → rⱼ` is an added hypothesis. -/
 theorem weakConv_kSamplePairProc {k : ℕ} [NeZero k] [Nonempty 𝓕] {P : Measure 𝒳}
     [IsProbabilityMeasure P]
-    (hFm : ∀ f ∈ 𝓕, Measurable f) (hB : IsPointwiseCentredBounded P 𝓕)
+    (hFm : ∀ f ∈ 𝓕, Measurable f) (hB : IsPointwiseCenteredBounded P 𝓕)
     {νP : Measure (LInf 𝓕)} [IsProbabilityMeasure νP]
     (htP : ∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf 𝓕), IsCompact K ∧ ENNReal.ofReal (1 - ε) ≤ νP K)
     (hwP : WeakConv (fun _ : ℕ => canonLaw P)
@@ -906,7 +906,7 @@ theorem weakConv_kSamplePairProc {k : ℕ} [NeZero k] [Nonempty 𝓕] {P : Measu
 theorem IsDonskerL2.weakConv_kSamplePairProc {k : ℕ} [NeZero k] [Nonempty 𝓕] {P : Measure 𝒳}
     [IsProbabilityMeasure P] (hP : IsDonskerL2 P 𝓕) (hFm : ∀ f ∈ 𝓕, Measurable f)
     {G : 𝒳 → ℝ} (hGi : Integrable G P) (hGb : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z)
-    (hB : IsPointwiseCentredBounded P 𝓕) {ι : Type*} {l : Filter ι} [l.NeBot]
+    (hB : IsPointwiseCenteredBounded P 𝓕) {ι : Type*} {l : Filter ι} [l.NeBot]
     {n : ι → Fin k → ℕ} (hn : ∀ j, Tendsto (fun i => n i j) l atTop) {r : Fin k → ℝ}
     (hr : ∀ j, Tendsto (fun i => (n i j : ℝ) / ∑ m, (n i m : ℝ)) l (𝓝 (r j))) :
     ∃ ν : Measure (LInf (Fin k × Fin k × 𝓕)), IsProbabilityMeasure ν ∧
@@ -940,14 +940,14 @@ theorem weakConv_kSampleProc_monotoneUnitClass (P : Measure ℝ) [IsProbabilityM
       (∀ ε : ℝ, 0 < ε →
         ∃ K : Set (LInf monotoneUnitClass), IsCompact K ∧ ENNReal.ofReal (1 - ε) ≤ ν K) ∧
       WeakConv (fun _ : ℕ => Measure.pi fun _ : Fin 3 => canonLaw P)
-        (fun i ω => kSampleProc (isPointwiseCentredBounded_monotoneUnitClass P)
+        (fun i ω => kSampleProc (isPointwiseCenteredBounded_monotoneUnitClass P)
           ![i + 1, 2 * i + 1, if Even i then i + 1 else (i + 1) ^ 2] ω) atTop ν ∧
       (∀ d (c : Fin d → monotoneUnitClass), ν.map (coordVec c) =
         (Measure.pi fun _ : Fin 2 => multivariateGaussian 0
           (empiricalCovMatrix (canonLaw P) canonSample fun a => (c a : ℝ → ℝ))).map
           kSampleSqSum) ∧
       WeakConv (fun _ : ℕ => Measure.pi fun _ : Fin 3 => canonLaw P)
-        (fun i ω => ‖kSampleProc (isPointwiseCentredBounded_monotoneUnitClass P)
+        (fun i ω => ‖kSampleProc (isPointwiseCenteredBounded_monotoneUnitClass P)
           ![i + 1, 2 * i + 1, if Even i then i + 1 else (i + 1) ^ 2] ω‖) atTop
         (ν.map (‖·‖)) := by
   have hmeas : ∀ f ∈ monotoneUnitClass, Measurable f := fun _ hf =>
@@ -973,7 +973,7 @@ theorem weakConv_kSamplePairProc_monotoneUnitClass (P : Measure ℝ) [IsProbabil
       (∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf (Fin 3 × Fin 3 × monotoneUnitClass)),
         IsCompact K ∧ ENNReal.ofReal (1 - ε) ≤ ν K) ∧
       WeakConv (fun _ : ℕ => Measure.pi fun _ : Fin 3 => canonLaw P)
-        (fun i ω => kSamplePairProc (isPointwiseCentredBounded_monotoneUnitClass P)
+        (fun i ω => kSamplePairProc (isPointwiseCenteredBounded_monotoneUnitClass P)
           (fun j => ((j : ℕ) + 1) * (i + 1)) ω) atTop ν ∧
       (∀ d (c : Fin d → Fin 3 × Fin 3 × monotoneUnitClass), ν.map (coordVec c) =
         (Measure.pi fun _ : Fin 3 => multivariateGaussian 0
@@ -982,10 +982,10 @@ theorem weakConv_kSamplePairProc_monotoneUnitClass (P : Measure ℝ) [IsProbabil
             (fun a => (c a).2.1))) ∧
       WeakConv (fun _ : ℕ => Measure.pi fun _ : Fin 3 => canonLaw P)
         (fun i ω => kSamplePairSumNorm (kSamplePairProc
-          (isPointwiseCentredBounded_monotoneUnitClass P)
+          (isPointwiseCenteredBounded_monotoneUnitClass P)
           (fun j => ((j : ℕ) + 1) * (i + 1)) ω)) atTop (ν.map kSamplePairSumNorm) ∧
       WeakConv (fun _ : ℕ => Measure.pi fun _ : Fin 3 => canonLaw P)
-        (fun i ω => ‖kSamplePairProc (isPointwiseCentredBounded_monotoneUnitClass P)
+        (fun i ω => ‖kSamplePairProc (isPointwiseCenteredBounded_monotoneUnitClass P)
           (fun j => ((j : ℕ) + 1) * (i + 1)) ω‖) atTop (ν.map (‖·‖)) := by
   have hmeas : ∀ f ∈ monotoneUnitClass, Measurable f := fun _ hf =>
     measurable_of_mem_monotoneUnitClass hf

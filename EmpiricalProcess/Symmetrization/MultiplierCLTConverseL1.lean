@@ -24,17 +24,17 @@ envelope in `L₁(P)` in place of `L₂(P)`.
   (Lemma 2.3.11, p. 178, through Lemma 2.3.9 and Proposition A.2.3, and desymmetrization).
 * `memLp_two_of_memLp_two_prod_mul`: `t h(x) ∈ L₂(Q ⊗ P)` with `Q` not concentrated at `0`
   forces `h ∈ L₂(P)`.
-* `isDonskerL2_of_weakConv_multProcCentredLInf_of_integrable`: **Theorem 2.9.2, multiplier CLT
+* `isDonskerL2_of_weakConv_multProcCenteredLInf_of_integrable`: **Theorem 2.9.2, multiplier CLT
   ⇒ Donsker**, with an integrable envelope;
-  `isDonsker_of_weakConv_multProcCentredLInf_of_integrable`: the same for the book's predicate
+  `isDonsker_of_weakConv_multProcCenteredLInf_of_integrable`: the same for the book's predicate
   `IsDonsker`.
 * `eLpNorm_id_two_ne_zero_of_lintegral_enorm_ne_zero`: `E|ξ| > 0` forces `‖ξ‖₂ ≠ 0`.
 * Non-vacuity: `isDonskerL2_ratHalfLineClass_of_multiplier`.
 
-## Where the `L₂(P)` envelope of `isDonskerL2_of_weakConv_multProcCentredLInf` was used
+## Where the `L₂(P)` envelope of `isDonskerL2_of_weakConv_multProcCenteredLInf` was used
 
 1. Square-integrability of the members of `𝓕` and of the pair classes on `ℝ × 𝒳`: here it is
-   derived from the weak convergence. The centred pair class `{(t, x) ↦ t (f(x) − Pf)}` is
+   derived from the weak convergence. The centered pair class `{(t, x) ↦ t (f(x) − Pf)}` is
    `Q ⊗ P`-Donsker, so its members are in `L₂(Q ⊗ P)` by the converse of the central limit
    theorem (`IsDonsker.memLp_two`, the step "marginal convergence implies `var Zᵢ(f) < ∞`" in
    the proof of Lemma 2.3.9, p. 177), and then `f − Pf ∈ L₂(P)` because `E ξ² > 0`.
@@ -52,8 +52,8 @@ envelope in `L₁(P)` in place of `L₂(P)`.
 * An integrable envelope is assumed. The book derives `P*(|ξF| > x) = o(x⁻²)`, hence
   `P*F < ∞`, from the multiplier convergence (proof of Theorem 2.9.2, p. 269); that step and
   the converse under the book's finite envelope are
-  `exists_integrable_envelope_of_weakConv_multProcCentredLInfOf` and
-  `isDonskerL2_of_weakConv_multProcCentredLInfOf`
+  `exists_integrable_envelope_of_weakConv_multProcCenteredLInfOf` and
+  `isDonskerL2_of_weakConv_multProcCenteredLInfOf`
   (`EmpiricalProcess.Symmetrization.MultiplierEnvelope`). In the iff forms the assumption
   costs nothing, since a Donsker class has one
   (`IsDonsker.exists_integrable_envelope_of_envelope`).
@@ -303,17 +303,17 @@ theorem memLp_two_of_memLp_two_prod_mul {Q : Measure ℝ} [IsProbabilityMeasure 
   exact (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 (lt_top_iff_ne_top.2 hne)
 
 /-- **Theorem 2.9.2, multiplier CLT ⇒ Donsker, with an integrable envelope** (van der Vaart and
-Wellner (2023), p. 269): if the centred multiplier process `n^{-1/2} ∑ ξᵢ (δ_{Xᵢ} − P)`
+Wellner (2023), p. 269): if the centered multiplier process `n^{-1/2} ∑ ξᵢ (δ_{Xᵢ} − P)`
 converges weakly in `ℓ^∞(𝓕)` to a tight Borel law, then `𝓕` is `IsDonskerL2`. Here `𝓕` is
 pointwise measurable (Example 2.3.4, p. 174) with an envelope `G ∈ L₁(P)`, and the i.i.d.
 multipliers `ξᵢ ∼ Q`, independent of the data (the coordinates of
 `((ℝ × 𝒳)^∞, (Q ⊗ P)^∞)`), satisfy only `E ξ² < ∞` and `E|ξ| > 0`. No square-integrability of
 the envelope or of the members of `𝓕` is assumed; the latter is part of the conclusion.
 
-Proof (the book's route, as in `isDonskerL2_of_weakConv_multProcCentredLInf`, with the `L₂`
+Proof (the book's route, as in `isDonskerL2_of_weakConv_multProcCenteredLInf`, with the `L₂`
 envelope removed):
-1. the centred pair class `{(t, x) ↦ t (f(x) − Pf)}` is `Q ⊗ P`-Donsker
-   (`isDonsker_centredMultClass_of_weakConv`); its members are in `L₂(Q ⊗ P)` by the converse
+1. the centered pair class `{(t, x) ↦ t (f(x) − Pf)}` is `Q ⊗ P`-Donsker
+   (`isDonsker_centeredMultClass_of_weakConv`); its members are in `L₂(Q ⊗ P)` by the converse
    of the central limit theorem (`IsDonsker.memLp_two`), hence `f ∈ L₂(P)` for `f ∈ 𝓕`
    (`memLp_two_of_memLp_two_prod_mul`), and the class is `IsDonskerL2`;
 2. the uncentred pair class `{(t, x) ↦ t f(x)}` is `Q ⊗ P`-Donsker (`IsDonsker.linearImage`);
@@ -330,16 +330,16 @@ Deviations from the book: pointwise measurability (the book: measurable members)
 statement). The integrable envelope: the book derives `P*(|ξF| > x) = o(x⁻²)`, hence
 `P*F < ∞`, from the multiplier convergence (proof of Theorem 2.9.2, p. 269). Here an integrable
 envelope is assumed; the finite-envelope form, through that derivation, is
-`isDonskerL2_of_weakConv_multProcCentredLInfOf`. In the iff forms the assumption costs nothing,
+`isDonskerL2_of_weakConv_multProcCenteredLInfOf`. In the iff forms the assumption costs nothing,
 since a Donsker class has one (`IsDonsker.exists_integrable_envelope_of_envelope`). -/
-theorem isDonskerL2_of_weakConv_multProcCentredLInf_of_integrable {𝓕 : Set (𝒳 → ℝ)}
+theorem isDonskerL2_of_weakConv_multProcCenteredLInf_of_integrable {𝓕 : Set (𝒳 → ℝ)}
     (hpm : IsPointwiseMeasurable 𝓕) {G : 𝒳 → ℝ} (hGi : Integrable G P)
     (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) (Q : Measure ℝ) [IsProbabilityMeasure Q]
     (hQ2 : MemLp id 2 Q) (hQ1 : ∫⁻ x, ‖x‖ₑ ∂Q ≠ 0) {ν : Measure (LInf 𝓕)}
     [IsProbabilityMeasure ν]
     (htight : ∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf 𝓕), IsCompact K ∧ ENNReal.ofReal (1 - ε) ≤ ν K)
     (hw : WeakConv (fun _ : ℕ => canonLaw (Q.prod P))
-      (fun n ω => multProcCentredLInf P hGi hG (fun i : Fin n => canonSample i ω)) atTop ν) :
+      (fun n ω => multProcCenteredLInf P hGi hG (fun i : Fin n => canonSample i ω)) atTop ν) :
     IsDonskerL2 P 𝓕 := by
   classical
   have hFm := hpm.1
@@ -349,13 +349,13 @@ theorem isDonskerL2_of_weakConv_multProcCentredLInf_of_integrable {𝓕 : Set (�
     exact norm_integral_le_of_norm_le hGi.norm (Eventually.of_forall fun z => by
       rw [Real.norm_eq_abs, Real.norm_eq_abs]; exact (hG f hf z).trans (le_abs_self _))
   have hPG : 0 ≤ ∫ x, ‖G x‖ ∂P := integral_nonneg fun x => norm_nonneg _
-  -- Step 1: the centred pair class, and square-integrability of the members
-  have hDc : IsDonsker (Q.prod P) (centredMultClass P 𝓕) :=
-    isDonsker_centredMultClass_of_weakConv hGi hG Q hQ htight hw
-  have hcm : ∀ h ∈ centredMultClass P 𝓕, Measurable h := by
+  -- Step 1: the centered pair class, and square-integrability of the members
+  have hDc : IsDonsker (Q.prod P) (centeredMultClass P 𝓕) :=
+    isDonsker_centeredMultClass_of_weakConv hGi hG Q hQ htight hw
+  have hcm : ∀ h ∈ centeredMultClass P 𝓕, Measurable h := by
     rintro _ ⟨f, hf, rfl⟩
     exact measurable_fst.mul (((hFm f hf).sub_const _).comp measurable_snd)
-  have hc2 : ∀ h ∈ centredMultClass P 𝓕, MemLp h 2 (Q.prod P) := fun h hh =>
+  have hc2 : ∀ h ∈ centeredMultClass P 𝓕, MemLp h 2 (Q.prod P) := fun h hh =>
     hDc.memLp_two hh (hcm h hh)
   have hf2 : ∀ f ∈ 𝓕, MemLp f 2 P := by
     intro f hf
@@ -365,7 +365,7 @@ theorem isDonskerL2_of_weakConv_multProcCentredLInf_of_integrable {𝓕 : Set (�
     convert h1.add (memLp_const (∫ x, f x ∂P)) using 1
     funext x
     simp
-  have hDc2 : IsDonskerL2 (Q.prod P) (centredMultClass P 𝓕) :=
+  have hDc2 : IsDonskerL2 (Q.prod P) (centeredMultClass P 𝓕) :=
     hDc.isDonskerL2 hcm hc2 (M := 0) (by
       rintro _ ⟨f, hf, rfl⟩
       rw [integral_prod_mul_sub_integral Q f, abs_zero])
@@ -378,7 +378,7 @@ theorem isDonskerL2_of_weakConv_multProcCentredLInf_of_integrable {𝓕 : Set (�
   set E₁ : ℝ × 𝒳 → ℝ := fun y => |y.1| * (‖G y.2‖ + ∫ x, ‖G x‖ ∂P + 1) with hE₁def
   have hE₁i : Integrable E₁ (Q.prod P) :=
     hQ.abs.mul_prod ((hGi.norm.add (integrable_const _)).add (integrable_const _))
-  have hE₁ : ∀ h ∈ insert u (centredMultClass P 𝓕), ∀ y, |h y| ≤ E₁ y := by
+  have hE₁ : ∀ h ∈ insert u (centeredMultClass P 𝓕), ∀ y, |h y| ≤ E₁ y := by
     intro h hh y
     rcases hh with rfl | ⟨f, hf, rfl⟩
     · simp only [hudef, hE₁def]
@@ -390,13 +390,13 @@ theorem isDonskerL2_of_weakConv_multProcCentredLInf_of_integrable {𝓕 : Set (�
         _ ≤ ‖G y.2‖ + ∫ x, ‖G x‖ ∂P :=
             add_le_add ((hG f hf y.2).trans (le_abs_self _)) (hPf f hf)
         _ ≤ _ := le_add_of_nonneg_right zero_le_one
-  have hm₁ : ∀ h ∈ insert u (centredMultClass P 𝓕), Measurable h := by
+  have hm₁ : ∀ h ∈ insert u (centeredMultClass P 𝓕), Measurable h := by
     intro h hh
     rcases hh with rfl | hh
     exacts [measurable_fst, hcm h hh]
-  have : Nonempty (insert u (centredMultClass P 𝓕) : Set (ℝ × 𝒳 → ℝ)) :=
+  have : Nonempty (insert u (centeredMultClass P 𝓕) : Set (ℝ × 𝒳 → ℝ)) :=
     ⟨⟨u, mem_insert _ _⟩⟩
-  have hD₁' : IsDonsker (Q.prod P) (insert u (centredMultClass P 𝓕)) :=
+  have hD₁' : IsDonsker (Q.prod P) (insert u (centeredMultClass P 𝓕)) :=
     hD₁.isDonsker hm₁ hE₁i hE₁
   have hrec : ∀ c ∈ multClass 𝓕, (fun x => c (1, x)) ∈ 𝓕 ∧
       ∀ y : ℝ × 𝒳, c y = y.1 * c (1, y.2) := by
@@ -520,18 +520,18 @@ theorem isDonskerL2_of_weakConv_multProcCentredLInf_of_integrable {𝓕 : Set (�
 
 /-- **Theorem 2.9.2, multiplier CLT ⇒ Donsker, with an integrable envelope, for the book's Donsker
 predicate** (p. 269; `IsDonsker`, p. 130): under the hypotheses of
-`isDonskerL2_of_weakConv_multProcCentredLInf_of_integrable` and `𝓕` nonempty, `𝓕` is
+`isDonskerL2_of_weakConv_multProcCenteredLInf_of_integrable` and `𝓕` nonempty, `𝓕` is
 `P`-Donsker (`IsDonskerL2.isDonsker`, Problem 2.1.2, p. 142). -/
-theorem isDonsker_of_weakConv_multProcCentredLInf_of_integrable {𝓕 : Set (𝒳 → ℝ)}
+theorem isDonsker_of_weakConv_multProcCenteredLInf_of_integrable {𝓕 : Set (𝒳 → ℝ)}
     [Nonempty 𝓕] (hpm : IsPointwiseMeasurable 𝓕) {G : 𝒳 → ℝ} (hGi : Integrable G P)
     (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) (Q : Measure ℝ) [IsProbabilityMeasure Q]
     (hQ2 : MemLp id 2 Q) (hQ1 : ∫⁻ x, ‖x‖ₑ ∂Q ≠ 0) {ν : Measure (LInf 𝓕)}
     [IsProbabilityMeasure ν]
     (htight : ∀ ε : ℝ, 0 < ε → ∃ K : Set (LInf 𝓕), IsCompact K ∧ ENNReal.ofReal (1 - ε) ≤ ν K)
     (hw : WeakConv (fun _ : ℕ => canonLaw (Q.prod P))
-      (fun n ω => multProcCentredLInf P hGi hG (fun i : Fin n => canonSample i ω)) atTop ν) :
+      (fun n ω => multProcCenteredLInf P hGi hG (fun i : Fin n => canonSample i ω)) atTop ν) :
     IsDonsker P 𝓕 :=
-  (isDonskerL2_of_weakConv_multProcCentredLInf_of_integrable hpm hGi hG Q hQ2 hQ1 htight
+  (isDonskerL2_of_weakConv_multProcCenteredLInf_of_integrable hpm hGi hG Q hQ2 hQ1 htight
     hw).isDonsker hpm.1 hGi hG
 
 end Converse
@@ -540,12 +540,12 @@ end Converse
 
 section Examples
 
-/-- **Non-vacuity of `isDonskerL2_of_weakConv_multProcCentredLInf_of_integrable`**: for every
+/-- **Non-vacuity of `isDonskerL2_of_weakConv_multProcCenteredLInf_of_integrable`**: for every
 law `P` on `ℝ`, the rational half-line indicators `x ↦ 1{x ≥ q}` with the envelope `1` and
 Rademacher multipliers satisfy its hypotheses (the multiplier process converges to a tight
-limit, `exists_weakConv_empProcLInf_and_multProcCentredLInf_ratHalfLine`), so the class is
+limit, `exists_weakConv_empProcLInf_and_multProcCenteredLInf_ratHalfLine`), so the class is
 `IsDonskerL2`. The envelope of this example is bounded; a class with no envelope in `L₂(P)`
-whose multiplier process converges is `exists_weakConv_multProcCentredLInfOf_spikeClass`. -/
+whose multiplier process converges is `exists_weakConv_multProcCenteredLInfOf_spikeClass`. -/
 theorem isDonskerL2_ratHalfLineClass_of_multiplier (P : Measure ℝ) [IsProbabilityMeasure P] :
     IsDonskerL2 P ratHalfLineClass := by
   have hm : ∀ f ∈ ratHalfLineClass, Measurable f := by
@@ -554,10 +554,11 @@ theorem isDonskerL2_ratHalfLineClass_of_multiplier (P : Measure ℝ) [IsProbabil
   have hpm : IsPointwiseMeasurable ratHalfLineClass :=
     ⟨hm, ratHalfLineClass, subset_rfl, countable_range _, fun f hf =>
       ⟨fun _ => f, fun _ => hf, fun _ => tendsto_const_nhds⟩⟩
-  obtain ⟨ν, hν, htight, -, hw⟩ := exists_weakConv_empProcLInf_and_multProcCentredLInf_ratHalfLine P
+  obtain ⟨ν, hν, htight, -, hw⟩ :=
+      exists_weakConv_empProcLInf_and_multProcCenteredLInf_ratHalfLine P
   have : IsProbabilityMeasure ν := hν
   obtain ⟨-, -, -, hQ1, hL⟩ := radLaw_hypotheses
-  exact isDonskerL2_of_weakConv_multProcCentredLInf_of_integrable hpm _ ratHalfLineClass_le_one
+  exact isDonskerL2_of_weakConv_multProcCenteredLInf_of_integrable hpm _ ratHalfLineClass_le_one
     radLaw (memLp_id_two_of_lorentzNorm_ne_top radLaw hL) hQ1 htight hw
 
 end Examples

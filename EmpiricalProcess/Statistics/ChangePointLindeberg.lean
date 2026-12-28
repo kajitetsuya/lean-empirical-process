@@ -2,7 +2,7 @@
 Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
-import EmpiricalProcess.Statistics.ContiguityProblems
+import EmpiricalProcess.Statistics.ContiguityExamples
 
 /-!
 # The Lindeberg condition for change-point alternatives: Problem 3.11.3 (i)
@@ -28,7 +28,7 @@ then the Lindeberg condition holds. The Lindeberg condition of the proof of Lemm
   without (3.11.14), fails for the Lindeberg condition in expectation**): a function `h` on
   `ℝ × [0, 1]`, with `P` the
   uniform law on `[0, 1]`, that is jointly measurable, `P × λ`-a.e. zero (so in `L₂(P × λ)` with
-  `A(1) = 0`), with bounded, measurable and `P`-centred slices `h(·, t)` for every `t`, for which
+  `A(1) = 0`), with bounded, measurable and `P`-centered slices `h(·, t)` for every `t`, for which
   `Aₙ(1) → A(1)` in probability and `hₙ → h` in `P × λ`-measure, but for which the Lindeberg
   sums in expectation do not tend to `0` (they are at least `2^{k+1}` at `n = 2^{k+1}`).
 
@@ -48,7 +48,7 @@ theorem with random normalization); that reading is proved without (3.11.14).
 ## The counterexample
 
 `h(x, t) = sₖ(x)` at the times `t = τₖ = 1 − 2^{−(k+1)}`, and `h(x, t) = 0` otherwise, with the
-centred spikes `sₖ = 4^{k+1}(𝟙_{[0, wₖ/2)} − 𝟙_{[wₖ/2, wₖ)})`, `wₖ = 4^{−(k+1)}`. The times `τₖ`
+centered spikes `sₖ = 4^{k+1}(𝟙_{[0, wₖ/2)} − 𝟙_{[wₖ/2, wₖ)})`, `wₖ = 4^{−(k+1)}`. The times `τₖ`
 form a Lebesgue-null set, so `h = 0` and `A(1) = 0`; the grid `{i/n}` meets `τₖ` only once, so
 `hₙ ≠ 0` on a set of `P × λ`-measure at most `n⁻¹ ∑ₖ wₖ`. At `n = 2^{k+1}` the grid point
 `(n − 1)/n = τₖ` contributes `n⁻¹ 16^{k+1} wₖ = 2^{k+1}` to the Lindeberg sum. In probability,
@@ -311,7 +311,7 @@ noncomputable def spikeTime (k : ℕ) : ℝ := 1 - ((2 : ℝ) ^ (k + 1))⁻¹
 /-- The spike widths `wₖ = 4^{−(k+1)}`. -/
 noncomputable def spikeWidth (k : ℕ) : ℝ := ((4 : ℝ) ^ (k + 1))⁻¹
 
-/-- The centred spike `sₖ = 4^{k+1}(𝟙_{[0, wₖ/2)} − 𝟙_{[wₖ/2, wₖ)})`. -/
+/-- The centered spike `sₖ = 4^{k+1}(𝟙_{[0, wₖ/2)} − 𝟙_{[wₖ/2, wₖ)})`. -/
 noncomputable def spike (k : ℕ) (x : ℝ) : ℝ :=
   (4 : ℝ) ^ (k + 1) * ((Ico 0 (spikeWidth k / 2)).indicator 1 x -
     (Ico (spikeWidth k / 2) (spikeWidth k)).indicator 1 x)
@@ -709,7 +709,7 @@ statement about one reading, not a book error: the standing assumption (3.11.14)
 not imposed, and this `h` cannot satisfy it (the summands of (3.11.14) are at least of the order
 of `n⁻¹ P h²(·, i/n)`, which is `2^{k+1}/4` at `n = 2^{k+1}`). With `P` the uniform law on
 `[0, 1]` there is a
-jointly measurable `h : ℝ × [0, 1] → ℝ` in `L₂(P × λ)`, with bounded, measurable, `P`-centred
+jointly measurable `h : ℝ × [0, 1] → ℝ` in `L₂(P × λ)`, with bounded, measurable, `P`-centered
 slices `h(·, t)` for every `t`, such that `Aₙ(1) → A(1)` in probability and `hₙ → h` in
 `P × λ`-measure, but `n⁻¹ ∑ᵢ P h²(·, i/n) 𝟙{|h(·, i/n)| > ε√n} ↛ 0` (for `ε = 1`). The
 Lindeberg condition in probability does hold

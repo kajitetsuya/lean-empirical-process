@@ -367,7 +367,7 @@ theorem sampleWeights_law (N : ℕ) :
 
 /-- The new arbitrary-Z finite-data source transfer, actively instantiated
 with primitive asymmetric Fin5 infinite weights and the original raw class. -/
-theorem common_finite_source_transfer (N : ℕ) :
+theorem jointStarAverage_pi_ae_eq (N : ℕ) :
     jointStarAverage (Measure.pi fun _ : Fin N ↦ dataLaw) weightSpaceLaw
       (fun q : (Fin N → ℝ) × (ℕ → Fin 5) ↦
         ⨆ h ∈ commonSpikes, ‖∑ i, sampleWeights N q.2 i * h (q.1 i)‖ₑ) =ᵐ[
@@ -380,12 +380,12 @@ theorem common_finite_source_transfer (N : ℕ) :
 
 /-- The ACTUAL source-shaped infinite-data times primitive-last-coordinate
 joint star is the new finite S_N on the canonical data prefix, AE under its OWN law. -/
-theorem common_infinite_source_transfer (N : ℕ) :
+theorem jointStarAverage_canonLaw_ae_eq (N : ℕ) :
     jointStarAverage (canonLaw dataLaw) weightSpaceLaw
       (fun q : (ℕ → ℝ) × (ℕ → Fin 5) ↦
         ⨆ h ∈ commonSpikes, ‖∑ i, sampleWeights N q.2 i * h (q.1 i)‖ₑ) =ᵐ[canonLaw dataLaw]
       (fun z ↦ multiplierJointStarAvg dataLaw weightLaw commonSpikes (fun i : Fin N ↦ z i)) := by
-  exact multiplierJointStarAvg_canonSource_ae dataLaw weightLaw commonSpikes
+  exact multiplierJointStarAvg_canonLaw_ae dataLaw weightLaw commonSpikes
     outer_envelope_two_finite.2 N weightSpaceLaw (sampleWeights N)
     (measurable_pi_iff.mpr fun i ↦ measurable_weight.comp (measurable_pi_apply (i : ℕ)))
     (sampleWeights_law N)
@@ -654,12 +654,12 @@ private theorem map_weightProcess (i : ℕ) : weightSpaceLaw.map (weightProcess 
     show weightSpaceLaw.map (canonSample i) = indexLaw from map_canonSample indexLaw i,
     map_indexLaw_weight]
 
-private theorem source_norm_expectation_model (N : ℕ) :
-    (∫⁻ z, multiplierJointStarSourceNorm dataLaw weightSpaceLaw commonSpikes weightProcess N z
+private theorem canonNorm_expectation_model (N : ℕ) :
+    (∫⁻ z, canonMultiplierJointStarNorm dataLaw weightSpaceLaw commonSpikes weightProcess N z
       ∂canonLaw dataLaw) =
       (∫⁻ x : Fin N → ℝ, multiplierJointStarAvg dataLaw weightLaw commonSpikes x
         ∂Measure.pi (fun _ ↦ dataLaw)) / ENNReal.ofReal (Real.sqrt N) := by
-  rw [lintegral_congr_ae (multiplierJointStarSourceNorm_ae_eq dataLaw weightLaw weightSpaceLaw
+  rw [lintegral_congr_ae (canonMultiplierJointStarNorm_ae_eq dataLaw weightLaw weightSpaceLaw
     commonSpikes weightProcess measurable_weightProcess iIndepFun_weightProcess
     map_weightProcess outer_envelope_two_finite.2 N)]
   have hm : Measurable (multiplierJointStarAvg (I := Fin N) dataLaw weightLaw commonSpikes) :=
@@ -673,28 +673,28 @@ private theorem source_norm_expectation_model (N : ℕ) :
 /-- The SAME literal source-normalized joint-star object has uniformly bounded
 means on the ACTUAL infinite-data times primitive-weight space. Hence the
 model's Corollary2.9.9 right-hand side is finite rather than vacuous. -/
-theorem iSup_source_norm_mean_le_four :
+theorem iSup_canonNorm_mean_le_four :
     (⨆ N : ℕ, ∫⁻ z,
-      multiplierJointStarSourceNorm dataLaw weightSpaceLaw commonSpikes weightProcess N z
+      canonMultiplierJointStarNorm dataLaw weightSpaceLaw commonSpikes weightProcess N z
         ∂canonLaw dataLaw) ≤ 4 := by
   apply iSup_le
   intro N
-  rw [source_norm_expectation_model]
+  rw [canonNorm_expectation_model]
   exact normalized_mean_common_le_four N
 
 /-- Lemma2.9.8 on the ACTUAL source-shaped primitive model: canonical infinite
 data, original uncountable raw class, and Fin5 iid weights on a separate Z.
 All moment/law/envelope conditions are discharged, not desired-inequality Props. -/
-theorem common_source_lemma {t : ℝ} (ht : 0 < t) :
+theorem tsum_measure_canonAvg_gt_le {t : ℝ} (ht : 0 < t) :
     (∑' n : ℕ, (canonLaw dataLaw) {ω |
-      6 * (∫⁻ z, multiplierJointStarSourceAvg dataLaw weightSpaceLaw commonSpikes
+      6 * (∫⁻ z, canonMultiplierJointStarAvg dataLaw weightSpaceLaw commonSpikes
         weightProcess (2 ^ n) z ∂canonLaw dataLaw) + ENNReal.ofReal (t * Real.sqrt (2 ^ n)) <
-          multiplierJointStarSourceAvg dataLaw weightSpaceLaw commonSpikes
+          canonMultiplierJointStarAvg dataLaw weightSpaceLaw commonSpikes
             weightProcess (2 ^ n) ω}) ≤
       2 ^ 37 * ENNReal.ofReal (4 / 5 : ℝ) ^ 2 *
         outerLIntegral dataLaw (fun x ↦ envSup commonSpikes x ^ 2) / ENNReal.ofReal (t ^ 2) := by
   obtain ⟨hi, _, hz, _, _, _⟩ := weightLaw_moments
-  have h := tsum_measure_multiplierJointStarSourceAvg_gt_le dataLaw weightLaw weightSpaceLaw
+  have h := tsum_measure_canonMultiplierJointStarAvg_gt_le dataLaw weightLaw weightSpaceLaw
     commonSpikes weightProcess measurable_weightProcess iIndepFun_weightProcess map_weightProcess
     hi hz ht
   simpa only [lintegral_weight_enorm] using h
@@ -703,30 +703,30 @@ theorem common_source_lemma {t : ℝ} (ht : 0 < t) :
 source model. The first bound has finite4 on its RHS; the mean supremum is
 finite by the new Cor inequality and the derived uniformly bounded SAME-object
 means. No original-class countability/Pm, supplied control, or CLT is assumed. -/
-theorem common_source_corollaries :
+theorem limsup_and_lintegral_iSup_canonNorm_le :
     (∀ᵐ ω ∂canonLaw dataLaw,
-      limsup (fun N ↦ multiplierJointStarSourceNorm dataLaw weightSpaceLaw commonSpikes
+      limsup (fun N ↦ canonMultiplierJointStarNorm dataLaw weightSpaceLaw commonSpikes
         weightProcess N ω) atTop ≤ ENNReal.ofReal (6 * Real.sqrt 2) * 4) ∧
-      (∫⁻ ω, ⨆ N, multiplierJointStarSourceNorm dataLaw weightSpaceLaw commonSpikes
+      (∫⁻ ω, ⨆ N, canonMultiplierJointStarNorm dataLaw weightSpaceLaw commonSpikes
         weightProcess N ω ∂canonLaw dataLaw) < ⊤ ∧
-      (⨆ N : ℕ, ∫⁻ z, multiplierJointStarSourceNorm dataLaw weightSpaceLaw commonSpikes
+      (⨆ N : ℕ, ∫⁻ z, canonMultiplierJointStarNorm dataLaw weightSpaceLaw commonSpikes
         weightProcess N z ∂canonLaw dataLaw) ≤ 4 := by
   obtain ⟨hi, _, hz, _, _, _⟩ := weightLaw_moments
-  have hA := ae_limsup_multiplierJointStarSourceNorm_le dataLaw weightLaw weightSpaceLaw
+  have hA := ae_limsup_canonMultiplierJointStarNorm_le dataLaw weightLaw weightSpaceLaw
     commonSpikes weightProcess measurable_weightProcess iIndepFun_weightProcess map_weightProcess
     hi hz outer_envelope_two_finite.2
-  have hM := lintegral_iSup_multiplierJointStarSourceNorm_le dataLaw weightLaw weightSpaceLaw
+  have hM := lintegral_iSup_canonMultiplierJointStarNorm_le dataLaw weightLaw weightSpaceLaw
     commonSpikes weightProcess measurable_weightProcess iIndepFun_weightProcess
     map_weightProcess hi hz
-  have hb := iSup_source_norm_mean_le_four
+  have hb := iSup_canonNorm_mean_le_four
   refine ⟨?_, ?_, hb⟩
   · filter_upwards [hA] with ω hω
     refine hω.trans (mul_le_mul_of_nonneg_left ?_ zero_le)
     apply limsup_le_of_le (h := Eventually.of_forall fun N ↦ ?_)
-    exact (le_iSup (fun N : ℕ ↦ ∫⁻ z, multiplierJointStarSourceNorm dataLaw weightSpaceLaw
+    exact (le_iSup (fun N : ℕ ↦ ∫⁻ z, canonMultiplierJointStarNorm dataLaw weightSpaceLaw
       commonSpikes weightProcess N z ∂canonLaw dataLaw) N).trans hb
   · refine hM.trans_lt ?_
-    have hs : (⨆ N : ℕ, ∫⁻ z, multiplierJointStarSourceNorm dataLaw weightSpaceLaw commonSpikes
+    have hs : (⨆ N : ℕ, ∫⁻ z, canonMultiplierJointStarNorm dataLaw weightSpaceLaw commonSpikes
         weightProcess N z ∂canonLaw dataLaw) ≠ ⊤ := ne_top_of_le_ne_top (by norm_num) hb
     have hZ := outer_envelope_two_finite.2.ne
     have hR : (∫⁻ t : ℝ, ‖t‖ₑ ∂weightLaw) ≠ ⊤ := by

@@ -81,7 +81,7 @@ private theorem lintegral_exp_mul_gaussianReal_zero_one (r : ℝ) :
   push_cast
   ring
 
-/-- `E exp(b X²) = (1 − 2 b Var X)^{-1/2}` for a centred Gaussian `X` with `Var X > 0`. -/
+/-- `E exp(b X²) = (1 − 2 b Var X)^{-1/2}` for a centered Gaussian `X` with `Var X > 0`. -/
 private theorem lintegral_exp_mul_sq_of_hasGaussianLaw {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} {X : Ω → ℝ} (hX : HasGaussianLaw X P) (hc : P[X] = 0)
     (hv : 0 < Var[X; P]) {b : ℝ} (hb : 2 * b * Var[X; P] < 1) :
@@ -98,7 +98,7 @@ private theorem lintegral_exp_mul_sq_of_hasGaussianLaw {Ω : Type*} [MeasurableS
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {T : Type*} [Countable T] [Nonempty T]
 
-/-- **Proposition A.2.3** (vdV&W (2023), p. 605), for a centred Gaussian process on a countable
+/-- **Proposition A.2.3** (vdV&W (2023), p. 605), for a centered Gaussian process on a countable
 index set with a.s. bounded paths and bounded variances: with `σ² = supₜ Var Xₜ` and
 `‖X‖ = supₜ |Xₜ|`, `E exp(β ‖X‖²) < ∞` if and only if `2 β σ² < 1`. -/
 theorem lintegral_exp_mul_sq_iSup_abs_lt_top_iff {Z : T → Ω → ℝ} (hZ : IsGaussianProcess Z P)

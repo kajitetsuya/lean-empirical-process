@@ -172,7 +172,7 @@ and `Φ(a + b) ≤ Ψ(a) + Ψ(b)`, then for an independent copy `y` of `x`,
 `E* Φ(‖∑ᵢ (Zᵢ(xᵢ) − Zᵢ(yᵢ))‖_ι) ≤ 2 E* Ψ(‖∑ᵢ εᵢ Zᵢ(xᵢ)‖_ι)`.
 This is the sign-swap step shared by Lemmas 2.3.1, 2.3.6 and 2.3.7 (van der Vaart and Wellner
 (2023), pp. 172–176) for independent, non-identically distributed coordinates. The first step,
-from the centred process to the difference `Zᵢ(xᵢ) − Zᵢ(yᵢ)`, differs: for the mean form
+from the centered process to the difference `Zᵢ(xᵢ) − Zᵢ(yᵢ)`, differs: for the mean form
 (`outerLIntegral_indepCenteredSup_le`, proved separately with `Φ = Ψ = id` in effect) it is
 Jensen's inequality, and for the probability form (`measure_iSup_enorm_sum_sub_lt_le`, which
 uses `Φ = 1{· > c/2}`, `Ψ = 1{· > c/4}`) it is a conditioning argument. -/
@@ -350,7 +350,7 @@ theorem measure_indepCenteredSup_lt_le (P : Fin m → Measure 𝒳)
   measure_iSup_enorm_sum_sub_lt_le P g (fun i k => ∫ z, g i z k ∂P i) hβ
 
 -- Overlap: `measure_le_abs_sum_le_of_iIndepFun` (`Donsker/Sequential.lean`) is the same bound
--- for centred variables indexed by `ℕ` on one probability space; this is the product-space form.
+-- for centered variables indexed by `ℕ` on one probability space; this is the product-space form.
 /-- **Chebyshev's inequality for sums of independent variables**: for independent coordinates
 with laws `Pᵢ` and `fᵢ ∈ L₂(Pᵢ)`,
 `P(|∑ᵢ (fᵢ(yᵢ) − E fᵢ)| ≥ c) ≤ ∑ᵢ Var fᵢ / c²`. -/
@@ -423,7 +423,7 @@ variable {𝒳 : ℕ → Type*} [∀ n, MeasurableSpace (𝒳 n)]
 
 /-- **Theorem 2.11.1, asymptotic equicontinuity, with the random entropy modulus in
 probability** (van der Vaart and Wellner (2023), p. 297, proof pp. 297–298). Let `Z_{ni}` be
-independent processes on `(𝒳ₙ^{m_n}, ⊗ P_{ni})` with `Z_{ni}(·, t) ∈ L₂`, centred sums
+independent processes on `(𝒳ₙ^{m_n}, ⊗ P_{ni})` with `Z_{ni}(·, t) ∈ L₂`, centered sums
 `Xₙ = ∑ᵢ (Z_{ni} − E Z_{ni})`, the measurability hypothesis of p. 296 (sign vectors in
 `{±1}^{m_n}`), and
 * (`L₂`-equicontinuity, the second hypothesis of the theorem, in `ε`-`δ` form) for every
@@ -475,7 +475,7 @@ theorem asymptoticallyEquicontinuous_of_entropyModulus_prob
     rw [ENNReal.ofReal_div_of_pos four_pos, ENNReal.ofReal_ofNat]
   have hZi : ∀ i t, Integrable (fun y => Z n i y t) (P n i) := fun i t =>
     (hZ2 n i t).integrable one_le_two
-  -- the event lies in a level set of the centred supremum
+  -- the event lies in a level set of the centered supremum
   have hA : Pn {x | ∃ s t, dist s t < δ ∧ ε < |X n x s - X n x t|} ≤
       Pn {x | c < indepCenteredSup (P n) g x} :=
     measure_mono (setOf_dist_lt_subset_indepCenteredSup (P n) (Z n) hZi (X n) (hX n) δ hε.le)
@@ -587,7 +587,7 @@ theorem asymptoticallyEquicontinuous_of_entropyModulus_prob
 /-- **Theorem 2.11.1, asymptotic equicontinuity, with `θₙ → 0` in probability assumed**
 (van der Vaart and Wellner (2023), p. 297), under the book's entropy condition. Let `Z_{ni}`
 be independent processes on `(𝒳ₙ^{m_n}, ⊗ P_{ni})`, indexed by a semimetric space `(T, ρ)`, with
-`Z_{ni}(·, t) ∈ L₂`, centred sums `Xₙ = ∑ᵢ (Z_{ni} − E Z_{ni})` and the measurability hypothesis of
+`Z_{ni}(·, t) ∈ L₂`, centered sums `Xₙ = ∑ᵢ (Z_{ni} − E Z_{ni})` and the measurability hypothesis of
 p. 296. Assume, for every nonincreasing sequence of positive numbers `δₙ → 0`:
 * `sup_{ρ(s,t)<δₙ} ∑ᵢ E(Z_{ni}(s) − Z_{ni}(t))² → 0` (the book's second hypothesis);
 * `∫₀^{δₙ} ψ₂⁻¹(D(ε, T, dₙ)) dε → 0` in outer probability (the book's (2.11.2), in the library's
@@ -724,7 +724,7 @@ measurability hypothesis of p. 296, and assume:
 * `θₙ = sup_{ρ(s,t)<δₙ} dₙ(s, t) → 0` in outer probability for every `δₙ ↓ 0`;
 * the covariance functions converge pointwise to `K`.
 Then `Xₙ = ∑ᵢ (Z_{ni} − E Z_{ni})` converges weakly in `ℓ^∞(T)` to a tight Borel law whose
-marginals are the centred Gaussian laws `N(0, (K(tⱼ, tₗ))ⱼₗ)`, and almost all of its paths are
+marginals are the centered Gaussian laws `N(0, (K(tⱼ, tₗ))ⱼₗ)`, and almost all of its paths are
 uniformly `ρ`-continuous.
 
 **Deviations** (see `asymptoticallyEquicontinuous_of_randomEntropy`): the convergence `θₙ → 0`,

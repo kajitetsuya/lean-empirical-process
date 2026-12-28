@@ -15,7 +15,7 @@ tight Brownian bridge is known to be absolutely continuous with a positive densi
 the book refers to Beran and Millar (1986), Proposition 2, "or Corollary A.2.10 for a weaker
 result". The library's critical-value theorems use instead the condition
 `IsStrictUpperQuantile L α c` on the limit law `L` of the norm. This file derives that condition
-from Corollary A.2.10 (p. 610) for every tight law on `ℓ^∞(T)` with centred normal marginals, so
+from Corollary A.2.10 (p. 610) for every tight law on `ℓ^∞(T)` with centered normal marginals, so
 that the condition is a theorem rather than a hypothesis in the book's setting.
 
 ## Main results
@@ -26,7 +26,7 @@ that the condition is a theorem rather than a hypothesis in the book's setting.
   mass on `(−∞, 0]` and a distribution function strictly increasing on `[0, ∞)`, then for every
   `α ∈ (0, 1)` it crosses `α` strictly at its upper `α`-quantile, which is positive.
 * `isStrictUpperQuantile_upperQuantile_map_norm_of_isTight`: **for a tight law `ν` on `ℓ^∞(T)`
-  with centred multivariate normal marginals (for instance a tight Brownian bridge) and
+  with centered multivariate normal marginals (for instance a tight Brownian bridge) and
   `α ∈ (0, 1)`, the law of `‖·‖` under `ν` crosses `α` strictly at its upper `α`-quantile
   `c = inf {t : ν(‖z‖ > t) ≤ α}`.** For `ν ≠ δ₀` also `c > 0` and `ν(‖z‖ = c) = 0`
   (`upperQuantile_map_norm_pos_of_isTight`, `measure_singleton_map_norm_eq_zero_of_isTight`),
@@ -38,7 +38,7 @@ that the condition is a theorem rather than a hypothesis in the book's setting.
 
 The book's positive density (Beran and Millar (1986)) is not formalized; it is not needed.
 Corollary A.2.10 (continuity of the distribution function of `‖X‖` and its strict increase on
-`ℝ₊`, for a non-degenerate centred Gaussian `X`) is the book's own "weaker result", and it
+`ℝ₊`, for a non-degenerate centered Gaussian `X`) is the book's own "weaker result", and it
 suffices for the strict crossing at every level `α ∈ (0, 1)`. For the degenerate law `ν = δ₀`
 the crossing still holds, at `c = 0`, but the exact level fails (the atom at `0`); the book's
 setting excludes it implicitly. No density, separability of `T` or measurability of the norm
@@ -132,7 +132,7 @@ theorem cdf_map_norm (ν : Measure (LInf T)) [IsProbabilityMeasure ν] (t : ℝ)
 
 /-- **Strict crossing at the upper quantile of the norm of a tight Gaussian law** (the condition
 used for the critical values of §3.8 (pp. 509, 511) and §3.9 (p. 516), from Corollary A.2.10,
-p. 610): let `ν` be a tight Borel law on `ℓ^∞(T)` whose finite-dimensional marginals are centred
+p. 610): let `ν` be a tight Borel law on `ℓ^∞(T)` whose finite-dimensional marginals are centered
 multivariate normal (e.g. the law of a tight Brownian bridge `𝔾_H`, or of the limit
 `Z_{P×Q}` of the independence process). For every `α ∈ (0, 1)` the law of `‖·‖` under `ν`
 crosses `α` strictly at its upper `α`-quantile `inf {t : ν(‖z‖ > t) ≤ α}` (the book's `c_H`).

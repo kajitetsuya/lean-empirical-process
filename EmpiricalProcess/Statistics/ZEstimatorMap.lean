@@ -3,7 +3,7 @@ Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
 import EmpiricalProcess.Statistics.ZEstimators
-import EmpiricalProcess.Literature.FangSantosBootstrap
+import EmpiricalProcess.DirectionalDelta.Bootstrap
 
 /-!
 # The Z-functional: Hadamard differentiability of the zero map and the bootstrap

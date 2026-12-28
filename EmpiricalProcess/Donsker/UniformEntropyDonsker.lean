@@ -54,7 +54,7 @@ measurable functions with a measurable envelope `F`, `P F² < ∞`, whose unifor
   (`m ≥ 1`), (2.5.1) gives `∫₀^{δ₀} uniformEntropyIntegrand 𝓕 F u du < ∞` for every `δ₀ > 0`.
   `tendsto_uniformEntropyIntegral_of_integrand` then gives `J(τ) → 0`, the hypothesis used here.
   The implication from the literal (2.5.1), with covering numbers, to `J(τ) → 0` is proved as
-  `EmpiricalProcess.tendsto_uniformEntropyIntegral_of_sourceInsideCovering`
+  `EmpiricalProcess.tendsto_uniformEntropyIntegral_of_insideCovering`
   (`EmpiricalProcess.Statistics.UniformEntropyInsideCovering`).
   This hypothesis is weaker than (2.5.1); whether `J(1) < ∞` alone (supremum outside) suffices
   for the Donsker property is not settled here: the asymptotic equicontinuity uses `J(τ) → 0`,
@@ -996,7 +996,7 @@ theorem uniformEntropyIntegral_le_lintegral_integrand (𝓕 : Set (𝒳 → ℝ)
 
 /-- **The uniform entropy condition (2.5.1) in the library's packing form implies the hypothesis
 of `isDonskerL2_of_uniformEntropy`** (p. 192; the passage from the book's covering-number form
-is `EmpiricalProcess.tendsto_uniformEntropyIntegral_of_sourceInsideCovering`): if
+is `EmpiricalProcess.tendsto_uniformEntropyIntegral_of_insideCovering`): if
 `∫₀^{δ₀} sup_Q ψ₂⁻¹(D(u ‖F‖_Q, 𝓕, L₂(Q))) du < ∞`
 for some `δ₀ > 0` (the supremum over empirical measures `Q` with `‖F‖_Q > 0`), then
 `J(τ, 𝓕 | F) → 0` as `τ ↓ 0`. -/

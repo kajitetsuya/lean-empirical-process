@@ -51,7 +51,7 @@ class `𝒫`); "uniformly in `P`" means "for all `i` simultaneously, eventually 
   with `F = id`) over an arbitrary family of probability measures on `ℝ`;
   `zero_process_hypotheses_lInf`, `zero_process_equicontinuous_lInf` for both directions of
   Theorem 2.8.2 in `ℓ^∞(T)`, in the degenerate instance `X ≡ 0`, `L_i = δ₀`. An instance through
-  the empirical process (the class `{0}`) is in `Donsker/UniformMore.lean`; a non-degenerate
+  the empirical process (the class `{0}`) is in `Donsker/UniformEmpirical.lean`; a non-degenerate
   instance needs Brownian bridge limits in `ℓ^∞(𝓕)`, which are not constructed.
 
 ## Conventions and deviations (the library's own)
@@ -89,7 +89,7 @@ class `𝒫`); "uniformly in `P`" means "for all `i` simultaneously, eventually 
   `EmpiricalProcess.Statistics.UniformPreGaussianEntropy`
   (`exists_packingNumber_le_of_uniformPreGaussian`). In this file the uniform finite-dimensional
   convergence is the hypothesis `hfd`; for the empirical process it is derived from the
-  uniform CLT (Proposition A.5.2, `Weak/UniformCLT.lean`) in `Donsker/UniformMore.lean`
+  uniform CLT (Proposition A.5.2, `Weak/UniformCLT.lean`) in `Donsker/UniformEmpirical.lean`
   (`eventually_outerBLDist_empProcLInf_le`), which also assembles the Donsker conclusion of
   Theorem 2.8.3 for VC-subgraph classes (`eventually_outerBLDist_empProcLInf_le_of_vc`), with
   the Brownian bridge limits and their uniform pre-Gaussianity as hypotheses (removed in

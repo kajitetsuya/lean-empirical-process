@@ -68,8 +68,8 @@ the score sum (Slutsky's lemma).
   is a joint central limit theorem in `D × ℝ`, which needs conditions on the influence function
   beyond square integrability when `D` is infinite-dimensional.
 * Non-vacuity examples (the normal location model `N(t, 1)`) are in
-  `EmpiricalProcess.Literature.FangSantosQMD`, which uses the Gaussian location experiment
-  defined in `EmpiricalProcess.Literature.FangSantosContiguity`.
+  `EmpiricalProcess.DirectionalDelta.QMD`, which uses the Gaussian location experiment
+  defined in `EmpiricalProcess.DirectionalDelta.Contiguity`.
 
 ## Not formalized
 
@@ -225,7 +225,7 @@ theorem DifferentiableInQuadraticMeanPath.memLp_two (hgm : Measurable g)
   simp only [one_mul] at h
   exact memLp_two_of_differentiableInQuadraticMean hgm h
 
-/-- Under differentiability in quadratic mean of a path, the score is centred
+/-- Under differentiability in quadratic mean of a path, the score is centered
 (van der Vaart (1998), Theorem 7.2). -/
 theorem DifferentiableInQuadraticMeanPath.integral_eq_zero (hgm : Measurable g)
     (hpath : DifferentiableInQuadraticMeanPath P Pt g) : ∫ x, g x ∂P = 0 := by

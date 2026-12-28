@@ -228,7 +228,7 @@ theorem weight_mul_reciprocalTest (x : ℝ) : weight x * reciprocalTest x = 1 :=
   change (1 + x ^ 2) * (1 / (1 + x ^ 2)) = 1
   rw [one_div, mul_inv_cancel₀ (by positivity)]
 
-private theorem actual_weighted_test_integral (ρ : Measure ℝ) [IsFiniteMeasure ρ] :
+private theorem weighted_test_integral (ρ : Measure ℝ) [IsFiniteMeasure ρ] :
     (∫ x, reciprocalTest x ∂ρ.withDensity (fun x => ENNReal.ofReal (weight x))) = ρ.real univ := by
   rw [integral_withDensity_eq_integral_toReal_smul continuous_weight.measurable.ennreal_ofReal
     (ae_of_all _ fun _ => ENNReal.ofReal_lt_top)]
@@ -239,13 +239,13 @@ private theorem actual_weighted_test_integral (ρ : Measure ℝ) [IsFiniteMeasur
 theorem weighted_test_nonzero_limit :
     Tendsto (fun n => ∫ x, reciprocalTest x ∂(varyingLaw n).withDensity
       (fun x => ENNReal.ofReal (weight x))) atTop (𝓝 2) := by
-  simpa only [actual_weighted_test_integral, limit_total_mass] using
+  simpa only [weighted_test_integral, limit_total_mass] using
     weighted_tests_varying reciprocalTest
 
 theorem weighted_test_exact (n : ℕ) :
     (∫ x, reciprocalTest x ∂(varyingLaw n).withDensity
       (fun x => ENNReal.ofReal (weight x))) = 2 + step n := by
-  rw [actual_weighted_test_integral, varying_total_mass]
+  rw [weighted_test_integral, varying_total_mass]
 
 /-- The reciprocal-test zero limit for the original shrinking finite Normal measures. -/
 theorem weighted_test_zero_limit :

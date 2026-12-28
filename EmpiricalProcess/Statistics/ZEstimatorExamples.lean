@@ -4,8 +4,8 @@ SPDX-License-Identifier: Apache-2.0
 -/
 import EmpiricalProcess.Statistics.ZEstimators
 import EmpiricalProcess.Bracketing.Euclidean
-import EmpiricalProcess.Literature.FangSantosDerivEstimator
-import EmpiricalProcess.VC.Permanence2
+import EmpiricalProcess.DirectionalDelta.DerivEstimator
+import EmpiricalProcess.VC.PermanenceClosure
 import Mathlib.Basic.Real.Sign
 
 /-!

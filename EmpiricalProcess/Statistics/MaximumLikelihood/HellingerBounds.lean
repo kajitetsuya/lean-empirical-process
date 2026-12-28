@@ -9,7 +9,7 @@ import EmpiricalProcess.Statistics.MaximumLikelihood.Defs
 
 Deterministic inequalities behind the rate theory of maximum likelihood estimators,
 van der Vaart and Wellner (2023), §3.4.4, Lemma 3.4.10 (pp. 441–442), for the criterion
-`m_p = log((p₀ + p)/(2p₀))` centred at the true density `p₀`:
+`m_p = log((p₀ + p)/(2p₀))` centered at the true density `p₀`:
 
 * `h(p₀, q_p)² ≤ ½ h(p₀, p)²` and `h(p₀, p)² ≤ 16 h(p₀, q_p)²`, `q_p = (p₀ + p)/2`
   (`hellingerFunSq_mix_le`, `hellingerFunSq_le_sixteen_mix`; the book's Problem 3.4.4 with the

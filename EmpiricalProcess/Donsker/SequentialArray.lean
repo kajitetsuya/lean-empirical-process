@@ -2,7 +2,7 @@
 Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
-import EmpiricalProcess.Donsker.SequentialProblemsMore
+import EmpiricalProcess.Donsker.SequentialPaths
 import EmpiricalProcess.Donsker.BracketingArrays
 import EmpiricalProcess.Donsker.WeakEnvelopeSpike
 import EmpiricalProcess.Donsker.Elliptical
@@ -53,7 +53,7 @@ Theorem 2.12.1 (`exists_weakConv_seqEmpProcLInf`).
   included in `Z_{ni}` as in Chapter 2.11 (`seqEmpArray`).
 * The class is a parametrized family `a ↦ f_a` on a pseudometric space `S`, so that
   `[0, 1] × S` is a pseudometric space, as Theorem 2.11.9 requires. The case covered is
-  `S = 𝓕` with the `L₂(P)` metric (not the book's `ρ_P`, the `L₂` distance of the centred
+  `S = 𝓕` with the `L₂(P)` metric (not the book's `ρ_P`, the `L₂` distance of the centered
   functions: `f` and `f + 1` have `ρ_P = 0` but `P(f − (f + 1))² = 1`). Accordingly the limit
   paths are uniformly continuous for `|s − t| ∨ ‖f − g‖_{P,2}`, which is weaker than continuity
   for `|s − t| ∨ ρ_P(f, g)`.
@@ -673,7 +673,7 @@ a measurable envelope `F ∈ L₂(P)`, uniformly continuous into `L₂(P)`
 (`P(f_a − f_b)² ≤ ε` when `d(a, b) < δ`), with finite bracketing integral
 `J_[](1, {f_a}, L₂(P)) < ∞`. Then the array process `ℤₙ(s, f_a) = ∑ᵢ (Z_{ni} − E Z_{ni})`
 (`seqEmpArrayLInf`) on `(𝒳ⁿ, Pⁿ)` converges weakly in `ℓ^∞([0, 1] × S)` to a tight Borel law
-with centred Gaussian marginals of covariance `(s ∧ t)(Pf_af_b − Pf_aPf_b)` (the Kiefer–Müller
+with centered Gaussian marginals of covariance `(s ∧ t)(Pf_af_b − Pf_aPf_b)` (the Kiefer–Müller
 covariance), almost all of whose paths are uniformly continuous for the max of `|s − t|` and
 `d(a, b)`.
 

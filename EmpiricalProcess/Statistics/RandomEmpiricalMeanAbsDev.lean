@@ -284,7 +284,7 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilit
   {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E] [MeasurableSpace E]
   [BorelSpace E]
 
-/-- **Chebyshev's inequality for a linear functional of the centred sample mean.** -/
+/-- **Chebyshev's inequality for a linear functional of the centered sample mean.** -/
 theorem measure_le_sqrt_mul_abs_le {X : ℕ → Ω → E} (hX2 : MemLp (X 0) 2 μ)
     (hind : iIndepFun X μ) (hid : ∀ i, IdentDistrib (X i) (X 0) μ μ) (ℓ : E →L[ℝ] ℝ)
     {t : ℝ} (ht : 0 < t) (n : ℕ) :

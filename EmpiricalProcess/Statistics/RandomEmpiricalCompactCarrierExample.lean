@@ -286,7 +286,7 @@ theorem eventually_localEnvelope_zero_on_box (m : ℕ) {a : ℕ → ℝ}
 
 /-- Fixed-direction condition (i) on the WHOLE original ambient carrier,
 for the actual criterion and any sample map. -/
-theorem source_condition_i {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
+theorem tendsto_measure_abs_empProc_direction {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     (obs : ℕ → Ω → Bool) (h₀ : ℝ × ℝ) {x : ℝ} (hx : 0 < x) :
     Tendsto (fun n : ℕ => μ {ω | x < |empProc KleinRio.fairCoin
       (criterion (step n • h₀) - criterion 0) (fun i : Fin n => obs i ω)|}) atTop (𝓝 0) := by
@@ -296,7 +296,7 @@ theorem source_condition_i {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
 
 /-- Condition (ii) for EVERY ambient anchor and EVERY positive radius.
 The stronger equality holds at all radii because the data envelope is constant. -/
-theorem source_condition_ii {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
+theorem tendsto_measure_abs_empProc_envelope {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     (obs : ℕ → Ω → Bool) (h₀ : ℝ × ℝ) (δ : ℝ) {x : ℝ} (hx : 0 < x) :
     Tendsto (fun n : ℕ => μ {ω | x < |empProc KleinRio.fairCoin
       (localEnvelope n h₀ δ) (fun i : Fin n => obs i ω)|}) atTop (𝓝 0) := by
@@ -306,7 +306,7 @@ theorem source_condition_ii {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
 
 /-- The exact uniform-epsilon condition (iii) on EACH listed compact,
 for the SAME actual envelope and every positive null path. -/
-theorem source_condition_iii (m : ℕ) {a : ℕ → ℝ} (hpos : ∀ n, 0 < a n)
+theorem eventually_integral_envelope_le (m : ℕ) {a : ℕ → ℝ} (hpos : ∀ n, 0 < a n)
     (ha : Tendsto a atTop (𝓝 0)) {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ n : ℕ in atTop, ∀ h₀ ∈ offAxisBox m,
       Real.sqrt n * ∫ b, localEnvelope n h₀ (a n) b ∂KleinRio.fairCoin ≤ ε := by
@@ -450,12 +450,12 @@ theorem measure_empProc_boolObservation_ge {n : ℕ} (hn : 0 < n) :
     measure_signStatistic_gt hn
 
 /-- The ORIGINAL base-subtracted statistic on the actual infinite iid data space. -/
-noncomputable def originalStatistic (n : ℕ) (ω : ℕ → Bool) : ℝ :=
+noncomputable def centeredStatistic (n : ℕ) (ω : ℕ → Bool) : ℝ :=
   empProc KleinRio.fairCoin (criterion (estimator n) - criterion 0)
     (fun i : Fin n => canonSample i ω)
 
 /-- The original event is measurable; its probability is also its outer probability. -/
-theorem measurable_originalStatistic (n : ℕ) : Measurable (originalStatistic n) := by
+theorem measurable_centeredStatistic (n : ℕ) : Measurable (centeredStatistic n) := by
   have hf : Measurable (fun y : Fin n → Bool =>
       empProc KleinRio.fairCoin (criterion (estimator n) - criterion 0) y) :=
     measurable_of_countable _
@@ -463,9 +463,9 @@ theorem measurable_originalStatistic (n : ℕ) : Measurable (originalStatistic n
 
 /-- The uniform lower bound is on the actual ORIGINAL canonical-sample event.
 Only the proved CANONICAL finite-prefix projection equality is used. -/
-theorem measure_originalStatistic_ge {n : ℕ} (hn : 0 < n) :
+theorem measure_centeredStatistic_ge {n : ℕ} (hn : 0 < n) :
     ENNReal.ofReal (1 / 12) ≤ canonLaw KleinRio.fairCoin
-      {ω | 1 / (2 * Real.sqrt 2) < |originalStatistic n ω|} := by
+      {ω | 1 / (2 * Real.sqrt 2) < |centeredStatistic n ω|} := by
   have hfin := measure_empProc_boolObservation_ge hn
   have hproj := canonLaw_preimage_seqTake KleinRio.fairCoin n
     {y | 1 / (2 * Real.sqrt 2) < |empProc KleinRio.fairCoin boolObservation y|}
@@ -473,18 +473,18 @@ theorem measure_originalStatistic_ge {n : ℕ} (hn : 0 < n) :
   have hseq (ω : ℕ → Bool) : seqTake n ω = (fun i : Fin n => canonSample i ω) := by
     funext i
     rfl
-  simpa only [originalStatistic, empProc_estimator hn, mem_ofPred_eq, hseq] using hfin
+  simpa only [centeredStatistic, empProc_estimator hn, mem_ofPred_eq, hseq] using hfin
 
 /-- Failure is derived from actual finite-sample probabilities, not a supplied CLT. -/
-theorem not_tendsto_originalStatistic :
+theorem not_tendsto_centeredStatistic :
     ¬ Tendsto (fun n => canonLaw KleinRio.fairCoin
-      {ω | 1 / (2 * Real.sqrt 2) < |originalStatistic n ω|}) atTop (𝓝 0) := by
+      {ω | 1 / (2 * Real.sqrt 2) < |centeredStatistic n ω|}) atTop (𝓝 0) := by
   intro ht
   have hp : (0 : ℝ≥0∞) < ENNReal.ofReal (1 / 12) :=
     ENNReal.ofReal_pos.2 (by norm_num)
   have he := (tendsto_order.1 ht).2 (ENNReal.ofReal (1 / 12)) hp
   obtain ⟨n, hn, hlt⟩ := ((eventually_gt_atTop 0).and he).exists
-  exact (not_lt_of_ge (measure_originalStatistic_ge hn)) hlt
+  exact (not_lt_of_ge (measure_centeredStatistic_ge hn)) hlt
 
 /-- A positive antitone null path that witnesses failure of the ORIGINAL compact test. -/
 noncomputable def badRadius (n : ℕ) : ℝ := 3 / ((n : ℝ) + 1)
@@ -568,7 +568,7 @@ theorem axis_localEnvelope_mean_lower {n : ℕ} (hn : 0 < n) :
 
 /-- The ORIGINAL condition (iii) fails at compact `{z}` along the explicitly
 positive antitone path. The valid Theorem 3.13.9 hypotheses are NOT refuted. -/
-theorem not_source_condition_iii_axis :
+theorem not_eventually_integral_envelope_le_axis :
     ¬ (∀ ε : ℝ, 0 < ε → ∀ᶠ n : ℕ in atTop,
       ∀ h₀ ∈ ({axisLimitPoint} : Set (ℝ × ℝ)), Real.sqrt n *
         ∫ b, localEnvelope n h₀ (badRadius n) b ∂KleinRio.fairCoin ≤ ε) := by
@@ -631,11 +631,11 @@ theorem neighborhoodOnly_counterexample :
       Antitone a → Tendsto a atTop (𝓝 0) → ∀ᶠ n : ℕ in atTop,
         ∀ _θ : Unit, ∀ h₀ ∈ offAxisBox m, Real.sqrt n *
           ∫ b, localEnvelope n h₀ (a n) b ∂KleinRio.fairCoin ≤ ε) ∧
-    (∀ n, Measurable (originalStatistic n)) ∧
+    (∀ n, Measurable (centeredStatistic n)) ∧
     (∀ n, 0 < n → ENNReal.ofReal (1 / 12) ≤ canonLaw KleinRio.fairCoin
-      {ω | ∃ _θ : Unit, 1 / (2 * Real.sqrt 2) < |originalStatistic n ω|}) ∧
+      {ω | ∃ _θ : Unit, 1 / (2 * Real.sqrt 2) < |centeredStatistic n ω|}) ∧
     (¬ Tendsto (fun n => canonLaw KleinRio.fairCoin
-      {ω | ∃ _θ : Unit, 1 / (2 * Real.sqrt 2) < |originalStatistic n ω|}) atTop (𝓝 0)) ∧
+      {ω | ∃ _θ : Unit, 1 / (2 * Real.sqrt 2) < |centeredStatistic n ω|}) atTop (𝓝 0)) ∧
     ((∀ n, 0 < badRadius n) ∧ Antitone badRadius ∧ Tendsto badRadius atTop (𝓝 0)) ∧
     (¬ (∀ ε : ℝ, 0 < ε → ∀ᶠ n : ℕ in atTop,
       ∀ h₀ ∈ ({axisLimitPoint} : Set (ℝ × ℝ)), Real.sqrt n *
@@ -647,22 +647,23 @@ theorem neighborhoodOnly_counterexample :
     ⟨isCompact_offAxisBox, monotone_offAxisBox, fun _ hδ =>
       dirac_iUnion_thickening_offAxisBox hδ, dirac_iUnion_offAxisBox⟩,
     (fun n h₀ h δ hδ hh b => localEnvelope_dominate n h₀ h hδ hh b),
-    integrable_localEnvelope, ?_, ?_, ?_, measurable_originalStatistic, ?_, ?_,
-    ⟨badRadius_pos, antitone_badRadius, tendsto_badRadius⟩, not_source_condition_iii_axis⟩
+    integrable_localEnvelope, ?_, ?_, ?_, measurable_centeredStatistic, ?_, ?_,
+    ⟨badRadius_pos, antitone_badRadius, tendsto_badRadius⟩,
+      not_eventually_integral_envelope_le_axis⟩
   · simpa only [sub_zero, normalizedEstimator] using
       weakConv_normalizedEstimator (canonLaw KleinRio.fairCoin)
   · intro h₀ x hx
     simpa only [exists_const] using
-      source_condition_i (canonLaw KleinRio.fairCoin) canonSample h₀ hx
+      tendsto_measure_abs_empProc_direction (canonLaw KleinRio.fairCoin) canonSample h₀ hx
   · intro h₀ δ _hδ x hx
     simpa only [exists_const] using
-      source_condition_ii (canonLaw KleinRio.fairCoin) canonSample h₀ δ hx
+      tendsto_measure_abs_empProc_envelope (canonLaw KleinRio.fairCoin) canonSample h₀ δ hx
   · intro m ε hε a hpos _hanti ha
-    filter_upwards [source_condition_iii m hpos ha hε] with n hn
+    filter_upwards [eventually_integral_envelope_le m hpos ha hε] with n hn
     intro _θ h₀ hh
     exact hn h₀ hh
   · intro n hn
-    simpa only [exists_const] using measure_originalStatistic_ge hn
-  · simpa only [exists_const] using not_tendsto_originalStatistic
+    simpa only [exists_const] using measure_centeredStatistic_ge hn
+  · simpa only [exists_const] using not_tendsto_centeredStatistic
 
 end EmpiricalProcess.CompactCarrierExample

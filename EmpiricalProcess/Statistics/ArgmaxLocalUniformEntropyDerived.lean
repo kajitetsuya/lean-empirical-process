@@ -355,7 +355,7 @@ section Law
 variable {𝒳 : Type*} [MeasurableSpace 𝒳] {E : Type*} [NormedAddCommGroup E]
 
 /-- From Theorem 2.11.24 (`ChangingClassUniformEntropy.exists_weakConv`) with covariance limit
-`Kc`: a law on `ℓ^∞(K)` with centred Gaussian marginals of covariance `Kc` whose paths are almost
+`Kc`: a law on `ℓ^∞(K)` with centered Gaussian marginals of covariance `Kc` whose paths are almost
 surely uniformly continuous. -/
 private theorem lud_exists_law (P : Measure 𝒳) [IsProbabilityMeasure P] {K : Set E}
     (hK : IsCompact K) (hne : K.Nonempty) {f : ℕ → K → 𝒳 → ℝ}
@@ -392,7 +392,7 @@ private theorem lud_exists_law (P : Measure 𝒳) [IsProbabilityMeasure P] {K : 
     g.continuous.aestronglyMeasurable]
   exact hνm k c g
 
-/-- For a zero-mean Gaussian `G`, `G − G(0)` is a centred Gaussian process with covariance
+/-- For a zero-mean Gaussian `G`, `G − G(0)` is a centered Gaussian process with covariance
 `(v(s, 0) + v(t, 0) − v(s, t))/2`, `v(g, h) = E(G(g) − G(h))²`. -/
 private theorem lud_isCenteredGaussianProcess_sub {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {G : Ω → E → ℝ}
@@ -458,7 +458,7 @@ section VersionCore
 variable {𝒳 : Type*} [MeasurableSpace 𝒳] {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- Under the conditions of Theorem 3.2.10 with (3.2.8), `G − G(0)` has a version `Z` with
-continuous paths; `Z` is a centred Gaussian process. -/
+continuous paths; `Z` is a centered Gaussian process. -/
 private theorem lud_exists_continuous_increment [ProperSpace E] (P : Measure 𝒳)
     [IsProbabilityMeasure P]
     {Θ : Set E} {θ0 : E} (hΘ : Θ ∈ 𝓝 θ0) {m : E → 𝒳 → ℝ} (hm : ∀ θ, Measurable (m θ))
@@ -1384,7 +1384,7 @@ private theorem lud_gm_continuous_param (z : ℝ) : Continuous fun θ : ℝ => g
 /-- The classes `𝓜_δ = {m_θ − m₀ : |θ| < δ}` of the Gaussian mean model with envelopes
 `δ(|x| + 3)` are VC-type with constants `(6, 1)` for `0 < δ < 3`. -/
 private theorem lud_gm_isVCType_critDiffClass {δ : ℝ} (hδ : 0 < δ) (hδ3 : δ < 3) :
-    CCKModuli.IsVCType (critDiffClass gaussMeanCrit 0 δ) (δ • fun x : ℝ => |x| + 3) 6 1 := by
+    SupremumCoupling.IsVCType (critDiffClass gaussMeanCrit 0 δ) (δ • fun x : ℝ => |x| + 3) 6 1 := by
   have h := isVCType_of_lipschitz_param (d := 1) (Θ := {θ : Fin 1 → ℝ | ‖θ‖ < δ}) (θ₀ := 0)
     (R := δ) (fun θ hθ => by rw [sub_zero]; exact le_of_lt hθ)
     (f := fun θ z => gaussMeanCrit (θ 0) z - gaussMeanCrit 0 z)

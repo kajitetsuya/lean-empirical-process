@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 import EmpiricalProcess.Weak.SkorokhodHalfLinePolish
 import EmpiricalProcess.Weak.SkorokhodDenseMarginals
 import EmpiricalProcess.Weak.SkorokhodAldousCondition
-import EmpiricalProcess.Weak.BallHilbertMore
+import EmpiricalProcess.Weak.BallHilbertCriteria
 
 /-!
 # Tightness and weak convergence in `D[0, ∞)`
@@ -17,7 +17,7 @@ van der Vaart and Wellner (2023), §1.14.2 (pp. 95–97): **Theorem 1.14.15** (w
 `EmpiricalProcess.Weak.SkorokhodHalfLineCriteria`; Theorem 1.14.18 and Corollary 1.14.19
 without end point conditions, under an additional bound on `sup_{t ≤ T} ‖X(t)‖`, are in
 `EmpiricalProcess.Weak.SkorokhodHalfLineStoppingCriteria`, and without it in
-`EmpiricalProcess.Weak.SkorokhodHalfLineStoppingBook`.
+`EmpiricalProcess.Weak.SkorokhodHalfLineStoppingTightness`.
 
 ## Main declarations
 
@@ -35,7 +35,8 @@ without end point conditions, under an additional bound on `sup_{t ≤ T} ‖X(t
   condition) on the restrictions to `[0, Tₘ]`, with the end point condition at the `Tₘ`.
   Theorem 1.14.18 (the two-sided increment condition) is in
   `EmpiricalProcess.Weak.SkorokhodHalfLineStoppingCriteria` (under an additional bound on
-  `sup_{t ≤ T} ‖X(t)‖`), and without it in `EmpiricalProcess.Weak.SkorokhodHalfLineStoppingBook`.
+  `sup_{t ≤ T} ‖X(t)‖`), and without it in
+  `EmpiricalProcess.Weak.SkorokhodHalfLineStoppingTightness`.
 * `WeakConv.tendsto_marginal_limits_skorokhodHalfLine`, `tendsto_map_apply_skorokhodHalfLine`,
   `eq_of_weakConv_of_marginals_dense_skorokhodHalfLine`: limit points of a net in `D[0, ∞)` are
   determined by the marginal limits on any dense set.
@@ -69,7 +70,7 @@ without end point conditions, under an additional bound on `sup_{t ≤ T} ‖X(t
   `EmpiricalProcess.Weak.SkorokhodHalfLineCriteria`; Theorem 1.14.18 and Corollary 1.14.19
   without end point conditions, under an additional bound on `sup_{t ≤ T} ‖X(t)‖`, are in
   `EmpiricalProcess.Weak.SkorokhodHalfLineStoppingCriteria`, and without it in
-  `EmpiricalProcess.Weak.SkorokhodHalfLineStoppingBook`. The criteria here apply the
+  `EmpiricalProcess.Weak.SkorokhodHalfLineStoppingTightness`. The criteria here apply the
   `D[0, T]` theorems (Theorem 1.14.5, Aldous's condition for Theorem 1.14.8) at a sequence of
   times `Tₘ ∈ S` and keep their end point conditions.
 -/
@@ -627,7 +628,7 @@ p. 97, in the form "Theorem 1.14.8 with Aldous's condition (1.14.11) on `D[0, T�
 `Tₘ → ∞`"; Theorem 1.14.18 and Corollary 1.14.19 without end point conditions, under an
 additional bound on `sup_{t ≤ T} ‖Xₙ(t)‖`, are in
 `EmpiricalProcess.Weak.SkorokhodHalfLineStoppingCriteria`, and without it in
-`EmpiricalProcess.Weak.SkorokhodHalfLineStoppingBook`): a sequence of maps `Xₙ` into
+`EmpiricalProcess.Weak.SkorokhodHalfLineStoppingTightness`): a sequence of maps `Xₙ` into
 `D[0, ∞)` with measurable coordinates and values in a complete separable metric space (the
 book: `ℝ`) is asymptotically tight if `Xₙ(t)` is asymptotically tight for every `t` in a dense
 set `S ⊆ [0, ∞)` and, for a sequence `Tₘ → ∞` of positive times in `S`, the restrictions

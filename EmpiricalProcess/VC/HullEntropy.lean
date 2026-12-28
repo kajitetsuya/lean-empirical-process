@@ -54,7 +54,7 @@ Theorem 2.6.9 for every `1 < r < ∞` is `convexHull_lpPackingNumber_le_rpow_of_
 (`VC/HullEntropyLp.lean`, with Lemma 2.6.11 for every `r` in `VC/MaureyLp.lean`). The extension to
 `sconv 𝓕` (p. 209) is `sconv_lpPackingNumber_le_of_envelope` and Corollary 2.6.12 is
 `lpPackingNumber_le_of_tendsto_sconv` (with the corrected exponent `2V/(V+1)`), both in
-`VC/HullsMore.lean`; Lemma 2.6.14 (nonnegative `f`) is in `VC/MajorEntropy.lean`.
+`VC/HullsEntropy.lean`; Lemma 2.6.14 (nonnegative `f`) is in `VC/MajorEntropy.lean`.
 -/
 
 namespace EmpiricalProcess
@@ -751,7 +751,7 @@ For VC-subgraph classes, `hpack` is supplied by `exists_lpPackingNumber_le_of_vc
 `F ≥ 0` with `∫ F² dQ > 0`, and exponent `2(V' + δ)` in place of `V`: its normalization
 `(∫ F² dQ)^{1/2}` equals `‖F‖_{Q,2}`; the case `‖F‖_{Q,2} = 0` is trivial. This corollary
 (Corollary 2.6.12 before the passage to VC-hulls) is not stated separately; Corollary 2.6.12 itself
-is `lpPackingNumber_le_of_tendsto_sconv` (`VC/HullsMore.lean`; with the corrected exponent
+is `lpPackingNumber_le_of_tendsto_sconv` (`VC/HullsEntropy.lean`; with the corrected exponent
 `2V/(V+1)`). -/
 theorem convexHull_lpPackingNumber_le_of_envelope {𝓕 : Set (α → ℝ)}
     (hm : ∀ f ∈ 𝓕, AEMeasurable f Q) {F : α → ℝ} (hF : MemLp F 2 Q)

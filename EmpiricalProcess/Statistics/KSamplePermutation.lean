@@ -36,7 +36,7 @@ critical value is the upper `α`-quantile of that law (`kSamplePermCritVal`).
   conditional law of `(G̃ⱼ(c_a))_{j,a}` converges to the law of `Π Z`, `Z₀, …, Z_k` i.i.d.
   `N(0, S)` and `Π` the orthogonal projection of `(ℝ^d)^{k+1}` onto the complement of
   `(√rⱼ)ⱼ`. The pairing with `t` is a combinatorial statistic `∑ᵢ c(i, σ i)` whose doubly
-  centred array has rank at most `d`; Hoeffding's combinatorial central limit theorem
+  centered array has rank at most `d`; Hoeffding's combinatorial central limit theorem
   (`tendsto_combCharFun_of_lindeberg`) applies.
 * `tendsto_dBL_kSamplePermLaw` (deterministic core) and
   `exists_pos_forall_dBL_kSamplePermLaw_lt` (its uniform form): if, in addition, the law of
@@ -245,28 +245,28 @@ variable {𝒳 : Type*} {k d : ℕ}
 noncomputable def kSamplePermVec (c : Fin d → 𝒳 → ℝ) (n : Fin k → ℕ) (z : Fin (∑ l, n l) → 𝒳)
     (σ : Equiv.Perm (Fin (∑ l, n l))) : PiLp 2 (fun _ : Fin k => EuclideanSpace ℝ (Fin d)) :=
   WithLp.toLp 2 fun j => WithLp.toLp 2 fun a =>
-    (√(n j : ℝ))⁻¹ * ∑ s, centredScores (fun i => c a (z i)) (σ (kSampleBlock n j s))
+    (√(n j : ℝ))⁻¹ * ∑ s, centeredScores (fun i => c a (z i)) (σ (kSampleBlock n j s))
 
 /-- The coefficient `√N (√nⱼ)⁻¹ tⱼₐ − ∑ₗ uₗ tₗₐ` of the array of the block vector. -/
 private noncomputable def permCoef (n : Fin k → ℕ)
     (t : PiLp 2 (fun _ : Fin k => EuclideanSpace ℝ (Fin d))) (j : Fin k) (a : Fin d) : ℝ :=
   √((∑ l, n l : ℕ) : ℝ) * (√(n j : ℝ))⁻¹ * t j a - ∑ l, kSampleWeight n l * t l a
 
-/-- The doubly centred array of the pairing of the block vector with `t`. -/
+/-- The doubly centered array of the pairing of the block vector with `t`. -/
 private noncomputable def permArr (c : Fin d → 𝒳 → ℝ) (n : Fin k → ℕ)
     (z : Fin (∑ l, n l) → 𝒳) (t : PiLp 2 (fun _ : Fin k => EuclideanSpace ℝ (Fin d)))
     (i m : Fin (∑ l, n l)) : ℝ :=
-  ∑ a, permCoef n t (kSampleBlockOf n i) a * centredScores (fun i => c a (z i)) m
+  ∑ a, permCoef n t (kSampleBlockOf n i) a * centeredScores (fun i => c a (z i)) m
 
 private theorem inner_kSamplePermVec (c : Fin d → 𝒳 → ℝ) (n : Fin k → ℕ)
     (z : Fin (∑ l, n l) → 𝒳) (σ : Equiv.Perm (Fin (∑ l, n l)))
     (t : PiLp 2 (fun _ : Fin k => EuclideanSpace ℝ (Fin d))) (hN : 0 < ∑ l, n l) :
     ⟪kSamplePermVec c n z σ, t⟫ = 1 / √((∑ l, n l : ℕ) : ℝ) * combStat (permArr c n z t) σ := by
-  set x : Fin d → Fin (∑ l, n l) → ℝ := fun a => centredScores (fun i => c a (z i)) with hx
+  set x : Fin d → Fin (∑ l, n l) → ℝ := fun a => centeredScores (fun i => c a (z i)) with hx
   have hsN : (0 : ℝ) < √((∑ l, n l : ℕ) : ℝ) := Real.sqrt_pos.2 (by exact_mod_cast hN)
   have hx0 : ∀ a, ∑ i, x a (σ i) = 0 := fun a => by
     rw [Equiv.sum_comp σ (x a)]
-    exact sum_centredScores _
+    exact sum_centeredScores _
   have hlhs : ⟪kSamplePermVec c n z σ, t⟫ =
       ∑ j, ∑ s : Fin (n j), ∑ a, (√(n j : ℝ))⁻¹ * t j a * x a (σ (kSampleBlock n j s)) := by
     simp only [kSamplePermVec, PiLp.inner_apply, RCLike.inner_apply, conj_trivial]
@@ -300,10 +300,10 @@ private theorem inner_kSamplePermVec (c : Fin d → 𝒳 → ℝ) (n : Fin k →
   field_simp
 
 
-/-- The centred scores `c_a(zᵢ) − ℍ_N c_a` of the pooled data. -/
+/-- The centered scores `c_a(zᵢ) − ℍ_N c_a` of the pooled data. -/
 private noncomputable def permScore (c : Fin d → 𝒳 → ℝ) (n : Fin k → ℕ)
     (z : Fin (∑ l, n l) → 𝒳) (a : Fin d) : Fin (∑ l, n l) → ℝ :=
-  centredScores fun i => c a (z i)
+  centeredScores fun i => c a (z i)
 
 private theorem permArr_eq (c : Fin d → 𝒳 → ℝ) (n : Fin k → ℕ) (z : Fin (∑ l, n l) → 𝒳)
     (t : PiLp 2 (fun _ : Fin k => EuclideanSpace ℝ (Fin d))) (i p : Fin (∑ l, n l)) :
@@ -330,9 +330,9 @@ private theorem ite_sq_le_of_abs_le_mul {x y L θ : ℝ} (hL : 0 < L) (hxy : |x|
     split_ifs <;> positivity
 
 /-- Centred scores are dominated by a multiple of an envelope `F ≥ 1` with `N⁻¹ ∑ F² ≤ B`. -/
-private theorem abs_centredScores_le {N : ℕ} {a F : Fin N → ℝ} (hF1 : ∀ i, 1 ≤ F i)
+private theorem abs_centeredScores_le {N : ℕ} {a F : Fin N → ℝ} (hF1 : ∀ i, 1 ≤ F i)
     (haF : ∀ i, |a i| ≤ F i) {B : ℝ} (hB : (N : ℝ)⁻¹ * ∑ i, F i ^ 2 ≤ B) (i : Fin N) :
-    |centredScores a i| ≤ (1 + B) * F i := by
+    |centeredScores a i| ≤ (1 + B) * F i := by
   have hmean : |scoreMean a| ≤ B := by
     simp only [scoreMean]
     rw [abs_mul, abs_inv, Nat.abs_cast]
@@ -340,7 +340,7 @@ private theorem abs_centredScores_le {N : ℕ} {a F : Fin N → ℝ} (hF1 : ∀ 
     refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i _ => ?_)
     nlinarith [haF i, hF1 i]
   have hB0 : 0 ≤ B := le_trans (abs_nonneg _) hmean
-  simp only [centredScores]
+  simp only [centeredScores]
   calc |a i - scoreMean a| ≤ |a i| + |scoreMean a| := abs_sub _ _
     _ ≤ F i + B := add_le_add (haF i) hmean
     _ ≤ (1 + B) * F i := by nlinarith [hF1 i]
@@ -363,7 +363,7 @@ function of the block vector `(G̃ⱼ(c_a))_{j,a}`, `G̃ⱼ = √nⱼ(ℙ̃ⱼ �
 `exp(−½ ∑ⱼ (Πt)ⱼᵀ S (Πt)ⱼ)`, `(Πt)ⱼ = tⱼ − √rⱼ ∑ₗ √rₗ tₗ`: the limit is the law of the
 projection `Π Z` of i.i.d. `Zⱼ ∼ N(0, S)` onto the orthogonal complement of `√r`. The blocks
 are dependent; the proof applies Hoeffding's combinatorial central limit theorem to the doubly
-centred array of the pairing with `t`, whose rank is at most `d`. -/
+centered array of the pairing with `t`, whose rank is at most `d`. -/
 theorem tendsto_charFun_unifLaw_kSamplePermVec (c : Fin d → 𝒳 → ℝ) {n : ℕ → Fin k → ℕ}
     {z : ∀ m, Fin (∑ l, n m l) → 𝒳} (hN : Tendsto (fun m => ∑ l, n m l) atTop atTop)
     {r : Fin k → ℝ} (hr0 : ∀ j, 0 < r j)
@@ -375,7 +375,7 @@ theorem tendsto_charFun_unifLaw_kSamplePermVec (c : Fin d → 𝒳 → ℝ) {n :
       (𝓝 0))
     {S : Fin d → Fin d → ℝ}
     (hS : ∀ a b, Tendsto (fun m => ((∑ l, n m l : ℕ) : ℝ)⁻¹ * ∑ i,
-      centredScores (fun i => c a (z m i)) i * centredScores (fun i => c b (z m i)) i) atTop
+      centeredScores (fun i => c a (z m i)) i * centeredScores (fun i => c b (z m i)) i) atTop
       (𝓝 (S a b)))
     (t : PiLp 2 (fun _ : Fin k => EuclideanSpace ℝ (Fin d))) :
     Tendsto (fun m => charFun (unifLaw (kSamplePermVec c (n m) (z m))) t) atTop
@@ -426,14 +426,14 @@ theorem tendsto_charFun_unifLaw_kSamplePermVec (c : Fin d → 𝒳 → ℝ) {n :
       _ ≤ K := hK ▸ Finset.single_le_sum (f := fun j => ∑ a, (|β₀ j a| + 1))
             (fun _ _ => Finset.sum_nonneg fun _ _ => by positivity) (Finset.mem_univ j)
   have hxF : ∀ m a i, |permScore c (n m) (z m) a i| ≤ (1 + B) * F (z m i) := fun m a i =>
-    abs_centredScores_le (fun i => hF1 (z m i)) (fun i => hcF a (z m i)) (hB m) i
+    abs_centeredScores_le (fun i => hF1 (z m i)) (fun i => hcF a (z m i)) (hB m) i
   -- the array
   have hrow : ∀ m i, ∑ p, permArr c (n m) (z m) t i p = 0 := by
     intro m i
     simp only [permArr_eq]
     rw [Finset.sum_comm]
     refine Finset.sum_eq_zero fun a _ => ?_
-    rw [← Finset.mul_sum, permScore, sum_centredScores, mul_zero]
+    rw [← Finset.mul_sum, permScore, sum_centeredScores, mul_zero]
   have hcol : ∀ᶠ m in atTop, ∀ p, ∑ i, permArr c (n m) (z m) t i p = 0 := by
     filter_upwards [hNpos] with m hm p
     simp only [permArr_eq]
@@ -554,7 +554,7 @@ theorem tendsto_charFun_unifLaw_kSamplePermVec (c : Fin d → 𝒳 → ℝ) {n :
     have h2 : (2 : ℝ) ≤ ((∑ l, n m l : ℕ) : ℝ) := by exact_mod_cast hm
     have hbd := avg_perm_abs_combCross_le_of_lowRank hm
       (fun a i => permCoef (n m) t (kSampleBlockOf (n m) i) a) (permScore c (n m) (z m))
-      (fun a => sum_centredScores _)
+      (fun a => sum_centeredScores _)
     have hA : ∑ a, ∑ i, permCoef (n m) t (kSampleBlockOf (n m) i) a ^ 2 ≤
         d * K ^ 2 * ((∑ l, n m l : ℕ) : ℝ) := by
       calc ∑ a, ∑ i, permCoef (n m) t (kSampleBlockOf (n m) i) a ^ 2
@@ -687,7 +687,7 @@ private theorem kSamplePermVec_ofLp (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) 
     (kSamplePermVec (fun a => (c a : 𝒳 → ℝ)) n z σ).ofLp j =
       coordVec c (resampleProcLInf hG z fun s => σ (kSampleBlock n j s)) := by
   ext a
-  simp [kSamplePermVec, coordVec, resampleProcLInf_apply, centredScores, scoreMean]
+  simp [kSamplePermVec, coordVec, resampleProcLInf_apply, centeredScores, scoreMean]
 
 /-- The orthogonal projection of `(yⱼ)ⱼ` onto the complement of `√r`, coordinatewise. -/
 private noncomputable def permProj (r : Fin k → ℝ) (y : Fin k → EuclideanSpace ℝ (Fin d)) :
@@ -905,8 +905,8 @@ private theorem weakConv_coordVec_kSamplePermProc (hG : ∀ f ∈ 𝓕, ∀ z, |
     rfl
   -- the empirical covariances are bounded
   obtain ⟨Sh, hSh⟩ : ∃ Sh : ℕ → Fin d → Fin d → ℝ, Sh = fun m a b =>
-      ((∑ l, n m l : ℕ) : ℝ)⁻¹ * ∑ i, centredScores (fun i => c' a (z m i)) i *
-        centredScores (fun i => c' b (z m i)) i := ⟨_, rfl⟩
+      ((∑ l, n m l : ℕ) : ℝ)⁻¹ * ∑ i, centeredScores (fun i => c' a (z m i)) i *
+        centeredScores (fun i => c' b (z m i)) i := ⟨_, rfl⟩
   have hR : 0 ≤ (1 + B) ^ 2 * B := by positivity
   have hShb : ∀ m, Sh m ∈ Metric.closedBall (0 : Fin d → Fin d → ℝ) ((1 + B) ^ 2 * B) := by
     intro m
@@ -915,12 +915,12 @@ private theorem weakConv_coordVec_kSamplePermProc (hG : ∀ f ∈ 𝓕, ∀ z, |
     rw [pi_norm_le_iff_of_nonneg hR]
     intro b
     rw [Real.norm_eq_abs, hSh]
-    have hxa : ∀ e i, |centredScores (fun i => c' e (z m i)) i| ≤ (1 + B) * F (z m i) :=
-      fun e i => abs_centredScores_le (fun i => hF1 (z m i))
+    have hxa : ∀ e i, |centeredScores (fun i => c' e (z m i)) i| ≤ (1 + B) * F (z m i) :=
+      fun e i => abs_centeredScores_le (fun i => hF1 (z m i))
         (fun i => by rw [hc']; exact hF _ (c e).2 _) (hB m) i
     rw [abs_mul, abs_inv, Nat.abs_cast]
-    calc ((∑ l, n m l : ℕ) : ℝ)⁻¹ * |∑ i, centredScores (fun i => c' a (z m i)) i *
-          centredScores (fun i => c' b (z m i)) i|
+    calc ((∑ l, n m l : ℕ) : ℝ)⁻¹ * |∑ i, centeredScores (fun i => c' a (z m i)) i *
+          centeredScores (fun i => c' b (z m i)) i|
         ≤ ((∑ l, n m l : ℕ) : ℝ)⁻¹ * ∑ i, (1 + B) ^ 2 * F (z m i) ^ 2 := by
           refine mul_le_mul_of_nonneg_left ((Finset.abs_sum_le_sum_abs _ _).trans
             (Finset.sum_le_sum fun i _ => ?_)) (by positivity)
@@ -928,8 +928,8 @@ private theorem weakConv_coordVec_kSamplePermProc (hG : ∀ f ∈ 𝓕, ∀ z, |
           have h1 := hxa a i
           have h2 := hxa b i
           have h3 : 0 ≤ (1 + B) * F (z m i) := le_trans (abs_nonneg _) h1
-          nlinarith [abs_nonneg (centredScores (fun i => c' a (z m i)) i),
-            abs_nonneg (centredScores (fun i => c' b (z m i)) i)]
+          nlinarith [abs_nonneg (centeredScores (fun i => c' a (z m i)) i),
+            abs_nonneg (centeredScores (fun i => c' b (z m i)) i)]
       _ = (1 + B) ^ 2 * (((∑ l, n m l : ℕ) : ℝ)⁻¹ * ∑ i, F (z m i) ^ 2) := by
           rw [← Finset.mul_sum]; ring
       _ ≤ (1 + B) ^ 2 * B := mul_le_mul_of_nonneg_left (hB m) (by positivity)
@@ -939,8 +939,8 @@ private theorem weakConv_coordVec_kSamplePermProc (hG : ∀ f ∈ 𝓕, ∀ z, |
     (fun i => hShb (ns i))
   have hθ : Tendsto (fun i => ns (ψ i)) atTop atTop := hns.comp hψ.tendsto_atTop
   have hSθ : ∀ a b, Tendsto (fun i => ((∑ l, n (ns (ψ i)) l : ℕ) : ℝ)⁻¹ *
-      ∑ p, centredScores (fun p => c' a (z (ns (ψ i)) p)) p *
-        centredScores (fun p => c' b (z (ns (ψ i)) p)) p) atTop (𝓝 (S' a b)) := by
+      ∑ p, centeredScores (fun p => c' a (z (ns (ψ i)) p)) p *
+        centeredScores (fun p => c' b (z (ns (ψ i)) p)) p) atTop (𝓝 (S' a b)) := by
     intro a b
     have := ((continuous_apply b).tendsto _).comp (((continuous_apply a).tendsto _).comp hSψ)
     rw [hSh] at this
@@ -1286,7 +1286,7 @@ instance isProbabilityMeasure_kSamplePermLaw (hG : ∀ f ∈ 𝓕, ∀ z, |f z| 
 /-- **The observed statistic is the identity permutation**: with the pooled sample of the
 `k` samples, `K̃(id) = K`. -/
 theorem kSamplePermProc_one_kSamplePool [MeasurableSpace 𝒳] {P : Measure 𝒳}
-    (hB : IsPointwiseCentredBounded P 𝓕) (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) {k : ℕ}
+    (hB : IsPointwiseCenteredBounded P 𝓕) (hG : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ G z) {k : ℕ}
     (n : Fin k → ℕ) (ω : Fin k → ℕ → 𝒳) :
     kSamplePermProc hG n (kSamplePool n ω) 1 = kSampleProc hB n ω := by
   refine lp.ext (funext fun f => ?_)

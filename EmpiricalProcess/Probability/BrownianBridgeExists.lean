@@ -15,14 +15,14 @@ import EmpiricalProcess.VC.Examples
 van der Vaart and Wellner, *Weak Convergence and Empirical Processes*, 2nd ed. (2023): the
 `P`-Brownian bridge, display (2.1.2), p. 130, and Example 2.1.3 (empirical distribution
 function), p. 131. The tied-down Brownian sheet with intensity a copula `C` is that of Gänssler
-and Stute (1987), *Seminar on Empirical Processes*, §V, p. 52: a centred Gaussian process on
+and Stute (1987), *Seminar on Empirical Processes*, §V, p. 52: a centered Gaussian process on
 `[0, 1]²` with covariance `C(u ∧ u', v ∧ v') − C(u, v) C(u', v')`, vanishing on the lower
 boundary.
 
 The processes are constructed from the library's Donsker theorems, with no hypothesis taken from
 the literature: the limit of the empirical process indexed by half-lines (bracketing,
 `isDonskerL2_iicIndicatorClass`) or by lower-left quadrants of `ℝ²` (VC-subgraph class,
-`isDonskerL2_of_vc`) is a tight Borel law on `ℓ^∞` whose coordinate process is a centred Gaussian
+`isDonskerL2_of_vc`) is a tight Borel law on `ℓ^∞` whose coordinate process is a centered Gaussian
 process with the covariance of the indicators; Lemma 1.5.9
 (`totallyBounded_and_ae_uniformContinuous_truncDist`) and the Gaussian increments
 (`truncDist_eq_gaussTrunc_of_weakConv`) give almost surely uniformly continuous paths in the index;
@@ -30,10 +30,10 @@ a modification on a null set makes every path continuous.
 
 ## Main results
 
-* `IsCenteredGaussianProcess.exists_continuous_modification`: a centred Gaussian process with
+* `IsCenteredGaussianProcess.exists_continuous_modification`: a centered Gaussian process with
   almost surely continuous paths has a modification with every path continuous.
 * `isCenteredGaussianProcess_coord_of_marginals`, `ae_uniformContinuous_comp_of_weakConv`: the
-  Donsker limit as a centred Gaussian process with kernel `cov_P(f, g)`, and uniform continuity
+  Donsker limit as a centered Gaussian process with kernel `cov_P(f, g)`, and uniform continuity
   of its paths along any index map along which `Var_P(f − g)` is uniformly small.
 * `exists_continuous_cdfBridge`: the `F`-Brownian bridge on `ℝ`, covariance
   `F(s ∧ t) − F(s) F(t)`, for every law with uniformly continuous distribution function `F`.
@@ -80,7 +80,7 @@ namespace EmpiricalProcess
 open MeasureTheory ProbabilityTheory Filter Topology Set Metric
 open scoped ENNReal BoundedContinuousFunction
 
-/-! ### Modifications of centred Gaussian processes -/
+/-! ### Modifications of centered Gaussian processes -/
 
 section Modification
 
@@ -95,7 +95,7 @@ theorem covariance_congr_ae {X X' Y Y' : Ω → ℝ} (hX : X =ᵐ[P] X') (hY : Y
   filter_upwards [hX, hY] with ω h1 h2
   rw [h1, h2]
 
-/-- A modification of a centred Gaussian process with kernel `K` is a centred Gaussian process
+/-- A modification of a centered Gaussian process with kernel `K` is a centered Gaussian process
 with kernel `K`. -/
 theorem IsCenteredGaussianProcess.congr {X Y : T → Ω → ℝ} {K : T → T → ℝ}
     (hX : IsCenteredGaussianProcess X K P) (h : ∀ t, X t =ᵐ[P] Y t) :
@@ -104,7 +104,7 @@ theorem IsCenteredGaussianProcess.congr {X Y : T → Ω → ℝ} {K : T → T �
   integral_eq_zero t := by rw [← integral_congr_ae (h t)]; exact hX.integral_eq_zero t
   covariance_eq s t := by rw [← covariance_congr_ae (h s) (h t)]; exact hX.covariance_eq s t
 
-/-- Reindexing a centred Gaussian process with kernel `K` along `e : S → T` gives a centred
+/-- Reindexing a centered Gaussian process with kernel `K` along `e : S → T` gives a centered
 Gaussian process with kernel `K(e s, e s')`. -/
 theorem IsCenteredGaussianProcess.comp_right {S : Type*} {X : T → Ω → ℝ} {K : T → T → ℝ}
     (hX : IsCenteredGaussianProcess X K P) (e : S → T) :
@@ -135,9 +135,9 @@ theorem exists_modification_forall_of_ae {Y : T → Ω → ℝ} {p : (T → ℝ)
     filter_upwards [h] with ω hω
     simp [hω]
 
-/-- **Continuous modification.** A centred Gaussian process with kernel `K`, measurable
+/-- **Continuous modification.** A centered Gaussian process with kernel `K`, measurable
 coordinates and almost surely continuous paths has a modification with measurable coordinates,
-every path continuous, which is again a centred Gaussian process with kernel `K`. -/
+every path continuous, which is again a centered Gaussian process with kernel `K`. -/
 theorem IsCenteredGaussianProcess.exists_continuous_modification [TopologicalSpace T]
     {Y : T → Ω → ℝ} {K : T → T → ℝ} (hY : IsCenteredGaussianProcess Y K P)
     (hYm : ∀ t, Measurable (Y t)) (hc : ∀ᵐ ω ∂P, Continuous fun t => Y t ω) :
@@ -155,9 +155,9 @@ section Limit
 
 variable {𝒳 : Type*} [MeasurableSpace 𝒳] {P : Measure 𝒳} [IsProbabilityMeasure P]
 
-/-- **The Donsker limit is a centred Gaussian process.** If the finite-dimensional marginals of
-`ν` on `ℓ^∞(𝓕)` are the centred normal laws with covariance `cov(f(X₀), g(X₀))` of the canonical
-sample, then the coordinate process `f ↦ z(f)` under `ν` is a centred Gaussian process with
+/-- **The Donsker limit is a centered Gaussian process.** If the finite-dimensional marginals of
+`ν` on `ℓ^∞(𝓕)` are the centered normal laws with covariance `cov(f(X₀), g(X₀))` of the canonical
+sample, then the coordinate process `f ↦ z(f)` under `ν` is a centered Gaussian process with
 covariance kernel `cov_P(f, g)`. -/
 theorem isCenteredGaussianProcess_coord_of_marginals {𝓕 : Set (𝒳 → ℝ)}
     (h𝓕m : ∀ f ∈ 𝓕, Measurable f) (h2 : ∀ f ∈ 𝓕, MemLp f 2 P)
@@ -199,7 +199,7 @@ theorem ae_uniformContinuous_comp_of_weakConv {S : Type*} [PseudoMetricSpace S]
     (he : ∀ ε : ℝ, 0 < ε → ∃ δ : ℝ, 0 < δ ∧ ∀ s s', dist s s' < δ →
       Var[(e s : 𝒳 → ℝ) - (e s' : 𝒳 → ℝ); P] < ε) :
     ∀ᵐ z ∂ν, UniformContinuous fun s => z (e s) := by
-  have hB := isPointwiseCentredBounded_of_envelope hGi hG
+  have hB := isPointwiseCenteredBounded_of_envelope hGi hG
   have hw' : WeakConv (fun _ : ℕ => canonLaw P)
       (fun n ω => empProcLInfOf P hB (fun i : Fin n => canonSample i ω)) atTop ν := by
     have heq : (fun n (ω : ℕ → 𝒳) => empProcLInfOf P hB (fun i : Fin n => canonSample i ω)) =
@@ -280,7 +280,7 @@ theorem covariance_iicFn (P : Measure ℝ) [IsProbabilityMeasure P] (s t : ℝ) 
 
 /-- **The `F`-Brownian bridge with continuous paths.** For a law `P` on `ℝ` with uniformly
 continuous distribution function `F`, there is a process `(X_t)_{t ∈ ℝ}` on a probability space,
-with measurable coordinates and every path continuous, which is a centred Gaussian process with
+with measurable coordinates and every path continuous, which is a centered Gaussian process with
 covariance `F(s ∧ t) − F(s) F(t)`. It is constructed as a continuous modification of the limit
 of the empirical process indexed by half-lines, the `P`-Brownian bridge of van der Vaart and
 Wellner (2023), display (2.1.2), p. 130, and Example 2.1.3, p. 131 (Donsker by Theorem 2.5.6,
@@ -351,7 +351,7 @@ theorem max_min_one_zero_of_mem_Icc {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) : max
 
 /-- **Existence of the standard Brownian bridge with continuous paths**, from Donsker's theorem
 for the uniform empirical process: there is a process `(X_t)_{t ∈ [0, 1]}` on a probability space
-`(Ω, P)`, with measurable coordinates and every path continuous, which is a centred Gaussian
+`(Ω, P)`, with measurable coordinates and every path continuous, which is a centered Gaussian
 process (all finite-dimensional laws Gaussian) with covariance `s ∧ t − s t`. -/
 theorem exists_isCenteredGaussianProcess_brownianBridge :
     ∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (X : Icc (0 : ℝ) 1 → Ω → ℝ),
@@ -475,7 +475,7 @@ theorem measureReal_quadrant_diff_le (κ : Measure (ℝ × ℝ)) [IsProbabilityM
 /-- **The tied-down Brownian sheet with intensity `κ`, continuous paths.** For a law `κ` on `ℝ²`
 whose marginal distribution functions are uniformly continuous, there is a process
 `(X_p)_{p ∈ ℝ²}` on a probability space, with measurable coordinates and every path continuous,
-which is a centred Gaussian process with covariance `H(p ∧ p') − H(p) H(p')`, where
+which is a centered Gaussian process with covariance `H(p ∧ p') − H(p) H(p')`, where
 `H(u, v) = κ((−∞, u] × (−∞, v])` and `p ∧ p'` is the coordinatewise minimum. It is constructed
 as a continuous modification of the limit of the empirical process indexed by quadrants (van der
 Vaart and Wellner (2023), display (2.1.2), p. 130, and Example 2.1.3, p. 131; Donsker by
@@ -536,7 +536,7 @@ section Copula
 
 variable {T Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 
-/-- A coordinate of a centred Gaussian process with zero variance vanishes almost surely. -/
+/-- A coordinate of a centered Gaussian process with zero variance vanishes almost surely. -/
 theorem IsCenteredGaussianProcess.ae_eq_zero {X : T → Ω → ℝ} {K : T → T → ℝ}
     (hX : IsCenteredGaussianProcess X K P) {t : T} (ht : K t t = 0) : X t =ᵐ[P] 0 := by
   have h2 := (hX.isGaussianProcess.hasGaussianLaw_eval t).memLp_two
@@ -579,7 +579,7 @@ theorem measureReal_prod_Iic_zero_eq_zero {κ : Measure (ℝ × ℝ)} [IsProbabi
 Let `κ` be a law on `ℝ²` whose two marginals are the uniform law on `[0, 1]`, and let
 `C(u, v) = κ((−∞, u] × (−∞, v])` be its distribution function (a copula on `[0, 1]²`). There is a
 process `(X_p)_{p ∈ [0, 1]²}` on a probability space, with measurable coordinates, every path
-continuous and vanishing on the lower boundary (`X(0, t) = X(t, 0) = 0`), which is a centred
+continuous and vanishing on the lower boundary (`X(0, t) = X(t, 0) = 0`), which is a centered
 Gaussian process with covariance `C(u ∧ u', v ∧ v') − C(u, v) C(u', v')`. -/
 theorem exists_isCenteredGaussianProcess_tiedDownSheet (κ : Measure (ℝ × ℝ))
     (hfst : κ.map Prod.fst = volume.restrict (Icc (0 : ℝ) 1))

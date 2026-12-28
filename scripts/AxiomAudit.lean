@@ -2,15 +2,18 @@
 Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
+import DependentEmpiricalProcess
+import DependentEmpiricalProcessExamples
 import EmpiricalProcess
-import Examples
+import EmpiricalProcessExamples
 
 /-!
-# Axiom audit of the whole library
+# Axiom audit of both libraries
 
-Run `lake env lean scripts/AxiomAudit.lean` after `lake build` and `lake build Examples`.
+Run `lake env lean scripts/AxiomAudit.lean` after `lake build` and
+`lake build EmpiricalProcessExamples DependentEmpiricalProcessExamples`.
 
-The script visits every constant declared in a module of the library or of the examples
+The script visits every constant declared in a module of the libraries or of their examples
 (theorems, definitions, instances, private and automatically generated declarations alike) and
 follows every constant their types and values mention, through Mathlib and core Lean. It
 succeeds only if
@@ -86,5 +89,8 @@ def run (isLibraryModule : Name → Bool) : CommandElabM Unit := do
 
 end EmpiricalProcess.AxiomAudit
 
-run_cmd EmpiricalProcess.AxiomAudit.run fun m =>
-  (`EmpiricalProcess).isPrefixOf m || (`Examples).isPrefixOf m
+/-- The libraries that are audited. -/
+def EmpiricalProcess.AxiomAudit.libraries : List Name :=
+  [`EmpiricalProcess, `EmpiricalProcessExamples, `DependentEmpiricalProcess, `DependentEmpiricalProcessExamples]
+
+run_cmd EmpiricalProcess.AxiomAudit.run fun m => EmpiricalProcess.AxiomAudit.libraries.any fun l => l.isPrefixOf m

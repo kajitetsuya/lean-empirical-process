@@ -3,7 +3,7 @@ Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
 import EmpiricalProcess.Weak.WeakConvergence
-import EmpiricalProcess.Weak.Refinements
+import EmpiricalProcess.Weak.ExtendedContinuousMapping
 import Mathlib.MeasureTheory.Measure.HasOuterApproxClosedProd
 
 /-!
@@ -22,8 +22,8 @@ van der Vaart and Wellner (2023), §1.4, pp. 29–32.
 * `WeakConv.prodMk_const`: **Example 1.4.7** (Slutsky's lemma, p. 31);
   `WeakConv.add_const`, `WeakConv.smul_const` (its consequences, p. 32). These are the forms
   with `Yα ⇝ δ_c`; they are derived from the forms with `Yα →P* c` in
-  `EmpiricalProcess.Weak.Refinements` (`tendsto_outerExp_prod_const`, `weakConv_add_const`,
-  `weakConv_smul_const`) through Lemma 1.10.2 (iii) (`weakConv_dirac_iff`).
+  `EmpiricalProcess.Weak.ExtendedContinuousMapping` (`tendsto_outerExp_prod_const`,
+  `weakConv_add_const`, `weakConv_smul_const`) through Lemma 1.10.2 (iii) (`weakConv_dirac_iff`).
 
 ## Conventions and deviations
 
@@ -33,9 +33,9 @@ van der Vaart and Wellner (2023), §1.4, pp. 29–32.
   second countable (Mathlib's `Prod.opensMeasurableSpace`); it is the hypothesis this file uses
   in place of the book's Borel σ-field on `D × E`.
 * Slutsky's lemma (Example 1.4.7) is not proved through Prohorov's theorem and Lemma 1.4.2 as in
-  the book: the core `tendsto_outerExp_prod_const` (`EmpiricalProcess.Weak.Refinements`) uses
-  Lemma 1.10.2 (i). It needs no separability of the limit `X` (the book assumes `X`
-  separable), only the σ-field condition above.
+  the book: the core `tendsto_outerExp_prod_const`
+  (`EmpiricalProcess.Weak.ExtendedContinuousMapping`) uses Lemma 1.10.2 (i). It needs no
+  separability of the limit `X` (the book assumes `X` separable), only the σ-field condition above.
 * `Yα ⇝ c` is `WeakConv μ Y l (Measure.dirac c)`.
 
 ## Formalized elsewhere
@@ -240,8 +240,8 @@ theorem weakConv_of_dist_le {D P : Type*} [PseudoMetricSpace D] [MeasurableSpace
 then `(Xα, Yα) ⇝ L ⊗ δ_c`, the law of `(X, c)`. Needs no separability (the book assumes `X`
 separable). `OpensMeasurableSpace (D × E)` only makes Mathlib's product σ-field contain the
 Borel sets, so that `WeakConv` on `D × E` is meaningful; it holds if `D` or `E` is separable.
-Derived from `tendsto_outerExp_prod_const` (`EmpiricalProcess.Weak.Refinements`), the form
-without this σ-field condition and with `Yα →P* c`, via Lemma 1.10.2 (iii)
+Derived from `tendsto_outerExp_prod_const` (`EmpiricalProcess.Weak.ExtendedContinuousMapping`), the
+form without this σ-field condition and with `Yα →P* c`, via Lemma 1.10.2 (iii)
 (`weakConv_dirac_iff`). -/
 theorem WeakConv.prodMk_const {D E : Type*} [PseudoMetricSpace D] [MeasurableSpace D]
     [PseudoMetricSpace E] [MeasurableSpace E] [BorelSpace E] [OpensMeasurableSpace (D × E)]
@@ -258,7 +258,7 @@ theorem WeakConv.prodMk_const {D E : Type*} [PseudoMetricSpace D] [MeasurableSpa
 
 /-- **Slutsky's lemma, sums** (p. 32): in a normed group, `Xα ⇝ L` and `Yα ⇝ c` imply
 `Xα + Yα ⇝ L ∘ (x ↦ x + c)⁻¹`, the law of `X + c`. No separability is needed. The form of
-`weakConv_add_const` (`EmpiricalProcess.Weak.Refinements`) with `Yα ⇝ δ_c` in place of
+`weakConv_add_const` (`EmpiricalProcess.Weak.ExtendedContinuousMapping`) with `Yα ⇝ δ_c` in place of
 `Yα →P* c` (Lemma 1.10.2 (iii), `weakConv_dirac_iff`). -/
 theorem WeakConv.add_const {D : Type*} [NormedAddCommGroup D] [MeasurableSpace D]
     [BorelSpace D] {X : ∀ i, Ω i → D} {L : Measure D} [IsProbabilityMeasure L]
@@ -269,8 +269,8 @@ theorem WeakConv.add_const {D : Type*} [NormedAddCommGroup D] [MeasurableSpace D
 
 /-- **Slutsky's lemma, scalar products** (p. 32): in a real normed space, `Xα ⇝ L` and real
 `Yα ⇝ c` imply `Yα Xα ⇝ L ∘ (x ↦ c x)⁻¹`, the law of `cX`. The form of `weakConv_smul_const`
-(`EmpiricalProcess.Weak.Refinements`) with `Yα ⇝ δ_c` in place of `Yα →P* c` (Lemma 1.10.2
-(iii), `weakConv_dirac_iff`). -/
+(`EmpiricalProcess.Weak.ExtendedContinuousMapping`) with `Yα ⇝ δ_c` in place of `Yα →P* c` (Lemma
+1.10.2 (iii), `weakConv_dirac_iff`). -/
 theorem WeakConv.smul_const {D : Type*} [NormedAddCommGroup D] [NormedSpace ℝ D]
     [MeasurableSpace D] [BorelSpace D] {X : ∀ i, Ω i → D} {L : Measure D}
     [IsProbabilityMeasure L] (hX : WeakConv μ X l L) {Y : ∀ i, Ω i → ℝ} {c : ℝ}

@@ -164,7 +164,7 @@ section Problem174
 variable {D : Type*} [PseudoMetricSpace D]
 
 /-- The trace of an open set on a separable ball measurable set `D₀` is ball measurable: it is a
-countable union of traces of balls centred in a countable dense subset of `D₀`. -/
+countable union of traces of balls centered in a countable dense subset of `D₀`. -/
 theorem measurableSet_ballSigma_isOpen_inter {D₀ : Set D} (hsep : TopologicalSpace.IsSeparable D₀)
     (hD₀ : MeasurableSet[ballSigma D] D₀) {G : Set D} (hG : IsOpen G) :
     MeasurableSet[ballSigma D] (G ∩ D₀) := by

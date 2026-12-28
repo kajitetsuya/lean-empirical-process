@@ -2,7 +2,7 @@
 Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
-import EmpiricalProcess.Probability.EntropyProblems
+import EmpiricalProcess.Probability.EntropyHerbst
 
 /-!
 # Variational formulas for entropy for unbounded variables (Problem 2.15.3 (i), (i'), (ii))

@@ -4,7 +4,7 @@ Copyright 2026 Tetsuya Kaji. The source headers identify this copyright and the 
 
 The library builds on [Lean 4](https://github.com/leanprover/lean4) and [Mathlib](https://github.com/leanprover-community/mathlib4). The package manifest pins the Mathlib revision and the other packages that Lake fetches.
 
-The principal mathematical reference is Aad W. van der Vaart and Jon A. Wellner, *Weak Convergence and Empirical Processes: With Applications to Statistics*, second edition, Springer (2023). The module docstrings give result-level attributions for the book and for the results taken from other publications.
+The main mathematical reference is Aad W. van der Vaart and Jon A. Wellner, *Weak Convergence and Empirical Processes: With Applications to Statistics*, second edition, Springer (2023). The module docstrings give result-level attributions for this book and for the results taken from other books and papers.
 
 The Hellinger geometry and likelihood-ratio modules adapt proofs by Tetsuya Kaji
 from the Hellinger and NonparametricBayes libraries, distributed under Apache 2.0.
@@ -15,4 +15,8 @@ Appendix B. For the uniform comparisons see Kaji (2026),
 
 The Adversarial formalization supplied the starting arguments for bracket transport,
 power-law entropy bounds, local empirical remainders, and the two-population CLT.
-These libraries are sources of proofs. Mathlib is the only direct package dependency.
+These libraries are sources of proofs. `EmpiricalProcess` depends on Mathlib only.
+
+`DependentEmpiricalProcess` also depends on [lean-stochastic-limit](https://github.com/kajitetsuya/lean-stochastic-limit), by the same author and under the same license.
+Its principal references are P. Doukhan, P. Massart, and E. Rio, “Invariance principles for absolutely regular empirical processes”, *Annales de l’Institut Henri Poincaré, Probabilités et Statistiques* 31 (1995), 393–427, and E. Rio, *Asymptotic Theory of Weakly Dependent Random Processes*, Springer (2017).
+[The page of the library](docs/DependentEmpiricalProcess.md#what-differs-from-the-sources) compares its theorems with these and other sources, and says which of them were seen only in part.

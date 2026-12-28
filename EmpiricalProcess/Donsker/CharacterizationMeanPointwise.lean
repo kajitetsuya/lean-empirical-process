@@ -3,7 +3,7 @@ Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
 import EmpiricalProcess.Donsker.CharacterizationMean
-import EmpiricalProcess.Bootstrap.DonskerBookConverse
+import EmpiricalProcess.Bootstrap.DonskerFiniteEnvelopeConverse
 
 /-!
 # Corollaries 2.3.12 and 2.3.13 without an envelope
@@ -13,24 +13,24 @@ Corollary 2.3.12 (p. 178) and Corollary 2.3.13 (p. 179), with (2.1.8) (p. 139) a
 (p. 177).
 
 The library's forms of both corollaries (`tfae_isDonsker_variance`,
-`IsDonsker.tendsto_sq_mul_measure_lt_iSup_centred`) assume an integrable envelope of `𝓕` and
+`IsDonsker.tendsto_sq_mul_measure_lt_iSup_centered`) assume an integrable envelope of `𝓕` and
 `f ∈ L₂(P)` for each member. The book assumes neither. This file removes both assumptions for
 pointwise measurable classes (Example 2.3.4, p. 174). Pointwise measurability is the only
 hypothesis left beyond the book's.
 
 ## Main results
 
-* `centredSup P 𝓕 z = sup_{f ∈ 𝓕} |f(z) − Pf|`, the function `‖f − Pf‖_𝓕` of Corollary 2.3.13.
-* `IsDonsker.centredSup_eq_of_pointwise`: for a pointwise measurable Donsker class,
+* `centeredSup P 𝓕 z = sup_{f ∈ 𝓕} |f(z) − Pf|`, the function `‖f − Pf‖_𝓕` of Corollary 2.3.13.
+* `IsDonsker.centeredSup_eq_of_pointwise`: for a pointwise measurable Donsker class,
   `‖f − Pf‖_𝓕 = ‖f − Pf‖_𝓖` for the countable subclass `𝓖`, without an envelope of `𝓕`. The
   means of the approximating sequences converge by dominated convergence, with the dominating
-  function `‖f − Pf‖_𝓖 + C` (`tendsto_integral_of_centredSup_le`); the constant `C` bounds the
+  function `‖f − Pf‖_𝓖 + C` (`tendsto_integral_of_centeredSup_le`); the constant `C` bounds the
   means `|Pg_m|` through the value of `g_m` at one point.
-* `IsDonsker.tendsto_sq_mul_measure_lt_centredSup`: **Corollary 2.3.13, first assertion**,
+* `IsDonsker.tendsto_sq_mul_measure_lt_centeredSup`: **Corollary 2.3.13, first assertion**,
   `t² P(‖f − Pf‖_𝓕 > t) → 0`, for every pointwise measurable Donsker class.
 * `IsDonsker.exists_envelope_tendsto_sq_mul_measure_lt`: **Corollary 2.3.13, second assertion**:
   if `|Pf| ≤ M` on `𝓕`, there is an envelope `F` with `t² P(F > t) → 0`.
-* `IsDonsker.isPointwiseMeasurable_centredClass`: the centred class `{f − Pf}` of a pointwise
+* `IsDonsker.isPointwiseMeasurable_centeredClass`: the centered class `{f − Pf}` of a pointwise
   measurable Donsker class is pointwise measurable.
 * `IsDonsker.variance_mean_equicontinuous_of_pointwise`: **Corollary 2.3.12, (i) ⇒ (iii)**.
 * `tfae_isDonsker_variance_of_pointwise`: **Corollary 2.3.12** for pointwise measurable classes
@@ -74,64 +74,64 @@ open scoped ENNReal NNReal
 
 variable {𝒳 : Type*} [MeasurableSpace 𝒳] {P : Measure 𝒳}
 
-/-! ### The centred supremum -/
+/-! ### The centered supremum -/
 
 section CentredSup
 
-/-- The centred supremum `‖f − Pf‖_𝓕(z) = sup_{f ∈ 𝓕} |f(z) − Pf|`, in `[0, ∞]` (Corollary 2.3.13,
+/-- The centered supremum `‖f − Pf‖_𝓕(z) = sup_{f ∈ 𝓕} |f(z) − Pf|`, in `[0, ∞]` (Corollary 2.3.13,
 p. 179). -/
-noncomputable def centredSup (P : Measure 𝒳) (𝓕 : Set (𝒳 → ℝ)) (z : 𝒳) : ℝ≥0∞ :=
+noncomputable def centeredSup (P : Measure 𝒳) (𝓕 : Set (𝒳 → ℝ)) (z : 𝒳) : ℝ≥0∞ :=
   ⨆ f ∈ 𝓕, ‖f z - ∫ y, f y ∂P‖ₑ
 
-theorem centredSup_eq_supNorm (P : Measure 𝒳) (𝓕 : Set (𝒳 → ℝ)) (z : 𝒳) :
-    centredSup P 𝓕 z = supNorm fun f : 𝓕 => (f : 𝒳 → ℝ) z - ∫ y, (f : 𝒳 → ℝ) y ∂P := by
-  rw [centredSup, supNorm, iSup_subtype']
+theorem centeredSup_eq_supNorm (P : Measure 𝒳) (𝓕 : Set (𝒳 → ℝ)) (z : 𝒳) :
+    centeredSup P 𝓕 z = supNorm fun f : 𝓕 => (f : 𝒳 → ℝ) z - ∫ y, (f : 𝒳 → ℝ) y ∂P := by
+  rw [centeredSup, supNorm, iSup_subtype']
 
-theorem centredSup_mono (P : Measure 𝒳) {𝓖 𝓕 : Set (𝒳 → ℝ)} (h : 𝓖 ⊆ 𝓕) (z : 𝒳) :
-    centredSup P 𝓖 z ≤ centredSup P 𝓕 z :=
+theorem centeredSup_mono (P : Measure 𝒳) {𝓖 𝓕 : Set (𝒳 → ℝ)} (h : 𝓖 ⊆ 𝓕) (z : 𝒳) :
+    centeredSup P 𝓖 z ≤ centeredSup P 𝓕 z :=
   iSup₂_le fun g hg => le_iSup₂_of_le g (h hg) le_rfl
 
-theorem enorm_sub_integral_le_centredSup {𝓕 : Set (𝒳 → ℝ)} {f : 𝒳 → ℝ} (hf : f ∈ 𝓕)
-    (z : 𝒳) : ‖f z - ∫ y, f y ∂P‖ₑ ≤ centredSup P 𝓕 z :=
+theorem enorm_sub_integral_le_centeredSup {𝓕 : Set (𝒳 → ℝ)} {f : 𝒳 → ℝ} (hf : f ∈ 𝓕)
+    (z : 𝒳) : ‖f z - ∫ y, f y ∂P‖ₑ ≤ centeredSup P 𝓕 z :=
   le_iSup₂_of_le f hf le_rfl
 
-theorem measurable_centredSup {𝓖 : Set (𝒳 → ℝ)} (h𝓖c : 𝓖.Countable)
-    (h𝓖m : ∀ g ∈ 𝓖, Measurable g) : Measurable (centredSup P 𝓖) :=
+theorem measurable_centeredSup {𝓖 : Set (𝒳 → ℝ)} (h𝓖c : 𝓖.Countable)
+    (h𝓖m : ∀ g ∈ 𝓖, Measurable g) : Measurable (centeredSup P 𝓖) :=
   Measurable.biSup _ h𝓖c fun g hg => ((h𝓖m g hg).sub_const _).eNorm
 
-/-- Pointwise finiteness (p. 130) is finiteness of the centred supremum. -/
-theorem IsPointwiseCentredBounded.centredSup_ne_top {𝓕 : Set (𝒳 → ℝ)}
-    (hB : IsPointwiseCentredBounded P 𝓕) (z : 𝒳) : centredSup P 𝓕 z ≠ ⊤ := by
+/-- Pointwise finiteness (p. 130) is finiteness of the centered supremum. -/
+theorem IsPointwiseCenteredBounded.centeredSup_ne_top {𝓕 : Set (𝒳 → ℝ)}
+    (hB : IsPointwiseCenteredBounded P 𝓕) (z : 𝒳) : centeredSup P 𝓕 z ≠ ⊤ := by
   refine ne_top_of_le_ne_top (ENNReal.ofReal_ne_top (r := (hB z).choose)) ?_
   refine iSup₂_le fun f hf => ?_
   rw [Real.eNorm_eq_ofReal_abs]
   exact ENNReal.ofReal_le_ofReal ((hB z).choose_spec (mem_range_self (⟨f, hf⟩ : 𝓕)))
 
-theorem abs_sub_integral_le_toReal_centredSup {𝓕 : Set (𝒳 → ℝ)} {f : 𝒳 → ℝ} (hf : f ∈ 𝓕)
-    {z : 𝒳} (hz : centredSup P 𝓕 z ≠ ⊤) :
-    |f z - ∫ y, f y ∂P| ≤ (centredSup P 𝓕 z).toReal := by
+theorem abs_sub_integral_le_toReal_centeredSup {𝓕 : Set (𝒳 → ℝ)} {f : 𝒳 → ℝ} (hf : f ∈ 𝓕)
+    {z : 𝒳} (hz : centeredSup P 𝓕 z ≠ ⊤) :
+    |f z - ∫ y, f y ∂P| ≤ (centeredSup P 𝓕 z).toReal := by
   rw [← Real.norm_eq_abs, ← toReal_eNorm]
-  exact ENNReal.toReal_mono hz (enorm_sub_integral_le_centredSup hf z)
+  exact ENNReal.toReal_mono hz (enorm_sub_integral_le_centeredSup hf z)
 
 /-- **Dominated convergence for the means without an envelope.** Let `𝓖` be a class of
-measurable functions whose centred supremum `‖g − Pg‖_𝓖` is finite and `P`-integrable. If
+measurable functions whose centered supremum `‖g − Pg‖_𝓖` is finite and `P`-integrable. If
 `g_m ∈ 𝓖` converge pointwise to `f`, then `Pg_m → Pf`. The dominating function is
 `‖g − Pg‖_𝓖 + C`, where `C` bounds `|Pg_m| ≤ |g_m(z₀)| + ‖g − Pg‖_𝓖(z₀)` at one point `z₀`. -/
-theorem tendsto_integral_of_centredSup_le [IsProbabilityMeasure P] {𝓖 : Set (𝒳 → ℝ)}
-    (h𝓖m : ∀ g ∈ 𝓖, Measurable g) (hVm : Measurable (centredSup P 𝓖))
-    (hVi : ∫⁻ z, centredSup P 𝓖 z ∂P ≠ ⊤) (hVne : ∀ z, centredSup P 𝓖 z ≠ ⊤)
+theorem tendsto_integral_of_centeredSup_le [IsProbabilityMeasure P] {𝓖 : Set (𝒳 → ℝ)}
+    (h𝓖m : ∀ g ∈ 𝓖, Measurable g) (hVm : Measurable (centeredSup P 𝓖))
+    (hVi : ∫⁻ z, centeredSup P 𝓖 z ∂P ≠ ⊤) (hVne : ∀ z, centeredSup P 𝓖 z ≠ ⊤)
     {f : 𝒳 → ℝ} {g : ℕ → 𝒳 → ℝ} (hg : ∀ m, g m ∈ 𝓖)
     (hgf : ∀ x, Tendsto (fun m => g m x) atTop (𝓝 (f x))) :
     Tendsto (fun m => ∫ y, g m y ∂P) atTop (𝓝 (∫ y, f y ∂P)) := by
   obtain ⟨z₀⟩ := P.nonempty_of_neZero
   obtain ⟨B, hB⟩ := isBounded_iff_forall_norm_le.1
     (Metric.isBounded_range_of_tendsto (fun m => g m z₀) (hgf z₀))
-  set V := centredSup P 𝓖 with hV
+  set V := centeredSup P 𝓖 with hV
   set C : ℝ := B + (V z₀).toReal with hC
   have hmean : ∀ m, |∫ y, g m y ∂P| ≤ C := fun m => by
     have h1 : |g m z₀| ≤ B := by
       rw [← Real.norm_eq_abs]; exact hB _ (mem_range_self m)
-    have h2 := abs_sub_integral_le_toReal_centredSup (hg m) (hVne z₀)
+    have h2 := abs_sub_integral_le_toReal_centeredSup (hg m) (hVne z₀)
     calc |∫ y, g m y ∂P| = |g m z₀ - (g m z₀ - ∫ y, g m y ∂P)| := by rw [sub_sub_cancel]
       _ ≤ |g m z₀| + |g m z₀ - ∫ y, g m y ∂P| := abs_sub _ _
       _ ≤ C := add_le_add h1 h2
@@ -143,26 +143,26 @@ theorem tendsto_integral_of_centredSup_le [IsProbabilityMeasure P] {𝓖 : Set (
   calc |g m z| = |(g m z - ∫ y, g m y ∂P) + ∫ y, g m y ∂P| := by rw [sub_add_cancel]
     _ ≤ |g m z - ∫ y, g m y ∂P| + |∫ y, g m y ∂P| := abs_add_le _ _
     _ ≤ (V z).toReal + C :=
-        add_le_add (abs_sub_integral_le_toReal_centredSup (hg m) (hVne z)) (hmean m)
+        add_le_add (abs_sub_integral_le_toReal_centeredSup (hg m) (hVne z)) (hmean m)
 
-/-- If the means of the approximating sequences converge, the centred supremum over a pointwise
-measurable class is that over its countable subclass (Example 2.3.4, p. 174, for the centred
+/-- If the means of the approximating sequences converge, the centered supremum over a pointwise
+measurable class is that over its countable subclass (Example 2.3.4, p. 174, for the centered
 process), under the integrability of the latter and no envelope of `𝓕`. -/
-theorem centredSup_eq_centredSup_of_pointwise [IsProbabilityMeasure P] {𝓕 𝓖 : Set (𝒳 → ℝ)}
+theorem centeredSup_eq_centeredSup_of_pointwise [IsProbabilityMeasure P] {𝓕 𝓖 : Set (𝒳 → ℝ)}
     (h𝓖𝓕 : 𝓖 ⊆ 𝓕) (h𝓖m : ∀ g ∈ 𝓖, Measurable g)
     (happrox : ∀ f ∈ 𝓕, ∃ g : ℕ → 𝒳 → ℝ,
       (∀ m, g m ∈ 𝓖) ∧ ∀ x, Tendsto (fun m => g m x) atTop (𝓝 (f x)))
-    (hVm : Measurable (centredSup P 𝓖)) (hVi : ∫⁻ z, centredSup P 𝓖 z ∂P ≠ ⊤)
-    (hVne : ∀ z, centredSup P 𝓖 z ≠ ⊤) :
-    centredSup P 𝓕 = centredSup P 𝓖 := by
+    (hVm : Measurable (centeredSup P 𝓖)) (hVi : ∫⁻ z, centeredSup P 𝓖 z ∂P ≠ ⊤)
+    (hVne : ∀ z, centeredSup P 𝓖 z ≠ ⊤) :
+    centeredSup P 𝓕 = centeredSup P 𝓖 := by
   funext z
-  refine le_antisymm (iSup₂_le fun f hf => ?_) (centredSup_mono P h𝓖𝓕 z)
+  refine le_antisymm (iSup₂_le fun f hf => ?_) (centeredSup_mono P h𝓖𝓕 z)
   obtain ⟨g, hg𝓖, hgf⟩ := happrox f hf
-  have hint := tendsto_integral_of_centredSup_le h𝓖m hVm hVi hVne hg𝓖 hgf
+  have hint := tendsto_integral_of_centeredSup_le h𝓖m hVm hVi hVne hg𝓖 hgf
   have hlim : Tendsto (fun m => ‖g m z - ∫ y, g m y ∂P‖ₑ) atTop
       (𝓝 ‖f z - ∫ y, f y ∂P‖ₑ) :=
     (continuous_eNorm.tendsto _).comp ((hgf z).sub hint)
-  exact le_of_tendsto' hlim fun m => enorm_sub_integral_le_centredSup (hg𝓖 m) z
+  exact le_of_tendsto' hlim fun m => enorm_sub_integral_le_centeredSup (hg𝓖 m) z
 
 end CentredSup
 
@@ -172,63 +172,64 @@ section Corollary13
 
 variable [IsProbabilityMeasure P] {𝓕 : Set (𝒳 → ℝ)}
 
-/-- For a countable subclass `𝓖` of measurable functions of a `P`-Donsker class `𝓕`, the centred
+/-- For a countable subclass `𝓖` of measurable functions of a `P`-Donsker class `𝓕`, the centered
 supremum `‖f − Pf‖_𝓖` is measurable, finite, `P`-integrable and has a weak second moment
 `t² P(‖f − Pf‖_𝓖 > t) → 0` (Lemma 2.3.9, p. 177, second assertion, with the Gaussian moment
 bound of Proposition A.2.3, p. 605). No envelope is assumed. -/
-theorem IsDonsker.centredSup_countable (hD : IsDonsker P 𝓕) (hFm : ∀ f ∈ 𝓕, Measurable f)
+theorem IsDonsker.centeredSup_countable (hD : IsDonsker P 𝓕) (hFm : ∀ f ∈ 𝓕, Measurable f)
     {𝓖 : Set (𝒳 → ℝ)} (h𝓖𝓕 : 𝓖 ⊆ 𝓕) (h𝓖c : 𝓖.Countable) :
-    Measurable (centredSup P 𝓖) ∧ (∀ z, centredSup P 𝓖 z ≠ ⊤) ∧
-      ∫⁻ z, centredSup P 𝓖 z ∂P ≠ ⊤ ∧
-      Tendsto (fun t : ℝ≥0 => (t : ℝ≥0∞) ^ 2 * P {z | (t : ℝ≥0∞) < centredSup P 𝓖 z})
+    Measurable (centeredSup P 𝓖) ∧ (∀ z, centeredSup P 𝓖 z ≠ ⊤) ∧
+      ∫⁻ z, centeredSup P 𝓖 z ∂P ≠ ⊤ ∧
+      Tendsto (fun t : ℝ≥0 => (t : ℝ≥0∞) ^ 2 * P {z | (t : ℝ≥0∞) < centeredSup P 𝓖 z})
         atTop (𝓝 0) := by
   have hf2 : ∀ f ∈ 𝓕, MemLp f 2 P := fun f hf => hD.memLp_two hf (hFm f hf)
   obtain ⟨hB, ν, hν, htight, hw⟩ := hD
   have : IsProbabilityMeasure ν := hν
   have hν2 := lintegral_enorm_sq_ne_top_of_weakConv_empProcLInfOf hB hFm hf2 htight hw
-  have hwm := tendsto_sq_mul_measure_lt_supNorm_centredEval_of_empProcLInfOf hB h𝓖𝓕 h𝓖c
+  have hwm := tendsto_sq_mul_measure_lt_supNorm_centeredEval_of_empProcLInfOf hB h𝓖𝓕 h𝓖c
     (fun f hf => hFm f (h𝓖𝓕 hf)) hw hν2
-  have hVm : Measurable (centredSup P 𝓖) :=
-    measurable_centredSup h𝓖c fun g hg => hFm g (h𝓖𝓕 hg)
-  have hwmP : Tendsto (fun t : ℝ≥0 => (t : ℝ≥0∞) ^ 2 * P {z | (t : ℝ≥0∞) < centredSup P 𝓖 z})
+  have hVm : Measurable (centeredSup P 𝓖) :=
+    measurable_centeredSup h𝓖c fun g hg => hFm g (h𝓖𝓕 hg)
+  have hwmP : Tendsto (fun t : ℝ≥0 => (t : ℝ≥0∞) ^ 2 * P {z | (t : ℝ≥0∞) < centeredSup P 𝓖 z})
       atTop (𝓝 0) := by
     refine hwm.congr fun t => ?_
     congr 1
-    rw [show P {z | (t : ℝ≥0∞) < centredSup P 𝓖 z} =
-        ((canonLaw P).map (canonSample 0)) {z | (t : ℝ≥0∞) < centredSup P 𝓖 z} by
+    rw [show P {z | (t : ℝ≥0∞) < centeredSup P 𝓖 z} =
+        ((canonLaw P).map (canonSample 0)) {z | (t : ℝ≥0∞) < centeredSup P 𝓖 z} by
           rw [map_canonSample],
       Measure.map_apply (measurable_canonSample 0) (measurableSet_lt measurable_const hVm)]
     congr 1
     ext ω
-    simp only [mem_preimage, mem_ofPred_eq, centredSup_eq_supNorm]
+    simp only [mem_preimage, mem_ofPred_eq, centeredSup_eq_supNorm]
     rfl
-  exact ⟨hVm, fun z => ne_top_of_le_ne_top (hB.centredSup_ne_top z) (centredSup_mono P h𝓖𝓕 z),
+  exact ⟨hVm, fun z => ne_top_of_le_ne_top (hB.centeredSup_ne_top z) (centeredSup_mono P h𝓖𝓕 z),
     lintegral_ne_top_of_tendsto_sq_mul_measure_lt hVm hwmP, hwmP⟩
 
-/-- **The centred supremum of a pointwise measurable Donsker class** (Example 2.3.4, p. 174, and
+/-- **The centered supremum of a pointwise measurable Donsker class** (Example 2.3.4, p. 174, and
 Corollary 2.3.13, p. 179): if `𝓕` is pointwise measurable with countable subclass `𝓖` and
 `P`-Donsker, then `‖f − Pf‖_𝓕 = ‖f − Pf‖_𝓖`. No envelope is assumed: the means converge along the
-approximating sequences by `tendsto_integral_of_centredSup_le`. -/
-theorem IsDonsker.centredSup_eq_of_pointwise (hD : IsDonsker P 𝓕)
+approximating sequences by `tendsto_integral_of_centeredSup_le`. -/
+theorem IsDonsker.centeredSup_eq_of_pointwise (hD : IsDonsker P 𝓕)
     (hFm : ∀ f ∈ 𝓕, Measurable f) {𝓖 : Set (𝒳 → ℝ)} (h𝓖𝓕 : 𝓖 ⊆ 𝓕) (h𝓖c : 𝓖.Countable)
     (happrox : ∀ f ∈ 𝓕, ∃ g : ℕ → 𝒳 → ℝ,
       (∀ m, g m ∈ 𝓖) ∧ ∀ x, Tendsto (fun m => g m x) atTop (𝓝 (f x))) :
-    centredSup P 𝓕 = centredSup P 𝓖 := by
-  obtain ⟨hVm, hVne, hVi, -⟩ := hD.centredSup_countable hFm h𝓖𝓕 h𝓖c
-  exact centredSup_eq_centredSup_of_pointwise h𝓖𝓕 (fun g hg => hFm g (h𝓖𝓕 hg)) happrox hVm hVi hVne
+    centeredSup P 𝓕 = centeredSup P 𝓖 := by
+  obtain ⟨hVm, hVne, hVi, -⟩ := hD.centeredSup_countable hFm h𝓖𝓕 h𝓖c
+  exact centeredSup_eq_centeredSup_of_pointwise h𝓖𝓕 (fun g hg => hFm g (h𝓖𝓕 hg)) happrox hVm hVi
+      hVne
 
 /-- **Corollary 2.3.13, first assertion** (p. 179), without an envelope: every pointwise measurable
 (Example 2.3.4, p. 174) `P`-Donsker class satisfies `P(‖f − Pf‖_𝓕 > t) = o(t⁻²)`; moreover
 `‖f − Pf‖_𝓕` is measurable and integrable. The book's statement uses `P*` and needs no
 measurability of the class; members in `L₂(P)` are derived (`IsDonsker.memLp_two`). -/
-theorem IsDonsker.tendsto_sq_mul_measure_lt_centredSup (hD : IsDonsker P 𝓕)
+theorem IsDonsker.tendsto_sq_mul_measure_lt_centeredSup (hD : IsDonsker P 𝓕)
     (hpm : IsPointwiseMeasurable 𝓕) :
-    Measurable (centredSup P 𝓕) ∧ ∫⁻ z, centredSup P 𝓕 z ∂P ≠ ⊤ ∧
-      Tendsto (fun t : ℝ≥0 => (t : ℝ≥0∞) ^ 2 * P {z | (t : ℝ≥0∞) < centredSup P 𝓕 z})
+    Measurable (centeredSup P 𝓕) ∧ ∫⁻ z, centeredSup P 𝓕 z ∂P ≠ ⊤ ∧
+      Tendsto (fun t : ℝ≥0 => (t : ℝ≥0∞) ^ 2 * P {z | (t : ℝ≥0∞) < centeredSup P 𝓕 z})
         atTop (𝓝 0) := by
   obtain ⟨hFm, 𝓖, h𝓖𝓕, h𝓖c, happrox⟩ := hpm
-  rw [hD.centredSup_eq_of_pointwise hFm h𝓖𝓕 h𝓖c happrox]
-  obtain ⟨hVm, -, hVi, hwm⟩ := hD.centredSup_countable hFm h𝓖𝓕 h𝓖c
+  rw [hD.centeredSup_eq_of_pointwise hFm h𝓖𝓕 h𝓖c happrox]
+  obtain ⟨hVm, -, hVi, hwm⟩ := hD.centeredSup_countable hFm h𝓖𝓕 h𝓖c
   exact ⟨hVm, hVi, hwm⟩
 
 /-- **Corollary 2.3.13, second assertion** (p. 179: "if `‖Pf‖_𝓕 < ∞`, then `𝓕` possesses an
@@ -240,15 +241,15 @@ theorem IsDonsker.exists_envelope_tendsto_sq_mul_measure_lt (hD : IsDonsker P �
     ∃ F : 𝒳 → ℝ, Integrable F P ∧ (∀ f ∈ 𝓕, ∀ z, |f z| ≤ F z) ∧
       Tendsto (fun t : ℝ≥0 => (t : ℝ≥0∞) ^ 2 * P {z | (t : ℝ≥0∞) < ENNReal.ofReal (F z)})
         atTop (𝓝 0) := by
-  obtain ⟨hWm, hWi, hwm⟩ := hD.tendsto_sq_mul_measure_lt_centredSup hpm
-  have hWne : ∀ z, centredSup P 𝓕 z ≠ ⊤ := hD.1.centredSup_ne_top
-  set W := centredSup P 𝓕 with hWdef
+  obtain ⟨hWm, hWi, hwm⟩ := hD.tendsto_sq_mul_measure_lt_centeredSup hpm
+  have hWne : ∀ z, centeredSup P 𝓕 z ≠ ⊤ := hD.1.centeredSup_ne_top
+  set W := centeredSup P 𝓕 with hWdef
   set r : ℝ := max M 0 with hrdef
   have hr0 : 0 ≤ r := le_max_right _ _
   refine ⟨fun z => (W z).toReal + r,
     (integrable_toReal_of_lintegral_ne_top hWm.aemeasurable hWi).add (integrable_const r),
     fun f hf z => ?_, ?_⟩
-  · have h1 := abs_sub_integral_le_toReal_centredSup hf (hWne z)
+  · have h1 := abs_sub_integral_le_toReal_centeredSup hf (hWne z)
     calc |f z| = |(f z - ∫ y, f y ∂P) + ∫ y, f y ∂P| := by rw [sub_add_cancel]
       _ ≤ |f z - ∫ y, f y ∂P| + |∫ y, f y ∂P| := abs_add_le _ _
       _ ≤ _ := add_le_add h1 ((hM f hf).trans (le_max_left _ _))
@@ -267,28 +268,28 @@ theorem IsDonsker.exists_envelope_tendsto_sq_mul_measure_lt (hD : IsDonsker P �
       rwa [ENNReal.toReal_mul, ENNReal.coe_toReal, ENNReal.toReal_ofNat] at this
     linarith [hz.1]
 
-/-- The centred class `{f − Pf : f ∈ 𝓕}` of a pointwise measurable (Example 2.3.4, p. 174)
+/-- The centered class `{f − Pf : f ∈ 𝓕}` of a pointwise measurable (Example 2.3.4, p. 174)
 `P`-Donsker class is pointwise measurable, without an envelope of `𝓕`: the means converge along
-the approximating sequences (`tendsto_integral_of_centredSup_le`). -/
-theorem IsDonsker.isPointwiseMeasurable_centredClass (hD : IsDonsker P 𝓕)
-    (hpm : IsPointwiseMeasurable 𝓕) : IsPointwiseMeasurable (centredClass P 𝓕) := by
+the approximating sequences (`tendsto_integral_of_centeredSup_le`). -/
+theorem IsDonsker.isPointwiseMeasurable_centeredClass (hD : IsDonsker P 𝓕)
+    (hpm : IsPointwiseMeasurable 𝓕) : IsPointwiseMeasurable (centeredClass P 𝓕) := by
   obtain ⟨hFm, 𝓖, h𝓖𝓕, h𝓖c, happrox⟩ := hpm
-  obtain ⟨hVm, hVne, hVi, -⟩ := hD.centredSup_countable hFm h𝓖𝓕 h𝓖c
-  refine ⟨?_, centredFun P '' 𝓖, image_mono h𝓖𝓕, h𝓖c.image _, ?_⟩
+  obtain ⟨hVm, hVne, hVi, -⟩ := hD.centeredSup_countable hFm h𝓖𝓕 h𝓖c
+  refine ⟨?_, centeredFun P '' 𝓖, image_mono h𝓖𝓕, h𝓖c.image _, ?_⟩
   · rintro _ ⟨f, hf, rfl⟩
     exact (hFm f hf).sub_const _
   · rintro _ ⟨f, hf, rfl⟩
     obtain ⟨a, ha𝓖, hlim⟩ := happrox f hf
-    refine ⟨fun m => centredFun P (a m), fun m => mem_image_of_mem _ (ha𝓖 m), fun x => ?_⟩
-    exact (hlim x).sub (tendsto_integral_of_centredSup_le (fun g hg => hFm g (h𝓖𝓕 hg)) hVm hVi
+    refine ⟨fun m => centeredFun P (a m), fun m => mem_image_of_mem _ (ha𝓖 m), fun x => ?_⟩
+    exact (hlim x).sub (tendsto_integral_of_centeredSup_le (fun g hg => hFm g (h𝓖𝓕 hg)) hVm hVi
       hVne ha𝓖 hlim)
 
-/-- The centred class of a pointwise measurable `P`-Donsker class has the integrable envelope
+/-- The centered class of a pointwise measurable `P`-Donsker class has the integrable envelope
 `‖f − Pf‖_𝓕`. -/
-theorem IsDonsker.abs_centredFun_le_centredSup (hD : IsDonsker P 𝓕) :
-    ∀ h ∈ centredClass P 𝓕, ∀ z, |h z| ≤ (centredSup P 𝓕 z).toReal := by
+theorem IsDonsker.abs_centeredFun_le_centeredSup (hD : IsDonsker P 𝓕) :
+    ∀ h ∈ centeredClass P 𝓕, ∀ z, |h z| ≤ (centeredSup P 𝓕 z).toReal := by
   rintro _ ⟨f, hf, rfl⟩ z
-  exact abs_sub_integral_le_toReal_centredSup hf (hD.1.centredSup_ne_top z)
+  exact abs_sub_integral_le_toReal_centeredSup hf (hD.1.centeredSup_ne_top z)
 
 end Corollary13
 
@@ -303,9 +304,9 @@ every pointwise measurable (Example 2.3.4, p. 174) `P`-Donsker class: for every 
 `δ > 0` with `E* sup_{f, g ∈ 𝓕, Var_P(f − g) < δ} |𝔾ₙ(f − g)| ≤ ε` for all large `n`.
 
 Compared with `IsDonsker.variance_mean_equicontinuous`, no envelope and no `f ∈ L₂(P)` is
-assumed. The proof is the same (Lemma 2.3.11 for the centred class), with the integrable
-envelope `‖f − Pf‖_𝓕` of the centred class from Corollary 2.3.13
-(`IsDonsker.tendsto_sq_mul_measure_lt_centredSup`). -/
+assumed. The proof is the same (Lemma 2.3.11 for the centered class), with the integrable
+envelope `‖f − Pf‖_𝓕` of the centered class from Corollary 2.3.13
+(`IsDonsker.tendsto_sq_mul_measure_lt_centeredSup`). -/
 theorem IsDonsker.variance_mean_equicontinuous_of_pointwise (hD : IsDonsker P 𝓕)
     (hpm : IsPointwiseMeasurable 𝓕) :
     ∀ ε : ℝ, 0 < ε → ∃ δ : ℝ, 0 < δ ∧ ∀ᶠ n in atTop,
@@ -315,21 +316,21 @@ theorem IsDonsker.variance_mean_equicontinuous_of_pointwise (hD : IsDonsker P �
   intro ε hε
   have hFm := hpm.1
   have hf2 : ∀ f ∈ 𝓕, MemLp f 2 P := fun f hf => hD.memLp_two hf (hFm f hf)
-  have hDc := hD.isDonskerL2_centredClass hFm hf2
-  have hpmc := hD.isPointwiseMeasurable_centredClass hpm
-  obtain ⟨hWm, hWi, -⟩ := hD.tendsto_sq_mul_measure_lt_centredSup hpm
-  have hGci : Integrable (fun z => (centredSup P 𝓕 z).toReal) P :=
+  have hDc := hD.isDonskerL2_centeredClass hFm hf2
+  have hpmc := hD.isPointwiseMeasurable_centeredClass hpm
+  obtain ⟨hWm, hWi, -⟩ := hD.tendsto_sq_mul_measure_lt_centeredSup hpm
+  have hGci : Integrable (fun z => (centeredSup P 𝓕 z).toReal) P :=
     integrable_toReal_of_lintegral_ne_top hWm.aemeasurable hWi
-  have hGc := hD.abs_centredFun_le_centredSup
+  have hGc := hD.abs_centeredFun_le_centeredSup
   obtain ⟨hcm, 𝓖, h𝓖𝓕, h𝓖c, happrox⟩ := hpmc
   obtain ⟨δ, hδ, hev⟩ := hDc.exists_eventually_lintegral_empProcSup_pairDiff_le
-    (hD.isPointwiseMeasurable_centredClass hpm) hGci hGc h𝓖𝓕 h𝓖c hε
+    (hD.isPointwiseMeasurable_centeredClass hpm) hGci hGc h𝓖𝓕 h𝓖c hε
   refine ⟨δ ^ 2, by positivity, hev.mono fun n hn => ?_⟩
-  have hmean : ∀ h ∈ centredClass P 𝓕, Integrable h P ∧ ∫ x, h x ∂P = 0 := by
+  have hmean : ∀ h ∈ centeredClass P 𝓕, Integrable h P ∧ ∫ x, h x ∂P = 0 := by
     rintro _ ⟨f, hf, rfl⟩
-    exact ⟨integrable_centredFun ((hf2 f hf).integrable one_le_two),
-      integral_centredFun ((hf2 f hf).integrable one_le_two)⟩
-  have hpair : ∀ 𝓗 ⊆ centredClass P 𝓕, ∀ h ∈ pairDiff 𝓗 P δ, ∫ x, h x ∂P = 0 := by
+    exact ⟨integrable_centeredFun ((hf2 f hf).integrable one_le_two),
+      integral_centeredFun ((hf2 f hf).integrable one_le_two)⟩
+  have hpair : ∀ 𝓗 ⊆ centeredClass P 𝓕, ∀ h ∈ pairDiff 𝓗 P δ, ∫ x, h x ∂P = 0 := by
     rintro 𝓗 h𝓗 _ ⟨a, ha, b, hb, -, rfl⟩
     simp only [Pi.sub_apply]
     rw [integral_sub (hmean a (h𝓗 ha)).1 (hmean b (h𝓗 hb)).1, (hmean a (h𝓗 ha)).2,
@@ -342,15 +343,15 @@ theorem IsDonsker.variance_mean_equicontinuous_of_pointwise (hD : IsDonsker P �
         (fun _ => (Real.sqrt n)⁻¹) y (fun _ => rfl),
       ← empProcSup_eq_supAbs_of_integral_eq_zero (hpair _ subset_rfl) y]
     refine iSup₂_le fun f hf => iSup₂_le fun g hg => iSup_le fun hv => ?_
-    have hm := (memLp_centredFun (hf2 f hf)).sub (memLp_centredFun (hf2 g hg))
-    have hL2 : eLpNorm (centredFun P f - centredFun P g) 2 P < ENNReal.ofReal δ := by
+    have hm := (memLp_centeredFun (hf2 f hf)).sub (memLp_centeredFun (hf2 g hg))
+    have hL2 : eLpNorm (centeredFun P f - centeredFun P g) 2 P < ENNReal.ofReal δ := by
       refine eLpNorm_two_lt_of_integral_sq_lt_sq hm hδ ?_
-      rw [integral_sq_centredFun_sub (hf2 f hf) (hf2 g hg)]
+      rw [integral_sq_centeredFun_sub (hf2 f hf) (hf2 g hg)]
       exact hv
     refine le_iSup₂_of_le (f := fun h _ => ENNReal.ofReal |empProc P h y|)
-      (centredFun P f - centredFun P g)
+      (centeredFun P f - centeredFun P g)
       ⟨_, mem_image_of_mem _ hf, _, mem_image_of_mem _ hg, hL2, rfl⟩ ?_
-    rw [empProc_centredFun_sub ((hf2 f hf).integrable one_le_two)
+    rw [empProc_centeredFun_sub ((hf2 f hf).integrable one_le_two)
       ((hf2 g hg).integrable one_le_two)]
   have hmeas : Measurable fun ω : ℕ → 𝒳 =>
       empProcSup P (pairDiff 𝓖 P δ) (fun i : Fin n => canonSample i ω) := by
@@ -374,13 +375,13 @@ the corollary does not restate; without it (ii) and (iii) do not imply (i)
 (`not_isDonsker_atomlessSpikes_of_variance_mean`). -/
 theorem tfae_isDonsker_variance_of_pointwise (hpm : IsPointwiseMeasurable 𝓕) :
     [IsDonsker P 𝓕,
-      IsPointwiseCentredBounded P 𝓕 ∧ (∀ f ∈ 𝓕, MemLp f 2 P) ∧
+      IsPointwiseCenteredBounded P 𝓕 ∧ (∀ f ∈ 𝓕, MemLp f 2 P) ∧
         (∀ ε : ℝ, 0 < ε → ∃ S : Finset (𝒳 → ℝ), (S : Set (𝒳 → ℝ)) ⊆ 𝓕 ∧
           ∀ f ∈ 𝓕, ∃ g ∈ S, Var[f - g; P] < ε) ∧
         (∀ x : ℝ, 0 < x → ∀ η : ℝ≥0∞, 0 < η → ∃ δ : ℝ, 0 < δ ∧ ∀ᶠ n in atTop,
           canonLaw P {ω | ∃ f ∈ 𝓕, ∃ g ∈ 𝓕, Var[f - g; P] < δ ∧
             x < |empProc P (f - g) (fun i : Fin n => canonSample i ω)|} ≤ η),
-      IsPointwiseCentredBounded P 𝓕 ∧ (∀ f ∈ 𝓕, MemLp f 2 P) ∧
+      IsPointwiseCenteredBounded P 𝓕 ∧ (∀ f ∈ 𝓕, MemLp f 2 P) ∧
         (∀ ε : ℝ, 0 < ε → ∃ S : Finset (𝒳 → ℝ), (S : Set (𝒳 → ℝ)) ⊆ 𝓕 ∧
           ∀ f ∈ 𝓕, ∃ g ∈ S, Var[f - g; P] < ε) ∧
         (∀ ε : ℝ, 0 < ε → ∃ δ : ℝ, 0 < δ ∧ ∀ᶠ n in atTop,

@@ -4,7 +4,7 @@ SPDX-License-Identifier: Apache-2.0
 -/
 import EmpiricalProcess.Statistics.MEstimators
 import EmpiricalProcess.Weak.ProductSpaces
-import EmpiricalProcess.Literature.FangSantos
+import EmpiricalProcess.DirectionalDelta.Basic
 
 /-!
 # M-estimators at a boundary: Theorem 3.2.16 with a tangent cone
@@ -51,7 +51,7 @@ near-maximization `P*(∃ θ ∈ Θ, Mₙ(θ̂ₙ) + η rₙ⁻² < Mₙ(θ)) �
   (`norm_sub_le_of_isMax_quadCrit`), positive homogeneity (`smul_of_isMax_quadCrit`),
   Hadamard directional differentiability at `0` with derivative `Ĥ` itself
   (`hadamardDirDiff_of_isMax_quadCrit`, in the sense of `HadamardDirDiff`,
-  `Literature/FangSantos.lean`), and nonlinearity: if `Ĥ` is odd (in particular if it is
+  `DirectionalDelta/Basic.lean`), and nonlinearity: if `Ĥ` is odd (in particular if it is
   linear) then `Λ = −Λ`, so `Λ` is a subspace (`neg_mem_of_odd_isMax_quadCrit`, with
   `V` symmetric). Thus away from the interior case the limit is a nonlinear, directionally
   differentiable transformation of the limit of `Zₙ`, the setting in which Fang and Santos

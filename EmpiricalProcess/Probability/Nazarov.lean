@@ -20,11 +20,11 @@ Sources:
   `P(Y ≤ y + a) − P(Y ≤ y) ≤ (a / √b) (√(2 log p) + 2)` for a Gaussian vector `Y` in `ℝᵖ` with
   `E Yⱼ² ≥ b > 0`. (Not checked against a local copy: the locator "Lemma 1" and whether
   centring is assumed there.)
-* [CCKK23] V. Chernozhukov, D. Chetverikov, K. Kato and Y. Koike (2023), High-dimensional data
-  bootstrap, *Annu. Rev. Stat. Appl.* 10, 427–449: Proposition 1 (Nazarov's inequality), p. 433,
-  display (6): for a not necessarily centred Gaussian `W` in `ℝᵖ` with `min_j Var Wⱼ ≥ σ² > 0`,
-  `P(t < max_j Wⱼ ≤ t + δ) ≤ (δ/σ)(√(2 log p) + 2)`; attributed there to Nazarov (2003), with
-  the self-contained proof in [CCK17b].
+* [SupremumCoupling] V. Chernozhukov, D. Chetverikov, K. Kato and Y. Koike (2023), High-dimensional
+  data bootstrap, *Annu. Rev. Stat. Appl.* 10, 427–449: Proposition 1 (Nazarov's inequality), p.
+  433, display (6): for a not necessarily centered Gaussian `W` in `ℝᵖ` with
+  `min_j Var Wⱼ ≥ σ² > 0`, `P(t < max_j Wⱼ ≤ t + δ) ≤ (δ/σ)(√(2 log p) + 2)`; attributed there to
+  Nazarov (2003), with the self-contained proof in [CCK17b].
 
 ## Main results
 
@@ -65,7 +65,7 @@ Conventions: no centering is assumed (it is not used), the covariance may be sin
 is arbitrary (for `p = 0` the increment is `0`). Where `p = 0`, `log 0 = 0` by Mathlib's
 convention. The discharge of the literature hypothesis
 `GaussianApprox.NazarovInequality` and its consequences are in
-`EmpiricalProcess.Literature.NazarovCorollaries`.
+`EmpiricalProcess.GaussianApproximation.NazarovCorollaries`.
 -/
 
 namespace EmpiricalProcess
@@ -534,7 +534,7 @@ theorem measureReal_rect_sub_le_sharp (μ : Measure (Fin p → ℝ)) [IsGaussian
   linarith
 
 /-- **Nazarov's inequality** with an explicit constant ([CCK17], Lemma A.1, pp. 2323–2324;
-[CCKK23], Proposition 1, p. 433; [CCK17b]): if `μ` is a Gaussian measure on `ℝᵖ` whose
+[SupremumCoupling], Proposition 1, p. 433; [CCK17b]): if `μ` is a Gaussian measure on `ℝᵖ` whose
 coordinates have variance at least `b > 0`, then for every `y ∈ ℝᵖ` and `a ≥ 0`,
 `μ{x ≤ y + a} − μ{x ≤ y} ≤ (a / √b) (√(2 log p) + 2)`.
 No centering and no non-degeneracy of the covariance are assumed; the statement holds for every
@@ -568,9 +568,9 @@ theorem hasGaussianLaw_rect_sub_le_sharp (hY : HasGaussianLaw Y P) {b : ℝ} (hb
       (measurableSet_forall_le' fun j => y j + a),
     map_measureReal_apply_of_aemeasurable hY.aemeasurable (measurableSet_forall_le' y)] at h
 
-/-- **Nazarov's inequality for a random vector** ([CCK17], Lemma A.1, pp. 2323–2324; [CCKK23],
-Proposition 1, p. 433): if `Y` has a Gaussian law under `P` and `Var Yⱼ ≥ b > 0` for all `j`,
-then `P(Y ≤ y + a) − P(Y ≤ y) ≤ (a / √b) (√(2 log p) + 2)` for `y ∈ ℝᵖ` and `a ≥ 0`. -/
+/-- **Nazarov's inequality for a random vector** ([CCK17], Lemma A.1, pp. 2323–2324;
+[SupremumCoupling], Proposition 1, p. 433): if `Y` has a Gaussian law under `P` and `Var Yⱼ ≥ b > 0`
+for all `j`, then `P(Y ≤ y + a) − P(Y ≤ y) ≤ (a / √b) (√(2 log p) + 2)` for `y ∈ ℝᵖ` and `a ≥ 0`. -/
 theorem hasGaussianLaw_rect_sub_le (hY : HasGaussianLaw Y P) {b : ℝ} (hb : 0 < b)
     (hvar : ∀ j, b ≤ Var[fun ω => Y ω j; P]) (y : Fin p → ℝ) {a : ℝ} (ha : 0 ≤ a) :
     P.real {ω | ∀ j, Y ω j ≤ y j + a} - P.real {ω | ∀ j, Y ω j ≤ y j}

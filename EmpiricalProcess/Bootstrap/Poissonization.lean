@@ -414,7 +414,7 @@ theorem sum_boolSign_eq_sum_countVec {m : ℕ} (J : Fin m → Fin n × Bool) (h 
   norm_num
   ring
 
-/-- The Rademacher processes `±h(xᵢ)` under the uniform law on `Fin n × Bool` are centred. -/
+/-- The Rademacher processes `±h(xᵢ)` under the uniform law on `Fin n × Bool` are centered. -/
 theorem integral_signedPointProc [NeZero n] (𝓗 : Set (𝒳 → ℝ)) (x : Fin n → 𝒳) (t : 𝓗) :
     ∫ w, signedPointProc 𝓗 x w t ∂unifMeasure (Fin n × Bool) = 0 := by
   rw [integral_fintype Integrable.of_finite, Fintype.sum_prod_type]

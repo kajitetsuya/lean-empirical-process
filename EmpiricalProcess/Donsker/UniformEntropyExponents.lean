@@ -31,7 +31,7 @@ scaling of the class and the measure.
   2.10.3 in corrected form**: for `0 < r < s < ∞`,
   `sup_Q D(2ε ‖F‖_{Q,s}, 𝓕, L_s(Q)) ≤ sup_Q D(2ε^{s/r} ‖F‖_{Q,r}, 𝓕, L_r(Q))`, through the
   measure `dR = (2F)^{s−r} dQ` of the book's hint.
-* `not_finitelyDiscretePackingSup_le_book`: the inequality **as printed**, with `ε^{r/s}` in
+* `not_finitelyDiscretePackingSup_le_rpow`: the inequality **as printed**, with `ε^{r/s}` in
   place of `ε^{s/r}`, is false: for the class `{0, 1}` with envelope `1`, `r = 1`, `s = 4` and
   `ε = 1/16` the left side is `2` and the right side is `1`.
 * `lpPackingNumber_le_withDensity_of_pos`, `finitelyDiscretePackingSup_mono`: **Problem
@@ -45,7 +45,7 @@ scaling of the class and the measure.
 * **Problem 2.10.3.** The printed exponent `ε^{r/s}` is a misprint for `ε^{s/r}`: the book's
   hint, `‖f − g‖_{Q,s} ≤ ‖f − g‖_{R,r}^{r/s}` for `dR = (2F)^{s−r} dQ` together with
   `‖F‖_{R,r}^r = 2^{s−r} ‖F‖_{Q,s}^s`, gives `ε^{s/r}`, and the printed form fails
-  (`not_finitelyDiscretePackingSup_le_book`). The same parameters also refute the printed form
+  (`not_finitelyDiscretePackingSup_le_rpow`). The same parameters also refute the printed form
   for covering numbers with centres in `L_r(Q)` (radius `1/8 < 1/2` on the left forces two balls,
   radius `1` on the right needs one); this remark is not formalized.
 * **Problem 2.10.4.** The book takes `F` to be an envelope; the proof does not use this, so `F`
@@ -224,7 +224,7 @@ hint): for `0 < r < s < ∞`, a class `𝓕` with measurable envelope `F` and an
 which the differences of members are a.e. strongly measurable, the measure
 `dR = (2|F|)^{s−r} dQ` satisfies
 `D(2ε ‖F‖_{Q,s}, 𝓕, L_s(Q)) ≤ D(2ε^{s/r} ‖F‖_{R,r}, 𝓕, L_r(R))`. The book prints `ε^{r/s}`; the
-hint gives `ε^{s/r}` (see `not_finitelyDiscretePackingSup_le_book`). -/
+hint gives `ε^{s/r}` (see `not_finitelyDiscretePackingSup_le_rpow`). -/
 theorem lpPackingNumber_le_withDensity_of_lt (hr : 0 < r) (hrs : r < s) {Q : Measure 𝒳}
     {𝓕 : Set (𝒳 → ℝ)} {F : 𝒳 → ℝ} (hFm : Measurable F) (hF : ∀ f ∈ 𝓕, ∀ x, |f x| ≤ F x)
     (hm : ∀ f ∈ 𝓕, ∀ g ∈ 𝓕, AEStronglyMeasurable (f - g) Q) (ε : ℝ≥0∞) :
@@ -275,7 +275,7 @@ theorem lpPackingNumber_le_withDensity_of_lt (hr : 0 < r) (hrs : r < s) {Q : Mea
   `sup_Q D(2ε ‖F‖_{Q,s}, 𝓕, L_s(Q)) ≤ sup_Q D(2ε^{s/r} ‖F‖_{Q,r}, 𝓕, L_r(Q))`,
 
 both suprema over finitely discrete probability measures. The book prints `ε^{r/s}` on the
-right, which is false (`not_finitelyDiscretePackingSup_le_book`); its hint gives `ε^{s/r}`.
+right, which is false (`not_finitelyDiscretePackingSup_le_rpow`); its hint gives `ε^{s/r}`.
 The differences of members are assumed a.e. strongly measurable under finitely discrete
 measures (`hm`; e.g. `IsFinitelyDiscrete.aestronglyMeasurable` for measurable singletons). -/
 theorem finitelyDiscretePackingSup_le_of_lt (hr : 0 < r) (hrs : r < s) {𝓕 : Set (𝒳 → ℝ)}
@@ -532,7 +532,7 @@ with `ε^{r/s}` as printed, the inequality
 `{0, 1}` on `Unit` with envelope `1`, `r = 1`, `s = 4` and `ε = 1/16`: the left side is
 `D(1/8) = 2` and the right side is `D(1) = 1`. The corrected inequality with `ε^{s/r}` is
 `finitelyDiscretePackingSup_le_of_lt`. -/
-theorem not_finitelyDiscretePackingSup_le_book :
+theorem not_finitelyDiscretePackingSup_le_rpow :
     ¬ finitelyDiscretePackingSup (4 : ℝ≥0) (zeroOnePair Unit) (fun _ => 1)
         (2 * ((2 : ℝ≥0∞)⁻¹ ^ (4 : ℕ))) ≤
       finitelyDiscretePackingSup (1 : ℝ≥0) (zeroOnePair Unit) (fun _ => 1)

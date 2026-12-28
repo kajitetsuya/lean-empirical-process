@@ -35,15 +35,15 @@ private theorem empirical_gaussian_bridge_marginals
   let A : Matrix (Fin k) (Fin n) ℝ := Matrix.of fun j i => (Real.sqrt n)⁻¹ *
     ((c j : X → ℝ) (y i) - ∫ z, (c j : X → ℝ) z ∂Q)
   rw [multCondLaw, Measure.map_map (continuous_coordVec c).measurable
-    (continuous_multProcCentredLInf_weights (integrable_empiricalMeasure y hFm) hGF y).measurable]
+    (continuous_multProcCenteredLInf_weights (integrable_empiricalMeasure y hFm) hGF y).measurable]
   have he : ((coordVec c) ∘ fun ξ : Fin n → ℝ =>
-      multProcCentredLInf Q (integrable_empiricalMeasure y hFm) hGF (fun i => (ξ i, y i))) =
+      multProcCenteredLInf Q (integrable_empiricalMeasure y hFm) hGF (fun i => (ξ i, y i))) =
       (fun ξ => (toLp 2 (A *ᵥ ξ) : EuclideanSpace ℝ (Fin k))) := by
     funext ξ
-    change toLp 2 (fun j => multProcCentredLInf Q _ hGF (fun i => (ξ i, y i)) (c j)) = _
+    change toLp 2 (fun j => multProcCenteredLInf Q _ hGF (fun i => (ξ i, y i)) (c j)) = _
     congr 1
     funext j
-    simp only [multProcCentredLInf_apply, A, Matrix.of_apply, Matrix.mulVec, dotProduct,
+    simp only [multProcCenteredLInf_apply, A, Matrix.of_apply, Matrix.mulVec, dotProduct,
       Finset.mul_sum]
     apply Finset.sum_congr rfl
     intro i _hi
@@ -89,7 +89,7 @@ private theorem empirical_gaussian_bridge_tight
     (integrable_empiricalMeasure y hFm) hGF (gaussianReal 0 1) y
   have hmap : IsTightMeasureSet {μ} := by
     simpa only [image_singleton, μ, multCondLaw] using ht.map
-      (continuous_multProcCentredLInf_weights (integrable_empiricalMeasure y hFm) hGF y)
+      (continuous_multProcCenteredLInf_weights (integrable_empiricalMeasure y hFm) hGF y)
   intro ε hε
   obtain ⟨K, hK, hμK⟩ := isTightMeasureSet_iff_exists_isCompact_measure_compl_le.1 hmap
     _ (ENNReal.ofReal_pos.2 hε)
@@ -132,7 +132,7 @@ theorem lintegral_norm_empirical_gaussian_bridge_le_allLaw
       (Matrix.of fun j l => cov[(c j : X → ℝ), (c l : X → ℝ); (Q : Measure X)]))
     {C : ℝ≥0∞} (_hCt : C ≠ ⊤) (hC : ∀ Q, ∫⁻ z, ‖z‖ₑ ∂ν Q ≤ C)
     {n : ℕ} (hn : 0 < n) (y : Fin n → X) :
-    (∫⁻ ξ, ‖multProcCentredLInf (empiricalMeasure y) (integrable_empiricalMeasure y hFm)
+    (∫⁻ ξ, ‖multProcCenteredLInf (empiricalMeasure y) (integrable_empiricalMeasure y hFm)
       hGF (fun i => (ξ i, y i))‖ₑ ∂gaussPi (Fin n)) ≤ C := by
   let Q : ProbabilityMeasure X := ⟨empiricalMeasure y, isProbabilityMeasure_empiricalMeasure y hn⟩
   have : IsProbabilityMeasure (ν Q) := hprob Q
@@ -141,9 +141,9 @@ theorem lintegral_norm_empirical_gaussian_bridge_le_allLaw
   have hb := hC Q
   rw [← he, multCondLaw] at hb
   have hmL : Measurable (fun ξ : Fin n → ℝ =>
-      multProcCentredLInf (empiricalMeasure y) (integrable_empiricalMeasure y hFm)
+      multProcCenteredLInf (empiricalMeasure y) (integrable_empiricalMeasure y hFm)
         hGF (fun i => (ξ i, y i))) :=
-    (continuous_multProcCentredLInf_weights
+    (continuous_multProcCenteredLInf_weights
       (integrable_empiricalMeasure y hFm) hGF y).measurable
   rw [lintegral_map measurable_eNorm hmL] at hb
   exact hb

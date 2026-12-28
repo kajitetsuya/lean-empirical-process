@@ -2,7 +2,7 @@
 Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
-import EmpiricalProcess.Statistics.SourceUniformEntropy
+import EmpiricalProcess.Statistics.CoveringUniformEntropy
 
 /-!
 # The source inside-sup covering entropy condition
@@ -42,7 +42,7 @@ Wellner (2023), p. 192, as used in Theorem 2.8.3 (p. 262).
 The supremum runs over finitely discrete probability laws with positive
 envelope norm. Open external centers are measurable finite-norm L2 classes.
 The empty class has integrand zero; infinite covering counts remain infinite. -/
-noncomputable def sourceInsideCoveringEntropyIntegrand (A : Set (X → ℝ))
+noncomputable def insideCoveringEntropyIntegrand (A : Set (X → ℝ))
     (hm : ∀ f ∈ A, Measurable f) (F : X → ℝ) (_hFm : Measurable F) (u : ℝ) : ℝ≥0∞ :=
   ⨆ (Q : Measure X) (hQ : IsFinitelyDiscrete Q) (_ : IsProbabilityMeasure Q)
     (_ : eLpNorm F 2 Q ≠ 0), logCoveringIntegrand (lpOpenCoveringNumber Q A
@@ -53,25 +53,25 @@ noncomputable def sourceInsideCoveringEntropyIntegrand (A : Set (X → ℝ))
 /-- The inside-sup sqrt(log N) entropy integral on (0,infinity) from
 (2.5.1), van der Vaart and Wellner (2023), p. 192, and Theorem 2.8.3 (p. 262).
 The laws and centers have the precise conventions stated in the integrand. -/
-noncomputable def sourceInsideCoveringEntropyIntegral (A : Set (X → ℝ))
+noncomputable def insideCoveringEntropyIntegral (A : Set (X → ℝ))
     (hm : ∀ f ∈ A, Measurable f) (F : X → ℝ) (hFm : Measurable F) : ℝ≥0∞ :=
-  ∫⁻ u in Ioi (0 : ℝ), sourceInsideCoveringEntropyIntegrand A hm F hFm u
+  ∫⁻ u in Ioi (0 : ℝ), insideCoveringEntropyIntegrand A hm F hFm u
 
 /-- Finite-range comparison of the source INSIDE-sup sqrt(log N) condition
 (2.5.1), van der Vaart and Wellner (2023), p. 192, with the outside-sup
 sqrt(1+log N) covering integral of p. 330. The additive baseline is delta,
 and is never integrated over (0,infinity). No exchange of supremum and
 integral or multiplicative same-radius identification is asserted. -/
-theorem finitelyDiscreteCoveringEntropyIntegral_le_sourceInside (A : Set (X → ℝ))
+theorem finitelyDiscreteCoveringEntropyIntegral_le_insideCovering (A : Set (X → ℝ))
     (hm : ∀ f ∈ A, Measurable f) {F : X → ℝ} (hFm : Measurable F) (δ : ℝ) :
     finitelyDiscreteCoveringEntropyIntegral A hm F hFm δ ≤ ENNReal.ofReal δ +
-      ∫⁻ u in Ioc (0 : ℝ) δ, sourceInsideCoveringEntropyIntegrand A hm F hFm u := by
+      ∫⁻ u in Ioc (0 : ℝ) δ, insideCoveringEntropyIntegrand A hm F hFm u := by
   refine iSup_le fun Q => iSup_le fun hQ => iSup_le fun hP => iSup_le fun hF => ?_
   let hmem : ∀ f ∈ A, MemLp f 2 Q := fun f hf =>
     (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 <|
       lt_top_iff_ne_top.2 (hQ.eLpNorm_ne_top (hm f hf) two_ne_zero ENNReal.ofNat_ne_top)
   calc measureCoveringEntropyIntegral A F Q hmem δ ≤
-      ∫⁻ u in Ioc (0 : ℝ) δ, 1 + sourceInsideCoveringEntropyIntegrand A hm F hFm u := by
+      ∫⁻ u in Ioc (0 : ℝ) δ, 1 + insideCoveringEntropyIntegrand A hm F hFm u := by
         refine lintegral_mono fun u => ?_
         refine (entropyIntegrand_le_one_add_logCovering _).trans (add_le_add le_rfl ?_)
         exact le_iSup_of_le Q (le_iSup_of_le hQ
@@ -87,16 +87,16 @@ library outside-sup strict-packing integral used in Theorem 2.8.3 (p. 262).
 The proof first restricts to (0,1], adds its finite baseline, then uses the
 proved doubled-radius strict-packing/open-cover comparison and finite-entropy
 continuity. No baseline is integrated over the full positive half-line. -/
-theorem tendsto_uniformEntropyIntegral_of_sourceInsideCovering
+theorem tendsto_uniformEntropyIntegral_of_insideCovering
     (A : Set (X → ℝ)) (hm : ∀ f ∈ A, Measurable f) {F : X → ℝ} (hFm : Measurable F)
-    (hJ : sourceInsideCoveringEntropyIntegral A hm F hFm ≠ ⊤) :
+    (hJ : insideCoveringEntropyIntegral A hm F hFm ≠ ⊤) :
     Tendsto (uniformEntropyIntegral A F) (𝓝[>] 0) (𝓝 0) := by
   have hfinite : (∫⁻ u in Ioc (0 : ℝ) 1,
-      sourceInsideCoveringEntropyIntegrand A hm F hFm u) ≠ ⊤ :=
+      insideCoveringEntropyIntegrand A hm F hFm u) ≠ ⊤ :=
     ne_top_of_le_ne_top hJ (lintegral_mono_set fun _ hu => hu.1)
   have hc : finitelyDiscreteCoveringEntropyIntegral A hm F hFm 1 ≠ ⊤ :=
     ne_top_of_le_ne_top (ENNReal.add_ne_top.2 ⟨ENNReal.ofReal_ne_top, hfinite⟩)
-      (finitelyDiscreteCoveringEntropyIntegral_le_sourceInside A hm hFm 1)
+      (finitelyDiscreteCoveringEntropyIntegral_le_insideCovering A hm hFm 1)
   exact tendsto_uniformEntropyIntegral_zero_of_ne_top hFm
     (uniformEntropyIntegral_ne_top_of_covering A hm hFm hc)
 

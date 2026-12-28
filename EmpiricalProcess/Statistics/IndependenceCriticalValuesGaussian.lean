@@ -14,8 +14,8 @@ the test rejecting for `Kₙ > ĉₙ` "is asymptotically of level `α`". In
 `EmpiricalProcess.Statistics.IndependenceBootstrapZ` these statements take the strict crossing
 of the limit law of the norm at `c` (`IsStrictUpperQuantile`) and, for the exact level, the
 absence of an atom at `c` as hypotheses. Here both are derived from Corollary A.2.10 (p. 610)
-for a tight limit with centred normal marginals, which is the case of `Z_{P×Q}`
-(`ae_weakConv_indepBootZ` constructs a tight limit whose marginals are centred normal, stated
+for a tight limit with centered normal marginals, which is the case of `Z_{P×Q}`
+(`ae_weakConv_indepBootZ` constructs a tight limit whose marginals are centered normal, stated
 there through integrals of bounded continuous functions; `map_coordVec_eq_of_integral_eq`
 converts that form into the equality of image measures used here).
 
@@ -65,7 +65,7 @@ theorem map_coordVec_eq_of_integral_eq {k : ℕ} {c : Fin k → T}
 
 /-- **Convergence of the bootstrap critical values of the test of independence, with no
 crossing hypothesis** (van der Vaart and Wellner (2023), p. 516): if `Ẑₙ ⇝ ν` given almost every
-data sequence (Theorem 3.9.3, `ae_weakConv_indepBootZ`), `ν` is tight with centred
+data sequence (Theorem 3.9.3, `ae_weakConv_indepBootZ`), `ν` is tight with centered
 multivariate normal marginals, and `α ∈ (0, 1)`, then `ĉₙ → upperQuantile (ν ∘ ‖·‖⁻¹) α`
 given almost every data sequence. The strict crossing required by
 `ae_tendsto_indepBootCritVal` is Corollary A.2.10
@@ -85,7 +85,7 @@ theorem ae_tendsto_indepBootCritVal_of_isTight
 /-- **Exact asymptotic level `α` of the bootstrap test of independence, with no crossing or atom
 hypothesis** (van der Vaart and Wellner (2023), p. 516): under the hypotheses of
 `tendsto_measure_lt_indepBootCritVal` with its crossing and atom conditions removed, `ν` tight
-with centred normal marginals and not degenerate (`ν ≠ δ₀`), and `α ∈ (0, 1)`, the test
+with centered normal marginals and not degenerate (`ν ≠ δ₀`), and `α ∈ (0, 1)`, the test
 statistics `Kₙ = ‖Zₙ‖` satisfy `P*(Kₙ > ĉₙ) → α`. Corollary A.2.10 gives the strict crossing at
 `upperQuantile (ν ∘ ‖·‖⁻¹) α` and the absence of atoms. -/
 theorem tendsto_measure_lt_indepBootCritVal_of_isTight

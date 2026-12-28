@@ -77,7 +77,7 @@ those of the literal-measurability form; the conclusion is the same ORIGINAL
 absolute centered outer event on the SAME iid observations.
 van der Vaart and Wellner (2023), Theorem 3.13.9(i), p. 572 and Lemma 3.13.14,
 p. 575, with the scalar measurability and Lindeberg convention of pp. 569-570. -/
-theorem tendsto_measure_sup_empProc_comp_source_ae
+theorem tendsto_measure_sup_empProc_comp_of_risk_ae
     {𝒴 Ω : Type*} [MeasurableSpace 𝒴] [MeasurableSpace Ω]
     (P : Measure 𝒳) [IsProbabilityMeasure P] (μ : Measure Ω) [IsProbabilityMeasure μ]
     {X : ℕ → Ω → 𝒳} (hX : ∀ i, Measurable (X i)) (hind : iIndepFun X μ)
@@ -184,7 +184,7 @@ theorem tendsto_measure_sup_empProc_comp_source_ae
     refine integral_congr_ae ?_
     filter_upwards [hR] with z hz
     simp only [hz]
-  have h := tendsto_measure_sup_empProc_comp_source P μ hX hind hlaw hΦm henv henv0 hΦenv
+  have h := tendsto_measure_sup_empProc_comp_of_risk P μ hX hind hlaw hΦm henv henv0 hΦenv
     hJ (g₀ := r g₀) (g := fun n => r (g n)) hg₀' hg' hem0 hem hD' hSq' h₀2' hg2'
     hLind' hRisk' hx
   have hXM := ae_forall_sample_notMem hX hlaw hMm hM0
@@ -205,7 +205,7 @@ difference and square-class P-measurability as explicit source qualifications.
 The limit is pointwise in the direction; no uniformity over the direction set is
 claimed. van der Vaart and Wellner (2023), Theorem 3.13.9(i), p. 572,
 Lemma 3.13.14, p. 575, and the Lindeberg convention of p. 570. -/
-theorem tendsto_measure_sup_empProc_comp_source_path_forall_ae
+theorem tendsto_measure_sup_empProc_comp_perturbedPath_forall_ae
     {V Ω : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     [MeasurableSpace V] [MeasurableSpace Ω]
     (P : Measure 𝒳) [IsProbabilityMeasure P] (μ : Measure Ω) [IsProbabilityMeasure μ]
@@ -217,21 +217,21 @@ theorem tendsto_measure_sup_empProc_comp_source_path_forall_ae
     (H0 : Set (𝒳 → V))
     (heta0 : ∀ φ ∈ Φ, Measurable (φ ∘ eta0)) (he₀ : AEMeasurable (env ∘ eta0) P)
     (h₀2 : ∫⁻ z, ENNReal.ofReal (env (eta0 z) ^ 2) ∂P ≠ ⊤)
-    (hg : ∀ h0 ∈ H0, ∀ n, ∀ φ ∈ Φ, Measurable (φ ∘ sourcePath eta0 h0 n))
-    (he : ∀ h0 ∈ H0, ∀ n, AEMeasurable (env ∘ sourcePath eta0 h0 n) P)
+    (hg : ∀ h0 ∈ H0, ∀ n, ∀ φ ∈ Φ, Measurable (φ ∘ perturbedPath eta0 h0 n))
+    (he : ∀ h0 ∈ H0, ∀ n, AEMeasurable (env ∘ perturbedPath eta0 h0 n) P)
     (hD : ∀ h0 ∈ H0, ∀ n, IsPMeasurableClass P
-      ((fun φ => φ ∘ sourcePath eta0 h0 n - φ ∘ eta0) '' Φ))
+      ((fun φ => φ ∘ perturbedPath eta0 h0 n - φ ∘ eta0) '' Φ))
     (hSq : ∀ h0 ∈ H0, ∀ n, IsPMeasurableClass P
-      ((fun f z => f z ^ 2) '' ((fun φ => φ ∘ sourcePath eta0 h0 n - φ ∘ eta0) '' Φ)))
+      ((fun f z => f z ^ 2) '' ((fun φ => φ ∘ perturbedPath eta0 h0 n - φ ∘ eta0) '' Φ)))
     (hBound : ∀ h0 ∈ H0, ∃ C : ℝ, ∀ᶠ n : ℕ in atTop,
-      ∫⁻ z, ENNReal.ofReal (env (sourcePath eta0 h0 n z) ^ 2) ∂P ≤ ENNReal.ofReal C)
+      ∫⁻ z, ENNReal.ofReal (env (perturbedPath eta0 h0 n z) ^ 2) ∂P ≤ ENNReal.ofReal C)
     (hLind : ∀ h0 ∈ H0, ∀ ε : ℝ, 0 < ε → Tendsto (fun n : ℕ => ∫⁻ z,
-      {z | ε * Real.sqrt n < env (sourcePath eta0 h0 n z)}.indicator
-        (fun z => ENNReal.ofReal (env (sourcePath eta0 h0 n z) ^ 2)) z ∂P) atTop (𝓝 0))
+      {z | ε * Real.sqrt n < env (perturbedPath eta0 h0 n z)}.indicator
+        (fun z => ENNReal.ofReal (env (perturbedPath eta0 h0 n z) ^ 2)) z ∂P) atTop (𝓝 0))
     (hRisk : ∀ h0 ∈ H0, Tendsto (fun n ↦ ⨆ φ : Φ,
-      ∫ z, (φ.1 (sourcePath eta0 h0 n z) - φ.1 (eta0 z)) ^ 2 ∂P) atTop (𝓝 0)) :
+      ∫ z, (φ.1 (perturbedPath eta0 h0 n z) - φ.1 (eta0 z)) ^ 2 ∂P) atTop (𝓝 0)) :
     ∀ h0 ∈ H0, ∀ x : ℝ, 0 < x → Tendsto (fun n => μ {ω | ∃ φ ∈ Φ,
-      x < |empProc P (φ ∘ sourcePath eta0 h0 n - φ ∘ eta0) (fun i : Fin n => X i ω)|})
+      x < |empProc P (φ ∘ perturbedPath eta0 h0 n - φ ∘ eta0) (fun i : Fin n => X i ω)|})
       atTop (𝓝 0) := by
   intro h0 hh0 x hx
   have h₀2' : eLpNorm (env ∘ eta0) 2 P ≠ ⊤ := by
@@ -242,10 +242,10 @@ theorem tendsto_measure_sup_empProc_comp_source_path_forall_ae
     exact ne_top_of_le_ne_top ENNReal.ofReal_ne_top hle
   obtain ⟨C, hC⟩ := hBound h0 hh0
   have hg2 : ∃ C : ℝ, ∀ᶠ n : ℕ in atTop,
-      eLpNorm (env ∘ sourcePath eta0 h0 n) 2 P ≤ ENNReal.ofReal C :=
+      eLpNorm (env ∘ perturbedPath eta0 h0 n) 2 P ≤ ENNReal.ofReal C :=
     ⟨Real.sqrt C, hC.mono fun n hn ↦
       eLpNorm_two_le_of_lintegral_sq_le (he h0 hh0 n).aestronglyMeasurable hn⟩
-  exact tendsto_measure_sup_empProc_comp_source_ae P μ hX hind hlaw hΦm henv henv0 hΦenv
+  exact tendsto_measure_sup_empProc_comp_of_risk_ae P μ hX hind hlaw hΦm henv henv0 hΦenv
     hJ heta0 (hg h0 hh0) he₀ (he h0 hh0) (hD h0 hh0) (hSq h0 hh0) h₀2' hg2
     (hLind h0 hh0) (hRisk h0 hh0) hx
 

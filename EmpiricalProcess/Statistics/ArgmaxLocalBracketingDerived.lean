@@ -338,7 +338,7 @@ section Law
 variable {𝒳 : Type*} [MeasurableSpace 𝒳] {E : Type*} [NormedAddCommGroup E]
 
 /-- From Theorem 2.11.25 (`ChangingClassBracketing.exists_weakConv`) with covariance limit `Kc`:
-a law on `ℓ^∞(K)` with centred Gaussian marginals of covariance `Kc` whose paths are almost
+a law on `ℓ^∞(K)` with centered Gaussian marginals of covariance `Kc` whose paths are almost
 surely uniformly continuous. -/
 private theorem lbd_exists_law (P : Measure 𝒳) [IsProbabilityMeasure P] {K : Set E}
     (hK : IsCompact K)
@@ -375,7 +375,7 @@ private theorem lbd_exists_law (P : Measure 𝒳) [IsProbabilityMeasure P] {K : 
     g.continuous.aestronglyMeasurable]
   exact hνm k c g
 
-/-- For a zero-mean Gaussian `G`, `G − G(0)` is a centred Gaussian process with covariance
+/-- For a zero-mean Gaussian `G`, `G − G(0)` is a centered Gaussian process with covariance
 `(v(s, 0) + v(t, 0) − v(s, t))/2`, `v(g, h) = E(G(g) − G(h))²`. -/
 private theorem lbd_isCenteredGaussianProcess_sub {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {G : Ω → E → ℝ} (hG : IsGaussianProcess (fun h ω => G ω h) P)
@@ -408,7 +408,7 @@ section VersionCore
 variable {𝒳 : Type*} [MeasurableSpace 𝒳] {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- Under the conditions of Theorem 3.2.10, `G − G(0)` has a version `Z` with continuous paths;
-`Z` is a centred Gaussian process. -/
+`Z` is a centered Gaussian process. -/
 private theorem lbd_exists_continuous_increment [ProperSpace E] (P : Measure 𝒳)
     [IsProbabilityMeasure P]
     {Θ : Set E} {θ0 : E} (hΘ : Θ ∈ 𝓝 θ0) {m : E → 𝒳 → ℝ} (hm : ∀ θ, Measurable (m θ))

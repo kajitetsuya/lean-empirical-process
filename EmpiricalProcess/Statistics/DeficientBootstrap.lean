@@ -18,7 +18,7 @@ and from `ℚ_n`, and `D̂_{m,n} = √(mn/N) ‖ℙ̂_m − ℚ̂_n‖_𝓕`. Th
 `P`-Donsker then, under the null hypothesis `P = Q`, `D̂_{m,n}` converges in distribution to
 `‖𝔾_P‖_𝓕` conditionally on the original observations (in probability or almost surely).
 
-This is false. Given the data, `ℙ̂_m − ℚ̂_n` is centred at `ℙ_m − ℚ_n`, not at `0`, so `D̂_{m,n}`
+This is false. Given the data, `ℙ̂_m − ℚ̂_n` is centered at `ℙ_m − ℚ_n`, not at `0`, so `D̂_{m,n}`
 is approximately `‖√(n/N) 𝔾₁ − √(m/N) 𝔾₂ + 𝔻_{m,n}‖_𝓕` for independent bridges `𝔾₁`, `𝔾₂` and
 the observed two-sample process `𝔻_{m,n} = √(mn/N)(ℙ_m − ℚ_n)`, which is random and does not
 vanish. This file gives a formal counterexample for the Donsker class `𝓕 = {f}` (a single
@@ -59,7 +59,7 @@ and `0` off `(−M/2, M/2)`. On the event `{|𝔻_k| > M, σ̂² ≤ 2σ²}` the
   (independent samples from `P = Q`), with sample sizes `m = n = k`. A counterexample along this
   sequence refutes the assertion for `m, n → ∞`.
 * The problem's hint states that `D̂_{m,n}/√(mn/N) → ‖P − Q‖_𝓕` in probability, which is
-  consistent with the uncentred resampling used here; a centred variant `ℙ̂_m − ℙ_m − (ℚ̂_n − ℚ_n)`
+  consistent with the uncentred resampling used here; a centered variant `ℙ̂_m − ℙ_m − (ℚ̂_n − ℚ_n)`
   would satisfy the null limit but contradict the hint, so no misprint fix reconciles statement and
   hint. Whether the resulting test is consistent (the question of the problem) is not formalized.
 * The hint has a misprint (p. 512): "The variables `D̂_{m,n}` defined this way mimic the
@@ -107,8 +107,8 @@ noncomputable def defBootCentre (x : Fin m → ℝ) (y : Fin n → ℝ) : ℝ :=
 
 /-- The conditional variance `(n/N) σ̂²_x + (m/N) σ̂²_y` of the signed statistic. -/
 noncomputable def defBootVar (x : Fin m → ℝ) (y : Fin n → ℝ) : ℝ :=
-  (n : ℝ) / (m + n) * ((m : ℝ)⁻¹ * ∑ i, centredScores x i ^ 2) +
-    (m : ℝ) / (m + n) * ((n : ℝ)⁻¹ * ∑ j, centredScores y j ^ 2)
+  (n : ℝ) / (m + n) * ((m : ℝ)⁻¹ * ∑ i, centeredScores x i ^ 2) +
+    (m : ℝ) / (m + n) * ((n : ℝ)⁻¹ * ∑ j, centeredScores y j ^ 2)
 
 /-- One coordinate of a uniform index map is uniform: `∑_J u(J l) = (|J|/N) ∑ u`. -/
 theorem sum_resampleIndex_apply {k N : ℕ} (hN : 0 < N) (u : Fin N → ℝ) (l : Fin k) :
@@ -169,12 +169,12 @@ theorem avg_sq_defBootSigned_sub (hm : 0 < m) (hn : 0 < n) (x : Fin m → ℝ) (
   have hm0 : (m : ℝ) ≠ 0 := by exact_mod_cast hm.ne'
   have hn0 : (n : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
   have hmn : (0 : ℝ) < m + n := by positivity
-  set A : (Fin m → Fin m) → ℝ := fun J => (m : ℝ)⁻¹ * ∑ l, centredScores x (J l) with hA
-  set B : (Fin n → Fin n) → ℝ := fun K => (n : ℝ)⁻¹ * ∑ l, centredScores y (K l) with hB
+  set A : (Fin m → Fin m) → ℝ := fun J => (m : ℝ)⁻¹ * ∑ l, centeredScores x (J l) with hA
+  set B : (Fin n → Fin n) → ℝ := fun K => (n : ℝ)⁻¹ * ∑ l, centeredScores y (K l) with hB
   have hpt : ∀ JK : (Fin m → Fin m) × (Fin n → Fin n),
       defBootSigned x y JK - defBootCentre x y = c * (A JK.1 - B JK.2) := by
     intro JK
-    simp only [defBootSigned, defBootCentre, hA, hB, centredScores, scoreMean,
+    simp only [defBootSigned, defBootCentre, hA, hB, centeredScores, scoreMean,
       Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
       nsmul_eq_mul]
     field_simp
@@ -182,18 +182,18 @@ theorem avg_sq_defBootSigned_sub (hm : 0 < m) (hn : 0 < n) (x : Fin m → ℝ) (
   have hA0 : ∑ J : Fin m → Fin m, A J = 0 := by
     simp only [hA, ← Finset.mul_sum]
     rw [Finset.sum_comm]
-    simp only [sum_resampleIndex_apply hm, sum_centredScores, mul_zero, Finset.sum_const_zero]
+    simp only [sum_resampleIndex_apply hm, sum_centeredScores, mul_zero, Finset.sum_const_zero]
   have hA2 : ∑ J : Fin m → Fin m, A J ^ 2 =
       (Fintype.card (Fin m → Fin m) : ℝ) * ((m : ℝ)⁻¹ * ((m : ℝ)⁻¹ *
-        ∑ i, centredScores x i ^ 2)) := by
+        ∑ i, centeredScores x i ^ 2)) := by
     simp only [hA, mul_pow, ← Finset.mul_sum]
-    rw [sum_resampleIndex_sq_sum_apply hm (sum_centredScores x)]
+    rw [sum_resampleIndex_sq_sum_apply hm (sum_centeredScores x)]
     field_simp
   have hB2 : ∑ K : Fin n → Fin n, B K ^ 2 =
       (Fintype.card (Fin n → Fin n) : ℝ) * ((n : ℝ)⁻¹ * ((n : ℝ)⁻¹ *
-        ∑ j, centredScores y j ^ 2)) := by
+        ∑ j, centeredScores y j ^ 2)) := by
     simp only [hB, mul_pow, ← Finset.mul_sum]
-    rw [sum_resampleIndex_sq_sum_apply hn (sum_centredScores y)]
+    rw [sum_resampleIndex_sq_sum_apply hn (sum_centeredScores y)]
     field_simp
   have hsum : ∑ JK : (Fin m → Fin m) × (Fin n → Fin n), (A JK.1 - B JK.2) ^ 2 =
       (Fintype.card (Fin n → Fin n) : ℝ) * ∑ J, A J ^ 2 +
@@ -355,8 +355,8 @@ theorem defBootVar_self {k : ℕ} (hk : 0 < k) (x y : Fin k → ℝ) :
     defBootVar x y = ((k : ℝ)⁻¹ * ∑ i, x i * x i - ((k : ℝ)⁻¹ * ∑ i, x i) ^ 2 +
       ((k : ℝ)⁻¹ * ∑ i, y i * y i - ((k : ℝ)⁻¹ * ∑ i, y i) ^ 2)) / 2 := by
   have hk0 : (0 : ℝ) < k := by exact_mod_cast hk
-  have hx := inv_mul_sum_centredScores_mul x x
-  have hy := inv_mul_sum_centredScores_mul y y
+  have hx := inv_mul_sum_centeredScores_mul x x
+  have hy := inv_mul_sum_centeredScores_mul y y
   simp only [defBootVar, sq]
   rw [hx, hy]
   have e : (k : ℝ) / (k + k) = 1 / 2 := by

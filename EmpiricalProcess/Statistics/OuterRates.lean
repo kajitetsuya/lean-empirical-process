@@ -3,7 +3,7 @@ Copyright 2026 Tetsuya Kaji
 SPDX-License-Identifier: Apache-2.0
 -/
 import EmpiricalProcess.Statistics.MEstimators
-import EmpiricalProcess.Literature.DoubleMLRates
+import EmpiricalProcess.DoubleML.Rates
 
 /-!
 # Outer stochastic orders with arbitrary deterministic scales

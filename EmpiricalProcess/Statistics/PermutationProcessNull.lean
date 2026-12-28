@@ -27,7 +27,7 @@ example with every hypothesis discharged.
 
 * `exists_smul_donskerLimit`: for a class satisfying the library's Donsker conditions under
   `P`, the law of `s 𝔾_P` for any real `s`: tight, with `‖·‖_{P,2}`-uniformly continuous
-  paths and centred normal marginals of covariance `s² Cov_P`.
+  paths and centered normal marginals of covariance `s² Cov_P`.
 * `exists_permLawLInf_limit_of_donsker`: **Theorems 3.8.1 and 3.8.2 under the null
   hypothesis, with the limit constructed**: one tight `ν` (the law of `√(1 − κ) 𝔾_P`, with
   `‖·‖_{P,2}`-uniformly continuous paths) such

@@ -54,12 +54,12 @@ exactly what the library's route to Lemma 2.3.11 consumes (Problem 2.3.3 and
 Hoffmann-Jørgensen's inequality need `max_{k ≤ n} ‖Z_k‖ / √n → 0` in mean, which is equivalent
 to the weak second moment for i.i.d. terms by Problem 2.3.3 (ii) and the final equivalence
 there; only the direction used is formalized). Mathematically, `hwm` follows from the other
-hypotheses: the library's Donsker theorem gives the limit; it is a separable centred Gaussian
+hypotheses: the library's Donsker theorem gives the limit; it is a separable centered Gaussian
 process, so Proposition A.2.3 gives `hA23`; Lemma 2.3.9 then gives the weak moment for the
 countable subclass `𝓖`, and pointwise measurability with the integrable envelope transfers it to
 `𝓕`. This derivation is carried out in `EmpiricalProcess.Symmetrization.DonskerEnvelopeTail`
 (`lintegral_enorm_sq_ne_top_of_donsker` gives `hA23`,
-`tendsto_sq_mul_measure_lt_iSup_centred_of_donsker` gives `hwm`, and
+`tendsto_sq_mul_measure_lt_iSup_centered_of_donsker` gives `hwm`, and
 `exists_weakConv_and_tendsto_measure_dBL_bootLawLInf_of_donsker_pointwise` is the bootstrap
 theorem without either hypothesis). Apart from `hA23` or
 `hwm`, the hypotheses are the library's framework (integrable envelope, pointwise
@@ -723,7 +723,7 @@ theorem exists_eventually_lintegral_empProcSup_pairDiff_le_of_weakMoment
   have hi𝓖 : ∀ f ∈ 𝓖, Integrable f P := fun f hf =>
     hGi.mono' (h𝓖m f hf).aestronglyMeasurable
       (Eventually.of_forall fun z => by rw [Real.norm_eq_abs]; exact hG f (h𝓖𝓕 hf) z)
-  set Z := centredEval P 𝓖 X
+  set Z := centeredEval P 𝓖 X
   set φ : 𝒳 → 𝓖 → ℝ := fun z h => (h : 𝒳 → ℝ) z - ∫ y, (h : 𝒳 → ℝ) y ∂P
   have hφ : Measurable φ := measurable_pi_iff.2 fun h => (h𝓖m h h.2).sub_const _
   have hZw : Tendsto (fun t : ℝ≥0 => (t : ℝ≥0∞) ^ 2 *
@@ -841,7 +841,7 @@ Theorem 3.7.1, (i) ⇒ (iii), p. 494, first clause; the second clause is
 by `hwm : t² P*(‖f(X₀) − Pf‖_𝓕 > t) → 0`, which is what the book derives from the Donsker
 property in Lemma 2.3.9 (p. 177, second assertion) and is all that Lemma 2.3.11 uses. It holds,
 for instance, when `t² P(G > t) → 0` (the condition of Corollary 2.3.13, p. 179, on the
-envelope), since `|f − Pf| ≤ G + P G`: see `tendsto_sq_mul_measure_lt_iSup_centred_of_envelope`
+envelope), since `|f − Pf| ≤ G + P G`: see `tendsto_sq_mul_measure_lt_iSup_centered_of_envelope`
 and `exists_weakConv_and_tendsto_measure_dBL_bootLawLInf_of_donsker_envelope` in
 `EmpiricalProcess.Symmetrization.DonskerMoments`. -/
 theorem exists_weakConv_and_tendsto_measure_dBL_bootLawLInf_of_donsker_weakMoment

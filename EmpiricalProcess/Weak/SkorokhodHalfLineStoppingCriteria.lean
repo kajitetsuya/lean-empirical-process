@@ -51,7 +51,7 @@ through the two-sided increments at stopping times, without end point conditions
   not follow from the book's condition on `[0, ∞)`.
 * The additional hypothesis follows from the book's hypotheses, and the book's forms of
   Theorem 1.14.18 and Corollary 1.14.19 are in
-  `EmpiricalProcess.Weak.SkorokhodHalfLineStoppingBook`.
+  `EmpiricalProcess.Weak.SkorokhodHalfLineStoppingTightness`.
 -/
 
 namespace EmpiricalProcess

@@ -61,7 +61,7 @@ is therefore already in the library (`IsDonsker.lpPointwiseClosure` and `IsDonsk
   countable theorem it reduces to uses it as in `EmpiricalProcess.Donsker.LipschitzHypotheses`.
   The envelope bound `|f| ≤ Fₗ` is required at every point, not `P`-almost everywhere, because
   the library's `IsDonsker` asks for `sup_f |f(x) − Pf| < ∞` at every `x` (p. 130,
-  `IsPointwiseCentredBounded`) and the assembly step bounds `φ∘𝓖` pointwise from it.
+  `IsPointwiseCenteredBounded`) and the assembly step bounds `φ∘𝓖` pointwise from it.
 -/
 
 namespace EmpiricalProcess

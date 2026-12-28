@@ -36,7 +36,7 @@ point"). The theorems of `Statistics/ArgmaxLimits.lean` and
 
 ## Hypotheses replacing `hpath` (the library's own conventions)
 
-* `G` is a Gaussian process (Mathlib's `IsGaussianProcess`, not necessarily centred) with almost
+* `G` is a Gaussian process (Mathlib's `IsGaussianProcess`, not necessarily centered) with almost
   surely continuous paths (of `G + q` in the general-drift form).
 * `h ↦ cov(G(h), G(g))` is continuous for every `g` (unprimed theorems only). This follows from
   almost sure path continuity, which is formalized as
@@ -45,7 +45,7 @@ point"). The theorems of `Statistics/ArgmaxLimits.lean` and
   from the book's `L²`-continuity condition (the second display of (3.2.11), p. 400); that
   route is not formalized.
 * `var(G(g) − G(h)) ≠ 0` for `g ≠ h`. For the book's zero-mean `G` this is its condition
-  "`G(g) = G(h)` almost surely only if `h = g`" (p. 401); for non-centred `G` it is stronger.
+  "`G(g) = G(h)` almost surely only if `h = g`" (p. 401); for non-centered `G` it is stronger.
 * `hl` is almost surely a point of maximum of the limit path, measurable and tight. These
   inputs are not needed in `Statistics/ArgmaxMaximizer.lean`, which constructs `hl` from the
   tightness of the estimators and the almost sure uniqueness (for instance
@@ -158,7 +158,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- **The cube-root case with a Gaussian limit** (Example 3.2.13, pp. 402–403):
 `ArgmaxLimits.weakConv_cubeRoot_argmax` with the uniqueness of the maximizer of
 `h ↦ G(h) + ½ V h h` derived from Proposition A.2.25 (p. 616). The book's limit in
-Example 3.2.13 is a multiple of two-sided Brownian motion, a centred Gaussian process with
+Example 3.2.13 is a multiple of two-sided Brownian motion, a centered Gaussian process with
 continuous paths, continuous covariance and nondegenerate increments; that identification is
 not formalized. A proper space is second countable, so no extra assumption on `E` is needed. -/
 theorem weakConv_cubeRoot_argmax_of_gaussian [ProperSpace E] [MeasurableSpace E]
